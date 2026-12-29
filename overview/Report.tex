@@ -1,0 +1,1224 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.18in,right=1.18in,top=1.10in,bottom=1.02in,
+            headheight=15pt,headsep=0.28in,footskip=0.47in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{fancyhdr,microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Persistent Tensor Geometry},
+  pdfsubject={Sharp Betti bounds and simultaneous rank tests},
+  pdfauthor={},bookmarksnumbered=true}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Persistent Tensor Geometry}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{1.3em}
+\linespread{1.025}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\br}{b^{\mathrm{rk}}}
+\newcommand{\di}{d_{\mathrm I}}
+\newcommand{\dm}{d_{\mathrm{match}}}
+\newcommand{\db}{\widehat d_{\mathrm B}}
+\newcommand{\deq}{d_{\mathrm{eq}}}
+\newcommand{\mass}{\mathsf m}
+\newcommand{\normD}{\overline D}
+\newcommand{\ptg}[1]{\textup{#1}}
+\newcommand{\smalltitle}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\newcommand{\code}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\sep}{\par\medskip}
+\begin{document}
+\thispagestyle{plain}
+\vspace*{1.2em}
+\begin{center}
+  {\LARGE\bfseries Persistent Tensor Geometry\par}
+  \vspace{.55em}
+  {\large Sharp Betti bounds and simultaneous rank tests\par}
+  \vspace{1.0em}
+  29 December 2026
+\end{center}
+
+\begin{abstract}
+We study how much information is lost when maps in a filtration are measured
+separately. For a finitely presented two-parameter module over a field,
+let $B$ count the summands in its minimal free resolution. We bound the
+number of hooks in its minimal rank-exact resolution by $6B^3$. Both
+counts include all degrees with multiplicity, before cancellation.
+The exact maximum has leading term $B^3/24$ over the two-element field
+and $B^3/12$ over every larger field. Even at the maximum, a family of
+nonisomorphic modules can have identical tables. A single matrix assembled
+from several arrows can distinguish them. In at least two parameters the
+sharp factor comparing signed Betti cost with matching distance is $2K$
+for crossed lists of size $K>0$. We also show how simultaneous rank
+tests recover sums of thin diagrams and bound the mass needed to stabilize
+an interleaving. A labelled tensor detects the order of the inputs of a
+transported cup product.
+\end{abstract}
+
+\section{Introduction}
+Consider the family of Majhi, Mitra and Virk \cite[Proposition~3.1]{MMV}.
+Put two generators at the incomparable grades $(0,2),(2,0)$ in the plane.
+At $(2,3)$ kill the vector $(1,1)$, and at $(3,2)$ kill $(1,\lambda)$,
+where $k$ is a field with $|k|>2$ and $\lambda\in k\setminus\{0,1\}$.
+At $(2,2)$ the generators span a plane. The two quotient maps out of
+this plane can be written as the rows of
+\[
+                 \begin{pmatrix}-1&1\\-\lambda&1\end{pmatrix}.
+\]
+Every individual arrow between the four displayed grades has constant rank
+as $\lambda$ varies. In fact every structure rank on the entire plane is
+constant in this family. The two killed lines are distinct, and neither is
+a coordinate axis. These facts determine all the ranks.
+
+Multiply only the lower right block by $c\in k$. The resulting matrix
+has determinant $\lambda-c$. Its rank drops precisely at $c=\lambda$.
+This experiment makes sense without bases. Each of the four blocks is a
+map from a birth fibre to a quotient fibre, so the same basis change acts
+on every block in one row or column. The rank drop recovers the missing
+parameter.
+
+We will see that the example has the largest possible rank-exact Betti
+table for its ordinary size. Thus even a table of maximum size can omit a
+scalar that a single joint measurement recovers. Sections~\ref{sec:cubic}
+and~\ref{sec:sharp} count the entries. Sections~\ref{sec:signed}
+and~\ref{sec:hooks} compare matchings with maps of entire diagrams.
+Sections~\ref{sec:tests} and~\ref{sec:cup} ask which families of maps can
+be measured together.
+
+\vfill
+{\footnotesize\noindent
+Manuscript identifiers
+such as \ptg{III.01} refer to companion preprints of this edition.
+Section~\ref{sec:formal} describes the scope of the Lean results.\par}
+
+\newpage
+\section{Counting hooks before cancellation}\label{sec:cubic}
+Let $M$ be a finitely presented diagram of $k$-vector spaces on $\R^d$
+with the coordinate order. A principal free module $P_u$ has value $k$
+on $\{x:x\ge u\}$, with identity maps there, and zero elsewhere. Write
+$u<v$ for $u\le v$ with $u\ne v$. Adjoin a greatest element $\infty$
+and set $P_\infty=0$ on real grades. A \emph{hook} is $H(u,v)=P_u/P_v$
+for $u<v\le\infty$. Equality of some coordinates is allowed.
+
+A pointwise short exact sequence is \emph{rank exact} if the rank of
+every structure map in the middle term is the sum of the corresponding
+ranks in the end terms. Require this at every syzygy. We use the
+description of relative projectives by hooks and the existence of minimal
+resolutions from \cite[\S\S2.11--2.14]{BOOS}. In the ordinary and relative
+minimal resolutions respectively, put
+\[
+      B=\sum_i |\beta_i(M)|,\qquad
+      \br(M)=\sum_i|\beta_i^{\mathrm{rk}}(M)|.
+\]
+Both sums count occurrences. Minimality matters, since adjoining a
+contractible pair can increase the size of a resolution arbitrarily
+under repetition. Taking the alternating sum at each label can erase
+terms. Conjecture~5.30 of \cite{BOOS} asks for $\br(M)=O(B^3)$
+when $d=2$.
+
+\begin{theorem}[Planar estimate, \ptg{III.01}, Proposition 9.1]\label{thm:cubic}
+A homogeneous presentation in the plane with $g$ generators and $r$
+relations gives a rank-exact resolution by hooks in degrees $0,1,2$ of
+total size at most $(4(g+r)^2+2)g$. In particular $\br(M)\le 6B^3$.
+\end{theorem}
+
+The length bound is already known \cite[Theorem~5.18]{BOOS}.
+Koszul complexes for lower hooks occur in \cite{CGRST}. On comparable
+pairs the diagram below is the birth--death module of \cite{PS}. Its
+off-diagonal homology computes relative Betti multiplicities
+\cite[Appendix~A]{BBS}. Our proof counts terms by allowing the two
+arguments to vary independently, then uses a quotient to restore their
+order relation.
+
+\subsection{Keeping both birth coordinates free}
+Work in $E=k^g$ with coordinate basis $e_i$. If the generator grades are
+$s_i$ and the columns $w_j$ have grades $t_j$, put
+\[
+ U_x=\langle e_i:s_i\le x\rangle,\quad V_y=\langle w_j:t_j\le y\rangle,
+ \quad V_\infty=E,\quad L(x,y)=U_x\cap V_y .
+\]
+Homogeneity means $w_j\in U_{t_j}$, so $V_x\subseteq U_x$.
+At real grades $M_x=U_x/V_x$.
+For $g>0$, let $P$ be the product of the two lists of distinct coordinate
+values of the $s_i,t_j$. Use the entire product $P\times(P\cup\{\infty\})$
+for $L$, including incomparable pairs. The case $g=0$ is empty.
+
+\begin{lemma}\label{lem:slice}
+Each diagram $L_y=L(-,y)$ is free with $\dim V_y$ principal summands.
+\end{lemma}
+\begin{proof}
+Index its spaces by two chain positions and call them $W_{ij}$, using zero
+below either chain. Coordinate spans commute with intersection, hence
+$W_{i-1,j}\cap W_{i,j-1}=W_{i-1,j-1}$. Choose a complement $D_{ij}$ to
+the sum of the two predecessors in $W_{ij}$. Induction gives
+$W_{ij}=\bigoplus_{a\le i,\ b\le j}D_{ab}$, since exactly the terms in
+the common lower rectangle occur in both predecessor sums. At the maximum
+this is a decomposition of $V_y$.
+\end{proof}
+
+\newpage
+\subsection{The cellular complex and its diagonal quotient}
+\begin{proof}[Proof of Theorem~\ref{thm:cubic}]
+Attach to $P$ the vertex $\infty$ and the edge from $\max P$ to $\infty$.
+For each vertex, elementary edge or elementary square of this enlarged
+target grid, let $b,c$ be its least and greatest vertices. Place
+$L_b\boxtimes P_c$ in the degree of the cell. Here $P_c$ is the principal
+on the target grid. Take oriented boundaries, including the coefficient
+space into the new one whenever a face raises $b$. The inclusions commute,
+so the differential squares to zero. The augmentation transports to the
+target vertex. Lemma~\ref{lem:slice} makes every term projective.
+
+At fixed source $x$ and finite target $y$, the cells below $y$ form a
+rectangle. In each row the edge boundary is injective by inspecting the
+first nonzero coefficient. Its cokernel is the coefficient space at the
+right endpoint, since each edge identifies a vector with its image one
+step to the right. This applies also to the rows of squares and vertical
+edges. Horizontal homology therefore leaves the rightmost vertical
+chain. Its homology is $L(x,y)$ in degree zero alone. At $\infty$ the
+extra edge has an identity component up to sign at the old maximum,
+replacing that final value by $L(x,\infty)$.
+
+Extend the resulting resolution $F_\bullet$ by coordinatewise floors,
+with value zero below the grid. For $x\le y$, allowing $y=\infty$, form the quotient complexes
+\begin{equation}\label{eq:quotient}
+          F_\bullet(x,y)/F_\bullet(x,x)
+             \longrightarrow L(x,y)/L(x,x).
+\end{equation}
+The inclusions are termwise injective, including at the augmentation, so
+each quotient is a resolution. At $y=\infty$ it resolves $M_x$. A
+principal at $(u,v)$ becomes $H(u,u\vee v)$, interpreted as zero for
+$v\le u$. At finite $y$ the quotient on the right is $\ker M[x,y]$,
+where $M[x,y]$ denotes transport. For each principal the quotient on the
+left is the transport kernel of its hook, since it is supported precisely
+when $u\le x$, $v\le y$ and $v\nleq x$. These identifications are natural
+under the inclusions into the terms at infinity.
+
+Thus the complex remains exact on all transport kernels. In each short
+syzygy sequence this gives surjectivity on the kernels at the right end,
+by intersecting the next differential kernel with the transport kernel.
+Left exactness and rank-nullity give rank exactness.
+
+There are at most $|P|+1$ vertices, $2|P|+1$ edges and $|P|$ squares.
+Each contributes at most $g$ principals. Now $|P|\le(g+r)^2$. A minimal
+relative resolution is a termwise summand of this one. Indeed, lift the
+identity both ways by relative projectivity. On the minimal resolution
+the composite is homotopic to the identity, hence invertible termwise
+since its differentials lie in the radical. Finally take the first two
+terms of an ordinary minimal resolution, so $g+r\le B$.
+\end{proof}
+
+\smalltitle{Reading the minimal table}
+The predecessor cube at $(u,v)$ lowers each coordinate by zero or one
+step, with zero at missing predecessors. Degree $i$ sums corners with
+$i$ lowered coordinates and uses the alternating face differential.
+Its homology dimensions $\beta_i^L(u,v)$ are the Betti multiplicities
+of $L$. Indeed on a principal the only homology is $k$ in degree zero
+at its own grade. Apply this to a minimal resolution and take homology
+in the two orders. If $u\nleq v$, lowering an offending source coordinate
+changes nothing since $V_y\subseteq U_v$ for $y\le v$. In
+\eqref{eq:quotient} diagonal terms vanish and distinct strict pairs give
+nonisomorphic hooks. Thus no invertible component appears and the strict
+pairs give the minimal relative table (\ptg{III.01}, Proposition~5.1).
+
+\newpage
+\section{The exact planar maximum}\label{sec:sharp}
+Take a minimal presentation in two parameters. For $M\ne0$ write $W=V_{\max P}$,
+$r$ for the number of columns and $h=g-\dim W$ for the eventual dimension.
+The kernel of the column map is the intersection of a fixed kernel with
+the coordinate spaces of active columns. Lemma~\ref{lem:slice} applied to
+these intersections makes it free of rank $r-\dim W$. A degree-zero pivot
+in a syzygy would make a column redundant. Thus
+\[
+                   B=g+r+(r-\dim W)=2r+h.
+\]
+
+\begin{theorem}[\ptg{III.01}, Theorem 1.2]\label{thm:exact}
+Let $c_k=1$ if $|k|=2$ and $c_k=2$ otherwise, and put
+$f_k(r)=r+2c_k\binom{r+1}{3}$. At prescribed $r,h$ the largest
+$\br(M)$ is $f_k(r)+(2r+h)\one_{\{h>0\}}$. Consequently the maximum
+$T_k(B)$ at fixed ordinary size satisfies $T_k(0)=0$ and
+\begin{align*}
+ T_k(2m+1)&=2m+1+f_k(m) &&(m\ge0),\\
+ T_k(2m)&=\max\{f_k(m),\,2m+f_k(m-1)\} &&(m\ge1).
+\end{align*}
+\end{theorem}
+
+\noindent
+The even case allows an extra terminal contribution at the cost of one
+relation. For example, at $B=4$ it is advantageous only over $\F_2$.
+More generally $f_k$ increases strictly. When $B$ is odd the largest
+feasible $r$ is $m$, with $h=1$. When $B>0$ is even, the only candidates
+are $r=m$ with $h=0$ and $r=m-1$ with $h=2$.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrc@{}}
+\toprule
+$B$ &1&2&3&4&5&6&7&8&$\displaystyle\lim_{B\to\infty}T_k(B)/B^3$\\
+\midrule
+$|k|=2$ &1&2&4&5&9&11&18&24&$1/24$\\
+$|k|>2$ &1&2&4&6&11&19&26&44&$1/12$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Why the field changes the answer}
+In the predecessor cube of $L$ take homology in the two source directions
+first. By freeness only degree zero survives. There are two target
+directions left, so finite-target Betti numbers vanish above degree two.
+At the maximum of the product the alternating sum is $\dim W$. Hence the
+full finite-target size, including any diagonal labels, is
+\begin{equation}\label{eq:euler}
+                 \dim W+2\sum_{a,b\in P}\beta_1^L(a,b).
+\end{equation}
+At $\infty$ the only target step is $\max P\to\infty$. Its source slices
+are free of ranks $\dim W$ and $g$, giving at most $B$ terms and none if
+$W=E$. The key inequality is therefore
+\begin{equation}\label{eq:flag}
+              \sum_{a,b\in P}\beta_1^L(a,b)
+                         \le c_k\binom{r+1}{3}.
+\end{equation}
+Here is the argument of \ptg{III.01}, Lemma~7.1, with emphasis on the
+local source of the factor $c_k$.
+
+\newpage
+\begin{proof}[Proof of \eqref{eq:flag}]
+Let $A:k^r\to E$ be the column map and $J_b$ the indices active at $b$.
+Adjoin a new minimum to each source chain, with zero birth space. Lift
+$L$ to
+\[
+     L'(a,b)=k^{J_b}\cap A^{-1}U_a,\qquad
+     0\longrightarrow k^{J_b}\cap\ker A\longrightarrow L'(a,b)
+                    \xrightarrow{A} L(a,b)\longrightarrow0 .
+\]
+By Lemma~\ref{lem:slice} the kernel is free on the target. It is
+constant on the source. Its generators occur at the new source minimum, where the kernel equals $L'$.
+It therefore injects on zeroth cube homology, and the long exact sequence
+identifies the first homologies of $L'$ and $L$.
+
+The lifted diagram is an intersection of four increasing flags in $k^r$. The two
+target flags are coordinate flags, and the two source flags are inverse
+images of coordinate flags. Refine them to complete flags, ordering tied
+target coordinates arbitrarily. Restricting back is exact and sends
+principals to principals or zero. This can only lower the total minimal
+first Betti number.
+
+At a refined vertex with intersection $Z$, the four predecessor spaces
+are hyperplanes $H_i=\ker p_i$ in $Z$ or $Z$ itself. All lower corners
+are intersections. First homology is
+\[
+  \frac{\ker\bigl(\bigoplus_i H_i\xrightarrow{\,\sum\,} Z\bigr)}
+       {\langle\iota_i z-\iota_j z : z\in H_i\cap H_j\rangle},
+\]
+where $\iota_i$ inserts in slot $i$. A full predecessor kills the quotient
+by moving every vector to its slot. If all four hyperplanes coincide,
+use their common space. If three forms are independent, choose them as coordinates.
+The corresponding three slots have zero first homology, basis vector by
+basis vector. Their intersections with the fourth hyperplane span it,
+since the restricted forms still have rank at least two.
+
+Only rank two remains. Divide out the common kernel, whose constant
+cube is acyclic. In a plane, repeated lines are identified and distinct
+lines intersect trivially. With $q$ different lines the answer is $q-2$.
+There are at most four slots and only three lines over $\F_2$.
+
+Fix the two target positions with $l>0$ common indices. Each position
+must be attained by an active index. There are at most $l-1$ useful
+jumps in the third flag, since the first jump has dimension one. For
+each, as the fourth flag grows, the rank of the first three forms must
+jump from one to two at a contributing vertex. Indeed at least three
+lines are distinct. The fourth form is nonzero in the span of the
+first three, so restricting these to its kernel lowers their rank by
+one. The rank increases monotonically along the flag, hence this jump
+occurs at most once.
+
+If one index attains both target positions, assign the $l-1$ units to
+its pairs with the other indices. Otherwise use the pair attaining the
+two positions and the $l-2$ triples containing it. Their join determines
+the target positions uniquely. Thus there are at most
+$\binom r2+\binom r3=\binom{r+1}3$ units, each costing at most $c_k$.
+\end{proof}
+
+\smalltitle{A cancellation in one cube}
+Take births $(0,1),(1,0),(1,1)$ and columns
+$e_1+e_2+\epsilon e_3,e_1,e_3$ at $(2,2),(3,2),(3,2)$, with
+$\epsilon=0$ or $1$. At $((1,1),(3,2))$ the predecessors are
+$ke_1,ke_2,k(e_1+e_2+\epsilon e_3),0$. Pairwise intersections vanish.
+Changing $\epsilon$ from zero to one increases the dimension of their
+sum from two to three. The two multiplicities in degrees zero and one
+change from $(1,1)$ to $(0,0)$, with Euler characteristic zero in both
+cases (\ptg{III.01}, Example~5.2).
+
+\newpage
+\subsection{Attaining every value of the bound}
+For $r>0$ put $G=r+h$ and work in $k[z]_{<G}$. Use $p(z)=z-\lambda$
+with $\lambda\ne0,1$ when $|k|>2$, and $p(z)=z^2+z+1$ otherwise.
+Write $e=\deg p$. Give $z^{i-1}$ grade $(i,G+1-i)$ for $1\le i\le G$.
+For $1\le j\le r$ set
+\[
+ \begin{aligned}
+ d_j&=\lfloor(r-j)/e\rfloor,\qquad
+ w_j=(z-1)^{h+j-1}p(z)^{d_j},\\
+ t_j&=(2G+\lceil r/e\rceil-d_j,\ 2G+r+1-j).
+ \end{aligned}
+\]
+These columns have degree below $G$ and distinct vanishing orders at $1$. They
+are independent, and every birth strictly precedes every relation. Thus
+this minimal presentation has the specified $r,h$.
+
+Let $I=[l,u]$ be a consecutive interval of generator indices. Let
+$J=[L,R]$ be a consecutive interval of column indices with
+$R\in\{r,r-e,r-2e,\ldots\}$ positive. At their respective joins exactly
+the indices in $I,J$ are active. The column span consists of the
+polynomials of degree below $G$ divisible by
+$(z-1)^{h+L-1}p(z)^{(r-R)/e}$, by divisibility and dimension. The birth
+span consists of multiples of $z^{l-1}$ of degree below $u$. Coprimality
+therefore gives
+\[
+              \dim L(\vee I,\vee J)=(|I|+|J|-G)_+ .
+\]
+Here $\vee I$ means the join of the grades indexed by $I$, and
+$x_+=\max(x,0)$. Lowering a birth endpoint or the second target
+coordinate removes one index. Lowering the first target coordinate
+reduces the right endpoint by $e$, possibly emptying $J$. For the last
+partial group the positive-part formula still gives zero after the group
+is removed. Thus for
+$s=|I|+|J|-G$ the cube Euler characteristic is
+\[
+ \Delta_1^3\Delta_e(s_+)=
+ \one_{s=1}-\one_{s=2}-\one_{s=e+1}+\one_{s=e+2},
+ \qquad \Delta_a f(s)=f(s)-f(s-a).
+\]
+For fixed $R,s\ge1$ there are $\sum_{j=s}^R(j-s+1)$ such pairs, since
+$j=|J|$ fixes $J$. When $e=1$ the three successive weights are
+$1,-2,1$, so the absolute masses sum to
+\[
+                    \binom{r+2}3+2\binom{r+1}3+\binom r3=f_k(r).
+\]
+When $e=2$ the four weights have absolute value one. The increase from
+$r-2$ to $r$ is the contribution at $R=r$, namely
+\[
+          \binom{r+1}2+\binom r2+\binom{r-1}2+\binom{r-2}2
+                                  =2r^2-4r+4 \quad(r\ge2).
+\]
+Starting with $0,1$ gives $(r^3+2r)/3=f_k(r)$. The pairs of joins are
+distinct and strictly off the diagonal, so none of these signed masses
+can cancel another.
+
+For $h>0$ the terminal quotient is reduction modulo $(z-1)^h$.
+Consecutive monomials have image rank $\min(|I|,h)$ since $z$ is a unit
+there. The two source differences of this rank are $+1$ at singletons
+and $-1$ at intervals of length $h+1$. Only infinite hooks contribute
+to rank at a sufficiently late target. This forces $G+(G-h)=B$ more
+terms. Free generators handle $r=0$. Together with \eqref{eq:euler} and
+\eqref{eq:flag} this proves Theorem~\ref{thm:exact}, even for the maximum
+absolute mass after alternating cancellation.
+
+\newpage
+\subsection{Equality and the ambiguity at fixed grades}\label{sec:bricks}
+Order the birth and relation lists separately by increasing first coordinate.
+Here $h$ initially denotes the parity of $B$, which at equality will be
+the terminal dimension. In the following formula
+$k^I$ is the coordinate space on a consecutive interval of birth indices,
+and $A k^J$ the span of a consecutive interval of columns.
+
+\begin{theorem}[\ptg{III.01}, Theorems 10.2 and 11.1]\label{thm:bricks}
+Let $|k|>2$, $B=2m+h$, $m\ge2$, $h\in\{0,1\}$ and $G=m+h$.
+A minimal presentation attains $T_k(B)$ precisely when it has $G$ generators and
+$m$ independent columns, the grades in each list form an antichain,
+each relation is above all births, and for every nonempty $I,J$,
+\begin{equation}\label{eq:transverse}
+              \dim(k^I\cap A k^J)=(|I|+|J|-G)_+ .
+\end{equation}
+At fixed such grades the extremizers have identical rank invariants and
+complete relative Betti tables. Their endomorphisms are scalars, and
+there is no nonzero morphism between nonisomorphic members.
+\end{theorem}
+
+\smalltitle{How equality forces the flags}
+The parity formula and \eqref{eq:euler} force $m$ columns of rank $m$.
+The finite bounds in degrees $0,1,2$ are respectively
+$\binom{m+2}3,\,2\binom{m+1}3,\,\binom m3$ (\ptg{III.01}, Proposition~6.1).
+Their sum is attained, so each bound is an equality. In particular the
+four flags on $W$ give the maximum generator count. Theorem~10.1 there
+characterizes equality by completeness and intersection dimensions
+$(\sum a_i-3m)_+$ at levels of dimensions $a_i$. More generally the
+generator count of $s\ge2$ intersecting flags in dimension $m$ is at
+most $\binom{m+s-2}{s-1}$. For $s\ge3$ equality likewise requires
+complete flags and intersections of the least possible dimension.
+The proof slices by one flag and forces every generator on each slice to survive the preceding
+slice. Opposite orders on each pair of coordinate flags give the
+antichains. For $h=1$ the terminal image is an upset in the line $E/W$.
+With $l$ minimal grades its free resolution has $l$ generators and $l-1$
+adjacent relations. The required $2G-1$ terms force $l=G$.
+Intersecting prefixes and suffixes now gives \eqref{eq:transverse}.
+Taking $J$ a singleton and $|I|=G-1$ forces both extreme entries of every
+column to be nonzero. Homogeneity puts the relations above all births.
+The flag geometry has classical precedents in permutation arrays
+\cite{BV} and the field-size constraints in universally decodable
+matrices \cite{GV}.
+
+\smalltitle{What the tables forget}
+For $x\le y$, let $I_x,J_y$ be the active birth and relation indices
+at the respective grades. By \eqref{eq:transverse} the transport rank is
+$\min(|I_x|,G-|J_y|)$. The differences of Section~3.2 give, at the joins
+of $I,J$,
+\[
+       \beta_p^{\mathrm{rk}}(\vee I,\vee J)=
+               \binom2p\,\one_{\{|I|+|J|=G+p+1\}}\qquad(0\le p\le2).
+\]
+Indeed the first layer exhausts degree zero and the absolute Euler mass
+exhausts the total. No contributing pair is diagonal, since a relation
+at the join of all births would precede every other relation.
+The terminal labels for $h=1$ are the individual births and the joins
+of neighbouring births in degrees zero and one respectively.
+
+\newpage
+A morphism on these fixed grades is a diagonal map $D$ on the birth
+generators satisfying $Dw_j=c_jw'_j$ for all $j$, since at its own
+grade only column $j$ is active. Every column has nonzero first entry,
+and every row has a nonzero entry. For $h=1$ the latter follows since the
+column span is a hyperplane whose normal has full support by
+\eqref{eq:transverse}. If $D_{11}=0$ then all $c_j$ vanish, so $D=0$.
+Otherwise all $c_j$ are nonzero and $D$ is invertible. For an
+endomorphism $c_j=D_{11}$ for every $j$, forcing $D=D_{11}\mathrm{id}$.
+
+Isomorphism thus amounts to invertible row and column scalings.
+For $h=0$ the first $m-1$ columns span a hyperplane containing no
+coordinate axis, by \eqref{eq:transverse}. Scale rows to carry it to
+$\sum x_i=0$ and then scale columns to make the first row all ones.
+The first $m-1$ column sums vanish, leaving $(m-1)^2$ parameters.
+For $h=1$ carry the entire column span to $\sum x_i=0$ and use the
+basis of successive differences $e_i-e_{i+1}$. Normalizing the first row in
+these coordinates leaves $m(m-1)$ parameters. In both cases the remaining
+conditions are open rank tests, nonempty by the polynomial examples. These are algebraic dimensions. For instance, over $\F_3$ there
+is just one even class and there are $2^{m-1}$ odd classes at fixed
+grades (\ptg{III.01}, Corollary~11.2). The opening example is the
+case $m=2,h=0$. Its four degree-zero and two degree-one hooks
+are independent of $\lambda$.
+
+\subsection{More parameters and a different input size}
+For $d\ge2$ and $N=g+r$, the same quotient gives
+\[
+           \br(M)\le 2^{2d-2}gN^{d-2}(N^d+1)
+                              \quad(g>0).
+\]
+Freeze $d-2$ source coordinates and all target coordinates, keeping two
+source coordinates free. Filter by adding frozen points in reverse order.
+Each quotient is a free slice tensored with a simple at one frozen point.
+Resolve each chain simple by its principal and that of its successor,
+then tensor the resolutions. The extra target top needs only one extra
+edge at the old maximum. Summing the resulting budgets gives the bound.
+
+With a minimal presentation, $N\le B$ gives the exponent $2d-1$.
+The lower construction in \ptg{III.01}, Theorem~1.1, attains order
+$B^{2d-1}$ in every degree $0,\ldots,2d-2$ simultaneously, for all
+sufficiently large $B$ over every field. It uses jets at $2d$ distinct points, after a bounded scalar
+extension if needed. Locally the kernel cube becomes a graded Koszul
+complex on $2d$ linear forms in two variables. Two independent forms
+leave an exterior algebra on $2d-2$ generators. For each degree the
+contributing boxes lie on a level set fixing the sum of $2d$
+coordinates, leaving $2d-1$ choices of coordinates free. In degree $p$ each such box contributes
+$\binom{2d-2}{p}$ dimensions over the extension field. Restriction of
+scalars multiplies both the presentation size and these dimensions by
+the extension degree, bounded in terms of $d$.
+
+Dense columns may be expensive to realize simplicially. For a filtration
+on $[n]^d$ with $S$ nonempty simplices, \ptg{III.02}, Theorems~1.1 and
+6.1, bound the number of hooks in the minimal rank-exact resolution
+by $2^{2d-2}S[n(n+1)]^{d-1}$.
+If each simplex has a least grade, one may compress to $n\le S$.
+Separate sparse examples with $n=S$ force order $S^{2d-1}$ in every
+resolution degree of first homology, even when at most one simplex
+enters along each cover. This is an output bound for that input model.
+For multicritical filtrations the grid length remains in the estimate.
+
+\newpage
+\section{Signed Betti lists and line matchings}\label{sec:signed}
+Now retain the grades of the minimal \emph{ordinary} free resolution, separated
+by parity into lists $\beta^+,\beta^-$. For two finitely presented
+modules on $\R^d$, form the crossed lists
+\[
+ A=\beta^+(M)\sqcup\beta^-(N),\qquad
+ B'=\beta^+(N)\sqcup\beta^-(M).
+\]
+Their signed bottleneck cost $\db(M,N)$ is the minimum, over bijections
+of occurrences, of the largest $\ell^\infty$ displacement. Unequal
+sizes give infinity. Keep common grades on both sides.
+
+On a line $p+tv$ with $v_i\ge1$ and $\min_i v_i=1$, use ordinary
+barcode bottleneck distance in time, allowing a finite bar to be
+deleted for half its length. The supremum over these lines is the
+matching distance $\dm$. Let $\delta$ be the supremum on the smaller
+family $v=\one$. Oudot and Scoccola \cite[\S9]{OS} ask for a uniform
+bound on $\db/\dm$.
+
+\begin{theorem}[\ptg{III.03}, Theorems 2.3 and 3.2]\label{thm:signed}
+If $\dm(M,N)<\infty$, both crossed lists have the same size $K$.
+The cost is zero for $K=0$. For $K\ge1$,
+\[
+                  \db(M,N)\le 2K\delta\le 2K\dm(M,N).
+\]
+For free inputs the factor is $2K-1$. Both factors are best possible
+for each $K\ge1$, every field and every $d\ge2$.
+\end{theorem}
+
+\subsection{From separate orderings to one bijection}
+For a finite list $X$ write $C_X(p)=\#\{a\in X:a\le p\}$, with
+multiplicity, and abbreviate $p+h\one$ to $p+h$. Suppose lists $X,Y$ of
+size $K$ obey, for all $p$,
+\begin{equation}\label{eq:counts}
+          C_X(p)\le C_Y(p+h),\qquad C_Y(p)\le C_X(p+h).
+\end{equation}
+In each coordinate sort the combined list and cut after every gap
+strictly larger than $h$. At a vector of right endpoints of the resulting
+runs, shifting by $h$ changes neither count. Thus the counts agree at
+all such vectors. Taking successive differences gives equal multiplicities
+in every product of runs. Pair within these products. A run has at most
+$2K$ entries, so each pair costs at most $(2K-1)h$.
+
+For free modules all bars are immortal. On a diagonal, pair the sorted
+entrance times. Feasibility at cost $h$ on all diagonals is equivalent
+to \eqref{eq:counts}, by counting entrances before or at each time.
+Since $p+hv\ge p+h$, these same inequalities suffice on every normalized
+line. This proves the upper bound for free inputs. The pairings on
+different lines can be unrelated. The products of runs give one
+bijection valid in the ambient space.
+
+\smalltitle{The effect of cancellation}
+On the line, take $M$ to be the sum of intervals $[2j,2j+2)$ for
+$0\le j<K$, with $N=0$. Each bar can be deleted at cost one.
+Cancelling equal grades in the crossed lists leaves just the two
+endpoints $0,2K$. The remaining lists have size one but cost $2K$.
+Thus no bound depending only on the retained size holds, even on the
+line (\ptg{III.03}, Corollary~3.5).
+
+\newpage
+\subsection{Moving the odd occurrences}
+Finite matching distance gives equal eventual dimensions by counting
+immortal bars on one diagonal. The Euler identity
+$C_A(p)-C_{B'}(p)=\dim M_p-\dim N_p$ then gives equal list sizes.
+
+On a diagonal mark every barcode birth in the projected even list
+and every finite death in the projected odd list, separately for each
+module. Indeed, at an event time the cokernel of the transition is
+spanned by the new generators, and an old vector dying there is
+represented modulo old relations by a combination of new relations.
+The numbers of births and deaths are therefore bounded by the available
+degree-zero and degree-one entries, even at simultaneous events. The
+remaining two lists for each module agree by taking differences of
+the Euler identity along the line.
+
+Lower every odd occurrence in $A,B'$ by $\delta\one$. Its entrance
+time on each diagonal decreases by $\delta$. In a barcode matching of
+cost at most $\delta$, pair matched births across the lists and matched
+deaths in reverse order. A deleted bar of length $\ell\le2\delta$
+pairs with its own shifted death at cost $|\ell-\delta|\le\delta$.
+Unused equal entries of opposite parity now cost $\delta$. This pairs
+the projected lists within $\delta$ on every diagonal. Apply
+\eqref{eq:counts} and the run argument. Restoring the shifts adds at
+most $\delta$ per pair because the two restoration vectors differ by
+at most $\delta$ in sup norm. This proves the $2K$ bound.
+
+\subsection{One relation changes the optimum}
+For $K\ge2$ choose $L>2K$ and use the grades
+\[
+ b=(0,L),\quad c=(2K,L),\quad a_j=(2j,0),\quad
+ u_j=(2j-1,0)\quad(1\le j<K).
+\]
+Generate $M$ at $b,a_1,\ldots,a_{K-1}$ and identify the generators at
+$b,a_{K-1}$ by one relation at $c$. Take $N$ free on the $u_j$.
+The column is injective and the presentation minimal. The grade $b$
+forces cost $2K$, attained by pairing it with $c$ and using equal
+indices elsewhere.
+
+Let $\tau(x)=\max_i\big((x_i-p_i)/v_i\big)$ be entrance time on any normalized
+line and put $T_j=\tau(a_j)$, $T_0=\tau(0)$. The only possible finite
+bar runs from $\max(\tau(b),T_{K-1})$ to $\tau(c)$, a gap at most two.
+The immortal births of $M$ replace $T_{K-1}$ by
+$\min(\tau(b),T_{K-1})$. Their $j$th sorted value lies in
+$[T_{j-1},T_j]$, within one of $\tau(u_j)$. The diagonal through $b$
+sees the finite bar of length two, so $\delta=\dm=1$.
+
+For free sharpness omit the relation and add a generator at $(2K-1,L)$
+to $N$. Each horizontal prefix pairs in the first coordinate within one,
+but $b$ forces cost $2K-1$. This works also for $K=1$. For the general
+bound at $K=1$ use $H(0,2\one)$ against zero. Appending common zero
+coordinates preserves the planar witnesses in higher dimensions.
+
+\smalltitle{Finite transport exponents}
+Let $\widehat W_p$ minimize the $\ell^p$ norm of the list of pairwise
+$\ell^p$ displacements over the same bijections. For $1\le p<\infty$
+and $d\ge2$, \ptg{III.03}, Theorem~4.1, gives
+\[
+  \left(\sum_{j=1}^{K}(2j-1)^p\right)^{1/p}
+      \le\sup_{0<\dm<\infty}\frac{\widehat W_p}{\dm}
+      \le 2d^{1/p}K^{1+1/p}.
+\]
+The upper bound is immediate from Theorem~\ref{thm:signed}. For the
+lower bound a separate free family forces many large displacements.
+Even after division by $K^{1/p}$ the worst ratio grows linearly in $K$.
+
+\newpage
+\section{Interleaving entire sums}\label{sec:hooks}
+A delay $h\ge0$ interleaves $M,N$ if there are natural maps
+$f_p:M_p\to N_{p+h}$ and $g_p:N_p\to M_{p+h}$ satisfying
+\[
+       g_{p+h}f_p=M[p,p+2h],\qquad f_{p+h}g_p=N[p,p+2h].
+\]
+Write $\di$ for the infimum of feasible delays. These equations allow
+a map to mix summands. The bottleneck distance $d_{\mathrm B}$ of two
+interval barcodes uses partial matchings, charging $\di$ on
+pairs and distance to zero on unmatched intervals.
+
+\subsection{A quotient from hooks to rectangles}
+For finite $a,b$ with $a_i<b_i$ for every $i$, write
+$R(a,b)=k_{\prod_i[a_i,b_i)}$. The maps from $H(a,b)$ to $R(a,b)$
+which forget everything outside the box are natural surjections.
+
+\begin{theorem}[\ptg{III.04}, Theorem 1.1]\label{thm:hooks}
+Let $H_A,H_B$ be arbitrary algebraic sums of such hooks, and $R_A,R_B$
+the corresponding rectangle sums. Every $h$-interleaving of $H_A,H_B$
+induces one of $R_A,R_B$. No length hypothesis is needed.
+\end{theorem}
+\begin{proof}
+A nonzero component $H(a,b)\to H(c,e)[h]$ must be nonzero at $a$,
+since $a$ generates the source. Thus $c\le a+h$. Naturality to $b$
+forces $e\le b+h$ since the target is already born and the source has
+vanished. If $p$ is active in the hook but outside its rectangle, then
+$p_i\ge b_i$ for some $i$. Hence $p_i+h\ge e_i$. This component
+preserves the quotient kernel. Apply the argument to each inclusion and
+projection, using the finite support of each vector in an algebraic sum.
+The descended maps are unique by surjectivity, so compositions and
+both returns descend.
+\end{proof}
+
+This answers the question after Lemma~4.6 of \cite{BOOS}. The printed
+implication goes from rectangles to hooks. Its failure was already
+recorded in \cite{Sc}. In the field-independent example of \ptg{III.04},
+Proposition~5.1, take squares of side five with lower corners $(s,-s)$,
+using $s=-2,-1,2$ on the left and $s=0,2,3$ on the right. Then
+\[
+                    \di(R_A,R_B)=2,\qquad \di(H_A,H_B)=5/2 .
+\]
+For the hook lower bound, the return from $p=(-1,2)$ has rank at least
+two on the left for $h<5/2$, but the right fibre at $p+h$ has dimension
+at most one. At $5/2$ both returns vanish.
+
+For the rectangles, use the displayed order of offsets. Give the two
+maps the following scalars on the corresponding overlaps at delay two,
+with sources indexing columns,
+\[
+      F=\begin{pmatrix}1&1&-1\\0&0&1\\0&0&1\end{pmatrix},
+      \qquad
+      G=\begin{pmatrix}1&0&0\\1&0&0\\1&1&1\end{pmatrix}.
+\]
+Every nonzero entry connects offsets differing by at most two.
+This gives natural maps and covers each diagonal return on every
+incident edge. The diagonal entries of $GF,FG$ are one. After a shift
+by four distinct offsets on the same side have disjoint supports, so
+off-diagonal returns vanish. Below two the left corner $(-2,2)$ cannot
+reach any right bar and still has live return. Every square survives
+the double shift at delay two.
+
+\newpage
+\subsection{A planar convex realization}\label{sec:convex}
+A geometric restriction on each bar need not control the cost of a
+bijection of bars. Botnan and Lesnick \cite[Conjecture~9.2]{BL} asked
+whether a constant depending on dimension suffices for convex intervals.
+Here an interval is order convex and connected by paths of comparable
+points. We additionally impose Euclidean convexity.
+
+\begin{theorem}[\ptg{III.05}, Theorem 1.1]\label{thm:convex}
+For each odd $C\ge3$ and every field there are two finite sums of
+planar compact convex polygon indicators with
+\[
+           \di(M,N)=d_{\mathrm H}(\mathcal B_M,\mathcal B_N)=1,\qquad
+           d_{\mathrm B}(\mathcal B_M,\mathcal B_N)=C .
+\]
+Here $d_{\mathrm H}$ permits reuse of partners. The polygons can have
+rational vertices. Finiteness concerns the lists of bars.
+\end{theorem}
+
+\begin{proof}[Proof using the matrix obstruction]
+Use the inverse matrices of Ren \cite[Theorem~1]{Ren}. On the two sides
+of a bipartite graph draw the arcs $x_i\to y_j$ and $y_j\to x_i$ for
+nonzero entries $A_{ji}$ and $(A^{-1})_{ij}$, respectively. There is no
+perfect matching using walks of length at most $C-2$ in both directions.
+This is the external input. Truncate directed distances at $C$, assigning
+$C$ also to unreachable pairs. Index the vertices by $1,\ldots,r$ and put
+$a_v(i)=\min\{C,d(i,v)\}$. The triangle inequality, with equality in
+the following maximum at $i=v$, gives
+\[
+                      \max_i(a_w(i)-a_v(i))=a_w(v).
+\]
+
+Here is a polygon for each label $a\in[0,C]^r$. Set $q_i=i/(4r)$,
+$\eta=1/(64r^2(C+1))$, $u=(x-y)/2$ and $t=(x+y)/2$. Intersect the square
+$[-1,2]^2$ with the half-planes
+\[
+              L_i=t+2q_i u+q_i^2\ge\eta a_i,
+\]
+then dilate by $\eta^{-1}$. All the $L_i$ increase in both original
+coordinates. Before dilation each support is an upset clipped by the
+common upper corner $(2,2)$, hence an order-convex interval. A diagonal shift
+$\eta h$ adds $\eta h$ to every $L_i$. At $(u,t)=(-q_i,q_i^2+\eta a_i)$
+the $j$th value is $(q_i-q_j)^2+\eta a_i$. Thus each constraint has
+its own witness below the common point $(1,1)$, since
+$(q_i-q_j)^2>\eta C$ for $i\ne j$.
+
+For $0\le h\le2C$ the shifted Hom space from label $a$ to $b$ has
+dimension one if $b\le a+h$, and zero otherwise. Indeed the overlap is
+closed under coordinatewise maxima, so a map has one scalar there.
+A failed constraint forces zero by naturality from its witness. When
+allowed, the identity on the overlap is natural by the common upper cut.
+The common point and its shifts through $2C$ detect composition.
+
+The inverse matrices now interleave at one. No cross map exists below
+one, since distances between opposite vertices are positive integers.
+An individual pair costs $\max(a_w(v),a_v(w))$, by the two Hom
+conditions and the common point. Every vertex has a reciprocal neighbour
+by the diagonal identities of the inverse products. This gives the
+Hausdorff equality. A matching below $C$ would require odd path
+lengths at most $C-2$ both ways, since deletion is impossible. At $C$
+all opposite pairs match.
+\end{proof}
+
+\newpage
+\section{What simultaneous tests recover}\label{sec:tests}
+An interleaving has consequences even at pairs of grades on which it is
+far from an isomorphism. Write $I_X(x,y)=\im X[x,y]$ for $x\le y$.
+If $X,Y$ are $h$-interleaved, the arrow of $Y$ on the larger window
+factors as
+\[
+        Y_{x-h}\xrightarrow{g} X_x \longrightarrow X_y
+                                  \xrightarrow{f}Y_{y+h}.
+\]
+Its rank is at most $\dim I_X(x,y)$. At equality, $f_y$ identifies
+$I_X(x,y)$ with $I_Y(x-h,y+h)$. Do this in both orientations, inverting
+the identification when $Y$ is inner. Order the pairs of windows by
+simultaneous increase of all four endpoints. On the equal-rank pairs
+the identifications give a \emph{single} natural isomorphism. In the mixed
+case, for instance, $y+h\le y'$ and the composite
+$X_y\to Y_{y+h}\to Y_{y'}\to X_{y'+h}$ is the prescribed transport by
+the return equation.
+
+Let $\deq$ be the infimal delay satisfying both rank inequalities and
+this simultaneous isomorphism condition. On pointwise finite-dimensional
+modules it is an extended pseudometric. If $\dim X_p\le r$ at all grades,
+\[
+               \deq(X,Y)\le\di(X,Y)
+                   \le \big(3r+1+(r\bmod2)\big)\deq(X,Y).
+\]
+For the inverse estimate, \ptg{III.06}, Theorem~1.2, takes windows
+$[p-jh,p+jh]$ in alternating modules, starting with $X$. The $r+2$
+ranks for $0\le j\le r+1$ decrease weakly from at most $r$. Two
+consecutive ranks must agree. Comparing these selected windows at
+sufficiently separated grades gives the stated delay. The uniform bound
+is imposed on one input.
+
+\subsection{One occurrence on each side}
+On a finite poset $P$ consider a matrix of maps
+\begin{equation}\label{eq:width}
+ \Psi_c(X):\bigoplus_{v\in S} X_v\longrightarrow\bigoplus_{w\in T} X_w,
+ \qquad (\Psi_c(X))_{wv}=c_{wv}X[v,w]\quad(v\le w),
+\end{equation}
+with all other entries zero. The sets $S,T$ may overlap, but neither
+contains repetitions. Call its rank a \emph{width-one test}. The opening
+determinant is an example. A diagram is thin if each fibre
+has dimension at most one. General rank formulas for interval multiplicities are
+available \cite{AL}. Here the restriction on copies of each vertex
+will control how much rank can be lost in one comparison.
+
+\begin{theorem}[\ptg{III.42}, Theorem 5.1 and Corollary 5.3]\label{thm:thin}
+For two finite sums of thin diagrams, equality of the ranks in
+\eqref{eq:width} for every coefficient array is equivalent to natural
+isomorphism over $k$. Identities and cover arrows suffice. The coefficients
+may be taken in $k$ for $|k|>2$. For $k=\F_2$ take coefficients in
+$\F_4$ and extend the spaces for the tests.
+\end{theorem}
+
+Whether binary coefficients alone handle every pattern remains open here.
+For sums of interval indicators, zero and one suffice (\ptg{III.42},
+Theorem~1.1). On a connected probe with at least two vertices, take a
+spanning tree of the comparabilities from nonmaximal to maximal vertices.
+Write $r_U$ for the test rank on its induced forest on $U$. On an
+interval summand this is the matching number after restriction to the
+interval, since a forest has at most one perfect matching. Leaf removal
+gives $\sum_U(-1)^{|U|}r_U$ equal to the number of intervals containing
+the probe. Singletons use dimension tests.
+
+\newpage
+\subsection{Separating a pattern over a finite field}
+Split a thin diagram along connected components of its nonzero covers.
+For a connected component take a row and column copy of each occupied
+vertex, joined by its identity. Add an edge for every nonzero cover map.
+This is a connected bipartite pattern. Two scalar arrays on it represent
+isomorphic diagrams exactly when they differ by invertible row and column
+scalings. The identity edges force reciprocal changes at each vertex.
+
+\begin{proof}[Finite-field proof of Theorem~\ref{thm:thin}]
+Let $k=\F_q$, $q>2$. Fix a target pattern $E$ with row and column sets
+$R,C$ and nonzero target entries $h_{ij}$. On these edges let $a$ be the
+entries of any other summand, filling missing entries with zero. For
+$y\in k^E$ put $A_a(y)=(a_{ij}y_{ij})$, zero off $E$,
+$\ell(y)=\sum h_{ij}y_{ij}$, and
+$w(y)=\one_{\ell(y)=0}-\one_{\ell(y)=1}$. We claim
+\begin{equation}\label{eq:selector}
+       \sum_y w(y)(|C|-\rk A_a(y))
+                     \equiv\one_{\{h\sim a\}}\pmod{q-1},
+\end{equation}
+where $\sim$ denotes row and column scaling on $E$.
+
+A space of dimension $s$ contains $1+q+\cdots+q^{s-1}\equiv s$
+lines modulo $q-1$. Sum first over lines $[x]$ of $k^C$. On
+$\{y:A_a(y)x=0\}$ the two fibres of $\ell$ cancel unless $\ell$
+vanishes identically there. In that case the contribution is a power of
+$q$, congruent to one. Vanishing means that $\ell$ factors through
+$y\mapsto A_a(y)x$, or $h_{ij}=u_i a_{ij}x_j$ on every edge. All
+factors must be nonzero, and connectedness determines the line $[x]$
+uniquely if it exists. This proves \eqref{eq:selector}.
+
+Natural isomorphisms preserve test ranks by invertible changes on the
+source and target. Conversely suppose all test ranks agree.
+If the lists of connected types differ, subtract their multiplicities
+and divide by the common divisor to obtain a primitive integer relation
+among rank functions. Fix a prime dividing $q-1$ and a type of maximal
+support among coefficients nonzero modulo that prime. Apply
+\eqref{eq:selector} to its pattern. Constants cancel since $\sum w=0$.
+Missing edges give zero, strict superpatterns have vanishing coefficients
+modulo the prime, and at equal support only the chosen type contributes.
+This contradicts the relation. For binary input apply the proof over
+$\F_4$. A scaling between base-field arrays descends by fixing one row
+factor and propagating along a spanning tree.
+\end{proof}
+
+For infinite fields \ptg{III.42}, \S5, uses the linear independence of
+indicators of distinct subspaces. A maximal subspace in a finite relation
+contains a point outside the others. This permits a functional in each
+column which selects constraints annihilated by the target column.
+Successive applications impose exactly the row and column scalings
+above, with connectivity again leaving one common scalar.
+
+\smalltitle{Separation and query count}
+On a star with $r\ge2$ sources and sink $o$, take sums of the indicators
+of $S\cup\{o\}$ with multiplicities $m_S$, $S\subseteq[r]$. Given
+dimensions and individual ranks, the exact worst-case deterministic
+query count for $m_{[r]}$ is $2^r-r-1$ (\ptg{III.42}, Theorem~7.1).
+After pivoting on identities each test gives at most one new number
+$f_Y=\sum_{S\cap Y\ne\varnothing}m_S$. Inclusion--exclusion uses all
+nonsingleton $Y$. Conversely, starting with all $m_S=1$, add
+$(-1)^{|S\cap Y|}$ to each $m_S$ with $S\supseteq[r]\setminus Y$.
+For $|Y|\ge2$ this changes $m_{[r]}$ and only $f_Y$ among the observations.
+Hence every such query is necessary, even adaptively.
+
+\newpage
+\subsection{One distinguishing test bounds the cost of stabilization}
+Now use bounded-support diagrams on $\R^d$ with finite-dimensional fibres,
+constant up to coherent isomorphism on the left-closed, right-open cells
+of finite rectangular grids. Allow different grids for the inputs and
+the common auxiliary $Z$. Write $jX=X^{\oplus j}$, and put
+\[
+ \mass(X)=\int_{\R^d}\dim X_p\,dp,\quad
+ \normD(M,N)=\inf_{j\ge1}\liminf_{e\downarrow0}\frac e j
+  \inf_{jM\oplus Z\,\simeq_e\, jN\oplus Z}\mass(Z),
+\]
+where $\simeq_e$ means an $e$-interleaving. Thus the same $Z$ is added
+on both sides (\ptg{II.32}). Set $\rho=\di(M,N)$.
+
+\begin{theorem}[\ptg{III.41}, Theorem 1.1 and \ptg{III.42}, Theorem 8.1]
+For $d\ge1$ one has
+$\normD(M,N)\ge\rho^{d+1}/(4(d+1))$.
+The bound doubles if all ranks on arrows $p\le p+t\one$ agree, or if
+both inputs are finite sums of thin diagrams.
+\end{theorem}
+
+\begin{proof}[Proof for thin sums]
+Let $E_tX(p)=\im X[p-t,p+t]$ and $r_t(X,p)=\dim E_tX(p)$. At radius
+$t$ sample this image diagram on $z+g(t)\Z^d$ for positive measurable
+spacing $g$. Denote nonisomorphism of the two samples by $I(t,z)=1$,
+and set $I=0$ otherwise. Each comparison reduces to a finite box. For
+a mismatch choose a distinguishing test by Theorem~\ref{thm:thin}, since
+images and restriction preserve thinness. Denote its rank at radius
+$s$ on the same lattice by $R_s(X)$. Then
+\[
+ 0\le R_t(X)-R_{t+e}(X)
+   \le\sum_{p}\big(r_t(X,p)-r_{t+e}(X,p)\big).
+\]
+Indeed first restrict inputs to $J_p=\im X[p-t-e,p+t]$, then transport
+outputs to $p+t+e$. Every incoming image at $p$ after the first step
+lies in $J_p$, since its source $v$ satisfies $v\le p$. The two losses
+are bounded by $r_t(X,p)-\dim J_p$ and $\dim J_p-r_{t+e}(X,p)$.
+Each space occurs at most once on each side. For $X\simeq_e Y$ the longer test factors through the
+shorter test of $Y$ by the two crossings, giving $R_{t+e}(X)\le R_t(Y)$.
+
+For $X=jM\oplus Z$, $Y=jN\oplus Z$, a mismatch gives rank difference
+at least $j$. Use the larger rank first, divide by $j$, and integrate
+the drop bound. Unfolding the lattice and telescoping in $t$ gives
+\[
+ \int_0^\infty\int_{[0,g(t))^d}I(t,z)\,dz\,dt
+        \le e\big(\mass(M)+\mass(N)+\mass(Z)/j\big).
+\]
+Only the mismatch indicator is integrated. Its measurability follows by
+partitioning endpoint grades into grid cells in each finite box and
+exhausting the lattice. The module $X$ is $t$-interleaved with $E_tX$
+by projection onto the image and inclusion. A sample isomorphism
+therefore gives $\rho\le2t+g(t)$ by order-preserving rounding up to
+the lattice between the two erosions. For $0<u<\rho$ set $g(t)=u-2t$ on $(0,u/2)$ and one elsewhere.
+The integral is at least $\int_0^{u/2}(u-2t)^d\,dt=u^{d+1}/(2(d+1))$.
+Take the indicated infima and lower limit, then let $u\uparrow\rho$.
+\end{proof}
+
+\smalltitle{General inputs}
+The longer proof in \ptg{III.41}, \S\S3--5, moves the lattice along
+the diagonal and tracks the summands of the auxiliary on successive
+time intervals. Theorem~5.3 there bounds the same integral by
+$\normD+\int_0^\infty\!\int_{\R^d}|r_t(M,p)-r_t(N,p)|\,dp\,dt$.
+The second term is at most $\normD$ by telescoping, and vanishes under
+the diagonal rank hypothesis. This accounts for both constants.
+
+\newpage
+\section{A tensor that remembers its input labels}\label{sec:cup}
+For a finite metric space $X$ let $X_t$ be its Vietoris--Rips complex
+at diameter threshold $t$, empty for $t<0$. Cohomology is contravariant.
+For $a,b\ge c$ consider the transported product \cite{Cup}
+\[
+  T_X(a,b;c):H^1(X_a;k)\otimes H^1(X_b;k)\longrightarrow H^2(X_c;k),
+               \qquad x\otimes y\longmapsto x|_c\smile y|_c .
+\]
+In an $h$-interleaving of graded algebra diagrams, map the delayed
+inputs of $X$ to $Y$ at $a,b$, multiply at $c$, then cross back to $X$
+at $c-h$. Naturality and the returns give $T_X(a+h,b+h;c-h)$.
+Thus every $F$ monotone under independent linear maps into the inputs
+and out of the output satisfies
+\begin{equation}\label{eq:cup}
+      F(T_X(a+h,b+h;c-h))\le F(T_Y(a,b;c))
+\end{equation}
+and its reverse with $X,Y$ exchanged.
+
+\smalltitle{The external spectral input}
+Use a compatible Euclidean spectral system over $k$ as in
+\cite[Theorems~1.1 and 5.3, Proposition~5.2]{ETG}. Put the two inputs
+and output at the vertices of a triangle with distances
+$(d_{13},d_{23},d_{12})=(0.99,0.50,0.51)$. The semiperimeter is one.
+A wire of dimension $n$ between sites $i,j$ has value $n^{d_{ij}}$.
+Values add on direct sums split at every site. Copying an $r$-valued
+basis label already shared at sites $1,3$ to site $2$ increases
+$\log_2 F$ by at most $(1-d_{13})\log_2 r$.
+
+\smalltitle{The transfer}
+For a bipartite graph with $r$ rows of degrees $d_i>0$, let
+$T_G=\sum_{ij\in E(G)} e_i^*\otimes f_j^*\otimes g_{ij}$ with independent
+output vectors. Embed the output in the basis labelled by $(i,j)$.
+The coefficients vanish unless the first and third sites agree on $i$,
+so the copying hypothesis holds. Copying $i$ splits the tensor into row
+wires at every site. Forgetting the copy is a restriction. Thus
+\[
+              r^{-1/100}\sum_{i=1}^r\sqrt{d_i}
+                  \le F(T_G)\le\sum_{i=1}^r\sqrt{d_i}.
+\]
+Use neighbourhoods $\{1,2\},\{1,3\},\{1\}$. The transpose has row
+degrees $3,1,1$, and
+\[
+        F(T_G)\ge 3^{-1/100}(1+2\sqrt2)>2+\sqrt3\ge F(T_{G^\top}).
+\]
+The strict step follows from $1.012^{100}>3$, $1.414^2<2$ and
+$1.733^2>3$. The flattening ranks agree at $(3,3,5)$.
+Over $\F_q$ the individual analytic ranks
+\mbox{$-\log_q\Pr[T(x,y)=0]$} also agree by exchanging
+the two independent uniform inputs.
+
+
+\smalltitle{Realization and a simpler test}
+In the 64-point Euclidean pair of \ptg{I.S04}, Theorem~1.3, the Rips
+stage $[2050,2051)$ is modelled by a union of coordinate two-tori
+carrying the alternating product
+$(u_i v'_j-u'_i v_j)_{ij\in E(G)}$. The stage $[2051,2052)$ retains
+the left circles. Restricting the first input from that stage gives the displayed
+graph tensor, up to zero padding, and its transpose for the other cloud.
+At $a=2051$, $b=c=2050.5$ these stages persist in \eqref{eq:cup} for
+$0\le h<1/2$. The algebra comparison therefore costs at least $1/2$.
+The homotopy interleaving constructed in \ptg{I.S04}, \S4,
+attains this lower bound.
+
+An elementary contraction also distinguishes them. Fix the first input.
+The rank counts the neighbours of its support, so rank at most one occurs
+on one line for $G$ and on two lines for $G^\top$. Joint analytic ranks
+separate the pair over finite fields
+(\ptg{I.S04}, Proposition~8.3).
+
+\newpage
+\section{Formal statements and their scope}\label{sec:formal}
+\begingroup
+\raggedright
+The accompanying development uses Lean 4.32.0 with mathlib revision
+\code{81a5d257c8e410db227a6665ed08f64fea08e997}. Paths below start
+in \code{lean/src/III/} in the research edition. The declaration
+register is \code{lean/modules.json}. Records in
+\code{evidence/lean/III/} document kernel replay against the listed imports.
+
+\smalltitle{The planar comparison}
+In \code{CellularLean/Bridge/BOOS.lean},
+\code{TensorTDA.Cell.cubic_comparison} takes a free presentation, a finite
+set of ordinary degrees containing $0,1$, and a hook resolution by
+right-minimal covers. The maximum over finite sets of relative degrees occurs on
+$\{0,1,2\}$. It is at most six times the cube of the specified ordinary
+count. No live labels occur above degree two. Right minimality requires an endomorphism over the outgoing map
+to be bijective on every fibre. The same file proves \code{FreePresentation.construct} and
+\code{FreePresentation.compare} in the namespace \code{TensorTDA.Cell}.
+For a homogeneous matrix directly, \code{CellularLean/CellResult.lean}
+gives \code{TensorTDA.Cell.real_cubic}. The grade plane has one extra
+top with zero target fibre. A label $(u,v)$
+has effective death $u\vee v$. Empty labels contribute zero and repeated
+live labels retain their multiplicity.
+
+The passage from the abstract minimal resolutions of \cite{BOOS} to
+these presentation and cover data uses the external existence and
+classification statements. In \code{FlagLean/PlanarFourFlags.lean},
+\code{TensorTDA.Flag.planar_four_flags} and
+\code{TensorTDA.Flag.planar_four_flags_binary} address the local homology sum \eqref{eq:flag}. The passage to global
+extrema, the attaining examples and Theorem~\ref{thm:bricks} are paper
+arguments.
+
+\smalltitle{Lists and interleavings}
+In \code{SignedLean/}, the files \code{SignedMatching.lean} and
+\code{SignedParity.lean} give \code{match_of_countShift} and
+\code{signed_count_bound} in \code{TensorTDA.Signed}. The latter assumes
+the shifted count inequalities. Passing from a module resolution to the
+lists on every line still requires the argument of Section~\ref{sec:signed}.
+\par\smallskip
+Theorem~\ref{thm:hooks} corresponds to
+\code{HookDescent.hooks_to_rectangles} in
+\code{HookLean/HookDescent/Core.lean}.
+In \code{ConvexLean/ConvexCompact.lean},
+\code{TDA.ConvexPlanar.exact_compact_gap} proves the two exact
+interleaving and bottleneck thresholds using the earlier
+\code{TDA.inverse_counterexample}. The Hausdorff calculation is separate.
+
+\smalltitle{Window comparisons and separation}
+In \code{TightLean/TightWindows.lean} the namespace
+\code{PTG.TightWindows} uses \code{dW} for $\deq$ and proves
+\code{dW_le_dI} and \code{dI_le_factor_dW}.
+The proof of \eqref{eq:selector} corresponds to
+\code{TensorTDA.Thin.Pattern.rank_defect_transform} in
+\code{ThinLean/ThinTransform.lean}. In \code{SelectorLean/}, see
+\code{SelectorComplete.lean} for \code{rank_complete_gt_two} and
+\code{rank_complete_extension}, and \code{SelectorFour.lean} for
+\code{rank_complete_binary}, all in \code{TensorTDA.Thin.Diagram}.
+These use thin scalar coordinates and conclude natural isomorphism
+of sums.
+
+\smalltitle{Stabilization and tensor inputs}
+The declaration \code{TensorTDA.R3.Interpolation.interpolation} in
+\code{02/PTGInterpolation.lean} supplies a grid interpolation used in
+the study of auxiliary mass. The lattice integration and the transfer of Section~\ref{sec:cup}
+are paper arguments. We use \cite{ETG} as an external input. The
+checks above do not extend to that manuscript or to the point clouds.
+\par\endgroup
+
+\newpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{.70em}
+\bibitem{MMV}
+S.~Majhi, A.~Mitra and \v Z.~Virk.
+\emph{Asymptotic dimension of persistence modules of bounded presentation}.
+\href{https://arxiv.org/pdf/2611.16965v2}{arXiv:2611.16965v2},
+Proposition~3.1.
+
+\bibitem{BOOS}
+M.~B.~Botnan, S.~Oppermann, S.~Oudot and L.~Scoccola.
+On the bottleneck stability of rank decompositions of multi-parameter
+persistence modules. \emph{Advances in Mathematics} \textbf{451} (2024),
+109780. Numbering follows
+\href{https://arxiv.org/pdf/2208.00300v3}{arXiv:2208.00300v3},
+especially pp.~9--10, 15--16 and 23--24.
+
+\bibitem{CGRST}
+W.~Chach\'olski, A.~Guidolin, I.~Ren, M.~Scolamiero and F.~Tombari.
+\emph{Koszul complexes and relative homological algebra of functors over
+posets}. \href{https://arxiv.org/pdf/2209.05923v3}{arXiv:2209.05923v3},
+Example~F and its variation.
+
+\bibitem{PS}
+A.~Patel and P.~Skraba.
+\emph{M\"obius homology}.
+\href{https://arxiv.org/pdf/2307.01040v3}{arXiv:2307.01040v3},
+Definition~5.5 and Proposition~5.12.
+
+\bibitem{BBS}
+U.~Bauer, T.~Br\"ustle and L.~Scoccola.
+\emph{An algebraic introduction to persistence}.
+\href{https://arxiv.org/pdf/2604.07022v2}{arXiv:2604.07022v2},
+p.~20 and Appendix~A.
+
+\bibitem{BV}
+S.~Billey and R.~Vakil.
+\emph{Intersections of Schubert varieties and other permutation array schemes}.
+\href{https://arxiv.org/abs/math/0502468v1}{arXiv:math/0502468v1}, \S3.
+
+\bibitem{GV}
+A.~Ganesan and P.~O.~Vontobel.
+\emph{On the existence of universally decodable matrices}.
+\href{https://arxiv.org/abs/cs/0601066v1}{arXiv:cs/0601066v1} (2006).
+
+\bibitem{OS}
+S.~Oudot and L.~Scoccola. On the stability of multigraded Betti numbers
+and Hilbert functions.
+\href{https://doi.org/10.1137/22M1489150}{\emph{SIAM Journal on Applied Algebra and Geometry}
+\textbf{8} (2024)}.
+\href{https://arxiv.org/pdf/2112.11901v4}{arXiv:2112.11901v4},
+\S9, pp.~21--22.
+
+\bibitem{Sc}
+L.~Scoccola.
+\href{https://github.com/LuisScoccola/autoformalization-lean/blob/db7006a4903c311c984f782581dbf8a2a54bc9fa/P2208_00300/HookDistance.lean\#L1073-L1082}{\texttt{HookDistance.lean}},
+\texttt{P2208\_00300}, lines 1073--1082,
+revision \code{db7006a4903c311c984f782581dbf8a2a54bc9fa}.
+
+\bibitem{BL}
+M.~B.~Botnan and M.~Lesnick.
+\href{https://msp.org/agt/2018/18-6/agt-v18-n6-p01-s.pdf\#page=68}{Algebraic stability of zigzag persistence modules}.
+\emph{Algebraic \& Geometric Topology} \textbf{18} (2018),
+p.~3200, Conjecture~9.2.
+
+\bibitem{Ren}
+J.~Ren.
+\href{https://doi.org/10.5281/zenodo.24545866}{\emph{No uniform weakening for constrained invertibility}},
+version 006, Theorem~1.
+\href{https://github.com/Jiaxuanren030125/no-uniform-weakening-lean/tree/1e698aad2cc4253c87d641ed9b58f96c757203c2}{Lean development},
+revision \code{1e698aad2cc4253c87d641ed9b58f96c757203c2}.
+
+\bibitem{AL}
+H.~Asashiba and E.~Liu.
+\emph{Interval multiplicities of persistence modules}.
+\href{https://arxiv.org/pdf/2411.11594v6}{arXiv:2411.11594v6},
+Theorem~3.27.
+
+\bibitem{Cup}
+F.~M\'emoli, A.~Stefanou and L.~Zhou.
+\href{https://doi.org/10.1007/s41468-023-00138-5}{Persistent cup product structures and related invariants}.
+\emph{Journal of Applied and Computational Topology},
+DOI \texttt{10.1007/s41468-023-00138-5}.
+
+\bibitem{ETG}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}{\emph{Euclidean geometry in the asymptotic spectrum of tensors}},
+24 November 2026, Theorems~1.1 and 5.3 and Proposition~5.2,
+pp.~2, 23 and 25. Revision
+\code{0364b3e06d1c3b91010358658966a9ae79491f15}.
+\end{thebibliography}
+\end{document}

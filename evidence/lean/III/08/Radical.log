@@ -1,0 +1,80 @@
+Lean (version 4.32.0, x86_64-w64-windows-gnu, commit 8c9756b28d64dab099da31a4c09229a9e6a2ef35, Release) {'module': 'Radical', 'path': 'TensorTDA-R3/threads/08/Radical.lean', 'lines': 1716, 'sha256': '0310a7056b6e4b50a2f87414e93f1d23fe604196e30b3b0c3fbf63c2d5257be4'}
+lake env lean -j 2 -R TensorTDA-R3/threads/08 -o TensorTDA-R3/tmp/leader_replay/08-1798535165230518700/Radical.olean TensorTDA-R3/threads/08/Radical.lean
+PTG08.frob_pow_mk.{u_2, u_5} {A : Type u_2} [Ring A] (K : Type u_5) [Field K] [Fintype K] [Algebra K A] (a : ℕ)
+  (x : A) : (frob K A ^ a) ((comm K A).mkQ x) = (comm K A).mkQ (x ^ Fintype.card K ^ a)
+PTG08.kernel_frob_pow.{u_1, u_2} {K : Type u_1} {A : Type u_2} [Field K] [Ring A] [Algebra K A] [Fintype K]
+  [FiniteDimensional K A] {a : ℕ} (ha : finrank K A ≤ Fintype.card K ^ a) :
+  LinearMap.ker (frob K A ^ a) = Submodule.map (comm K A).mkQ (rad K A)
+PTG08.radical_criterion_ambient.{u_1, u_2, u_5} {K : Type u_1} {A : Type u_2} [Field K] [Ring A] [Algebra K A]
+  [Fintype K] [FiniteDimensional K A] {W : Type u_5} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
+  (i : A →ₗ[K] W) (hi : Function.Injective ⇑i) {a : ℕ} (ha : finrank K W ≤ Fintype.card K ^ a) (x : A) :
+  x ∈ Ring.jacobson A ↔ ∀ (y : A), (frob K A ^ a) ((comm K A).mkQ (x * y)) = 0
+PTG08.delta_counts.{u_1, u_2, u_5, u_6, u_7, u_8} {K : Type u_1} {A : Type u_2} [Field K] [Ring A] [Algebra K A]
+  {I : Type u_5} {D : I → Type u_6} [(i : I) → Field (D i)] [(i : I) → Algebra K (D i)] {d : I → ℕ} {J : Type u_7}
+  {L : Type u_8} [Fintype J] [Fintype L] [Fintype I] [Fintype K] [FiniteDimensional K A]
+  [∀ (i : I), FiniteDimensional K (D i)] {a : ℕ} (ha : finrank K A ≤ Fintype.card K ^ a)
+  (φ : (A ⧸ Ring.jacobson A) ≃ₐ[K] Blocks D d) {u : J → A} {v : L → A} (hu : OrthogonalIdempotents u)
+  (pu : ∀ (j : J), Primitive (u j)) (hv : OrthogonalIdempotents v) (pv : ∀ (l : L), Primitive (v l)) :
+  observed K a (∑ j, u j) (∑ j, u j) + observed K a (∑ l, v l) (∑ l, v l) - 2 * observed K a (∑ j, u j) (∑ l, v l) =
+    ∑ i, ↑(finrank K (D i)) * (↑(copies (factors φ) u i) - ↑(copies (factors φ) v i)) ^ 2
+PTG08.power_corner_test.{u_1, u_2} {K : Type u_1} {A : Type u_2} [Field K] [Ring A] [Algebra K A] [Fintype K]
+  [FiniteDimensional K A] {a : ℕ} (ha : finrank K A ≤ Fintype.card K ^ a) {e f : A} (he : IsIdempotentElem e)
+  (hf : IsIdempotentElem f) :
+  observed K a e e + observed K a f f - 2 * observed K a e f = 0 ↔ ∃ u v, u * v = e ∧ v * u = f
+PTG08.isomorphic_iff_test.{u_1, u_5, u_6} {K : Type u_1} [Field K] {C : Type u_5} [CategoryTheory.Category.{u_6, u_5} C]
+  {U V W : C} [CategoryTheory.Preadditive C] [Fintype K] [CategoryTheory.Linear K C]
+  [FiniteDimensional K (CategoryTheory.End W)] {a : ℕ} (ha : finrank K (CategoryTheory.End W) ≤ Fintype.card K ^ a)
+  (i : U ⟶ W) (p : W ⟶ U) (j : V ⟶ W) (q : W ⟶ V)
+  (hi : CategoryTheory.CategoryStruct.comp i p = CategoryTheory.CategoryStruct.id U)
+  (hj : CategoryTheory.CategoryStruct.comp j q = CategoryTheory.CategoryStruct.id V) :
+  Nonempty (U ≅ V) ↔
+    have e := CategoryTheory.End.of (CategoryTheory.CategoryStruct.comp p i);
+    have f := CategoryTheory.End.of (CategoryTheory.CategoryStruct.comp q j);
+    observed K a e e + observed K a f f - 2 * observed K a e f = 0
+PTG08.diagram_radical.{v, u_1, u_5, u_6} {K : Type u_1} [Field K] {J : Type u_5} [CategoryTheory.Category.{u_6, u_5} J]
+  [Fintype K] [Finite J] (W : CategoryTheory.Functor J (ModuleCat K)) [∀ (i : J), FiniteDimensional K ↑(W.obj i)]
+  {a : ℕ} (ha : ∀ (i : J), finrank K ↑(W.obj i) ≤ Fintype.card K ^ a) (x : CategoryTheory.End W) :
+  x ∈ Ring.jacobson (CategoryTheory.End W) ↔
+    ∀ (y : CategoryTheory.End W), (frob K (CategoryTheory.End W) ^ a) ((comm K (CategoryTheory.End W)).mkQ (x * y)) = 0
+PTG08.diagram_test.{v, u_1, u_5, u_6} {K : Type u_1} [Field K] {J : Type u_5} [CategoryTheory.Category.{u_6, u_5} J]
+  [Fintype K] [Finite J] (U V : CategoryTheory.Functor J (ModuleCat K)) [∀ (i : J), FiniteDimensional K ↑(U.obj i)]
+  [∀ (i : J), FiniteDimensional K ↑(V.obj i)] {a : ℕ}
+  (ha : ∀ (i : J), finrank K ↑(U.obj i) + finrank K ↑(V.obj i) ≤ Fintype.card K ^ a) :
+  Nonempty (U ≅ V) ↔
+    have e := CategoryTheory.End.of (CategoryTheory.CategoryStruct.comp (projL U V) (incL U V));
+    have f := CategoryTheory.End.of (CategoryTheory.CategoryStruct.comp (projR U V) (incR U V));
+    observed K a e e + observed K a f f - 2 * observed K a e f = 0
+'PTG08.cyclic_add_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.frob_pow_mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.trace_pow_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.mem_comm_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.blocks_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.exists_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.rad_pow_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.kernel_frob_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.radical_criterion_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.radical_criterion_ambient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.corner_dim_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.delta_blocks_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.matched_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.power_corner_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.exists_primitive_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.rank_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.same_block_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.delta_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.isomorphic_iff_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.primitive_represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.indecomposable_same_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.char_two_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.detected_eq_rad_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.power_corner_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.biproduct_family_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.diagram_radical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG08.diagram_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+exit 0
+lake env leanchecker -v Radical
+replaying Radical
+
+exit 0
+PASS

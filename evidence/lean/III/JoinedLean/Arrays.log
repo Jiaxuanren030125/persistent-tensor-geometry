@@ -1,0 +1,29 @@
+Lean (version 4.32.0, x86_64-w64-windows-gnu, commit 8c9756b28d64dab099da31a4c09229a9e6a2ef35, Release) {'module': 'Arrays', 'path': 'TensorTDA-R3/research/JoinedLean/Arrays.lean', 'lines': 147, 'sha256': 'b5603867f316699c3ed3ed3ac312266018d9bd0f18635013f274e2471a07a9df'}
+lake env lean -j 2 -R TensorTDA-R3/research/JoinedLean -o TensorTDA-R3/tmp/leader_replay/JoinedLean-1798538062065883600/Arrays.olean TensorTDA-R3/research/JoinedLean/Arrays.lean
+PTG.Joined.Arrays.query_affine.{u, v, w, u_1} {J : Type u_1} [Quiver J] {K : Type u} [Field K] {n m : J → Type v}
+  [(i : J) → Fintype (n i)] [(i : J) → Fintype (m i)] [Fintype J] [(i j : J) → Fintype (i ⟶ j)] [Fintype K]
+  (diagonal : Bool) : ∃ C, ∀ (a : Input K n) (b : Input K m), query diagonal a b = query diagonal 0 0 + C (a, b)
+PTG.Joined.Arrays.query_iff.{u, v, w, u_1} {J : Type u_1} [Quiver J] {K : Type u} [Field K] {n m : J → Type v}
+  [(i : J) → Fintype (n i)] [(i : J) → Fintype (m i)] [Fintype J] [(i j : J) → Fintype (i ⟶ j)] [Fintype K]
+  (a : Input K n) (b : Input K m) : (query true a b).rank = (query false a b).rank ↔ Isomorphic a b
+PTG.Joined.Arrays.query_copies.{u, v, w, u_1, u_2, u_3, u_4, u_5} {J : Type u_1} [Quiver J] {K : Type u} [Field K]
+  {n m : J → Type v} [(i : J) → Fintype (n i)] [(i : J) → Fintype (m i)] [Fintype J] [(i j : J) → Fintype (i ⟶ j)]
+  [Fintype K] (a : Input K n) (b : Input K m) {T : Type u_2} {P : Type u_3} {Q : Type u_4} [Fintype T] [Fintype P]
+  [Fintype Q] {F : T → Type u_5} {d : T → ℕ} [(i : T) → Field (F i)] [(i : T) → Algebra K (F i)]
+  [∀ (i : T), FiniteDimensional K (F i)] (φ : (EndAlg a b ⧸ Ring.jacobson (EndAlg a b)) ≃ₐ[K] Blocks F d)
+  {x : P → EndAlg a b} {y : Q → EndAlg a b} (hx : OrthogonalIdempotents x) (px : ∀ (i : P), Primitive (x i))
+  (sx : ∑ i, x i = leftIdem ((decode K n) a) ((decode K m) b)) (hy : OrthogonalIdempotents y)
+  (py : ∀ (i : Q), Primitive (y i)) (sy : ∑ i, y i = rightIdem ((decode K n) a) ((decode K m) b)) :
+  ↑(query true a b).rank - ↑(query false a b).rank =
+    ∑ i, ↑(finrank K (F i)) * (↑(copies (factors φ) x i) - ↑(copies (factors φ) y i)) ^ 2
+'PTG.Joined.Arrays.query' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG.Joined.Arrays.query_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG.Joined.Arrays.query_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PTG.Joined.Arrays.query_copies' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+exit 0
+lake env leanchecker -v Arrays
+replaying Arrays
+
+exit 0
+PASS

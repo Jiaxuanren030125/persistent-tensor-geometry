@@ -1,0 +1,781 @@
+% Persistent Tensor Geometry | stand-alone formalization companion
+% The only input is this file. Build with tectonic --only-cached ProofMap.tex.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.05in,bottom=1.04in,left=1.05in,right=1.05in,
+            headheight=15pt,headsep=16pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,fancyhdr,microtype}
+\usepackage[hidelinks,unicode,bookmarksnumbered=false,bookmarksopen=true]{hyperref}
+\hypersetup{linkbordercolor={0 0 0},citebordercolor={0 0 0},
+ urlbordercolor={0 0 0},filebordercolor={0 0 0},pdftitle={Persistent Tensor Geometry | Proof map},
+ pdfsubject={A formalization companion for the research manuscripts, 29 December 2026},
+ pdfdisplaydoctitle=true}
+\pagestyle{fancy}
+\fancyhf{}
+\newcommand{\running}{Guide}
+\fancyhead[L]{\small\itshape Persistent Tensor Geometry}
+\fancyhead[R]{\small\scshape Proof map\enspace/\enspace\running}
+\fancyfoot[L]{\small\hyperlink{contents}{\textit{Index of claims}}}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{opening}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[L]{\small\itshape Persistent Tensor Geometry}\fancyfoot[R]{\small\thepage}}
+\setlength{\parskip}{4.8pt plus 1pt minus 0.8pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\raggedbottom
+\newcommand{\id}[1]{{\normalfont\ttfamily\fontsize{9.65pt}{11.5pt}\selectfont\detokenize{#1}}}
+\newcommand{\hdr}[1]{\par\addvspace{6pt}\noindent\textbf{#1}\enspace\ignorespaces}
+\newcommand{\subhead}[1]{\par\addvspace{8pt}{\large\bfseries #1\par}\nobreak}
+\newcommand{\ruleline}{\par\nobreak\vspace{2pt}\hrule height .4pt\nobreak\vspace{3pt}}
+\newcommand{\scope}[2]{\par\vfill\noindent\ruleline\noindent\textit{#1}\enspace#2\par}
+\newcommand{\leaf}[6]{%
+  \clearpage\renewcommand{\running}{#2}%
+  \pdfbookmark[1]{#3}{bm#1}\hypertarget{#1}{}\label{pg#1}%
+  {\small\scshape #4\par}\nobreak\vspace{1pt}%
+  {\LARGE\bfseries #3\par}\nobreak\vspace{2pt}%
+  {\small Group\enspace\id{#5}\hfill Namespace\enspace\id{#6}\par}%
+  \ruleline}
+\newcommand{\nav}[3]{\hyperlink{#1}{#2}&\hyperlink{#1}{#3}&\hyperlink{#1}{\pageref*{pg#1}}\\}
+\newenvironment{catalogue}{%
+  \par\addvspace{6pt}\begingroup\small\renewcommand{\arraystretch}{1.14}%
+  \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lr@{}}\toprule
+  \textit{Source file}&\textit{Declaration}&\textit{Line}\\\midrule
+}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\entry}[3]{\id{#1.lean}&\id{#3}&\textnormal{#2}\\}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\iso}{\cong}
+\newcommand{\dI}{d_{\mathrm I}}
+\newcommand{\dB}{d_{\mathrm B}}
+\newcommand{\dW}{d_{\mathrm{eq}}}
+\newcommand{\dR}{d_{\mathrm{er}}}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rk}{rank}
+\begin{document}
+
+
+\thispagestyle{opening}
+\pdfbookmark[0]{Proof map}{bmindex}\hypertarget{contents}{}
+{\small\scshape Formalization companion\hfill 29 December 2026\par}
+\vspace{8pt}
+{\huge\bfseries Persistent Tensor Geometry\par}
+\vspace{2pt}
+{\Large A proof map for referees\par}
+\vspace{6pt}
+\hrule height .65pt
+\vspace{6pt}
+\textbf{Abstract.}
+For a presentation on the real plane, a cellular construction bounds the number of
+nonzero hooks in any rank-exact resolution by right-minimal covers. The bound is
+cubic in the ordinary size. A second proof controls local homology using four
+flags. The exact maximum also requires an Euler identity, a terminal contribution
+and examples attaining the bound. This guide locates both proofs and traces
+the same distinction between formal inputs and manuscript claims in selected
+comparison, sampling and reconstruction results.
+
+\subhead{Index of claims}
+{\renewcommand{\arraystretch}{1.24}%
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lr@{}}\toprule
+\textit{Preprint}&\textit{Question to check}&\textit{Page}\\\midrule
+\nav{plane}{III.01}{Which multiplicities does the cubic bound count?}
+\nav{cells}{III.01}{Where is the small resolution constructed?}
+\nav{flags}{III.01}{Why does the coefficient depend on the field?}
+\nav{signed}{III.03}{How does the odd shift change the matching bound?}
+\nav{hooks}{III.04}{Which way does a hook interleaving descend?}
+\nav{convex}{III.05}{Does the convex gap hold for every barcode?}
+\nav{windows}{III.06}{What must agree on equal-rank windows?}
+\nav{compact}{III.10}{When must the sampling lattice be chosen?}
+\nav{homotopy}{II.01--02, III.09}{Which homotopy distances are separated?}
+\nav{cost}{II.32, III.41}{What is proved for a common auxiliary summand?}
+\nav{thin}{III.42}{Over which field do the rank tests separate?}
+\bottomrule\end{tabular*}\par}
+
+\hdr{Finding a declaration.}
+Use the preprint identifier in \id{CONTENTS.md}. The tables give starting lines
+in \id{lean/src/III/} followed by the indicated group and file. Prefix a short
+name by the namespace shown on the page. Axiom reports may be collected in
+\id{Audit.lean}. For definitions without a separate report, use the file
+and line. Find a reported theorem from the edition root.
+\par\smallskip
+\hspace{1em}\id{python -B tools/find.py --set lean cubic_comparison}
+
+\hdr{A test of interpretation.}
+In I.S04, Theorem 1.3, a tensor spectral point distinguishes two 64-point
+clouds with equal individual analytic ranks over finite fields. Theorem 8.1
+also detects the pair by concatenating contractions. The spectral input
+cited in \id{sources/Core.md} does not certify either calculation on the
+clouds. Both comparisons are manuscript arguments.
+
+\scope{Evidence.}{See \id{lean/modules.json} for source hashes, group order and the paths
+to dependency reports. Replay uses Lean 4.32.0 and mathlib at revision
+\id{81a5d257c8e410db227a6665ed08f64fea08e997}. The recorded axiom reports use
+subsets of \id{propext}, \id{Classical.choice} and \id{Quot.sound}. The kernel
+checks local declarations against their imports. See \id{REPRODUCE.md} for a fresh run.}
+
+
+\leaf{plane}{Real grades}{The planar cubic comparison}
+{III.01\quad Proposition 9.1 and the planar upper bound in Theorem 1.1}
+{CellularLean}{TensorTDA.Cell}
+
+\textbf{Entry point.}\enspace\id{TensorTDA.Cell.cubic_comparison}\par
+\id{lean/src/III/CellularLean/Bridge/BOOS.lean}\hfill Line 94
+
+Let \(k\) be any field. The grade lattice is \(\R^2\) in product order with a
+\emph{single} greatest point \(\top\) adjoined. A target has the form
+\(M_p=U_p/D_p\) for two increasing subspaces of a common vector space,
+\(D_p\subseteq U_p\). The presentation forces \(M_\top=0\). A hook labelled
+\((u,v)\) is live precisely when \(u\le p\) and \(u\vee v\nleq p\).
+Thus \(v=\top\) gives a principal on real grades for a finite birth \(u\).
+
+\hdr{Ordinary input.}
+Take finite label sets \(I_i\) for \(i\in\N\), real birth lists on \(I_0,I_1\),
+and a \id{FreePresentation}. Its first differential is natural and exact
+at the generator term at every real grade. The natural augmentation is onto
+and vanishes at \(\top\). For any finite \(D\subset\N\) containing \(0,1\), put
+\[
+ g=|I_0|,\qquad r=|I_1|,\qquad N=g+r,\qquad B_D=\sum_{i\in D}|I_i|.
+\]
+The higher ordinary terms supply numbers only. This presentation need
+not be minimal.
+
+\hdr{Relative input.}
+Let \(R\) be a \id{HookResolution} with finitely many labels per degree and
+satisfying \id{ByCovers}. For finite \(S\subset\N\), write \(b_R(S)\) for the sum
+over \(S\) of the numbers of labels live somewhere. Repeated labels count
+separately. No alternating cancellation is made.
+
+\hdr{Conclusion.}
+Combining \id{FreePresentation.compare} with the final theorem gives
+\[
+ \max_{S\subset\N\ {\rm finite}} b_R(S)
+   = b_R(\{0,1,2\}) \ \le\ (4N^2+2)g \ \le\ 6 B_D^3 .
+\]
+Each degree \(i\ge3\) has zero surviving labels. No bound on the length of
+\(R\) enters the hypotheses. Empty lists and coincident grades are allowed.
+
+\begin{catalogue}
+\entry{Bridge/CellPresentation}{25}{FreePresentation}
+\entry{CellCompare}{24}{RightMinimal}
+\entry{CellCompare}{168}{ByCovers}
+\entry{Bridge/BOOS}{41}{FreePresentation.compare}
+\entry{Bridge/BOOS}{94}{cubic_comparison}
+\end{catalogue}
+
+The underlying definitions are in group \id{CubicLean} under
+\id{TensorTDA.Cubic}. Read \id{Presentation} in \id{KernelLift.lean},
+line 16, and \id{Hooks.live} in \id{Hooks.lean}, line 29.
+
+\scope{Literature input.}{Botnan, Oppermann, Oudot and Scoccola
+(BOOS) use minimal Betti counts in Conjecture 5.30 of arXiv 2208.00300v3.
+To take \(B_D=b(M)\), use the ordinary minimal resolution and include all
+its nonzero degrees. The identification of relative projectives with hooks
+and existence of minimal covers use BOOS \S\S2.11--2.14 and Theorem 2.7.
+The comparison takes the resulting covers as input.}
+
+
+\leaf{cells}{Resolutions}{Construction before comparison}
+{III.01\quad Sections 2 and 9\qquad From the presentation to the count}
+{CellularLean}{TensorTDA.Cell}
+
+The matrix version, \id{real_cubic}, constructs a small resolution and
+bounds any resolution by covers. The free presentation version first
+identifies a matrix model for the supplied target.
+
+\hdr{1.\quad Extract a matrix.}
+Evaluate the differential at each relation birth \(t_j\) on its standard
+basis vector. This gives a column \(w_j\) in the span of generators already
+born at \(t_j\). Naturality identifies the image at \(p\) with the span of
+the \(w_j\) for \(t_j\le p\). The induced quotient is naturally isomorphic
+to the target. See \id{Bridge/CellPresentation.lean}, lines 46--139,
+and \id{changeTarget} in \id{Bridge/ChangeTarget.lean}, line~60.
+
+\hdr{2.\quad Resolve on a grid.}
+For finite \(b\), let \(D_b\) be the active column span and put
+\(L(a,b)=U_a\cap D_b\), with \(U_a\) the active coordinate space. Split
+each two-axis source slice into principal summands. A target cell uses the
+slice at its least corner and enters at its greatest corner. Oriented
+boundaries and summation give exact complexes on lower rectangles. A last edge reaches the new top.
+
+For \(N>0\) the grid has at most \(N^2\) vertices before adjoining \(\top\).
+Vertices, edges and squares cost at most \(g\) labels each, giving
+\(g[(N^2+1)+(2N^2+1)+N^2]\). The empty presentation costs zero.
+Floor maps extend back to the plane. Restriction to ordered pairs and the
+diagonal quotient produce actual hook maps.
+
+\begin{catalogue}
+\entry{CellTop}{219}{cellular_exact}
+\entry{CellResolution}{102}{ordinary_exists}
+\entry{CellPlane}{67}{plane_growth}
+\entry{CellResult}{107}{real_cubic}
+\entry{Bridge/BOOS}{26}{FreePresentation.construct}
+\entry{CellCompare}{184}{term_retract}
+\entry{CellCount}{108}{comparison}
+\end{catalogue}
+
+\hdr{3.\quad Compare term by term.}
+Pointwise exactness and rank additivity at each syzygy let one lift transport
+kernels. Right minimality requires \(fe=f\) to force \(e\) fibrewise
+invertible for every outgoing map \(f\), including the augmentation.
+The given terms become retracts of the constructed ones. Projection onto
+newborn coordinates kills earlier images and bounds surviving multiplicity
+under the retraction.
+
+For the surjective augmentation with finite-dimensional source ambient space,
+\id{rank_lifts_iff} derives the lifting condition in \id{HookResolution}
+from the rank identity. See \id{Cover/Rank.lean}, line 20, and the
+inverse criterion \id{cover_iff} at line 54.
+
+\scope{Diagonal quotient.}{In \id{CubicLean} the namespace is \id{TensorTDA.Cubic}.
+See
+\id{Resolution.lean}, lines 43 and 66, for the size and resolution definitions.
+The map \id{ProductResolution.toHooks} appears in \id{ProductInput.lean},
+line~111. The result \id{finite_source_growth}
+in \id{CubicBound.lean}, line 47, assumes a product resolution, its length
+and a budget. The planar argument supplies those data. Theorem 1.1 needs separate proofs for lower bounds and higher dimensions.}
+
+
+\leaf{flags}{Local homology}{The four-flags inequality}
+{III.01\quad Lemma 7.1 and the separate claims of Theorem 1.2}
+{FlagLean}{TensorTDA.Flag}
+
+Take a linear map \(A:k^I\to k^G\) with \(|I|=r\) and \(G\) finite.
+Give each label two grades, one in each of two finite linear orders per list.
+Write \(Y_b\) and \(U_a\) for the coordinate spaces on the relation and
+generator labels respectively whose grades are at most \(b\) and \(a\).
+Set \(L(a,b)=A(Y_b)\cap U_a\). Ties are allowed. No rank or homogeneity
+hypothesis on \(A\) is needed.
+
+\hdr{What is counted.}
+At a corner replace \(\le\) by \(<\) on each lowered axis. Let \(L_i\)
+and \(L_{ij}\) denote the four neighbours and six double predecessors.
+The value \id{imageBeta} in
+\id{FlagTransport.lean}, line 105, is the middle homology dimension of
+\[
+ \bigoplus_{i<j}L_{ij}
+ \xrightarrow{\ z\mapsto\iota_jz-\iota_iz\ }
+ \bigoplus_{i=1}^4 L_i
+ \xrightarrow{\ \sum\ } L(a,b).
+\]
+If \(H_i\) are the lifted neighbours in the domain, the double corner is
+\(A(H_i\cap H_j)\). Replacing this by \(A(H_i)\cap A(H_j)\) can enlarge
+the boundary space. The map on cycles corrects a lift by subtracting its
+sum in one source slot. The kernel of the map contributes only boundaries.
+
+\hdr{Where the field enters.}
+After refining flags, the local calculation uses four forms. The contribution
+vanishes unless all are nonzero and their span has dimension two. In that
+case it equals the number of distinct kernels minus two. A binary plane
+has only three lines. After breaking ties, the proof counts contributing
+positions by pairs and triples of relation labels (\id{FlagCharge.lean},
+line 100). Since \(\binom r2+\binom r3=\binom{r+1}3\), the result is
+\[
+ \sum_{a,b}\dim H_1(a,b)\le c_k\binom{r+1}{3},\qquad
+ c_k=\begin{cases}1&|k|=2,\\2&|k|>2.\end{cases}
+\]
+
+\begin{catalogue}
+\entry{FlagPencil}{160}{homology_formula}
+\entry{FlagImage}{127}{image_homology_eq}
+\entry{PlanarFourFlags}{71}{planar_four_flags}
+\entry{FlagDifferential}{92}{imageBeta_signed}
+\entry{FlagDifferential}{103}{finite_expression}
+\end{catalogue}
+
+The last declaration bounds \(\rk A+2\sum\dim H_1\) by
+\(f_k(r)=r+2c_k\binom{r+1}{3}\).
+The paper uses predecessor cubes and an Euler identity to identify the
+finite-target total. At \(B=4\) the proposed \(\max\{f_k(2),5,4\}\)
+gives \(5\) over \(\F_2\) and \(6\) otherwise.
+
+\scope{Global maximum on paper.}{For eventual dimension \(h\) the manuscript
+uses \(B=2r+h\) in a minimal presentation and claims the maximum
+\(f_k(r)+B\one_{h>0}\). The terminal term, simultaneous attainment
+and optimization yield leading constants \(1/24\) over \(\F_2\) and \(1/12\)
+otherwise. These steps, the larger-field classification in \S10 and the
+fixed-grade bricks of Theorem 11.1 require manuscript review.}
+
+
+\leaf{signed}{Signed matching}{The cost of restoring odd grades}
+{III.03\quad Theorems 2.3 and 3.2\qquad Corollary 3.5}
+{SignedLean}{TensorTDA.Signed}
+
+For finitely presented \(M,N\) on \(\R^d\), let \(E_M,O_M\) list the even
+and odd ordinary minimal Betti grades. The signed cost \(\widehat d_B\)
+matches all occurrences in
+\[
+ A=E_M\sqcup O_N,\qquad B=E_N\sqcup O_M .
+\]
+Let \(\delta\) be the supremum of barcode bottleneck distances on positive
+lines, normalized so the smallest velocity coordinate is one. For
+\(\delta<\infty\), the paper obtains equal sizes
+\(K=|A|=|B|\) and \(\widehat d_B\le 2K\delta\). It claims sharpness for
+\(K\ge1,\ d\ge2\) over every field. The empty cost is zero.
+
+\hdr{The formal implication.}
+For finite arrays \(X,Y\), let \(C_X(p)=\#\{i:X_i\le p\}\). The predicate
+\id{CountShift} at \(h\ge0\) requires, at \emph{every} \(p\),
+\[
+ C_X(p)\le C_Y(p+h\one),\qquad C_Y(p)\le C_X(p+h\one).
+\]
+This forces \(|X|=|Y|\). Group successive values on each axis across gaps
+of at most \(h\). Counts agree at the upper endpoints. Inversion matches
+the rounded lists. Each run uses at most \(2|X|\) values, so the sup norm
+cost for nonempty \(X\) is at most \((2|X|-1)h\).
+
+\hdr{The extra unit.}
+Lower all odd occurrences on both crossed lists by \(s\one\), \(s\ge0\).
+If these arrays pass the test, restoring the grades adds at most \(s\)
+per pair, since the two corrections are either equal or differ by \(s\one\).
+Taking \(s=h\) gives \(2Kh\). Cancellation of equal original pairs retains
+the bound with the \emph{original} \(K\).
+
+\begin{catalogue}
+\entry{SignedMatching}{154}{match_of_countShift}
+\entry{SignedLines}{142}{countShift_iff_diagonals}
+\entry{SignedSharp}{209}{Sharp.sharp_free}
+\entry{SignedParity}{53}{signed_count_bound}
+\entry{SignedEvents}{224}{HasEvents.signed_bound}
+\entry{SignedCancellation}{98}{cancel_equal_signed}
+\entry{SignedWitness}{102}{Sharp.sharp_events}
+\end{catalogue}
+
+\hdr{Data on each diagonal.}
+At \(s=h\), \id{HasEvents} takes matched births and matched finite deaths
+within \(h\), and deleted bars of length at most \(2h\). For each input,
+\id{Projection} requires cumulative counts \(E+D=O+B_{\rm birth}\) and a
+time-preserving injection of finite deaths into odd entries. The choices can
+vary with the line. For a deleted bar of length \(\ell\), matching its own
+birth to the shifted death costs \(|\ell-h|\le h\). At \(h=1\) in two or more coordinates,
+the sharp arrays force cost \(2K-1\) in the free case and \(2K\) with events.
+
+\scope{Passage to persistence.}{The question is due to Oudot and Scoccola, arXiv 2112.11901v4, \S9. Lemma 3.1 supplies the projection from
+a restricted resolution. Its global derivation, the supremum over lines and
+realization of the sharp arrays by modules are manuscript steps.}
+
+
+\leaf{hooks}{Quotients}{From hooks to rectangles}
+{III.04\quad Theorem 1.1\qquad Proposition 2.1\qquad Section 5}
+{HookLean}{HookDescent}
+
+For this group append \id{HookDescent/} to the source directory.
+Fix a field and a nonempty set of axes. Use finite real corners \(a,b\)
+with \(a_i<b_i\) on \emph{every} axis. For arbitrary indexed algebraic sums
+let \(H_A,R_A\) have respective summands
+\[
+ H(a,b)=k_{\uparrow a\setminus\uparrow b},\qquad
+ R(a,b)=k_{\prod_i[a_i,b_i)}.
+\]
+Every interleaving of \(H_A,H_B\) at delay \(h\ge0\) induces one of
+\(R_A,R_B\) at the same delay. Hence \(\dI(R_A,R_B)\le\dI(H_A,H_B)\).
+There is no survival condition at \(2h\).
+
+\hdr{Why a map descends.}
+A nonzero component \(H(a,b)\to H(c,e)[h]\) forces
+\(c\le a+h\one\) and \(e\le b+h\one\) by naturality at \(a,b\).
+If \(p_i\ge b_i\) then \(p_i+h\ge e_i\). The kernel of the source
+projection to the rectangle therefore maps into the target kernel.
+Surjectivity gives uniqueness, so compositions and both returns descend.
+
+\hdr{A quotient independent of the list.}
+The functor version in \id{Diagrams.lean} uses
+\[
+ K_p(M)=\sum_{\substack{q\ge p\\q_i=p_i\ {\rm for\ some}\ i}}
+               \ker M[p,q],\qquad Q(M)_p=M_p/K_p(M).
+\]
+Here \id{Diagram.quotientIso} gives \(Q(H_A)\iso R_A\).
+This is the proper-face case of the article's more general family of quotients.
+
+\begin{catalogue}
+\entry{Core}{457}{kernel_preserved}
+\entry{Core}{562}{hooks_to_rectangles}
+\entry{Diagrams}{325}{Diagram.quotientIso}
+\entry{Diagrams}{446}{Diagram.hooks_to_rectangles}
+\entry{Examples}{322}{Gap.Planar.distances}
+\entry{Family}{484}{Diagram.exact_unbounded_family}
+\entry{Sharpness}{296}{Sharp.sharpness}
+\end{catalogue}
+
+\hdr{Check the direction.}
+Scoccola's public \id{HookDistance.lean} (commit \id{db7006a}, lines
+1073--1082) already flags failure of the printed
+rectangle-to-hook implication of BOOS Lemma 4.6. The three-square lists here
+have distances \((d_I^R,d_I^H)=(2,5/2)\) over every field. A spatial family
+with \(3m+1\) labels per side attains \((2,m)\) for \(m\ge3\).
+
+The planar obstruction is a rank test. At \(p=(-1,2)\) two left hook
+coordinates survive the return for \(0\le h<5/2\), but at \(p+h\one\)
+the opposing fibre has dimension at most one.
+
+\scope{Which sharpness result?}{Using Bjerkevik's endpoint lists
+(arXiv 1609.02086v3, Example 5.2) as hooks gives \(\dI=1,\ \dB=3\). The family-closure
+criteria in \S3, the fixed-length characteristic split in Theorem 6.1 and
+the planar triple classification in Theorem 7.1 remain paper results.}
+
+
+\leaf{convex}{Convex intervals}{A gap for every barcode}
+{III.05\quad Theorem 1.1\qquad Botnan--Lesnick, Conjecture 9.2}
+{ConvexLean}{TDA.ConvexPlanar}
+
+For any field \(k\) and odd \(c\in\N\), put \(C=c+2\). There are finite
+interval sums \(M,N\) on the product plane such that for all \(t\ge0\)
+\[
+ \begin{aligned}
+   M,N\text{ admit a }t\text{-interleaving} &\iff t\ge1,\\
+   X,Y\text{ admit a partial matching at }t &\iff t\ge C
+ \end{aligned}
+\]
+for \emph{every} choice of barcodes \(X,Y\) of \(M,N\). Both thresholds are attained.
+One construction uses closed convex upsets, the other compact convex
+intervals. All fibres are finite-dimensional.
+
+\hdr{Quantifiers.}
+In \id{ConvexStability.lean}, line 19, \id{Example} supplies finite
+lists but allows arbitrary barcode index sets. Unmatched bars must
+interleave with zero. Supports are nonempty, order-convex, connected by
+comparable zigzags and geometrically convex. A finite list need not give
+a finite free presentation. See \id{IsInterval} and \id{Presentation} in
+\id{ConvexBarcodes.lean}, lines~19~and~143.
+
+\hdr{Imported obstruction.}
+Jiaxuan Ren's \id{TDA.inverse_counterexample} in
+\id{lean/TDA/CI/Main.lean}, line 68, provides inverse matrices and a set
+\(S\) whose \(c\)-step neighbourhood has size less than \(|S|\).
+The upstream commit \id{1e698aad} and hashes are in \id{lean/support.json}.
+The proof uses the support graph with distances capped at \(C\). A
+crossing walk shorter than \(C\) has odd length at most \(c\), so a
+matching below \(C\) would violate that deficit.
+
+\begin{catalogue}
+\entry{ConvexEmbedding}{156}{convex_realization}
+\entry{ConvexGraph}{163}{of_deficit}
+\entry{ConvexStability}{118}{closed_convex_examples}
+\entry{ConvexStability}{125}{exact_convex_gap}
+\entry{ConvexStability}{142}{botnan_lesnick_9_2_false}
+\entry{ConvexWindow}{94}{Corner.cut_recovery}
+\entry{ConvexCompact}{99}{compact_convex_examples}
+\entry{ConvexCompact}{125}{exact_compact_gap}
+\end{catalogue}
+
+\hdr{Why compact supports work.}
+For directed cost \(d(i,j)\), the construction gives a point \(p_i\) and a
+closed convex upset \(U_j\) with \(p_i+t\one\in U_j\) exactly when
+\(d(i,j)\le t\). A common cut preserves the test points through shift \(2C\).
+A nonzero return through the intermediate fibre forces membership in the
+candidate partner. See \id{Box.live} and \id{Box.reaches} in
+\id{ConvexProbes.lean}, lines 127 and 134. Extension across the common upper
+corner and barcode recovery then handle any decomposition.
+
+\scope{Stronger geometry in the paper.}{The formal signatures fix the field
+before choosing the witnesses. The common support lists across fields,
+Hausdorff equality, quantitative polygon geometry and analytic smoothing of
+III.05 require manuscript arguments. The bounded-delay representation
+of all shifted morphism spaces in Theorem 2.1 is also separate.}
+
+
+\leaf{windows}{Equal ranks}{One isomorphism on all tight windows}
+{III.06\quad Definition 1.1 and Theorems 1.2--1.3}
+{TightLean}{PTG.TightWindows}
+
+Use pointwise finite-dimensional diagrams over a field on \(\R^d\).
+A window \(U=[x,y]\), \(x\le y\), has image \(I_X(U)=\im X[x,y]\)
+and rank \(r_X(U)=\dim I_X(U)\). Write \(U^h=[x-h\one,y+h\one]\).
+The predicate \id{W} at \(h\ge0\) first requires
+\[
+ r_X(U^h)\le r_Y(U),\qquad r_Y(U^h)\le r_X(U)
+ \quad\text{for all }U .
+\]
+For either orientation, keep the pair if equality holds. These are the
+\id{Tight} pairs. Order them by simultaneous increase of all four endpoints.
+The structure \id{ImageIso} supplies a single natural family of image isomorphisms
+on that entire poset, including comparisons between opposite orientations.
+At \(h=0\) the two copies coincide.
+
+\hdr{Metric statement.}
+Taking the infimum gives \id{dW}, written \(\dW\) in the paper. The rank-only
+infimum is \id{dR}. For a uniform bound \(\dim X(p)\le r\) on one input,
+\[
+ \dR(X,Y)\le \dW(X,Y)\le \dI(X,Y)
+ \le \bigl(3r+1+(r\bmod 2)\bigr)\dW(X,Y).
+\]
+The first two inequalities and the extended pseudometric laws require no
+uniform bound. The triangle proof interpolates endpoints before restricting
+the isomorphisms to the new equalities.
+
+\begin{catalogue}
+\entry{TightWindows}{187}{ImageIso}
+\entry{TightWindows}{208}{W}
+\entry{TightWindows}{422}{dR_le_dW}
+\entry{TightWindows}{425}{dW_le_dI}
+\entry{TightWindows}{434}{dW_triangle}
+\entry{TightWindows}{781}{dI_le_factor_dW}
+\entry{TightWindows}{1829}{dW_critical}
+\entry{TightWindows}{2133}{Records.finite_test}
+\entry{Third}{507}{Third.separation}
+\end{catalogue}
+
+\hdr{Finite grids.}
+On half-open rectangular grids the distance separates isomorphism classes.
+Combine both cut sets on each axis. A finite value is attained at zero or a
+positive same-axis cut difference divided by \(1,2\) or \(3\). Each test uses
+finite rank records and a quiver isomorphism. On the integral example in
+\id{Third.lean} the three distances are \(1,5/3,2\) in the order above.
+The divisor three is essential.
+
+Scalar extension in the same universe and simultaneous positive replication
+preserve \(\dW\) even without grids. See \id{Replication.dW_power}
+in \id{Powers.lean}, line 390.
+
+\scope{Further inputs.}{Scalar invariance in \id{Scalar.dW_extend}
+(\id{Scalar.lean}, line 157) uses the reflection theorem in
+\id{03/FieldReflection.lean}, line 718. III.06 uses Brooksbank and Luks to
+derive polynomial bit complexity for full rational grids over a fixed finite
+field. This complexity analysis is a manuscript argument.}
+
+
+\leaf{compact}{Sampling}{Compactness and the choice of lattice}
+{III.10\quad Theorem 2.1\qquad The one-parameter construction}
+{CompactLean}{PTG.Compact}
+
+Bauer, Gusel and Scoccola, arXiv 2603.12049v1, Propositions 1.3 and 4.29,
+consider finiteness of smoothed lattice samples. The implication tested here
+runs from compact closure to finiteness at every scale. It already fails over
+any field on the real line with fibres of dimension at most one.
+
+\hdr{Which sample?}
+A diagram is q-tame when every strictly forward map has finite rank.
+Lean takes the colimit from below and then the uncentred image,
+\[
+ V(p)=\varinjlim_{q<p} X(q),\qquad
+ S_{z,s,h}(X)_n=\im\bigl(V(z+sn)\longrightarrow V(z+sn+h)\bigr),
+ \quad n\in\Z.
+\]
+The notation \id{sample} in \id{Compact.lean}, line 526, sets \(z=0\) and
+\(s=h=\delta>0\). Samples are compared up to ordinary natural isomorphism
+on \(\Z\). The source space \id{Obs} uses observable equivalence.
+The paper also treats the limit from above. Its compact path argument
+after Theorem 2.1 differs from the translated family below.
+
+\hdr{A bit at each site.}
+With Lean's zero-based indices take \(c_i=4(i+1)\) and
+\(\epsilon_i=2^{-i-5}\). For a binary sequence choose the interval
+\([c_i-\epsilon_i,c_i+3/2)\) for a true bit and
+\([c_i+\epsilon_i,c_i+3/2)\) for a false bit, then sum over \(i\).
+The first different bit \(i\) gives distance \(2\epsilon_i\).
+This gives a continuous family on compact binary sequence space.
+At unit spacing and smoothing, rank at \(c_i\) reads exactly that bit.
+The sample classes are in bijection with all binary sequences.
+
+\begin{catalogue}
+\entry{Compact}{483}{obsIso_iff_lower}
+\entry{Compact}{954}{cost_first}
+\entry{Compact}{1094}{sampled_rank}
+\entry{Compact}{1199}{necessity_false}
+\entry{Compact}{1245}{line_theorem}
+\entry{Compact}{1324}{align}
+\entry{Compact}{1464}{robust_detect}
+\entry{Compact}{1558}{simultaneous_counterexample}
+\entry{Compact}{1581}{metric_counterexample}
+\end{catalogue}
+
+\hdr{Order of choices.}
+Allow a common translation in \([-1,5]\). This fixes \emph{one} compact
+family before choosing any phase \(z\in\R\), spacing \(s>0\) and smoothing
+\(0<h\le1\). For each such choice the sample image is uncountable.
+For any lattice there is a translation \(a\) for which
+\(|z+sn-a-c_i|\le\epsilon_i/2\) at infinitely many distinct \(i\), with \(n\)
+depending on \(i\). Each bit persists under perturbation of distance less than
+\(\min(h/4,\epsilon_i/2)\). Thus the metric quotient version allows every
+section selecting representatives of zero-distance classes.
+
+\scope{Support matters.}{The examples above have unbounded support.
+The bounded-box construction in dimension at least two over an infinite
+field (Theorem 2.2) and the positive covering criteria in III.10 require
+separate proofs.}
+
+
+\leaf{homotopy}{Homotopy}{Three meanings of interleaving}
+{II.01\quad Theorem 1.1\qquad II.02\quad Theorem 5.1\qquad III.09\quad Theorem 1.1}
+{01}{TensorTDA.R3}
+
+Take unbased diagrams of spaces, a shift \(T\) and returns through \(T^2\).
+The comparison depends on where weak equivalences are inverted. In the
+notation of Lanari and Scoccola the distances are infima of feasible delays.
+The definitions below lie in the subnamespace \id{Bridge.Delay}.
+
+\hdr{HC.}
+Localize individual spaces and then compare diagrams in the localized
+category. See \id{Comparison.lean}, line 87, \id{HC}.
+\hdr{IHC.}
+Localize the category of \emph{whole diagrams} at objectwise weak
+homotopy equivalences. Crossings are arbitrary localized morphisms.
+See \id{BridgeCore.lean}, line 546, \id{Whole}.
+\hdr{HI.}
+Replace both diagrams by zigzags of objectwise weak equivalences
+and require strict crossings with both return identities on the replacements.
+See \id{Replacements.lean}, line 66, \id{HI}.
+
+\hdr{The example checked in Lean.}
+For each integer \(n\ge2\) there exist real-indexed diagrams of
+path-connected spaces for which the feasible delays are exactly
+\[
+ \begin{array}{ccc}
+  \mathrm{HC}&\mathrm{IHC}&\mathrm{HI}\\ \midrule
+  {[1,\infty)}&[3-2/n,\infty)&[3-2/n,\infty)
+ \end{array}
+\]
+At \(n=3\) delay two fails for IHC. Varying \(n\) excludes every
+nonnegative factor below three from HC to IHC. The group input is
+\id{PacketTheory.group_triple} in \id{lean/src/II/PhaseMarks.lean},
+line 2234, under \id{TensorTDA.R2.PhaseMarks}. Quotients of weighted
+arrays give actual space diagrams.
+
+\begin{catalogue}
+\entry{Bridge}{119}{Bridge.Delay.Whole.coherent}
+\entry{Replacements}{107}{Bridge.Delay.HI.compatible}
+\entry{ModelCriterion}{149}{ArrayModel.whole_iff}
+\entry{StrictModel}{159}{Tagged.hi_iff}
+\entry{StrictModel}{167}{Tagged.double_hi}
+\entry{RealPhases}{136}{Phases.uniform_triple}
+\entry{RealPhases}{146}{Phases.no_factor}
+\end{catalogue}
+
+\hdr{Where the converse applies.}
+On a preorder with least element \(o\), use compatible points and path
+connectedness at \(To\). IHC gives natural group maps and one conjugator per
+return transported from \(T^2o\). Assuming path connectedness also at \(o\),
+HI gives two more compatibility equations at \(T^3o\). For the specified
+quotient models these conditions are sufficient, and IHC implies HI at
+doubled delay.
+
+\scope{A different gap.}{III.09 claims \((1,1,3-1/d)\) for \(d\ge2\),
+separating IHC from HI. That construction, the finite CW realizations
+and passage from arbitrary homotopy one-types to the chosen models go
+beyond the displayed formal results.}
+
+
+\leaf{cost}{Stabilization}{The cost of a common summand}
+{II.32\quad Theorem 1.1\qquad III.41\quad Theorem 1.1\qquad III.42\quad Theorem 8.1}
+{02}{TensorTDA.R3.Interpolation}
+
+Fix \(d\ge1\) and a field. Work over the product order on \(\R^d\)
+with bounded support, finite-dimensional fibres and a finite rectangular
+grid of half-open cells. Within a cell, maps between comparable grades
+are isomorphisms. The same conditions apply to auxiliaries \(Z\).
+Write \(\simeq_h\) for an interleaving at delay \(h\) and put
+\[
+ \begin{aligned}
+ m(X)&=\int_{\R^d}\dim X(p)\,dp,\qquad
+ A=\tfrac12\bigl(m(X)+m(Y)\bigr),\\
+ K_h(X,Y)&=\inf\{m(Z)\mid X\oplus Z\simeq_h Y\oplus Z\},\qquad h>0 .
+ \end{aligned}
+\]
+The two sides must use the \emph{same} \(Z\). The formal cost is the real
+infimum over such diagrams. The proof first supplies feasibility for every
+positive delay.
+
+\hdr{Interpolation and refinement.}
+From an \(h\)-interleaving obtain diagrams \(P_t\), \(0\le t\le h\),
+with the prescribed endpoints up to isomorphism, comparisons at
+\(\lvert t-u\rvert\) and \(m(P_t)+m(P_{h-t})\le2A\).
+Apply this construction to the augmented pair and sum the interior
+subdivision terms. For \(e,h>0\) and an integer \(J\ge1\) with \(h\le Je\),
+\[
+ K_e\le J K_h+(J-1)A,\qquad
+ D(X,Y)=\lim_{e\downarrow0}eK_e=\inf_{h>0} h(K_h+A).
+\]
+In the witness version the new auxiliary is isomorphic to \(Z\) plus
+the \(J-1\) interior terms. Complementary times contribute in pairs,
+including a possible midpoint with its correct multiplicity. The bound
+\(Jm(Z)+(J-1)A\) holds before passing to the infimum.
+
+\begin{catalogue}
+\entry{PTGInterpolation}{30}{Grid}
+\entry{PTGInterpolation}{746}{Grid.Link.image_mass_pair}
+\entry{PTGInterpolation}{945}{interpolation}
+\entry{PTGInterpolation}{1013}{feasible}
+\entry{PTGInterpolation}{1037}{refine_witness}
+\entry{PTGInterpolation}{1063}{refinement}
+\entry{PTGInterpolation}{1069}{cost_limit}
+\end{catalogue}
+
+\hdr{Which part of the theorem?}
+The limit formula is one assertion of II.32, Theorem 1.1. Its proof
+uses \id{lean/src/II/StabilizedCost.lean} under \id{TensorTDA.R2.Mass}.
+Read \id{stabilization_limit} at line 107 for the infimum argument and
+\id{Twin.interpolation_mass} at line 988 for the integrated rank bound.
+Separation and maximality of the metric require further arguments.
+
+\scope{The later inverse estimates.}{Write
+\(\overline D=\inf_{j\ge1}D(jX,jY)/j\) for simultaneous replication.
+III.41 claims \(\overline D\ge\dI(X,Y)^{d+1}/[4(d+1)]\).
+III.42 replaces \(4\) by \(2\) for thin sums. These arguments require
+control of moving lattices and integration of rank losses, beyond the
+interpolation proof and the finite-poset separation on the next page.}
+
+
+\leaf{thin}{Rank tests}{Width-one ranks of thin sums}
+{III.42\quad Theorem 5.1 and Corollary 5.3}
+{ThinLean, SelectorLean}{TensorTDA.Thin.Diagram}
+
+Let \(P\) be a finite poset and \(X,Y\) finite sums of thin diagrams over
+\(k\). Each summand has occupied vertices with one-dimensional fibres
+and scalar maps satisfying identity and composition. Empty, disconnected
+and repeated summands are allowed. Each identity or cover \(e:p\to q\)
+has one test coefficient \(c_e\), shared across all summands. Use one copy
+of each vertex space on each side, with
+\[
+ (\Psi_c(X)x)_q=\sum_{e:p\to q}c_e X[p,q]x_p .
+\]
+Take \(L=k\) if \(|k|>2\), or choose any embedding \(k\hookrightarrow L\)
+with \(|L|>2\). Then
+\[
+ \bigl(\forall c\in L^{E},\quad
+  \rk_L\Psi_c(X_L)=\rk_L\Psi_c(Y_L)\bigr)
+ \quad\Longleftrightarrow\quad X\iso_k Y .
+\]
+Here \(E\) consists of the identities and covers. The equivalence on the
+right is natural for \emph{all} comparable pairs and can mix summands.
+See \id{ThinPosets.lean}, lines 28 and 83, and \id{ThinNatural.lean}, line 58.
+
+\begin{catalogue}
+\entry{ThinComplete}{43}{probe_formula}
+\entry{ThinSplit}{79}{rank_complete_all}
+\entry{SelectorComplete}{22}{rank_complete_gt_two}
+\entry{SelectorComplete}{33}{rank_complete_infinite}
+\entry{SelectorComplete}{41}{rank_complete_extension}
+\entry{SelectorComplete}{54}{rank_complete_ratFunc}
+\entry{SelectorFour}{27}{rank_complete_binary}
+\end{catalogue}
+
+\hdr{Finite \(k\), \(q=|k|>2\).}
+In \id{ThinLean}, \id{ThinTransform.lean}, lines 64--93, a signed count of
+kernel lines detects the scaling class of a connected array. For a target
+\(h\) nonzero on every edge, the weight at \(c\) is
+\(\one_{\langle h,c\rangle=0}-\one_{\langle h,c\rangle=1}\).
+The weighted sum of nullities is congruent modulo \(q-1\) to the indicator
+of row and column scaling equivalence. A maximal-support argument forces all coefficients of an integer
+rank relation to be divisible by \(q-1\). Iterating after division removes
+any bound on multiplicities. At \(q=2\) the modulus is one.
+
+\hdr{Infinite \(k\).}
+In \id{SelectorLean}, \id{SelectorStep.lean}, line 92, a rational linear
+functional on subspace indicators extracts \(\one_{h\in A(W)}\) from
+\(y\mapsto\dim(W\cap\ker(y\circ A))\), where \(W\) lies in a finite-dimensional
+domain and \(h\ne0\). Lean uses rows where the paper uses columns.
+
+\hdr{Binary input.}
+Test over \(\F_4\) or \(\F_2(t)\). The former is \id{GaloisField 2 2}
+and the input uses \id{ZMod 2}. The isomorphism descends to \(\F_2\).
+
+\scope{What remains.}{Binary coefficients alone on arbitrary patterns remain
+a separate question. The coordinate proof assumes bases on occupied fibres.
+The fixed-orbit formula and star query bounds in \S\S6--7 are paper results.}
+
+\end{document}
