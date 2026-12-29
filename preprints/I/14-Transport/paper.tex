@@ -1,0 +1,197 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Graph cuts and Gromov--Wasserstein distances}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R1}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\hsp}{\mathcal H}
+\newcommand{\Ccuts}{\mathcal C}
+\newcommand{\Sp}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf k}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\newcommand{\GW}{\operatorname{GW}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad METRIC TDA \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Graph cuts and Gromov--Wasserstein distances\par}
+\vspace{9pt}
+\noindent{\small AI-assisted proof draft for independent review. No claim of publication or priority.}
+\vspace{9pt}\hrule
+\begin{abstract}
+For a simple graph $G$ we construct two connected graphs of diameter two on $N=2|V(G)|+1$ vertices with uniform measures. Their unregularized Gromov--Wasserstein costs satisfy $N^2(2\GW_p)^p=8\,U(G)$ simultaneously at every finite order $p\ge1$, where $U(G)$ is the minimum number of uncut edges. Every rational coupling rounds in polynomial time to a bijection with no greater cost. The construction also gives two-distance rational Euclidean spaces. Arbitrary fixed-factor inapproximability follows from the external Min-UnCut gap theorem of OpenAI. In a subdivision variant, all uniformly sampled labelled distance matrices with up to $N^{1-\epsilon}$ points agree in distribution. Ordinary Rips and degree-Rips homology agree. We give a separate construction for the maximum-distortion metric.
+\end{abstract}
+
+\section{A question about approximation}
+For metric spaces with $N$ points and uniform probability measures use the convention of Breitung, Gervens and P\"orzgen \cite[Eq.~(8)]{BGP},
+\[
+     (2\GW_p(X,Y))^p=\min_{\lambda}\sum_{i,j,a,b}
+       \lambda_{ia}\lambda_{jb}|d_Y(i,j)-d_X(a,b)|^p,\qquad 1\le p<\infty .
+\]
+The entries of $\lambda$ are nonnegative and all row and column sums are $1/N$. After giving an exact hardness result, \cite[Section 8]{BGP} ask about inapproximability. We address the general graph-metric question, without imposing a tree or fixed ambient dimension assumption.
+
+For a finite simple undirected graph $G$, write $U(G)$ for the minimum, over binary vertex assignments, of the number of undirected edges with equal endpoint bits. Our upstream complexity input is \cite[Theorem 1.1]{OAI}. For each fixed integer $K\ge2$, there is a deterministic polynomial-time reduction from binary 3SAT to simple unweighted graphs $G$ with a positive integer threshold $k$ such that
+\[
+       \text{satisfiable}\ \Longrightarrow\ U(G)\le k,\qquad
+       \text{unsatisfiable}\ \Longrightarrow\ U(G)>Kk .
+\]
+The assertion is about the cost of uncut edges. It would not follow just by taking complements of a relative approximation for a maximum cut. The source's formal statement is \texttt{OAI.MinUncut.main}, via the comparator mapping in \cite{Lean}. The exact metric identity below does not depend on the hardness input. The accompanying Lean module \texttt{Transport.lean} proves the normalized optimum, the rigidity of the optimizers and the arithmetic gap comparison. The full algorithmic composition and runtime analysis are paper arguments.
+
+\section{Two layers and one cone vertex}
+Let $G$ have $n\ge2$ vertices. On the common set $\{o\}\sqcup(V(G)\times\{0,1\})$ form two graphs $X,Y$. Both have every edge incident with $o$. For each $uv\in E(G)$ the graph $Y$ joins $(u,i)$ to $(v,i)$ for both bits $i$, while $X$ joins $(u,i)$ to $(v,1-i)$. There are no other edges. The degree sequence is identical point by point. Their shortest-path distances are one on edges and two on other distinct pairs, since $o$ is universal. The diameter is exactly two because the two copies of a vertex are not adjacent. Also allow a parameter $C\ge1$, replacing the two positive distances by $C,C+1$ and retaining zero on the diagonal.
+
+\begin{theorem}\label{thm:cost}
+For all $C\ge1$, all real $1\le p<\infty$ and $N=2n+1$,
+\[
+   N^2(2\GW_p(X,Y))^p
+        = \min_{\sigma\text{ bijective}}\sum_{i,j}
+           |d_Y(i,j)-d_X(\sigma i,\sigma j)|^p=8U(G).
+\]
+For every rational coupling one can deterministically compute a bijection of no greater cost in polynomial time. Every optimal coupling is supported on a bijection fixing the cone, including at $C=1$.
+\end{theorem}
+\begin{proof}
+Given an assignment $z$, send $(v,i)$ to $(v,i+z_v\bmod2)$ and fix $o$. For every cut edge all distances between the corresponding two pairs of copies are preserved. For an uncut edge, all four distances change by one. Counting both orientations gives cost eight per uncut edge. This proves the upper bound.
+
+For a coupling put $P=N\lambda$, a doubly stochastic matrix. Let $A_X,A_Y$ be the adjacency matrices with zero diagonal and define
+\[
+   B(P)=\sum_{i,j,a,b}P_{ia}P_{jb}A_Y(i,j)(1-A_X(a,b)).
+\]
+Since the two graphs have equally many edges, the row and column sums imply
+\[
+  \sum_{i,j,a,b}P_{ia}P_{jb}|A_Y(i,j)-A_X(a,b)|=2B(P).
+\]
+An adjacency mismatch costs at least one even when two distinct points are sent to the same point. The unnormalized metric cost is therefore at least $2B(P)$.
+
+Independently for each $Y$ vertex $i$, draw $Z_i$ from row $i$ of $P$. This random function is used only on pairs of distinct vertices, as required in $B(P)$. Assign to a core point $i\ne o$ the layer of $Z_i$ if $Z_i\ne o$, and zero otherwise. Let $R$ be the number of directed uncut edges in the two copies of $G$ for these random bits. Every assignment has $R\ge4U(G)$. If the two images of an uncut edge are core points, they are nonadjacent in $X$. The expected number of directed core edges with an endpoint mapped to $o$ is bounded by $2\Delta\eta$, where $\Delta$ is the maximum degree of $G$ and $\eta=1-P_{oo}=\sum_{i\ne o}P_{io}$. Thus the contribution to $B(P)$ from the core is at least $\E R-2\Delta\eta$.
+
+When $Z_o=a\ne o$, the expected number of failed edges from the cone to other points is at least
+\[
+ \sum_{b:A_X(a,b)=0}\sum_{i\ne o}P_{ib}
+       \ \ge\ N-\deg_X(a)-1\ \ge\ 2n-\Delta-1.
+\]
+The first inequality discards at most the one missing row. Counting both orientations and using $\Delta\le n-1$ gives
+\[
+        B(P)\ge \E R+2\eta(2n-2\Delta-1)\ge\E R\ge4U(G).
+\]
+This proves the lower bound for arbitrary fractional couplings.
+
+For rational input entries, fix the independent choices in sequence by conditional expectations, always choosing an image with no increase in conditional expected $R$. At each step these expectations are finite sums of edge probabilities computed from the remaining layer probabilities. This takes polynomial time and bit complexity. The better of the two resulting assignments on $G$ has at most $R/4$ uncut edges. Its associated layer bijection has cost at most $2R\le2B(P)$. Finally, if $C>1$, any split row gives a pair $i=j$, $a\ne b$ of positive weight whose metric cost is strictly larger than its adjacency discrepancy. Hence equality cannot hold for this coupling.
+
+For $C=1$ suppose equality holds. The lower bound on $B(P)$ forces $\eta=0$ because $2n-2\Delta-1\ge1$. Every independent selection of positive row entries induces a minimum-uncut colouring on each layer, since it has positive probability and the expected number of uncut edges attains its universal lower bound. Equality in the adjacency comparison forces any two distinct positive support columns of one row to be adjacent in $X$. Otherwise a positive term compares a zero distance to two but has no adjacency discrepancy. Likewise two rows in one support column must be adjacent in $Y$.
+
+If $0<P_{ia}<1$, choose $b\ne a$ in the support of row $i$, and $j\ne i$ in the support of column $a$. Row $j$ has a further positive entry $d\ne a$. Then $i,j$ are adjacent in the same $Y$ layer, while $b,d$ both have layer opposite to $a$. Fix the choices for all other rows. For the two variable rows choose the four possibilities $(a,a),(b,d),(a,d),(b,a)$. Add the first two directed uncut counts and subtract the last two. All edges except the edge between $i,j$ cancel, leaving four. Yet all four counts must be $2U(G)$ for this layer, a contradiction. Thus every optimal coupling is a permutation after scaling. The optimizing set is independent of $p$ and $C$ since bijective costs only use differences zero and one.
+\end{proof}
+
+\begin{lemma}[Rational Euclidean realization]\label{lem:embed}
+Any integer table of symmetric nonzero pair distances in $[C,C+W]$ with zero diagonal and $C\ge 8NW$ for $W\ge1$ admits a deterministic polynomial-size realization in rational Euclidean coordinates.
+\end{lemma}
+\begin{proof}
+Take $2R=(C+W)^2$, $z_{ab}=2R-d(a,b)^2$ for distinct points, and $z_a=2R-\sum_{b\ne a}z_{ab}$. All are nonnegative since $C^2>N(2CW+W^2)$. Write each $z_{ab}/2$ as a sum of rational squares and place the corresponding coordinates identically at $a,b$, zero elsewhere, in a private block for this pair. Give each point a further private block realizing $z_a/2$. All squared norms are $R$ and the required inner products are $z_{ab}/2$. A base-four expansion expresses an integer divided by two as a sum of $O(\log(2+z))$ squares using two copies of $(2^j/2)^2$ for each $4^j/2$. This is deterministic and of polynomial bit complexity.
+\end{proof}
+
+\begin{corollary}
+For any fixed rational $1\le p<\infty$ and any fixed $A\ge1$, computing a two-sided factor-$A$ estimate for $\GW_p$ is NP-hard, both on diameter-two unweighted graph metrics and on rational Euclidean clouds having only two distinct positive distances. The claim uses the external result \cite{OAI}.
+\end{corollary}
+\begin{proof}
+Take $K>2A^{2p}$ in the external theorem and add one disjoint triangle to its graph to guarantee a positive optimum. This increments $U$ by one. Thus the yes case is at most $2k$ uncut edges and the no case exceeds $Kk$. The two possible metric ranges after scaling by the known $N$ differ by a factor strictly larger than $A^2$. A fixed rational separating margin suffices, using fixed powers for comparisons. Use $C=1$ for the graph, or $C=8N$ and Lemma~\ref{lem:embed} for Euclidean points.
+\end{proof}
+
+\section{How many points are needed to see a difference?}
+Replace every edge of the input graph by a path of odd length $2q+1$, with disjoint new interiors. Call this graph $G'$. Given endpoint colours, all edges can be cut exactly when the endpoints differ. If the endpoints agree, one uncut edge is necessary and sufficient. Therefore $U(G')=U(G)$.
+
+\begin{proposition}
+Let $h$ be the odd girth of $G'$, with $q\ge1$ and $h=\infty$ in the bipartite case. For the two spaces built from $G'$, all labelled distance matrix laws from fewer than $h$ uniformly sampled points are identical. This holds with or without replacement, also with any specified first point held fixed on both sides. For finite $h$, the unrooted distributions at exactly $h$ points differ. For any fixed $\alpha<1$ one may require agreement up through $N^\alpha$ points in the hard instances.
+\end{proposition}
+\begin{proof}
+Fix the base vertices of the sampled points and the occurrences of $o$, forgetting the bits. The induced subgraph on these base vertices is bipartite. Choose one deterministic two-colouring, with the root component coloured to fix the specified first point if needed. The corresponding layer flips biject the two sets of ordered samples preserving all distances and coincidences. For $h$ samples, the shortest odd cycle is chordless. It can be seen as an induced $h$-cycle in $Y$. The core of $X$ is bipartite and adding a universal point cannot yield an induced cycle of length $h\ge9$. Repetitions give zero distances and cannot realize the required sample either.
+
+For $b=|V(G)|+|E(G)|$ and $q=b^J$ one has $N=O(bq)$ and $h\ge3(2q+1)$. Choose a fixed integer $J>\alpha/(1-\alpha)$ for $0<\alpha<1$, padding small inputs by disjoint edges. This remains polynomial.
+\end{proof}
+
+All ordinary Rips and degree-Rips homology diagrams of each such pair agree. Before the first edges the complexes are the same discrete set or empty. Once edges occur the point $o$ has maximum degree and is joined to all other vertices, so every nonempty degree-selected flag complex is a cone. Here degree selection uses degrees in the full threshold graph. Keep early discrete sets unchanged and collapse each later nonempty cone to a point. These maps are natural objectwise homotopy equivalences to a common diagram. This also rules out a claim of recovering these geometric distances from such homotopy types.
+\section{The maximum-distortion case}
+The preceding reduction does not give a gap for the maximum norm. Here we use a different input, the theorem of Krokhin and Opr\v{s}al \cite[Theorem 3.1]{KO}. Let $c$ be odd, $g=c+1$ and $m=3c$. It is NP-hard to distinguish graphs mapping to the odd cycle $C_m$ from graphs which are not three-colourable. Include a disjoint edge to ensure a nonempty edge set. For $a\in\Z/m$ let
+\[
+ F_\pi(a)=\min\bigl(\{g\}\cup\{|b|:b\in\Z,\ b\equiv a\bmod m,\
+                                             b\equiv\pi\bmod2\}\bigr).
+\]
+If $u$ has an odd representative of absolute value at most $j$, then
+\begin{equation}\label{eq:lip}
+             |F_\pi(a)-F_{1-\pi}(a+u)|\le j.
+\end{equation}
+Add or subtract that representative before truncation to obtain both inequalities. Write $H_j$ for the graph on residues whose allowed differences have $F_1\le j$. Define
+\[
+        d=\min\left(\{j\in\{1,3,\ldots,c\}:G\to H_j\}\cup\{g\}\right).
+\]
+Here $H_1=C_m$, and $H_c$ is three-colourable: multiplying the labels by $(m-1)/2$ sends allowed differences to circular distance at least $c$. Colour the three successive blocks of $c$ residues separately. Also $0,c,2c$ form a triangle in $H_c$. The promise gives $d=1$ or $d=g$.
+
+\begin{theorem}
+There are two rational Euclidean clouds of equal size with $2d_{\rm GH}=2\GW_\infty=d$, constructible in polynomial time for fixed $c$. They have identical ordinary and degree-Rips homology and identical distance matrix laws for samples of size up to $N^\alpha$ for any preassigned $0<\alpha<1$. The two spaces have $O(g)$ distinct distances and aspect ratio $1+O(1/N)$. Consequently every fixed-factor approximation for either distance is NP-hard on these inputs.
+\end{theorem}
+\begin{proof}
+Take $q\ge3$, $Q=q+1$. Replace each edge of $G$ by a path of length $2q+1$. The $q$ edges on each side are equality edges and the middle edge is a constraint edge. Call each vertex of the new graph a site. At site $u$ take points $x_{u,s,a}$ with $s\in\{0,1\}$ and $a\in\Z/m$. At each original vertex give each layer $2Q$ extra marker points, with an internal marker graph consisting of one $2Q$-cycle for layer zero and two disjoint $Q$-cycles for layer one. Include a universal point $o$.
+
+For the two instances indexed by $\theta=0,1$, put $C=4g+48Ng$, with $N$ the final number of points. Give different points the indicated distances.
+\[
+\begin{array}{p{.63\linewidth}|l}
+ Pair&\text{Distance}\\\hline
+ $o$ and any other point&C-4g\\
+ Neighbours in a marker graph&C-3g\\
+ Marker and a main point at its vertex and layer&C-2g\\
+ Equality edge, identical layer and residue&C-g\\
+ $x_{u,s,a},x_{v,t,b}$ across a constraint edge&
+                       C+F_{(\theta+s+t)\bmod2}(b-a)\\
+ All remaining pairs&C+2g
+\end{array}
+\]
+The functions are symmetric in the residue up to sign, so this table is symmetric. Lemma~\ref{lem:embed} applies with base $C-4g$ and width $6g$.
+
+A map $G\to H_j$ gives a bijection by translating residues at each original vertex and throughout its incident equality segments by the corresponding label. Fix the markers and $o$. By \eqref{eq:lip} its distortion is at most $j$. The identity always costs at most $g$.
+
+Conversely a correspondence of distortion below $g$ has to be a bijection, since the smallest positive distance exceeds $g$. All separated types of pairs in the table are preserved. The $C-3g$ relation identifies marker points. The nontrivial components of the $C-2g$ relation identify individual original vertex layers. Within each such component the induced marker graph being connected distinguishes layer zero. Hence the image of $x_{v,0,0}$ lies in layer zero of an original vertex, with some residue $a_v$. The $C-g$ matches propagate this layer and residue to the end of every incident equality segment. On the middle edge for $vw$, the two points with layer and residue zero have distance $C$ in the first instance. Their images have distance $C+F_1(a_w-a_v)$ in the second. The largest of these discrepancies is odd and at most $c$, and therefore gives a map to the corresponding $H_j$. The minimum correspondence distortion is exactly $d$. By the correspondence formula for Gromov--Hausdorff distance it is $2d_{\rm GH}$. Supports of couplings with uniform marginals are correspondences, and an optimal bijection supports such a coupling, proving the other equality.
+
+For the sampling assertion, the two marker graphs have equal induced sample counts on at most $q$ ordered positions. Indeed any graph on at most $q$ vertices with a cycle has no injective homomorphism to either graph. For a forest, all homomorphism counts agree by regularity and size. Subtract the counts for all proper quotient identifications by induction on vertex count to obtain equality of injective counts. Then use inclusion-exclusion for nonedges, and condition on the coincidence pattern for sampling with replacement.
+
+In a sample of at most $q$ points retain their sites and types, omitting layer numbers, residues and internal marker indices. The seen sites induce a forest. Choose a bit on each site, equal across equality edges and opposite across constraint edges there. Flip the layers by these bits, leaving main residues unchanged. This compensates exactly for the change of $\theta$. Each group of markers whose layer changes has identical ordered sample counts for the required internal distances, by the preceding paragraph. The layer changes depend only on the sites. For a prescribed root choose its component's bit to be zero at the root and keep that site's internal indices unchanged. All coincidences are preserved. There are $N=O_c((|V(G)|+|E(G)|)q)$ points. The same choice of polynomial $q$ as above yields the sample bound. The first edges form a cone at $o$, so the previous Rips argument applies.
+\end{proof}
+
+\paragraph{Scope and attribution.}
+The generalized transport objective uses a product of the same coupling in two slots. Replacing it by two independently chosen couplings would require a new argument. No entropy regularization, fixed Euclidean dimension, or tree geometry is assumed. The finite-order identity and the maximum-order construction have different complexity inputs. An independent finite-order route via a three-variable parity gap, and other consequences for Rips persistence, are in the internal derivations \cite{Notes}. We do not use a result about choosing subsets to make claims about full-space distance, or assert a first hardness result in a wider category.
+
+\begin{thebibliography}{9}\small
+\bibitem{BGP} J. Breitung, T. Gervens and J. P\"orzgen, \href{https://arxiv.org/pdf/2610.16926\#page=16}{Graph distortion distances, Gromov--Hausdorff and the hardness of Gromov--Wasserstein}, Equation (8), Theorem 19 and Section 8.
+\bibitem{OAI} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Constant-factor-hardness-of-Min-UnCut-September-23-2026/paper.pdf}{Constant-factor hardness of Min-UnCut}, Theorem 1.1, 23 September 2026.
+\bibitem{Lean} OpenAI,
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/102.md}{formalization scope, family 102},
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/MinUncut.json}{comparator mapping} and
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Computability/MinUncut/Main.lean\#L106}{solution theorem}. The solution entry and mapping were inspected. The upstream Lean build was not replayed locally.
+\bibitem{KO} A. Krokhin and J. Opr\v{s}al, \href{https://arxiv.org/pdf/1904.03214\#page=9}{The complexity of 3-colouring H-colourable graphs}, Theorem 3.1.
+\bibitem{Notes} Internal derivations, \texttt{audits/gh-ref/RESULT.md}, Section 5, and \texttt{audits/gap-top/METRIC.md} and \texttt{GW.md}, part of this project.
+\end{thebibliography}
+\end{document}

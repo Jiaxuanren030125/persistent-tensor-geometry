@@ -1,0 +1,1974 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Sharp recovery of staircase sums from joint ranks}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad INVERSE PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Sharp recovery of staircase sums\\from joint ranks\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\dI}{d_{\mathrm I}}
+\newcommand{\dB}{d_{\mathrm B}}
+\newcommand{\dM}{d_{\infty}}
+\newcommand{\dL}{d_{\mathrm L}}
+\newcommand{\W}{W_{\infty}}
+\newcommand{\width}{\operatorname{width}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Tb}{\mathcal T}
+\newcommand{\Ub}{\mathcal U}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+
+\begin{abstract}
+For a sum of $N$ common-source staircases on a chain of $m$ rows, a joint rank
+tests which summands survive all the selected grades. We determine the
+worst reconstruction error from tests of order at most $r$. With all real
+thresholds it is $1/(2r+2)$ below order
+$\min(m,1+\floor{\log_2 N})$ and zero thereafter, both for interleavings
+and for matching profiles. We give the exact number of nonadaptive scalar
+tests at any positive accuracy, a polynomial adaptive algorithm, and an
+arithmetic refinement when the number of distinct profiles is bounded.
+The logarithmic order for binary data has antecedents in design trades and
+sparse support recovery. Here the error bounds also cover arbitrary linear
+mixing of summands. A related argument gives the sharp inverse Lipschitz
+factor $2d-1$ for ordinary persistence landscapes of overlap depth at most
+$d$. Finally, nested rectangle crossings give a random model in which two
+rows at a time suffice almost surely. Under specified percolation inputs
+we prove convergence in infinity-Wasserstein distance uniformly over the
+number of replicas sharing one tessellation. A two-replica expansion
+also yields mean-square convergence of densities on every tie pattern.
+\end{abstract}
+
+\section{The question}
+
+A terminal class in reduced homology can disappear at a threshold that
+depends on the size of a rectangle. With larger rectangles the threshold
+can only decrease. In a direct sum of such experiments, a marginal rank at
+each rectangle loses the correspondence between thresholds. How many
+grades must be tested together to retain that correspondence, and how
+badly can an estimate fail below that order?
+
+\paragraph{Profiles.}
+Let $P=\prod_{\ell=1}^a [m_\ell]$ be a nonempty finite grid in the product
+order, where $[m]=\{1,\ldots,m\}$ and $[0]=\varnothing$. Write $m=|P|$.
+The main example is $P=[m]$. A profile is an order-reversing
+function $T:P\to[0,1]$. On $\R\times\R^a$, put
+\[
+ S_T(t,y)=
+ \begin{cases}
+   \kw & y\ge \one,\quad t<T(p(y)),\\
+   0 & \text{otherwise},
+ \end{cases}
+ \qquad p(y)_\ell=\min(m_\ell,\floor{y_\ell})\quad(y\ge\one).
+\]
+The field $\kw$ is arbitrary. Maps between nonzero spaces are identities.
+The support is order convex, being a downset inside $y\ge\one$.
+We use the term staircase for this particular convention. In particular
+the support extends indefinitely to the left.
+The data object is $M_{\Tb}=\bigoplus_{T\in\Tb} S_T$ for a multiset
+$\Tb$ of known size $N\ge1$. We allow an upper bound $D$, $1\le D\le N$,
+on the number of distinct profiles. Without this extra information set
+$D=N$.
+
+\paragraph{Observation and losses.}
+For a list $Q$ of probes $(t,p)\in[0,1]\times P$ define
+\[
+ R_{\Tb}(Q)=\sum_{T\in\Tb}\prod_{(t,p)\in Q}\one_{\{t<T(p)\}},
+ \qquad R_{\Tb}(\varnothing)=N.
+\]
+Order means length. Comparable probes can be reduced to their maximal
+elements, since survival at a higher probe implies survival at a lower one.
+A scalar query returns the count or its normalization by $N$. An
+order-$r$ observation includes every query of length at most $r$.
+Section~\ref{coupling} identifies the count intrinsically and compares
+it with the information in subposet restrictions.
+
+Use ordinary diagonal interleavings, consisting of natural maps in both
+directions with shift $\delta\one$ whose composites are the structure maps
+through $2\delta\one$. Their infimum shift defines $\dI$. For equally
+sized multisets also put
+\[
+ \dM(\Tb,\Ub)=\min_{\pi\in\mathfrak S_N}
+                    \max_i\|T_i-U_{\pi(i)}\|_\infty .
+\]
+We often use $\dI(\Tb,\Ub)$ for the distance of their modules. Define
+the minimax error as the infimum over deterministic decoders of the
+supremum of the loss over admissible inputs and allowed errors. For
+$\dI$ the decoder may even return a module outside this class. Our
+upper bounds always return a sum satisfying the same $N,D$.
+
+\begin{theorem}[Sharp order and error]\label{main}
+Define
+\[
+ b=b(N,D)=
+ \begin{cases}
+    \log_2D & D\text{ is a power of two and }D\nmid N,\\
+    1+\floor{\log_2 D} & \text{otherwise}.
+ \end{cases}
+ \qquad r_*=\min(m,b).
+\]
+With all real thresholds, the minimax errors for $\dI$ and $\dM$ coincide.
+Both vanish for $r\ge r_*$. For $0\le r<r_*$ both equal $1/(2L)$ where
+\[
+ L=\min\{k\ge1:\width(P\times[k])>r\}.
+\]
+Here width denotes maximum antichain size. For $P=[m]$ one has $L=r+1$.
+In each case the largest diameter of a set of inputs with identical
+observations is twice this error. All conclusions persist for adversarial
+absolute errors at most $\eta$ in normalized ranks provided
+\[
+ \eta<\eta_0,\qquad
+ \eta_0=
+ \begin{cases}1/2 & D=1,\\ 1/(2N)& D\ge2.\end{cases}
+\]
+For $\eta\ge\eta_0$ the minimax error is $1/2$ at every order.
+\end{theorem}
+
+For $P=[m]$ and $D=N$ the order in the abstract follows immediately.
+For $D=4$ and $N=5$ the required order is at most two, whereas it can
+be three with $N=8$. On a grid, the integer $L$ exists in the indicated
+range. A reverse linear extension equips the $m$ rows with distinct
+levels in $[m]$ forming an antichain in $P\times[m]$.
+
+\begin{theorem}[Scalar query cost]\label{cost}
+Fix $0<\eps<1/2$ and $\eta<\eta_0$. Put $k=\ceil{1/(2\eps)}-1$,
+$w=\width(P\times[k])$ and $r_\eps=\min(w,b)$. The minimum order for
+error at most $\eps$ is $r_\eps$. The minimum number of nonadaptive
+queries, even allowing larger order, equals
+\[
+ \#\{A\subseteq P\times[k]: A\text{ an antichain},\ 1\le |A|\le b\}.
+\]
+For $P=[m]$ this is
+$\sum_{j=1}^{r_\eps}\binom{m}{j}\binom{k}{j}$.
+An adaptive decoder uses order at most $r_\eps$ and at most
+$mD\ceil{\log_2(k+1)}$ queries. For $h$ the maximum chain size in $P$,
+every deterministic decoder needs at least
+\[
+       mD\log_2\!\left(\max\left\{1,
+                 \floor{\frac{k+1}{D+h-1}}\right\}\right)
+\]
+queries in the worst case. In particular the leading coefficient of
+$\log_2(1/\eps)$ for adaptive queries is $mD$ at fixed $P,N,D$.
+\end{theorem}
+
+These are oracle counts. They do not charge for constructing the
+input module or the rank of a matrix. The zero-error assertion of
+Theorem~\ref{main} uses the entire collection of answers, which need
+not admit a finite exact query algorithm on real inputs.
+
+Sections~\ref{coupling}--\ref{decoder} prove the two theorems.
+Section~\ref{erosion} considers displacement of a test threshold.
+The ordinary barcode result in Section~\ref{landscapes} can be read
+independently. In Sections~\ref{prob}--\ref{stopping}, randomness
+changes the role of a query budget. We distinguish a deterministic
+bound on the number of queries from one on its expectation.
+
+\section{One common source and several outputs}\label{coupling}
+
+\begin{proposition}[Equivalent information]\label{rank}
+At the grade $o=(-3,\one)$ write $V=M_{\Tb}(o)$ and
+$f_q=M_{\Tb}(o\le q)$. For $Q\ne\varnothing$ the following numbers agree.
+\begin{enumerate}[label=(\roman*)]
+\item The count $R_{\Tb}(Q)$.
+\item The rank of the linear map
+$\Delta_Q:V\to\bigotimes_{q\in Q}M_{\Tb}(q)$ defined on the
+summand basis by $e_i\mapsto\bigotimes_{q\in Q}f_q(e_i)$.
+\item $\dim V-\dim\sum_{q\in Q}\ker f_q$.
+\item The generalized rank on the subposet comprising $o$ and the distinct
+probes, namely the rank of its limit-to-colimit map.
+\end{enumerate}
+With real thresholds, two sums have the same order-$r$ observation if
+and only if their restrictions to every subposet of width at most $r$
+are isomorphic. The isomorphism may depend on the subposet.
+\end{proposition}
+\begin{proof}
+Nonzero tensor outputs are distinct basis tensors. Each kernel is spanned
+by the indices killed at that probe. In a summand the limit is the hub
+line, and its image in the colimit is zero if any probe dies and a line
+otherwise. This proves the four equalities. In particular the scalar has
+a basis-free formula. Applying $v\mapsto\bigotimes_q f_q(v)$ to arbitrary
+vectors would in general be nonlinear.
+
+For $r\ge1$ the subposet in (iv) has width at most $r$ when $|Q|\le r$.
+Conversely, on any finite selection of grades in a width-$r$ restriction,
+the count of branches simultaneously active on a subset is determined by
+its maximal elements. Grades with a missing row or with threshold at
+least one are always dead, and negative thresholds on admissible rows
+are always active. Other rows reduce by flooring and capping. Inclusion
+and exclusion now give the complete histogram of active subsets on the
+selection. Even for an infinite restriction, finitely many grades
+distinguish every pair of different support traces among the at most
+$2N$ traces in the two objects. Matching equal traces gives an isomorphism
+on that restriction. The empty restriction covers $r=0$.
+\end{proof}
+
+The rank of $V\to\bigoplus_q M_{\Tb}(q)$ is a union count.
+Inclusion and exclusion convert these common-source multiranks and the
+intersection counts at the same maximum order. The ordinary
+tensor product of the $f_q$ with independent inputs has rank
+$\prod_q R_{\Tb}(\{q\})$ and never exceeds order-one information.
+All ordinary arrow ranks are also determined at order one since every
+arrow with admissible starting row surjects. In particular, equality
+at order one implies equality of the separate barcodes on all chains.
+Both generalized rank and common-source multirank are established
+invariants.
+
+\begin{lemma}[Linear mixing]\label{mix}
+One has $\dI\le\dM$. For $0\le\delta<1$, a $\delta$-interleaving exists
+if and only if there are inverse $N$ by $N$ matrices $A,B$ over $\kw$ with
+\[
+ A_{ji}\ne0\ \Longrightarrow\ U_j\le T_i+\delta,\qquad
+ B_{ij}\ne0\ \Longrightarrow\ T_i\le U_j+\delta
+ \tag{1}
+\]
+pointwise on $P$. In particular, if a profile in one sum has no partner
+in the other at distance below $u\le1$, then $\dI\ge u$.
+\end{lemma}
+\begin{proof}
+For one entry from $T$ to $U$, if $U\le T+\delta$, use the identity
+where source and shifted target are alive and zero elsewhere. A target
+alive at the later shifted grade forces the corresponding later source
+to be alive whenever the earlier source has admissible row. This follows
+from antitonicity and $U\le T+\delta$. The shifted target is also
+alive at the earlier shifted grade. These facts verify naturality.
+The construction works for any $\delta\ge0$. For inverse matrices as
+in (1) use the indicated scalar multiples as components. Whenever a
+source and a final target are active through a composite, every
+intermediate summand with a nonzero product of coefficients is active
+by the same implication applied to the second map. The entry is thus
+the corresponding entry of $BA$ or $AB$. This verifies the two
+composites and proves the matching upper bound by permutation matrices.
+
+Conversely, through the double shift from $o$ all branches are active
+and all structure maps are identities. Naturality implies that the two
+matrices at $o$ are inverses. At $(T_i(p),p)$ the source summand has
+just died. Since $p+\delta\one$ still rounds to $p$, naturality forces
+the first implication in (1), and the reverse gives the second. Each
+diagonal entry of the product is one, so at least one term uses a pair
+of opposite nonzero entries. This last fact by itself need not give a
+perfect matching.
+\end{proof}
+
+\begin{example}[A strict gap between the losses]\label{example:gap}
+Use four rows $j=0,1,2,3$ in increasing order, renumbered from zero.
+In units of $1/12$, let $v_i(j)=3(3-j)+((j-i)\bmod4)$ with residues
+in $\{0,1,2,3\}$. Take
+\[
+ (T_1,T_2,T_3)=((v_0+v_2)/2,v_1,v_3),\qquad
+ (U_1,U_2,U_3)=((v_1+v_3)/2,v_0,v_2).
+\]
+These are decreasing in the weak sense. The matrices
+\[
+ A=\begin{pmatrix}1&1&1\\1&1&0\\1&0&1\end{pmatrix},\qquad
+ B=\begin{pmatrix}-1&1&1\\1&0&-1\\1&-1&0\end{pmatrix}
+\]
+are inverse over the integers. The first row and column in either
+direction have pairwise distances one in these units. The four other
+directed inequalities follow from $v_i\le v_{i+1}+1$ with cyclic
+indices. The distances across the last two rows and columns are all
+three. Thus $\dI=1/12$ and $\dM=3/12$ over every field. This illustrates
+the constrained inverse phenomenon used in staircase constructions
+such as \cite{bbk}.
+\end{example}
+
+\section{Sparse binary data and antichains}\label{binary}
+
+Use any finite set of binary probes. A branch gives a word on this set.
+For a subset of probes the observed count is the sum of the corresponding
+squarefree monomial over the words. The next fact includes the usual
+minimum-volume argument for trades \cite[Lemma 4]{trades}.
+
+\begin{lemma}[First discrepancy]\label{first}
+For two different histograms of $N$ words each supported on at most $D$
+different words, a monomial of degree at most $b(N,D)$ distinguishes them.
+If the probes form a poset and the ones in each word form an order ideal,
+one can choose the monomial on an antichain.
+\end{lemma}
+\begin{proof}
+Some monomial differs since inclusion and exclusion recover atomic
+counts from all monomials. Choose one of least degree $s$. It is
+nonconstant. Project the signed histogram difference onto those $s$
+bits. Every proper marginal vanishes, again by inclusion and exclusion.
+Summing along any one axis therefore gives zero. The $2^s$ entries
+alternate between $z$ and $-z$ with $z\ne0$. Each side has at least
+$2^{s-1}$ distinct words. If $D=2^{s-1}$, every positive cell uses
+exactly one distinct word of the first histogram and every negative
+cell exactly one of the second. No other words occur. All multiplicities
+are $|z|$, so $D\mid N$. These two constraints are precisely $s\le b$.
+For ideals the maximal elements suffice.
+\end{proof}
+
+\begin{lemma}[A witness for each antichain]\label{witness}
+For a finite poset $H$, every antichain $A\ne\varnothing$ of size
+$s\le b$ admits two multisets of $N$ ideals, each with at most $D$
+distinct ideals, with different containment counts for $A$ and equal
+counts for every other antichain.
+\end{lemma}
+\begin{proof}
+For $J\subseteq A$ form
+\[
+     I_J=(\downarrow A\setminus A)\cup J .
+\]
+Put the ideals with even $|J|$ on one side and those with odd $|J|$
+on the other. An observed antichain $C$ outside $\downarrow A$ never
+survives. Within $\downarrow A$, unless $C$ contains all of $A$, one
+can toggle a missing bit to cancel the counts. Containing all of $A$
+forces $C=A$. Each side has $e=2^{s-1}$ ideals. If $e<D$, pad both with
+$N-e$ copies of the empty ideal. If $e=D$, then $D\mid N$, so give each
+ideal multiplicity $N/D$. The all-on ideal is unique to one side.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use common interior cuts $0<c_1<\cdots<c_k<1$. The integer label of a
+threshold value $x$ is $\#\{j:c_j<x\}$. A profile gives the ideal
+\[
+    I_T=\{(p,j):c_j<T(p)\}\subseteq P\times[k].
+\]
+Every ideal occurs, by assigning to each row the midpoint of the
+corresponding cell. In the first cell we include zero, and at a cut we
+keep the lower cell. By Lemma~\ref{first}, order
+$\min(b,\width(P\times[k]))$ identifies the whole label multiset.
+For order $r_*$ and real probes this identifies the actual multiset.
+Indeed finitely many cuts separate the finitely many different values
+in any pair of inputs.
+
+Below $r_*$, use $L-1$ equal-spaced cuts. All labels are recoverable.
+Midpoints give error at most $1/(2L)$ by matching, hence also by
+interleaving. Conversely take an antichain of size $r+1$ in
+$P\times[L]$ and the pair in Lemma~\ref{witness}. Represent an ideal
+by the number of its levels at each row divided by $L$. Each real
+probe $t<1$ reads exactly level $1+\floor{Lt}$ and $t=1$ always fails.
+Thus all shorter tests agree. The all-on profile differs from every
+opposite profile by at least $1/L$, so Lemma~\ref{mix} gives the same
+lower bound on $\dI$. The triangle inequality forces the stated error
+even for a decoder with unrestricted module output. The upper bound
+also bounds every observation diameter by twice the error.
+
+Below $\eta_0$ round the normalized counts to the nearest multiple
+of $1/N$, or to $\{0,1\}$ for $D=1$. At or above the cutoff compare
+$N$ zero profiles with $N-1$ zero profiles and one constant-one profile.
+For $D=1$ use $N$ constant-one profiles on the second side. Midpoint
+answers are compatible with both inputs, and their distances are one.
+The constant-half estimate always suffices.
+\end{proof}
+
+\begin{proof}[Proof of the nonadaptive and order assertions of Theorem~\ref{cost}]
+Use the $k$ interior cuts dividing $[0,1]$ into $k+1$ equal cells.
+The label procedure proves sufficiency. For necessity use
+Lemma~\ref{witness} on $P\times[k]$, representing labels as multiples
+of $1/k$. Each witness has distances at least $1/k>2\eps$.
+A list of real probes without the always-dead endpoint reduces to
+exactly one antichain by the level map and deletion of dominated
+probes. It can distinguish at most one of these witness pairs.
+Therefore every indicated antichain costs a separate nonadaptive
+query. For order necessity even with adaptation, take a witness of
+maximum required size. When $P$ is a chain an antichain of size $j$
+chooses $j$ rows and $j$ levels, paired in reverse order.
+\end{proof}
+
+\begin{example}[Three rows and four branches]
+Consider two multisets of profiles written in units of $1/3$.
+\[
+\begin{array}{c@{\quad}cccc}
+\Tb &(2,1,0)&(3,2,0)&(3,1,1)&(2,2,1)\\
+\Ub &(3,1,0)&(2,2,0)&(2,1,1)&(3,2,1).
+\end{array}
+\]
+Each pair of coordinates has the same four possibilities with
+multiplicity one. All width-two restrictions are isomorphic.
+The list $((2/3,1),(1/3,2),(0,3))$ returns zero on the first sum
+and one on the second. The distances $\dI$ and $\dM$ are both $1/3$.
+\end{example}
+
+\begin{remark}[Grid labels and the cut at zero]
+For exact discrete recovery on the alphabet
+$\{0,1/K,\ldots,1\}$ use cuts $0,1/K,\ldots,(K-1)/K$.
+The first cell is now a singleton. The same proof gives the exact
+order $\min(b,\width(P\times[K]))$ and nonadaptive cost from
+Theorem~\ref{cost} with $k=K$. For general real-valued profiles,
+rounding upward to that alphabet preserves all these tests.
+Using cell midpoints halves the general upper bound on metric error.
+\end{remark}
+
+\section{What a fixed threshold grid loses}\label{nonuniform}
+
+For a finite set of available interior cuts $C$ and $L\ge1$, write
+$\Delta(C,L)$ for the smallest possible maximum cell length after
+selecting at most $L-1$ of the cuts. Include the endpoints zero and one
+when computing lengths. Put $\Delta(C,\infty)$ equal to the maximum
+length using all cuts.
+
+\begin{theorem}[Nonuniform thresholds]\label{finite}
+Allow all order-$r$ lists from $C$ at each row, optionally also the
+endpoints. Take $L$ from Theorem~\ref{main} if $r<r_*$, and $L=\infty$
+otherwise. For $\eta<\eta_0$ both minimax errors equal
+$\Delta(C,L)/2$. In particular with all multiples of $1/K$ available,
+the error for finite $L$ is $\ceil{K/L}/(2K)$, and for $L=\infty$
+it is $1/(2K)$.
+\end{theorem}
+\begin{proof}
+Use the selected cuts attaining $\Delta(C,L)$ and the midpoint
+estimator. Write $0=c_0<c_1<\cdots<c_q=1$ for the full grid and
+$\Delta=\Delta(C,L)$. If the widest original cell has length
+$\Delta$, two constant profiles in its interior can be almost
+$\Delta$ apart. This also handles $L=\infty$.
+
+Otherwise one can choose $L$ ordered pairs of cell indices satisfying
+\[
+  1\le i_1<j_1\le i_2<j_2\le\cdots\le i_L<j_L\le q,\qquad
+        c_{j_v}-c_{i_v-1}\ge\Delta .
+\]
+Start with $i_1=1$, take the first possible $j_v$ and set
+$i_{v+1}=j_v$. Since original cells are shorter than $\Delta$, the
+inequality $i_v<j_v$ holds. Each step cuts off the cells from $i_v$
+through $j_v-1$ of total length strictly below $\Delta$. If the first
+failure occurred by step $L$, the remaining cells would also be
+shorter in total, contradicting the definition of $\Delta$.
+
+Choose an antichain $A$ of size $r+1$ in $P\times[L]$. At a row $p$
+with $(p,v)\in A$ allow cell $i_v$ or $j_v$ according to its bit.
+At any other row $p$ assign the largest of $1$ and all $j_v$ with
+$(p',v)\in A$ and $p\le p'$. All choices are order reversing. Indeed
+comparable selected rows have strictly reverse levels and the bands
+are ordered even where they share one cell. Take the two parity
+families, padding by the same all-low word if needed or repeating
+uniformly as in Lemma~\ref{witness}. Index the first family so that it
+contains the all-high word.
+
+Represent each cell $u$ by $c_u$ in the first family and
+$c_{u-1}+\xi$ in the second, for positive $\xi$ below the shortest
+cell length. This asymmetric choice preserves the readings, including
+at zero, and preserves monotonicity even at shared cells. Every
+order-$r$ query misses a bit. Yet the all-high profile differs by at
+least $\Delta-\xi$ from every opposite profile. Apply Lemma~\ref{mix}
+and let $\xi$ decrease to zero. The uniform-grid expression follows
+by distributing $K$ original cells as evenly as possible.
+\end{proof}
+
+\section{An adaptive decoder at the minimum order}\label{decoder}
+
+Separate searches for each profile can pay repeatedly for the expansion
+of a conjunction with negative literals. Instead we determine a whole
+vector of split counts using one basis of positive monomials at each
+search node. Throughout this calculation use rational arithmetic on
+the rounded counts, independently of the coefficient field of the module.
+
+\begin{lemma}[A basis for a split]\label{basis}
+Let $d\le D$ distinct binary words be known. Evaluate all monomials
+of degree at most $b-1$ on them, including the constant. The row span
+of this evaluation matrix is all of $\mathbb Q^d$, with just one
+possible exception. In the exception $d=D=2^b$, $D\nmid N$, the
+matrix has rank $d-1$, and a generator of its kernel has entries in
+$\{-1,1\}$.
+\end{lemma}
+\begin{proof}
+Any nonzero vector in the kernel gives signed weights on the $d$ words.
+The first monomial of nonzero weighted sum has degree $s\ge b$.
+The alternating projection in Lemma~\ref{first} needs at least $2^s$
+distinct words, now counting both signs. Since $d\le D\le2^b$, equality
+holds throughout. Each projected pattern uses exactly one word, and
+all weights have the same nonzero absolute value. Two independent
+kernel vectors could be combined to kill one coordinate, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of the adaptive assertions of Theorem~\ref{cost}]
+Use the $k$ uniform interior cuts again. Visit rows in any fixed order.
+Assume the distinct prefixes of the label vectors and their
+multiplicities have been recovered, starting with the empty prefix
+of multiplicity $N$. For the next row search the alphabet
+$\{0,\ldots,k\}$ by balanced binary subdivision.
+
+At a node $[l,u]$ keep the histogram by prefix of labels in the node
+and the histogram of those strictly above $u$. At the root the latter
+is zero. Ignore an empty node. At a nonsingleton choose a split between
+$c-1$ and $c$, where $l<c\le u$. There are $d$ prefixes active in this node.
+Encode each by its binary threshold responses on the previous rows.
+Choose a basis of monomial evaluations as in Lemma~\ref{basis}. For
+each basis monomial query its probes together with the new row at cut
+$c$. Remove dominated probes first. The order is at most $\min(b,w)$.
+Subtract the known contribution of all labels above $u$, including any
+prefix absent from the current node. This gives exactly the matrix in
+the lemma applied to the $d$ unknown counts in $[c,u]$.
+
+Full column rank determines the vector. In the remaining case $d=D$,
+so each prefix represents exactly one distinct complete profile.
+The permissible entry in each coordinate is either zero or its full
+multiplicity. Two different solutions would differ in every coordinate
+by the same absolute value, forcing all multiplicities equal and
+$D\mid N$. Thus there is just one solution. Test both endpoints of a
+free coordinate and solve for the others. Subtract from the node
+histogram to obtain the left child. The right child's upper histogram
+is unchanged, while the left child's gains the right child's counts.
+At singleton nodes concatenate the label to each surviving prefix.
+
+At each depth the sum of the active prefix counts $d$ over nodes is
+at most $D$. Each such prefix-node pair contains at least one distinct
+full profile and the pairs are disjoint. There are at most
+$\ceil{\log_2(k+1)}$ split depths per row. This proves the query bound.
+To construct the basis in polynomial time, keep independent
+monomial rows, starting from the constant. At each degree multiply
+the retained rows pointwise by each available single-probe row and
+select independent rows from the old and new lists. Linearity gives
+the span of all monomials through that degree. Each previous row has
+at most $d+1$ distinct single-probe patterns on the active prefixes.
+The $0$--$1$ matrices have minors of bit size $O(D\log(2D))$ by
+Hadamard's inequality. Exact elimination, histogram updates and the
+uniform grid arithmetic therefore cost polynomial bit time in
+$m,D,\log(N+1),\log(k+1)$ after rounding oracle values.
+
+For the lower bound let $B=\floor{(k+1)/(D+h-1)}$ and suppose $B\ge2$.
+Use $D+h-1$ consecutive disjoint blocks of $B$ values on
+$\{0,1/k,\ldots,1\}$. Give the $D$ profiles fixed positive
+multiplicities summing to $N$. For each $i\in[D]$ and $p\in P$
+independently choose an entry from block $i+h-\rho(p)$, where
+$\rho(p)$ is the largest length of a chain ending at $p$.
+These are valid profiles. Two different arrays have a row and index
+where the changed entry is at distance at least $1/k$ from every
+entry of the other array on that row. Thus their interleaving distance
+exceeds $2\eps$.
+
+For each probe the set of surviving indices is a suffix with at most
+one uncertain boundary index, since the blocks at that row are disjoint.
+The intersection of such suffixes has the same property. Its first
+index is the maximum of the individual first indices, each of which
+has range at most one. Hence each exact scalar response has at most
+two possible values even for an unrestricted list. A binary tree
+distinguishing $B^{mD}$ inputs needs depth at least $mD\log_2 B$.
+\end{proof}
+
+\begin{example}
+For eight distinct profiles on eight rows and target error $1/32$,
+$k=15$ and $r_\eps=4$. The fixed design uses
+$8\cdot15+28\cdot105+56\cdot455+70\cdot1365=124090$ queries.
+The adaptive upper bound is $256$. This comparison concerns counts
+in the specified oracle model.
+\end{example}
+
+\section{Inverse stability for shifts in the probe thresholds}\label{erosion}
+
+Write $Q+\delta$ for adding $\delta$ to the first coordinate of
+each probe. A probe past one never survives. Define $E_r$ to be the
+infimum of $\delta\ge0$ for which
+\[
+ R_{\Tb}(Q+\delta)\le R_{\Ub}(Q),\qquad
+ R_{\Ub}(Q+\delta)\le R_{\Tb}(Q)\qquad (|Q|\le r).
+ \tag{2}
+\]
+This is a pseudometric by composition, including the trivial case
+$r=0$. We compare counts under this horizontal erosion with ordinary
+diagonal interleavings of the modules.
+
+\begin{theorem}[Sharp inverse factor]\label{erosion-thm}
+For $r\ge r_*$,
+\[
+          E_r\ \le\ \dI\ \le\ \dM\ \le\ (2D-1) E_r.
+\]
+For every $m\ge2$ and every $N,D$, the last factor is optimal even
+when all orders are available and even for $\dI$ in place of $\dM$.
+For $m=1$ the three quantities agree at every positive order.
+\end{theorem}
+\begin{proof}
+For $\delta<1$ in (1), each row of $A$ belonging to a profile
+surviving $Q+\delta$ is supported on columns surviving $Q$. The rows
+are independent, giving the first inequality of (2). Use $B$ for the
+other. For $\delta\ge1$ both inequalities are automatic. This proves
+$E_r\le\dI$ at every order.
+
+Suppose (2) holds. At each row separately sort the distinct values
+from both sums and cut into clusters at every gap greater than
+$\delta$. Each cluster has diameter at most $(2D-1)\delta$.
+At the last value of any nonfinal cluster, a probe and its shift have
+identical responses on both inputs. Hence all lists of such row-specific
+cuts agree through order $r$. The entire histogram of cluster vectors
+is equal by Lemma~\ref{first} if $r\ge b$. If $r\ge m$, repeated probes
+on a row reduce to one, so full inclusion and exclusion suffices.
+Matching equal vectors proves the bound. On one row the marginal
+inequalities in (2) give the stronger bound $\delta$ by sorting with
+multiplicities.
+
+For sharpness choose the least row and let all other rows have a common
+second value. In units of $1/(2H)$, for $H=2D-1$ and $D\ge2$, use the
+profiles
+\[
+ \begin{array}{c@{\qquad}c@{\qquad}c}
+       \Tb&\Ub&\text{multiplicity}\\ \midrule
+       (H,0)&(2H,0)&1\\
+       (H+2i,H)&(H+2i-1,H)&w_i,\quad 1\le i\le D-1 .
+ \end{array}
+\]
+Here $w_i\ge1$ are arbitrary integers with sum $N-1$.
+The first-coordinate lists of the high second-coordinate group match
+within one unit. So do the total lists. In increasing order, one
+copy from each successive group fills the one-position offset, and
+the other copies match within their group. Each conjunction either
+tests the total group, tests only the high group, or kills everything.
+A shift can only further discard groups. This proves (2) at one unit,
+and the least first-coordinate values force at least that much.
+The profile $(H,0)$ has no opposite partner closer than $H$, so
+Lemma~\ref{mix} proves the claim. For $D=1$ use distinct constant
+profiles with the prescribed multiplicity.
+\end{proof}
+
+\begin{proposition}[Below the critical order]\label{below}
+For $r<r_*$ and the integer $L$ of Theorem~\ref{main},
+\[
+ \dM\le \min\{1,\ L^{-1}+(1-L^{-1})\,2D E_r\}.
+\]
+The intercept is sharp. No optimal slope is asserted here.
+\end{proposition}
+\begin{proof}
+Take $\delta$ satisfying (2) with $2D\delta<1$, since the other
+case is trivial. Set $a_v=v(1-2D\delta)/L$ for $1\le v<L$.
+At each row $p$ define $f_p(t)$ to be the least $u\ge t$ for which
+$(u,u+\delta]$ contains no value of either input in that row.
+It is nondecreasing, and one computes it by advancing to a blocking
+value until there is no blocker. In a linear extension set
+\[
+ t_{p,v}= f_p\!\left(\max(\{a_v\}\cup\{t_{q,v}:q<p\})\right).
+\]
+These cuts are nondecreasing in both indices. Moreover
+$a_v\le t_{p,v}\le a_v+2D\delta$. Trace back a maximizing predecessor
+at each step. Along this chain every advance costs at most $\delta$,
+and a distinct profile used for an advance cannot advance again since
+its later values only decrease. There are at most $2D$ profiles.
+
+The binary responses form ideals in $P\times[L-1]$.
+By construction the shifted responses coincide with the unshifted
+ones for each input. Thus (2) gives equality through width $r$, enough
+to match the whole binary words. Consecutive cuts including the
+endpoints differ by at most $(1-2D\delta)/L+2D\delta$. Take the
+infimum and apply Theorem~\ref{main} for sharpness at zero.
+\end{proof}
+
+\section{A sharp inverse for ordinary persistence landscapes}\label{landscapes}
+
+There is a related inverse problem for a barcode. A rank specifies
+how many intervals contain a test segment. Unlike the staircase setting,
+short intervals may disappear onto the diagonal. Also the number of
+intervals can be arbitrarily large at fixed maximum overlap. We give
+a local version of the gap argument accounting for both differences.
+
+For finite barcodes $X,Y$ with finite endpoints, the tent of $(u,v)$,
+$u<v$, is $\max(0,\min(t-u,v-t))$. Sort tents at each $t$ in decreasing
+order, padding with zeros, to obtain the landscape. Write $\dL$ for
+the sup norm of the difference over both time and index. Use bottleneck
+distance $\dB$ with the maximum endpoint displacement on matched pairs
+and cost $(v-u)/2$ for an unmatched bar. The depth of a barcode is the
+largest number of interiors of bars covering one time, counted with
+multiplicity.
+
+\begin{theorem}[Depth controls the inverse]\label{land}
+If both depths are at most $d\ge1$, then
+\[
+                      \dL\le \dB\le (2d-1)\dL .
+\]
+The factor is optimal for each $d$, even with exactly $d$ bars in
+each barcode.
+\end{theorem}
+
+Bubenik gives a family showing unbounded distortion without a size
+restriction \cite[Proposition 6.1]{bub}. Ayhan and Needham identify
+the landscape and erosion distances and prove local comparison with
+the bottleneck distance \cite[Theorems 3.19 and 4.2]{an}. The claim
+here concerns the optimal uniform constant at bounded simultaneous
+overlap. We return to their local comparison below.
+
+\begin{proof}
+Matched tents differ by at most their endpoint cost, and the height
+of an unmatched tent is its diagonal cost. Sorting preserves the sup
+norm bound. For the other direction put
+\[
+          R_X(a,b)=\#\{(u,v)\in X:u\le a,\ v\ge b\}
+\]
+and likewise for $Y$. Count tents at time $(a+b)/2$. For any
+$\delta>\dL$, if $b-a\ge2\delta$ then
+\[
+ R_X(a,b)\le R_Y(a+\delta,b-\delta),\qquad
+ R_Y(a,b)\le R_X(a+\delta,b-\delta).                       \tag{3}
+\]
+Indeed any counted tent has height at least $(b-a)/2$, and the
+opposite ordered tent exceeds $(b-a)/2-\delta$.
+
+For $d=1$, every bar longer than $2\delta$ has its closed central
+segment $[u+\delta,v-\delta]$ covered by a unique opposite bar,
+by (3). If the opposite bar is also long, its central segment meets
+the interior of the first bar, so the converse assignment returns
+the same pair. Both endpoint differences are then at most $\delta$.
+If the opposite bar has length at most $2\delta$, containment of the
+first central segment gives the same bound directly. A short bar cannot
+cover two such segments since they are separated by at least $2\delta$
+and each has positive length. This gives a matching of all required bars.
+
+Now suppose $d\ge2$, and write $K=2d-1$. Call bars of length greater
+than $2K\delta$ long. We must match all long bars using endpoint costs
+at most $K\delta$. Choose $\delta>\dL$ generically, so none of the
+times $s+j\delta$ for a birth $s$ and $j\in\{K-1,K,K+1\}$ is an
+endpoint. At each such time $t$ the set $A_t$ of active bars from
+both barcodes has size at most $K+1=2d$.
+
+\paragraph{A local count.}
+Cluster the births of $A_t$ at gaps greater than $\delta$. Let $C$
+be one birth cluster, $c=\max C$ and assume $c+\delta\le t$.
+Let $a$ be the last birth strictly below $C$, or interpret all counts
+there as zero if none exists. Within the set $B$ of bars of $A_t$
+born at or before $c$, cluster the deaths at gaps greater than
+$\delta$. Each cluster of either kind has span at most $K\delta$.
+If $F$ is a death cluster with minimum $b\ge t+\delta$, then
+\[
+  \#X(C,F)=\#Y(C,F),                                      \tag{4}
+\]
+where $(C,F)$ selects both endpoint clusters. Indeed at each of the
+birth cuts $a,c$ and each of the death cuts $b$ and the minimum of
+the next cluster, the relaxed count on the right of (3) equals the
+unrelaxed count on that side. Every bar in the relaxed count is active
+at $t$. Neither changed endpoint crosses any available birth or death
+in the corresponding active set. Subtracting the four equalities proves
+(4), with a missing next cluster contributing zero.
+
+If $C$ is the first birth cluster, any designated bars of $C$
+with deaths above $t+\delta$ can also be matched in the
+possible exceptional death cluster with minimum below $t+\delta$.
+There is at most one such cluster, and it is first. Use
+$R_X(c,t+\delta)\le R_Y(c+\delta,t)$ and its reverse.
+The right count includes precisely the opposite bars of $B$, all
+born in $C$. Subtract the equal totals for the higher death clusters
+by (4). In the exceptional cluster each side then has at least as
+many bars as the number requiring matches on the other. Arbitrary
+pairs within a cluster box cost at most $K\delta$, so one can match
+the required bars on both sides, pairing required bars first.
+
+\paragraph{A sweep in birth order.}
+Start with no previous cut. At each step take the earliest long birth
+$s$ strictly beyond the previous cut, on either side. First try
+$t_0=s+(K+1)\delta$. Take $C$ containing $s$ in $A_{t_0}$.
+Then $c\le s+K\delta=t_0-\delta$. If $C$ is the first birth cluster
+use the preceding local count at $t_0$. Every long bar born at or
+after $s$ dies above $t_0+\delta$ because $K\ge3$.
+
+If there is an earlier cluster, pass to $t_1=s+K\delta$ and compute
+the clusters anew there. At least one bar born before $s$ is still
+active there, coming from that earlier cluster at $t_0$. Thus at
+most $K$ active bars have births at or above $s$. For the cluster
+$C$ containing $s$ we now have $c\le s+(K-1)\delta=t_1-\delta$.
+Use (4) at $t_1$.
+
+We justify the one remaining case at $t_1$ in detail. Suppose a long bar
+born at or after $s$ in $C$ lies in a death cluster $F$ whose minimum
+is below $t_1+\delta$. Its death exceeds $s+2K\delta=t_1+K\delta$.
+Consecutive gaps in $F$ are at most $\delta$, so $F$ contains at
+least $K+1$ deaths. It therefore accounts for all of $A_{t_1}$, all
+born at or before $c$. The $K$th smallest death is below
+$t_1+K\delta$. Hence at most one long bar born at or after $s$ needs
+a match in this box.
+
+There must be an opposite bar in $C$. Otherwise $C$ has at most
+$d$ members, so $c\le s+(d-1)\delta\le t_1-2\delta$.
+At $t_2=t_1-\delta$ all $K+1$ bars of $A_{t_1}$ are still active.
+As this saturates the depth bound, $A_{t_2}=A_{t_1}$. Now $c+\delta\le
+t_2$ and $\min F\ge t_2+\delta$. Apply (4) at $t_2$ to contradict the
+absence of an opposite bar. This proves the required pairing.
+
+\paragraph{Compatibility of the steps.}
+Use $c$ from the chosen time $t_0$ or $t_1$ as the new cut. Every long
+bar born between $s$ and $c$ is active at that time and belongs to
+$C$. Each step therefore processes at least one new long bar.
+To check that it reuses no bar, let $c'$ and $t'$ be the preceding cut
+and chosen time. There was no active birth in $(c',c'+\delta]$ at $t'$.
+Every long bar born in this interval would have been active then
+since $c'+\delta\le t'$ and $t'-c'\le(K+1)\delta$.
+Consequently $s>c'+\delta$, and even $t_1=s+K\delta$ exceeds $t'$.
+A birth in $(c',c'+\delta]$ active at either new time would have
+been active at $t'$. Thus the new cluster containing $s$ lies strictly
+above $c'$. In particular no previously paired bar is used. After
+the sweep leave the remaining short bars unmatched. Let generic
+$\delta$ decrease to $\dL$.
+
+\paragraph{Sharpness.}
+Write $H=2d-1$ and use
+\[
+ X=\{(H,3H)\}\cup\{(0,3H+2i):1\le i<d\},\qquad
+ Y=\{(H,4H)\}\cup\{(0,3H+2i-1):1\le i<d\}.
+\]
+For any birth cutoff the death lists on the two sides sort within
+one unit, both before and after the birth at $H$. Thus (3) holds at
+one. This implies $\dL\le1$ by testing a landscape height $z>1$ at
+$t$ on the segment $[t-z,t+z]$. The point $(H,3H)$ costs at least
+$H$ whether paired or deleted. This proves equality of the ratio.
+\end{proof}
+
+\begin{corollary}[Locally infinite barcodes]\label{infinite}
+The same bound holds for families of positive-length intervals with
+the same finite depth bound, allowing unbounded endpoints. Interpret
+equal infinities as having difference zero, and unequal infinities as
+having infinite cost.
+\end{corollary}
+\begin{proof}
+Each family is countable by testing rational interior times. Assume
+$\dL<\infty$. Clip to $[-A,A]$, which clips each tent at the common
+tent of that window and cannot increase the landscape distance.
+Discard clipped bars of length at most $2\xi$. Each landscape changes
+by at most $\xi$, and only finitely many bars remain since their total
+length is at most $2Ad$. Fix $u>(2d-1)\dL$. For $A\to\infty$ and
+$\xi\to0$, the finite theorem eventually gives matchings at cost
+less than $u$. Each original bar longer than $2u$ must eventually be
+paired. Its partner must cover a fixed interior point of a fixed finite
+subsegment longer than $2u$, chosen at that subsegment's midpoint.
+There are at most $d$ such partners. Diagonal subsequence selection
+fixes the partners of all required bars consistently. Endpoint costs
+pass to the limit and all remaining bars can be deleted for cost at
+most $u$. Let $u$ decrease.
+\end{proof}
+
+\subsection{Optimal radii in the local comparison}
+
+For a nonempty finite reference barcode $X$ with finite endpoints let
+$\alpha$ be the minimum separation of distinct numbers in the union
+of its births and deaths. Define $\sigma$ by taking the minimum
+of the shortest lifetime, the smallest gap between distinct births
+and the smallest gap between distinct deaths. Empty gap sets have
+minimum infinity. Thus $\sigma\ge\alpha$. Theorem 4.2 of
+\cite{an} gives a factor of three for $\dL<\alpha/8$ and equality
+in the equal-cardinality case in that range.
+
+\begin{proposition}[Local factors and sharp thresholds]\label{local}
+Write $u=\dL(X,Y)$ for a finite barcode $Y$ with finite endpoints.
+If $u<\sigma/2$, all bars of $X$ admit an injective matching into
+$Y$ with endpoint error at most $u$, and $\dB\le 3u$.
+For equal cardinalities this gives $\dB=u$.
+If $u<\alpha/4$, then $\dB\le2u$ with no cardinality assumption.
+The constants two and three are optimal in their respective ranges.
+Neither strict radius can be enlarged uniformly for its stated
+factor, even using $\alpha$ in both.
+\end{proposition}
+\begin{proof}
+Take $u<\delta<\sigma/2$ and a reference bar $(s,t)$.
+For small $\xi>0$ choose the four cuts
+\[
+ a=s+\delta,\quad a'=s-\delta-\xi,\qquad
+ b=t-\delta,\quad b'=t+\delta+\xi.
+\]
+The multiplicity of $Y$ in $(a',a]\times[b,b')$ is at least
+\begin{align*}
+ &R_X(s,t)-R_X(s-\xi,t-2\delta)\\
+ &\qquad - R_X(s+2\delta,t+\xi)
+          +R_X(s-2\delta-\xi,t+2\delta+\xi).
+\end{align*}
+Indeed apply (3) in the favorable direction to each term of
+$R_Y(a,b)-R_Y(a',b)-R_Y(a,b')+R_Y(a',b')$. The four test
+segments on which (3) starts have length at least $2\delta$.
+By the gaps defining $\sigma$ this lower bound counts exactly
+the copies of $(s,t)$. Let $\xi$ decrease to zero. The closed
+$\delta$-boxes of distinct reference points are disjoint. This
+gives the injection for every such $\delta$ and hence at $u$ by
+finiteness.
+
+Fix an injection at $\delta$ and an unused bar $(v,w)$ of $Y$.
+If $w-v>2\delta$, put $J=[v+\delta,w-\delta]$.
+For every $p\le q$ in $J$ we must have
+\[
+   1+R_X(p-2\delta,q+2\delta)
+    \le R_Y(p-\delta,q+\delta)\le R_X(p,q).
+\]
+The unused bar supplies the extra one and the injection supplies
+the rest. Thus either a birth of $X$ lies in $(p-2\delta,p]$
+or a death lies in $[q,q+2\delta)$. The forbidden sets for $p$
+are forward intervals of length $2\delta$ from the births, and
+those for $q$ are backward intervals of the same length from
+the deaths. Within either family distinct intervals are separated.
+If $|J|>4\delta$, one can choose $p$ outside the first family in
+the initial $2\delta+\xi$ of $J$ and $q$ outside the second in
+its final $2\delta+\xi$, a contradiction for small $\xi$.
+Hence $w-v\le6\delta$.
+
+If also $4\delta<\alpha$, tests $p=q$ place $J$ inside the union
+of the disjoint closed $2\delta$-neighborhoods of distinct endpoints.
+It lies in one such neighborhood, centered at $z$. It cannot
+straddle $z$, since $p<z<q$ in $J$ would miss both forbidden
+families. Thus $|J|\le 2\delta$ and $w-v\le4\delta$.
+Delete unused bars and let $\delta$ decrease to $u$.
+
+For sharpness take $X=\{(1,11)\}$ and $Y=\{(2,11),(0,4)\}$.
+Here $(u,\dB)=(1,2)$ and $\alpha=10$. The pair
+\[
+ X=\{(0,24),(20,44)\},\qquad
+ Y=\{(0,23),(21,44),(19,25)\}
+\]
+has $(u,\dB)=(1,3)$, $\alpha=4$ and $\sigma=20$.
+These landscape comparisons can be checked by evaluating the
+sorted tents at the half-integers from zero to the largest death.
+All their breakpoints are in this set since the affine pieces
+have integral intercepts and slopes $0,\pm1$. In the second
+example the extra bar has diagonal cost three and is farther than
+three from both reference bars. Finally the sharpness family of
+Theorem~\ref{land} with $d=3$ has $\alpha=\sigma=2$, $u=1$
+and $\dB=5$. This also witnesses the sharp range of equality at
+equal cardinalities.
+\end{proof}
+
+\section{From coupled crossings to a law on staircases}\label{prob}
+
+We now restrict to $P=[m]$. No stochastic theorem was used in
+Sections~\ref{coupling}--\ref{landscapes}. This section uses the three
+specified preprints \cite{oa1,oa2,oa3} as external inputs for a different
+purpose. We show why the joint limiting law, including its support,
+matters to simultaneous recovery.
+
+\subsection{Conventions and dependencies}
+
+Choose rational heights $0<h_1<\cdots<h_m$ and put
+$Q_j=[0,1]\times[0,h_j]$, with closed left and right sides as targets.
+Use full-plane closed cells of triangular sites of mesh $e$ or of
+a Poisson process of intensity $e^{-2}$. Each site has a uniform
+mark, independently of other sites and geometry. Black means mark at
+most $p$. Keep the marks fixed across all densities and rectangles.
+Crossing means connection by black cells clipped to the closed
+rectangle. In particular a crossing persists under enlargement.
+
+Use the deterministic scale $r_e$ of the chosen model, the reciprocal
+of the expected number of color-pivotal sites for a horizontal unit
+square crossing at $p=1/2$. The expectation includes geometry for
+Voronoi cells. Use $p_e(\lambda)$ obtained by clipping
+$1/2+\lambda r_e$ to $[0,1]$. Write $\tau_j$ for the first crossing
+parameter in $\lambda$ and
+\[
+     f(\lambda)=\tfrac12+\pi^{-1}\arctan\lambda,\qquad T_j=f(\tau_j),
+ \qquad f(-\infty)=0,\quad f(+\infty)=1.
+\]
+This is an affine change of the compactification in \cite[(3)]{oa1}.
+All rectangles use the same $r_e$ within the model.
+
+\paragraph{The topological object.}
+Make a graph with the two permanent terminals and a vertex for each
+eligible black cell meeting $Q_j$. Join two such vertices if their
+clipped cells intersect. Join a vertex to a terminal if it meets the
+corresponding target. Use empty black sets below compactified time zero
+and all black cells at one. There are almost surely finitely many
+relevant cells. Each clipped cell is convex, so connection of the
+terminals is equivalent to the specified crossing. A simple terminal
+path uses no terminal internally, so the test adds no boundary wiring
+to a crossing. Edges and vertices are preserved by enlarging the
+rectangle or increasing the density. The image in reduced $H_0$ of
+the two-terminal subspace is generated by the difference of the
+terminals up to the crossing and is zero afterwards, over any field.
+All nonzero maps preserve that generator. With the row convention
+above and zero below the first row this gives exactly $S_T$. For
+arbitrary deterministic profiles one can instead attach in row $j$
+a new parallel path at threshold $T_j$, retaining earlier paths.
+
+\paragraph{External inputs.}
+Theorem 1.1 of \cite{oa3} supplies the scalar annealed Cardy limit for
+each bounded Jordan quad, with four distinct counterclockwise marks,
+closed arcs and the full-plane fair-color Poisson model. These match
+Hypothesis 1.1 of \cite{oa1}. Under this input, Theorem 1.2 of
+\cite{oa1} gives weak convergence of the triangular threshold law
+on the compactified rational quads. For the independently normalized
+Voronoi model it gives weak convergence of the conditional law in
+probability over tessellations to the same deterministic measure.
+Proposition 7.3 and the proof on page 58 of \cite{oa1} give continuity
+at every finite threshold, using the closed mark convention. Projecting
+and applying $f$ gives measures $\mu_e$ and a common limit $\mu$ on
+\[
+     \mathcal K=\{x\in[0,1]^m:x_1\ge\cdots\ge x_m\}.
+\]
+Here $\mu_e$ is deterministic in the triangular case and conditional
+on geometry in the Voronoi case. Compactified endpoint masses require
+a separate check. The statements that follow rely on those preprints
+as cited, with no assertion of formal verification.
+
+\begin{theorem}[Support and simultaneous transport]\label{support}
+Under the stated inputs, every coordinate of $\mu$ is atomless.
+Group the rows into $k$ successive nonempty blocks. On each closed box
+inside $1>x_1>\cdots>x_k>0$, the restriction of $\mu$ to profiles
+having common value $x_i$ on each block $i$ dominates a positive
+constant times $k$-dimensional Lebesgue measure in those coordinates.
+In particular
+$\supp\mu=\mathcal K$. With $\W$ denoting the infimum over couplings
+of the essential supremum of the ground distance,
+\[
+                      \W(\mu_e,\mu)\longrightarrow0                \tag{5}
+\]
+for the profile sup metric, in probability in the Voronoi case.
+For $N$ conditionally independent color replicas on the same geometry,
+let $\mathcal L_{e,N}$ be the law of their direct sum conditional on
+that geometry, and let $\mathcal L_N$ be the corresponding law for $N$
+independent limit profiles. Then
+\[
+ \sup_{N\ge1}\W^{\dI}(\mathcal L_{e,N},\mathcal L_N)
+   =\sup_{N\ge1}\W^{\dM}(\mathcal L_{e,N},\mathcal L_N)
+   =\W(\mu_e,\mu).                                                \tag{6}
+\]
+\end{theorem}
+
+\subsection{A uniform lower bound for a joint switching event}
+
+We prove the support statement on the triangular subsequence
+$e=1/n$, rescaling the plane by $n$. The common limit then transfers it
+to the other model. We specify the additional percolation facts used
+here since weak convergence alone gives neither the support statement
+nor (5).
+
+\begin{lemma}[Scales and tails]\label{scales}
+Let $\pi_4(n)$ denote the critical alternating four-arm probability
+from a fixed microscopic scale out to scale $n$ on the unit triangular
+lattice. Then $r_{1/n}\asymp (n^2\pi_4(n))^{-1}$ in the triangular
+model. For $|\lambda|\le A$ with $A$ fixed, the characteristic length
+at $p_{1/n}(\lambda)$ is at least $c_A n$ for large $n$.
+Each rectangle threshold in the limiting law is finite before
+compactification.
+\end{lemma}
+\begin{proof}
+Fix a characteristic length $L(p)$ as in \cite[Section 3.2]{nolin}
+with fixed small crossing constant, using symmetry below and above
+$1/2$ and $L(1/2)=\infty$. Equations (7)--(8), Lemma 2.12
+and Lemma 7.2 of \cite{oa1} give the asserted normalization, first
+for the auxiliary $2$ by $1$ rectangle and then for the unit square.
+To compare arm conventions, the inner radius $B_0$ in lattice units is
+fixed. Arm separation and a finite prescription of disjoint alternating
+paths in the inner region compare it up to constants with the standard
+microscopic scale. Inscribed and circumscribed annuli with fixed
+factor changes of radii handle the square and lattice rhombus
+conventions by quasi-multiplicativity. The requisite separation and
+extension estimates are \cite[Theorem 10 and Proposition 11]{nolin}.
+In particular $F(x)=x^2\pi_4(x)$ satisfies, for large $y\ge x$,
+\[
+        c(y/x)^{2-g}\le F(y)/F(x)\le C(y/x)^2
+                   \qquad \text{for some }g<2.
+\]
+Here and below integer radii can be rounded at bounded cost.
+Proposition 32 of \cite{nolin}, equation (7.13), gives
+$|p-1/2|F(L(p))\asymp1$ near criticality. For fixed nonzero $\lambda$
+the ratio $F(L(p))/F(n)$ is therefore comparable with
+$1/|\lambda|$ with absolute comparison constants for sufficiently
+large $n$. The lower bound on $L(p)$ follows uniformly for
+$|\lambda|\le A$, since then $p$ tends uniformly to $1/2$.
+
+For large fixed $|\lambda|$, the same inequalities imply
+$L(p)/n\le C|\lambda|^{-1/2}$ for sufficiently large $n$.
+Lemma 37 and Remark 38 of \cite{nolin} give exponential decay
+$C_k\exp(-c_k l/L(p))$ for a subcritical horizontal crossing of a
+lattice parallelogram of dimensions $l$ by $kl$ for each fixed $k$.
+This also bounds a subcritical crossing of any one of our rescaled
+rectangles, up to changing constants. Indeed a chain of clipped
+hexagons yields a site path of diameter at least $c n$ in a box of
+size $O(n)$. In lattice coordinates at least one coordinate traverses
+a fixed multiple of $n$. A fixed finite grid of strips of sufficiently
+small width proportional to $n$ contains a whole traversed strip.
+Restricting between the last hit of its first side and the first hit
+of its opposite side gives one of the indicated easy-direction
+crossings. Lattice symmetries allow either coordinate. Failure of a
+supercritical black crossing similarly gives a subcritical white path
+in the other direction, by planar separation in the closed rectangle.
+Thus both limiting tails tend to zero. Together with finite-threshold
+continuity this proves atomlessness, including at zero and one after
+compactification.
+\end{proof}
+
+\begin{lemma}[Two simultaneous pivotal events]\label{piv}
+Let $H=[0,1]\times[u,v]$ and $G=[0,1]\times[u',v']$ with
+$u'<u<v<v'$. Write $C_J(\lambda)$ for the horizontal black crossing
+event in $J$ at that time. For every fixed $A<\infty$, uniformly
+for $-A\le l<z\le A$ and all sufficiently large $n$,
+\[
+ \mathbb P\big(C_H(z)\cap C_G(l)^c\big)\ge c_{H,G,A}(z-l),
+ \qquad c_{H,G,A}>0.                                           \tag{7}
+\]
+\end{lemma}
+\begin{proof}
+Consider sites in a fixed small patch strictly inside $H$, in the
+original units. At every density $p$ in this window each such site
+has probability at least $c\pi_4(n)$ of being pivotal simultaneously
+for the two events, where pivotality depends only on the other sites.
+
+Here are details of this local estimate. Take an annulus centered on
+the site, from a large fixed microscopic radius to $\rho n$, with
+$\rho>0$ sufficiently small relative to the clearance of the patch and
+the constant in Lemma~\ref{scales}. Use the alternating four-arm
+sequence. Theorem 26 of \cite{nolin} compares its probability at
+$p$ with the critical one, since the outer radius is below $L(p)$.
+Theorem 10 there permits fixed separated landing intervals in cyclic
+order at both ends, with the short extensions specified in that
+theorem. The comparison is uniform for these fixed relative sizes.
+At the inner end use four disjoint connections to distinct neighbors
+without the central site, by a finite prescription inside the
+separated landing regions. This costs a fixed factor as $p$ stays away
+from zero and one. At the outer end take the two black arms to
+opposite vertical sides within $H$, and the white arms above and below
+$G$. Continue a positive distance past the relevant sides in disjoint
+corridors. These can be chosen with widths bounded below in the
+original units, uniformly over a sufficiently small central patch.
+For each corridor use a bounded chain of overlapping lattice
+parallelograms, with transverse crossings in the overlaps, and all
+short scales below $c_A n$. Equation (3.4) of \cite{nolin} gives
+fixed positive crossing bounds for either color. The first transverse
+crossing is taken across the corresponding landing extension. The
+attachments are the separated-arm gluing of \cite[Proposition 11
+and Lemma 12]{nolin}. In particular the two colors use disjoint
+extension regions, and conditional on the central region the
+required crossings on each region are monotone in its own color.
+No positive association of arbitrary mixed-color events is needed.
+The resulting probability is at least a constant times $\pi_4(n)$.
+
+If the site is black the black paths connect horizontally inside
+$H$. If white, a white path crosses $G$ vertically. For the latter
+one can run through cell interiors and relative interiors of common
+sides so that the path avoids every closed black cell. Continuing past
+the sides before trimming ensures this remains true for the clipped
+convention. Thus both crossing indicators change with the site.
+
+Now condition on the mark of a given site being $p$. If the other
+marks make it simultaneously pivotal there, the two crossing events
+first occur at that mark. This witness is unique almost surely, by
+distinctness of the finitely many marks. Hence one may sum over the
+$\asymp n^2$ sites of the patch and integrate $p$ from $p_{1/n}(l)$
+to $p_{1/n}(z)$ without overcounting. The lower bound is
+$c n^2\pi_4(n)r_{1/n}(z-l)$, proving (7).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{support}]
+Let $0=i_0<i_1<\cdots<i_k=m$ give the ends of the prescribed blocks,
+with $h_0=0$. Choose intervals $(l_j,z_j]$ in $[-A,A]$ with
+$l_j>z_{j+1}$ for $1\le j<k$. In each layer
+$h_{i_{j-1}}<y<h_{i_j}$ choose fixed horizontal rectangles
+$H_j\subset G_j$ of the form in Lemma~\ref{piv}, both strictly
+inside the layer in the vertical direction. Put the upper side of
+$H_j$ below $h_{i_{j-1}+1}$, the first height of the block.
+Require $C_{H_j}(z_j)$ and $C_{G_j}(l_j)^c$ for each $j$.
+
+We describe how to join the white barriers without touching the black
+crossing tests. In every gap between successive $G_j$ require a
+vertical white crossing at time $A$, in a rectangle spanning the full
+width and overlapping each neighboring $G_j$ by a positive amount in
+its collar outside $H_j$. Include a bottom and top gap reaching $0$
+and $h_m$. The gaps cover the intervening heights $h_{i_j}$. In a
+narrower horizontal strip inside each overlap require a horizontal
+white crossing at time $A$. Take these white paths in the relative
+complement of closed black cells. Such events are decreasing in the
+black states and have probability bounded below uniformly in $n$,
+by the same fixed-corridor construction using (3.4) of \cite{nolin}.
+All the auxiliary strips and gap rectangles stay a positive distance
+from the $H_j$.
+
+The probability of the combined event is at least
+$c_A\prod_j(z_j-l_j)$, with the heights and strips fixed. To see
+this, condition on all marks of cells meeting the $H_j$. For large
+$n$ the sets so conditioned are disjoint. The black requirements
+are decided. The remaining white and no-black requirements are all
+increasing in the remaining uniform marks. Product-measure positive
+association bounds their conditional joint probability below by
+the product of the conditional probabilities. The auxiliary white
+events are unaffected by the conditioning. Each conditional
+no-black probability for $G_j$ depends only on the conditioned
+marks of its own $H_j$. Integrating with the black requirements
+therefore gives the product of the joint probabilities in (7) and
+the auxiliary lower bounds.
+
+At $l_j$, the first $j$ rectangles $G_i$ all have vertical paths in
+the white complement, by monotonicity and planar separation. The
+horizontal white overlap paths connect them through the gaps. Trimming
+gives a white vertical crossing of $Q_{i_j}$, hence no black horizontal
+crossing there. At $z_j$, $H_j$ supplies the black crossing of
+$Q_{i_{j-1}+1}$. Consequently all thresholds in block $j$ belong
+to $(l_j,z_j]$, simultaneously in every block.
+
+Finite-threshold continuity transfers this bound to the limiting
+law. Since $f$ is Lipschitz, on any fixed closed box strictly inside
+the ordered region every half-open subbox has probability at least a
+fixed positive constant times its volume for the event just described.
+To force equality within each block, repeatedly bisect the intervals
+in each subbox and sum the bound over all products of half-intervals.
+These events are disjoint at each subdivision depth. Their unions
+decrease to the event that each block has a single common value in
+its required interval. The lower bound is preserved. Finite partitions
+and measure approximation give domination on all Borel subsets. The
+strict interior is dense in $\mathcal K$, proving full support.
+
+For (5) divide each axis into $q$ equal cells, with cuts assigned to
+the lower cell. The nonempty profile boxes have weakly decreasing
+cell labels. Each contains a strict interior box and has positive
+$\mu$-mass. All internal cut boundaries are null for $\mu$.
+Their finite mass vector thus converges in total variation, in
+probability for the random conditional laws. Join two boxes when
+their labels differ by one in a single coordinate. This graph is
+connected since the first coordinates can be increased to the
+top label in order. For every nonempty proper subset of boxes,
+its closed neighborhood has $\mu$-mass larger than its mass by
+at least the smallest box mass. As soon as total variation is
+below this minimum, the mass of any subset under $\mu_e$ is bounded
+by the $\mu$-mass of its neighborhood. The finite transportation
+criterion, or max-flow min-cut on the bipartite graph including
+self-pairs, gives a coupling using only equal or adjacent boxes.
+Lift it using the conditional laws inside each box. Displacement is
+at most $2/q$. Letting $q$ grow proves (5).
+
+For any profile coupling use $N$ independent copies conditional on
+geometry. Its essential supremum displacement bounds the maximum
+of the $N$ displacements almost surely. Matching by the sampled
+indices and Lemma~\ref{mix} prove the upper bounds in (6).
+For $N=1$ both ground distances are exactly the profile distance,
+again by Lemma~\ref{mix}. This proves equality.
+\end{proof}
+
+\begin{corollary}[A change of scale and growing samples]\label{calibrate}
+Under the same Cardy input, let $c_{\mathrm V}$ be the constant
+of \cite[Theorem 1.2]{oa2}. In the Voronoi model one may replace
+$r_e$ by $c_{\mathrm V}^{-1}e^{3/4}$ in (5)--(6).
+Also, if $N=N(e)\to\infty$, the empirical law of the $N$ profiles
+converges to $\mu$ in $\W$ in probability over both geometry and
+colors. Two independently generated sums of the same growing size
+from the two models consequently have interleaving distance tending
+to zero in probability.
+\end{corollary}
+\begin{proof}
+The pivotal amplitude theorem uses the same full-plane square,
+including exterior nuclei meeting it, and the expectation over
+geometry and colors. It makes the ratio $a_e$ of the old scale to
+the new one tend to one. Under common marks the new compactified
+coordinate is $f(a_e\tau)$. Since the absolute derivative with
+respect to $\log a_e$ is at most $1/(2\pi)$, the uniform change is at
+most $|\log a_e|/(2\pi)$. This is sufficient even in (6).
+
+For any fixed finite partition in the proof of (5), empirical cell
+masses differ from conditional masses by quantities tending to zero
+in probability by the conditional variance bound $1/(4N)$ per cell.
+Apply the same neighborhood argument. For two empirical laws of
+equal size an infinity-Wasserstein coupling at cost $u$ gives a
+bijection at that cost by the finite marriage theorem, separating
+repeated atoms into copies. The triangle inequality and
+Lemma~\ref{mix} conclude the proof.
+\end{proof}
+
+The claims are qualitative in the mesh. No rate in the
+quenched convergence theorem is assumed.
+
+\section{Densities on all tie patterns}\label{densities}
+
+Almost sure recovery at low order depends on the frequency of
+near-coincidences. Weak convergence does not usually supply such
+information. We now use the \emph{two-replica coefficient estimate}
+in \cite[Proposition 5.1]{oa1} directly. It gives control near
+coincident thresholds even on a single frozen tessellation, in a
+mean-square sense over tessellations.
+
+Let $\mathcal B$ range over the $2^{m-1}$ partitions into successive
+nonempty blocks. With $k$ blocks let
+$\Omega_k=\{x:1>x_1>\cdots>x_k>0\}$.
+Map $\Omega_k$ into $\mathcal K$ by repeating $x_j$ on block $j$.
+These disjoint images cover the profiles with interior coordinates.
+Use ordinary $k$-dimensional Lebesgue measure on the block coordinates,
+including $k=1$.
+
+\begin{theorem}[Quenched densities and total variation]\label{tv}
+In the setting of Theorem~\ref{support}, the laws $\mu_e$ and $\mu$
+admit densities $g_{e,\mathcal B}$ and $g_{\mathcal B}$ separately
+on each such image. The limiting density is strictly positive and
+real analytic on $\Omega_k$. For suitable versions,
+\[
+   \E\sup_{x\in\Omega_k}
+   \big|g_{e,\mathcal B}(x)-g_{\mathcal B}(x)\big|^2
+          \longrightarrow 0,\qquad
+   \E\|\mu_e-\mu\|_{\mathrm{TV}}^2\longrightarrow0 .           \tag{8}
+\]
+The expectation is over geometry and is redundant for the triangular
+model. Total variation here is the supremum of the probability
+difference over events. For fixed $m$, the bounds are qualitative
+in the mesh.
+\end{theorem}
+
+In particular (8) bounds the expected squared supremum. We first
+work in the original $\lambda$ variables. Endpoint estimates will
+be needed to return to compactified coordinates.
+
+\begin{lemma}[Uniform annealed tails]\label{tails}
+For all sufficiently small meshes of either model and all $A\ge1$,
+\[
+             \mathbb P\{\max_i|\tau_i|\ge A\}
+                       \le C\exp(-c\sqrt A).
+\]
+\end{lemma}
+\begin{proof}
+Write $n=e^{-1}$ with radii rounded where necessary. The physical
+range of the thresholds is $[-a_e,a_e]$ for $a_e=(2r_e)^{-1}$.
+For the triangular model the proof of Lemma~\ref{scales} is uniform
+in $A$ up to $A r_e\le c_0$ for a small fixed $c_0>0$. Indeed all the
+scale comparisons there are uniform in a fixed neighborhood of the
+critical density. If $A\le a_e$ is larger, use monotonicity at
+$c_0/r_e\ge 2c_0 A$. Beyond $a_e$ the tails vanish.
+
+For the Poisson model rescale to unit intensity. For density
+$p>1/2$ close to $1/2$ let $L=L^{\rm an}(p)$ be the infimal scale
+with horizontal $2$ by $1$ crossing probability at least $1-\zeta$,
+for a sufficiently small fixed $\zeta$ as in
+\cite[Definition 1.9]{van}. Equation (1.4) in Theorem 1.11 there gives
+\[
+ (p-1/2)L^2\alpha_4^{\rm an}(1,L)\asymp 1 .
+\]
+Here $\alpha_4^{\rm an}(1,L)$ is the annealed critical alternating
+arm probability. Lemmas 2.1, 2.12 and 7.2 of \cite{oa1} give
+$r_e^{-1}\asymp n^2\alpha_4^{\rm an}(1,n)$, using the fixed inner
+scale change as in their proof of Lemma 2.12. The power comparison
+for $F$ in Lemma~\ref{scales} holds with this arm probability as
+well. Consequently for $p=1/2+A r_e$, $A$ sufficiently large and
+$A r_e\le c_0$, we have $L\le Cn/\sqrt A$. By decreasing $c_0$
+we can ensure $L$ is sufficiently large.
+
+For clarity, the following finite-range argument converts the last
+estimate to crossing tails. Choose $R\in[L,2L]$ attaining the required
+crossing probability, which is possible from the infimum definition.
+Take a square of half-side $R$ and surround it by the square of
+half-side $3R$. In the four side strips of this frame require
+majority-color crossings in the long directions. Each $6R$ by
+$2R$ strip needs just two overlapping $4R$ by $2R$ crossings and
+a transverse crossing of the overlap square. The latter is implied
+by a longer transverse crossing with the same width. Rotation and
+translation invariance and a union bound give failure probability
+at most $12\zeta$. The paths block every minority path from the
+inner square through the frame, since on exiting through a side
+it must traverse that side strip in the other direction.
+At deterministic rectangle boundaries the closed-cell paths can be
+taken in the complement of the other color almost surely. The
+Voronoi diagram is in general position, its triple vertices miss
+the boundary, cell edges cross straight sides transversely and
+corners lie in cell interiors. A finite chain of same-color cells
+can be joined through interiors of shared edges, trimming at the
+target sides. This also relates the crossing convention to that
+of \cite{van}.
+
+Require a fixed sufficiently fine net of occupancy balls within
+the square of half-side $5R$, so that every point of the frame
+has a site within distance $R$. This adds failure probability at
+most $C\exp(-cR^2)$ and makes the successful event measurable
+inside that larger square. Tile by the inner squares. Their indices
+modulo six in each direction give $36$ classes of mutually independent
+frame tests within each class. The failure probability $\xi$ can be
+made to satisfy $8\xi^{1/36}<1$ by the choices of $\zeta,c_0$.
+A minority crossing of a fixed rescaled rectangle has diameter
+at least $c n$. When $n/R$ is large, every inner square it visits
+has a failed frame. There is a simple chain of at least $c'n/R$
+such squares, allowing diagonal neighbors. There are $O((n/R)^2)$
+possible initial squares and at most eight choices per step. A
+specified chain of length $j$ contains at least $j/36$ tests from
+one class, giving failure probability at most $\xi^{j/36}$.
+This proves the exponential bound in $n/R$. Apply the argument
+to either majority color and use planar separation for the
+complementary crossing. Monotonicity beyond the chosen window and
+a union bound over rows complete the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{tv}]
+\textbf{One-sided evaluation on an ordered region.}
+For a fixed block partition, consider the event that all thresholds
+in block $j$ lie in $(l_j,z_j]$, where
+\[
+       z_1>l_1>z_2>l_2>\cdots>z_k>l_k .
+\]
+Use either one copy of this event or its intersection for two
+independent color replicas on the same geometry, each replica with its
+own endpoint list and its own ordering constraint. Denote the annealed
+probability multiplied inside the expectation by the geometry indicator
+$\one_{\Gamma_e}$ of \cite[(26)]{oa1} by $H_e$. This indicator is
+identically one on the triangular lattice for small mesh. It is the
+\emph{same} indicator for one and two replicas and depends only on a
+box containing our fixed rectangles. In particular it does not depend
+on the thresholds.
+
+On the given ordered region within the physical range $H_e$ is the
+restriction of an entire power series. Here is the required uniform
+bound on that extension. In \cite[(23)--(24)]{oa1} the centered history
+weight of a site is linear in the times on each fixed ordering. Its
+coefficient signed measures are centered and have bounded total variation.
+Use the times $(r_e/q_e)l_j,(r_e/q_e)z_j$ in that expansion, where
+$q_e$ is the auxiliary inverse pivotal count. The ratio stays bounded
+by \cite[Lemma 7.2]{oa1}. The test is a bounded function of finitely many
+crossing indicators, using a crossing at the upper time and failure at
+the lower time.
+
+A term of \cite[(29)]{oa1} with $s$ distinct inserted sites has total
+degree $j$ between $s$ and $2s$, according to which replicas are used
+at each site. Apply \cite[(30), Proposition 5.1]{oa1} separately to
+the centered coefficient measures. The extra power $q_e^{j-s}$
+is at most one. There are at most $3^s$ choices of replica subsets
+and at most a fixed constant to the power $j$ choices of linear
+coefficients. Thus the sum of absolute coefficients in degree $j$
+is at most
+\[
+              C^j j^{-\gamma j},\qquad
+              \gamma=(1-g/2)/2>0,                              \tag{9}
+\]
+using $s\ge j/2$ and absorbing exponential factors. The constant term
+is bounded by one. This deduction uses the estimate for arbitrary
+centered weights. Convergence on fixed real tests would be insufficient.
+For each mesh the expansion identity holds throughout the physical
+region by the exact color law there. Only finitely many triangular
+sites are relevant at each mesh, and on $\Gamma_e$ the Poisson count
+in the fixed box has all exponential moments.
+
+\paragraph{Identifying the limit and the diagonal derivatives.}
+Bound (9) gives sequential compactness for locally uniform convergence
+of the extensions with all derivatives, by coefficient extraction
+and summable majorants. At each strictly ordered real endpoint list,
+the limits of the probabilities are fixed by \cite[Theorem 1.2 and
+Proposition 7.3]{oa1}. The geometry cutoff costs $o(1)$, and for two
+replicas the limit is the product of the one-replica limits. The
+ordering is imposed separately in each replica, so the equality on
+a real open set identifies the entire extensions, by the one-variable
+identity theorem successively in each variable. Hence there is full
+convergence with derivatives on compact sets. In the two-replica
+case the limiting extension factors.
+
+For fixed geometry, assign all relevant marks a strict relative order.
+The sequence of indices of the order statistics giving the first
+crossings is then fixed. Conditional on this permutation the distinct
+order statistics have a polynomial density on their ordered region
+in $\lambda$, by integrating the uniform density of the sorted marks.
+This gives canonical continuous densities $h_{e,\mathcal B}$ on each
+open face of the physical region. Extend them by zero outside and
+choose zero at the physical endpoints. In the one-replica formula
+take the derivative in all $k$ upper endpoints and evaluate at
+$z_j=l_j=s_j$ for $s_1>\cdots>s_k$ in the interior. The result is
+\[
+                    \E[\one_{\Gamma_e}h_{e,\mathcal B}(s)].
+\]
+Indeed this derivative selects the coefficient of
+$\prod_j (z_j-l_j)$ as the widths shrink from above. A tie across
+different blocks is impossible and two distinct order statistics in
+one block contribute at least second order in that width. The
+single-statistic choice in every block gives exactly the asserted
+density. The conditional small-box probabilities divided by the
+product of widths are bounded by $(M_e r_e)^k$ for $M_e$ relevant
+cells, by a union bound over distinct sites supplying one mark per
+block. This justifies passage through expectation. In two replicas
+the same operation gives
+\[
+              \E[\one_{\Gamma_e}h_{e,\mathcal B}(s)
+                                      h_{e,\mathcal B}(s')].
+\]
+The two lists may coincide, since there is no ordering across replicas.
+
+Let $h_{\mathcal B}$ be the indicated derivative of the single
+limiting extension. The two-replica derivative at $s'=s$ converges
+to $h_{\mathcal B}(s)^2$. The conditional densities are bounded by
+$(M_e r_e)^k$ by the same assignment of distinct marks. Since
+$\mathbb P(\Gamma_e^c)\le C\exp(-c/e^2)$ and the fixed moments of
+$M_e$ have at most polynomial growth \cite[proof of Lemma 2.12]{oa1},
+discarding the cutoff in either derivative costs at most
+$C\exp(-c'/e^2)$ by Cauchy--Schwarz. We have therefore proved
+pointwise mean-square convergence uniformly on bounded ordered
+regions, even arbitrarily close to the walls between blocks.
+
+\paragraph{A tail bound for the derivatives.}
+We give details to justify taking a supremum after compactification.
+On the product of the closed ordered endpoint simplices of size
+$[-A,A]$, $1\le A\le a_e$, the function $H_e$ is bounded by one.
+Its derivatives of any fixed order are bounded there by
+$C(1+A)^B$ for a fixed exponent $B$. Indeed truncate (9) at
+$J=\ceil{(C'(1+A))^{1/\gamma}}$ with $C'$ sufficiently large.
+The tail and the specified derivatives are bounded by a constant
+by summing a geometric series times powers of $j$. The remaining
+polynomial has bounded sup norm on that convex region. The
+univariate Markov inequality on $[0,1]$ bounds the derivative
+along each segment from any point to an interior point by
+$2J^2$ times the sup norm. Use as endpoints the center of an
+inscribed ball plus and minus a fixed multiple of $A$ in each
+coordinate direction. Subtracting gives coordinate derivative
+bounds $C J^2/A$. Iterate on successive derivatives. This proof
+also works at the boundary of the ordered region.
+
+In particular the good-geometry joint density of the two copies
+on the specified face has a polynomial gradient bound, by taking
+one further derivative and composing with the linear substitution
+$z_j=l_j$. Write $A$ for the maximum absolute coordinate of a
+point in the product of the two ordered $k$-tuples. For $A\ge2$
+take a ball about it of small radius $v<1$ inside which we use
+the gradient bound for size $\min(a_e,A+1)$. The intersection with
+the product of physical ordered regions has volume at least
+$c_k v^{2k}$. This follows by contracting that product, of diameter
+$O_k(a_e)$ and volume comparable with $a_e^{2k}$, towards the point.
+By Lemma~\ref{tails}, its mass is at most $C\exp(-c\sqrt A)$ since
+one coordinate has absolute value at least $A-1$. Averaging and using
+the gradient bound shows that the good-geometry joint density at
+the point is at most
+\[
+        C v^{-2k}\exp(-c\sqrt A)+ C v(1+A)^B .
+\]
+Choose $v=\exp(-c\sqrt A/(2k+1))$. This gives an exponentially
+decreasing bound in $\sqrt A$, after changing constants. The
+discarded bad-geometry term has the same bound since $a_e=O(e^{-2})$
+by the pivotal scale comparisons. Set $s'=s$.
+
+\paragraph{Putting the supremum inside expectation.}
+Use the closed simplex
+$D_A=\{A\ge s_1\ge\cdots\ge s_k\ge-A\}$, $1\le A\le a_e$,
+using the polynomial versions from the interior on its boundary.
+For each fixed multi-index $\nu$, the one- and two-replica derivative
+identities can be differentiated further in $s$ and $s'$.
+Indeed for fixed geometry the density on the physical simplex is a
+polynomial of degree at most $M_e$ with sup norm at most $(M_e r_e)^k$.
+The segment argument just given bounds each further derivative by
+that quantity times $C_\nu (1+M_e)^{2|\nu|}$ for $a_e\ge1$.
+This justifies taking derivatives under expectation, and the
+discarded geometry term is still exponentially small in $e^{-2}$.
+Applying $\partial_s^\nu\partial_{s'}^\nu$ before setting $s'=s$
+now gives
+\[
+  \sup_{D_A}\E|\partial^\nu h_{e,\mathcal B}|^2
+      \le C_\nu(1+A)^{B_\nu}.
+\]
+For fixed $A$, the analogous expression for
+$h_{e,\mathcal B}-h_{\mathcal B}$ tends to zero by derivative
+convergence of the entire extensions.
+
+For a smooth function $v$ on $D_A$ use the elementary estimate
+\[
+ \sup_{D_A}|v|^2\le C_k\sum_{|\nu|\le k}
+                 A^{2|\nu|-k}\int_{D_A}|\partial^\nu v|^2 .
+\]
+To see this, rescale to $A=1$. Expand $v(x)$ at $y$ to order $k-1$
+with integral remainder and average $y$ over a fixed interior ball.
+The lower terms are bounded by the corresponding $L^2$ norms.
+For the remainder at $(1-t)y+tx$, Cauchy--Schwarz and change of
+variables cost $(1-t)^{-k/2}$, integrable against
+$(1-t)^{k-1}\,dt$. This proves the estimate uniformly in $x$.
+Consequently the expected squared supremum of the difference tends
+to zero on fixed simplices, and
+$\E\sup_{D_A}\|\nabla h_{e,\mathcal B}\|^2\le C(1+A)^B$.
+
+In the shell $j\le\|s\|_\infty\le j+1$ intersected with the physical
+simplex, take a net of radius $v<1$ with at most
+$C_k(1+j)^k v^{-k}$ points in that shell. For $j\ge2$, the
+expected squared supremum of $h_{e,\mathcal B}$ over the shell
+is therefore at most
+\[
+ C (1+j)^k v^{-k}\exp(-c\sqrt j)+ C v^2(1+j)^B .
+\]
+Here we used the pointwise diagonal estimate at the net points
+and the gradient bound on $D_{\min(j+1,a_e)}$ along the interpolating
+segments. Taking $v=\exp(-c\sqrt j/(k+2))$ gives a summable bound,
+even after multiplication by any fixed polynomial in $j$.
+The deterministic limiting density has the same pointwise decay.
+
+\paragraph{Returning to compact coordinates.}
+The Jacobian factor in each coordinate is $\pi(1+s_j^2)$, so the
+last bound still gives a uniformly vanishing second-moment tail.
+Together with compact convergence it proves the first assertion of
+(8) with the transformed candidate density $g_{\mathcal B}$.
+Integrating on the finitely many faces gives convergence of their
+densities in expected squared $L^2$ norm. By Cauchy--Schwarz this
+also gives convergence in expected squared total variation to the
+measure built from those densities. Its weak limit must be $\mu$.
+Finally the limiting densities are analytic by their construction.
+The lower bounds in Theorem~\ref{support} and continuity make them
+strictly positive everywhere in the respective ordered regions.
+\end{proof}
+
+\begin{remark}[Dependence of total variation on replica count]
+For each fixed $N$ the conditional product laws converge in total
+variation by the bound $N\|\mu_e-\mu\|_{\mathrm{TV}}$.
+At a finite mesh the first coordinate is at most $f(a_e)<1$.
+The limit assigns positive mass above that value. Testing for at
+least one sample above it shows that the supremum of the product
+total variation distances over $N$ is one. The same event can be
+read on the sum by a single rank test. Equation (6) remains uniform in $N$.
+\end{remark}
+
+\begin{corollary}[Finite projections and the full countable law]\label{allquads}
+For any fixed finite list of the rational polygonal quads in
+\cite{oa1}, the conclusions of (8) hold for all ordered partitions
+of the list, allowing zero limiting densities. For the entire
+countable list the total variation distance from the limiting law
+is one at every finite mesh, almost surely in the conditional case.
+\end{corollary}
+\begin{proof}
+An ordered partition now prescribes which indices share a value
+and in what decreasing order those distinct values appear.
+The box probabilities and the density proof work unchanged with
+that indexing. For the tail bound, each closed target arc has
+positive distance from its opposite arc, and the same holds for the
+complementary pair. A crossing gives a chain of cells of macroscopic
+diameter in a fixed box. Failure gives a complementary white path by
+planar separation after mapping the closed Jordan quad to a square.
+The strip bound or the frame argument thus applies with constants
+depending on the list. This also rules out limiting endpoint atoms.
+No positive lower bound for incompatible orderings is required.
+
+For the second assertion take the pairwise separated closed squares
+of side $2^{-j-2}$ with lower left corner $(2^{-j},0)$, $j\ge1$,
+using horizontal crossings. At a fixed mesh the origin almost surely
+lies inside one cell, so eventually all these thresholds coincide.
+For any two fixed squares the triangular model uses disjoint cells
+for sufficiently small mesh. Their limiting coordinates are therefore
+independent and atomless. By countable subadditivity all the limit
+thresholds on this sequence are distinct almost surely. The measurable
+event of eventual equality separates the two laws.
+\end{proof}
+
+\section{Almost sure recovery and the price of stopping}\label{stopping}
+
+The worst case and the random case have different quantifiers.
+In particular a deterministic query budget can be more restrictive
+than termination with probability one. We work first under the
+limit law of Theorem~\ref{support}, with $N$ independent replicas
+and $P=[m]$. Use exact counts or round errors below $1/(2N)$.
+
+\begin{theorem}[Random order and deterministic budgets]\label{random}
+For $m,N\ge2$ the entire order-one observation has minimum essential
+supremum error $1/4$ for either loss, among measurable decoders.
+Order two identifies the multiset almost surely. For every
+$\eps>0$ an adaptive order-two algorithm reaches error at most $\eps$
+after a finite random number of queries almost surely.
+
+If a finite deterministic worst-case budget is imposed, then for
+$0<\eps<1/2$ the minimum order for an almost sure error guarantee
+is exactly $r_\eps$ of Theorem~\ref{cost} with $D=N$.
+The minimum nonadaptive number is also exactly that theorem's
+number. Thus when $m\ge3$ and $N\ge4$, arbitrarily small errors at
+order two can require an unbounded stopping time.
+\end{theorem}
+
+\begin{proof}
+The deterministic order-one upper bound is $1/4$. To prove necessity,
+choose two profiles near $(1/2,1/2,0,\ldots,0)$ and
+$(1,0,0,\ldots,0)$, moving the first coordinate of the former
+slightly above $1/2$ and its second slightly below. Use strictly
+decreasing interior coordinates, with all later coordinates below
+both second coordinates. Put any remaining profiles very near zero.
+Take a small open product box on which swapping just the second
+coordinates of the first two profiles still leaves all coordinates
+strictly ordered. Each input and its swap give exactly the same
+marginals. The original first profile is at distance at least
+$1/2-\xi$ from every swapped profile for arbitrarily small prescribed
+$\xi>0$ by choosing the boxes sufficiently close to those indicated.
+Hence the module distance is at least $1/2-\xi$.
+By Theorem~\ref{support}, a full probability set of samples has
+full Lebesgue measure on both boxes. The swap preserves Lebesgue
+measure, so there are paired samples on which both guarantees hold.
+Let $\xi$ decrease to zero.
+
+The first coordinates of the $N$ profiles are distinct almost surely.
+Their marginal determines this anchor list. For each anchor an
+isolating interval $(l,u]$ gives the indicator for another coordinate
+$p$ at a cut $t$ by
+\[
+ R_{\Tb}((l,1),(t,p))-R_{\Tb}((u,1),(t,p)).
+\]
+Thus all two-row data recover all profiles. For a finite accuracy,
+subdivide dyadic anchor cells with multiplicity greater than one
+until each is empty or a singleton. This stops almost surely.
+An endpoint at zero may be handled using the unconditioned marginal
+in the first term. For each occupied cell, binary search a common
+uniform grid with $\ceil{1/(2\eps)}$ cells in every row, using the
+displayed differences. Matching cell midpoints gives the error bound.
+
+For the bounded-budget lower bounds consider only exact answers.
+A bounded deterministic adaptive tree uses finitely many thresholds
+across all histories, since each count belongs to $\{0,\ldots,N\}$.
+Choose $k+1$ interior values spaced strictly more than $2\eps$
+apart and avoiding all these thresholds. This is possible since
+$2k\eps<1$. Replace the levels $j/k$ in the antichain witnesses by
+these values in order. A real probe still reduces to a level,
+an always-true test or an always-false test. Each witness pair has
+a profile with no opposite partner within $2\eps$ and the same
+indistinguishability properties as before. Perturb each sample array
+into strict order and then take small open boxes, retaining all
+responses to the finitely many probes and retaining strict separation.
+Both boxes have positive probability. A common transcript therefore
+precludes an almost sure guarantee. This proves the order lower
+bound and, since each fixed query can distinguish at most one of
+the antichains under the same level map, also the nonadaptive count.
+The deterministic algorithms give the converse bounds.
+\end{proof}
+
+\begin{proposition}[Finite meshes and a limiting transcript]\label{transcript}
+The anchor algorithm also terminates almost surely conditional on
+almost every fixed geometry at each finite mesh, with finite
+conditional expected cost. For fixed $N,m,\eps$, its discrete
+transcript law including the stopping time converges in total
+variation to the limit-law transcript. For Voronoi cells this
+convergence is in probability over the geometry.
+Moreover the annealed expected number of isolating queries is
+$O_m(N)$ uniformly in small meshes and for the limiting model,
+with constants allowed to depend on the selected rectangles.
+For fixed $N,m,\eps$ the conditional expected total cost converges
+in $L^1$ over geometry to the limiting expected cost.
+\end{proposition}
+\begin{proof}
+At finite mesh a crossing threshold selects one of finitely many
+independent uniform marks. If $n_e$ cells meet the first rectangle,
+the density of the selected mark is bounded by $n_e$, by the union
+bound on every Borel set. Transformation to compactified time keeps
+a finite bound $B_e$ since the density-to-time inverse
+$1/2+r_e\tan(\pi(x-1/2))$ has bounded derivative on the finite
+accessible compact interval. For independent replicas the probability
+that some two anchors share a dyadic cell at depth $j$ is at most
+$N(N-1)B_e2^{-j}$. At most $N$ splits are needed per depth. After
+isolation at most $2Nm\ceil{\log_2\ceil{1/(2\eps)}}$ more queries
+suffice. This estimate uses no uniform bound on $B_e$.
+
+Use deterministic tie rules and record the rounded counts. Each
+finite terminal history is determined by finitely many comparisons
+with fixed cuts. Its boundary has limit probability zero by
+atomlessness, so its conditional probability converges in probability
+by the product coupling in (6) at the level of labeled profiles.
+The limiting algorithm stops almost surely. A finite set of terminal
+histories therefore carries arbitrarily close to full limit mass.
+Summing on this set and bounding the remaining mass proves the
+total variation assertion.
+
+For the stronger cost estimate let $g_e$ be the conditional
+first-coordinate density in compactified time. Projecting each
+block density by integration, applying Cauchy--Schwarz on the
+remaining coordinates of volume at most one, and summing over
+the finitely many patterns gives $\E\|g_e\|_2^2\le C_m$ by (8).
+The same bound holds in the limit. The expected number of dyadic
+cells split at depth $j$ is at most
+\[
+  \min\left(2^j,\binom N2 \E\sum_{I:\ |I|=2^{-j}}\mu_{e,1}(I)^2\right)
+       \le \min(2^j,C_m N^2 2^{-j})
+\]
+where $\mu_{e,1}$ is the conditional first marginal and the sum is
+over the dyadic partition. Indeed each split needs a pair and
+$\mu_{e,1}(I)^2\le |I|\int_I g_e^2$. Splitting the sum at
+$\ceil{\log_2 N}$ gives the claimed linear expectation.
+For fixed $N$ the expected tail after depth $j$ is $O_m(N^2 2^{-j})$.
+The cost through a fixed depth is bounded and has converging
+conditional expectation in probability by the transcript result,
+hence in $L^1$. The subsequent grid cost is bounded for fixed
+$N,m,\eps$. Truncation and the tail estimate prove the last assertion.
+\end{proof}
+
+\begin{remark}[What happens on an individual mesh]\label{fixedmesh}
+Before compactification, the accessible density runs from zero to one.
+Thus at fixed mesh the support is contained in profiles with entries
+in $[\alpha_e,\beta_e]=[f(-1/(2r_e)),f(1/(2r_e))]$.
+For all sufficiently fine triangular meshes, and for a set of
+Poisson geometries with probability tending to one, the conclusions
+of Theorem~\ref{random} also hold conditionally at that mesh after
+rescaling the error by $\beta_e-\alpha_e$. Here is a direct support
+argument. In each open height layer take a horizontal segment spanning
+the width. Require that the cells meeting a segment, clipped to the
+largest rectangle, stay in a thin band around it. These bands are
+disjoint and inside their layers. Small mesh ensures this on the
+triangular lattice. For Poisson geometry a fixed fine net and occupancy
+of small balls at all net points make every point of the rectangle
+close to its nearest nucleus, hence bound all clipped diameters.
+The probability tends to one by the Poisson empty-ball formula.
+
+For any product box of strictly ordered disjoint time intervals
+inside the accessible range, force all cells touching a given segment
+to have marks in its corresponding density interval. Give every other
+relevant cell a mark above all the intervals. This event has positive
+conditional probability. Each row first crosses in its own band.
+Within the band, given a relative order of the marks, the first
+crossing uses a fixed order statistic. Its density is positive
+throughout that interval, and the different bands use disjoint
+marks. Thus the joint law dominates Lebesgue measure up to a
+positive factor on compact subboxes. This suffices for the open-box
+and swap arguments in Theorem~\ref{random}. The lower bounds concern
+the essential supremum of loss and give no fixed lower bound on the
+probability of observing a specified hard sample.
+\end{remark}
+
+\section{Precedents and boundaries of the results}\label{precedents}
+
+\paragraph{The algebra of the observations.}
+On interval-decomposable diagrams, counting intervals containing a
+connected test is the generalized rank formula of
+Kim and M\'emoli \cite[Proposition 3.17]{km}. We only need a finite
+hub test. For the direct-sum multirank convention see
+\cite[Definition A.7]{kmo}. In this class, inclusion and exclusion
+makes all orders through $r$ equivalent for those two types of
+common-source data. In particular the tensor representation in
+Proposition~\ref{rank} provides no separation from the corresponding
+known scalar observations. A number of output grades and a number
+of slices are different resources. Two slices of unbounded size can
+already have arbitrarily many outputs. The width obstructions in
+the earlier research drafts \cite{ptg} concern more general diagrams,
+where even all generalized ranks can be insufficient. We rely here
+on the precise interval supports and the shared live region.
+The inverse matrix method in \cite[Lemmas 9--11]{bbk} is a precedent
+for (1) with a different support convention. For a general comparison
+of barcodes without multiplicity matching, Ali et al.\ \cite{ali}
+obtain a Hausdorff bound of twice the interleaving distance for
+interval families closed under the flow and intersections.
+Here (1) gives the partner bound with constant one directly.
+
+\paragraph{The combinatorial problem.}
+After binary encoding, equality through order $r$ gives a
+$[r]$-trade on cancelling common words. The minimum trade volume
+$2^r$ and a classification at minimum volume are recorded in
+\cite[Lemma 4]{trades}. Sparse mixture support recovery uses
+logarithmic-size coordinate tests in \cite[Corollary 1]{gmp} and
+\cite[Lemma 1 and Algorithm 2]{mp}. The latter explicitly converts
+intersection counts into word occurrence counts. These precedents
+already imply the basic logarithmic upper bound. Our use of a
+distinct-support cap and total integral mass singles out the
+divisibility obstruction in Lemma~\ref{first}. The antichain witnesses
+then price each fixed design at a specified metric accuracy.
+
+For finite probes, $N-R_{\Tb}(Q)$ is a coverage function of the killed
+sets. Chakrabarty and Huang \cite[Theorem 3.2]{ch} give linear
+query growth in the product of ground-set and support sizes for
+general coverage reconstruction. Alternatively, in complement
+coordinates the count evaluates a sparse positive sum of Boolean
+monomials. See \cite{mobius} for adaptive sparse M\"obius transforms.
+The degree of those hidden monomials can be as large as the number
+of failed probes. Here the budget is on the queried conjunction,
+and the decoder exploits ordered thresholds to obtain logarithmic
+dependence on the alphabet at the minimum order.
+
+\paragraph{Scope.}
+The algorithm of Dey, Kim and M\'emoli \cite[Section 4.2]{dkm}
+computes the barcode of an interval-decomposable bifiltration with
+access to the filtration. The broader question on efficient
+generalized persistence diagram computation in
+\cite[Section 4.3]{dagstuhl} is outside our scalar-oracle result.
+We make no claim of settling that question or the approximation
+complexity of interleavings of arbitrary staircase sums.
+In particular Theorem~\ref{land} concerns ordinary barcodes and
+Theorem~\ref{erosion-thm} concerns only the specified joint counts.
+The support and transport arguments depend on the crossing convention,
+common marks and separate deterministic calibrations. They do not
+convert unrelated crossing probabilities into samples from a coupling.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{ali}
+M.~Ali, T.~Needham, A.~Stefanou and L.~Zhou.
+\href{https://arxiv.org/abs/2601.16947v1}{On the Hausdorff stability of barcodes over posets}.
+arXiv 2601.16947v1, 2026.
+
+\bibitem{an}
+C.~Ayhan and T.~Needham.
+\href{https://doi.org/10.1016/j.aam.2026.103161}{Equivalence of landscape and erosion distances for persistence diagrams}.
+\emph{Advances in Applied Mathematics}, article 103161.
+Numbering from \href{https://arxiv.org/abs/2506.21488v3}{arXiv 2506.21488v3},
+2026.
+
+\bibitem{bbk}
+H.~B.~Bjerkevik, M.~B.~Botnan and M.~Kerber.
+\href{https://arxiv.org/abs/1811.09165v2}{Computing the interleaving distance is NP-hard}.
+arXiv 1811.09165v2, 2019.
+
+\bibitem{bub}
+P.~Bubenik.
+\href{https://arxiv.org/abs/1810.04963v2}{The persistence landscape and some of its properties}.
+arXiv 1810.04963v2, 2019.
+
+\bibitem{ch}
+D.~Chakrabarty and Z.~Huang.
+\href{https://doi.org/10.1137/140964072}{Recognizing coverage functions}.
+\emph{SIAM Journal on Discrete Mathematics} 29 (2015), 1585--1599.
+
+\bibitem{dkm}
+T.~K.~Dey, W.~Kim and F.~M\'emoli.
+\href{https://arxiv.org/abs/2111.15058v3}{Computing generalized rank invariant for 2-parameter persistence modules via zigzag persistence and its applications}.
+arXiv 2111.15058v3, 2022.
+
+\bibitem{mobius}
+Y.~E.~Erginbas, J.~S.~Kang, E.~Polito and K.~Ramchandran.
+\href{https://arxiv.org/abs/2602.06246v1}{Adaptive sparse M\"obius transforms for learning polynomials}.
+arXiv 2602.06246v1, 2026.
+
+\bibitem{gmp}
+V.~Gandikota, A.~Mazumdar and S.~Pal.
+\href{https://proceedings.neurips.cc/paper/2021/file/9f8785c7f9b578bec2c09e616568d270-Paper.pdf}{Support recovery of sparse signals from a mixture}.
+\emph{Advances in Neural Information Processing Systems} 34, 2021.
+
+\bibitem{trades}
+E.~Ghorbani, S.~Kamali, G.~B.~Khosrovshahi and D.~S.~Krotov.
+\href{https://arxiv.org/abs/1810.02296v2}{On the volumes and affine types of trades}.
+arXiv 1810.02296v2, 2020.
+
+\bibitem{km}
+W.~Kim and F.~M\'emoli.
+\href{https://arxiv.org/abs/1810.11517v6}{Generalized persistence diagrams for persistence modules over posets}.
+arXiv 1810.11517v6, 2021.
+
+\bibitem{kmo}
+W.~Kim and S.~Moore.
+\href{https://arxiv.org/abs/2111.02551v4}{Bigraded Betti numbers and generalized persistence diagrams}.
+arXiv 2111.02551v4, 2024.
+
+\bibitem{dagstuhl}
+M.~Lesnick, T.~Heiss, M.~Kerber, D.~Morozov, P.~Skraba and N.~Stucki.
+\href{https://doi.org/10.4230/DagRep.13.5.71}{Computation of generalized persistence diagrams}.
+In \emph{Topological Data Analysis and Applications},
+Dagstuhl Reports 13(5), Section 4.3, 2023.
+
+\bibitem{mp}
+A.~Mazumdar and S.~Pal.
+\href{https://doi.org/10.1109/TIT.2024.3462937}{Support recovery in mixture models with sparse parameters}.
+\emph{IEEE Transactions on Information Theory} 71 (2025), 1184--1199.
+
+\bibitem{nolin}
+P.~Nolin.
+\href{https://arxiv.org/abs/0711.4948v1}{Near-critical percolation in two dimensions}.
+arXiv 0711.4948v1, 2007. Statement numbers refer to this version.
+
+\bibitem{oa1}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/From-critical-crossings-to-quenched-near-critical-universality-in-Voronoi-percolation-October-5-2026/critical-crossings-quenched-near-critical-universality-voronoi-percolation.pdf}{From critical crossings to quenched near-critical universality in Voronoi percolation}.
+5 October 2026, revision \texttt{0364b3e06d1c}, F224-01.
+
+\bibitem{oa2}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/A-Pivotal-Amplitude-for-Voronoi-Percolation-from-Cardys-Formula-October-5-2026/voronoi-pivotal-amplitude.pdf}{A pivotal amplitude for Voronoi percolation from Cardy's formula}.
+5 October 2026, revision \texttt{0364b3e06d1c}, F224-02.
+
+\bibitem{oa3}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Cardys-formula-for-critical-Poisson-Voronoi-percolation-September-23-2026/paper.pdf}{Cardy's formula for critical Poisson--Voronoi percolation}.
+23 September 2026, revision \texttt{0364b3e06d1c}, F224-03.
+
+\bibitem{ptg}
+Persistent Tensor Geometry research drafts.
+\emph{Two rank questions on finite grids} and
+\emph{Two disjoint slices on dense parameter spaces}, R1.
+\emph{Interleaving hardness at fixed rank and growing observation width},
+R2. Internal manuscripts, December 2026.
+
+\bibitem{van}
+H.~Vanneuville.
+\href{https://arxiv.org/abs/1806.08452v3}{Annealed scaling relations for Voronoi percolation}.
+arXiv 1806.08452v3, 2019.
+
+\end{thebibliography}
+
+\end{document}

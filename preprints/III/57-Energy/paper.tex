@@ -1,0 +1,2018 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Energy kernels, square tails and distance covariance}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad PROBABILITY AND PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Energy kernels, square tails\\and distance covariance\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\PP}{\mathcal P}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ang}[2]{\langle #1,#2\rangle}
+\newcommand{\Ca}{\mathfrak C}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Xh}{\widehat X}
+\newcommand{\Yh}{\widehat Y}
+\newcommand{\Xt}{\widetilde X}
+\newcommand{\Yt}{\widetilde Y}
+\newcommand{\di}{d_{\rm I}}
+\newcommand{\MMD}{\operatorname{MMD}}
+\newcommand{\dcov}{\operatorname{dcov}}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ww}{\rightharpoonup}
+\newcommand{\weak}{\Rightarrow}
+\newcommand{\eps}{\varepsilon}
+
+\begin{abstract}
+For $0<a<1$, convergence of the means of the energy kernel
+$\|x\|^{2a}+\|y\|^{2a}-\|x-y\|^{2a}$ is equivalent to weak convergence
+and convergence of the expected $2a$th power of the smaller of two
+independent radii. We find sharp comparison constants at the origin
+and construct the metric completion on closed Hilbert subsets.
+A limit can retain a radius larger than the norm of its weak coordinate.
+We prove maximality among $W_a$-continuous translation-invariant mean
+distances and apply the construction to laws of multiparameter
+persistence modules. The same tail calculation gives the exact
+$L^{\gamma,2\gamma}$ condition for finite distance variance at
+$0<\gamma<2$. It also separates convergence in probability from almost
+sure convergence of empirical distance covariance. The endpoint
+transport counterexample is due to Rosenzweig, Slep\v cev and Wang.
+\end{abstract}
+
+\section{The question and its history}
+
+Let $H$ be a real Hilbert space. Unless qualified, laws are Radon
+probabilities. Write $\PP_s$ for the laws with finite $s$th moment of
+the distance to a fixed origin. For a metric $\rho$ and $s>0$ set
+\[
+ W_s(\mu,\nu)=\left(\inf_{\pi\in\Pi(\mu,\nu)}
+                    \int\rho(x,y)^s\dd\pi(x,y)\right)^{1/\max(1,s)} .
+\]
+In particular, for $0<s<1$ this is ordinary first-order transport in the
+metric $\rho^s$. We use weak convergence of probability laws in the
+given metric topology. We write $\asymp_s$ for two-sided bounds with
+positive constants depending only on $s$.
+
+For $0<a<1$ consider the kernel and its mean distance
+\begin{equation}\label{eq:energy}
+ K_a(x,y)=\|x\|^{2a}+\|y\|^{2a}-\|x-y\|^{2a},
+ \qquad
+ d_a(\mu,\nu)=\|m_a(\mu)-m_a(\nu)\|,
+\end{equation}
+where $m_a$ integrates a Hilbert feature with inner product $K_a$.
+This distance between means is the maximum mean discrepancy (MMD).
+On $\PP_a$ this is the ordinary Bochner kernel mean. A three-term
+formula involving separate expected $2a$th powers of distances can have
+infinite terms even there.
+
+Modeste and Dombry~\cite[pp.~12--14, Definition 10 and Theorem 13]{MD}
+use precisely these conventions in Section 3.3, including the absence
+of a factor $1/2$ in $K_a$. On $\PP_a(\R^d)$ they prove
+\[
+ W_a\text{ convergence}\ \Longrightarrow\ d_a\text{ convergence}
+ \ \Longrightarrow\ W_b\text{ convergence for every }0<b<a.
+\]
+They conjecture immediately after Theorem 13 that $W_a$ and $d_a$
+induce different topologies. Rosenzweig, Slep\v cev and Wang
+\cite[Example A.5, pp.~67--68]{RSW} already prove this by a dyadic construction
+with an unbounded endpoint moment. In their notation $q=2a$ and
+$d_a^2=2\MMD_q^2$ by their (1.5)--(1.6).
+Their Proposition A.7 identifies the Euclidean metric completion via a
+weighted Fourier norm. Their Lemmas A.11--A.13 use annular square
+summability for $1<q<2$. We first verify the fixed-moment version of
+the example to isolate the exact obstruction.
+
+\begin{example}[A normalized version of the known counterexample]\label{ex:md}
+For a unit vector $e$, put
+\[
+ \mu_n=\left(1-\frac1n\sum_{j=1}^n2^{-aj}\right)\delta_0+
+              \frac1n\sum_{j=1}^n2^{-aj}\delta_{2^je}.
+\]
+These are probabilities since each $2^{-aj}<1$. The unique transport to
+$\delta_0$ gives $W_a(\mu_n,\delta_0)=1$. For $0<r\le R$ and $u=r/R$,
+\[
+ 0\le \frac{K_a(re,Re)}{(rR)^a}
+  =u^a+u^{-a}\big(1-(1-u)^{2a}\big)
+  \le u^a+\max(1,2a)u^{1-a}.
+\]
+The last bound follows by comparing $(1-u)^{2a}$ to $1-u$ for
+$2a\le1$ and to the tangent at zero otherwise.
+The diagonal gives $2/n$ in the squared distance. Summing the geometric
+off-diagonal bounds gives
+\begin{equation}\label{eq:example}
+ \frac2n\ \le\ d_a(\mu_n,\delta_0)^2\
+ \le\frac2n\left(1+\frac1{2^a-1}+
+                    \frac{\max(1,2a)}{2^{1-a}-1}\right).
+\end{equation}
+Replacing $1/n$ by $c_a n^{-3/4}$ with a small fixed $c_a$ recovers the
+stronger moment divergence in~\cite{RSW}.
+\end{example}
+
+For $1\le q<2$ on finite $q$th moment laws in $\R^d$,
+Colasanto et al.~\cite[Proposition 1.2]{CFFM} give weak and
+sub-$q/2$ moment convergence as necessary conditions and weak
+convergence with bounded $q$th moments as a sufficient condition.
+The two hypotheses differ. In Example~\ref{ex:md} the $q$th moments
+diverge when $q=2a$, although every individual law has finite support.
+
+Our question concerns the topology between the two transport conditions
+and the additional limits in infinite dimension. A companion
+audit~\cite[Sections 6, 10 and 11]{Audit} supplied the tail statistic,
+a Gaussian scale argument and a preliminary estimate for invariant
+features. We give self-contained arguments below, including the optimal
+constants, the completion with an extra radius coordinate and the
+sharp orders across scales. Section~\ref{sec:persistence} gives the
+persistence construction. Sections~\ref{sec:dcov}--\ref{sec:sample}
+and Appendix~\ref{sec:appendix} address the distance covariance
+questions of~\cite[Section 10]{Janson}. Section 13 of the concurrent
+audit~\cite{Audit} obtains overlapping conclusions. We give alternative
+arguments and examples, a sharp comparison constant and exact empirical
+thresholds.
+
+\section{Positive measures and sharp radial estimates}\label{sec:sharp}
+
+For a nonnegative radius function $r$ on a space and a finite positive
+measure $\lambda$, set
+\begin{align}
+ J_s(\lambda)
+  &=\iint\min(r(x),r(y))^{2s}\dd\lambda(x)\dd\lambda(y)
+    =2s\int_0^\infty t^{2s-1}\lambda\{r>t\}^2\dd t,\label{eq:J}\\
+ \Q_s&=\{\mu\in\PP:J_s(\mu)<\infty\}.\nonumber
+\end{align}
+The second identity follows by integrating indicators. For probabilities
+$J_s$ uses two independent draws. In Lorentz space notation
+$r\in L^{s,2s}$ is exactly this condition by the distribution function
+formula~\cite[(10.11)]{Janson}. We will use it even for $s<1$.
+
+\begin{lemma}[Dyadic form]\label{lem:dyadic}
+For $A_j=\{2^j\le r<2^{j+1}\}$ and $b_j=2^{sj}\lambda(A_j)$,
+\[
+ \sum_{j\in\Z}b_j^2\ \le\ J_s(\lambda)\
+ \le\ 2^{2s}\sum_{i,j\in\Z}2^{-s|i-j|}b_i b_j
+ \le C_s\sum_{j\in\Z}b_j^2.
+\]
+\end{lemma}
+\begin{proof}
+Keep equal shells for the lower estimate. For the upper estimate bound
+the smaller radius by $2^{1+\min(i,j)}$, then use
+$2b_i b_j\le b_i^2+b_j^2$ and sum in the difference of the indices.
+The origin contributes zero.
+\end{proof}
+
+To describe the completion, we work from the start on
+\[
+ \Ca(H)=\{(u,r)\in H\times[0,\infty):\|u\|\le r\},
+ \qquad \iota(x)=(x,\|x\|).
+\]
+On this set the first coordinate has its weak Hilbert topology and the
+second its ordinary topology. For $z=(u,r)$ and $w=(v,s)$ define
+\begin{equation}\label{eq:cone}
+ \overline K_a(z,w)=r^{2a}+s^{2a}-(r^2+s^2-2\ang uv)^a.
+\end{equation}
+It restricts to~\eqref{eq:energy} on $\iota(H)$. In particular the diagonal
+away from that graph is $2r^{2a}-(2r^2-2\|u\|^2)^a$.
+
+\begin{lemma}[Gaussian tensor coordinates]\label{lem:coords}
+Let $\mathcal F=\bigoplus_{k\ge0}H^{\otimes k}$, with real Hilbert tensor
+powers and $H^{\otimes0}=\R$. Put
+\[
+ h_t(u,r)=e^{-tr^2}
+ \left(\frac{(2t)^{k/2}}{\sqrt{k!}}\,u^{\otimes k}\right)_{k\ge0},
+ \qquad F_a(z)(t)=h_t(z)-h_t(0,0).
+\]
+Then $F_a$ realizes $\overline K_a$ in $L^2((0,\infty),c_a t^{-1-a}\dd t,\mathcal F)$,
+where $c_a^{-1}=\int_0^\infty(1-e^{-t})t^{-1-a}\dd t$.
+Moreover
+\begin{equation}\label{eq:dirac}
+ \|F_a(\iota(x))-F_a(\iota(y))\|^2=2\|x-y\|^{2a}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The exponential series gives $\|h_t(z)\|\le1$ and
+$\ang{h_t(z)}{h_t(w)}=e^{-t(r^2+s^2-2\ang uv)}$. The integral defining
+$c_a^{-1}$ is finite and positive for $0<a<1$. Scaling its argument
+gives $\int (1-e^{-t b})c_a t^{-1-a}\dd t=b^a$ for $b\ge0$.
+Apply this to the three terms of the centered inner product, first on
+the diagonal. The last identity follows by subtraction.
+\end{proof}
+
+On $\Ca(H)$ we use probability measures carried by $\Ca(H_0)$ for some
+closed separable linear subspace $H_0$. These are precisely the Radon laws on the cone.
+Indeed, for a Radon law only countably many elements $e$ of an
+orthonormal basis can give a positive integral of
+$|\ang ue|^2/(1+r^2)$, by Bessel's inequality. For every other basis
+element the open set $\{\ang ue\ne0\}$ has measure zero.
+Their union is null by inner regularity and the finite subcover property
+on each compact subset. This gives $H_0$. Any countable collection
+has a common such subspace. On $\Ca(H_0)$ a
+countable orthonormal basis identifies the topology with that of the
+closed set of coordinates $(r,u_1,u_2,\ldots)$ satisfying
+$\sum_{i=1}^m u_i^2\le r^2$ for every $m$. Indeed a converging radius
+bounds the norms locally. The resulting space is Polish with compact
+radius sublevels, proving the converse by continuous inclusion. Its Borel structure agrees with that inherited from the
+norm product since the norm is measurable in these coordinates.
+The displayed features are therefore strongly measurable for these
+measures. The same conventions apply to finite positive measures.
+
+\begin{theorem}[Sharp estimates at the origin]\label{thm:sharp}
+For every such finite positive $\lambda$ the scale mean
+$m(t)=\int F_a(z)(t)\dd\lambda(z)$ satisfies
+\begin{equation}\label{eq:sharp}
+ (2-2^a)J_a(\lambda)
+ \ \le\ \|m\|_{L^2}^2
+ \ \le\ \iint|\overline K_a(z,w)|\dd\lambda(z)\dd\lambda(w)
+ \ \le\ B_a J_a(\lambda),
+\end{equation}
+allowing infinite values, with
+\[
+ B_a=
+ \begin{cases}
+ 2,&0<a\le1/2,\\
+ 2a\,\mathrm B(1-a,2a),&1/2<a<1.
+ \end{cases}
+\]
+Here $\mathrm B$ is Euler's beta function. Both outer constants are
+best possible uniformly over Hilbert spaces even on graph laws.
+The upper constant is already sharp on one ray.
+\end{theorem}
+
+\begin{proof}
+The zeroth coordinate of $m(t)$ is $-\int(1-e^{-tr^2})\dd\lambda$.
+By Tonelli its squared $L^2$ norm is the integral over pairs of
+\[
+ r^{2a}+s^{2a}-(r^2+s^2)^a \ \ge\ (2-2^a)\min(r,s)^{2a}.
+\]
+For $s\ge r$ the left side is increasing in $s$, by concavity of
+the power $a$. Uniform measures on $n$ orthogonal unit vectors have
+$J_a=1$ and mean norm squared $2-2^a+2^a/n$.
+
+For the upper bound write
+$P_a(r,s)=r^{2a}+s^{2a}-|r-s|^{2a}$. The interval of possible inner
+products gives $|\overline K_a|\le P_a$, using
+\[
+ (r+s)^{2a}+|r-s|^{2a}\le 2(r^2+s^2)^a\le2(r^{2a}+s^{2a}).
+\]
+At $2a\le1$, subadditivity yields $P_a\le2\min(r,s)^{2a}$, with
+equality at $r=s$.
+
+Suppose $2a>1$. First restrict the radii to a compact subinterval
+of $(0,\infty)$. Push $r^a\dd\lambda$ forward by $\log r$ to a finite
+measure $\sigma$ on $\R$. With $p_b(v)=e^{-b|v|}$ the pair integrals of
+$P_a$ and of $\min(r,s)^{2a}$ become the quadratic forms of
+$g_a$ and $p_a$ in the difference of two log radii, where
+\begin{align*}
+ g_a(v)
+   &=e^{-a|v|}+e^{a|v|}\big[1-(1-e^{-|v|})^{2a}\big]\\
+   &=p_a(v)+2a\,p_{1-a}(v)-\sum_{k\ge2}c_k p_{k-a}(v),\qquad
+       c_k=(-1)^k\binom{2a}{k}>0 .
+\end{align*}
+The binomial series gives $\sum_{k\ge2}c_k=2a-1$ by monotone
+convergence from below at argument one. In particular these series
+converge in $L^1$ and uniformly.
+
+With Fourier transform $\widehat p_b(\xi)=2b/(b^2+\xi^2)$, the ratio
+$\widehat p_b/\widehat p_a$ decreases in $|\xi|$ for $b<a$ and
+increases for $b>a$. Thus $\widehat g_a/\widehat p_a$ is maximized
+at zero. The maximum is
+\[
+ a\int_0^\infty g_a(v)\dd v
+  =1+a\int_0^1\frac{1-(1-z)^{2a}}{z^{1+a}}\dd z
+  =2a\,\mathrm B(1-a,2a)
+\]
+by integration by parts. Fourier inversion gives the quadratic form
+inequality after integrating against $|\widehat\sigma|^2/(2\pi)$.
+All transforms are integrable, since $\|\widehat p_b\|_1=2\pi$ and
+the coefficients are absolutely summable. Monotone convergence removes
+the radius restriction for the nonnegative kernels $P_a$ and the
+minimum power. Sharpness follows by taking $\sigma$ equal to Lebesgue
+measure on $[0,L]$, realized on a ray by weighting back by $r^{-a}$
+and normalizing the law. For either kernel $g$ the unnormalized
+quadratic form divided by $L$ is
+$\int (1-|v|/L)_+g(v)\dd v$, which tends to its integral on the line.
+
+Finally, the middle bound of~\eqref{eq:sharp} follows from the kernel
+identity on bounded radii and Fatou's lemma in $t$ as the radius cap
+tends to infinity. This argument avoids an interchange of signed
+integrals without an integrability hypothesis.
+\end{proof}
+
+
+\begin{corollary}[Exact integration domain]\label{cor:domain}
+On $\Ca(H)$ and in particular on $H$, the Bochner domain of $F_a$ is
+$\PP_a$ and the Pettis domain is exactly $\Q_a$. On this latter
+domain $m_a=m$ in the scale space. For finite signed measures the
+corresponding conditions apply to the total variation.
+\end{corollary}
+\begin{proof}
+The squared norm of the point feature lies between $(2-2^a)r^{2a}$
+and $2r^{2a}$. If a Pettis mean exists, projection onto every compact
+$t$-interval inside $(0,\infty)$ identifies it there with $m$, by
+boundedness on that interval. The lower bound in~\eqref{eq:sharp}
+forces $J_a<\infty$.
+
+Conversely signals from $r>T$ have mean norm squared at most
+\begin{equation}\label{eq:cut}
+ B_a\iint Z\ind_{\{Z>T^{2a}\}}\dd\lambda\dd\lambda,\qquad
+ Z=\min(r,s)^{2a}.
+\end{equation}
+This tends to zero if $J_a<\infty$. Hence the bounded-radius Bochner
+means converge to $m$, also for every measurable restriction. For each
+fixed Hilbert vector, restrict separately to the positive and negative
+sets of its scalar pairing. The bounded-radius scalar integrals on
+these sets have finite limits, proving absolute scalar integrability
+and the Pettis assertion. Apply the argument on the two parts of a
+Hahn decomposition for signed measures.
+\end{proof}
+
+In particular the absolutely convergent centered-kernel formula holds
+for pairs of measures from the Pettis domain. Apply~\eqref{eq:sharp}
+to the sum of their variations, whose $J_a$ is finite by~\eqref{eq:J},
+and pass from bounded radii to the limit. The lower bound in
+\eqref{eq:sharp} is a positive-measure bound. A signed version with
+$J_a$ of the variation is false already for
+$\delta_e-\delta_{(1+\eps)e}$ as $\eps\downarrow0$.
+
+
+\begin{proposition}[The exact lower constant in fixed dimension]\label{prop:dimension}
+On ordinary laws in $\R^d$ the sharp lower coefficient of $J_a$ in
+\eqref{eq:sharp} is
+\begin{equation}\label{eq:dim}
+ A_{d,a}=
+ \begin{cases}
+ 2-\E\|e-U\|^{2a},&d\ge2\ \text{or }2a\ge1,\\[2pt]
+ \displaystyle 1-\sum_{k=1}^{\infty}\binom{2a}{2k}
+                    \frac a{2k-a},&d=1,\ 2a<1,
+ \end{cases}
+\end{equation}
+where $e$ is fixed of norm one and $U$ is uniform on the unit sphere.
+The sphere law attains the first value. The second is approached by
+symmetric laws spread over a growing interval of log radii.
+\end{proposition}
+\begin{proof}
+It suffices first to work on compact intervals of positive radii.
+Averaging the law over orthogonal transformations preserves $J_a$ and
+decreases the squared mean norm by convexity and rotation invariance.
+The result is uniform in angle at each radius. For two ordered radii
+$r\le s$ write $t=r/s$. The angularly averaged kernel divided by
+$r^{2a}$ equals
+\[
+ 1-\frac{M(t)-1}{t^{2a}},\qquad
+ M(t)=\E(1-2tU_1+t^2)^a .
+\]
+For $d\ge2$ and $0<t<1$, differentiation gives
+\[
+ \frac{\dd}{\dd t}\left(\frac{M(t)-1}{t^{2a}}\right)
+ =\frac{2a}{t^{2a+1}}
+   \left[1-\E\big((1-tU_1)(1-2tU_1+t^2)^{a-1}\big)\right]\ge0.
+\]
+To see the sign, write $D=1-2tU_1+t^2$. Then
+$\E D^{-1}\le (1-t^2)^{-1}$. In fact after averaging the two
+signs the integrand increases with $|U_1|$. The representation by
+a normalized Gaussian vector couples this absolute coordinate below
+that of a uniform circle point. On the circle the bound is equality
+by integrating the geometric series for $|1-te^{i\theta}|^{-2}$.
+Thus $\E(1-tU_1)/D\le1$ by $2(1-tU_1)=D+1-t^2$.
+H\"older interpolation with $\E(1-tU_1)=1$ proves the sign. Hence
+$t=1$ minimizes the averaged ratio, by continuity.
+
+For $d=1$, $M(t)=((1+t)^{2a}+(1-t)^{2a})/2$. When $2a\ge1$ all
+its nonconstant even binomial coefficients are nonnegative, so
+$(M(t)-1)t^{-2a}$ increases weakly. This proves the first case
+including attainment. When $2a<1$ all these coefficients are negative.
+In the log coordinate of Theorem~\ref{thm:sharp} the averaged kernel
+now becomes
+\[
+ p_a-\sum_{k\ge1}\binom{2a}{2k}p_{2k-a}.
+\]
+The Fourier ratio to $p_a$ is minimized at zero, since each
+$2k-a>a$ and the coefficients of the $p_{2k-a}$ are positive.
+The same inversion and averaging argument gives exactly the second
+constant. The series converges absolutely by taking $t\uparrow1$.
+In both cases radius truncation is removed by
+Corollary~\ref{cor:domain} if $J_a$ is finite. Otherwise the
+dimension-free lower bound already gives divergence.
+\end{proof}
+
+\section{The topology and the metric completion}\label{sec:topology}
+
+For a closed subset $A\subset H$ containing $0$, let
+$\Ca_A$ be the closure of $\iota(A)$ in $\Ca(H)$.
+We can always translate a nonempty set to put its chosen origin at zero.
+A law on $\Ca_A$ will always use the separable-support convention
+following Lemma~\ref{lem:coords}. In particular for a countable
+family all convergence statements on this set may be read on its
+intersection with one $\Ca(H_0)$. This intersection is closed there.
+
+\begin{theorem}[Representation of the completion]\label{thm:completion}
+The mean distance defined by $\overline K_a$ makes $\Q_a(\Ca_A)$
+a metric space. It is the completion of $\PP_a(A)$ and even of the
+finitely supported probabilities on $A$. For sequences in this
+completion, norm convergence of means is equivalent to weak convergence
+on $\Ca_A$ together with convergence of the scalar
+\[
+ I_a(\lambda)=\iint \overline K_a(z,w)\dd\lambda(z)\dd\lambda(w).
+\]
+On the original graph we have the simpler equivalence
+\begin{equation}\label{eq:topology}
+ \boxed{\quad d_a(\mu_n,\mu)\longrightarrow0
+ \quad\Longleftrightarrow\quad
+ \mu_n\weak\mu\ \text{in }A,\qquad J_a(\mu_n)\longrightarrow J_a(\mu).\quad}
+\end{equation}
+Here all laws in~\eqref{eq:topology} may lie in $\Q_a(A)$.
+This graph domain is complete if and only if every closed bounded
+subset of $A$ is compact.
+\end{theorem}
+
+\begin{proof}
+\emph{Separation.}
+If two probability means agree, the tensor coordinates in
+Lemma~\ref{lem:coords} agree at almost every $t$. Testing against
+finite tensors and using continuity for $t>0$ yields, for their
+difference $\eta$,
+\begin{equation}\label{eq:tensor}
+ \int e^{-tr^2}\ang uh^k\dd\eta(u,r)=0
+ \qquad(t>0,\ h\in H_0,\ k=0,1,\ldots).
+\end{equation}
+For $k=0$ we used the common total mass. The exponential dominates
+each power locally uniformly in $t>0$. It even dominates the absolute
+series for $e^{i\ang uh}$ after multiplication by $e^{-tr^2}$, since
+$\|u\|\le r$. Thus
+$\int e^{-tr^2}e^{i\ang uh}\dd\eta=0$ for all $t,h$. For each $h$
+the complex measure in $r^2$ has zero Laplace transform. To see
+uniqueness, use $e^{-r^2}\in(0,1]$ and polynomial density on $[0,1]$,
+including the constant by $t\downarrow0$. Hence on every Borel radius
+set the Fourier transforms of all finite coordinate projections
+agree. Uniqueness of finite-dimensional characteristic functions and
+the countable coordinate description prove $\eta=0$.
+
+\emph{Limits.}
+A sequence of bounded mean norms has bounded $J_a$ by
+Theorem~\ref{thm:sharp}. It is tight on the common cone since
+$T^{2a}\lambda\{r>T\}^2\le J_a(\lambda)$ and radius sublevels are compact
+there. A subsequential weak limit $\lambda$ still has finite $J_a$,
+by clipping both radii and increasing the clip. Suppose the means
+converge in norm to $v$. On any compact scale band inside $(0,\infty)$,
+the features are uniformly bounded. Scalar coordinates of any fixed
+tensor degree are continuous in the cone topology and converge under
+weak convergence of the laws. Integrate also against bounded functions
+of $t$ supported in the band. Dominated convergence and density of such
+tests give $v=m_a(\lambda)$ there and hence on all scales.
+Separation makes the limit unique. This proves completeness and the
+necessity of weak convergence and $I_a$ convergence. Conversely if those
+two conditions hold, boundedness of the norms and the same dense tests
+give weak Hilbert convergence of the means. Convergence of their
+squared norms $I_a$ gives norm convergence.
+
+\emph{Density.}
+For $z=(u,r)\in\Ca_A$ choose $x_j\in A$ with
+$|\|x_j\|-r|<1/j$ and
+$|\ang{x_j-u}{x_i-u}|<1/j$ for $i<j$. These are finitely many weak
+tests at each step. The bounded sequence $x_j-u$ converges weakly to
+zero, first against the span of its terms and then against all vectors.
+The scale-band argument gives $F_a(\iota(x_j))\ww F_a(z)$ in the
+feature Hilbert space. A weak limit belongs to the norm closure of the
+convex hull by separation. Thus every single cone feature is in the
+closed convex hull of the original point features. Bounded-radius
+Bochner averages remain there, and moving the remaining mass to zero
+approximates the full mean by~\eqref{eq:cut}. This proves density without
+assuming a countable basis for the ambient $H$.
+
+\emph{Graph convergence.}
+If $\iota(x_j)\to\iota(x)$, then $x_j\ww x$ and
+$\|x_j\|\to\|x\|$, which imply norm convergence. For graph laws with
+graph limit, weak convergence in the cone gives weak convergence in $A$,
+for instance by Skorokhod representation on the common Polish cone
+and this observation. The graph is Borel there.
+
+Norm convergence of means controls a further tail. The zeroth coordinate
+from the proof of Theorem~\ref{thm:sharp} gives
+\begin{equation}\label{eq:tailband}
+ \|\ind_{0<t<T^{-2}}m_a(\lambda)\|^2
+ \ \ge\ 2c_a(1-e^{-1})^2
+        \int_T^\infty v^{2a-1}\lambda\{r>v\}^2\dd v
+\end{equation}
+by $t=v^{-2}$. For a norm-convergent sequence the left sides vanish
+uniformly as $T\to\infty$. On $[0,T]$ the corresponding integrals
+converge by weak convergence, since clipping $Z$ at $T^{2a}$ gives
+a bounded continuous function of two radii. This proves $J_a$
+convergence, on the cone as well as the graph.
+
+For the converse on the graph, apply a continuous scalar cutoff to the
+point feature, equal to one through $T$ and zero past $2T$. This gives
+a bounded norm-continuous Hilbert-valued function by~\eqref{eq:dirac}.
+Its means converge in norm under weak convergence of the laws.
+Indeed choose a finite-rank orthogonal projection making the expected
+norm of the residual small under the target, by compact exhaustion.
+The projected coordinates and the residual norm are bounded continuous
+tests. This proves the assertion also for nets. The cost of the omitted mean is bounded
+in square by~\eqref{eq:cut}. These bounds vanish uniformly since
+the clipped expectations converge, the full expectations converge
+and $Z\ind_{\{Z>2M\}}\le2(Z-M)_+$. This proves~\eqref{eq:topology}. Since convergence of clipped expectations
+uses only weak convergence of the one-dimensional radius laws, the reverse
+implication also gives topological continuity on the full Radon domain.
+The forward direction has metric source, so sequences suffice there.
+
+\emph{When the graph suffices.}
+If closed bounded sets in $A$ are compact, the approximants $x_j$
+above have a norm-convergent subsequence and all of $\Ca_A$ is the graph.
+Conversely, any bounded sequence in $A$ without a norm-convergent
+subsequence has a converging subsequence in the common cone. Its limit
+necessarily lies off the graph. By separation and density its point law
+is a missing limit, proving the criterion.
+\end{proof}
+
+\begin{remark}[What the extra radius records]\label{rem:extra}
+In finite dimension $\Ca_H=\iota(H)$. Thus~\eqref{eq:J} gives a
+spatial description of the Fourier completion in~\cite[Proposition A.7]{RSW}.
+In infinite dimension $\Ca_H=\Ca(H)$, as seen by adding to $u$ a
+weakly null orthogonal sequence of length $\sqrt{r^2-\|u\|^2}$.
+For orthonormal $e_j$ the point laws at $\iota(e_j)$ converge weakly in
+the cone to the point law at $(0,1)$, with $J_a=1$ throughout. Their
+$I_a$ is $2$ and the limit has $I_a=2-2^a$. Thus $J_a$ cannot replace
+$I_a$ in the general cone assertion. The uniform laws of the first $n$
+such points do converge in mean norm to that extra point law, with
+squared error $2^a/n$ by~\eqref{eq:cone}.
+\end{remark}
+
+\begin{corollary}[Strict comparisons]\label{cor:strict}
+On $\PP_a(H)$ for $H\ne\{0\}$ the $d_a$ topology lies strictly below
+$W_a$ and strictly above simultaneous convergence in all $W_b$,
+$0<b<a$. On $H$ the inclusion $\PP_a\subset\Q_a$ is also strict.
+\end{corollary}
+\begin{proof}
+Integrating~\eqref{eq:dirac} under a coupling gives
+$d_a\le\sqrt2 W_a$. Example~\ref{ex:md} proves strictness.
+For $0<b<a$ the moment tail integral is bounded by
+\[
+ \int_T^\infty t^{b-1}\mu\{r>t\}\dd t
+ \le\left(\frac{J_a(\mu)}{2a}\right)^{1/2}
+          \frac{T^{b-a}}{\sqrt{2(a-b)}}.
+\]
+Thus weak convergence with bounded $J_a$ gives convergence of
+$b$th moments, which gives $W_b$ convergence by the standard transport
+criterion applied to the metric $\rho^b$~\cite[Theorem 6.9]{Villani}.
+Mass $2^{-an}$ at $2^ne$, with the balance at zero, converges to
+$\delta_0$ in every such $W_b$ while $J_a=1$. Finally,
+$J_a\le(\E r^a)^2$ and positive masses proportional to $2^{-aj}/j$
+at $2^je$, $j\ge1$, give the strict inclusion by
+Lemma~\ref{lem:dyadic}, as in~\cite[Example A.6]{RSW}.
+\end{proof}
+
+
+
+\begin{proposition}[Which scalar expectations are continuous]\label{prop:scores}
+For a real function $f$ on $H$ the following conditions are equivalent.
+\begin{enumerate}[label=(\roman*)]
+\item Its expectation is finite and $d_a$-continuous on $\PP_a(H)$.
+\item Its expectation is finite and $d_a$-continuous on $\Q_a(H)$.
+\item The function is continuous, bounded on the unit ball, and
+\[
+ \sum_{j\ge0}\left(2^{-aj}
+       \sup_{2^j\le\|x\|<2^{j+1}} |f(x)|\right)^2<\infty ,
+\]
+with empty suprema taken as zero.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (iii) to (ii) use Cauchy--Schwarz and Lemma~\ref{lem:dyadic}
+in the tail of the series. Along a converging sequence the $J_a$
+values are bounded, so the tails of the expectations go uniformly
+to zero. On bounded radii use a continuous cutoff. Clearly (ii)
+implies (i).
+
+Suppose (i) holds. Testing Dirac laws proves continuity. Subtract
+$f(0)$, which does not affect the criterion. If the function were
+unbounded on any ball, single outliers with probability $1/|f(x)|$
+would contradict continuity at $\delta_0$. If the square sum
+diverges, choose a common sign for which the positive maxima after
+that sign still give a divergent sum. Choose one point $x_j$ in
+each contributing shell achieving at least half that maximum in
+absolute value with the chosen sign. Write $v_j=2^{-aj}|f(x_j)|$.
+On finite initial blocks let $L^2=\sum v_j^2\to\infty$ and place
+mass $2^{-aj}v_j/L^2$ at $x_j$. The total is $O(1/L)$ by
+Cauchy--Schwarz. Put the remainder at zero. These finite laws have
+$J_a=O_a(L^{-2})$ and hence converge to $\delta_0$ in $d_a$, while
+their expectation has absolute value one. This contradiction proves
+(iii).
+\end{proof}
+
+For instance $\|x\|^a/(1+\log(1+\|x\|))^\beta$ gives a continuous
+expectation exactly for $\beta>1/2$ on nonzero $H$. No family of
+such continuous scalar expectation tests, even allowing all functions
+in Proposition~\ref{prop:scores}, characterizes $d_a$ convergence.
+The single outlier sequence of Corollary~\ref{cor:strict} passes every
+test because a square-summable sequence tends to zero, yet $J_a=1$
+persists. The two-draw statistic captures the missing information.
+
+\section{The optimal translation-invariant topology}\label{sec:optimal}
+
+For a map $G$ to a real Hilbert space write $D_G$ for the distance of
+its probability means. We allow pseudometrics. Center $G$ so $G(0)=0$.
+We call its point distances invariant if
+\begin{equation}\label{eq:invariant}
+ \|G(x+z)-G(y+z)\|=\|G(x)-G(y)\|
+\end{equation}
+for all triples. This concerns distances, so the kernel
+$\ang{G(x)}{G(y)}$ itself need not be invariant. Polarization of
+differences shows that~\eqref{eq:invariant} preserves every finite
+mean contrast after a common translation. Equivalently the map
+$G(x)\mapsto G(x+z)-G(z)$ extends linearly to an isometry of closed
+spans, so this remains true for all existing means. The converse follows
+by testing point masses.
+
+\begin{lemma}[Growth and continuity]\label{lem:growth}
+On a pointed metric space, if $D_G$ is $W_s$-continuous on $\PP_s$,
+then $G$ is continuous and
+\[
+ \|G(x)\|\le C(1+\rho(x,0)^s).
+\]
+Conversely these two conditions imply existence of Bochner means and
+$W_s$-continuity on $\PP_s$. On $H$ under~\eqref{eq:invariant},
+existence of Bochner means on all of $\PP_s$ already implies both
+conditions.
+\end{lemma}
+\begin{proof}
+Test point masses for continuity. If the bound fails, place mass
+$1/\|G(x)\|$ at points with the ratio tending to infinity and the
+remainder at zero. Their transport to zero tends to zero while the
+mean norm equals one. The converse follows by continuous cutoff and
+uniform integrability of $\rho^s$ along a $W_s$-convergent sequence.
+All laws in such a sequence and its limit live on a common separable
+support. One may use its completion for the transport criterion.
+
+For the last assertion, failure of the bound gives points $x_j$ with
+ratio at least $2^j$. Mass $2^{-j}/(1+\|x_j\|^s)$ at these points with
+the balance at zero contradicts Bochner integrability. If continuity
+at zero fails, take $\sum_j\|x_j\|<\infty$ with
+$\|G(x_j)\|\ge\eps>0$. For independent fair bits $\omega_j$, the sum
+$X=\sum_j\omega_j x_j$ has compact range. The Bochner random variable
+$G(X)$ is approximable in $L^1$ by functions of finitely many bits,
+by approximation of simple functions by cylinder functions.
+Flipping bit $j$ preserves the law of the bit sequence, so its
+$L^1$ effect on $G(X)$ tends to zero by this approximation.
+By~\eqref{eq:invariant} the pointwise effect is at least $\eps$,
+a contradiction. Invariance transfers continuity to all points.
+\end{proof}
+
+\begin{theorem}[Sharp orders between scales]\label{thm:cross}
+Let $0<a<1$ and suppose~\eqref{eq:invariant} holds on $H$, with
+$D_G$ continuous for $W_a$ on $\PP_a$. For
+$R=\|x\|\ge r=\|y\|\ge1$ one has
+\begin{equation}\label{eq:cross}
+ |\ang{G(x)}{G(y)}|\ \le\ C_G
+ \begin{cases}
+ r^{2a},&0<a<1/2,\\
+ r(1+\log(R/r)),&a=1/2,\\
+ rR^{2a-1},&1/2<a<1.
+ \end{cases}
+\end{equation}
+Each order occurs on a line, including the logarithm.
+\end{theorem}
+\begin{proof}
+Denote the inner product by $A(x,y)$. Translating by $y$ and
+polarizing gives
+\begin{align*}
+ 2A(x,y)-A(x,2y)
+ &=\ang{G(x+y)-G(y)-G(x)}{G(2y)-G(y)} .
+\end{align*}
+The first factor has norm at most $2\|G(y)\|$ and the second
+has norm $\|G(y)\|$. Iteration yields
+\begin{equation}\label{eq:dyad}
+ |A(x,y)|\le
+  2^{-m}\|G(x)\|\|G(2^my)\|
+       +\sum_{k=0}^{m-1}2^{-k}\|G(2^ky)\|^2 .
+\end{equation}
+Choose $m=\lceil\log_2(R/r)\rceil$. By Lemma~\ref{lem:growth}
+the bound is at most a constant times
+$rR^{2a-1}+r^{2a}\sum_{0\le k<m}2^{(2a-1)k}$, giving~\eqref{eq:cross}.
+
+For $a\ne1/2$ use $K_a$ on a positive ray and expand
+$R^{2a}-(R-r)^{2a}$ as $r/R\downarrow0$. At $a=1/2$ take the
+real two-coordinate blocks
+\[
+ G(x)_j=5^{j/2}\big(\cos(t_jx)-1,\ \sin(t_jx)\big),
+ \qquad t_j=\frac{\pi}{2}\,5^{-j},\qquad j\in\Z .
+\]
+Their square sum is bounded by $C\sum_j 5^j\min(1,5^{-2j}x^2)
+\le C'|x|$. The distances are invariant, so the growth and
+continuity hypotheses hold. At $x=5^n,y=1$ the blocks with
+$j<0$ have both phases equal to $\pi/2$ modulo $2\pi$. For
+$0\le j\le n$ the first phase is $\pi/2$ modulo $2\pi$ and
+$5^j\sin(t_j)\ge1$. For $j>n$ both sines are positive. Thus
+$A(5^n,1)\ge n+1$. Simultaneously multiplying $x,y$ by $5^l$
+multiplies $A$ by $5^l$ by reindexing. This proves sharpness.
+\end{proof}
+
+\begin{theorem}[Maximality]\label{thm:maximal}
+For $0<a<1$, the finest topology on $\PP_a(H)$ induced by
+$W_a$-continuous mean distances satisfying~\eqref{eq:invariant} is the
+$d_a$ topology. Every such feature extends by Pettis integration to
+$\Q_a(H)$ and its mean is norm-continuous there for $d_a$.
+The same conclusions hold if the continuity hypothesis is replaced
+by Bochner integrability on all of $\PP_a(H)$.
+\end{theorem}
+\begin{proof}
+For finite positive $\lambda$ supported on $\|x\|\ge1$, write
+$b_j=2^{aj}\lambda(A_j)$ as in Lemma~\ref{lem:dyadic}. With
+$\tau=\min(a,1-a)$, Theorem~\ref{thm:cross} gives
+\[
+ \iint|\ang{G(x)}{G(y)}|\dd\lambda(x)\dd\lambda(y)
+ \le C\sum_{i,j\ge0}(1+|i-j|)2^{-\tau|i-j|} b_i b_j
+ \le C'J_a(\lambda).
+\]
+Use $2b_i b_j\le b_i^2+b_j^2$. Applying this to the omitted tails
+gives the same construction and estimate as in Corollary~\ref{cor:domain}
+and~\eqref{eq:cut}. Thus weak convergence plus $J_a$ convergence implies
+norm convergence of the means of $G$ by continuous cutoff.
+The feature $F_a\circ\iota$ itself satisfies the two hypotheses
+by~\eqref{eq:dirac} and Corollary~\ref{cor:strict}. The last assertion
+uses Lemma~\ref{lem:growth}.
+\end{proof}
+
+In particular every competitor sends the laws of Example~\ref{ex:md}
+to within $O_G(n^{-1/2})$ of the mean at zero. Indeed the nonzero
+masses give $b_j=1/n$ for $1\le j\le n$. This rules out metrizing
+$W_a$ with such a distance even if one imposes the exact moment-domain
+condition of~\cite[Definition 10]{MD}. For a non-invariant repair add
+the one coordinate $\|x\|^a$ to the energy feature. Weak convergence
+plus convergence of the $a$th moments then gives exactly $W_a$.
+
+\subsection{What changes at and above one}
+
+The impossibility of $W_1$ metrization by translation-invariant MMDs
+is Proposition 12 of~\cite{MD}. The following gives a stronger
+obstruction and describes simultaneous sequential convergence in
+Euclidean space.
+
+\begin{proposition}\label{prop:high}
+Fix $s\ge1$ and $H\ne\{0\}$. No countable collection of $W_s$-continuous
+mean distances satisfying~\eqref{eq:invariant} detects convergence for
+all such distances on $\PP_s(H)$. For $H=\R^d$, convergence of
+$\mu_n$ to $\mu$ for every distance in this class is equivalent to
+\begin{equation}\label{eq:fourier}
+ \mu_n\weak\mu,\qquad
+ \int x\dd\mu_n\to\int x\dd\mu,\qquad
+ \sup_{n,\ \xi\ne0}
+   \frac{|\widehat\mu_n(\xi)-\widehat\mu(\xi)|}{\min(1,\|\xi\|)}
+      <\infty .
+\end{equation}
+\end{proposition}
+\begin{proof}
+For each centered competitor and fixed unit $e$, let $v_n=\|G(ne)\|$.
+Subadditivity gives a finite limit for $v_n/n$. For
+$\sigma_n=(\delta_{ne}+\delta_{-ne})/2$, polarization gives
+\[
+ D_G(\sigma_n,\delta_0)^2/n^2=(4v_n^2-v_{2n}^2)/(4n^2)\longrightarrow0 .
+\]
+Given $G_1,G_2,\ldots$, choose strictly increasing integers
+$n_j\ge j^2$ such that these normalized distances are at most $j^{-2}$
+before squaring for the first $j$ features. Mix mass $j/n_j$ of
+$\sigma_{n_j}$ into $\delta_0$. The resulting laws converge in every
+listed distance. The single feature with complex coordinates
+\[
+ G(x)_j=\frac{n_j}{j}\big(e^{i\ang xe/n_j}-1\big),\quad j\ge1,
+\]
+realified into pairs, is Lipschitz by $\sum j^{-2}<\infty$ and has
+invariant distances. Its $j$th mean coordinate on the $j$th law is
+$\cos(1)-1$. This proves the first assertion. Adding a fixed
+characteristic invariant component to $G$ if desired preserves the
+obstruction, for instance $F_{1/2}\circ\iota$.
+
+For the Euclidean assertion the linear feature tests expectations.
+The energy feature of order $1/2$ tests weak convergence by
+Theorem~\ref{thm:completion}. Both are $W_s$-continuous on $\PP_s$.
+If the supremum in~\eqref{eq:fourier} is infinite, choose a subsequence
+$n_j$ and frequencies $\xi_j$ with ratios at least $j$.
+Each fixed ratio supremum over $\xi$ is finite by first moments.
+Use the Lipschitz feature with coordinates
+$(e^{i\ang x{\xi_j}}-1)/(j\min(1,\|\xi_j\|))$ at small frequencies,
+choosing $\|\xi_j\|\le1$ since the numerator of each ratio is bounded
+by two. Its mean discrepancy cannot tend to zero.
+
+Conversely the centered kernel of a competitor is continuous by
+Lemma~\ref{lem:growth}, normalized at zero and has invariant
+variogram. Corollary 5 and Propositions 7--8 of~\cite{MD} express
+its squared mean distance as a nonnegative quadratic form in the
+expectation difference plus
+\[
+ \int_{\R^d\setminus\{0\}}
+       |\widehat\mu_n(\xi)-\widehat\mu(\xi)|^2\dd\Lambda(\xi),
+ \qquad \int \min(1,\|\xi\|^2)\dd\Lambda(\xi)<\infty .
+\]
+First moments suffice for both terms. The bound in~\eqref{eq:fourier}
+and pointwise convergence give the assertion by dominated convergence.
+\end{proof}
+
+
+\section{Energy kernels for persistence laws}\label{sec:persistence}
+
+Here we spell out one application in which the underlying interleaving
+distance need not itself come from a Hilbert norm. We use the sampled
+image diagrams of~\cite[Sections 2--3]{PTG} with a continuously
+rescaled lattice. The normalized phase and the power density give
+exact covariance under every positive dilation. This choice carries
+no claim of the polynomial bit complexity of the dyadic rule
+in~\cite{PTG}.
+
+Fix any field $k$ and $d\ge1$. Let $S$ be the interleaving metric
+completion of bounded-support modules on the product order of $\R^d$
+that are finite dimensional on a finite rectangular grid with half-open
+cells, constant with coherent maps there. Identify zero-distance pairs.
+Write $\delta=\di$, $R(X)=\delta(X,0)$, $p+h=p+h\one$, and
+$X[h](p)=X(p+h)$. An $h$-interleaving consists of natural maps
+$X\to Y[h]$ and $Y\to X[h]$ composing after shift to the structure maps
+of delay $2h$. The distance is the infimum over $h\ge0$.
+Direct sum extends to $S$ by the maximum bound for distances of two sums,
+obtained by taking both interleavings at a common delay. Moreover
+$R(X^{\oplus n})=R(X)$ for $n\ge1$, since a return map vanishes
+exactly when its $n$-fold direct sum does.
+
+For $c>0$, $t>0$ and $\theta\in[0,1)^d$, let $L_{t,\theta}(X)$ be the
+indexed isomorphism class of the entire diagram on $\Z^d$ with value
+\[
+ (\im X[p-t,p+t])\quad\text{at }u,\qquad p=t(u+\theta).
+\]
+Transport both endpoints for its maps. Use the feature and squared distance
+\begin{equation}\label{eq:tda}
+ U_c(X)(t,\theta)=\frac{e_{L_{t,\theta}(X)}-e_0}{\sqrt2},
+ \qquad H_c(X,Y)=\|U_c(X)-U_c(Y)\|^2
+\end{equation}
+in the vector-valued $L^2$ space for
+$2c\,t^{2c-1}\dd t\dd\theta$, with an orthonormal basis indexed by
+classes of finite-support diagrams and $e_0$ the zero-class vector.
+
+\begin{lemma}[Homogeneous point feature]\label{lem:tda}
+The feature $U_c$ extends to a homeomorphism of $S$ onto a closed
+Hilbert subset. The squared distance $H_c$ is a metric satisfying
+\begin{equation}\label{eq:tdabound}
+ (\delta(X,Y)/3)^{2c}\le H_c(X,Y),
+ \qquad H_c(X,0)\le R(X)^{2c}.
+\end{equation}
+It is unchanged by a common summand and by simultaneous integer
+replication. Dilation by $\lambda>0$ of all grades multiplies it
+by $\lambda^{2c}$.
+\end{lemma}
+
+\begin{proof}
+First use finite grids. On each compact time band in $(0,\infty)$
+only finitely many indices can be active. The endpoint cells at
+those indices determine all maps by finitely many measurable
+comparisons. This gives a countable label range for each fixed input
+even over an uncountable field. The integrand of the squared distance
+is the disagreement indicator, hence satisfies the triangle inequality.
+For $t>R(X)$ all $2t$-returns vanish, proving the radial upper bound.
+Cancellation and replication follow at each sample by Krull--Schmidt
+on a finite rectangle containing all sampled supports. Indeed its
+finite-dimensional diagrams are finite-dimensional modules over its
+incidence algebra. Dilation replaces $t$ in the label by $t/\lambda$.
+
+An equal label implies $\delta\le3t$. Round $p+t$ up coordinatewise to
+$a(p)$ in $t(\Z^d+\theta)$ so that
+$p\le a(p)-t\le a(p)+t\le p+3t$. Map $X(p)$ through the image at
+$a(p)$, across the sampled isomorphism and on to $Y(p+3t)$.
+Monotonicity of rounding makes these maps natural. The reverse maps
+use the inverse isomorphism. Since the first window ends before or at
+the start of the window at $p+3t$, the intervening composite is the
+sampled image arrow. Naturality cancels the isomorphisms and gives
+the delay $6t$ returns. Integrating mandatory disagreement below
+$\delta/3$ proves the lower bound.
+
+For extension let $r_X(p,t)=\rk X[p-t,p+t]$ and
+$M_X(t)=\int r_X(p,t)\dd p$. In an $h$-interleaving the longer
+arrow of $Y$ at radius $t+h$ factors through that of $X$ at $t$.
+Thus $r_X(p,t)\ge r_Y(p,t+h)$ and conversely with $X,Y$ exchanged.
+If both inequalities are equalities, monotonicity makes all four
+ranks equal. The interleaving comparison on the target of the
+$X$ arrow identifies its image with the longer $Y$ image, by
+containment of the latter and equal dimensions. The structure map of
+$Y$ also identifies the two $Y$ images. These identifications are
+natural when the equalities hold at every sampled index.
+Consequently a disagreement costs at least one in the sum of the two
+rank differences over that lattice. Unfolding the phase integral,
+using $\int\sum_u f(t(u+\theta))\dd\theta=t^{-d}\int f(p)\dd p$,
+bounds the cost on $\eps\le t\le T$ by
+\[
+ \sup_{\eps\le t\le T} (2c\,t^{2c-1-d})
+ \sum_{Z=X,Y}\int_\eps^T [M_Z(t)-M_Z(t+h)]\dd t
+ \le C_{\eps,T,c,d}h\,[M_X(\eps)+M_Y(\eps)].
+\]
+On an interleaving-Cauchy sequence the radii are bounded, so large
+enough $T$ removes the upper tail. The lower tail costs at most
+$\eps^{2c}$. For fixed $\eps$ all late $M_X(\eps)$ are bounded by
+$M_{X_*}(\eps/2)$ for one fixed member $X_*$ by interleaving with
+delay below $\eps/2$. This proves the feature sequence is Cauchy.
+Interlacing gives independence of the approximation. For continuity
+on the completion approximate each term of a convergent sequence by
+a finite grid within $1/n$ in both metrics, using the definition of the
+extension. The lower bound gives the continuous inverse and closed
+image. All stated identities pass to the completion.
+\end{proof}
+
+\begin{theorem}[Persistence laws at every moment order]\label{thm:tda}
+Fix $b>0$ and any $0<a<1$. Take $c=b/a$ and use on $S$ the kernel
+\begin{equation}\label{eq:persistent}
+ K_{a,b}^{S}(X,Y)=H_c(X,0)^a+H_c(Y,0)^a-H_c(X,Y)^a .
+\end{equation}
+It has the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item Its Bochner and Pettis domains are $\PP_b(S)$ and $\Q_b(S)$
+respectively, with radius $R$. Its mean metric on the latter domain
+induces weak convergence plus convergence of $J_b$.
+\item Its point distances are invariant under common summands and
+simultaneous replication. Its mean distance scales as $\lambda^b$
+under common grade dilation. On $\PP_b(S)$ it gives the finest topology
+among all $W_b$-continuous Hilbert mean discrepancies invariant under
+common summands. This topology is strictly weaker than $W_b$.
+\item Its metric completion on either domain consists exactly of
+the laws on $\Ca_{U_c(S)}$ described in Theorem~\ref{thm:completion},
+with the cone radius and the index $a$. Already for a single fixed
+support box this can add laws outside the original graph.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+This is the pullback of $K_a$ under $U_c$. By~\eqref{eq:tdabound},
+$\|U_c(X)\|\asymp_c R(X)^c$. The corresponding two-radius variables
+in $J_a$ and $J_b$ are comparable. Under weak convergence of the laws
+each has convergence of its clipped expectations by continuity.
+Thus convergence of the full expectations is equivalent for the two
+variables, by uniform integrability in either direction.
+Theorem~\ref{thm:completion} proves (i) and the completion formula.
+The squared point distance is $2H_c^a$, so the invariances and scaling
+follow from Lemma~\ref{lem:tda}. Its $W_b$ continuity follows from
+Lemma~\ref{lem:growth}.
+
+For a competing feature $G$ centered at zero the calculation
+in~\eqref{eq:dyad} uses only addition in a commutative monoid.
+Now $\|G(2^kY)\|\le C(1+R(Y)^b)$ for all $k$, with $2^kY$ denoting
+replication. Letting $m\to\infty$ and using symmetry gives
+\[
+ |\ang{G(X)}{G(Y)}|
+ \le 2C^2(1+\min(R(X),R(Y))^b)^2 .
+\]
+Truncation at large radius, as in Theorem~\ref{thm:maximal}, proves
+the asserted optimality. A cube module $C_r=k_{[0,2r)^d}$, with
+identity maps on its support, has $R(C_r)=r$ by its returns. Masses
+$2^{-bj}/n$ at $C_{2^j}$ for $1\le j\le n$, with the balance at zero,
+give $W_b=1$ from zero while $J_b=O_b(1/n)$ by
+Lemma~\ref{lem:dyadic}. They converge weakly to the zero point law,
+proving strictness.
+
+For (iii) take $Z_i=C_1^{\oplus i}$, $i\ge1$. At every phase where
+the cube is active the classes are distinct by dimension. All other
+phases give only the zero diagram. Thus for $L=H_c(C_1,0)>0$,
+$\|U_c(Z_i)\|^2=L$ and
+$\ang{U_c(Z_i)}{U_c(Z_j)}=L/2$ for $i\ne j$.
+Their averages converge in Hilbert norm to a vector $w$ of squared
+norm $L/2$, since the squared distance between the first $n$ and first
+$m$ averages is $(L/2)(1/n-1/m)$ when $m\ge n$.
+Subtracting $w$ leaves orthogonal vectors, so the original point
+sequence converges weakly to $w$. The cone point $(w,\sqrt L)$
+therefore lies off the graph. The uniform laws on the first $n$
+modules converge in the energy mean norm to its point law, with
+squared error $L^a/n$ by~\eqref{eq:cone}. All modules fit in $[0,2)^d$.
+\end{proof}
+
+\begin{example}[Equal expected rank data]\label{ex:ranks}
+Take two disjoint translates $C,D$ of the same nonzero cube, and
+compare
+\[
+ \tfrac12(\delta_0+\delta_{C\oplus D})
+ \qquad\text{and}\qquad
+ \tfrac12(\delta_C+\delta_D).
+\]
+Expectations of every additive invariant coincide, including the
+rank of every arrow. These laws differ already in the probability of
+the zero module. Their distance for~\eqref{eq:persistent} is positive
+by Theorem~\ref{thm:tda}. In fact let $L=H_c(C,0)=H_c(D,0)$,
+where equality follows by translating the phase modulo the lattice at
+each scale. Then $T=H_c(C,D)=H_c(C\oplus D,0)\le2L$ since nonzero
+labels of the two disjoint cubes always differ. Every cross distance
+in $H_c$ between the two supports is $L$ by cancellation.
+Expanding the four-point mean contrast gives the exact squared
+distance $2L^a-T^a\ge(2-2^a)L^a$.
+\end{example}
+
+
+\section{The exact tail for distance variance}\label{sec:dcov}
+
+A second use of the radial bound concerns distance covariance. We change
+the letter for the power because Janson's exponent is the power of the
+\emph{distance}. Let $\gamma>0$ and take independent copies
+$(X_i,Y_i)$ of a pair valued in two separable metric spaces. Put
+$r(x)=\rho(x,o)$ for a chosen origin in each space. In the Hilbert
+case the origin is zero. Following~\cite[Definitions 2.2 and 2.3]{Janson},
+write
+\begin{align}
+ \Xh&=\rho(X_1,X_2)^\gamma-\rho(X_2,X_3)^\gamma
+       +\rho(X_3,X_4)^\gamma-\rho(X_4,X_1)^\gamma,
+ &\Xt&=\E(\Xh\mid X_1,X_2),\label{eq:hat}\\
+ D^\wedge_\gamma(X,Y)&=\tfrac14\E(\Xh\Yh),
+ &D^\sim_\gamma(X,Y)&=\E(\Xt\Yt).\label{eq:twodcov}
+\end{align}
+We suppress the index $\gamma$ on $\Xh,\Xt,\Yh,\Yt$. A tilde
+requires integrability of its hat. An expectation is finite if the
+product is absolutely integrable. When we explicitly allow infinite
+values we use the usual one-sided Lebesgue convention. Exchanging
+the powers and the averaging in~\eqref{eq:hat} without checking
+integrability can change the problem.
+
+\begin{theorem}[All positive powers of a four-point contrast]\label{thm:lorentz}
+Set
+$K^\rho_\gamma(x,y)=r(x)^\gamma+r(y)^\gamma-\rho(x,y)^\gamma$.
+For $0<\gamma<2$, $p>0$ and Hilbert-valued $X$ one has
+\begin{equation}\label{eq:self}
+ \Xh\in L^p
+ \quad\Longleftrightarrow\quad
+ K^\rho_\gamma(X_1,X_2)\in L^p
+ \quad\Longleftrightarrow\quad
+ J_{\gamma p/2}(\mathcal L(X))<\infty
+ \quad\Longleftrightarrow\quad
+ r(X)\in L^{\gamma p/2,\,\gamma p}.
+\end{equation}
+The tail condition suffices in every metric space. The equivalence
+holds in every metric space when $\gamma<1$. At $\gamma\ge2$
+a sufficient condition in every metric space is
+$\E r(X)^{p(\gamma-1)}<\infty$, and this is necessary on the real
+line for any nonconstant law. On the line the first two statements
+are equivalent for every $\gamma,p>0$.
+\end{theorem}
+
+\begin{proof}
+For $r=r(x)\le R=r(y)$, the triangle and reverse triangle inequalities,
+together with subadditivity or the mean value theorem, give
+\begin{equation}\label{eq:power}
+ |K^\rho_\gamma(x,y)|\le C_\gamma
+ \begin{cases}
+ r^\gamma,&0<\gamma\le1,\\
+ r R^{\gamma-1},&\gamma>1.
+ \end{cases}
+\end{equation}
+For $\gamma<2$, put $b_i=2^{i\gamma p/2}\Pp(X\in A_i)$.
+The contribution to the $p$th absolute moment from the shell pair
+$i\le j$ is at most $C_{\gamma,p}b_i b_j 2^{-\eta(j-i)}$ with
+$\eta=p\min(\gamma,2-\gamma)/2>0$. Summation and
+Lemma~\ref{lem:dyadic} prove sufficiency. The four signed anchored
+terms sum to $\Xh$ up to a common sign, so no triangle inequality
+for $L^p$ at $p<1$ is needed.
+
+For necessity in Hilbert space, condition $X_1,X_2$ independently
+on the same nonempty shell $A_i$. The conditional mean of
+$K^\rho_\gamma(X_1,X_2)=K_{\gamma/2}(X_1,X_2)$ is at least
+$(2-2^{\gamma/2})2^{\gamma i}$ by~\eqref{eq:sharp}. Its absolute
+value is at most $C_\gamma 2^{\gamma i}$. Hence with fixed positive
+conditional probability it exceeds $c_\gamma2^{\gamma i}$, uniformly
+in the shell. Independently restrict $X_3,X_4$ to a fixed bounded
+ball of positive probability. The other three anchored terms are
+$O(1+2^{i\max(\gamma-1,0)})$ as $i\to\infty$ by~\eqref{eq:power}.
+Consequently $\E|\Xh|^p$ is bounded below by a positive constant
+times $\sum_{i\ge i_0} b_i^2$. The lower shells have finite sum.
+This proves necessity, including when $p<1$. For $\gamma<1$
+the same argument works in any metric space since the triangle
+inequality gives
+$K^\rho_\gamma(x,y)\ge(2-2^\gamma)\min(r(x),r(y))^\gamma$.
+Indeed for fixed smaller radius the corresponding expression with
+$\rho(x,y)$ replaced by the sum of radii increases in the larger radius.
+
+If $\gamma\ge2$, the second line of~\eqref{eq:power} is bounded by
+$C_\gamma(1+r^{\gamma-1})(1+R^{\gamma-1})$. Independence proves
+sufficiency. On the line for any $\gamma>1$, restrict $X_2,X_4$
+to two separated bounded sets of positive probability, and $X_3$
+to a bounded set of positive probability. For $|X_1|$ sufficiently
+large the first and last terms of~\eqref{eq:hat} differ in magnitude by
+at least $c|X_1|^{\gamma-1}$ by the mean value theorem. The two
+remaining terms are bounded. This proves the asserted necessary
+moment for $\gamma\ge2$. The equivalence on the line follows.
+\end{proof}
+
+\begin{corollary}[Optimal Lorentz indices]\label{cor:indices}
+For $0<\gamma<2$ the exact Hilbert condition for
+$D^\wedge_\gamma(X,X)<\infty$ is $r(X)\in L^{\gamma,2\gamma}$.
+This is the largest sufficient Lorentz class uniformly over all
+metric spaces. At $\gamma\ge2$ that class is $L^{2\gamma-2}$.
+\end{corollary}
+\begin{proof}
+Use $p=2$ in Theorem~\ref{thm:lorentz}. Necessity on the real line
+precludes a larger class as a guarantee for all laws. In particular,
+on fixing the first index $s$ of a Lorentz class, the dyadic masses
+proportional to $2^{-sj} j^{-\beta}$ at $2^j$, $j\ge1$, belong to
+$L^{s,q}$ exactly when $\beta q/s>1$ for finite $q>0$.
+This follows by integrating the tail to the power $q/s$ on each
+shell. Taking $\beta=1/2$ at $s=\gamma$ proves failure for every
+$q>2\gamma$, including the weak class. Taking $\beta=1$ at
+$s=2\gamma-2$ proves failure for every $q>s$ in the second regime.
+\end{proof}
+
+This answers Problems 10.7 and 10.10 of~\cite[pp.~1382--1383]{Janson}.
+For $1<\gamma<2$ the interpolated guess $L^{\gamma,2}$ in Remark 10.8
+is sufficient but smaller than necessary. For example the preceding
+masses with $1/2<\beta\le\gamma/2$ distinguish the two. Theorem 10.1
+and (10.12) of~\cite{Janson} already give sufficiency for
+$\gamma\le1$ in general spaces and necessity on the line in that
+range. Our necessity proof in a Hilbert space uses the zeroth
+Gaussian coordinate, which also works in infinite dimension.
+
+\begin{remark}[Dependence on the anchor]\label{rem:anchor}
+Remark 10.5 of~\cite{Janson} asks about the first equivalence
+in~\eqref{eq:self} for $\gamma>1$. Theorem~\ref{thm:lorentz}
+gives the real case. For general metric spaces it fails for every
+such $\gamma$ and $p>0$. At level $n\ge1$ take
+$M_n=\lceil2^{(2p+2)n}\rceil$ points with parameter $r_n=2^n$,
+and total probability proportional to $r_n^{-p(\gamma-1)}$
+split equally. Distinct points with parameters $r,s$ have distance
+$(r^\gamma+s^\gamma)^{1/\gamma}$, including when $r=s$.
+Add an unused origin at distance $r+1$ from a point of parameter $r$.
+This is a metric, since between distinct level points the distance
+lies between $\max(r,s)$ and $r+s$ and the origin satisfies both
+triangle bounds. With potential $r^\gamma$ the anchored expression
+vanishes off the diagonal and equals $2r^\gamma$ on it. Its $p$th
+moment is finite by $\sum_n r_n^{p(2-\gamma)}/M_n<\infty$,
+so $\Xh\in L^p$ by cancellation of potentials. Using the specified
+origin adds $(r+1)^\gamma-r^\gamma\ge\gamma r^{\gamma-1}$ from
+each endpoint, destroying the $p$th moment.
+\end{remark}
+
+\section{When the distance covariance formulas agree}\label{sec:pair}
+
+We first give a useful integrability implication that needs no
+geometric assumption. We assume both variables are nonconstant.
+If one variable is constant its hat is zero, so $D^\wedge_\gamma$
+vanishes while the tilde convention can still require a separate
+integrability check for the other variable.
+
+\begin{lemma}[Separating the sample indices]\label{lem:split}
+For arbitrary metrics and $\gamma>0$, finiteness of
+$D^\wedge_\gamma$ implies that both hats are integrable,
+$D^\sim_\gamma$ is finite and the two values agree. In fact the
+bound of~\cite[Section 13.5]{Audit} has the optimal constant
+\[
+ \E|\Xt\Yt|\le\tfrac94\E|\Xh\Yh|.
+\]
+\end{lemma}
+\begin{proof}
+For two real lists $(u_i),(v_i)$ on a common finite set one has
+\[
+ \operatorname{osc}(u)\operatorname{osc}(v)
+ \le 5\max_{i,j}|(u_i-u_j)(v_i-v_j)|.
+\]
+Indeed choose $i,j$ realizing the $u$ range $L>0$. Each index is at
+$u$ distance at least $L/2$ from one of these two. Join the two
+$v$ extrema via the corresponding endpoints, bounding the three
+$v$ differences by $2/L,1/L,2/L$ times the maximum. The case
+$L=0$ is immediate.
+
+Use two disjoint pools of four independent sample pairs each, called
+rows and columns. A rectangular difference of the array
+$\rho(X_i,X_j)^\gamma$ on two rows and two columns has the hat law.
+For fixed rows apply the list estimate to the row differences across
+columns of the $X$ and $Y$ arrays. It bounds the absolute product for
+\emph{different} column pairs by five times the maximum for a common
+column pair. For any two fixed column pairs, applying the estimate to
+column differences across rows likewise allows different row pairs.
+Thus every product of two rectangular differences in these pools
+is integrable, by a finite sum of common-rectangle bounds. Taking
+disjoint rectangles proves integrability of both hats by independence.
+Neither vanishes identically. Draw observations one and two in one small ball and observations three and four in a second well-separated small ball, both of positive probability. In the alternating cycle the two short distances then have the same sign.
+
+Take rectangles sharing just one row and one column. Conditioning
+on the corresponding two observations gives integrability of
+$\Xt\Yt$ by conditional independence of the remaining draws.
+The same argument applies to products of tildes with just one or no
+shared index. Now the rectangular difference of the four tildes
+at the corners is the original hat. Indeed average each corner's
+difference against the same extra row and column, then cancel the
+extra terms. Each tilde has mean zero conditional on either of its
+two observations, by exchange of the other row or column with its
+independent copy. In the product of the two reconstructed hats the
+off-diagonal expectations vanish by conditional independence.
+The four diagonal expectations coincide, proving the identity.
+
+For the absolute bound, let $P_i$ integrate out observation $i$
+on functions of the first two observations. Put $V=\Xt\Yt$.
+Condition the expansion on those observations. Every unequal-edge
+term vanishes since an unconditioned index appears in only one of
+its two centered factors. The four equal-edge terms give
+\[
+ \E[\Xh\Yh\mid (X_1,Y_1),(X_2,Y_2)]=(I+P_1)(I+P_2)V.
+\]
+Since $P_i$ is an idempotent contraction in $L^1$, the inverse
+$I-P_i/2$ has norm at most $3/2$. This proves the bound.
+
+For sharpness put probabilities $1-2p,p,p$ on the three binary
+pairs $(0,0),(1,0),(0,1)$, where $0<p<1/2$. Distances are zero or
+one for every power. The centered distance is
+$-2(X_1-p)(X_2-p)$ and the hat is $-2(X_1-X_3)(X_2-X_4)$, and
+likewise for $Y$. Thus the ratio of absolute expectations is
+\[
+ \left(\frac{\E|(X-p)(Y-p)|}
+               {\E|(X_1-X_2)(Y_1-Y_2)|}\right)^2
+ =\left(\frac{3p^2-4p^3}{2p^2}\right)^2\longrightarrow\frac94
+ \quad(p\downarrow0).
+\]
+The same ratio occurs with each bit represented by zero or a fixed
+nonzero persistence module, since common distance factors cancel.
+\end{proof}
+
+For Hilbert-valued $X,Y$ and $0<\gamma<2$, let $a=\gamma/2$,
+$R=\|X\|$, $S=\|Y\|$ and set
+\[
+ U=\min(R_1,R_2)^\gamma,\quad V=\min(S_1,S_2)^\gamma,\qquad
+ L_\gamma=\E[(1+U)(1+V)].
+\]
+The two pairs are independent copies, allowing dependence of $R_i,S_i$
+within a pair. Denote the Gaussian characteristic-function version
+of distance covariance in~\cite[Definition 7.1]{Janson} by
+$D^{\rm H}_\gamma$. We next use a scale formula which makes this
+definition explicit without an infinite-dimensional Gaussian vector.
+
+\begin{lemma}[Gaussian covariance identity]\label{lem:gauss}
+With $\psi_t(x)=h_t(\iota(x))$ and
+$\dd\omega_a(t)=c_a t^{-1-a}\dd t$ as in Lemma~\ref{lem:coords}, put
+\[
+ C(t,v)=\E[\psi_t(X)\otimes\psi_v(Y)]
+                -\E\psi_t(X)\otimes\E\psi_v(Y).
+\]
+Without any moment assumption,
+\begin{equation}\label{eq:gauss}
+ D^{\rm H}_\gamma
+    =\iint\|C(t,v)\|^2\dd\omega_a(t)\dd\omega_a(v)\in[0,\infty].
+\end{equation}
+\end{lemma}
+\begin{proof}
+In~\cite[(7.1)--(7.3)]{Janson} the random directional evaluations
+use independent standard Gaussian coordinate sequences. For a fixed
+vector $x$ the resulting series is a centered normal of variance
+$\|x\|^2$. In the squared characteristic contrast, independent
+replication of the sample and integration of the Gaussian directions
+replace each exponential difference by
+$\exp(-u^2\|x-x'\|^2/2)$, and likewise for the other variable.
+This is legitimate by boundedness, also by finite coordinate
+approximation. With $t=u^2/2$ the result is the expansion of
+$\|C(t,v)\|^2$ using the two Gaussian inner products. The density
+in each variable transforms as
+\[
+ \frac{2^{1+a}}{-\Gamma(-a)}\frac{\dd u}{u^{1+2a}}
+       =\frac1{-\Gamma(-a)}\frac{\dd t}{t^{1+a}}
+       =\dd\omega_a(t),
+\]
+where the last identity follows by integration by parts. Positivity
+permits integration over both full scales. The finite-dimensional
+Fourier version agrees by~\cite[Theorem 7.2]{Janson}.
+\end{proof}
+
+\begin{theorem}[A joint criterion]\label{thm:joint}
+For nonconstant Hilbert-valued $X,Y$ and $0<\gamma<2$ the following
+are equivalent.
+\begin{enumerate}[label=(\roman*)]
+ \item $D^\wedge_\gamma$ is finite.
+ \item $D^\sim_\gamma$ is defined and finite.
+ \item $L_\gamma<\infty$.
+ \item $D^{\rm H}_\gamma<\infty$ and $\E U,\E V<\infty$.
+\end{enumerate}
+When they hold, all three covariances agree. In particular, with
+$Y=X$ one has the extended identity
+\begin{equation}\label{eq:variance}
+ D^{\rm H}_\gamma(X,X)=D^\wedge_\gamma(X,X),
+ \qquad
+ D^{\rm H}_\gamma(X,X)<\infty
+       \quad\Longleftrightarrow\quad
+ \|X\|\in L^{\gamma,2\gamma}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:split} gives (i) to (ii).
+
+\emph{From (ii) to (iii).}
+Integrability of each hat gives $\E U,\E V<\infty$ by
+Theorem~\ref{thm:lorentz} at $p=1$. Thus the energy features
+$F(X)=F_a(\iota(X))$ and $F(Y)$ in their respective Hilbert spaces
+have Pettis means by Corollary~\ref{cor:domain}. Write
+$F_X^\circ(x)=F(x)-\E F(X)$ and similarly for $Y$. Then
+\begin{equation}\label{eq:tilde}
+ \Xt=-\ang{F_X^\circ(X_1)}{F_X^\circ(X_2)} .
+\end{equation}
+Indeed expand the hat using four anchored kernels and integrate the
+last two observations. Every term is integrable by~\eqref{eq:self}.
+The same formula holds for $Y$.
+
+Let $p_{ij}=\Pp(2^i\le R<2^{i+1},\,2^j\le S<2^{j+1})$.
+Condition both independent observations on the same joint shell of
+positive probability. The conditional mean of $\Xt\Yt$ is
+\[
+ \left\|\E[F_X^\circ(X)\otimes F_Y^\circ(Y)
+                          \mid \text{joint shell }(i,j)]\right\|^2 .
+\]
+These are Bochner averages on the bounded shell. For
+$t\in B_i=[2^{-2i},2\cdot2^{-2i}]$, the zeroth coordinate of
+$F_X^\circ(x)$ is $e^{-t\|x\|^2}-\E e^{-tR^2}$.
+It is $\le-(1-e^{-1})/2$ throughout the shell for all sufficiently
+large $i$, by bounded convergence as $t\downarrow0$.
+The corresponding estimate holds for the $Y$ coordinate on $B_j$.
+Projecting onto the two zeroth coordinates on $B_i\times B_j$ gives
+a lower bound $c\,2^{\gamma(i+j)}$ for this squared norm.
+Consequently
+\begin{equation}\label{eq:joint-shell}
+ \sum_{i,j\ge i_0} 2^{\gamma(i+j)} p_{ij}^2<\infty .
+\end{equation}
+Terms with one bounded radius are controlled by $\E U$ or $\E V$.
+For the rest, the argument of Lemma~\ref{lem:dyadic} in both
+coordinates gives $\E UV<\infty$. Explicitly the upper bound uses
+$b_{ij}=2^{a(i+j)}p_{ij}$ and the summable matrix weights
+$2^{-a(|i-k|+|j-l|)}$ on shell pairs $(i,j),(k,l)$.
+This proves (iii).
+
+\emph{From (iii) to (i) and (iv).}
+For two radii define
+\[
+ P(r,s)=\min(r,s)^{\min(\gamma,1)}
+             \max(r,s)^{(\gamma-1)_+}
+\]
+with value zero if either radius vanishes. For independent pairs, we
+claim
+\begin{equation}\label{eq:productbound}
+ \E[P(R_1,R_2)P(S_k,S_l)]<\infty,\qquad 1\le k<l\le4.
+\end{equation}
+For a common edge this follows by a two-coordinate dyadic sum.
+Indeed $\sum_{i,j\in\Z}b_{ij}^2\le\E UV$ by equal-shell pairs.
+The bound on the sum is a constant times
+\[
+ \sum_{i,j,k,l} b_{ij} b_{kl}
+ 2^{-\min(a,1-a)(|i-k|+|j-l|)} .
+\]
+This is finite by $2xy\le x^2+y^2$. For one shared index the second
+observation effectively has the product of its two marginal laws,
+so replace $b_{kl}$ there by
+$2^{a(k+l)}\Pp(2^k\le R<2^{k+1})\Pp(2^l\le S<2^{l+1})$.
+Its square sum is at most $\E U\,\E V$. Disjoint edges use ordinary
+independence and the one-coordinate bound. This proves the claim.
+By~\eqref{eq:power} all products in the anchored expansion are
+integrable, proving (i).
+
+To compare with~\eqref{eq:gauss}, restrict the scale measure to
+$[1/M,M]$, $M>1$, and write
+$k_M(x,y)=\int\ang{F(x)(t)}{F(y)(t)}\dd\omega_a(t)$ over this band.
+The bounded-feature covariance expansion gives the integral in
+\eqref{eq:gauss} on the two bands as
+$\tfrac14\E[\Xh_M\Yh_M]$, where the hats are the alternating sums
+of $-k_M$ on the four edges. This follows by expansion or by centering
+each bounded feature and keeping the four equal edges. Uniformly in
+$M$, the anchored integrand has absolute value at most
+\[
+ (1-e^{-tr^2})+
+         |e^{-t\|x-y\|^2}-e^{-t s^2}|,\qquad r=\|x\|\le s=\|y\|.
+\]
+Its full integral is bounded by
+$r^\gamma+|\|x-y\|^\gamma-s^\gamma|\le C_\gamma P(r,s)$,
+since the exponential difference has constant sign in $t$.
+Thus~\eqref{eq:productbound} supplies an integrable majorant.
+Dominated convergence on hats and monotone convergence on the
+squared covariance field yield
+$D^\wedge_\gamma=D^{\rm H}_\gamma<\infty$.
+
+\emph{From (iv) to (iii).}
+With $A_t=1-e^{-tR^2}$ and $B_v=1-e^{-vS^2}$, the zeroth tensor
+coordinate of $C(t,v)$ is $\E A_t B_v-\E A_t\,\E B_v$.
+The product of the marginal means belongs to
+$L^2(\omega_a\otimes\omega_a)$ by~\eqref{eq:sharp} and the marginal
+conditions. Hence so does $\E A_tB_v$. On $B_i\times B_j$ this
+nonnegative function is at least $(1-e^{-1})^2 p_{ij}$.
+The bands for distinct integer indices are disjoint, proving
+\eqref{eq:joint-shell} for all indices. The same two-coordinate
+sum yields (iii).
+
+For $Y=X$ the necessity of $J_\gamma<\infty$ from
+$D^{\rm H}_\gamma<\infty$ also follows without assuming the marginal
+condition. Indeed the bounded-band identity just proved gives the
+integrals on increasing squares as $\tfrac14\E|\Xh_M|^2$.
+Fatou gives $\tfrac14\E|\Xh|^2\le D^{\rm H}_\gamma$.
+If the former is finite the established equivalences give equality.
+This also handles the infinite case and constant variables directly.
+\end{proof}
+
+
+\begin{corollary}[The marginal hypothesis in the joint criterion]\label{cor:1014}
+For $0<\gamma<2$, $X,Y$ in Hilbert spaces with both radii in
+$L^{\gamma,2\gamma}$ have finite and equal values of the three
+covariances. This condition is optimal for a guarantee based on a
+common Lorentz class of the marginals. Finiteness of
+$D^{\rm H}_\gamma$ alone does not imply that of $D^\wedge_\gamma$,
+even on the line for a dependent pair.
+\end{corollary}
+\begin{proof}
+The stated hypothesis gives $\E U^2,\E V^2<\infty$, so
+$L_\gamma<\infty$ by Cauchy--Schwarz. Use the bounded or constant
+factor directly in degenerate cases. Necessity for a uniform guarantee
+follows by $Y=X$ and~\eqref{eq:variance}.
+
+For the last assertion let $\mu$ have positive masses at $0,1$ and
+masses proportional to $2^{-aj}/\sqrt j$ at $2^j$, $j\ge1$.
+Let $\nu=(\delta_0+\delta_1)/2$. Take the joint law
+\[
+ \mu\otimes\nu+\eps(\delta_0-\delta_1)\otimes(\delta_0-\delta_1)
+\]
+for sufficiently small $\eps>0$. It has marginals $\mu,\nu$.
+The covariance field~\eqref{eq:gauss} is just the tensor product
+of the two differences of Gaussian features times $\eps$, so
+$D^{\rm H}_\gamma=4\eps^2$ by~\eqref{eq:dirac}.
+But $\E U=\infty$ by the harmonic series in Lemma~\ref{lem:dyadic}.
+Theorem~\ref{thm:joint} excludes finite $D^\wedge_\gamma$.
+\end{proof}
+
+This addresses Problems 10.14 and 10.15 of~\cite[p.~1384]{Janson}.
+The Hilbert formula has a strictly larger domain of finiteness. Whenever the
+four-point product is integrable its expectation agrees with the
+Hilbert formula, also when one variable is constant.
+
+\begin{remark}[Dependence of two persistence modules]\label{rem:modulepair}
+Apply Theorem~\ref{thm:joint} to the embeddings $U_c$ of two random
+modules. Their spaces and coefficients may differ. By~\eqref{eq:tdabound}
+one may replace $U,V$ in $L_\gamma$ up to fixed factors by the smaller
+of two corresponding lifetimes raised to $c\gamma$. In particular
+$J_{c\gamma}<\infty$ for both module laws suffices. The common covariance
+vanishes exactly under independence. To check the latter directly,
+zero in~\eqref{eq:gauss} implies $C(t,v)=0$ for almost every pair
+of scales, hence for all positive scales by bounded continuity.
+Testing finite tensors and summing the exponential series as
+in~\eqref{eq:tensor} gives factorization of joint Fourier transforms
+with the factors $e^{-t\|X\|^2-v\|Y\|^2}$. Sending the scales to
+zero proves independence of all coordinate projections and then of
+the Hilbert variables. The inverse embeddings are continuous.
+\end{remark}
+
+\begin{example}[Identical rank functions, different dependence]\label{ex:ranksame}
+In two parameters use the three unit grid cells with lower corners
+$(0,1),(1,0),(1,1)$, with zero elsewhere. Put $k$ on the first two
+and $k^2$ on the last. Map the two sources to the same first basis
+line in $P$ and to the two different basis lines in $Q$. Use identities
+within cells. These are functors since each source meets only the
+sink above it within the support. The rank of every arrow is the same.
+The modules are distinct by the dimension of the sum of the two images.
+In fact $\delta(P,Q)=1/2$. The upper bound follows by zero
+comparisons, and an interleaving of smaller delay would induce an
+isomorphism at the three corners since the return remains in the
+same cell.
+
+Take $X$ uniform on $P,Q$. Compare $Y=X$ with $Y$ an independent
+copy. The joint rank data are identical. For $Y=X$, the distance
+covariance of the two $U_c$ images at exponent $\gamma$ is
+$H_c(P,Q)^\gamma/4\ge 6^{-2c\gamma}/4$, by centering the binary
+distance matrix. It is zero under independence.
+\end{example}
+
+\begin{remark}[Outside the range of the Gaussian definition]\label{rem:73}
+Remark 7.3 of~\cite{Janson} asks about divergence of the unnormalized
+integrals for powers $\gamma\ge2$ under dependence. For any fixed
+$\gamma>0$ take an integer $m>\gamma/2$ and
+$\eta=\sum_{k=0}^m(-1)^k\binom mk\delta_k$.
+Perturb the product of two uniform laws on $\{0,\ldots,m\}$ by
+$\eps\eta\otimes\eta$ with small $\eps>0$.
+The characteristic contrast is
+$\eps(1-e^{it})^m(1-e^{iv})^m$ and is nonzero.
+Its squared modulus is integrable against
+$|tv|^{-1-\gamma}\dd t\dd v$, by $2m>\gamma$ at each origin and
+boundedness at infinity. Replacing $t,v$ by independent Gaussian
+directions times the scales gives the same finiteness for the bare
+integral in (7.2), by finite Gaussian moments. This disproves such a
+divergence assertion. The normalization in Definition 7.1 is specified
+only for $0<\gamma<2$.
+\end{remark}
+
+\section{Empirical laws at the tail threshold}\label{sec:sample}
+
+Write $\nu_n$ for the empirical joint law of $n$ independent observations.
+Computing $D^\wedge_\gamma(\nu_n)$ uses four draws with replacement
+from that law, including repeated indices. This is the convention
+of~\cite[(5.6)--(5.7)]{Janson}.
+
+\begin{theorem}[Consistency and the repeated indices]\label{thm:sample}
+Let $0<\gamma<2$ and suppose both radii belong to $L^{\gamma,2\gamma}$
+on separable metric spaces. Then
+$D^\wedge_\gamma(\nu_n)\to D^\wedge_\gamma(X,Y)$ in probability.
+The average of the four-point product over distinct ordered
+indices, divided by four, converges almost surely. If $Y=X$ the
+empirical-law statistic converges almost surely to its finite target
+if and only if $\E r(X)^\gamma<\infty$. Otherwise its limsup is
+infinite almost surely.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:lorentz} and Cauchy--Schwarz make the distinct-draw
+product integrable. The strong law for $U$-statistics
+\cite[Theorem 3.1]{Ustat}, or its application to the symmetrized
+kernel, gives the assertion for distinct indices.
+
+We control the repeated indices first for $X$ alone. Set
+$Z=r(X)^\gamma$ and let $p(t)=\Pp(Z>t)$.
+By~\eqref{eq:J}, $\int_0^\infty t p(t)^2\dd t<\infty$.
+Monotonicity on $[t/2,t]$ implies $t p(t)\to0$. Consequently
+\begin{equation}\label{eq:diag}
+ n^{-2}\sum_{i=1}^n Z_i^2\ \longrightarrow\ 0
+                    \quad\text{in probability}.
+\end{equation}
+Indeed $\Pp(\max Z_i>n)\le n p(n)\to0$, and for the truncation at
+$n$ the expected left side is at most
+$2n^{-1}\int_0^n t p(t)\dd t\to0$.
+The square of the alternating sum on any ordered quadruple is at
+most four times the sum of the four squared anchored terms. For a
+fixed edge with equal indices the resulting contribution after
+division by $n^4$ is bounded by a constant times~\eqref{eq:diag},
+since $K^\rho_\gamma(x,x)=2r(x)^\gamma$. With unequal endpoints
+and at least one coincidence in the quadruple, there are at most
+$6n$ choices of the remaining two indices per ordered edge.
+The expected contribution is $O(1/n)$ by~\eqref{eq:self} in its
+sufficient direction. Thus the sum of squared hats over repeated
+quadruples divided by $n^4$ tends to zero in probability.
+Apply the same argument to $Y$ and Cauchy--Schwarz to the product.
+The distinct-index normalization differs by a factor tending to one.
+
+If the $\gamma$th moment is finite,
+$\max_{i\le n} Z_i/n\to0$ almost surely by tail summability, while
+$n^{-1}\sum Z_i$ converges almost surely. This gives~\eqref{eq:diag}
+almost surely. The unequal-edge bound also tends to zero almost
+surely by the order-two $U$-statistic strong law. This recovers the
+case $Y=X$ of~\cite[Theorem 5.4]{Janson} in the stated range.
+
+Suppose now $Y=X$ and $\E Z=\infty$. For each integer $M\ge1$,
+$Z_n>Mn$ infinitely often almost surely by independence and the
+second Borel--Cantelli lemma. Choose a fixed ball about the origin
+of positive probability. Its empirical proportion eventually
+exceeds a positive constant. In the empirical four-point average
+take both first indices equal to $n$ and the last two from this
+ball. The first distance vanishes, the third is bounded and the
+two negative distances have powers at least $(r(X_n)-O(1))^\gamma$.
+For large $Z_n$, the squared contrast on these quadruples is
+at least $c Z_n^2$. Since all contributions for $Y=X$ are
+nonnegative, the empirical statistic is at least $c' Z_n^2/n^2$.
+Taking all $M$ proves the limsup assertion.
+\end{proof}
+
+Problem 10.11 of~\cite[p.~1383]{Janson} therefore has a negative answer
+for every $0<\gamma\le1$. For example, take identical variables on
+the line with masses proportional to $2^{-\gamma j}/j$ at $2^j$.
+They have finite $J_\gamma$ and infinite $\gamma$th moment. Excluding
+repeated indices supplies a consistent estimator on this larger class.
+The distinction persists for the cube modules in
+Remark~\ref{rem:modulepair} with the analogous lifetime law.
+
+
+\subsection{A sharper criterion for dependent Hilbert variables}
+
+The joint domain of Theorem~\ref{thm:joint} can be much larger than a
+product of two marginal Lorentz classes. Even consistency in
+probability can fail on this larger domain.
+
+\begin{theorem}[Exact empirical thresholds]\label{thm:threshold}
+Suppose both Hilbert variables are nonconstant, $0<\gamma<2$ and
+$L_\gamma<\infty$. Put $a=\gamma/2$ and
+$T=(1+R^a)(1+S^a)$. For the empirical-law statistic with its finite
+population target,
+\begin{align*}
+ \text{convergence in probability}
+       &\ \Longleftrightarrow\ t\Pp(T>t)\longrightarrow0,\\
+ \text{almost sure convergence}
+       &\ \Longleftrightarrow\ \E T<\infty.
+\end{align*}
+When $\E T=\infty$, the limsup is infinite almost surely.
+\end{theorem}
+\begin{proof}
+Write $A=F_a(\iota(X))$, $B=F_a(\iota(Y))$, $Z=A\otimes B$.
+The marginal Pettis means $m_A,m_B$ exist. By
+\eqref{eq:productbound} the inner product of $Z$ with an independent
+copy is absolutely integrable. Thus $Z$ has a Pettis mean $m_Z$.
+Indeed the means truncated to bounded norm are Cauchy by expanding
+the squared norm of their differences and using absolute integrability
+on pairs. The argument works on every restriction, including the two
+sign sets of a scalar pairing, as in Corollary~\ref{cor:domain}.
+The squared norm of
+$C=m_Z-m_A\otimes m_B$ is $D^{\rm H}_\gamma$ by projecting to bounded
+scale bands in~\eqref{eq:gauss}. Write bars for empirical averages and
+$C_n=\overline Z_n-\overline A_n\otimes\overline B_n$.
+The empirical statistic equals $\|C_n\|^2$.
+
+For any of $W=A,B,Z$, its empirical mean converges in probability in
+norm to $m_W$ exactly when $t\Pp(\|W\|>t)\to0$.
+For sufficiency cap by omitting norms above $n$, an event affecting
+the sample with probability at most $n\Pp(\|W\|>n)$.
+The expectation of the truncated variable tends in norm to $m_W$ as
+just shown. Its empirical mean has variance at most
+$n^{-1}\E[\|W\|^2\ind_{\{\|W\|\le n\}}]=o(1)$ by integration of tails.
+For necessity symmetrize with an independent copy and let
+$S_k=\sum_{i=1}^k(W_i-W_i')$. The probability that
+$\max_{i\le n}\|W_i-W_i'\|>2n$ is at most
+$2\Pp(\|S_n\|>n)$. Indeed a large increment forces a partial sum
+above $n$, and conditional on the first crossing the remaining sum
+is symmetric and leaves the final norm above $n$ with probability
+at least one half. The latter bound tends to zero. Independence of
+the increments implies $n\Pp(\|W-W'\|>2n)\to0$. Restricting $\|W'\|$
+to at most $n$ yields the stated tail condition by monotonicity.
+
+For $A,B$ the condition holds by $\E U,\E V<\infty$, exactly as
+before~\eqref{eq:diag}. For $Z$ it is equivalent to that on $T$
+since $\|Z\|=2R^aS^a$. This proves sufficiency in probability.
+Conversely convergence of $\|C_n\|^2$ to $\|C\|^2$ in probability
+forces $C_n\to C$ in probability. Indeed against a countable dense
+set of tensor tests supported on bounded scale bands the scalar
+pairings converge almost surely by the ordinary strong law, since
+features projected to such bands are bounded. Pass from any
+subsequence to a further one on which the norms converge almost
+surely. Boundedness and density give weak Hilbert convergence there,
+hence norm convergence. It follows that $\overline Z_n\to m_Z$ in
+probability, proving necessity.
+
+If $\E T<\infty$ all three variables have integrable norms, so
+the Bochner strong law gives almost sure convergence. For the converse
+the closed point-feature image has positive distance from $m_A$.
+Indeed~\eqref{eq:dirac} gives closedness, and equality with a point
+would contradict separation of laws and nonconstancy. Likewise for
+$m_B$. Hence there are $\eta,c>0$ such that whenever
+$\|u-m_A\|+\|v-m_B\|\le\eta$,
+\[
+ \|A-u\|\,\|B-v\|\ge c(1+R^a)(1+S^a).
+\]
+Use the positive distances on bounded radii and the reverse triangle
+inequality for large radii. Let $G_{n-1}$ denote this good event for
+$u=\overline A_{n-1}$, $v=\overline B_{n-1}$. Its probability tends to one.
+
+If $\E T=\infty$, fix an integer $M>0$. The independent events
+$E_n=\{T_n>Mn\}$ have divergent probability sum. Then $E_n\cap G_{n-1}$
+also occurs infinitely often almost surely. In fact the count of
+$E_n$ through $N$ divided by $s_N=\sum_{n=2}^N\Pp(E_n)$ tends to one
+in probability by the variance bound $s_N$. The expected fraction
+lost to $G_{n-1}^c$ tends to zero by independence of each $E_n$ from
+the past and weighted averaging. The retained count therefore tends
+to infinity in probability and, by monotonicity, almost surely.
+The identity
+\[
+ C_n=\frac{n-1}{n}C_{n-1}+
+  \frac{n-1}{n^2}(A_n-\overline A_{n-1})
+                    \otimes(B_n-\overline B_{n-1})
+\]
+forces $\|C_n\|+\|C_{n-1}\|\ge cM/2$ on those events. Intersect
+over the positive integers $M$ to finish.
+\end{proof}
+
+\begin{example}[A finite target without consistency in probability]
+Let $N_k=3\cdot2^k$, $k\ge1$. Put total mass $c\,2^{-aN_k}$ uniformly
+on the $m_k=N_k/3+1$ pairs
+$(2^i,2^{N_k-i})$ with $N_k/3\le i\le2N_k/3$, and the remaining
+mass at $(0,0)$, choosing $c>0$ small. Both $a$th moments are finite
+by $\sum_k2^{-aN_k/3}<\infty$. The joint square sum in the proof of
+Theorem~\ref{thm:joint} is $c^2\sum_k m_k^{-1}<\infty$, hence
+$L_\gamma<\infty$. But $2^{aN_k}\Pp(T>2^{aN_k})\ge c$.
+The repeated-index statistic fails to converge in probability, whereas
+the distinct-index average remains strongly consistent by integrability
+and the $U$-statistic law.
+\end{example}
+
+
+\appendix
+\section{What can fail beyond Hilbert geometry}\label{sec:appendix}
+
+We record the distinctions needed to interpret Problems 10.13 and
+10.20 of~\cite{Janson} on general metric spaces. All counterexamples
+below are countable. The obstruction is in the geometry of distances,
+independent of any measurability issue.
+
+For a potential $b(x)$ put
+$K(x,y)=b(x)+b(y)-\rho(x,y)^\gamma$.
+When $K(X_1,X_2)$ is absolutely integrable write
+$q_X(x)=\E K(x,X)$, $\bar q_X=\E q_X(X)$ and
+$q_X^*(x)=\E|K(x,X)|$. Then
+\begin{equation}\label{eq:centering}
+ \Xt=-K(X_1,X_2)+q_X(X_1)+q_X(X_2)-\bar q_X .
+\end{equation}
+The formula follows by first canceling the potentials, even if their
+separate expectations do not exist. Use analogous notation for $Y$.
+To ensure absolute integrability of $\Xh\Yh$ it suffices that
+\begin{equation}\label{eq:both}
+ \E|K(X_1,X_2)K(Y_1,Y_2)|<\infty,\qquad
+ \E[q_X^*(X)q_Y^*(Y)]<\infty ,
+\end{equation}
+since in the edge expansion the two edges are equal, share one
+index, or are disjoint.
+
+\begin{proposition}[The two expectation formulas]\label{prop:split}
+For nonconstant variables the finite-value equivalence of
+$D^\wedge_\gamma$ and $D^\sim_\gamma$ holds for every metric space
+when $0<\gamma\le1$ and on the real line for every $\gamma>0$.
+The two values always agree when finite. For every $\gamma>1$ there
+are pairs in general metric spaces with finite $D^\sim_\gamma$
+and nonintegrable $\Xh\Yh$.
+\end{proposition}
+\begin{proof}
+Only the reverse of Lemma~\ref{lem:split} remains. Suppose
+$D^\sim_\gamma$ is finite. At $0<\gamma\le1$ take
+$b(x)=r(x)^\gamma$. Then $0\le K(x,y)\le2\min(r(x),r(y))^\gamma$.
+Since $\Xh$ is integrable, so is $K(X_1,X_2)$ by restricting the last
+two variables in~\eqref{eq:hat} to a bounded ball of positive
+probability. Similarly for $Y$. On restricting observation two
+to a bounded joint ball of positive probability,~\eqref{eq:centering}
+gives $\Xt=q_X(X_1)+O(1)$ and similarly for $\Yt$, uniformly.
+Absolute integrability of their product and of each $q$ gives the
+second condition of~\eqref{eq:both}, since $q=q^*$.
+Expanding~\eqref{eq:centering} then gives the first condition.
+In detail, each mixed term involving a kernel and a row mean is
+integrable by conditioning on their shared index, and the terms
+involving only row means use independence or the second condition.
+This proves the assertion for $\gamma\le1$.
+
+On the line the remaining range below two follows from
+Theorem~\ref{thm:joint}. For $\gamma\ge2$ both
+$|X|^{\gamma-1},|Y|^{\gamma-1}$ are integrable by
+Theorem~\ref{thm:lorentz} at $p=1$. Use the same potentials. We claim
+$\E |X|^{\gamma-1}|Y|^{\gamma-1}<\infty$. For the centered expression
+$\Xt(x,z)$ in~\eqref{eq:centering}, as $|x|\to\infty$,
+\[
+ \frac{\Xt(x,z)}{|x|^{\gamma-1}}
+  =-\gamma\operatorname{sgn}(x)(z-\E X)+o(1)
+\]
+uniformly for bounded $z$. This follows by expansion for fixed bounded
+$z$ and dominated convergence in the row mean, using the product
+bound in the proof of Theorem~\ref{thm:lorentz}. If a bounded joint
+set has positive probability and both coordinates stay a fixed
+positive distance from their respective expectations there, restrict
+observation two to that set. The product bound from below for both
+first coordinates large proves the claim, and the rest uses marginal
+moments. If there is no such set, at least one coordinate equals its
+expectation almost surely at each observation, also proving the claim.
+The product estimate for $K$ now gives both conditions
+of~\eqref{eq:both}.
+
+For the counterexample fix $\gamma>1$. Use four core points of
+probability $1/8$ each and distribute the other half among levels
+$n\ge n_0$ of radius parameter $r_n=2^n$, with total probabilities
+$p_n=c r_n^{-2(\gamma-1)}$, each split uniformly among $M_n=2^{4n}$
+points. Both variables are the same sampled point, in two metrics.
+Core distances between distinct points are two. Distinct tail
+points with parameters $r,s$ have distance $(r^\gamma+s^\gamma)^{1/\gamma}$.
+The distance from a tail point of parameter $r$ to core point $z$ is
+$r+f(z)$ for $X$ and $r+g(z)$ for $Y$, where
+\[
+ f=(1,-1,0,0),\qquad g=(0,0,1,-1).
+\]
+These are metrics for large $n_0$. In the only delicate triangle,
+$r+s-(r^\gamma+s^\gamma)^{1/\gamma}$ is at least
+$(2-2^{1/\gamma})\min(r,s)$ by monotonicity in the larger argument.
+Choose $n_0$ to make this at least two. Other triangle bounds follow
+from the range of $f,g$ and the bounds between the maximum and sum
+of the tail parameters.
+
+Use potential zero on the core and $r^\gamma$ on the tail. Off-diagonal
+tail entries of $K$ vanish, while diagonal tail entries are $2r^\gamma$.
+For one tail and one core endpoint the two entries have expansions
+\[
+ K_X(r,z)=-\gamma r^{\gamma-1} f(z)+O(r^{\gamma-2}),\qquad
+ K_Y(r,z)=-\gamma r^{\gamma-1} g(z)+O(r^{\gamma-2}).
+\]
+Both kernels are integrable since $\sum p_n r_n^{\gamma-1}<\infty$
+and $\sum p_n^2r_n^{2\gamma}/M_n<\infty$. Their signed row means are
+$O(1+r^{(\gamma-2)_+})$ on the tail by cancellation of the core terms
+and boundedness of $p_n r_n^\gamma/M_n$. In the tail-core product
+of the two tildes the leading product vanishes by $fg=0$ pointwise.
+The absolute product is at most $C r^{\gamma-1}(1+r^{(\gamma-2)_+})$,
+integrable against the level masses. On two tail endpoints the row
+corrections are square integrable, as are the diagonal collision
+terms by the second series above. Thus $D^\sim_\gamma$ is finite.
+
+For the two hats let observation one be in the tail, observation two
+be the first core point, observation four the third, and observation
+three any core point. Then each hat has absolute value asymptotic to
+$\gamma r^{\gamma-1}$. Since $\sum p_n r_n^{2(\gamma-1)}=\infty$,
+the product is not integrable.
+\end{proof}
+
+\begin{proposition}[Negative infinite values]\label{prop:negative}
+In general metric spaces $D^\wedge_\gamma=-\infty$ is possible
+exactly for $\gamma\ge1$ and $D^\sim_\gamma=-\infty$ exactly for
+$\gamma>1$. These are existential assertions at each exponent.
+\end{proposition}
+
+\begin{proof}
+First take $\gamma>1$. At each level $n\ge1$ use $M_n=2^n$
+equiprobable points of total mass $p_n=c\,2^{-\gamma n}$ with
+$r_n=2^n$. For $X$ put distance $2r_n$ between distinct points
+of that level. For $Y$ collapse the whole level to one point.
+In either metric, distances between different levels are
+$(r_n^\gamma+r_m^\gamma)^{1/\gamma}$. The triangle through another
+level costs at least $2r_n$ for a pair at level $n$. The remaining
+triangles follow from the maximum and sum bounds.
+Use potentials $r_n^\gamma$. Both kernels vanish across levels.
+Within one level $K_Y=2r_n^\gamma$ and
+$K_X=(2-2^\gamma)r_n^\gamma$ except for an exact collision, when
+$K_X=2r_n^\gamma$. The common-edge product has expectation $-\infty$
+since $\sum p_n^2 r_n^{2\gamma}=\infty$ while the positive part costs
+at most $4\sum p_n^2 r_n^{2\gamma}/M_n<\infty$.
+Absolute row means are bounded by $C p_n r_n^\gamma=O(1)$, giving
+integrable shared-index and disjoint products. The four equal edges
+enter the hat product with positive sign. The tilde product differs
+from the common-edge product by an integrable correction.
+Both expectations are therefore $-\infty$.
+
+For $\gamma=1$ take level masses $p_n=2^{-n}$, parameters
+$r_n=2^{3n/2}$ and three groups $A,B,C$ each of $M_n=2^{2n}$
+equiprobable points per level. Use the same point in both spaces.
+Across levels put distances $r_n+r_m$. Within one level every
+distinct pair has distance $2r_n$, except that it is $r_n$ for
+$A,B$ pairs in the first space and $A,C$ pairs in the second.
+The triangle inequalities follow from the factor two within each
+level. With potentials $r_n$ both kernels are nonnegative. Each
+has finite mean since $\sum p_n^2r_n<\infty$.
+A common-edge product is supported on exact collisions and is
+integrable by $\sum p_n^2 r_n^2/M_n<\infty$. A shared-index
+product has infinite expectation by putting the shared observation
+in $A$ and the two others in $B,C$ at the same level, since
+$\sum p_n^3r_n^2=\infty$. In the expansion on a four-cycle all
+shared-index terms have negative sign and opposite edges are independent.
+Thus $D^\wedge_1=-\infty$.
+
+For $0<\gamma\le1$, if the positive part of the tilde product is
+integrable, the bounded-core argument in Proposition~\ref{prop:split}
+still gives $\E[q_X(X)q_Y(Y)]<\infty$. Indeed on that core the product
+is at least $q_X q_Y-C(1+q_X+q_Y)$, with integrable error.
+In the expansion of the product in~\eqref{eq:centering} all terms
+except the nonnegative common-edge product are then integrable.
+So $D^\sim_\gamma$ cannot be $-\infty$.
+
+Finally take $0<\gamma<1$ and suppose $\E(\Xh\Yh)_+<\infty$.
+We may assume both variables nonconstant. For either metric,
+\begin{equation}\label{eq:sub}
+ (2-2^\gamma)\min(r,s)^\gamma
+   \le K^\rho_\gamma(x,y)\le2\min(r,s)^\gamma ,
+\end{equation}
+by concavity, with any anchor. Choose two support points $y_1,y_2$
+of $Y$ at distance $D>0$. Partition the observations into two
+measurable classes so those in class $i$ have $Y$ at distance at
+least $D/2$ from $y_i$. For each $i$ restrict observations three
+and four to a set of positive probability on which $X$ stays bounded
+and $Y$ is within $\eps$ of $y_i$. For observations one and two
+in class $i$,~\eqref{eq:sub} anchored at $y_i$ gives
+$-\Yh\ge (2-2^\gamma)(D/2)^\gamma-O(\eps^\gamma)>0$
+for fixed small enough $\eps$. Also $-\Xh\ge c U-C$ using the
+original anchor and $U$ from Theorem~\ref{thm:joint} with the metric
+radii. Thus $\E U$ restricted to pairs in each one class is finite.
+Squaring the sum of the two restricted tails in~\eqref{eq:J} gives
+$\E U<\infty$, and similarly $\E V<\infty$.
+
+Restricting the last two observations to a bounded joint ball now
+gives $-\Xh\ge c U-C$ and $-\Yh\ge c V-C$. On the set where both
+$U,V$ are large this forces $\E UV$ there to be finite. The rest
+uses the marginal bounds. Shared-index products are integrable too.
+Indeed for radii raised to $\gamma$ let $F(s,t)$ be the joint
+survival probability and $F_1,F_2$ the two marginal survivals.
+By layer cake $\int F^2=\E UV$, $\int F_1^2=\E U$ and
+$\int F_2^2=\E V$. The corresponding shared-index integral
+$\int F(s,t) F_1(s)F_2(t)\dd s\dd t$ is finite by Cauchy--Schwarz.
+Thus~\eqref{eq:sub} gives absolute integrability of the entire
+hat product. This rules out $-\infty$ in the remaining range.
+\end{proof}
+
+These constructions use general metrics. Under the negative-type
+assumptions of~\cite[Theorem 10.18]{Janson}, both expectation
+definitions remain nonnegative whenever defined. In particular the
+negative examples do not apply to the energy kernels of
+Sections~\ref{sec:sharp}--\ref{sec:persistence}.
+
+\clearpage
+\section*{Guide to the distance covariance questions}
+
+These are the numbers in the published paper~\cite{Janson}.
+The corresponding Lorentz discussion in the
+\href{https://arxiv.org/pdf/1910.13358}{preprint} is in Section 9.
+The letter $\gamma$ here denotes the distance power called $\alpha$
+there. The pair criteria use nonconstant marginals as explained at
+the beginning of Section~\ref{sec:pair}.
+
+\medskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.22}
+\noindent\begin{tabular}{@{}l p{0.60\linewidth} l@{}}
+\toprule
+Source & Conclusion & Here\\
+\midrule
+Remark 7.3 &
+ Dependence allows finite bare integrals for $\gamma\ge2$. &
+ Remark \ref{rem:73}\\
+Remark 10.5 &
+ The anchor equivalence holds on $\R$ and can fail elsewhere. &
+ Remark \ref{rem:anchor}\\
+Problem 10.7 &
+ Sharp guarantees are $L^{\gamma,2\gamma}$ below two and $L^{2\gamma-2}$ from two. &
+ Corollary \ref{cor:indices}\\
+Problem 10.10 &
+ Necessity holds in Hilbert spaces, including infinite dimension. &
+ Theorem \ref{thm:lorentz}\\
+Problem 10.11 &
+ Repeated indices can prevent almost sure consistency. &
+ Theorems \ref{thm:sample}--\ref{thm:threshold}\\
+Problem 10.13 &
+ The four-copy formula implies the conditional one when finite. The reverse holds on the line and can fail on general spaces. &
+ Lemma \ref{lem:split}, Prop.~\ref{prop:split}\\
+Problem 10.14 &
+ The Hilbert self-statistic has the same sharp threshold. &
+ Theorem \ref{thm:joint}\\
+Problem 10.15 &
+ The Hilbert formula extends the finite four-copy formula. &
+ Corollary \ref{cor:1014}\\
+Problem 10.20 &
+ On general spaces $-\infty$ can occur exactly at $\gamma\ge1$ for the four-copy formula and $\gamma>1$ for the conditional formula. &
+ Prop.~\ref{prop:negative}\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
+
+\bibitem{CFFM}
+F.~Colasanto, M.~Focardi, M.~Fornasier and F.~Mattesini.
+\href{https://arxiv.org/pdf/2605.18497v2}{Sharp rates of MMD empirical
+estimation with power kernels}.
+\href{https://arxiv.org/abs/2605.18497v2}{arXiv:2605.18497v2},
+9 June 2026, Proposition 1.2, p.~11.
+
+\bibitem{Janson}
+S.~Janson.
+\href{https://alea.impa.br/articles/v18/18-50.pdf}{On distance covariance in metric and Hilbert spaces}.
+\emph{ALEA Lat. Am. J. Probab. Math. Stat.} 18 (2021), 1353--1393.
+\href{https://doi.org/10.30757/ALEA.v18-50}{doi:10.30757/ALEA.v18-50}.
+
+\bibitem{Ustat}
+S.~Janson.
+\href{https://arxiv.org/pdf/1804.05509v1}{Renewal theory for asymmetric
+$U$-statistics}. \href{https://arxiv.org/abs/1804.05509v1}{arXiv:1804.05509v1},
+16 April 2018, Theorem 3.1.
+
+\bibitem{MD}
+T.~Modeste and C.~Dombry.
+\href{https://jmlr.org/papers/volume25/22-1338/22-1338.pdf}{Characterization
+of translation invariant MMD on $\R^d$ and connections with Wasserstein distances}.
+\emph{J. Mach. Learn. Res.} 25 (2024), no.~237, 1--39.
+
+\bibitem{PTG}
+Persistent Tensor Geometry III.
+\emph{A computable Hilbert embedding of multiparameter persistence}.
+Internal draft, 29 December 2026, Sections 1--3 and 6.
+
+\bibitem{Audit}
+Persistent Tensor Geometry III.
+\emph{Independent audit of the Hilbert kernel and its statistical consequences}.
+Internal review, 29 December 2026, Sections 6, 10, 11 and 13.
+
+\bibitem{RSW}
+M.~Rosenzweig, D.~Slep\v cev and L.~Wang.
+\href{https://arxiv.org/pdf/2608.01182v1}{Wasserstein gradient flows of
+Maximum Mean Discrepancy with energy kernels}.
+\href{https://arxiv.org/abs/2608.01182v1}{arXiv:2608.01182v1},
+2 August 2026, Appendix A, pp.~65--73.
+
+\bibitem{Villani}
+C.~Villani. \href{https://doi.org/10.1007/978-3-540-71050-9}{\emph{Optimal Transport, Old and New}}.
+Grundlehren der mathematischen Wissenschaften 338.
+Springer, Berlin, 2009, Theorem 6.9.
+
+\end{thebibliography}
+\end{document}
+

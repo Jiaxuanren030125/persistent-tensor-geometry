@@ -1,0 +1,869 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Rank queries and quantum depth for persistence modules}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad COMPARISON AND QUERIES \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Rank queries and quantum depth\\for persistence modules\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+\newcommand{\K}{\mathbb F_2}
+\newcommand{\di}{d_{\mathrm I}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\QAC}{\mathsf{QAC}^0}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\HH}{\mathcal H}
+
+\begin{abstract}
+We construct $2^{\lfloor m/6\rfloor}$ classes of binary bipersistence modules at pairwise interleaving distance one. Every positive pointwise tensor power retains all classes. Generalized ranks, zigzag barcodes, bigraded Betti tables and restrictions to fewer than $m/5$ data labels agree. For the $k$th power of maximum dimension $D^k$, one coherent two-slice rank query identifies the class at expanded dimension $\Theta(mD^k)$. Randomized classical identification costs $\Theta(m^2D^k)$, even with tensor products, permutations and duality. Both bounds are uniform in $k$ and survive interleaving noise below the sharp radius $1/2$ under a dimension cap. On complete matrix tables in specified bases, two prescribed classes at fixed order require $\exp(m^{\Omega(1)})$ Toffoli gates at constant quantum depth and fixed advantage. For polynomial size in the table length, the minimum order allowing constant-depth comparison grows as $\Theta(\log m)$. A second family in dimension two shows that arbitrarily small perturbations can raise coherent cost from two to linear in the number of labels.
+\end{abstract}
+\section{The question}
+
+Suppose the dimensions and the grades of a module are known. How much does one learn from a rank, and how does the answer change when ranks can be queried coherently? We study this in a family where every generalized rank is fixed. One carefully chosen rank of an unweighted matrix between two sets of grades reads a linear functional of the unknown class. The functional can be chosen freely. The hard direction is to control much larger matrices, even those involving many different tensor words at once.
+
+All persistence modules below have the product order and finite-dimensional fibres. We use the diagonal shift and the usual interleaving distance $\di$. A delay $a$ adds $a$ to each coordinate. The two natural maps of an $a$-interleaving have composites equal to the structure maps through $2a$. We write $M[p,q]$ for the map from $p$ to $q$. The \emph{pointwise} power $M^{\otimes k}$ tensors the fibre and its map $k$ times at the same grade. This differs from the \emph{external} products used as observations in Section~\ref{sec:cost}.
+
+\begin{theorem}[Summary]\label{th:summary}
+For every sufficiently large $m$ set $h=\lfloor m/6\rfloor$ and $D=m-h+2$. There are binary modules $M_x$, for $x\in\K^m$, with $O(m)$ nonzero integer grades, extended by unit cells to the plane. There is a surjective linear function $s(x)\in\K^h$. Put $N_x=M_x^{\otimes k}$ for any $k\ge 1$.
+\begin{enumerate}[label=(\roman*)]
+\item The isomorphism class of $N_x$ is exactly $s(x)$. Distinct classes have $\di=1$. At $k=1$ all nonzero classes are absolutely indecomposable, with only scalar endomorphisms and zero morphisms between different nonzero classes.
+\item For a known set of $J\ge 2$ classes, the optimal costs at success $2/3$ are given below. A rank costs the sum of its expanded input and output dimensions.
+\[
+\begin{array}{lll}
+\toprule
+\textnormal{Access to ranks} & \textnormal{Cost} & \textnormal{Sufficient probes}\\
+\midrule
+\text{Adaptive randomized} & \Theta(mD^k \log J) & \text{Fixed two-slice list}\\
+\text{Coherent quantum} & \Theta(mD^k) & \text{One two-slice query}\\
+\bottomrule
+\end{array}
+\]
+The constants are independent of $m,k,J$. These bounds extend to an unknown module $Y$ with $\di(Y,N_x)<1/2$ and maximum dimension $O(D^k)$, using scalar block ranks. A common module at radius $1/2$ makes identification impossible even from complete data.
+\item For each fixed $k$, one can instead supply the full table of comparable-pair matrices in specified bases. Sample $x$ uniformly conditional on either of two different prescribed classes, with equal prior. For every fixed $0<\alpha<1$, a single-output $\QAC$ circuit as in Section~\ref{sec:depth} has success at most $1/2+\exp(-m^\alpha)$ for large $m$. The same holds for a promise distinguishing distances $a$ and $1-a$ to a fixed reference, for every fixed rational $0<a<1/2$.
+\end{enumerate}
+\end{theorem}
+
+The circuit statement uses the localization theorem of OpenAI~\cite{OAI} and its operator approximation refinement by Sun and Wang~\cite{SW}. Section~\ref{sec:depth} separates their roles. Section~\ref{sec:quant} gives an exponential gate bound, a growing depth estimate and the tensor order threshold using an additional quantitative theorem of Jeronimo~\cite{J}. No circuit assumption is needed for the other assertions. Our costs for coherent ranks treat the rank unitary as an oracle. Implementing it from raw data is itself costly in this family.
+
+\paragraph{Context.}
+Kim and M\'emoli~\cite{KM} study the rank from limit to colimit. Chindris, Kang and Kline~\cite{CKK} use the rank between two finite disjoint subsets, called slices, with all available cross maps. We distinguish these two observations. The class constructed here admits exact two-slice recovery. We make no assertion about their Conjecture~12 on linearizations of sets. Xin~\cite{Xin} studies quantum estimation of statistics of graph zigzag bars under adjacency access. In our examples even the collection of all individual zigzag barcodes is constant. His sparse fixed-power estimation question has different input and output requirements.
+
+The companion drafts \emph{Parallel}~\cite{Parallel} and \emph{Logic}~\cite{Logic} treat modular logspace comparison and logical equivalence, respectively. Section~6 of \emph{Logic} also studies the cost of separating a given pair by ranks. We use the expanded dimension convention of \emph{Orbit}~\cite{Orbit}. In that family pointwise powers beyond the first lose the parameter, and access to duals substantially reduces an identification cost. Here every positive power retains the entire parameter and the lower bound already permits duality. The grading argument in Section~\ref{sec:cost} keeps the constants uniform even for very large powers.
+
+\section{The binary subspaces}\label{sec:code}
+
+We write strings as columns. All spans are over $\K$ unless a scalar extension is specified. Write $\wt(c)$ for the size of the support of a string $c$.
+
+\begin{lemma}\label{lem:code}
+For all sufficiently large $m$ there is an $h$ by $m$ binary matrix $H$ of full row rank with distinct nonzero columns such that the code $C=\im H^{\mathsf T}$ has the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item Its minimum nonzero weight $d$ is greater than $m/5$.
+\item Any two nonzero words have intersecting support. No support of a nonzero word properly contains another.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Choose the entries independently and uniformly. The probability of a zero or repeated column is at most $(m+\bin{m}{2})2^{-h}$. For $v\ne0$, the word $H^{\mathsf T}v$ is uniform. The probability any such word has weight at most $m/5$ is at most
+\[
+  2^{h-m+mH_2(1/5)},\qquad
+  H_2(u)=-u\log_2u-(1-u)\log_2(1-u).
+\]
+Here $\sum_{i\le um}\bin{m}{i}\le 2^{mH_2(u)}$ for $0<u\le 1/2$ follows from the binomial theorem. For distinct nonzero $v,w$, the two words are independent uniform strings, so the probability any pair is disjoint is at most $2^{2h}(3/4)^m$. All three bounds tend to zero. Strict containment would give disjoint nonzero words by subtraction, the binary minimality observation in~\cite[Lemma 1.7]{BSS}.
+\end{proof}
+
+Fix such a public matrix, chosen nonuniformly. The probabilistic existence proof gives no efficient deterministic selection rule. Put $r=m-h$ and choose an $r$ by $m$ matrix $A$ whose rows form a basis of $\ker H$. Write $a_i$ for column $i$ of $A$. Then $\ker A=C$. In particular every set of fewer than $d$ columns is independent, and on the support of each nonzero $c\in C$ the only relation up to scale is the sum of the columns. Such a minimally dependent set is called a circuit. These assertions about rank and uniqueness continue to hold under extension of scalars.
+
+Let $V=\K^r$, $W=V\oplus\K z$ and $E=\K u\oplus W$. Thus $\dim E=D$. With $L=m+1$, use $L+1$ labelled subspaces of $E$ given by
+\begin{equation}\label{eq:labels}
+ F_0=W,\qquad F_L=\K(u+z),\qquad
+ F_i(x)=\K u+\K v_i(x),\qquad v_i(x)=a_i+x_i z,\quad 1\le i\le m .
+\end{equation}
+Only $1,\ldots,m$ are data labels. The class parameter will be $s(x)=Hx$, also called the syndrome.
+
+\begin{lemma}[Local changes of basis]\label{lem:shear}
+For a subset $I$ of data labels there is a linear form $\ell$ on $V$ satisfying
+\[
+             \ell(a_i)=x_i+y_i\qquad(i\in I)
+\]
+if and only if $(x+y)^{\mathsf T}c=0$ for every $c\in C$ supported in $I$. If it exists, the shear
+\begin{equation}\label{eq:shear}
+ S_\ell(u)=u,\qquad S_\ell(z)=z,\qquad S_\ell(v)=v+\ell(v)z\quad(v\in V)
+\end{equation}
+carries the two fixed subspaces to themselves and every indicated $F_i(x)$ onto $F_i(y)$.
+\end{lemma}
+\begin{proof}
+The conditions say exactly that the values respect the relations among the indicated columns. Extend the resulting linear form from their span. The assertion about the shear follows by substitution.
+\end{proof}
+
+\begin{lemma}[Independence after taking powers]\label{lem:powers}
+For each $j\ge2$, the $m+1$ vectors
+\[
+            v_1(x)^{\otimes j},\ldots,v_m(x)^{\otimes j},z^{\otimes j}
+            \quad\text{in } W^{\otimes j}
+\]
+are independent. Consequently one can choose an isomorphism $G_j$ carrying this list for $x$ to the list for $y$ in the displayed order.
+\end{lemma}
+\begin{proof}
+Project $W$ onto $V$. For each $i$ choose a basis of columns of $A$ containing $a_i$. The columns outside this basis together with $a_i$ form an independent set, since $h+1<d$ for large $m$. Take a functional isolating $a_i$ in each of the two sets. Their tensor product takes value one on $a_i^{\otimes2}$ and zero on every other $a_j^{\otimes2}$. Additional factors of the first functional work at higher powers. Projection therefore proves independence of the first $m$ vectors even modulo $z^{\otimes j}$. Extend the lists to bases.
+\end{proof}
+
+For $k\ge1$ split $E^{\otimes k}$ by the subset of positions using $W$, with all other positions occupied by $u$. A subset of size $j$ contributes $W^{\otimes j}$. The $k$ singleton subsets give $\K^k\otimes W$.
+
+\begin{proposition}[A rank for every character]\label{prop:character}
+Let $0\ne w\in\K^h$ and $I=\supp(H^{\mathsf T}w)$. For all $k\ge1$,
+\begin{equation}\label{eq:rank}
+ \dim\sum_{i\in I} F_i(x)^{\otimes k}
+      =1+(2^k-1)|I|-k+k\, [w^{\mathsf T}s(x)] .
+\end{equation}
+Brackets turn a binary value into the integer zero or one. Thus a linear isomorphism carrying the labelled subspaces $F_i(x)^{\otimes k}$ to their counterparts for $y$ exists precisely when $s(x)=s(y)$.
+\end{proposition}
+\begin{proof}
+The empty subset gives one common line. Each singleton contributes $\dim\langle v_i(x)\mid i\in I\rangle=|I|-1+[w^{\mathsf T}s(x)]$, since the unique relation among the $a_i$ on $I$ lifts exactly when the sum of the $x_i$ there is zero. Each larger subset contributes $|I|$ by Lemma~\ref{lem:powers}. The projections onto all these summands preserve each $F_i(x)^{\otimes k}$ for $i\in I$, giving the sum formula. All characters determine $s(x)$, and equality gives an isomorphism by Lemma~\ref{lem:shear} followed by tensoring.
+\end{proof}
+
+The common $u$ in the planes of~\eqref{eq:labels} is important. Replacing those planes by the lines $\K v_i(x)$ would produce independent product lines already at the second power. With the ambient space $W$ and no other variable subspaces the product configurations would then be equivalent. The singleton summands retain the missing linear information.
+
+
+\section{A planar realization and an exact metric}\label{sec:plane}
+
+At integer grades $g=(g_1,g_2)\in\Z^2$ use the finite band
+\[
+   g_1,g_2\ge0,\qquad L\le g_1+g_2\le L+4 .
+\]
+At $p_i=(i,L-i)$ put $M_x(p_i)=F_i(x)$ for $0\le i\le L$. At every grade in the other four layers put $E$. Outside the band use zero. All maps inside it are inclusions. The band is order convex, so these prescriptions give a functor. Extend by flooring both coordinates with the identity within each cell. Write $N_x=M_x^{\otimes k}$, $P=D^k$, and call the grades with full fibre $E^{\otimes k}$ ambient grades. We use two consecutive ambient layers
+\[
+ q_i=(i,L+1-i)\ \ (0\le i\le L+1),
+ \qquad t_i=(i,L+2-i)\ \ (0\le i\le L+2).
+\]
+The $q_i$ are connected by $q_i\le t_{i+1}\ge q_{i+1}$. Each other ambient grade dominates a $q_i$ after flooring. Thus a morphism between two such modules has one common matrix at ambient grades. Each source has an injection into this part of the diagram, so the morphism is completely specified by that matrix carrying each labelled subspace into its counterpart.
+
+\begin{proposition}[Orthogonal bricks]\label{prop:brick}
+For $k=1$ and nonzero $s(x),s(y)$, over every extension field, the morphism space from $M_x$ to $M_y$ is zero for distinct syndromes, and one-dimensional for equal syndromes. In particular each such $M_x$ is a brick, meaning that its endomorphisms are scalars.
+\end{proposition}
+\begin{proof}
+Denote the common matrix by $T$. The intersection of any two distinct data planes is $\langle u\rangle$. Thus $Tu=\mu u$. The fixed subspaces $W$ and $\langle u+z\rangle$ force $T(W)\subset W$ and $Tz=\mu z$. Since $F_i(x)\cap W=\langle v_i(x)\rangle$ we have $Tv_i(x)=\lambda_i v_i(y)$. The induced map on $W/\langle z\rangle$ sends each $a_i$ to $\lambda_i a_i$. On each circuit all these scalars agree by uniqueness of its relation. Every label occurs in a circuit since the corresponding column of $H$ is nonzero. The circuits intersect, giving a single $\lambda$.
+
+Writing $T(v)=\lambda v+\ell(v)z$ on $V$ now gives
+\[
+             A^{\mathsf T}\ell=\mu x+\lambda y,\qquad
+             \mu s(x)=\lambda s(y).
+\]
+The second equation is necessary and sufficient for the first to have a solution, which is unique. Two distinct nonzero binary vectors stay linearly independent after field extension. The resulting dimensions follow. A nontrivial direct sum would give a nonscalar projection.
+\end{proof}
+
+\begin{proposition}[Constant observations]\label{prop:fixed}
+At each $k\ge1$ all the following observations of $N_x$ are independent of $x$.
+\begin{enumerate}[label=(\roman*)]
+\item The generalized ranks after pullback by every map of a nonempty connected finite poset to the plane, and all finite zigzag barcodes.
+\item The bigraded Betti numbers on the nonnegative integer grid.
+\item Up to isomorphism, the restriction to any subset of grades meeting fewer than $d$ distinct data cells. The subset may include the entire ambient part.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (iii) the chosen columns are independent, so a single shear from Lemma~\ref{lem:shear} works on the restriction. The Koszul complex for a bigraded Betti number uses only a unit square ending at its grade. Indeed tensoring the polynomial ring resolution of the residue field on the two variables with the graded module gives terms at the grade, its two immediate predecessors and their common predecessor. Thus (iii) implies (ii).
+
+For (i) the generalized rank is that of the canonical map from the limit to the colimit. On a connected diagram meeting a zero fibre it vanishes, since the canonical map factors through every fibre. Otherwise the pullback consists of inclusions in one space. Its limit is the common intersection, whose map to the colimit is injective by composing with the map to the ambient space. In the original diagram two distinct data planes intersect in $\langle u\rangle$, a data plane meets $W$ in a line, and $\langle u+z\rangle$ meets every other labelled space trivially. The intersection of $W$ with two different data planes is zero. This gives all dimensions. Taking the same tensor power of all spaces raises intersection dimensions to that power. For two subspaces choose a basis adapted to their intersection and respective complements, then iterate. Finally the generalized rank on each subinterval of a finite zigzag counts the bars containing that subinterval. Differencing recovers the barcode~\cite[Example 3.4 and Appendix C]{KM}.
+\end{proof}
+
+For $s\ne t$ define
+\begin{align}
+ \delta(s,t)&=\min_{w^{\mathsf T}(s+t)=1}\wt(H^{\mathsf T}w),\label{eq:delta}\\
+ \rho(s,t)&=\min_{He=s+t}\wt(e).\label{eq:rho}
+\end{align}
+Set $\rho(s,s)=0$. These minima have different meanings.
+
+\begin{proposition}[Two exact label thresholds]\label{prop:labels}
+Take two classes $s,t$ with $s\ne t$. The minimum number of data cells whose retention, together with all ambient grades and both fixed labels, distinguishes them up to isomorphism is $\delta(s,t)$. The minimum number of data cells whose deletion makes the remaining restrictions isomorphic is $\rho(s,t)$. These statements hold at every power.
+\end{proposition}
+\begin{proof}
+Retaining labels $I$ permits an isomorphism whenever $x+y$ annihilates all words of $C$ supported there, by Lemma~\ref{lem:shear}. Conversely, any violating word gives a rank difference by Proposition~\ref{prop:character}, invariant under the common ambient matrix. This gives the first threshold. For a deleted set $B$ the shear condition on its complement says that $x+y+A^{\mathsf T}\ell$ is supported on $B$. Such a vector has syndrome $s+t$, and every vector of this syndrome arises this way.
+\end{proof}
+
+There is a set $\mathcal S$ of $2^{\Omega(m)}$ nonzero syndromes with $\rho(s,t)>m/128$ for distinct members, also separated by this amount from zero. Indeed a ball of that radius contains at most $2^{mH_2(1/128)}$ syndromes, and $H_2(1/128)<1/6$. Greedily pack starting with zero, then discard zero. Consequently the minimum witness size and the deletion threshold can both be linear. The deletion threshold concerns data cells. Deleting an ambient strip can disconnect the diagram and is a different operation.
+
+\begin{theorem}[A common midpoint and positive gaps]\label{th:metric}
+For $0\le a\le1/2$, put
+\[
+ N_x^a(p)=
+ \begin{cases}
+ N_x(p+a)&\text{if }p-a\text{ is active},\\
+ 0&\text{otherwise},
+ \end{cases}
+\]
+where active means in the union of nonzero cells. Use the inherited maps on its support. Then
+\begin{equation}\label{eq:star}
+  \di(N_x^a,N_y^b)=
+     \begin{cases}
+       |a-b|&s(x)=s(y),\\
+       1-a-b&s(x)\ne s(y)
+     \end{cases}
+ \qquad (0\le a,b\le1/2).
+\end{equation}
+In particular $N_x^{1/2}$ is one common module, independent of $x$.
+\end{theorem}
+\begin{proof}
+The new support requires activity at both $p-a$ and $p+a$, hence is order convex. At $a=1/2$ the two grades differ by a full diagonal unit. The later grade, if both are active, is ambient. This proves the common module assertion.
+
+For fixed $x$ and $a\le b$ let $c=b-a$. The forward $c$-map is the original structure map from $p+a$ to $p+2b-a$ on a nonzero source. The lower activity condition at the target is exactly that at the source. In reverse, the map on a nonzero source is the identity at $p+b$. The lower endpoint $p+b-2a$ lies between $p-b$ and $p+b$. To see naturality, each new module is the submodule of the shifted original obtained by imposing the lower condition. Indeed, if $p-a$ is active, $q\ge p$ and $q+a$ active, then $q-a$ is active by convexity. The indicated maps are restrictions of shifted structure maps, giving the two required returns. This proves the upper bounds, using the common midpoint for different classes. When $a<b$, any $\epsilon<b-a$ fails at $p_i+a$. Its source survives through $2\epsilon$, while the target at $p_i+a+\epsilon$ fails the lower activity condition. This gives the first lower bound by symmetry.
+
+For distinct syndromes first consider $a=b=0$. A delay $\epsilon<1$ preserves every integer grade within its cell on the first shift. At any integer grade $g$ of the first three layers the return map through $2\epsilon$ is injective, since its endpoint is still in the band. If $f,g'$ are the comparison maps, naturality of $g'$ gives, in cell coordinates,
+\[
+   N_x[g,g+2\epsilon]\,g'_g f_g=N_x[g,g+2\epsilon].
+\]
+Cancellation and the reverse identity force a natural isomorphism on the first three layers. The $q_i,t_i$ already impose a common ambient matrix, contradicting Proposition~\ref{prop:character}. Thus the original distance is one. The triangle inequality now gives $1-a-b$ as a lower bound in the second case.
+\end{proof}
+
+At fixed $a$, a connected restriction on the new support still has only inclusions in one space, so its generalized ranks and all individual zigzag barcodes are again fixed. In~\eqref{eq:star} take $b=0$ to obtain two strictly positive distances for $0<a<1/2$. Their ratio can be made arbitrarily large by a fixed choice of $a$.
+
+\section{Reading the class by ranks}\label{sec:read}
+
+For a module $N$ and two disjoint finite sets $S,T$, the two-slice rank is the rank of the matrix from $\bigoplus_{p\in S}N(p)$ to $\bigoplus_{q\in T}N(q)$ with every available block $N[p,q]$ and zero elsewhere. The sets need not be antichains~\cite[pp.~2, 11--12]{CKK}.
+
+\begin{lemma}[The two slices]\label{lem:two}
+For $I\subseteq\{1,\ldots,m\}$ take
+\[
+ S_I=\{q_i\mid 0\le i\le L+1\}\cup\{p_i\mid i\in I\},
+ \qquad T=\{t_i\mid 0\le i\le L+2\}.
+\]
+The two-slice rank on $N_x$ is
+\begin{equation}\label{eq:two}
+          (L+2)P+\dim\sum_{i\in I}F_i(x)^{\otimes k}.
+\end{equation}
+The expanded dimension of this probe is at most $(2L+5+m)P$.
+\end{lemma}
+\begin{proof}
+The $q_i$ contribute the path incidence map with the same vector at each of two consecutive targets. It is injective by successive elimination from the first target. Its image is exactly the kernel of summing all target vectors, by dimension and characteristic two. A source $p_i$ maps to the three consecutive targets $t_i,t_{i+1},t_{i+2}$. Summing these contributions gives its original inclusion because three is one in the field. Passing to the quotient gives~\eqref{eq:two}.
+\end{proof}
+
+\begin{theorem}[Uniform recovery under interleaving noise]\label{th:noise}
+Let $\di(Y,N_x)<1/2$. Every rank in~\eqref{eq:two} is read by one scalar block rank on $Y$, independent of the actual distance. If a number $\eta$ with $\di(Y,N_x)<\eta<1/2$ is supplied, an unweighted two-slice rank suffices. In either case the cost is $O(mR)$ when the measured fibres of $Y$ have dimension at most $R$.
+\end{theorem}
+\begin{proof}
+Given $\eta$, take an $\eta$-interleaving, available by enlarging a smaller one. Move the inputs forward by $\eta$ and the outputs forward by $3\eta$. The cross comparabilities are unchanged since $2\eta<1$ and the original grades are integral. For an old comparable pair $p\le q$ the new block factors as
+\[
+ Y(p+\eta)\ \xrightarrow{\ \beta\ }\ N_x(p+2\eta)\
+  \xrightarrow{\ N_x[p+2\eta,q+2\eta]\ }\ N_x(q+2\eta)\
+  \xrightarrow{\ \alpha\ }\ Y(q+3\eta).
+\]
+This follows from naturality and the return on $Y$. The first map is onto by the return from $N_x(p)$, an identity, and the last map is injective by the return to $N_x(q+4\eta)$, still in the band. The middle matrix is the desired matrix. The surjections and injections are shared on each input and output respectively, so the full rank is unchanged.
+
+Without a known $\eta$, shift the inputs by $1/2$ and outputs by $3/2$, keeping zero blocks at the originally incomparable pairs. For the proof choose any actual interleaving of delay $\epsilon<1/2$. The middle block now runs from $p+1/2+\epsilon$ to $q+3/2-\epsilon$. Its source is in the original cell and its target is one diagonal cell further than $q$, with the same ambient space. The first map is onto by the return from $p+1/2-\epsilon$, still in the input cell. The last map is injective by the return to $q+3/2+\epsilon$, still in the later ambient cell. Again the middle block is the desired inclusion. At this shift extra cross comparabilities may occur, which explains the zero mask.
+\end{proof}
+
+No upper estimate for the dimensions of noisy fibres follows from distance alone. For example, arbitrarily many extra copies of a module supported in a sufficiently small square can be killed by a short shift. The common midpoint in Theorem~\ref{th:metric} proves sharpness of the open radius even for $R=P$.
+
+
+\section{The price of arbitrary tensor rank probes}\label{sec:cost}
+
+\begin{definition}[Rank oracle]\label{def:oracle}
+The oracle holds the module $N$ up to isomorphism. The observer knows the promise family and may know all fibre dimensions. A probe consists of two finite lists of tensor words in fibres $N(g)$ and their linear duals. Fibre objects are typed by grade, even when two spaces have the same dimension. The empty word is the scalar field. Each block between words is a linear combination of composites of structure maps, identities, permutations, tensor products, dual maps, and the canonical evaluations and coevaluations. One may use an arbitrary common coefficient extension in a probe. No chosen vectors, coordinates, extra pairings or operations that take kernels or solve equations are available inside a block. The answer is the integer rank of the whole matrix. The cost $B$ is the sum of the dimensions of all words on both lists, including repetitions. Zero-dimensional words may be deleted.
+
+Here $N=M_x^{\otimes k}$ is observed as a module in its own right. The observer can form external tensor products of its fibres of any order. Internal factors of one fibre of $N$ are not separately exposed. Classical algorithms get numerical answers. In a coherent rank query a finite set of described probes indexes the unitary
+\[
+             |Q,b\rangle\ \longmapsto\ |Q,b\oplus \rk Q(N)\rangle ,
+\]
+using a sufficiently long fixed binary register. A query is charged the maximum cost among the allowed probe descriptions in that call. Total cost is capped on every run. Computation outside the queries is free.
+\end{definition}
+
+Ordinary scalar blocks, including the two-slice matrices, are available. Allowing contractions requires some care for lower bounds. We first record why internal dimensions cannot be used to bypass locality.
+
+\begin{lemma}[Endpoints of a contraction]\label{lem:paths}
+After expanding a permitted block into a sum of terms, each term pairs its external endpoints by directed paths. An ordinary input or dual output starts a path, and an ordinary output or dual input ends one. A path from grade $p$ to grade $q$ contributes the tensor of $N[p,q]$, with $p\le q$. Closed paths contribute only dimensions.
+\end{lemma}
+\begin{proof}
+Identify a map from an input word to an output word with a tensor in the dual input and the ordinary output. In a basis each structure map has one incoming and one outgoing index. Its dual has the same two indices with their external roles reversed. Evaluation and coevaluation identify indices of opposite variance at a single grade. Permutations reorder them. Expanding linear combinations therefore leaves chains and cycles of matched indices with no branching. Summing internal indices multiplies the matrices in forward order, hence gives the structure matrix by functoriality. A cycle can only visit the same grade in a poset and takes the trace of its identity. This description is also valid for empty words and repeated equal grades.
+\end{proof}
+
+\begin{theorem}[Number of possible answers]\label{th:answers}
+On the entire family $N_x=M_x^{\otimes k}$ one probe of cost $B$ has at most
+\begin{equation}\label{eq:entropy}
+                     2^{160B/((d-1)P)}
+\end{equation}
+distinct integer answers. In particular any nonconstant answer costs $\Omega(mP)$. The estimate holds uniformly for every integer $k\ge1$.
+\end{theorem}
+
+\begin{proof}
+Put $b=d-1$ and suppose $B\ge1$. We give the changes of basis, then bound the effect of the few arrows on which they may fail to agree. A separate count using a grading is needed to avoid a loss depending on $k$.
+
+\paragraph{A comparison on each strip.}
+Fix $x,y$. Partition integer first coordinates into consecutive blocks of length $b$, with an offset to be chosen. For each block choose a shear as in Lemma~\ref{lem:shear} carrying the labelled subspaces for $x$ to those for $y$ on this block. This is possible since at most $b$ data labels occur. On $E^{\otimes k}$ use the splitting before Proposition~\ref{prop:character}. In the summands of size $j\ge2$ apply the same $G_j$ of Lemma~\ref{lem:powers} in every block. On the empty subset use the identity. On the singleton subsets apply the shear on $W$ in each copy.
+
+This isomorphism preserves $W^{\otimes k}$ and the vector $(u+z)^{\otimes k}$, since all $G_j$ fix $z^{\otimes j}$. It carries every data subspace on its block to the corresponding subspace for $y$. Use its restriction at each active grade of that block, assigning real grades by flooring. These changes of basis need not constitute a natural transformation. After making them, every arrow internal to a block is identical in the two diagrams. The difference on a crossing nonzero arrow lands in the fixed subspace
+\begin{equation}\label{eq:error}
+               Z=\K^k\otimes\langle z\rangle\subseteq \K^k\otimes W .
+\end{equation}
+Indeed the changes in two blocks agree off the singleton summands and their difference on each singleton lands in $\langle z\rangle$. Composing with an inverse change preserves~\eqref{eq:error}. A crossing arrow can only end at an ambient grade. Its floored first coordinate increases by at most four along the arrow.
+
+\paragraph{A small set of endpoints.}
+Mark ambient endpoints whose first coordinate after flooring lies among the first four places of its block. We need only ordinary outputs and dual inputs, by Lemma~\ref{lem:paths}. For a marked slot in a word of dimension $n$ charge $n/P$, the dimension of all remaining factors. With uniform offset the expected sum of charges is at most
+\begin{equation}\label{eq:T}
+          T_0=\frac{4B\log_P B}{bP}.
+\end{equation}
+In fact a word of dimension $n$ has at most $\log_P n$ ambient factors, and a given one is marked with probability at most $4/b$. Use an offset with total charge at most $T_0$.
+
+Project each ordinary output at a marked slot modulo $Z$, and restrict each dual input at a marked slot to the annihilator of $Z$. Apply these changes simultaneously, taking the tensor products on each word. The two probes now agree by Lemma~\ref{lem:paths}. Every changed path has its end in one of these slots. Projection or restriction can lower rank by at most the lost dimensions. By summing over the slots, the total loss per matrix is at most $kT_0$. Since the compressed ranks agree, the difference between the two uncompressed ranks is at most $kT_0$.
+
+\paragraph{An integer grading.}
+Write $\kappa=k-1$. In the singleton multiplicity space $\K^k$ choose a basis starting with $(1,\ldots,1)$ and complete with $\kappa$ further elements. Give the first copy of $W$ weight $0$ and the remaining copies the distinct standard weights $e_1,\ldots,e_\kappa$ of $\Z^\kappa$. All other summands have weight $0$. Every fibre splits by these weights. Indeed on the singleton part a data plane contributes $\K^k\otimes\langle v_i(x)\rangle$, and the singleton part of $(u+z)^{\otimes k}$ lies entirely in the first copy. The anchor $W^{\otimes k}$ lies outside the singleton part for $k>1$. All maps, the chosen changes of basis, and the compressions preserve the grading. Duals use opposite weights, tensor products add weights, and evaluation and coevaluation have weight zero.
+
+Let $r_\omega(x)$ denote the rank between the parts of weight $\omega$. They sum to the answer. Permuting the last $\kappa$ copies of $W$ preserves all subspaces and induces compatible permutations on every word, so $r_\omega(x)$ is constant on each orbit of coordinate permutations of $\omega$. These facts use an explicit grading and permutations of summands, also in characteristic two. No semisimplicity is needed.
+
+Call a weight diagonal if all coordinates coincide. The compression bound above gives
+\begin{equation}\label{eq:loss}
+ \sum_\omega |r_\omega(x)-r_\omega(y)|\le kT_0,\qquad
+ \sum_{\omega\ \mathrm{diagonal}} |r_\omega(x)-r_\omega(y)|\le 2T_0 .
+\end{equation}
+For the first inequality apply the same loss argument on each weight. Dimensions lost at a slot are the same in both diagrams at each weight. For the second, the removed directions at one marked slot have weights $0,e_1,\ldots,e_\kappa$, or their negatives, one of each. Fix a weight on the remaining factors. At most one nonzero listed weight makes the total diagonal, since $e_i-e_j$ for distinct $i,j$ is never diagonal in the integer grading. The zero direction contributes at most one more. Thus diagonal losses total at most twice the charge of the slot. This also covers $k=1,2$. Overlapping losses can only decrease the bound.
+
+\paragraph{Counting integer values uniformly.}
+Fix one reference $y$. If $\kappa\le3$, the first bound gives a total range of diameter at most $4T_0$ across all $x$. If $\kappa\ge4$ and $kT_0\ge\kappa(\kappa-1)/2$, we have $\kappa\le4T_0$, hence a diameter at most $(1+4T_0)T_0$. In the remaining case every non-diagonal weight at which the ranks change must have orbit size $\kappa$. Indeed a nonconstant tuple has orbit size $\kappa$ when a single coordinate differs from all the others and the others are equal. Every other nonconstant tuple has orbit size at least $\bin{\kappa}{2}$, by choosing the positions of a value occurring between $2$ and $\kappa-2$ times, or by counting all permutations if no value repeats. A changed orbit of that larger size violates~\eqref{eq:loss}.
+
+Thus in the remaining case the total rank difference is $a+\kappa c$ for integers satisfying $|a|\le2T_0$ and $|c|\le kT_0/\kappa\le2T_0$. In every case there are at most $(1+4T_0)^2$ possible answers. Finally set $v=B/(bP)$. Since $b\le m\le2P$,
+\[
+ T_0\le4v(3+\log_2^+ v),\qquad
+ 2\log_2(1+4T_0)\le160v.
+\]
+For $v\le1$ use $\log(1+t)\le t$, and for $v\ge1$ use $1+4T_0\le 65v^2$. This proves~\eqref{eq:entropy}.
+\end{proof}
+
+\begin{theorem}[Optimal costs]\label{th:cost}
+The identification bounds of Theorem~\ref{th:summary}(ii) hold. The lower bounds also apply to outputting any module within distance strictly less than $1/2$ of the exact member.
+\end{theorem}
+\begin{proof}
+For classical queries consider any deterministic adaptive tree of total cost at most $B$. A node charging $B'$ branches into at most $2^{160B'/((d-1)P)}$ feasible answers. Induction on the remaining budget gives at most $2^{160B/((d-1)P)}$ leaves, after omitting zero-cost nodes. At most one class can be correct at a leaf, even for approximate reconstruction, by Theorem~\ref{th:metric}. Averaging over a uniform class in the known set and then over random coins proves
+\[
+        B\ \ge\ \frac{(d-1)P}{160}\log_2(2J/3)
+\]
+for success at least $2/3$ everywhere. For the upper bound choose $\lceil 2\log_2 J\rceil$ binary linear forms separating the known set. Independent uniform forms have expected number of colliding pairs less than one, so such a fixed list exists. Lemma~\ref{lem:two} and Proposition~\ref{prop:character} give each bit for $O(mP)$, with the zero form free.
+
+In a coherent algorithm of total cost below $(d-1)P/160$, all permitted ranks are constant on the promise by Theorem~\ref{th:answers}. Each oracle gate is then independent of the class. For the upper bound put $w$ in uniform superposition over $\K^h$ and form the description in Lemma~\ref{lem:two} with $I=\supp(H^{\mathsf T}w)$. For $w\ne0$ the rank is $R_w+k[w^{\mathsf T}s(x)]$ with a known $R_w$ by~\eqref{eq:rank}. For $w=0$ take $R_0=(L+2)P$. Let $j$ be the exponent of two dividing the positive integer $k$. The binary digit in position $j$, numbering from zero, toggles on adding $k$. Initialize that answer qubit in $|-\rangle$ and all other answer qubits in $|+\rangle$, where $|\pm\rangle=(|0\rangle\pm|1\rangle)/\sqrt2$. One query gives a phase. Remove the known phase from $R_w$ and uncompute the address. The state of the first register is now
+\[
+            2^{-h/2}\sum_{w\in\K^h}(-1)^{w^{\mathsf T}s(x)}|w\rangle .
+\]
+The Hadamard transform yields $s(x)$ exactly, the Bernstein--Vazirani procedure~\cite{BV}. The maximum queried cost is $O(mP)$. For noisy inputs substitute the ranks of Theorem~\ref{th:noise}. The costs have the same order under the stated cap and the exact family remains available for the lower bounds.
+\end{proof}
+
+\begin{remark}
+The upper bounds require no internal tensor permutations. They use ordinary slice ranks of the given power. The lower bounds concern the richer probes of Definition~\ref{def:oracle}. Exposing the factorization of a fibre, supplying a global inverse, or allowing coordinatewise multiplication in selected bases changes the observation model.
+\end{remark}
+
+
+\section{Reading the individual bits}\label{sec:bits}
+
+Here $k$ is fixed unless stated otherwise. The input is a table of dimensions and matrices at all comparable pairs of a finite grid with the extension rule specified. All orders, grades and bases are fixed by the family. The table is supplied once. There is no promise that a circuit may reuse an input wire in several gates of the same layer.
+
+\begin{lemma}[A bounded number of appearances]\label{lem:encoding}
+For fixed $0\le a<1/2$, the table for $N_x^a$ can be chosen with polynomial length in $m$ so each bit is a constant or one $x_i$, and each $x_i$ occurs at least once and at most $O_k(1)$ times. This includes the full matrices of composites.
+\end{lemma}
+\begin{proof}
+At an ambient grade of the original band, at most five data labels lie below it. Their columns $a_i$ are independent. Use these as part of a basis of $V$ there and adjoin $u,z$. At data grades use $u,v_i(x)$ in that order. All ambient transitions and fixed-label maps are independent of $x$. A data inclusion in these coordinates has one column for $u$ and one with entries $1,x_i$ in its two prescribed positions. There are at most $\sum_{j=1}^4(j+1)=14$ ambient endpoints above a data grade. In a tensor power each column has at most $2^k$ potentially nonzero entries and there are $2^k$ columns from a data grade. Products of repeated $x_i$ still give $x_i$. A column with one $v_i$ and otherwise $u$ displays the bit.
+
+For $a>0$ refine the grid at integer coordinates shifted by $\pm a$ and use grades at left endpoints, with zero outside a containing finite rectangle. Label each nonzero refined cell by the old cell of $p+a$ for points $p$ in it. Use the basis of that cell. Each old cell is split into at most four pieces, so the multiplicities change by only a constant factor. At $p_i+a$ the old label is still $p_i$, and at $q_i+a$ the old label is $q_i$. Thus all data bits still occur. For a finite bit description take rational $a$.
+\end{proof}
+
+In the query model one oracle call adds a requested table bit modulo two to an answer bit. A quantum call may use a superposition of addresses. Gates and known preprocessing are free. By Lemma~\ref{lem:encoding} this is equivalent, query for query, to access to $x$. In the simulation a dummy zero position handles constants, and their known part is computed without queries. Equivalently a query to a constant can be routed to an arbitrary position with answer register $|+\rangle$. A query to $x_i$ in reverse uses its known occurrence.
+
+\begin{theorem}[Exact threshold for distinguishing a pair]\label{th:pair}
+Given either of the prescribed distinct classes $s,t$ in this encoding, the minimum numbers of bit queries for success strictly above $1/2$ on every input are
+\[
+             \delta(s,t)\quad\text{classically},\qquad
+             \left\lceil\delta(s,t)/2\right\rceil\quad\text{quantumly}.
+\]
+These numbers suffice for certainty. The lower bounds hold even for average success above $1/2$ under equal priors and uniform choice within each class. In particular the same minimum support governs restriction up to isomorphism and raw sampling.
+\end{theorem}
+\begin{proof}
+Write $\chi_c(x)=(-1)^{c^{\mathsf T}x}$. Its conditional mean on $Hx=s$ is zero unless $c=H^{\mathsf T}w$, in which case it equals $(-1)^{w^{\mathsf T}s}$. This follows by averaging over translates by $\ker H$. Thus all real multilinear polynomials of degree below $\delta(s,t)$ have the same mean on the two classes, by expanding $x_i=(1-\chi_{e_i})/2$.
+
+The acceptance probability of a classical tree with $q$ queries has degree at most $q$, by the products of literals along leaves and averaging over coins. In a quantum algorithm the amplitudes have degree at most $q$ since each call has entries affine in the bits and intervening unitaries are independent of them. A final measurement gives degree at most $2q$. Intermediate measurements in the query model can be retained coherently. This is the polynomial method of~\cite{BBC}. Equal means imply success exactly $1/2$ under the stated prior.
+
+Read the support of a minimizing word to find the distinguishing parity. A quantum query gives the parity of any pair of bits exactly by comparing the two phases on a uniform superposition of their addresses with answer register $|-\rangle$. Read a final unpaired bit directly.
+\end{proof}
+
+\begin{proposition}[Full recovery from bit queries]\label{prop:full}
+Without any promise on $s(x)$, the optimal worst-case probability of recovering the class from $q$ quantum bit queries is
+\begin{equation}\label{eq:full}
+        2^{-h}\max_{b\in\K^m}\left|\{w\in\K^h\mid
+                             \wt(b+H^{\mathsf T}w)\le q\}\right|.
+\end{equation}
+Thus the quantum cost for success $2/3$ is $m/2+O(\sqrt m)$, while classical success above $1/2$ requires all $m$ bits.
+\end{proposition}
+\begin{proof}
+Formula~\eqref{eq:full} is the abelian coset identification formula~\cite[Theorem 7.1]{CP} specialized to these bit queries. We include the calculation to specify the oracle. Expand the final pure state as $\sum_{\wt(c)\le q}\chi_c(x)\psi_c$. Orthogonality gives $\sum_c\|\psi_c\|^2=1$. Average separately on $Hx=s$. Cross terms vanish unless the frequencies belong to one translate $b+C$. Thus the conditional density matrix is a sum of outer products of vectors
+\[
+      \phi_{s,b}=\sum_{\wt(b+H^{\mathsf T}w)\le q}
+                         (-1)^{w^{\mathsf T}s}\psi_{b+H^{\mathsf T}w}
+\]
+over one representative $b$ per translate. If the maximum count in~\eqref{eq:full} is $M$ and $E_s$ are the measurement effects, apply Cauchy--Schwarz to $\|E_s^{1/2}\phi_{s,b}\|^2$, losing at most $M$. Summing over $b,s$ and using $\sum_s E_s=I$ bounds uniform average success by $M/2^h$. Conversely take a maximizing $b$, superpose its allowed $w$ uniformly and query the phase of $b+H^{\mathsf T}w$ against $x$, padding with dummy calls. A Hadamard transform on $w$ gives success $M/2^h$ for every $x$. This statement uses unrestricted computation between queries.
+
+For every $b$, the weight in~\eqref{eq:full} over uniform $w$ has mean $m/2$ and variance $m/4$, by distinct nonzero columns of $H$. Chebyshev's inequality gives both asymptotic bounds. In a classical decision tree querying fewer than $m$ bits, under uniform input a missing coordinate toggles a nonzero column of the syndrome while preserving the leaf. Hence the average success is at most $1/2$.
+\end{proof}
+
+\begin{example}[A finite check]\label{ex:small}
+Use $m=12$ and $h=4$, choosing the columns of $H$ to be the four-bit expansions of the integers $4$ through $15$, least significant bit first. This smaller example uses a different rate but satisfies all the hypotheses on the columns, with $d=6>h+1$. Indeed the length-fifteen list of all nonzero columns has weights eight and pairwise support intersections of size four. Removing $1,2,3$ deletes at most two ones of any word since the three columns sum to zero. For $k=2$ and $w$ selecting the low bit, the ranks in~\eqref{eq:two} are $1517$ and $1519$. The informative bit of the rank has position one. Enumerating the counts in~\eqref{eq:full} gives success $10/16$ at five queries, $15/16$ at six, and certainty first at eight. The accompanying program also builds the actual block matrices, independently of~\eqref{eq:rank}.
+\end{example}
+
+\begin{corollary}[Cost of implementing a rank query]
+An exact implementation of the coherent oracle of Theorem~\ref{th:cost} from raw bits, even just on the described two-slice addresses, takes $\Omega(m)$ quantum bit queries. Reading the $m$ bits and reversing this computation after computing the desired rank gives $O(m)$ queries.
+\end{corollary}
+\begin{proof}
+Use it once to recover the syndrome, then apply Proposition~\ref{prop:full}. The upper bound is reversible table evaluation with the bits retained until the answer has been copied.
+\end{proof}
+
+\section{Constant depth with measured outputs}\label{sec:depth}
+
+Use arbitrary one-qubit gates and Toffoli gates of unbounded control arity. Gates within a layer have disjoint supports. Between a fixed number of Toffoli layers arbitrary layers of one-qubit gates are allowed. There is one copy of the specified classical input in the computational basis. Total width is polynomial in the table length. Ancillas start in zero, one output qubit is measured at the end, and all other final states are unrestricted. We also allow a polynomial-size input-independent quantum advice state. There is no intermediate measurement, postselection or primitive fanout. The circuit may depend on the size, fixed matrices, class pair and reference. We call this the single-output model.
+
+The table may be prepared from one copy of $x$ at constant additional depth. Indeed the bounded number of copies in Lemma~\ref{lem:encoding} is generated by disjoint binary trees of controlled NOT gates. They act on computational-basis inputs with fresh zero targets. Fixed bits need only single-qubit gates. These copies are charged to the width.
+
+\begin{lemma}[Direct consequence of localization]\label{lem:loc}
+Let $p(x)$ be the probability of any fixed product-projection outcome after such a circuit, including the preparation just described. For every fixed $0<\alpha<1$ and all sufficiently large $m$,
+\[
+  \left|\E_x\,\chi_c(x)p(x)\right|\le e^{-m^\alpha}
+               \qquad\text{if }\wt(c)\ge m/5,
+\]
+where $x$ is uniform on the entire cube. Consequently this bounds the advantage for predicting any prescribed nonzero linear bit of $s(x)$ under uniform input, including the choice between the two values of~\eqref{eq:two} for a prescribed $w\ne0$.
+\end{lemma}
+\begin{proof}
+The external input is~\cite[Theorem 2, (2.4), p.~5]{OAI}. A count is a sum, over a subset of qubits, of one-qubit projections orthogonal to chosen unit vectors. A product projection fixes one unit vector on each qubit of a subset and is the identity elsewhere. For fixed reflection depth and $0\le\sigma<\tau$, the bound for all sufficiently large total widths $n$ is
+\[
+       \big\|[M\ge n^\tau]\,U A U^\dagger[M=0]\big\|
+               \le \exp(-n^\sigma)
+\]
+for every count $M$, product projection $A$ and allowed $U$. The gate layers there use disjoint reflections about product projections interleaved with local unitaries. A Toffoli is the reflection with all controls fixed at one and target fixed at $|-\rangle$. The model is closed under inverse, so use $U$ equal to the inverse of our circuit.
+
+Pad by idle wires to $n=m^C$ with a fixed positive integer $C$ sufficiently large. Choose $\sigma=\alpha/C$ and $\sigma<\tau<1/C$. For a pure auxiliary state $\psi$ and a Hadamard basis vector $\xi_b$ on the $m$ inputs, count mismatches from its factors only on the input register. The states $\xi_b\otimes\psi$ and $\xi_{b+c}\otimes\psi$ have counts zero and $\wt(c)\ge n^\tau$ eventually. The transition between them for $UAU^\dagger$ is bounded as above. Averaging over $b$ gives the stated coefficient because
+\[
+        \E_b(-1)^{b^{\mathsf T}(x+y)}=\one_{\{x=y\}}.
+\]
+This is the character argument of~\cite[Section 6, (6.1)--(6.2)]{OAI} with a general mask and an uncounted auxiliary register. Mixtures follow by linearity. Each nonzero syndrome bit has mask $H^{\mathsf T}w$ of weight at least $d$, and it is balanced.
+\end{proof}
+
+For two \emph{fixed} syndromes, expanding a conditional average as a sum over all $2^h$ masks would lose the estimate. We use an operator approximation that controls arbitrarily sparse input laws.
+
+\begin{theorem}[Comparison of two classes]\label{th:depth}
+In the single-output model, fix the depth and polynomial width bound and $0<\alpha<1$. Uniformly over $s,t\in\K^h$ and all sufficiently large $m$,
+\begin{equation}\label{eq:indist}
+   \left|\Pr(1\mid Hx=s)-\Pr(1\mid Hx=t)\right|\le 2e^{-m^\alpha}
+\end{equation}
+when the law within each class is uniform. The same estimate holds between any two mixtures of these laws. With equal priors, success in distinguishing the two laws is at most $1/2+e^{-m^\alpha}$.
+\end{theorem}
+\begin{proof}
+Apply Sun and Wang~\cite[Definition 2.2 and Theorem 1.2]{SW}, whose localization input is~\cite[Theorem 2]{OAI}. Write $\ell\ge1$ for the fixed number of disjoint Toffoli layers including preparation. Their designated register is the $m$ original input qubits. All other qubits, including the initialized table workspace, form the auxiliary register. For total width between $m$ and $m^C$, any fixed $0<\alpha<1$ and $\eta>0$, their theorem gives a Hermitian operator within operator norm $e^{-m^\alpha}$ of the conjugated output projection, of Pauli degree on the designated register at most
+\[
+                     m^{1-(1-\alpha)2^{-\ell}+\eta}.
+\]
+Take $\eta=(1-\alpha)2^{-\ell-1}$. The degree is eventually below $d$. Evaluation on $|x\rangle\langle x|\otimes\sigma$ for the fixed auxiliary state gives a polynomial of this degree in $x$. Indeed only identity and diagonal Pauli factors can contribute on the input qubits, each nonidentity such factor contributing a sign. The operator norm bound is pointwise in $x$. The polynomial has identical means on all classes by the character calculation of Theorem~\ref{th:pair}. Two approximation errors give~\eqref{eq:indist}. Convexity proves the mixture assertion.
+\end{proof}
+
+The theorem applies to isomorphism with a reference of class $s$ against any alternative class. It also applies to distinguishing $a$ from $1-a$ in Theorem~\ref{th:metric}, using the table for $N_x^a$ and the fixed reference $N_y$ with $Hy=s$. This proves the circuit part of Theorem~\ref{th:summary}. In particular no fixed positive worst-case advantage is possible, even for these strictly positive distances. For example, the two allowable additive error intervals are disjoint at error below $(1-2a)/2$. A two-sided multiplicative guarantee in $[d/\lambda,\lambda d]$ for a distance $d$ separates the promises when $\lambda^2<(1-a)/a$. A numerical output implies such a decision only when the threshold readout fits the model.
+
+\begin{corollary}[Several measured bits]\label{cor:several}
+Fix $0<\beta<1$. If at most $m^\beta$ output qubits are measured in the computational basis with unrestricted classical processing of those outcomes, then the conclusion on success holds for every fixed $0<\alpha<1$ and all sufficiently large $m$.
+\end{corollary}
+\begin{proof}
+Choose $\alpha'$ strictly between $\max(\alpha,\beta)$ and one. Any particular outcome can be tested by one more Toffoli layer on a fresh target after local bit flips. Apply~\eqref{eq:indist} with $\alpha'$ to each such event and sum over at most $2^{m^\beta}$ outcomes. The total variation bound absorbs this factor. Reading $m$ designated entries and processing them without restrictions recovers the syndrome, so this argument cannot extend to every output length.
+\end{proof}
+
+\paragraph{Two sources of error.}
+Choose the packing $\mathcal S$ after Proposition~\ref{prop:labels}. Changing at most $\lfloor m/256\rfloor$ data bits to make a new word $x'$ leaves $s(x)$ uniquely determined by $s(x')$, by the triangle inequality for~\eqref{eq:rho}. Even if the observed module is then perturbed within $\di<1/2$ of $N_{x'}$, Theorem~\ref{th:noise} recovers $s(x')$ and nearest-class search recovers the original class. This uses no bound on computation outside the queries. In the raw presentation, errors chosen independently of $x$ conditional on its intended class give a mixture of uniform syndrome laws, so Theorem~\ref{th:depth} still applies to distinguishing intended classes. Adversarial bit errors correlated with the representative can change the law. These statements concern changes of data labels and metric noise separately. One changed data bit can already change the exact module by distance one.
+
+\paragraph{Why a literal parity encoding would fail.}
+Between two different classes of $\mathcal S$ every pair of words differs at more than $m/128$ coordinates. Suppose one encodes the parity of $n$ free bits into these two classes by producing a valid table, with each table bit depending on at most $b$ free bits. Extract one designated occurrence of each $x_i$. At any input, flipping any free bit must change more than $m/128$ extracted coordinates. Counting possible incidences gives $nm/128<bm$. Thus this route cannot use bounded $b$ and growing $n$. The distance of the classes is essential to this obstruction.
+
+\begin{proposition}[A change of bases]\label{prop:basis}
+Use the same diagrams, still with one complete table as input. There are alternative bases fixed independently of the unknown word in the specified coordinates such that for $k\ge3$ any two prescribed distinct classes can be distinguished exactly in $\QAC$. For $k\ge4$, comparison of the class with a fixed reference is exact without a two-class promise.
+\end{proposition}
+\begin{proof}
+At each ambient grade apply a fixed invertible change of coordinates taking both $u$ and $z$ to vectors of weight at least $D-1$. There are two independent such vectors, for instance the all-ones vector and that vector with one entry removed. Tensor the change of coordinates. In the inclusion from $p_i$ into $q_i$, the column for $v_i(x)\otimes u^{\otimes(k-1)}$ now has at least $(D-1)^k$ entries equal to $x_i$ or its complement. The locations and negations are public. This supplies $\Omega_k(m^k)$ copies of each input bit with no copying gates.
+
+By Grier, Morris and Wu~\cite[Theorem 12, pp.~18--19]{GMW}, exact middle weight on an even input of length $2n$ needs at most $O(n^2)$ classical copies in their constant-depth construction. Appending $1^{n-j}0^j$ to a string of length $n$ turns weight $j$ into middle weight. Running the tests for odd $j$ on disjoint copies and taking OR gives parity with $O(n^3)$ copies and polynomial width. A constant factor more copies costs constant depth on basis inputs. One syndrome character separates a prescribed pair. Testing all $h$ basis characters and taking their conjunction after correcting for the reference uses $O(m^4)$ copies. The tests are exact on these inputs, so the output bits can be combined unitarily.
+\end{proof}
+
+The two presentations are related by fixed local changes of vector-space bases, which need not be implementable in constant depth on a single copy of a binary table. This is a promise-family upper bound in the indicated coordinates. A circuit required to work in arbitrary bases is still subject to Theorem~\ref{th:depth}.
+
+
+\section{A quantitative depth bound}\label{sec:quant}
+
+We now use a further manuscript input, Jeronimo's uniform version of product-projection localization~\cite[Theorem 4.1]{J}. The parity theorem of that paper does not by itself compare the two sparse laws here. We combine the uniform estimate with the auxiliary projection method of Sun and Wang~\cite[Section 3]{SW}. We state the approximation with an explicit dependence on the number of gates and on a varying depth. This step is independent of the cost bounds for rank probes.
+
+\begin{theorem}[An approximation on designated inputs]\label{th:quant}
+Consider a circuit with $m$ designated qubit inputs, $G$ Toffoli gates in $a\ge1$ layers and arbitrary interspersed one-qubit unitaries. The auxiliary register may have any finite number of qubits. Put
+\[
+ N=m+1+(G+1)^a,\qquad L_*=\log(10N),\qquad s_0=\lceil v+\log(2a)\rceil
+\]
+for $v\ge1$, using natural logarithms. There is an absolute $K$ such that, for all sufficiently large $m$, the conjugated one-qubit output projection has an approximation in operator norm within $e^{-v}$ of Pauli degree on the designated register at most
+\begin{equation}\label{eq:qt}
+        m^{1-2^{-a}}s_0^{2^{-a}}(K L_*)^{K a}.
+\end{equation}
+Pauli degree counts the maximum number of nonidentity designated slots in a Pauli expansion, with arbitrary operators as coefficients on the other register. The approximation works simultaneously for all auxiliary states.
+\end{theorem}
+
+\begin{proof}
+Write $X$ for the designated register. Keep its sites and the measured site separate. Group all other qubits by their lists of incident gates, giving at most $(G+1)^a$ further sites. Each list records the incident gate or absence in each layer. A gate now has the form $I-2Q$ for a product $Q$ of orthogonal projections on its sites. The single-site unitaries before, between and after the layers are allowed to be arbitrary. Pad by idle sites to $N$. These operations are as in~\cite[Section 3.1 and Proposition 7.3]{J}. At the end, compressing any idle sites to a fixed vector preserves the approximation bound and the degree.
+
+The input from~\cite[Theorem 4.1, (4.1)]{J} is the following uniform estimate. For $i\ge1$ define
+\[
+       H_1=C_0 L_*,\qquad H_{i+1}=C_0 L_*^9 H_i^2 ,
+\]
+where $C_0\ge1$ is absolute. For all sufficiently large $N$, every circuit $V$ of depth at most $i$ on $N$ sites as above, every product projection $J$, every count $D_*$ of failures of single-site tests and every integer $R\ge0$ satisfy
+\begin{equation}\label{eq:uni}
+ \|[D_*\ge R]\,V J V^\dagger[D_*=0]\|
+              \le \exp(3L_*^2-R/H_i).
+\end{equation}
+Here $D_*=\sum_l(I-Q_l)_l$ with $Q_l$ arbitrary local orthogonal projections. This uses the inverse circuit in the source's convention for the conjugation. Arbitrary finite local dimensions are essential to grouping the sites.
+
+\paragraph{Parameters.}
+Choose $K\ge\max(100,C_0)$ and write $A_*=K L_*$. The result holds by exact expansion if~\eqref{eq:qt} is at least $m$. Otherwise
+\begin{equation}\label{eq:regime}
+           \log(m/s_0)>K a2^a\log A_* .
+\end{equation}
+For $j=1,\ldots,a$ let $i=a-j$ be the depth remaining after removing the next layer from the output end. Set
+\[
+   R_i=\left\lceil(3L_*^2+80m)H_{\max(1,i)}\right\rceil,\qquad
+   s_j=\left\lceil 500L_*^2\sqrt{R_i s_{j-1}}\right\rceil.
+\]
+The recurrence for $H$ gives $H_{\max(1,i)}\le A_*^{6\cdot 2^i}$, and~\eqref{eq:regime} gives $L_*^2\le m$. Hence
+\[
+  80m\le R_i\le m A_*^{7\cdot 2^i}\le m^2,\qquad
+       s_j\le A_*^{6\cdot2^i}\sqrt{m s_{j-1}}.
+\]
+The last inequality absorbs the ceiling using $501L_*^2\le A_*^2$. Iterating yields
+\begin{equation}\label{eq:budget}
+  \log(m/s_j)\ge 2^{-j}\log(m/s_0)-6j\,2^{a-j}\log A_* .
+\end{equation}
+Thus $s_0\le s_j<m/10$ for every $j$, and $s_a$ is bounded by~\eqref{eq:qt}. Choosing $R_i$ at the remaining depth is important. In the last expression the sum is proportional to $a$ when $j=a$.
+
+\paragraph{An auxiliary projection.}
+Fix a step with remaining circuit $V$ of depth $i$, put $R=R_i$, and take any product projection $[D_*=0]$. Set
+\[
+       F=V^\dagger[D_*=0]V,\qquad B=V^\dagger[D_*\ge R]V .
+\]
+For each Pauli string $\sigma$ on $X$, extended by identity, expansion into at most $2^m$ signed product projections and~\eqref{eq:uni} give
+\[
+             \|B\sigma F\|\le 2^m e^{-80m}\le e^{-79m}.
+\]
+This also works at depth zero by padding. Define $T=4^{-m}\sum_\sigma \sigma F\sigma$. In the Pauli expansion all nonidentity terms cancel in pairs by anticommutation, leaving $T=I_X\otimes T'$. Moreover $T\succeq 4^{-m}F$ by the identity term, and $\|BTB\|\le e^{-158m}$ by squaring the last estimate. For $\Pi=[T\ge e^{-80m}]$ these inequalities give
+\begin{equation}\label{eq:cut}
+    \|(I-\Pi)F\|^2\le4^m e^{-80m},\qquad
+    \|B\Pi\|^2\le e^{80m}e^{-158m}.
+\end{equation}
+In particular $\Pi$ acts only on the auxiliary register. This is the separating projection of~\cite[Lemma 3.6]{SW} with different numerical thresholds.
+
+\paragraph{Replacing an arbitrary product test.}
+Write $s=s_{j-1}$. Use the polynomial
+\[
+ q(y)=\prod_{b=1}^{s}(1-y/b)\,
+ \frac{T_t((R+s-2y)/(R-s))}{T_t((R+s)/(R-s))},
+ \qquad t=\left\lceil10\sqrt{Rs}\log(2R)\right\rceil,
+\]
+where $T_t$ is the Chebyshev polynomial of the first kind. Here $s<R/2$. We have $q(0)=1$ and $|q(n)|\le e^{-20s}$ at integers $1\le n\le R$. Indeed the first $s$ integers are roots. On $[s,R]$ the numerator polynomial $T_t$ has magnitude at most one and the product of linear factors is bounded by $R^s$. The denominator is at least $\frac12\exp(2t\sqrt{s/R})$ by the hyperbolic cosine formula and $\operatorname{arctanh}(z)\ge z$ for $0\le z<1$.
+
+For $q(y)=\sum c_n y^n$ use the submultiplicative norm $\sum |c_n|N^n$. The affine input to $T_t$ has norm at most $3+4N/R$. The three-term recurrence for $T_t$ bounds its composed norm by $(10N)^t$, since $2(3+4N/R)+1\le10N$ here. Each root factor costs at most $1+N$. Consequently
+\[
+ \deg q\le s+t\le s_j,\qquad
+   \sum |c_n|N^n\le e^{(s+t)L_*}\le e^{s_j/2}.
+\]
+For the last estimate use $R\le m^2$, so $\log(2R)\le 2L_*$. The count is a sum of $N$ commuting local projections, hence $q(D_*)$ is a combination of product projections of support at most $s_j$, with this same absolute coefficient bound.
+
+Since $F$, $B$ and $Q=V^\dagger q(D_*)V$ commute, split the error between $F$ and $\Pi Q\Pi$ at $B$. Equations~\eqref{eq:cut} and the polynomial bounds imply
+\[
+ \|F-\Pi Q\Pi\|
+ \le 2\|(I-\Pi)F\|+e^{-20s}+\|B\Pi\|^2\|Q\|
+ \le 2e^{-38m}+e^{-20s}+e^{-78m+s_j/2}\le e^{-15s}.
+\]
+The split is applied inside the two copies of $\Pi$. It requires no commutation of $\Pi$ with the count.
+
+\paragraph{Removing a layer.}
+Throughout the iteration keep a sum of conjugated product projections for the remaining circuit, with each term multiplied on the two sides by auxiliary contractions. At step $j-1$ require support at most $s$ for each product projection and total absolute coefficient at most $e^s$. Initially the output projection has support one. Conjugating a product projection past the next layer gives product projections with total absolute coefficient at most $36^s$, as in~\cite[(4.4)]{J}. For completeness, absorb adjacent local unitaries. At most $s$ disjoint gates touch the support. Expanding the two sides of each reflection costs at most $9^s$ in total. Off the original support all local factors remain projections. On it each local contraction is a combination of projections of total absolute coefficient at most four. Indeed decompose its real and imaginary Hermitian parts into positive and negative parts, each a positive contraction and hence a convex combination of projections by spectral decomposition.
+
+The absolute coefficient sum after this expansion is at most $e^{5s}$. Replace each resulting $F$ by $\Pi Q\Pi$ as above. Absorb $\Pi$ into the existing auxiliary contractions, in their given order. The error at this step is at most $e^{-10s}$ and the new coefficient sum is at most $e^{5s+s_j/2}\le e^{s_j}$. This verifies the induction, with total error at most $a e^{-10s_0}\le e^{-v}$. At termination only one-site gates remain, so each product test has Pauli degree at most $s_a$ on $X$. Auxiliary contractions leave that degree unchanged. Taking the Hermitian part if necessary preserves both bounds. Equation~\eqref{eq:budget} completes the proof.
+\end{proof}
+
+\begin{corollary}[Gates and growing depth]\label{cor:growth}
+Fix $k$, $0<\alpha<1$, and the two-class distributions of Theorem~\ref{th:depth}. Allow any finite input-independent quantum advice in the same single-output model. For success greater than $1/2+e^{-m^\alpha}$ the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item At each fixed depth the number of Toffoli gates is at least $\exp(m^c)$ for some $c>0$ depending only on that depth, $k$ and $\alpha$.
+\item With at most $\exp((\log m)^\gamma)$ such gates, for any fixed $\gamma\ge1$, the depth is at least
+\[
+        \log_2\log m -2\log_2\log\log m-O_{k,\alpha,\gamma}(1).
+\]
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Include table preparation, adding $O_k(1)$ layers and $O_k(m)$ Toffoli gates. Use $a,G$ for the resulting parameters. We may assume $a\le\log m$ since otherwise the second claim holds immediately. Apply Theorem~\ref{th:quant} with $v=m^\alpha$. A degree below $m/5$ would give identical means of the approximant, as in Theorem~\ref{th:depth}. Thus~\eqref{eq:qt} is at least $m/5$. Taking logarithms yields
+\[
+           (1-\alpha)\log m \le O(a2^a\log(K L_*)).
+\]
+Here $s_0\le 2m^\alpha$ eventually. For fixed $a$ this forces $L_*$ to grow at least as a positive power of $m$, and $L_*=\log(10(m+1+(G+1)^a))$ gives (i). In (ii) we have $\log(K L_*)=O_\gamma(\log\log m)$. If $a\ge\log_2\log m$ the conclusion follows. Otherwise $a=O(\log\log m)$, yielding $2^a=\Omega_{\alpha,\gamma}(\log m/(\log\log m)^2)$. Subtract the constant preparation depth.
+\end{proof}
+
+\subsection{A logarithmic order threshold in the displayed bases}
+
+The upper and lower estimates above answer another question. Keep the sparse basis convention of Lemma~\ref{lem:encoding}, supply a single table of the $k$th power, and let $k$ grow. Charge polynomial circuit size in the actual table length, which can now be superpolynomial in $m$. The mathematical class remains intact at every order. Its presentation supplies increasing redundancy.
+
+\begin{theorem}[Order needed at constant depth]\label{th:order}
+In the preceding convention, consider the two-class test of Theorem~\ref{th:depth}, including its fixed positive-distance variant. For a circuit of fixed Toffoli depth $a\ge1$, polynomial gate count in the table length and average advantage at least a fixed $\eta>0$, it is necessary that
+\begin{equation}\label{eq:order}
+        k\ \ge\ \frac{\log_3 m}{2^a-1}-O(\log\log m).
+\end{equation}
+The implicit constant may depend on depth, gate bound and advantage. For advantage greater than $e^{-m^\alpha}$ at fixed $0<\alpha<1$, the same bound holds with $1-\alpha$ multiplying the leading term. For the upper bound, $k\ge\lceil3\log_3 m\rceil$ suffices for an exact constant-depth test of a prescribed pair. At $k\ge\lceil4\log_3 m\rceil$ exact comparison with a fixed reference works without a two-class promise. The upper bounds refer to the displayed tables, with circuits depending on the promise family.
+\end{theorem}
+\begin{proof}
+Each matrix from a data source to an ambient grade has one occurrence of $x_i$ and two constant ones before tensoring. Thus its $k$th power has exactly $3^k-2^k$ entries displaying $x_i$, by counting nonzero entries at one and at zero. There are only a bounded number of such matrices per label, uniformly in $k$. All other entries are constant. The exact upper bounds now follow by the disjoint-copy calculation in Proposition~\ref{prop:basis}, using only a constant factor of additional copying if necessary.
+
+For the lower bound it suffices to consider $k\le4\log_3 m+1$. Designate the $M$ variable wires of the supplied table itself, with $m\le M\le C m3^k$ for an absolute $C$. Put all fixed bits in the auxiliary register. Apply Theorem~\ref{th:quant} with input length $M$, without any preliminary copying layers. Its norm estimate holds on the entire designated cube, including the subcollection of consistent repeated entries. On substituting the repeated variables $x_i$ in the diagonal of the approximant, the polynomial degree cannot increase. Choose $v=\log(2/\eta)$ for the fixed advantage case. In the other case choose $v=m^\alpha$. We obtain the necessary inequality
+\[
+        m/5\ \le\ M^{1-2^{-a}}s_0^{2^{-a}}(K L_*)^{K a}.
+\]
+Indeed a smaller degree gives identical conditional means. Since the table length is at most $m^{O(k+1)}$, the polynomial gate bound gives $L_*=O((\log m)^2)$ for fixed $a$. Taking logarithms and using the bound on $M$ now gives~\eqref{eq:order} and the stated variant. This proves an order threshold up to constant factors. No optimal leading coefficient is asserted.
+\end{proof}
+
+\section{A fixed complex with variable vertex grades}\label{sec:top}
+
+A hardness statement about matrix inputs need not survive conversion to filtrations. Here a birth-grade encoding can be arranged with the same bounded number of appearances of each bit. We give details because the number of changed bits of a binary grade is relevant for the circuit model.
+
+\begin{theorem}\label{th:top}
+For each fixed $k$ and fixed rational $0\le a<1/2$ there is a family of finite two-dimensional simplicial complexes of polynomial size in $m$, one complex per size, with two scalar functions on the vertices. At each parameter take the induced subcomplex on the vertices at or below both thresholds. The degree-one persistence module over $\K$ is $N_x^a$. With public coordinate tables and binary indices for the vertex grades, each variable bit is $x_i$ or its complement, with between one and $O_k(1)$ appearances per $i$. Thus the bit-query and circuit lower bounds of Sections~\ref{sec:bits}--\ref{sec:quant} hold for this filtration input at fixed order.
+\end{theorem}
+\begin{proof}
+Use the refined finite grid of Lemma~\ref{lem:encoding}, adding the next coordinate on each side so that the boundary beyond the support has zero fibre. Use rank indices starting at zero on both axes. For every basis vector at every active grid grade $g$ introduce a circle at grade $g$, sharing a basepoint born at the least grid grade. For every cover $g\to g'$ from an active grade and each of its basis vectors introduce, at $g'$, the relation identifying this generator with its prescribed image in the circle generators at $g'$. A zero image kills the generator. Relations are imposed by attaching disks along the circle words, using the source once and each selected target once. Signs are immaterial over $\K$.
+
+At a grade $t$ the resulting first homology is exactly the stipulated fibre. There is a map to that fibre taking each generator to its image at $t$. The relations respect it by functoriality. Conversely each generator reduces along any saturated path to its prescribed vector at $t$ or to zero at the first inactive grade. The generators at $t$, when present, therefore give the inverse. This description commutes with all transitions. Above the upper boundary, before the additions below, clamping gives zero first homology.
+
+Every variable relation depends on just one $x_i$. Include a disk for each of its two possible words. Give the selected one its ordinary grade $g'$ and the other the grade obtained from $g'$ by adding $2^j$ to its first index, where $2^j$ exceeds every index of the original grid. Extend the public coordinate table there by increasing values beyond the old boundary. At and above any late attachment grade the old first homology already vanishes, so these additional relations have no effect on it. Each choice therefore varies just one high binary digit in the ordinary description of each of the two grades.
+
+For a simplicial version take each circle to be the boundary of a triangle, with private vertices off the common basepoint. If a disk word traverses successive vertices $b_i$ in cyclic order, give it private vertices $c_i$ and a private cone point $o$. Add the triangles
+\[
+  [b_i,b_{i+1},c_{i+1}],\qquad
+  [b_i,c_i,c_{i+1}],\qquad [o,c_i,c_{i+1}]
+\]
+and their faces, with cyclic indices. This is the mapping cylinder of the boundary walk capped along its new polygon. Consecutive old vertices are distinct and all new polygon vertices are private. Thus the only identifications on the old boundary are exactly those of the prescribed walk, even when it revisits the basepoint. Give every new simplex the disk grade and keep the older face grades. All face inequalities hold. The variable disk words have length $O_k(1)$ by the column sparsity of data arrows in Lemma~\ref{lem:encoding}. Fixed words can be longer but their total length is polynomial for fixed $k$. Each $i$ changes only boundedly many new simplices and at least one, by the cover from a data cell to an ambient neighbour. In the refined grid such a cover exists along any path from $p_i+a$ to $q_i+a$.
+
+Finally take one barycentric subdivision. Give the vertex for each nonempty simplex its birth grade. The induced lower-star subcomplex at every parameter is precisely the subdivision of the earlier subcomplex there. The two scalar functions are the two grade coordinates. Each simplex contributes one vertex record, preserving the asserted number of occurrences. The underlying complex and both lists of possible grades are independent of $x$.
+\end{proof}
+
+The construction specifies first homology. It imposes no constancy claim on second homology, and the vertex functions need not arise from Euclidean distances. A query to the filtration is a query to one bit of a vertex record. A query to an arbitrarily large block of vertex data has a different price.
+
+\section{What can be done with forests}\label{sec:forest}
+
+\begin{proposition}[An obstruction in degree zero]\label{prop:nozero}
+For large $m$, no $N_x$ in the main family at any positive power is ordinary or reduced degree-zero homology of a filtration, even on just the first three layers of its active band.
+\end{proposition}
+\begin{proof}
+Identify the ambient component sets along the path of $q_i$ and $t_i$. The arrows on this path must induce isomorphisms, hence bijections of component sets in either convention. Every data source must map injectively on components, since a collision kills the difference of two distinct basis vectors. In ordinary degree zero its image therefore spans a coordinate subset of size $2^k$ in one common basis. In reduced degree zero its image consists of all vectors of coefficient sum zero on a subset of size $2^k+1$.
+
+The data images have common intersection of dimension one and every pair already has this same intersection. In the ordinary case all coordinate subsets share one element and are disjoint outside it. In the reduced case the common intersection of the underlying subsets has two elements, since the zero-sum subspace on an intersection is the intersection of the zero-sum subspaces. Again the remaining elements are disjoint. It follows in either case that the span on any nonempty $I$ has dimension $1+(2^k-1)|I|$. For reduced homology use differences from one common element as basis vectors. Since $h\ge2$, some nonzero $w$ satisfies $w^{\mathsf T}s(x)=0$. Its support test in~\eqref{eq:rank} contradicts the asserted dimension by exactly $k$.
+\end{proof}
+
+The degree-zero problem still admits an exact obstruction if the common generalized rank requirement is dropped. The following construction replaces a long forward composite by a path with alternating directions.
+
+\begin{proposition}[A full generalized rank on forests]\label{prop:forest}
+For $n$ free bits there are planar filtrations by forests giving either of two classes of degree-zero modules. The assertions hold in ordinary and reduced homology over any field and at every fixed positive pointwise power $k$. The classes have distance $1/2$, equal ranks at every comparable pair and isomorphic restrictions after omitting any one of the distinguished path grades on the integer grid. The generalized rank on the whole path distinguishes them. With all comparable matrices in the indicated binary encoding, the optimal classical and quantum bit-query counts for any positive advantage are $n$ and $\lceil n/2\rceil$. The fixed-depth single-output obstruction follows directly from~\cite[Theorem 1]{OAI} without operator approximation.
+\end{proposition}
+\begin{proof}
+Take minima $p_i=(i,n+2-i)$ for $0\le i\le n+2$ and maxima $q_j=p_{j-1}\vee p_j$ for $1\le j\le n+2$. Start with a base vertex everywhere. Each internal minimum adds a pair of vertices labelled $0,1$, and each endpoint minimum adds just one vertex. At $q_{i+1}$, for $1\le i\le n$, include the two neighbouring pairs and match vertex $b$ of pair $i$ by an edge to vertex $b\oplus x_i$ of pair $i+1$. At $q_1,q_{n+2}$ join the endpoint vertex to vertex zero of its neighbour. At every nonnegative integer grade of coordinate sum at least $n+4$, and also at $(0,n+3)$ and $(n+3,0)$, include the full graph of all these edges and vertices together with two edges from the base to pair one. This graph is a tree because the matchings make two disjoint paths before adding the endpoint and base edges. Elsewhere take the union prescribed by the minima and the base. These are inclusions. Use the floored extension. The full tree can appear at several incomparable grades. Record the finite table on $[0,n+3]^2$ and the constant exterior rule.
+
+The reduced module has only the displayed path of nonzero grades. Use differences from the base component, labelling the two non-base components of a matching by the left pair, and those at each end by the neighbouring pair. Along the internal path the matrices are identities and swaps. The endpoint lines, transported to the same two-space, coincide for even parity and are distinct coordinate lines for odd parity. All arrows are inclusions after transport, so the generalized rank on the whole path is one or zero respectively. The same computation works on every positive power. Consecutive coordinate permutations identify any two instances of the same parity. On each path segment missing at least one endpoint constraint such permutations can be chosen freely starting at the remaining endpoint, if any. Deleting any path grade leaves just such segments.
+
+Ordinary homology adds the constant summand on the base. Thus at power $k$ the full generalized rank becomes $2^k$ or one by the direct sum expansion. All comparable-pair ranks are fixed. Any delay below $1/2$ induces an isomorphism on the integer diagram by the returns inside the same cells. At delay $1/2$ use zero on every term with a reduced factor, since all diagonal unit shifts kill that factor. Use the identity on the constant term when present.
+
+Every nonconstant entry of the full table is a bit or its complement with bounded multiplicity depending on $k$, and each bit can be read. In particular all long maps involving a reduced factor are zero. The query proof of Theorem~\ref{th:pair} applies to the two parity classes. A bounded number of disjoint copying layers transfers the measured-output lower bound of~\cite{OAI}. With arbitrary finite advice and quasipolynomial gate count as in Corollary~\ref{cor:growth}, the sharper depth $\log_2\log n-\log_2\log\log n-O(1)$ for this particular test at fixed positive advantage follows directly from~\cite[Theorem 1.3]{J}.
+\end{proof}
+
+\section{When an arbitrarily small perturbation changes the cost}\label{sec:small}
+
+The noise stability of the costs in Theorem~\ref{th:cost} is special to that construction. Even a dimension cap of two permits a very different behaviour. We retain the oracle of Definition~\ref{def:oracle}, now over $\F_5$. Let an integer length bound $\tau$ limit the number of fibre or dual factors in each external word, including a one-dimensional factor at full length one. It does not change the expanded cost.
+
+\begin{theorem}[A discontinuous coherent cost]\label{th:small}
+For every $m\ge1$ there are $2^m$ planar modules over $\F_5$ of maximum dimension two on $14m$ nonzero integer grades, extended by floors. At each positive pointwise power their generalized ranks agree after every finite connected pullback. At even powers all classes become one. At every odd power $k$ they have pairwise distance one and a common midpoint. For identification at an odd power with success $2/3$, these costs are optimal up to absolute constants.
+\[
+\begin{array}{lll}
+\toprule
+\textnormal{Promise} & \textnormal{Classical} & \textnormal{Coherent}\\
+\midrule
+\textnormal{Exact, word length at most }\tau\ge1 & \Theta(m) & \Theta(\lceil m/\tau\rceil)\\
+\textnormal{Exact, unrestricted length} & \Theta(m) & 2\\
+\textnormal{Noise of radius }0<r<1/2,\ \dim\le2^k & \Theta(2^k m) & \Theta(2^k m)\\
+\bottomrule
+\end{array}
+\]
+Here the noise promise is $\di(Y,M)\le r$ for an unknown power $M$ at the specified odd order. The noisy lower bound already holds with finite-grid constructible perturbations and unrestricted word length. The upper bound uses only scalar blocks, even on the open ball $\di(Y,M)<1/2$.
+\end{theorem}
+
+\begin{proof}
+Let $\lambda=2\in\F_5$, so $\lambda^{-1}=-\lambda$. For $b\in\{0,1\}$ put
+\[
+        A_b=\begin{pmatrix}1&1\\1&(-1)^b\lambda\end{pmatrix}.
+\]
+Use the interval in the square $\{0,1,2,3\}^2$ obtained by removing $(0,0)$ and $(3,3)$. Its two minima are $p_0=(0,1),p_1=(1,0)$ and its two maxima are $q_0=(2,3),q_1=(3,2)$. The fibre at a grade dominating only one minimum is a line of that source type. At a grade dominating both minima and dominated by both maxima it is the plane. At the remaining grades it is a line of the sole maximum above it. Use equality within a type, inclusion by coordinate $i$ from source $i$ to plane, row $j$ of $A_b$ from plane to sink $j$, and entry $(j,i)$ for a direct source-to-sink comparison, with indices starting at zero. These prescriptions compose since a path through the plane evaluates the indicated matrix entry. Put zero outside.
+
+For $s\in\{0,1\}^m$ translate a copy of this construction with bit $s_j$ by $(5j,5(m-j))$ for each $1\le j\le m$. The copies are pairwise incomparable. Such arrays of independent local diagrams also occur in the companion work on level deletions~\cite[Section 2]{Del}. Here we need four one-dimensional endpoints with all four cross maps available. At power $k$ the middle space is $U=(\F_5^2)^{\otimes k}$. The two source vectors are independent and the two sink forms are independent. For the forms this follows by testing on powers of a dual basis. Write $B_b$ for their pairing matrix, obtained by taking the $k$th power of each entry of $A_b$.
+
+\paragraph{Equality of generalized ranks.}
+A connected pullback meeting zero has generalized rank zero. Otherwise it stays in one copy. If it uses only $U$, the maps are identities. In the remaining case choose any line vertex. The canonical map from the limit to the colimit factors through this line. Its rank is one precisely when a section can be nonzero there and a section of the reversed dual diagram can also be nonzero there. Indeed the latter condition tests that the line has nonzero image in the colimit, by dualizing the colimit.
+
+To test the first condition collapse each connected component of the $U$-vertices along their identity arrows. Eliminate its single vector variable as follows.
+\begin{itemize}
+\item With both incoming source types their independent vectors force all attached scalars to be zero.
+\item With just one incoming type the incoming scalars agree and every outgoing scalar is this value times the corresponding entry of $B_b$.
+\item Without incoming sources the outgoing scalars must agree within each sink type. These are all the constraints since the two sink forms are independent.
+\end{itemize}
+The remaining equations impose zero or identify scalars up to multiplication by entries of $B_b$ or their inverses. A chosen scalar can be nonzero exactly when its component contains no prescribed zero and every product of multipliers around a walk returning to its start is one. This follows by propagating a chosen nonzero value along a spanning tree. Changing $b$ inverts all the multipliers simultaneously, preserving this test. The reversed dual uses the transpose pairing with the same properties. Thus both conditions are unchanged.
+
+\paragraph{Even powers.}
+Here $B_0=B_1$. The pair of maps $\F_5^2\xrightarrow{J}U\xrightarrow{R}\F_5^2$ has $J$ injective, $R$ onto and $RJ=B_b$. Its isomorphism type fixing the endpoints is determined by $B_b$ and the dimensions. Indeed take the images under $J$ of a basis adapted to $\ker B_b$, extend the images of that kernel to a basis of $\ker R$, and lift a basis of a complement of $\im B_b$ by $R$. Together these give a basis of $U$ with the same maps on both sides. Thus the entire diagrams are isomorphic.
+
+\paragraph{Odd powers.}
+
+For a delay below one the first shift of any integer endpoint stays in the same cell. The return from each minimum is nonzero, even when the double shift reaches $U$. Thus a comparison must be invertible at the minima and, by the nonzero cross maps, at the maxima. The four entries of $B_b$ would then agree up to row and column scaling, which preserves the ratio of diagonal to off-diagonal products. This forces the two bits equal. For the upper bound, in each copy put $U$ at $t$ when $t-1/2$ and $t+1/2$ are both active, and zero elsewhere, with identities inside. This gives a common midpoint. Indeed if $p,p+1$ are active, $p$ is below both maxima and $p+1$ dominates both minima, using cell coordinates. The half-shift maps into and out of this new space are the source inclusion and the sink projection, using the identity for a full fibre and zero at exits. They are natural by order convexity and the prescribed arrows. The return on the original diagram is the structure map through $U$. For a nonzero return on the midpoint the intermediate original grade lies in the full region, so the return is the identity.
+
+\paragraph{Exact inputs.}
+For a nonempty subset $I$ form a single word with both source lines in each indicated copy and one output word with the corresponding sink lines. Use the difference of two blocks. The first matches the two lines in order within each copy. The second swaps them within each copy and has coefficient $\lambda^{k|I|}$. The resulting scalar is
+\[
+                   \lambda^{k|I|}\left((-1)^{\sum_{j\in I}s_j}-1\right).
+\]
+Its rank is precisely the subset parity. For the empty subset use the scalar zero. These probes have cost two at every length. Thus one coherent query recovers the entire word, as in Theorem~\ref{th:cost}. With length cap $\tau\ge2$, repeat on groups of at most $\lfloor\tau/2\rfloor$ bits. At $\tau=1$ test a copy by one scalar block matrix on the two input and two output lines, multiplying the bottom right map by $\lambda^{-k}$. The two ranks are one and two. This also gives the classical upper bound. Classically, a cost-$B$ query has at most $1+\lfloor B/2\rfloor\le 2^B$ answers. The decision-tree argument of Theorem~\ref{th:cost} gives the linear lower bound.
+
+For the quantum lower bound each nonzero word costs at least one, so a fixed query of cost $B$ and length cap $\tau$ has at most $B\tau$ endpoint factors. By Lemma~\ref{lem:paths}, its answer depends only on the bits at their copies. Internal cycles contribute fixed dimensions. Thus each matrix entry of the coherent rank oracle, as a function of $s$, has multilinear degree at most $B\tau$, even though different addresses use different sets of bits. By the same induction as in Theorem~\ref{th:pair}, total cost $B_{\rm tot}$ gives acceptance degree at most $2B_{\rm tot}\tau$. Correct identification permits predicting the parity of all $m$ bits, which requires degree at least $m$ by orthogonality. At least one nonconstant query is needed and it costs at least two.
+
+\paragraph{Perturbations.}
+For the upper bound shift every tested endpoint of the scalar block matrix by $1/2$. For an actual interleaving of delay $\epsilon<1/2$, the new blocks factor through
+\[
+            M[p_i+1/2+\epsilon,q_j+1/2-\epsilon].
+\]
+Both ends stay within the intended cells and the comparison exists because $q_j-p_i$ has both coordinates at least one. The common surjections and injections follow from returns inside these same cells as in Theorem~\ref{th:noise}. Thus the rank is unchanged, with cost at most $4\cdot2^k$ per bit.
+
+For the lower bound subdivide every one-dimensional cell into finitely many half-open squares of side at most $2r$. Add an independent summand of dimension $2^k-1$ supported with identity maps on each such square. The added diagram is killed by the shift $2r$, hence the new input is within $r$ of the original by extending the shifted identity by zero. Every active fibre now has dimension $2^k$. A nonzero word of positive length $l$ costs $2^{kl}\ge 2^k l$. The same degree argument bounds the acceptance degree by $2B_{\rm tot}/2^k$ at arbitrary length. The added summands, dimensions and subdivision grades are fixed independently of the bits. This proves the noisy lower bound.
+\end{proof}
+
+\begin{remark}[Two limits of the model]
+If one admits all pointwise finite-dimensional inputs, adding a separate singleton summand of dimension $2^k-1$ at each point of the one-dimensional cells gives the same lower bound already at interleaving distance zero. These inputs need not be constructible. Also, the exact cost-two query is not a cheap operation on raw matrices at fixed odd order. For $I$ the whole index set, its output on the displayed exact tables is parity. In any fixed binary encoding of the five field elements each variable occurs only a bounded number of times, and some coordinate distinguishes the two choices. Thus the parity argument of Theorem~\ref{th:pair} gives $m$ classical or $\lceil m/2\rceil$ quantum bit queries. The constant-depth obstruction for evaluating this one rank follows directly from~\cite[Theorem 1]{OAI}. The query describes a long tensor product even though both expanded spaces are lines.
+\end{remark}
+
+\section{Scope and checks}
+
+The answer-count bound and the character ranks are independent of all circuit theorems. Theorem~\ref{th:depth} relies on the stated manuscript inputs. The upstream scope note~\cite{Lean} describes the Lean localization and measured-output parity results. It supplies no formal verification of the persistence arguments or the Sun--Wang approximation used here. The stronger Corollary~\ref{cor:growth} additionally uses~\cite[Theorem 4.1]{J}. Our use of~\cite{OAI} requires only fixed depths.
+
+The accompanying program checks the explicit small code, the block ranks of Example~\ref{ex:small}, the integer weights in the counting argument and the simplicial boundary matrices of a small realization. These finite checks do not address asymptotic theorems.
+
+\paragraph{Remaining depth gap.}
+At fixed order the displayed tables admit exact comparison with polynomial size in depth $O(\log m/\log\log m)$. Indeed one designated entry gives each $x_i$. Grier, Morris and Wu~\cite[Corollaries 3 and 10]{Copies} supply constant-depth polynomial-size exact fanout to $\lfloor\log_2 m\rfloor$ copies. The same scale of parity follows by Hadamard conjugation of fanout, using clean implementations. An exact classical map can be made clean by computing, copying its outputs and reversing. A tree of these fanouts gives separate inputs for the $h$ checks, followed by disjoint trees of parities and a final conjunction. The displayed upper bound and Corollary~\ref{cor:growth} leave a gap in the depth.
+
+\paragraph{Two roles of the dimension cap.}
+In Theorem~\ref{th:cost} the cap keeps the dimensions of the shifted scalar tests comparable with the original ambient dimension. In Theorem~\ref{th:small} it still permits doubling every line at order one. These factors of two multiply along a word and can eliminate the entire saving from coherent access. The second construction also admits a first homology realization by the presentation method of Section~\ref{sec:top}, taking source minus target words with integer lifts of the $\F_5$ entries as traversal multiplicities. The algebraic oracle charges the dimensions of the supplied fibres, even when the extra directions live for arbitrarily short periods.
+
+\clearpage
+\begingroup
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\bibitem{BBC}
+R. Beals, H. Buhrman, R. Cleve, M. Mosca and R. de Wolf.
+\href{https://doi.org/10.1145/502090.502097}{Quantum lower bounds by polynomials}.
+\emph{J. ACM} 48 (2001), 778--797.
+\bibitem{BV}
+E. Bernstein and U. Vazirani.
+\href{https://doi.org/10.1137/S0097539796300921}{Quantum complexity theory}.
+\emph{SIAM J. Comput.} 26 (1997), 1411--1473.
+\bibitem{BSS}
+M. Borello, W. Schmid and M. Scotti.
+The geometry of intersecting codes and applications to additive combinatorics and factorization theory.
+\href{https://arxiv.org/abs/2406.04034v1}{arXiv 2406.04034v1}, 2024.
+\bibitem{CKK}
+C. Chindris, M. H. Kang and D. Kline.
+The Jordan type of a multiparameter persistence module.
+\href{https://arxiv.org/abs/2510.22116v1}{arXiv 2510.22116v1}, 2025.
+\bibitem{CP}
+D. Copeland and J. Pommersheim.
+Quantum query complexity of symmetric oracle problems.
+\href{https://arxiv.org/abs/1812.09428v3}{arXiv 1812.09428v3}, 2021.
+\bibitem{Copies}
+D. Grier, J. Morris and K. Wu.
+$\QAC$ contains $\mathsf{TC}^0$ (with many copies of the input).
+\href{https://arxiv.org/abs/2601.03243v1}{arXiv 2601.03243v1}, 2026.
+\bibitem{GMW}
+D. Grier, J. Morris and K. Wu.
+The robustness of $\QAC$.
+\href{https://arxiv.org/abs/2610.02154v1}{arXiv 2610.02154v1}, 2026.
+\bibitem{J}
+F. Granha Jeronimo.
+An exponential lower bound for parity in $\QAC$.
+\href{https://arxiv.org/abs/2612.35356v1}{arXiv 2612.35356v1}, 21 December 2026.
+\bibitem{KM}
+W. Kim and F. M\'emoli.
+Generalized persistence diagrams for persistence modules over posets.
+\href{https://arxiv.org/abs/1810.11517v6}{arXiv 1810.11517v6}, 2021.
+\bibitem{OAI}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Product-projection-localization-and-the-QAC0-parity-lower-bound-September-24-2026/paper.pdf}{Product-projection localization and the $\QAC$ parity lower bound}.
+24 September 2026, manuscript F274-01, revision \texttt{0364b3e}.
+\bibitem{Lean}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/274.md}{Parity is not in $\QAC$, formalization scope}.
+Revision \texttt{0364b3e}, family 274.
+\bibitem{SW}
+X. Sun and J. Wang.
+$\mathsf{AC}^0\not\subseteq\mathsf{BQAC}^0/\mathsf{qpoly}$ via sublinear-degree Pauli approximation.
+\href{https://arxiv.org/abs/2611.34803v1}{arXiv 2611.34803v1}, 2026.
+\bibitem{Xin}
+C. Xin.
+Quantum query complexity of persistence statistics in graph zigzags.
+\href{https://arxiv.org/abs/2609.05813v1}{arXiv 2609.05813v1}, 2026.
+\bibitem{Del}
+Persistent Tensor Geometry III.
+Anonymous level deletions in persistence and array reconstruction.
+Companion draft \texttt{Deletions.tex}, 29 December 2026.
+\bibitem{Parallel}
+Persistent Tensor Geometry III.
+Parallel isomorphism and decomposition of persistence modules.
+Companion draft \texttt{Parallel.tex}, 29 December 2026.
+\bibitem{Logic}
+Persistent Tensor Geometry III.
+Rank games, simultaneous similarity and persistence.
+Companion draft \texttt{Logic.tex}, 29 December 2026.
+\bibitem{Orbit}
+Persistent Tensor Geometry III.
+How tensor order changes the cost of reconstructing a persistence module.
+Companion draft \texttt{Orbit.tex}, 29 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

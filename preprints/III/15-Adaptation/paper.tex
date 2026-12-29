@@ -1,0 +1,1901 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Adaptation and divisibility in tensor rank recovery}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad OBSERVATION COSTS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Adaptation and divisibility in tensor rank recovery\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+
+\newcommand{\Irr}{\mathcal I}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Ncost}{\mathcal N}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\Ent}{\operatorname{H}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\lstar}{\log^*}
+\newcommand{\Fq}{\F_q}
+
+\begin{abstract}
+We study an unknown irreducible polynomial encoded by a four-subspace
+persistence module over $\F_q$, where $q=p^e$. An observation is one
+numerical rank on an external tensor power of order at most a fixed $k$.
+Write $B=n^k q^{n/k}$ for the adaptive cost scale in degree $n$.
+Over the ground field, a linear allowance of predetermined ranks costs
+order $nB$. With arbitrarily many ranks the cost remains of order $nB$
+if $k\nmid en$, but falls to order $B$ if $k\mid en$.
+The first assertion uses a multiplicity estimate for orders of vanishing
+on a Frobenius graph. The second uses trace projections and a bound on
+collisions under independent Frobenius rotations. We give the dependence
+on the number of ranks and rounds. With $k\nmid en$, any fixed $d$
+rounds cost order $B\log^{(d-1)}n$. With $k\mid en$, two rounds suffice
+at cost $O(B)$, using order $n/\log n$ ranks, and fully sequential
+recovery takes $\log_2 n+O(1)$ ranks. These upper bounds are deterministic.
+The lower bounds permit randomization and permutations of the factors.
+\end{abstract}
+
+\section{The question}
+
+How much does an observer save by choosing the next rank after seeing
+the previous ones? We ask this for the four-subspace family and the
+dimension charge of~\cite{O}. For a fixed order bound one might expect
+a uniform answer as the dimension grows. Already over $\F_2$, at order
+two, the two parities of the degree give different answers.
+
+Fix a prime power $q=p^e$, an integer $k\ge1$ and $n\ge2$. Let
+$\Irr=\Irr_n(q)$ be the monic irreducibles of degree $n$ over $\Fq$,
+and put
+\[
+ N=|\Irr|,\qquad Q=q^{n/k},\qquad B=n^k Q,\qquad
+ \beta=1-\frac1{2k}.
+\]
+There are $nN$ elements of degree $n$ in $E=\F_{q^n}$.
+Removing proper subfields shows $q^n-\sum_{i=1}^{\lfloor n/2\rfloor}
+q^i\le nN\le q^n$. All asymptotics below fix $q,k$.
+
+For the hidden $f\in\Irr$, write $V=\Fq[X]/(f)$ and let $T$ multiply
+by $X$. In $U=V\oplus V$ label four arms by the maps
+\[
+ Hx=(x,0),\qquad Jy=(0,y),\qquad Dx=(x,x),\qquad Gx=(x,Tx).
+\]
+At a grade
+$u\in\R^2$ with both coordinates below six take the sum of the arms
+whose anchors $(i,3-i)$, in the displayed order $0\le i\le3$, lie
+below $u$. Use inclusions, and zero fibres and maps at either exit.
+Each pair of arms spans $U$, since $T$ and $T-I$ are invertible.
+Preserving the first three labelled arms forces a comparison at the
+top to be $\operatorname{diag}(A,A)$, and preserving the last forces
+$AT=T'A$. Thus identifying the module means finding $f$.
+
+\begin{definition}[The observation model]\label{def:model}
+One order-$j$ probe, $1\le j\le k$, chooses two lists of $j$-tuples
+of grades. An occurrence contributes the tensor product of its
+fibres. A block from one input occurrence to one output occurrence
+is a scalar linear combination of permutations of the input slots
+followed by comparable structure maps in each slot. The answer is the
+rank of this single matrix on the two direct sums. Its cost is the
+sum of the input and output dimensions with repetitions, over the
+field of the coefficients. A plain probe uses no permutations.
+\end{definition}
+
+The observer knows the construction and receives only these integers.
+There are no coordinates, dual pairings or free power maps. Offline
+computation, including enumeration independent of the hidden input,
+is unrestricted. A round is a batch chosen before any answers in
+that batch arrive. Cost and probe caps hold on every input and
+random tape. We require success at least $\delta$ on each input for
+a fixed $0<\delta\le1$. Unless mentioned otherwise coefficients are
+in $\Fq$. Logarithms are natural, $\log^{(0)}x=x$ and $\lstar x$ is
+the number of logarithms needed to reach at most one.
+
+\begin{theorem}[Predetermined probes]\label{thm:non}
+Let $\Ncost(L)$ be the optimal total cost with at most $L$ nonadaptive
+ground-field probes. For $L\ge n$,
+\[
+ \frac{\Ncost(L)}{B}\asymp
+ \begin{cases}
+ n & k\nmid en,\\[2pt]
+ \displaystyle\max\left(1,\frac{n}{1+\log(L/n)}\right)& k\mid en .
+ \end{cases}
+\]
+For $1\le L\le n$ the answer in both cases is
+\[
+                  \Ncost(L)\asymp B L N^{1/L}.
+\]
+For $c\log n\le L\le n$ with $c>0$ fixed, $N^{1/L}\asymp q^{n/L}$.
+All upper bounds hold for deterministic exact recovery.
+\end{theorem}
+
+\begin{theorem}[Adaptation]\label{thm:adapt}
+The optimal adaptive ground-field cost is $\Theta(B)$.
+The following counts concern algorithms of cost $O(B)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $k\nmid en$, the minimum number of rounds is
+$\lstar n+O(1)$. With a fixed number $d\ge1$ of rounds, the optimal
+cost is $\Theta_d(B\log^{(d-1)}n)$, even with unlimited batch sizes.
+The number of individual probes at cost $O(B)$ is at least
+$\log_{1+\beta} n-O(1)$, and $\log_{1+1/k} n+O(1)$ suffice.
+\item If $k\mid en$, the optimal sequential count is
+$\log_2 n+O(1)$. For any fixed $d\ge2$ rounds the optimal probe count
+at cost $O(B)$ is $\Theta_d((n/\log n)^{1/(d-1)})$.
+\end{enumerate}
+All upper bounds here are deterministic, exact and plain.
+\end{theorem}
+
+Constants can depend on $q,k,\delta$, on a displayed fixed parameter
+and, in probe lower bounds at cost $O(B)$, on its implicit constant.
+The lower bounds hold for uniform average success as well. For
+instance at $q=2,k=2$, unlimited nonadaptive cost divided by adaptive
+cost has order one in even degrees and order $n$ in odd degrees.
+At $q=4,k=2$ it has order one in both parities.
+
+\paragraph{Where the arithmetic enters.}
+A probe splits over multisets of roots, retaining every ordering
+inside its block. We factor a rank minor and apply a cyclic shift
+and a Frobenius twist to each irreducible factor separately.
+A factor common to its own transform would have to return to itself
+up to a scalar and a power. Its individual degrees force
+$k\mid en$. Without divisibility we can therefore bound the entropy
+per unit cost even for arbitrarily small probes. With divisibility
+there is a subfield of size $Q$ in $E$. A trace into this field
+makes it possible to encode one of about $Q/n$ labels by distributing
+its weight over many small probes. The difficulty is that a probe
+also sees tuples which do not compute this trace. Sections~5 and~6
+handle these tuples and the independent choices of conjugates
+at different observations.
+
+\paragraph{Context.}
+The underlying four-subspace reduction is classical. Configurations
+of four labelled arms occur in multidimensional persistence
+\cite{CZ}. Theorem~1.1 of~\cite{DKMV} separates two supplied matrix
+tuples by ranks of linear pencils. Its quantifier over all pencils
+does not charge the discovery of a hidden orbit.
+Theorem~1.1 of~\cite{KLR} counts unrestricted field-valued separating
+invariants over finite fields. Subspace search~\cite{HPT} uses
+membership answers on a marked point. The multirank problem for
+linearized persistence sets in~\cite[Conjecture 12]{CKK} concerns a
+different family and fixed incidence tests.
+
+We use the model and arm equations of~\cite{O}. The fixed-order
+adaptive scale and a two-minor obstruction at $k\nmid en$ occur in
+the companion draft~\cite{G}. The largest-gap count, prefix recovery,
+integer answer budgets and the order-one calculation also occur in
+the internal analysis~\cite{R}. We include proofs for this model.
+The steps beyond those estimates are a bound for the \emph{full
+rank defect} in the nondivisible case, its round consequences, a
+sieve for very short lists, and a zero-error code for divisibility by
+the absolute degree, including $k\nmid n$.
+Section~\ref{sec:combined} gives the joint dependence on $d,L$.
+Section~\ref{sec:fields} treats coefficient fields and
+Section~\ref{sec:regular} returns to arbitrary regular quadruples.
+No estimate here is uniform in a growing $k$.
+
+
+\section{Reference ranks and the size of a defect}\label{sec:drops}
+
+Fix an order-$j$ probe of cost $w$, set $z=w/B$ and define a
+coefficient parameter $\nu$. For coefficients in $\F_{q^s}$ take
+$\nu=\gcd(s,n)$, so the ground value is one. With arbitrary extension
+coefficients take $\nu=n$, using an algebraically closed overfield
+throughout. The following lemma is the quantitative input.
+
+\begin{lemma}[Size and concentration]\label{lem:size}
+There is a reference rank $R_0$ independent of $f$ such that, writing
+$R$ for the answer and taking probabilities uniformly on $\Irr$,
+\[
+  D=\frac{j\nu}{n}(R_0-R)\in\Z_{\ge0},\qquad
+  \E D\ll \nu z .
+\]
+When $k\nmid en$ there are also the estimates
+\begin{equation}\label{eq:strong}
+ \E D\ll \nu z^{1/\beta},\qquad
+ \E[D\,\one_A]\ll \nu z\,\pr(A)^{1-\beta}
+                    \quad(A\subseteq\Irr).
+\end{equation}
+The constants are independent of $s$.
+\end{lemma}
+
+\subsection{Moving the start of a tuple}
+
+Over a splitting field an input has eigenlines labelled by
+$x^{q^b}$ for $b\in\Z/n$, where $x$ is one root. Split every
+occurrence using this basis. An arrow tensor only permutes labels,
+so the matrix decomposes by multisets of $j$ residues. This uses no
+division by $j!$. For each translation class of multisets, choose a
+representative $C$ and list its entries in cyclic order. Let the gaps
+be $a_i\ge0$ summing to $n$. Cut after a largest gap $g$ and use
+representatives $0=u_1\le\cdots\le u_j=n-g$, where $u_{i+1}-u_i=a_i$
+for $i<j$ and $a_j=g$. A singleton support gives $g=n$.
+
+If there are $b_C$ distinct orderings, the row plus column count
+of its block is $b_C w/n^j$, because each arm contributes one
+dimension and the top two per label. Write the block with formal
+labels $Z_i$, using the same variable for ties, choosing the first
+such index. Entries have total degree at most $j$. Substitute
+$Z_i=X^{q^{u_i}}$ and take the generic rank $r_C$ over the rational
+function field \emph{after} substitution. Let $d_C(x)$ be its drop
+at $x$. Translated blocks have the same template with $x$ replaced
+by a conjugate. If the translation stabilizer has size $h_C$,
+then $h_C\mid j$, since its orbits on residues are free and the
+multiplicities on each orbit agree. Use $r_C$ on all $n/h_C$
+translates to define $R_0$. Their sum of drops equals
+\[
+                \frac{1}{h_C}\sum_{i=0}^{n-1} d_C(x^{q^i}).
+\]
+Over $\F_{q^s}$ the summands have period dividing $\nu$, by
+Frobenius. This proves integrality in Lemma~\ref{lem:size}. For
+an event $A$ on irreducibles, lifted to the degree-$n$ elements,
+\begin{equation}\label{eq:translate}
+ \E[D\,\one_A]=j\nu\sum_C h_C^{-1}\E_x[d_C(x)\one_A].
+\end{equation}
+Here $x$ is uniform on those elements. This identity also holds for
+arbitrary coefficients with $\nu=n$.
+
+Set $D_0=j\,j!\,w/n^j$. A nonzero $r_C$-minor after substitution has
+degree at most $D_0 q^{n-g}$. Its order of vanishing at $x$ is at
+least $d_C(x)$. Indeed, expand by columns as the value at $x$ plus
+a vanishing column. Any term with fewer than $d_C(x)$ vanishing
+columns has too many constant columns to be independent. This proof
+also applies to order in several variables. A rank-zero minor is
+interpreted as one. Summing orders gives
+\begin{equation}\label{eq:linear}
+                      \E_x d_C(x)\ll D_0 q^{-g}.
+\end{equation}
+For $m=n/j$, $g=m+t$, the deficits $g-a_i$ sum to $jt$.
+The number of classes at this $g$ is at most
+$\binom{jt+j-1}{j-1}$ by the gap list encoding.
+Summing~\eqref{eq:linear} proves $\E D\ll \nu w/(n^j q^{n/j})$,
+hence the first mean bound. For $j<k$ there is an exponential saving
+relative to $\nu z$.
+
+\subsection{Two coprime polynomials and interpolation of derivatives}
+
+We need more than a bound on the number of exceptional inputs.
+For the next lemma use $j=k\ge2$, $m=n/k$, $t=g-m$ and keep all
+$k$ variables, even unused ones. Put
+\[
+ \Gamma=\{(x^{q^{u_1}},\ldots,x^{q^{u_k}}):x\in E\},\qquad
+ L_i=q^{a_i},\qquad \Delta=\max_i(g-a_i).
+\]
+The indices in this subsection are cyclic. For a polynomial $P$
+write $\ord_y P$ for the least total degree of a nonzero term in
+its expansion around $y$. This convention works in every
+characteristic.
+
+\begin{lemma}[Order tails]\label{lem:tail}
+Suppose $k\nmid en$ and $P$ is irreducible of degree $d>0$ over
+the algebraically closed overfield. With $y$ uniform on $\Gamma$,
+for every integer $l\ge1$,
+\[
+ \pr(\ord_y P\ge l)
+       \ll_k \frac{d^2 q^{\Delta+(k-2)g}}{l^2 q^n}.
+\]
+\end{lemma}
+\begin{proof}
+Use $[q^g]$ for the coefficient Frobenius. As in~\cite{G} form
+\[
+ P^\sharp(Z)=P^{[q^g]}\big((Z_{i+1}^{\,q^{g-a_i}})_{i=1}^k\big).
+\]
+At a point of $\Gamma$ its value is $P(y)^{q^g}$ and its order is
+at least $\ord_y P$, by expanding around the corresponding point.
+Its degree is at most $d q^\Delta$.
+
+The two polynomials are coprime. In fact a substitution by individual
+$p$-powers into a monic irreducible gives a power of just one
+irreducible up to a unit, with multiplicity a $p$-power.
+To check this, follow the substitution by complementary powers so
+that the composite raises every variable to the same $p$-power.
+The result is that power of a coefficient twist of the original
+irreducible. Distinct irreducibles in the intermediate ring cannot
+both map to powers of it, since injectivity would give equality
+of positive powers up to scalars. The multiplicity divides the
+final $p$-power. If $P$ divided $P^\sharp$, their used variables
+would be the same and invariant under cyclic shift, hence all $k$.
+Writing $P^\sharp=c P^{p^b}$, compare all individual degrees and
+multiply. The result $p^{kb}=q^{kg-n}$ contradicts $k\nmid en$.
+
+Here is a multiplicity version of the polynomial box argument.
+Polynomials with $\deg_i<L_i$ give all functions on $\Gamma$.
+Their monomials evaluate to the powers $x^s$, $0\le s<q^n$,
+in mixed radix. Radices equal to one just force zero digits.
+The polynomials $B_i=Z_i^{L_i}-Z_{i+1}$ vanish on $\Gamma$ and
+their linear parts at each point are independent. Indeed a tangent
+vector satisfies $v_{i+1}=0$ for positive gaps and $v_{i+1}=v_i$
+for zero gaps, with at least one positive gap. Therefore polynomials
+of total degree at most $M=(k+l)q^g$ interpolate arbitrary Taylor
+polynomials of degrees below $l$ at all the points. Inductively
+correct the terms of degree $b<l$ by products $\prod_i B_i^{b_i}$
+with $\sum b_i=b$, using coefficient polynomials from the box to
+prescribe the values independently. Lower terms remain unchanged.
+
+At every point with $\ord_yP\ge l$, all these Taylor coefficients
+of multiples of $P$ or $P^\sharp$ vanish. Put
+$F(m')=\binom{m'+k}{k}$ for $m'\ge0$ and zero otherwise, and
+$d'=\deg P^\sharp$. In degree at most $M$ the codimension of the
+sum of the two spaces of multiples is
+\[
+ F(M)-F(M-d)-F(M-d')+F(M-d-d')\ll_k dd'(M+1)^{k-2}.
+\]
+Indeed their intersection is the space of multiples of $PP^\sharp$.
+For the inequality sum $dd'$ second differences of $F$.
+Interpolation gives a lower bound of $\binom{l+k-1}{k}$ times
+the number of the indicated points. Division by $q^n$ proves the
+claim.
+\end{proof}
+
+\begin{remark}
+The bound of Lemma~\ref{lem:tail} is a weak second-moment bound.
+Its usefulness comes from integrating a tail against a specified
+subset. We do not infer a second moment bounded independently of
+the degree from this tail estimate alone.
+\end{remark}
+
+\begin{proof}[Proof of the strengthened bounds in Lemma~\ref{lem:size}]
+A generic minor of the unsubstituted block has degree at most $D_0$.
+The multivariate generic rank can exceed $r_C$, so its drop still
+dominates $d_C(x)$. Factor a maximal nonzero minor with multiplicity.
+The orders of its factors add and the sum of their degrees is at
+most $D_0$. For a nonnegative variable with tail bounded by
+$A_0^2/l^2$ at positive integers, its integral on any event of mass
+$\mu$ is $O(A_0\sqrt\mu)$, by summing
+$\min(\mu,A_0^2/l^2)$. The restriction to degree-$n$ elements costs
+a bounded factor. Set $v=kt-\Delta$, a nonnegative integer. Thus
+\begin{equation}\label{eq:two}
+ \E_x[d_C\one_A]\ll
+ z\min\big(q^{-t},\,q^{(k-1)t-v/2}\sqrt\mu\big)
+ \qquad(\mu=\pr(A)).
+\end{equation}
+Apply the second term to the support of $d_C$. Since $d_C$ is an
+integer, its support has mass at most its mean. Squaring and cancelling
+gives
+\begin{equation}\label{eq:unconditional}
+        \E_x d_C\ll\min\big(zq^{-t},\,z^2 q^{2(k-1)t-v}\big).
+\end{equation}
+
+For fixed $t,v$ there are at most
+$k\binom{v+k-2}{k-2}$ lists. Choose a largest deficit and distribute
+the remaining $v$. This count removes a potential logarithmic loss.
+For $a>0$ and $b>0$, summing
+$\min(q^{-t},bq^{at})$ over a translate of the integers is
+$O_{q,a}(b^{1/(1+a)})$ by splitting at the crossing.
+Consequently the sums in~\eqref{eq:two} and
+\eqref{eq:unconditional}, before the list count, are respectively
+\[
+         O\big(z\mu^{1/(2k)}q^{-v/(2k)}\big),
+ \qquad O\big(z^{1/\beta}q^{-v/(2k-1)}\big).
+\]
+The polynomial list count is summable against both exponentials.
+Now use~\eqref{eq:translate}.
+
+For $j<k$ the unconditional first moment has an extra factor
+$n^{k-j}q^{-n(1/j-1/k)}$. This is $O(B^{-(1/\beta-1)})$, since
+$1/j-1/k\ge 1/(k(k-1))>1/(k(2k-1))$. For a nonempty probe
+$z\ge1/B$, proving the first estimate in~\eqref{eq:strong}.
+For the other estimate take the geometric mean of the improved
+linear bound and the trivial bound $\E[D\one_A]\le j\nu w\mu/n$,
+with weights $\beta$ and $1-\beta$, respectively.
+The same strict exponent inequality absorbs every polynomial factor.
+\end{proof}
+
+
+\section{Consequences for decision trees}\label{sec:lower}
+
+All logarithms of probabilities in this section use natural units.
+The entropy $\Ent(X)$ of a nonnegative integer of mean $m$ satisfies
+\begin{equation}\label{eq:entropy}
+ \Ent(X)\le h(m)=(1+m)\log(1+m)-m\log m.
+\end{equation}
+For $m>0$ compare its law to the geometric law with that mean by
+nonnegativity of relative entropy. Set $h(0)=0$.
+This concave increasing function satisfies
+$h(m)\le1+\log(1+m)$ and $h(m)\le m(1+\log(1+1/m))$.
+
+\begin{proposition}\label{prop:lower}
+All cost and count lower bounds of Theorems~\ref{thm:non}
+and~\ref{thm:adapt} hold. With the coefficient parameter $\nu$,
+all lower bounds valid without a divisibility restriction hold with
+$B$ replaced by $B/\nu$. At $k\nmid en$ the adaptive cost is at
+least a constant times $B/\nu^\beta$, and the nonadaptive cost at
+least a constant times $nB/\nu^\beta$ with any number of probes.
+\end{proposition}
+\begin{proof}
+Fix a random tape that succeeds on at least $\delta N$ inputs.
+Its decision tree has the same caps. Write $b$ for the budget
+divided by $B$. Follow the reference ranks, stopping when there are
+no remaining inputs, or at a leaf. At most one correct input can
+stay on that path until a leaf. Every other success has a first
+positive defect there. By Lemma~\ref{lem:size},
+$\delta\le1/N+O(\nu b)$. For $k\nmid en$ use instead the first
+bound of~\eqref{eq:strong} and $\sum z_i^{1/\beta}\le b^{1/\beta}$
+on the path. This proves both adaptive bounds.
+
+\smallskip\noindent\emph{One batch.}
+On $M=\lceil\delta N\rceil$ successful inputs the vectors of $L$
+integer defects are distinct, padding by zeros. When $M^{1/L}\ge4e_0$,
+where $e_0=\exp(1)$, at most $M/2$ such vectors have coordinate sum
+at most $\lfloor L M^{1/L}/(4e_0)\rfloor$. Indeed the number up to
+weight $a$ is $\binom{L+a}{L}\le(e_0(1+a/L))^L$.
+Summing the first moments gives
+$\nu b\gg L M^{1/L}\gg_\delta L N^{1/L}$.
+
+For all $L$, the joint entropy under the uniform prior is at least
+$(M/N)\log M$, by conditioning on the event of belonging to these
+$M$ inputs. By subadditivity,~\eqref{eq:entropy} and concavity,
+\begin{equation}\label{eq:list}
+                c_0 n\le Lh(C\nu b/L)
+\end{equation}
+for fixed $c_0,C>0$. This gives
+$\nu b\gg n/(1+\log^+(L/n))$, where $\log^+u=\max(0,\log u)$.
+Indeed at $\nu b=\epsilon n/a$, $a=1+\log^+(L/n)$, the right-hand
+side is at most $O(\epsilon(1+|\log\epsilon|)n)$, by the second
+bound for $h$. For $L\le n$ and $M^{1/L}<4e_0$ this also supplies
+the weight bound above. If $k\nmid en$, every single answer satisfies
+\begin{equation}\label{eq:linearentropy}
+        \Ent(D)\le h(C\nu z^{1/\beta})\ll \nu^\beta z .
+\end{equation}
+Indeed $h(Cu^{1/\beta})/u$ is bounded both at zero and at infinity.
+Thus even an unrestricted list needs $\nu^\beta b\gg n$.
+
+\smallskip\noindent\emph{Several rounds.}
+Start with the successful subset. At a node keep the largest
+child among the remaining successes, and write $\mu$ for the current
+fraction of all inputs. A random variable of entropy $H$ has an atom
+of probability at least $\exp(-H)$.
+If a batch has $l$ probes, on this subset its entropy is at most
+\begin{equation}\label{eq:batch}
+             l h(C\nu b/(l\mu)).
+\end{equation}
+For $k\nmid en$ it is also at most $C'\nu^\beta b/\mu$,
+by conditioning the unconditional entropy of that fixed batch on
+membership in the subset and using~\eqref{eq:linearentropy}.
+Conditional statements apply to a fixed node, whose chosen
+probes are now fixed on the entire family.
+
+In the latter case put $a=\max(1,\nu^\beta b)$ and
+$y_i=A a/\mu_i$ at the start of round $i+1$. Then
+$y_{i+1}\le y_i\exp(C'y_i/A)\le\exp(y_i)$ for sufficiently large
+constant $A$. At a leaf $\mu_d=1/N$. Thus
+$Aa/\delta\ge\log^{(d)}N$ for fixed $d$ and large $n$.
+This yields the iterated logarithm and $d\ge\lstar n-O(1)$
+when $a=O(1)$.
+
+For all degrees, suppose $\nu b=O(1)$, with a cap $L$ on the
+number of probes. Put $u_i=\log(1/\mu_i)$. Equation~\eqref{eq:batch}
+gives $u_1=O(\log(2+L))$ as $\mu_0\ge\delta$.
+At later nodes $u_{i+1}\le u_i+O(L(1+u_i))$ by the first bound
+for $h$. Hence $\log N\ll_d L^{d-1}\log(2+L)$. This implies the
+stated $d$-round count for $d\ge2$.
+
+\smallskip\noindent\emph{Individual answers.}
+For a single probe at each step,~\eqref{eq:batch} gives
+$u_{i+1}\le2u_i+O(1)$ when $\nu b=O(1)$.
+For $k\nmid en$, the conditional mean is at most
+$C\nu z\mu^{-\beta}$ by~\eqref{eq:strong}.
+Thus $u_{i+1}\le(1+\beta)u_i+O(1)$ in this case.
+Starting at $u_0=O(1)$ and ending at $\log N$ gives both
+logarithmic lower bounds.
+\end{proof}
+
+The estimates also hold up to constants for expected cost under the
+uniform prior and hard count limits. Truncate at $2/\delta$ times
+the expected cost, losing at most $\delta/2$ success. No exact
+hard-budget formula below uses that truncation.
+
+\section{What a single rank can compute}\label{sec:queries}
+
+\begin{lemma}[Linear equations]\label{lem:gate}
+An order-$k$ system with $s$ vector occurrences, linear equations
+and assignments $y=T_i x$ on $V^{\otimes k}$ has its solution
+dimension measured by one plain probe costing $O(s n^k)$.
+Here $T_i$ acts by $T$ in slot $i$. A coefficient extension of degree
+$r$ can be simulated at a factor $r$ in dimension.
+\end{lemma}
+\begin{proof}
+Use the horizontal arm in every slot. For an assignment keep all
+other slots horizontal and introduce unknowns on the vertical,
+graph and diagonal arms in the selected slot. In two copies of
+the top in that slot impose
+\[
+          Hx+Jv-Gg=0,\qquad Hy+Jv-Dd=0 .
+\]
+They force $g=x$, $v=T_i x$ and $y=d=v$. Ordinary scalar
+equations use horizontal targets. The difference of source
+dimension and rank gives nullity. Multiplication matrices in an
+extension basis simulate scalars on repeated occurrences, with
+the nullity multiplied by the same extension degree.
+\end{proof}
+
+We repeatedly use systems with one initial variable, called the seed.
+Internal assignments then have unique solutions, and final equations
+restrict the seed. All powers $T_i^a$ are charged $a$ successive
+assignments. In particular there is no repeated squaring operation
+on unknown vectors.
+
+\begin{lemma}[Packing finite lists]\label{lem:pack}
+For a fixed list of tests at a common order, any nonnegative integer
+linear combination of the nullities is available by taking the
+indicated numbers of direct copies. If at most $A_0$ different lists
+of answers occur, $r$ predetermined combinations with weights below
+$H$ suffice to recover the list whenever $H^r>A_0^2$.
+The new total cost is at most $rH$ times the old total.
+\end{lemma}
+\begin{proof}
+Nullity is additive. Choose weights independently and uniformly in
+$\{0,\ldots,H-1\}$. For a distinct pair of lists expose all but one
+weight where they differ. Equality has probability at most $1/H$
+over the integers. A union bound proves existence, and finite search
+chooses the combinations and the decoding table.
+\end{proof}
+
+\subsection{A shortened product of conjugates}
+
+Write $E_f(Z)=Z^n f(1/Z)=1+\sum_{\ell=1}^n c_\ell Z^\ell$.
+The following form of the prefix construction~\cite{R} is useful
+because its final scalar equation can address any coefficient
+functional, independently of the earlier ones.
+
+\begin{lemma}\label{lem:prefix}
+Once $c_1,\ldots,c_b$ are known, $0\le b<n$, testing any prescribed
+ground-linear functional of the coefficients for equality to a
+scalar costs
+\[
+             O_{q,k}((b+1)B q^{-b/k}).
+\]
+The nullity is $n$ for equality, zero otherwise.
+\end{lemma}
+\begin{proof}
+Take balanced nonnegative lengths $d_i$ summing to $n-b$ and put
+$u_i=\sum_{\ell<i}d_\ell$. On a seed $v$ impose
+\begin{equation}\label{eq:chain}
+      T_{i+1}v=T_i^{q^{d_i}}v \qquad (1\le i<k).
+\end{equation}
+The surviving eigenvalue tuples are $(x^{q^{u_i}})_i$ for the
+$n$ roots $x$ of $f$. On such a tuple write $x_i=x^{q^{u_i}}$ and
+\[
+ P(Z)=\prod_{i=1}^k\prod_{h=0}^{d_i-1}(1-x_i^{q^h}Z).
+\]
+Since $P$ uses $n-b$ distinct conjugates, $E_f/P$ is a polynomial
+of degree $b$. Obtain its coefficients on $v$ by dividing the
+known truncation modulo $Z^{b+1}$ by the factors of $P$.
+For each factor the update from $v_\ell$ to $w_\ell$ is
+$w_0=v_0$ and $w_\ell=v_\ell+T_i^{q^h}w_{\ell-1}$.
+It uses only the stated assignments.
+
+Multiply the result back by the same factors in \emph{decreasing}
+order of $h$. For one multiplication use
+$w_\ell=v_\ell-T_i^{q^h}v_{\ell-1}$, with zero outside the old
+range. With $g=\lceil(n-b)/k\rceil$, at level $h=g-s$ there are
+at most $k$ factors and the new degree is at most $b+ks$.
+The number of assignments for the multiplication is at most
+$kq^g\sum_{s\ge1}(b+ks)q^{-s}$. The chain and divisions satisfy
+the same order bound. The resulting coefficients act as the scalars
+$c_\ell$ on every surviving seed, so a last scalar equation gives
+the claimed nullity.
+\end{proof}
+
+
+\begin{proposition}\label{prop:prefix}
+For all degrees the ground-field upper bounds of
+Theorems~\ref{thm:non} and~\ref{thm:adapt} that do not require
+$k\mid en$ hold.
+\end{proposition}
+\begin{proof}
+Assign distinct digits $0,\ldots,q-1$ to the field elements.
+To encode $s$ linear measurements in one rank, take $a q^t$ copies
+of the equality test for digit $a$ at position $0\le t<s$.
+Nullity divided by $n$ reads the resulting integer. The charge
+is $O((b+1)B q^{s-b/k})$. With $b=0$ put the coefficients in
+$L\le n$ blocks of length at most $\lceil n/L\rceil$. This proves
+the short-list estimate for $L\ge\log n$ and the linear-count
+estimate. The remaining short lists are treated in
+Lemma~\ref{lem:sieve} below.
+
+For sequential recovery first take a sufficiently large constant
+prefix at cost $O(B)$. At each subsequent prefix length $b$ take
+$s=\lfloor b/k-3\log_q(b+1)\rfloor$, shortening at the end.
+This is at least $b/(2k)$ before shortening, and costs
+$O(B/(b+1)^2)$. The prefix grows geometrically.
+The errors in the log growth rate
+$\log(1+s/b)=\log(1+1/k)+O(\log(b+1)/b)$ sum to a constant,
+proving the count $\log_{1+1/k}n+O(1)$.
+
+For batched recovery set $b_d=n$, $b_0=0$ and choose the intermediate
+$b_i$ backwards by
+\[
+ b_{i-1}=\min\{b_i,\lceil 3k\log_q(b_i+1)\rceil\}\qquad(i\ge2).
+\]
+Round $i$ asks for each missing coefficient through $b_i$, using
+the previous prefix. From Lemma~\ref{lem:prefix} the first cost
+is $O(B b_1)$ and each later nonempty round costs $O(B/b_i)$.
+Above a constant threshold a backward step at least halves its
+argument, so the latter sum is $O(B)$ even when $d$ varies.
+This proves the fixed-round upper bounds.
+
+For the optimal-cost round count stop the backward iteration
+below that threshold. A backward step at large $x$ is at most
+$C\log x$. When $\log^{(i+1)}n\ge\log(2C)$, the inductive bound
+$b_{d-i}\le2C\log^{(i)} n$ implies the same bound at the next
+backward step. Below a constant, only constantly many additional
+steps can be needed, by taking the stopping threshold large.
+Thus at most $\lstar n+O(1)$ rounds suffice.
+\end{proof}
+
+\subsection{Very short lists and a polynomial sieve}
+
+For $L=o(\log n)$, sending all $n$ coefficients wastes a factor
+$n^{1/L}$. The issue is that only about one monic polynomial in $n$
+is allowed. We exploit that restriction even with a single rank.
+
+\begin{lemma}\label{lem:sieve}
+For $1\le L<\log n$ deterministic exact ground-field recovery
+costs $O(B L N^{1/L})$.
+\end{lemma}
+\begin{proof}
+Put $m=\lfloor n/(3L)\rfloor$. Fixing the first $n-m$ coefficients
+of a monic polynomial leaves at most $C_q q^m/m$ irreducible
+completions. Here is the elementary upper-bound sieve.
+Choose the tail of $G$ uniformly. For every squarefree monic $A$
+of degree at most $m/2$ use the real random variable
+\[
+        S_A=\prod_{P\mid A}(1-|P|\one_{P\mid G}),\qquad
+        |P|=q^{\deg P},
+\]
+over its monic irreducible divisors. In any pair $S_A,S_{A'}$
+the different prime divisibility events are independent, since the
+least common multiple has degree at most $m$ and the tail is uniform
+modulo it. Consequently the variables are orthogonal and
+$\E S_A^2=\phi(A)=\prod_{P\mid A}(|P|-1)$. On irreducible inputs
+all $S_A=1$. Squaring $\sum_A S_A/\phi(A)$ and taking expectations
+bounds the probability of irreducibility by
+$(\sum_A 1/\phi(A))^{-1}\ll_q1/m$.
+Indeed $\phi(A)\le q^{\deg A}$ and the series of monic squarefree
+counts is $(1-qZ^2)/(1-qZ)$ by unique factorization.
+
+We next justify how to use this count without knowing the prefix.
+With the full chain of Lemma~\ref{lem:prefix}, multiplication of
+any aligned vector by any $c_i$ costs $O(B)$ by the product update
+at $b=0$. A division-free arithmetic formula in the $c_i$ of size
+$S$ can therefore act on a seed at cost $O((1+S)B)$.
+Use composition for a product and send the same starting vector to
+both subformulas for a sum. Every intermediate stays aligned.
+
+For a fixed candidate tail, testing irreducibility of the resulting
+monic polynomial $G$ has a formula of size $n^{O(\log n)}$ over
+$\Fq$. For details take the Frobenius matrix $A$ on $\Fq[X]/G$.
+Its columns are powers $X^{iq}\bmod G$, obtained from powers of
+the companion matrix. Invertibility of $A$ tests squarefreeness,
+since Frobenius is invertible on a product of fields and some iterate
+kills any nilpotent. For squarefree $G$, $\dim\ker(A-I)$ counts
+its distinct irreducible factors. Constants already form one fixed
+line, so we require some nonzero minor of size $n-1$. Test nonzero
+by the $(q-1)$st power and combine Boolean tests by products and
+complements.
+
+For the formula size, matrix powers through degree $O_q(n)$ have
+entries of formula size $n^{O(\log n)}$ by balanced multiplication.
+For a determinant one can use the division-free characteristic
+polynomial recurrence of Samuelson and Berkowitz~\cite{Berkowitz}.
+Indeed for the bordering blocks $a,R,C,D$ of a matrix $M$,
+\[
+ \det(I-ZM)=\det(I-ZD)
+          \big(1-Za-Z^2R(I-ZD)^{-1}C\big).
+\]
+Expand the inverse as a series truncated through degree $n$.
+Iterating on the trailing submatrices writes the determinant series
+as a product of at most $n$ such scalar series. Balanced convolution
+has $O(\log n)$ levels with $O(n)$ summands per coefficient and
+level. Its top coefficient gives the determinant up to sign.
+Substituting the companion-power formulas preserves the claimed
+size.
+
+Order the tails lexicographically. For every candidate tail test
+both irreducibility with the actual prefix and strict precedence to
+the actual tail. The latter has a polynomial-size Boolean formula
+in coefficient equalities. Impose that the resulting zero-one
+scalar acts as one on the seed. Taking a direct sum over all tails
+reads the zero-based index of the true completion from the
+nullity divided by $n$. The charge is
+$B q^m n^{O(\log n)}=o(B N^{1/L})$ uniformly here.
+
+Finally take $R=\lceil C_q q^m/m\rceil$ and
+$P=(R q^{n-m})^{1/L}\asymp N^{1/L}$, since $L^{1/L}$ is bounded.
+In the first rank put the index in the low position of radix $R$,
+and put up to $\lceil\log_q(P/R)\rceil$ prefix digits above it
+using the weighted sums from Proposition~\ref{prop:prefix}.
+Here $P/R>1$ for large $n$. Each other rank takes up to
+$\lceil\log_q P\rceil$ prefix digits. The capacities suffice,
+and each rank costs $O(BP)$ including the index computation.
+\end{proof}
+
+\section{Detecting exceptional roots at small cost}\label{sec:exception}
+
+We will use tests with no imposed relations between slots in the main
+nonadaptive construction. We first supply an inexpensive way of handling
+the roots on which that freedom causes ambiguity. Absolute Frobenius
+is used here, including when $q$ is not prime.
+
+\begin{lemma}[A polynomial inverse image]\label{lem:inverse}
+Let $g\in\Fq[X]$ have fixed positive degree $r$. Let $W\subset E$
+be an affine $\F_p$-space of dimension $d$. A predetermined list
+of plain ground-field probes recovers exactly the roots $x$ of $f$
+with $g(x)\in W$. Its total cost is at most
+\begin{equation}\label{eq:inverse}
+                    \operatorname{poly}_{q,k,r}(n)n^k p^{d/k}.
+\end{equation}
+The polynomial is independent of $W$ and its offset.
+\end{lemma}
+\begin{proof}
+Write $W=w+W_0$. Its vanishing polynomial is
+$P(Y)=c+\sum_{i=0}^d a_iY^{p^i}$ with $a_d=1$.
+Indeed start with $Y$ and when adjoining an independent vector $v$
+to the linear space replace the previous polynomial $A$ by
+$A^p-A(v)^{p-1}A$. This adds exactly its translates by
+$\F_p v$. Translate the argument at the end.
+
+Balance the length $\lceil d/e\rceil$ into $k$ slots and impose
+the chain~\eqref{eq:chain}. As $x$ varies through the roots,
+the eigenvalue $g(x)^{p^j}$ for $0\le j\le d$ is obtained using
+$g(T_i)^{p^{j-eu_i}}$ where $u_i\le j/e\le u_i+d_i$.
+This costs $O_{q,k,r}(p^{d/k})$ assignments on any aligned vector.
+Zero lengths are harmless. The final test $P(g(x))=0$ now
+restricts the seed precisely to the desired tuples. On these tuples,
+all higher powers $g(x)^{p^j}$ are known affine combinations
+of the first $d$, by raising $P$ to successive $p$-powers and
+eliminating the leading term. This includes $d=0$ with a known
+constant.
+
+It remains to measure coordinates of $x$ itself. This point matters
+when several values have the same image under $g$. Write $y=g(x)$.
+For $r>1$, reduction of $X^{ip}$ modulo $g(X)-Y$ gives
+\[
+ X^{ip}\equiv\sum_{\ell<r} M_{i\ell}(Y)X^\ell
+                     \pmod{g(X)-Y}\qquad(0\le i<r)
+\]
+with coefficients of bounded degree in $Y$. On the list of vectors
+$x^{i p^j}v$, the matrix $M^{[p^j]}(y^{p^j})$ therefore produces
+the list $x^{i p^{j+1}}v$. Evaluate each entry by composition of
+the already available operators on the aligned seed and its
+descendants. The number of assignments through $j=en-1$ has the
+form~\eqref{eq:inverse} after charging dimensions. If $r=1$,
+$x$ is just an affine function of $y$. No multiplication of unknown
+vectors is used.
+
+Every prime-field coordinate of $x$ is
+$\Tr_{E/\F_p}(a x)$ for a suitable $a$, by the nondegenerate trace
+pairing for finite separable extensions~\cite[Lemma 9.20.7]{Stacks}. Thus a list of linear coordinate constraints can be imposed
+on the same seed. Simulate $E$ over the ground field by
+Lemma~\ref{lem:gate}. To recover all surviving roots, regard
+$x=(x_i)_{0\le i<en}$ as its prime-field coordinates. In a field
+of size strictly larger than $\binom{n}{2}en$ and at most
+$p(1+\binom{n}{2}en)$, use every evaluation
+$H_a(x)=\sum_i x_i a^i$. Some evaluation separates the at most $n$
+surviving roots because each pair forbids fewer than $en$ values.
+Ask for every bucket and its refinements by each coordinate value.
+These constraints are lists of prime-field linear equations.
+Maximizing the number of occupied buckets finds an injective
+evaluation, after which the refinements read the coordinates.
+The number of tests is polynomial.
+\end{proof}
+
+\begin{corollary}[Short relations]\label{cor:short}
+Consider a polynomial number of conditions on roots of the form
+\[
+           \sum_{j\in S} d_j g(x)^{p^j}=c,\qquad
+     S\subset\Z/(en),\quad 1\le |S|\le l,\quad d_j\ne0 ,
+\]
+where $g\in\Fq[X]$ is nonconstant, $l$ and the degree bound are fixed,
+and the coefficients $c,d_j$ lie in $E$. In a constant number of predetermined probes, with cost
+$o(B/n)$, one can determine if a root satisfies any condition and
+recover $f$ whenever this happens.
+\end{corollary}
+\begin{proof}
+Rotate the exponents by raising to a common $p$-power until they
+lie in $[0,en-en/l]$, cutting after a largest gap. The resulting
+nonzero linearized polynomial has an empty or affine solution set
+in $E$, of prime dimension at most $en-en/l$ by its degree.
+Apply Lemma~\ref{lem:inverse} to every condition. The total is at
+most $B\operatorname{poly}(n)Q^{-1/l}$. Pack all tests together by
+Lemma~\ref{lem:pack} with $H=\lceil Q^{1/(2l)}\rceil$ and a
+sufficiently large constant number of combinations, since the list
+takes at most $N$ values. The minimal polynomial of any recovered
+root is the answer.
+\end{proof}
+
+
+\section{A code for the divisible degrees}\label{sec:code}
+
+Assume $k\mid en$ and put
+\[
+ a=en/k,\quad K=\F_{p^a}\subset E,\quad
+ \sigma(x)=x^{p^a},\qquad ia=e b_i+r_i,\quad 0\le r_i<e
+                     \quad(0\le i<k).
+\]
+Then $|K|=Q$. The field $K$ need not contain $\Fq$. Fix
+$\lambda\in\Fq^\times$ generating $\Fq$ over $\F_p$.
+For $h\in\F_p[X]$ define
+\[
+ Y_h(x)=\Tr_{E/K}(\lambda h(x)),\qquad
+ \lambda_i=\sigma^i(\lambda),\qquad
+ F_h(v)=\sum_{i=0}^{k-1}\lambda_i h(v_i).
+\]
+Writing $v(x)=(x,\sigma x,\ldots,\sigma^{k-1}x)$ gives
+$Y_h(x)=F_h(v(x))$. The observation we will extract is the
+$q$-Frobenius orbit $[Y_h(x)]_q$, independent of the chosen root.
+We first explain how to measure such orbits and then show that
+a fixed finite collection almost separates all inputs.
+
+\subsection{From a scalar equation to one orbit}
+
+For a fixed finite family $\mathcal P$ of nonconstant $h$ containing
+$X$, declare $x$ exceptional if, for some $h\in\mathcal P$,
+\begin{equation}\label{eq:bad}
+             \sum_{s\in S} c_s h(x)^{p^s}=0,\qquad
+   \varnothing\ne S\subset\Z/(en),\quad |S|\le2k,\quad c_s\in\Fq^\times .
+\end{equation}
+The number of conditions is polynomial. They are stable as a family
+under conjugating $x$. Corollary~\ref{cor:short} recovers every such
+input and signals when none occurs. A nonexceptional root has absolute
+degree $en$, by taking $h=X$ and two terms. Each $Y_h(x)$ is nonzero,
+by taking the $k$ trace terms.
+
+\begin{lemma}\label{lem:trace}
+For one fixed $h$ and each $q$-orbit in $K^\times$ there is a test
+of cost $O_{q,k,\mathcal P}(n^{k+1}/\nu)$. Among these tests,
+on every nonexceptional input exactly the one indexed by
+$[Y_h(x)]_q$ has positive nullity. There are $\Theta(Q/n)$ tests.
+\end{lemma}
+\begin{proof}
+For a representative $c$ test
+\begin{equation}\label{eq:projection}
+           \sum_{i=0}^{k-1}\lambda_i h(T_{i+1}^{p^{r_i}})v=cv .
+\end{equation}
+This has bounded assignment count, without a chain.
+Use $E$-coefficients, simulated over $\F_{q^s}$ in the compositum
+at factor $n/\nu$. For free extensions just use $E$. The number of
+$q$-orbits in $K^\times$ is $\Theta(Q/n)$, since outside proper
+subfields the orbit length is $a/\gcd(a,e)$, and all proper subfields
+together have $O_p(p^{a/2})$ elements.
+
+On an ordered eigenvalue tuple the left scalar is
+\[
+       y=\sum_{i=0}^{k-1}(\lambda h(x))^{p^{s_i}},
+             \qquad s_i=e t_i+r_i\pmod{en}
+\]
+for arbitrary $q$-conjugate labels $t_i$. If $y=c$ then
+$\sigma(y)-y=0$. Group equal exponents in this relation. By
+\eqref{eq:bad}, the multiplicities of the $s_i$ reduced modulo
+$p$ are invariant under addition of $a$. All the orbits of this
+addition have length $k$. If the reduced multiset is zero then
+$y=0$, which we excluded. Otherwise there are exactly $k$ distinct
+entries forming one full orbit. Since $r_0=0$, it contains an
+exponent $e t_0$, so $y=Y_h(x)^{q^{t_0}}$.
+Conversely $t_i=b_i+t_0$ realizes every such conjugate.
+Diagonalization and Lemma~\ref{lem:gate} prove the assertion.
+\end{proof}
+
+To read one orbit label by arbitrary nonnegative integer digits,
+ask first for the unweighted direct sum of its entire test family.
+On a nonexceptional input the positive nullity is a normalization
+constant for this input and this $h$. The ratio of any weighted
+sum to this value is exactly the weight assigned to the true label.
+This also works with several different orbit lengths. The unweighted
+sum costs $O(B/\nu)$, and can be asked in the first batch.
+
+\begin{example}[Why the scalar matters]
+At $q=4$, odd $n$ and $k=2$, the relative trace
+$\Tr_{E/K}(h(x))$ alone gives the same values on $x$ and $x^{2^n}$
+for every $h\in\F_2[X]$. For $x$ of absolute degree $2n$ these two
+roots belong to distinct $4$-orbits. For $h=X$ the weighted traces differ by
+$(\lambda-\lambda^2)(x-x^{2^n})\ne0$ before taking $4$-orbits. Omitting it would invalidate the collision argument
+below.
+\end{example}
+
+\subsection{Collisions with independent rotations}
+
+For clarity we give the elementary finite-fibre bound used here.
+If $s$ polynomials in $s$ variables over a field have degrees at most
+$D$, the number of their common points with invertible Jacobian over
+the algebraic closure is at most $(D+1)^s$. To see this, perturb the
+$i$th equation by $t X_i^{D+1}$. Every simple point lifts to a formal
+solution over the power series ring, by solving with the original
+Jacobian at successive powers of $t$. Distinct points give distinct
+solutions over the Laurent series field. There the quotient algebra
+is spanned by monomials of individual degrees at most $D$, by
+replacing $X_i^{D+1}$ with terms of smaller total degree. Evaluation
+at distinct solutions gives independent functionals, proving the
+bound. In particular no hypothesis on the dimension of the other
+components is needed.
+
+\begin{lemma}[Independent rotations]\label{lem:collision}
+There is a fixed finite $\mathcal P$ depending only on $p,e,k$ such
+that at most $Q^{1/3}$ nonexceptional inputs have the same list
+$([Y_h(x)]_q)_{h\in\mathcal P}$ as another nonexceptional input,
+for sufficiently large $n$.
+\end{lemma}
+\begin{proof}
+Take $J=12ek$, choose a positive integer $c$ with
+$p^c>8J$, put $D=2k(c+1)$ and take all the nonzero members of the
+$\F_p$-space
+\[
+ \mathcal H=\left\{\sum_{j=0}^{D-1} d_j X^{pj+1}:d_j\in\F_p\right\}
+\]
+as $\mathcal P$. Their derivatives have coefficient vectors
+$(d_0,\ldots,d_{D-1})$ on the powers $X^{pj}$.
+
+Suppose $x,z$ are roots of different nonexceptional inputs with
+equal lists. Put $v=v(x)$ and $w=v(z)$. For every $h\in\mathcal P$
+choose $0\le t_h<a$ such that
+\begin{equation}\label{eq:rot}
+                     F_h(v)=F_h(w)^{q^{t_h}} .
+\end{equation}
+The range suffices since $Y_h(z)\in K$.
+For any one of these equalities the entries of $v$ and $w^{q^{t_h}}$
+are disjoint. Otherwise $z^{q^{t_h}}=\sigma^r(x)$ for some $r$.
+Since the inputs are different, $e\nmid ar$. Then
+$\lambda_i-\lambda_{i-r}\ne0$ for all $i$ by generation of $\Fq$
+over $\F_p$, with subscripts read modulo $k$. Equation~\eqref{eq:rot}
+becomes a forbidden relation~\eqref{eq:bad} with those coefficients.
+
+We record a derivative fact. Consider either a single tuple of the
+form $v(x)$ up to conjugacy, or two disjoint such tuples, with $s=k$
+or $s=2k$ entries $z_i$ in total. For any set of $h$ spanning an
+$\F_p$-subspace of codimension at most $c$ in $\mathcal H$, the rows
+\[
+                         (h'(z_i))_{1\le i\le s}
+\]
+span $s$ dimensions over the algebraic closure. Indeed a nonzero
+right kernel vector $(b_i)$ would put
+$(\sum_i b_i z_i^{pj})_{0\le j<D}$ and all its $p$-conjugates
+in the same annihilator of dimension at most $c$. Choose $c+1$
+powers of $p$ sending the union of labels to pairwise disjoint
+sets. This is possible for large $a$. Within an absolute orbit of
+length $en$ each tuple is one coset of the subgroup generated by
+$a$, so at most four shifts modulo $a$ are forbidden by each earlier
+choice. If the absolute orbits differ there are even fewer.
+The $c+1$ vectors are independent by the Vandermonde matrix on
+these at most $2k(c+1)$ distinct labels raised to $p$.
+This contradiction proves the fact. Nonzero column multipliers do
+not change it.
+
+Divide the integers $[0,a)$ into $J$ intervals of length at most
+$\lceil a/J\rceil$. Some interval contains the shifts for at least
+$|\mathcal P|/J$ polynomials. Retain these polynomials.
+Any third of this many spans codimension at most $c$, by its
+cardinality. If a single shift $t$ accounts for at least a third
+of the retained polynomials, use variables $v,w'=w^{q^t}$.
+The equations become $F_h(v)-F_h(w')=0$. The two-tuple derivative
+fact gives Jacobian rank $2k$, by disjointness and the nonzero
+weights $\lambda_i$.
+
+Otherwise choose a cut $t$ with at least a third of the retained
+shifts on either side, the lower side including equality. For
+example take the first shift at which the cumulative count reaches a third. With $w'=w^{q^t}$ the equations are
+\[
+ \begin{cases}
+ F_h(v)^{q^{t-t_h}}-F_h(w')=0& (t_h\le t),\\
+ F_h(v)-F_h(w')^{q^{t_h-t}}=0& (t_h> t).
+ \end{cases}
+\]
+These follow since the coefficients are in $\Fq$.
+The upper-shift equations have zero derivatives in $w'$ and rank
+$k$ in $v$. The lower-shift equations have rank $k$ in $w'$.
+This proves the full rank here too, even when the two lists of
+variables happen to take overlapping values.
+
+In each case choose $2k$ independent rows. Their degrees are at
+most $pDq^{\lceil a/J\rceil}$. For each possible choice of shifts,
+cut and rows there are at most $(1+pDq^{\lceil a/J\rceil})^{2k}$
+simple points, by the preceding finite-fibre bound. There are only
+polynomially many choices in $n$, with fixed $p,e,k$.
+Each point determines $x,z$ by its first entries and inverse
+Frobenius. Thus the number of ordered collisions is at most
+$\operatorname{poly}_{q,k}(n) Q^{2ke/J}\le Q^{1/3}$ eventually.
+\end{proof}
+
+There is no computational efficiency assumption hidden in handling
+this exceptional list. Enumerate the pairs offline. Index the
+colliding inputs by distinct positive integers at most $Q^{1/3}$.
+The test $f_0(T_1)v=0$ has nullity $n^k$ exactly on the specified
+input $f_0$ and zero otherwise. A weighted sum with the indices
+as weights gives one predetermined probe of cost
+$O(n^{k+1}Q^{2/3})=o(B/n)$. It both detects this list and reports
+the correct input on it.
+
+
+\subsection{Trading the number of ranks against their cost}
+
+\begin{proposition}\label{prop:upperdiv}
+For $k\mid en$, all upper bounds of Theorem~\ref{thm:adapt}
+in the divisible case hold with $B/\nu$ in place of $B$.
+With any fixed $c_0>0$ and $L\ge c_0 n$ there are deterministic
+nonadaptive plain probes of total cost
+\[
+     O_{c_0}\left(\frac{B}{\nu}\max\left(1,
+                          \frac{n}{1+\log^+(L/n)}\right)\right).
+\]
+\end{proposition}
+\begin{proof}
+First use all the projections of Lemma~\ref{lem:collision}.
+Reserve a constant number of requests for the exceptional inputs,
+the collisions and the normalizations. Divide the remaining list
+allowance evenly among the fixed number of projections. Each needs
+to encode at most $R=O(Q/n)$ orbit labels by a word of length
+$l\asymp L$ of nonnegative integers. A code of maximum coordinate
+sum $s$ costs $O(sB/\nu)$ per projection, by Lemma~\ref{lem:trace}
+and the normalized weighted sums. The two independent exception
+procedures take precedence in decoding.
+
+For $c_1n\le l\le C_1 n$ with fixed positive constants an alphabet
+of fixed size suffices and $s=O(n)$. For larger $l$, truncate at
+$\lceil Q\rceil$ if necessary. Take
+$a_0=1+\log(l/n)$ and $s=\lceil A n/a_0\rceil$. Choosing $A$
+large enough and then the threshold $C_1$ large enough gives
+$\log(l/s)\ge a_0/2$ and
+$\binom{l}{s}\ge(l/s)^s\ge R$. The binary words of weight $s$
+therefore suffice. This proves the asserted cost including the
+saturation at $s=O(1)$.
+
+For adaptive recovery only the projection $h=X$ is needed.
+Apply the short-relation tests and the unweighted normalization,
+then work on nonexceptional inputs. Any representative of the true
+label occurs as $\Tr_{E/K}(\lambda x)$ for some root. Knowing
+$b$ prime-field coordinates of a specified canonical representative
+therefore restricts at least one root to an affine space of
+dimension $en-b$. The trace is onto by separability, since
+$\lambda\ne0$. Lemma~\ref{lem:inverse} applied to $X$ recovers
+the roots there with a list costing
+\begin{equation}\label{eq:finish}
+                    \operatorname{poly}(n) Bp^{-b/k}.
+\end{equation}
+Any such root identifies $f$. In particular after the full label,
+$b=a$, a constant number of packed probes at negligible cost finishes.
+
+For the sequential count, enumerate the $R$ labels by binary
+words of length $\lceil\log_2 R\rceil$. A prefix of length $b$
+leaves at most $2R\,2^{-b}$ labels before the final bit.
+Use integer weights on the remaining elementary tests to read
+$s$ new bits. The charge is $O((B/\nu)2^{s-b})$.
+Begin with a large constant prefix and subsequently use
+$s=\lfloor b-3\log_2(b+1)\rfloor$, shortening at the end.
+As in Proposition~\ref{prop:prefix} the total is $O(B/\nu)$ and
+the count is $\log_2 n+O(1)$, including the first and last probes.
+
+Fix now $d\ge2$ rounds. Set
+\[
+     l=\left\lceil A(n/\log n)^{1/(d-1)}\right\rceil,\qquad
+     b_1=\lceil C\log_p n\rceil .
+\]
+Use a fixed prime-field basis of $K$. The first batch encodes the
+first $b_1$ coordinates of the canonical representative, using $l$
+binary labels of constant total weight. More precisely choose a
+constant integer $t$ so $\binom{l}{t}\ge p^{b_1}$ for large $n$
+and assign one such word to each possible prefix. Include the
+normalization and the short-relation probes in the same batch.
+
+In each intermediate round, after $b$ coordinates there are at most
+$Qp^{-b}$ candidate representatives. Read $l$ blocks of
+$\lfloor b/2\rfloor$ new coordinates by integer weights below
+$p^{\lfloor b/2\rfloor}$. Shorten at $a$ if necessary.
+This costs $O((B/\nu)nlp^{-b/2})$ per batch.
+At the end of round $d-1$ the known length $b$ is at least
+$\min(a,(l/3)^{d-2}b_1)$. Choose the constants so that
+$l\lfloor b/(2k)\rfloor>2en$ for large $n$.
+In the last round pack~\eqref{eq:finish} into $l$ probes by
+Lemma~\ref{lem:pack} with $H=p^{\lfloor b/(2k)\rfloor}$.
+Taking $C$ sufficiently large in terms of the fixed polynomial in
+\eqref{eq:finish} ensures that $l\operatorname{poly}(n)
+Bp^{-b/(2k)}=O(B/n)$ and that the intermediate charges fit.
+This proves the fixed-round assertion.
+\end{proof}
+
+Propositions~\ref{prop:lower}, \ref{prop:prefix} and
+\ref{prop:upperdiv} complete Theorems~\ref{thm:non}
+and~\ref{thm:adapt}.
+
+
+\section{Simultaneous limits on rounds and ranks}\label{sec:combined}
+
+The two limits need not be traded one at a time. Write
+$\ell(x)=1+\max(0,\log x)$, let $\ell^{(i)}$ denote iteration,
+and keep $d\ge2$ fixed. In this section use the scale $B_*=B$
+in the nondivisible case over the ground field, and $B_*=B/\nu$
+in the divisible case with coefficient parameter $\nu$.
+Let $b_d(L)$ denote the optimal cost in units of $B_*$ when both
+$d$ rounds and $L$ total probes are imposed on the irreducible family.
+
+\begin{theorem}\label{thm:both}
+For $L\ge n^{1/d}$ put $t=n/L^{d-1}$. Then
+\begin{align*}
+ b_d(L)&\asymp_d \max_{0\le i<d}\ell^{(i)}
+           \big(n/L^{d-1-i}\big) &&\text{if } k\nmid en,\\
+ b_d(L)&\asymp_d \max(1,t/\ell(L/t)) &&\text{if } k\mid en.
+\end{align*}
+For $1\le L\le n^{1/d}$ there are positive constants $c,C$
+depending only on the fixed parameters such that in either model
+\[
+        cL\exp(c n/L^d)\le b_d(L)\le C L\exp(C n/L^d).
+\]
+For example with two rounds and $\sqrt n\le L\le n$ the two
+normalized costs have respective orders
+$\max(n/L,\log n)$ and $\max(1,n/(L\ell(L^2/n)))$.
+\end{theorem}
+\begin{proof}
+Replace $L$ above $n$ by $n$ in upper bounds, since both displayed
+rates have then saturated up to constants. For lower bounds use
+the successful subsets and $u_i$ of Proposition~\ref{prop:lower},
+with $b=\max(1,b_d(L))$. In either model
+\begin{equation}\label{eq:increment}
+ u_{i+1}\le u_i+Lh(C b\exp(u_i)/L).
+\end{equation}
+Zero padding is permissible. In particular
+$u_{i+1}\le (1+L)u_i+L(1+\log(1+C b/L))$.
+After $d$ steps this gives
+$n\ll_d L^d(1+\log(1+C b/L))$, yielding the short-list
+lower bound for $n/L^d$ sufficiently large. In the remaining
+short-list regime $t\asymp L$, the next argument gives $b\gg L$.
+
+Equation~\eqref{eq:increment} gives
+$u_1\ll b\ell(L/b)$, and
+$u_{i+1}\ll L(1+\log b+u_i)$ thereafter. Consequently
+$t\ll_d b\ell(L/b)$, implying $b\gg_d t/\ell(L/t)$ when
+$t\le L$, and $b\gg_d L$ when $t\ge L$. For example, substituting
+$b=\epsilon t/\ell(L/t)$ in $b\ell(L/b)$ gives at most
+$O(\epsilon(1+|\log\epsilon|)t)$ for $t\le L$.
+These estimates and the adaptive bound prove the divisible lower
+bound. In the other case we also have
+$u_{i+1}\le u_i+C b\exp(u_i)$ from~\eqref{eq:linearentropy}.
+For any $1\le j\le d$, apply this estimate to the first $j$
+rounds and the linear-in-$L$ estimate to the rest. Since
+$u_1=O(b)$, this gives
+\[
+    n/L^{d-j}\ll_d 1+\log b+u_j
+                \le \exp^{(j-1)}(C_d b),
+\]
+where the zeroth iterate is the identity. Applying $j-1$
+logarithms with truncation gives all terms of the maximum.
+
+For a ground-field upper bound set $l=\lfloor L/d\rfloor$
+and use prefix lengths $x_d=n$,
+\[
+ x_{j-1}=\min\{x_j,\lceil A(\ell(x_j)+x_j/l)\rceil\}
+                     \qquad(2\le j\le d).
+\]
+We can assume $L\ge 4d$, as a bounded $L$ uses the one-batch
+construction within the short-list upper bound. Each round takes
+at most $l$ packed coefficient blocks. After the first round a
+nonempty round costs at most
+\[
+     O\big(B x_j(x_{j-1}+1)q^{\lceil x_j/l\rceil-x_{j-1}/k}\big)
+                  =O(B)
+\]
+for $A$ sufficiently large. If $L\ge n^{1/d}$ then
+\[
+       x_1\ll_d \max_{0\le i<d}\ell^{(i)}(n/L^{d-1-i})=O_d(L).
+\]
+Indeed after $r$ backward steps the same estimate holds with
+$d-1$ replaced by $r$ and $0\le i\le r$. Taking $\ell$ advances
+the iteration, while division by $l$ sends every term already
+containing a logarithm to $O_d(1)$.
+The first charge is therefore $O_d(B x_1)$.
+For $L\le n^{1/d}$, use $\ell(x_j)\le\ell(n)$ at each step to get
+$x_1=O_d(t+\ell(n))=O_d(t)$. The first charge is then
+$O_d(BL q^{O_d(n/L^d)})$.
+
+For divisibility, adapt the coordinate scheme of
+Proposition~\ref{prop:upperdiv} with
+$l=\lfloor L/(2d)\rfloor$ and
+$b_1=\lceil A(t+\log n)\rceil$ prime coordinates. Assume $L$
+exceeds a sufficiently large constant, so $b_1<a$, $l\ge1$,
+and all constant-count exceptions and normalizations fit.
+For bounded $L$ the preceding ground-field bound absorbs
+$\nu\le n$ into the exponential.
+When $L\ge n^{1/d}$ a word of length $l$ and total weight
+\[
+                O_d\big(\max(1,t/\ell(L/t))\big)
+\]
+can encode $p^{b_1}$ prefixes. To check this, put $v=t+\log n$,
+so $v=O_d(l)$. For $l/v$ bounded use a fixed alphabet.
+For $l/v$ sufficiently large use binary words of weight
+$\lceil C v/\ell(l/v)\rceil$, applying the binomial estimate of
+Proposition~\ref{prop:upperdiv} with large fixed $C$.
+If $t<\log n$, the latter weight is bounded because
+$l\gg_d n^{1/d}$. If $t\ge\log n$, it has the asserted order.
+In the short-list regime base-$p$ packing uses total weight at most
+$l p^{\lceil b_1/l\rceil}=O_d(L\exp(O_d(n/L^d)))$.
+
+In either case apply the same intermediate and final rounds as
+in Proposition~\ref{prop:upperdiv}. Indeed
+$l^{d-1} b_1\gg_d A n$, and $b_1\ge A\log n$. With $A$
+sufficiently large the final packing works even if a prefix
+has reached $a$, by taking the lower threshold on $L$ large enough.
+These later rounds cost $O_d(B_*)$ in total.
+\end{proof}
+
+\section{Coefficient fields}\label{sec:fields}
+
+Propositions~\ref{prop:lower} and~\ref{prop:upperdiv} give matching
+estimates for $k\mid en$ over $\F_{q^s}$ at scale $B/\gcd(s,n)$,
+including arbitrary extensions at scale $B/n$. For nonadaptive
+lists this comparison covers $L\ge c n$, with fixed $c>0$.
+The next results locate some of the gap when $k\nmid en$.
+Only the irreducible family is used in this section.
+
+\begin{theorem}\label{thm:extension}
+Give extension coefficients without a simulation charge and let
+$h=\gcd(k,en)$, $r=k/h$. For $k\nmid en$ the optimal adaptive
+and unrestricted nonadaptive costs satisfy, for fixed $\delta<1$,
+\[
+ B n^{-\beta}\ll \B_{\rm ad}\ll B n^{-1/r},
+ \qquad nB n^{-\beta}\ll \B_{\rm non}\ll nB n^{-1/r}.
+\]
+The upper bounds are randomized with $O(n)$ probes.
+For $k=2$ and odd $e$ there are infinitely many odd degrees
+on which $\B_{\rm non}\asymp B n^{1/4}$, with deterministic
+exact recovery in $O(n)$ probes.
+\end{theorem}
+
+\begin{proof}[Proof of the general estimates]
+The lower bounds are Proposition~\ref{prop:lower}.
+For the upper bound put $K=\F_{p^{en/h}}$ and $\sigma(x)=x^{|K|}$
+on $E$. We show how to observe a random linear projection of one
+of the roots. A trial chooses $a\in E$ uniformly, and a random
+affine $\F_p$-subspace $W\subset K$ of codimension
+$l=\lceil\log_p(2n)\rceil$. We seek the values
+$\Tr_{E/K}(a x)\in W$ among the $n$ conjugates. Use $h$ groups of
+$r$ slots. In group $i$, $0\le i<h$, let the first eigenvalue
+be an arbitrary $q$-conjugate $x_i$. Put $\rho_i$ equal to
+$i(en/h)$ modulo $e$ in $[0,e)$. The quantity tested for membership
+in $W$ is
+\begin{equation}\label{eq:trial}
+                  y=\sum_{i=0}^{h-1}\sigma^i(a)x_i^{p^{\rho_i}} .
+\end{equation}
+For each root $x$ there is a tuple with $x_i^{p^{\rho_i}}=\sigma^i x$,
+by taking the corresponding quotient in division by $e$.
+
+For any other tuple the $\F_{p^{en/h}}$-linear map $a\mapsto y$
+does not have image contained in $K$. Otherwise $\sigma(y)=y$
+identically, and comparison of coefficients of the distinct powers
+$a^{|K|^i}$ forces $x_i^{p^{\rho_i}}=\sigma^i x_0$ throughout.
+These powers are independent as polynomial functions by the
+degree bound. The probability of landing in $K$ for the other
+tuples is at most $1/|K|$ each, hence $o(1)$ in total.
+With probability $1-o(1)$ the genuine projected values are distinct
+as well, by the trace pairing and a union bound.
+
+To test a subspace of dimension $d$ in $K$, evaluate its affine
+vanishing polynomial as in Lemma~\ref{lem:inverse}, now on
+\eqref{eq:trial}. In each group use a chain of total length
+$\lceil(d+e)/e\rceil$ distributed among its $r$ slots. This supplies
+all required powers $x_i^{p^{\rho_i+j}}$ for $j\le d$.
+All powers on a given slot and seed share the successive assignments
+up to the largest. A single final linear equation suffices. Hence
+the charge with extension coefficients is $O(n^k p^{d/r})$,
+without a factor polynomial in $n$ beyond $n^k$.
+
+Conditional on $n$ distinct genuine values the probability that $W$
+contains exactly one is at least
+$n p^{-l}(1-(n-1)p^{-l})\ge1/(4p)$. Indeed given one point in $W$
+each other point belongs with probability at most $p^{-l}$.
+For adaptive search follow a positive child among the $p$ parallel
+affine children until reaching a point. For nonadaptive search ask
+for $W$ and all refinements by a single coordinate and value.
+Report a single value when found, with arbitrary tie resolution
+or no report on failure. On the singleton event both procedures
+report the correct value. Summing geometrically in the adaptive
+case and multiplying by $O(n)$ in the second gives the claimed
+charges per trial.
+
+Run a sufficiently large constant number of independent trials.
+The binomial lower tail gives at least $h+1$ successful
+singleton trials with probability at least $(1+\delta)/2$ for
+large $n$. With probability $1-o(1)$ every report is
+genuine, since without extraneous tuples a reported point can
+always be required to be present. In the nonadaptive version
+report only if all coordinate refinements show unique occupied
+values. A false input has any value in common with the truth in
+one trial with probability at most $n^2/|K|$ by nondegeneracy
+of the trace pairing. A union bound over $N\le |K|^h$ false
+possibilities and the choices of $h+1$ trials is $o(1)$.
+Decode by requiring agreement in at least $h+1$ reports.
+\end{proof}
+
+\subsection{A matching nonadaptive subsequence at order two}
+
+\begin{proof}[Proof of the last assertion of Theorem~\ref{thm:extension}]
+Let $d$ tend to infinity through odd integers and choose $M$ so
+$n=(2M+1)d$ is asymptotic to $q^{2d}/4$. Put $S=q^d$,
+$K=\F_S$ and $E=\F_{q^n}$. Write $\Tr=\Tr_{E/K}$. Take $a,b$
+independently uniform in $E$ and $u,v$ independently uniform in
+$K$. For $b\ne0$ put $\theta=(a/b)^{S^{2M}}$.
+Discard the draw and return a constant negative answer if $b=0$
+or $\theta\in K$. This event has probability $o(1)$.
+Define
+\[
+ L_a(X,Y)=\sum_{i=0}^{M-1}a^{S^i}X^{S^i}
+                +\sum_{i=0}^{M-1}a^{S^{M+i}}Y^{S^i}.
+\]
+One probe tests whether some pair of conjugates satisfies
+\begin{equation}\label{eq:two-trace}
+                 L_a(X,Y)-u=\theta(L_b(X,Y)-v).
+\end{equation}
+By sharing successive assignments its cost is
+$O(n^2 S^{M-1})=O(B n^{-3/4})$. For $Y=X^{S^M}$ the missing
+last term cancels by the choice of $\theta$. Since $1,\theta$
+are independent over $K$, the condition is precisely
+\[
+                 \Tr(aX)=u,\qquad \Tr(bX)=v.
+\]
+
+For a wrong pair, condition on $b\ne0,u,v$.
+The left side of~\eqref{eq:two-trace} minus the right, apart
+from the constant $-u$, is a $K$-linear map of $a$, with
+coefficients of $a^{S^i}$ equal to
+\[
+  X,X^S,\ldots,X^{S^{M-1}},\quad
+  Y,Y^S,\ldots,Y^{S^{M-1}},\quad c
+\]
+for a fixed last entry $c$. Its rank is at least $M$. Otherwise
+write the map as a sum of $s<M$ maps $b_j\Tr(c_j a)$ by the
+nondegenerate trace pairing. After subtracting $\Tr(Xa)$ the
+first $M$ coefficients vanish. Combine the at most $s+1$ trace
+arguments using a $K$-basis of their span. The first $M$ entries
+force all new multipliers to vanish, by invertibility of the
+Moore matrix on any $K$-independent list of length at most $M$.
+Indeed a row relation would give a nonzero linearized polynomial
+vanishing on a space larger than its degree. The map would be
+$\Tr(Xa)$, forcing $Y=X^{S^M}$ by uniqueness of the linearized
+coefficients. The probability of any wrong-pair hit is consequently
+at most $n^2 S^{-M}=o(1)$ per input.
+
+Without discards, a given root passes the two genuine affine
+tests with probability $S^{-2}$. Any two distinct roots both
+pass with probability $S^{-4}$, since taking their difference
+gives one nonzero trace functional for each coefficient and the
+offsets are uniform. For two different inputs the probability
+that the first has a genuine hit and the second has none is at least
+\[
+        nS^{-2}-\binom n2 S^{-4}-n^2 S^{-4}.
+\]
+As $n/S^2\to1/4$ this stays positive, even after subtracting
+the discard and wrong-pair probabilities for the pair.
+Thus $C n$ independent probes separate every pair simultaneously
+with positive probability for sufficiently large $C$, by a union
+bound over at most $q^{2n}$ pairs. Finite search fixes such a list.
+Its charge is $O(B n^{1/4})$. The lower bound applies since
+$en$ is odd, as required.
+\end{proof}
+
+
+\section{Regular quadruples}\label{sec:regular}
+
+Let $T$ now be any $n$-dimensional operator with $T$ and $T-I$
+invertible. These give precisely the regular labelled quadruples
+of pairwise complementary $n$-spaces, by normalizing the first
+three arms. The task is to recover the similarity class.
+Changing the promise in this way changes the arithmetic criterion.
+
+\begin{theorem}\label{thm:regular}
+On the regular family the optimal adaptive ground-field cost is
+$\Theta(B)$ with $\Theta(\log n)$ probes at that cost. For
+$L\ge c n$, with fixed $c>0$, the optimal nonadaptive cost is
+\[
+ \asymp B
+ \begin{cases}
+   n & k\nmid e,\\
+   \max(1,n/(1+\log^+(L/n))) & k\mid e .
+ \end{cases}
+\]
+If $k\nmid e$ the fixed-round cost and the optimal round count
+of Theorem~\ref{thm:adapt}\textup{(i)} hold in every sufficiently
+large degree. If $k\mid e$ the displayed nonadaptive result also
+holds for free extension coefficients with $B/n$ replacing $B$.
+All upper bounds here are deterministic.
+\end{theorem}
+
+\begin{proof}
+First suppose $k\nmid e$. At least one of $m=n-2,n-3$ satisfies
+$k\nmid em$. Pad an unknown irreducible block of degree $m$ by a
+known irreducible block of the remaining dimension, as in~\cite{G}.
+Here is the exact simulation from that argument. Distribute every
+external tensor occurrence over the direct sum. Permutations preserve
+the number $j$ of unknown slots. At fixed $j\ge1$ expand the known
+factors in fixed bases and absorb their entries into the scalar
+coefficients of a single allowed order-$j$ probe. The rank at $j=0$
+is computable. Add the ranks to return the requested integer.
+This replaces one probe by at most $k$ simultaneous ones of no
+larger total charge. It preserves adaptivity between rounds.
+Since $m=n-O(1)$, the cost scales differ by bounded factors.
+This transfers the nondivisible lower bounds. The irreducible
+family of degree $n$ also gives all lower bounds independent of
+divisibility.
+
+\smallskip\noindent\emph{Small primary blocks.}
+We give details to keep the first batch independent of the input.
+Let $S=T^{q^b}$ with $q^b\ge n$ least. It is semisimple and has
+the same multiset of eigenvalues, since Frobenius permutes them
+and kills the nilpotent parts. For every $m\le n/2$ take a balanced
+chain as in~\eqref{eq:chain} on $S$ of length $m$ and add the
+closing equation $S_1v=S_k^{q^{d_k}}v$. The surviving tuples have
+the form $(x^{q^{u_i}})_i$, with $x$ an eigenvalue of $S$ in
+$\F_{q^m}$. The slot powers up to these lengths provide every
+ground-linear coordinate of $x$ by the trace pairing. Use all the
+evaluation buckets and refinements of Lemma~\ref{lem:inverse}
+over $\Fq$, scoring by the number of nonempty buckets.
+
+At every bucket also request the restrictions
+\[
+                  (T_1-S_i^{q^s})^h v=0,\qquad 1\le h\le n,
+\]
+where $u_i+s\equiv-b\bmod m$, $0\le s<d_i$.
+On the tuple starting at $x$ the scalar $S_i^{q^s}$ equals the
+eigenvalue of $T_1$ on the first generalized eigenspace.
+If the Jordan lengths there are $a_l$ and $D=\sum_l a_l$, the
+nullities at a singleton bucket are $D^{k-1}\sum_l\min(h,a_l)$
+after undoing coefficient simulation. The value at $h=n$ gives
+$D^k$, then first differences recover every length. Thus all
+small primary components are determined, with multiplicities.
+The list costs $\operatorname{poly}_{q,k}(n)n^k q^{n/(2k)}$.
+There are at most $(2q)^n$ regular types by recording an ordered
+composition of invariant-factor degrees and their monic polynomials.
+Lemma~\ref{lem:pack} reduces the list to constantly many probes at
+cost $o(B/n)$ by taking $H=\lceil Q^{1/4}\rceil$.
+
+\smallskip\noindent\emph{A remaining large factor.}
+The remaining dimension is zero or $m>n/2$ with a single
+irreducible block of multiplicity one. Once the small components
+are known, the polynomial $P$ given by their characteristic
+polynomial vanishes on them and is invertible on the large block.
+In the prefix algorithm replace a free seed by
+$(\prod_i P(T_i))v$, and subtract the extra nullity $n^k-m^k$
+per seed. The overhead is $O_k(n^{k+1})$ per seed. In the sequential
+algorithm a packed block of length $s$ uses $O_q(q^s)$ seeds,
+and $s\le\min(b/k,m-b)\le m/(k+1)$ after the initial constant
+prefix of length $b$. Thus this overhead is negligible. This proves
+the adaptive upper bound and count in every degree.
+
+To preselect a batch of coefficient tests, run the full chain on
+$T$ itself at each possible $m>n/2$, with the closing equation
+included. On the joint solution space, invariant under all $T_i$,
+each $T_i$ satisfies $X^{q^m}-X=0$. Hence all restrictions split
+semisimply and every surviving tuple uses a single orbit of
+conjugates. The small-block contributions are known after decoding
+the small list and can be subtracted. A large irreducible of degree
+$m_0>n/2$ survives only for $m=m_0$. Combine the corresponding
+coefficient tests for different $m$ by direct sum, using zero
+padding for shorter strings. This gives $O(n)$ probes at total
+cost $O(nB)$ by a geometric sum, or any fixed positive linear
+allowance by bounded digit packing. For the fixed-round upper
+bound make only the initial prefix requests in this way, in the
+same round as the small list. Subsequent requests use $P$ as
+above. Use the prefix lengths for degree $n$ capped at $m_0$.
+This proves the fixed-round and iterated-logarithm upper bounds.
+
+\smallskip\noindent\emph{Divisibility in every large degree.}
+It remains to obtain the savings for many predetermined ranks when
+$k\mid e$. Put $r_0=\lceil 3k\log_q n\rceil$.
+Handle $n/2<m<n-r_0$ by the preceding combined coefficient list.
+Its cost is $O(nB q^{-r_0/k})=o(B/n)$, with any fixed positive
+linear allowance. The small list tells the decoder when to use it.
+
+For the near degrees $m\in[n-r_0,n]$ combine, at each query position,
+the separate orbit codes of Proposition~\ref{prop:upperdiv}
+with $a_m=em/k$ and $K_m=\F_{p^{a_m}}$. We justify why a different
+degree or a mixed tuple cannot corrupt this direct sum.
+Only inputs of actual large degree $m_0$ in this same interval
+need be considered. For each $m,h$ discard from the label alphabet
+all possible values in $K_m$ of partial sums of~\eqref{eq:projection}
+on small labels of degree at most $r_0$, including the empty sum.
+This is a polynomial-size Frobenius-stable set, since there are
+$O_q(q^{r_0})$ possible small labels and $k$ is fixed. If the
+true trace is among the discarded values, it satisfies a short
+affine relation in $h(x)$ and will be handled separately.
+
+Consider a tuple using some large labels with a value in $K_m$.
+Write its sum as $y+z$, with $y$ the large terms and $z$ the small
+terms. In the algebraic closure put $\sigma_m(t)=t^{p^{a_m}}$.
+Then
+\[
+                 \sigma_m(y)-y=z-\sigma_m(z).
+\]
+After combining equal exponents modulo $em_0$, the left side
+is either a nonzero short linearized polynomial in $h(x)$ or
+vanishes identically. In the first case the right side must be in
+$\F_{q^{m_0}}$ and there are only polynomially many possibilities
+for it. In the second case the reduced multiplicities are invariant
+under addition of $a_m$ modulo $em_0$. When $m\ne m_0$ its period
+is larger than $k$ for large $n$. Indeed $em_0\mid t a_m$ with
+$1\le t\le k$ would give $k m_0\mid t m$, impossible for different
+degrees this close to $n$. When $m=m_0$ the period is $k$.
+Thus any mixed or wrong-degree tuple in the second case has
+$y=0$, so its value was discarded. An all-small tuple was discarded
+as well. The sole remaining case is the intended full orbit.
+These tests still use $T$ itself. Simultaneous triangularization
+shows that a singular test must have a zero diagonal scalar on
+some eigenvalue tuple, even for repeated small blocks.
+
+All short affine exceptions, including~\eqref{eq:bad} and the
+discarded genuine traces, are tested for every prospective $m_0$
+by Corollary~\ref{cor:short}. Use $S$ for this preliminary search
+with its polynomial overhead. Its chains allow no mixed tuples,
+and the small-block contributions can be subtracted after unpacking.
+Read only the results for the actual $m_0$.
+All these lists still pack into constantly many ranks at cost
+$o(B/n)$ by the exponential margin and the bound $(2q)^n$.
+The collision lists in Lemma~\ref{lem:collision} over the near
+degrees together have size $O(n Q^{1/3})$. Their weighted
+polynomial tests work with nullity $m_0 n^{k-1}$ on a match,
+and zero otherwise, at cost $o(B/n)$.
+
+We may now read the combined orbit codes on the remaining inputs.
+Only the intended large block contributes. Each near degree uses
+the same fixed set of projections and a common list length, with
+zero padding as necessary. Their costs sum geometrically in $n-m$.
+For free extensions use a common overfield per direct sum.
+After splitting the linear allowance by constant factors between
+the lists, Proposition~\ref{prop:upperdiv} gives the claimed bounds.
+\end{proof}
+
+
+\begin{corollary}[Short lists for regular inputs]\label{cor:regularshort}
+For $1\le L\le n$ and $\delta<1$ the optimal nonadaptive
+ground-field cost on regular inputs is $\Theta(B L N^{1/L})$.
+For $2k+1\le L\le n$ this also holds at $\delta=1$.
+\end{corollary}
+\begin{proof}
+The lower estimate follows by restriction. In each large degree
+$m>n/2$ run the deterministic short-list construction of
+Proposition~\ref{prop:prefix} and Lemma~\ref{lem:sieve}, padding
+with zeros if $L>m$. Include the closing equation on every seed.
+Each coefficient multiplier in the sieve acts on an already aligned
+vector, so one closing equation per initial seed suffices.
+Take direct sums in each of the $L$ positions across large degrees.
+The charge is
+\[
+ O\left(n^k L\sum_{m>n/2}q^{m/k}\max(1,(q^m/m)^{1/L})\right)
+                         =O(BL N^{1/L}).
+\]
+Write $W$ for this answer vector of nullities and $S$ for the
+small-block list of Theorem~\ref{thm:regular} before packing.
+Together they separate the regular types. Indeed $S$ identifies
+the small blocks, after which their contributions to $W$ can be
+subtracted. Only the true large degree can then contribute.
+
+There are at most $q^{n+o(n)}$ types. The invariant-factor degrees
+are a partition of $n$, with at most $\sqrt{2n}$ distinct parts.
+Listing the parts and multiplicities costs $O(\sqrt n\log n)$ bits
+and the monic polynomials take at most $q^n$ choices per partition.
+Add to each coordinate of $W$ an independent integer linear
+combination of $S$ with uniform weights below
+\[
+        H=\left\lceil q^{\,n/L+n/(2k)-\eta n}\right\rceil,
+                  \qquad \eta=\frac{1}{4k(2k+1)}.
+\]
+Two different types with identical $S$ still differ in $W$.
+Every other pair collides with probability at most $H^{-L}$ by
+the one-weight argument of Lemma~\ref{lem:pack}. For any fixed
+input the union bound over all rivals is $o(1)$, and for $L\ge2k+1$
+the union bound over all pairs is $o(1)$ as well. In the latter
+case choose the weights by finite search. The added charge is at
+most $LH\operatorname{poly}(n)n^k q^{n/(2k)}=o(BL N^{1/L})$.
+\end{proof}
+
+\begin{corollary}[Joint budgets on regular inputs]\label{cor:regularboth}
+For fixed $d\ge2$ and $L\ge n^{1/d}$ the two rates of
+Theorem~\ref{thm:both} hold on the ground-field regular family
+with $k\mid en$ replaced by $k\mid e$, and correspondingly for
+nondivisibility. When $k\mid e$ the result also holds at scale
+$B/n$ for free extensions. In this divisible case
+$\log_2 n+O(1)$ sequential probes suffice and are necessary
+at the respective optimal cost scales.
+\end{corollary}
+\begin{proof}
+For the lower bounds use the irreducible subfamily and the padding
+simulation in Theorem~\ref{thm:regular}. Multiplication of $L$ by
+a fixed constant changes the rates by bounded factors.
+For the upper bounds take $L\le n$ by truncation and change the
+available list lengths by constant factors to reserve space for
+preliminary tests. In the nondivisible case run the prefix schedule
+of Theorem~\ref{thm:both}. Combine first-round coefficient tests
+across large degrees by the cyclic filter of
+Theorem~\ref{thm:regular} while learning the small blocks. Use
+the known polynomial $P$ from then on. The overhead from this
+restriction, even with the digit weights, is
+$\operatorname{poly}(n)q^{O_d(n/L)}=o(B)$.
+
+In the divisible case put $r_0=\lceil C(n/L+\log n)\rceil$,
+so $r_0=o(n)$. Use the far-degree coefficient list of
+Theorem~\ref{thm:regular}, packed into $\lfloor L/(4d)\rfloor$
+first-round probes with weights below $\lceil q^{C' n/L}\rceil$.
+Choose $C'$ to meet Lemma~\ref{lem:pack} for $(2q)^n$ possible
+answers and then $C$ sufficiently large. The far list now costs
+$\operatorname{poly}(n) B q^{-r_0/k+C'n/L}=o(B/n)$.
+Combine the first projection $h=X$ for all near degrees, using
+the same prefix lengths and first-batch words as in
+Theorem~\ref{thm:both}. Take $\lfloor L/(4d)\rfloor$ positions
+per such batch and increase the prefix constant accordingly.
+The proof excluding mixed and wrong-degree hits is unchanged.
+There are now $q^{O_k(r_0)}=q^{o(n)}$ possible offsets in the
+exception tests. This factor is absorbed in the exponential margin
+of Corollary~\ref{cor:short} before packing, with the same bound
+$(2q)^n$ on the number of answer lists. All preliminary tests
+fit in the first round. The true degree is known thereafter.
+
+To finish, restrict the seed to the true large block with the known
+$P$. For elementary orbit queries this multiplies the cost by at
+most $O_k(1+n-m)$, absorbed by $q^{-(n-m)/k}$. In the final
+affine search the extra factor fits the polynomial allowance of
+\eqref{eq:finish}. For sequential recovery learn the small blocks
+first in constantly many probes, then apply the same seed restriction
+to the sequential algorithm of Proposition~\ref{prop:upperdiv}
+for the true degree. This proves the asserted leading count.
+\end{proof}
+
+\begin{corollary}[Extensions on regular inputs]\label{cor:regextension}
+For $k\nmid e$ take $r_0=k/\gcd(k,e)$. The general adaptive
+and unrestricted nonadaptive bounds of Theorem~\ref{thm:extension}
+hold on regular inputs with $r_0$ in place of $r$.
+\end{corollary}
+\begin{proof}
+Padding gives the lower bounds. After learning the small blocks
+the adaptive search uses the true degree $m$ and the seed
+restriction, at a polynomial additive cost per trial since it
+has $O(n)$ seeds. Here $k/\gcd(k,em)\le r_0$.
+
+For the nonadaptive bound run the trials for each prospective
+$m>n/2$, replacing $n$ by $m$ in their fields and parameters but
+charging $n^k$ per vector. Read the tests for the correct degree
+after identifying it. Contributions to nullity from tuples entirely
+on known small blocks can be subtracted. On any remaining tuple a
+nonzero kernel requires all the scalar conditions on its eigenvalues,
+by simultaneous triangularization of the commuting operators.
+The chains in each group force the other labels in the group to
+be conjugates of its first label. If~\eqref{eq:trial} has image
+in the subfield $K$ for all coefficients, comparing coefficients
+of the powers of the trial scalar still forces all first labels
+to be in one conjugacy class, even in the algebraic closure.
+Indeed they satisfy $x_i^{p^{\rho_i}}=\sigma^i x_0$, so
+$x_i=x_0^{q^{b_i}}$ for the corresponding quotients $b_i$.
+Mixed tuples are therefore extraneous and their total hit
+probability is $o(1)$ by the same $1/|K|$ bound. The single large
+block is simple. This reduces decoding to
+Theorem~\ref{thm:extension}. The costs sum geometrically over $m$,
+with no restriction on the nonadaptive count in this assertion.
+\end{proof}
+
+\section{Two checks on the observation model}
+
+For a connected poset the generalized rank is the rank of the
+canonical map from the limit to the colimit
+\cite[Definition 2.18]{CKM}. An interleaving of delay $s$ consists of
+natural maps in the two directions after shifting the targets by
+$(s,s)$, whose return maps are the structure maps for the shift
+$(2s,2s)$. The interleaving distance is the infimum of these delays
+\cite[pp.~9--10]{Lesnick}.
+
+\begin{proposition}[Generalized ranks on external powers]\label{prop:gen}
+Every generalized rank on a connected restriction of any fixed
+external power is constant across the regular family of a given
+dimension. Distinct isomorphism classes in this family are at
+interleaving distance one.
+\end{proposition}
+\begin{proof}
+The canonical map from limit to colimit factors through any chosen
+fibre of a connected restriction, so meeting a zero fibre gives rank
+zero. Otherwise the spaces sit in a fixed ambient tensor product and
+all arrows are inclusions. The limit is the common intersection and
+injects into the colimit, since the latter maps to the ambient space
+with the expected composite. For subspaces in the corresponding slots,
+\[
+        \bigcap_t \bigotimes_i A_{i,t}
+                        =\bigotimes_i\bigcap_t A_{i,t}.
+\]
+Indeed the condition of lying in a tensor subspace is the intersection
+of its separate slot conditions, by choosing bases extending the
+subspace bases. Intersect those conditions first within a slot, using
+exactness over a field. Only finitely many distinct subspaces occur.
+The intersection in a slot has dimension $2n,n$ or zero by
+pairwise complementarity.
+
+For a diagonal interleaving of delay below one, the comparison at
+$(3,3)$ is invertible by the return condition and respects all four
+arms by naturality at the anchors. The opening normalization then
+gives an isomorphism. Conversely a shift by one sends every nonzero
+fibre to a full fibre or an exit. Restrict a fixed ambient isomorphism
+and its inverse, using zero on exit, to obtain the interleaving.
+\end{proof}
+
+In particular the lower bounds survive free access to the generalized
+ranks above, and also hold for output within strict interleaving
+error $1/2$, since a guess then covers at most one class.
+Proposition~\ref{prop:gen} concerns connected rank invariants.
+The positive results use the additional block operations
+in Definition~\ref{def:model}.
+
+\begin{proposition}[Exact cost at one slot]\label{prop:exact}
+Set $k=1$, $m=n/\nu$ and $M=\lceil\delta N\rceil$ on the irreducible
+family. The exact hard-budget optima for adaptive and $L$-probe
+nonadaptive recovery, respectively, are
+\[
+  8nm(M-1),\qquad
+  8nm\sum_{s\ge0}\left(M-\binom{L+s}{s}\right)_+ .
+\]
+The formulas include arbitrary extensions with $m=1$.
+\end{proposition}
+\begin{proof}
+We give the normalization argument of~\cite{R} because the unit
+depends on counting targets as well as sources. At order one pivot
+first on identity blocks within a type. A target arm receives only
+its own type. A top source maps only to top targets. Scalar
+elimination in each identity block therefore contributes a constant
+rank and leaves, after removing zero rows and columns, arm sources
+and top targets only. Equivalently, first reduce the scalar matrices
+of maps to arm targets, then those from top sources. Clearing the
+former pivots uses the isolated arm rows and clearing the latter
+uses the isolated top columns. No new dependence on the input
+parameter enters the remaining arm arrows.
+
+In one eigenvalue variable $t$ choose $r$ generically independent
+columns spanning the column space. Let $r_i$ be their counts by arm.
+One can make any chosen arm the only varying direction by the following
+respective changes of ambient coordinates in every top target,
+followed by scalar rescaling of constant directions,
+\[
+ ((1-t)x,y-tx),\qquad(y-tx,(1-t)y),\qquad(tx,y),\qquad(x,y).
+\]
+These changes are invertible for every input root, since $t\ne0,1$.
+The selected columns admit a nonzero minor of degree at most $r_i$
+in the normalization for arm $i$. Each rank loss at a root is
+bounded by its order there. Summing over the disjoint root sets of
+all inputs gives $r_i\ge m\sum_f D(f)$, where $D(f)$ is the
+drop of the full rank divided by $m$. Thus
+$w\ge2nr\ge8nm\sum_f D(f)$.
+
+For a specified candidate choose the companion $A$ of one of its
+degree-$m$ factors over the coefficient field. Such factors have
+degree $m$ by Frobenius. Use $m$ occurrences of each arm and $2m$
+tops. On the occurrence indices impose
+\[
+ Hh+Jv+Dd=0,\qquad Hh+J(Av)+Gz=0 .
+\]
+This forces $h=v=-d=-z$ and $(A\otimes I-I\otimes T)h=0$.
+The nullity is $m$ on the candidate and zero elsewhere. With
+arbitrary extension coefficients choose a splitting field.
+Consequently every nonnegative integer label function can be
+implemented at the cost just proved, using direct sums.
+
+The reference path costs at least $M-1$ units for adaptive success,
+attained by testing $M-1$ candidates and guessing the next.
+For a fixed list, take the $M$ distinct integer vectors of smallest
+coordinate sum. Their total weight equals the displayed sum by
+counting vectors through each weight $s$. Assign zero also to any
+unused candidates. In both constructions a uniform permutation of
+the candidates gives worst-case success $M/N$ if $M<N$.
+When $M=N$ no randomization is needed.
+\end{proof}
+
+\section{Scope}
+
+The scale $B$ measures the expanded dimensions of numerical ranks.
+No claim concerns the time for offline search or for evaluating the
+resulting matrices. In particular the fixed family of tests used to
+bound collisions can have a very large constant size.
+Corollary~\ref{cor:regularshort} leaves deterministic recovery on
+regular inputs for $L\le 2k$ outside its matching bounds. At nondivisible absolute degree there is
+still a gap between the
+two leading constants in the logarithmic sequential count. The
+bounds in Theorem~\ref{thm:extension} leave the general extension
+cost open in that case. We also leave short nonadaptive lists
+over larger coefficient fields open in general. The comparisons
+above concern the stated four-subspace promises, without a
+completeness assertion for arbitrary multiparameter modules.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Berkowitz}
+S.~J. Berkowitz.
+\href{https://doi.org/10.1016/0020-0190(84)90018-8}{On computing
+the determinant in small parallel time using a small number of
+processors}. Information Processing Letters 18 (1984), 147--150.
+
+\bibitem{CZ}
+G.~Carlsson and A.~Zomorodian.
+\href{https://doi.org/10.1007/s00454-009-9176-0}{The theory of
+multidimensional persistence}. Discrete and Computational Geometry
+42 (2009), 71--93.
+
+\bibitem{CKK}
+C.~Chindris, M.~H. Kang and D.~Kline.
+\href{https://arxiv.org/abs/2510.22116v1}{The Jordan type of a
+multiparameter persistence module}. Preprint, 2025.
+
+\bibitem{CKM}
+N.~Clause, W.~Kim and F.~M\'emoli.
+\href{https://arxiv.org/abs/2207.11591v5}{The generalized rank
+invariant}. Version 5, 2024, Definition~2.18.
+
+\bibitem{DKMV}
+H.~Derksen, I.~Klep, V.~Makam and J.~Vol\v{c}i\v{c}.
+\href{https://arxiv.org/abs/2109.09418v2}{Ranks of linear matrix
+pencils separate simultaneous similarity orbits}. Version 2, 2023.
+
+\bibitem{HPT}
+T.~H\'eger, B.~Patk\'os and M.~Tak\'ats.
+\href{https://arxiv.org/abs/1309.6731v2}{Search problems in vector
+spaces}. Version 2, 2014.
+
+\bibitem{KLR}
+G.~Kemper, A.~Lopatin and F.~Reimers.
+\href{https://arxiv.org/abs/2011.07408v1}{Separating invariants
+over finite fields}. Version 1, 2020.
+
+\bibitem{Lesnick}
+M.~Lesnick.
+\href{https://arxiv.org/abs/1106.5305v4}{The theory of the
+interleaving distance on multidimensional persistence modules}.
+Version 4, 2015.
+
+\bibitem{Stacks}
+The Stacks Project Authors.
+\href{https://stacks.math.columbia.edu/tag/0BIE}{Trace and norm}.
+Lemma~9.20.7 on the trace pairing.
+
+\bibitem{O}
+\emph{How tensor order changes the cost of reconstructing a persistence
+module}. Companion manuscript, \texttt{manuscript/Orbit.tex},
+29 December 2026.
+
+\bibitem{G}
+\emph{Factorial compression in tensor rank recovery}.
+Companion manuscript, \texttt{research/OrbitGrowth/OrbitGrowth.tex},
+29 December 2026.
+
+\bibitem{R}
+\emph{Independent review of tensor powers and rank queries}.
+Internal technical report, \texttt{research/OrbitReview/REPORT.md},
+29 December 2026.
+
+\end{thebibliography}
+\end{document}
+

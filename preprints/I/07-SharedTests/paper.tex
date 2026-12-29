@@ -1,0 +1,374 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Reconstructing persistent operations over finite rings}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R1}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\hsp}{\mathcal H}
+\newcommand{\Ccuts}{\mathcal C}
+\newcommand{\Sp}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf k}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\ar}{ar}
+\newcommand{\Ch}{\mathbb Q/\mathbb Z}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\vct}{\mathbf}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad PERSISTENT TENSOR GEOMETRY \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Reconstructing persistent operations\\[4pt] over finite rings\par}
+\vspace{9pt}
+\noindent{\small AI-assisted working draft for independent review. No claim of publication or priority.}
+\vspace{9pt}\hrule
+\begin{abstract}
+We give scalar tests of diagrams of finite modules with linear and bilinear operations. They recover the diagram, including repeated uses of the same variable, over any fixed finite commutative ring. The joint erosion distance detects zero interleaving distance, and admits explicit reverse bounds under a bound on diagonal changes or on fiber length. No freeness hypothesis is imposed. We also classify which kernel averages are monotone under restriction. For real moments this gives a sharp set of exponents, including a failure at every fixed positive noninteger exponent when ranks are unbounded. We construct stable geometric tests whose evaluations encode joint distributions of cut data by a sum of finite abelian code tensors. An additional trivial site with block labels removes a scaling ambiguity. Over the integers the same prime-by-prime data recover precisely local isomorphism.
+\end{abstract}
+\section{What is measured}
+Fix a finite commutative ring $R$ with identity, $1\ne0$. It need not be a field. The objects have finitely many or a set of labeled sorts, each a finite $R$-module at each grade. Fix any list of $R$-linear and $R$-bilinear operations with specified input and output sorts. Our main example is a graded algebra, with one sort per degree and a multiplication for each ordered degree pair. All structure maps and comparison morphisms preserve the operations. We allow the unital algebra convention, requiring the maps to preserve the unit. In that convention the whole multiplication table is part of the data. The zero ring fiber is allowed. One may include a differential as a linear operation. The resulting assertion for strict complexes is not an assertion about objects modulo quasi-isomorphism.
+
+For an ordered set $P$, fix a finite list of sources and targets with grades $s_i,t_j\in P$. Edges $e=(i,j)$ require $s_i\le t_j$. Sources and targets are labeled occurrences, even when the grades agree. Let $P_e$ denote the structure maps of a diagram $A$ along the edge, with the sort understood. Each left input variable belongs to a source sort, and so does each right one. Each variable can occur in any number of terms and has its own label. There are also two scalar variables $\ell,r\in R$, one on the left, one on the right. Bundle the resulting collections into $X,Y$. The output $Z$ is a direct sum of labeled target sorts, with extra scalar output coordinates allowed. A test is a bilinear map $B:X\times Y\to Z$ whose components are arbitrary $R$-linear combinations of the following terms with compatible sorts,
+\begin{equation}\label{eq:tests}
+ \ell r,\quad r P_e u,\quad \ell P_e v,\quad
+ rP_e Du,\quad\ell P_e Dv,\quad P_e\mu(u,v).
+\end{equation}
+Here $D$ and $\mu$ are chosen operations at the source, and both inputs of the last term have that source. Mixed inputs transported from different sources to a common target can be added to the test family, but the smaller family suffices in the main theorem. Each occurrence in one input role uses the same grade and the same variable wherever its label recurs. We allow arbitrarily many finite copies of every sort.
+
+Write $B_x(y)=B(x,y)$ and define
+\begin{equation}\label{eq:moment}
+  M_s(B)=\frac1{|X|}\sum_{x\in X} |\im B_x|^{-s},
+  \qquad J_s(B)=-\log M_s(B),\qquad s\in\R.
+\end{equation}
+The first reading $M_1$ is the probability that $B(x,y)=0$ for independent uniform inputs. It is also the bias of the triadditive character obtained by evaluating against a uniform character of $Z$. Over a field $\F_q$, $J_1/\log q$ is the usual analytic rank with the output dualized \cite{Lov}. The statistics in \eqref{eq:moment} belong to the established study of ranks, kernel averages and their moments \cite{Ross,RossII}. We give a restriction criterion and prove results about the recovery and stability of entire diagrams.
+
+For $P=\R^d$ use the coordinate order and translate by the all-ones vector. For a test prescription $\mathcal W$, let $\mathcal W^\epsilon$ move each source back by $\epsilon$ and each target forward by $\epsilon$. Coefficients, labels and both scalar slots stay fixed. Write $J_A(\mathcal W)=J_1(B_A(\mathcal W))$ and define $d_J(A,B)$ as the infimum over $\epsilon\ge0$ for which
+\begin{equation}\label{eq:erosion}
+ J_A(\mathcal W^\epsilon)\le J_B(\mathcal W),\qquad
+ J_B(\mathcal W^\epsilon)\le J_A(\mathcal W)
+                \qquad\text{for every }\mathcal W .
+\end{equation}
+Use $\inf\varnothing=\infty$ and $d_I$ for interleaving distance in the specified category. Positive tolerances are shared by all tests.
+\begin{theorem}\label{thm:main}
+The full list of exact $J_A$ values determines the isomorphism class of $A$ on any small poset. Over $\R^d$ the extended pseudometric $d_J$ satisfies
+\[
+            d_J\le d_I,\qquad d_J=0\ \Longleftrightarrow\ d_I=0 .
+\]
+If $A$ has total composition length at most $D$ at every grade, then $d_I\le(4D+1)d_J$. A different bound concerns the number of adjacent nonisomorphisms in any finite increasing chain on any diagonal line:
+\begin{enumerate}[label=(\alph*)]
+\item If one diagram has at most $L\ge0$ such steps, $d_I\le(2L+1)d_J$.
+\item If both diagrams have at most $L\ge1$ such steps, $d_I\le(2L-1)d_J$.
+\end{enumerate}
+These assertions require no uniform bound on the size of a test.
+\end{theorem}
+The exact-data assertion is different from the zero-distance assertion. Even a single interval can change an endpoint convention at zero distance while changing its value at that endpoint. The theorem does not give a tractable algorithm for large families of tests.
+
+\section{The common-variable argument}
+For finite abelian groups let $\widehat V=\Hom_{\Z}(V,\Ch)$. The characters separate points, and every character on a subgroup extends to the group. For the latter fact one can extend by one generator at a time, choosing a root in $\Ch$ for the first multiple lying in the subgroup. Write $\mathrm e(a)=\exp(2\pi\mathrm i a)$.
+
+\begin{lemma}[Restriction and transport]\label{lem:transport}
+Precomposition in either input by a homomorphism and postcomposition in the output by a homomorphism cannot increase $J_1$. An interleaving of shift $\epsilon$ implies \eqref{eq:erosion}.
+\end{lemma}
+\begin{proof}
+Average $\mathrm e(\phi(B(x,y)))$ first in the slot being restricted, where $\phi$ is uniform on $\widehat Z$. Before restriction the average is the indicator that the corresponding character is zero. Every zero remains zero. A postcomposition acts by precomposition in the character slot. Surjective substitutions preserve uniform measure. Injective output maps preserve it in the character slot by extension.
+
+For a comparison $A\to B[\epsilon]$, use its map at $s_i-\epsilon$ in each involved input, the identity on the scalar slots and the reverse map at $t_j$ on outputs. Naturality and the return at $s_i-\epsilon$ give exactly the transported map from $s_i-\epsilon$ to $t_j+\epsilon$ in $A$. Compatibility with operations makes this simultaneous for every term. The opposite comparison is symmetric. Expanding a test farther uses structure maps only. Expansions add, giving the triangle inequality.
+\end{proof}
+
+\subsection{The observable part of a bipartite array}
+For the moment forget the grades. Fix a finite bipartite graph with a map $P_e$ on each edge, together with the operations as in \eqref{eq:tests}. Work sort by sort. Define
+\[
+       U_i=A(s_i)/\bigcap_{e:i\to j}\ker P_e,\qquad
+       V_j=\sum_{e:i\to j}\im P_e\subseteq A(t_j).
+\]
+The source quotient inherits the operations, since they commute with every $P_e$. The target sum need not be a subalgebra. We use the operations only on each individual edge image, which is closed under the operations on any of its compatible sorts. For a finite fragment take all sorts of the chosen terms together with their transport terms. We use bars when it is helpful to indicate the induced edge array. For another diagram use $Q_e,U_i',V_j'$.
+
+\begin{lemma}[Identification on edges]\label{lem:array}
+If all readings on these arrays agree, there are simultaneous $R$-linear isomorphisms $f_i:U_i\to U_i'$ and $c_j:V_j\to V_j'$ intertwining the edges. Each $c_j$ preserves the operations on each edge image, including the unit in the unital case.
+\end{lemma}
+\begin{proof}
+Give each input label enough copies to sample all elements of its quotient and each output enough copies to sample all characters of its image sum. In a random assignment take the table of character evaluations on each allowed monomial and each of its scalar multiples in $R$, with all compatible copies and the two calibration scalars shared. Include evaluations of $a\ell r$ with a separate list of characters of $R$, for every $a\in R$. Values are in $N^{-1}\Z/\Z$ where $N$ is the additive exponent of $R$. Every integer linear combination of these table entries is the phase of one test in \eqref{eq:tests}. If a character occurs in more than one entry, send the sum of the corresponding vectors to that output copy. The Fourier coefficient is exactly $M_1$ by orthogonality. Ordinary finite Fourier inversion therefore recovers the joint distribution and its support. All finite choices occur with positive probability. Passing to source quotients and restricting output characters are surjections, so they preserve the uniform laws.
+
+In the first array take $\ell=r=1$, enumerate the elements on both input sides in the same order, and enumerate the output characters. The same table occurs for the second array. There $\ell r$ is a unit: otherwise it annihilates some nonzero $a$ in the finite ring, contrary to the scalar table. Normalize the second assignment by dividing the left inputs by $\ell$, the right inputs by $r$, and precomposing its output characters with multiplication by $\ell r$. All entries stay fixed and the scalars are now one.
+
+On each source, the assigned elements give injections $U_i\to U_i'$ for each of the two input roles. Indeed distinct original elements differ on some edge, detected by an enumerated character. Likewise the character assignments give injections $\widehat V_j\to\widehat V_j'$ since the images span $V_j$. Repeating the reasoning in reverse gives equality of the finite sizes, hence all these assignments are bijections. At this stage they are set maps only. Every assigned character agrees on the two versions of the same transported vector. Separation on $V'_j$ followed by joint injectivity of the reduced outgoing edges forces the two input assignments to coincide.
+
+To check linearity, any relation $\sum a_e P_e x_e=0$ on a target is equivalent to its vanishing under every character. The table contains evaluation on all multiples, so the same relation holds on the assigned vectors and conversely. Thus $P_e x\mapsto Q_e f_i(x)$ gives a well-defined $R$-linear isomorphism $c_j$ of the spans. Joint injectivity now implies $R$-linearity of $f_i$. The entries for the unary and bilinear terms prove preservation of the operations on each edge image. A bijective multiplicative map between unital images preserves the unit. This completes the proof, including modules with nonsplit submodules.
+\end{proof}
+\paragraph{Passing to a whole diagram.}
+Take both source and target copies of every vertex in a finite subproblem, and include the identity edges. The two reductions are then the original modules. The two isomorphisms at a vertex must agree by that edge, giving an isomorphism of the operations and structure maps. For infinitely many grades or sorts the product of the finite sets of possible bijections is compact. Each compatibility equation is a closed condition in finitely many coordinates, so the finite intersection property gives a simultaneous solution. Any necessary transport equation for the output sort of an operation is included in the finite subproblem. Conversely an isomorphism preserves every test. This proves exact identification. On a known finite grid with finitely many sorts the reconstruction is finite: the single-arrow tests with scalar slots can be supplemented by the joint tables, or one can enumerate finite candidate arrays until the identity pairings in the table separate the enumerated elements and characters. In particular, one knows the size of each module from the test on $r u$ at its identity, taken together with scalar multiples and output copies as explained next.
+
+For an explicit size measurement, use the same designated external scalar $r$ in a list of $j$ separate outputs $ru_i$ with independent $u_i$. The bias is
+$|R|^{-1}\sum_{r\in R}|rU|^{-j}$. The multiset of the $|R|$ reciprocal sizes is determined by the first $|R|$ power sums by Newton's identities over $\mathbb Q$. Its smallest member is $1/|U|$ since $1\in R$. Copies equal to the resulting size suffice for the element and character tables at that vertex. This is an information bound only.
+
+\paragraph{A form of the lemma usable without splitting.}
+Write $P_e:A_s\to A_t$, $Q_e:B_s\to B_t$ for a pair of arrays as above. From Lemma~\ref{lem:array} one may choose \emph{set maps}
+\[
+       F_s:A_s\to B_s,\quad G_s:B_s\to A_s,\qquad
+       C_t:A_t\to B_t,\quad D_t:B_t\to A_t
+\]
+such that, on every edge,
+\begin{equation}\label{eq:cross}
+       Q_eF_s=C_tP_e,\quad P_eG_s=D_tQ_e,\quad
+       D_t Q_e F_s=P_e,\quad C_t P_e G_s=Q_e .
+\end{equation}
+The first two composites are linear and respect all specified operations. Choose representatives on the input quotients and extend the maps on the output image sums arbitrarily as functions. All equations concern only the quotient and the image. In particular no linear lifting or extension over $R$ has been assumed. Over an infinite bipartite graph take finite partial systems of these pointwise equations and of the linearity and operation identities for the composites. Compactness of the product of finite function sets again suffices. In applying the lemma to several occurrences of a grade, a vertex carries its own set maps. Every identified occurrence within a vertex shares one map.
+
+\section{From edge comparisons to an interleaving}
+\label{sec:edge}
+Suppose $\epsilon>0$ satisfies \eqref{eq:erosion}. Use a bipartite graph in which each source $s$ is a pair of grades $(s_A,s_B)$ and each target $t$ is a pair $(t_A,t_B)$. Only include edges with $s_A\le t_A$ and $s_B\le t_B$. Compare the arrays
+\[
+                   P_e=A[s_A,t_A],\qquad Q_e=B[s_B,t_B].
+\]
+To get equality of all finite readings, it suffices that replacing $s_A,t_A$ by $s_B-\epsilon,t_B+\epsilon$ and symmetrically for $B$ leaves the corresponding readings unchanged. Indeed, apply \eqref{eq:erosion} in both directions to these two arrays.
+
+Here are useful sufficient conditions. Moving a source $a$ back by $2\epsilon$ is harmless if all its edges are transported through the same $m\ge a$ and
+\begin{equation}\label{eq:source}
+         \im A[a-2\epsilon,m]=\im A[a,m].
+\end{equation}
+A uniform element has uniform image in that subgroup, jointly for the entire outgoing list, including products taken at the source and then transported. Moving a target $b$ forward by $2\epsilon$ is harmless if all incoming values come through a common $m'\le b$ and
+\begin{equation}\label{eq:target}
+         \ker A[m',b+2\epsilon]=\ker A[m',b].
+\end{equation}
+This says that a sum of incoming values vanishes after the move exactly when it vanished before. It suffices also that $A[b,b+2\epsilon]$ is injective. These tests work on each involved sort. The scalar-only coordinates never move.
+
+\subsection{A common gluing argument}
+Suppose \eqref{eq:cross} holds. For every $p$ select a source $S(p)=s$ and a target $T(p)=t$ with an edge between them such that
+\[
+              p\le s_A,\qquad t_B\le p+\delta .
+\]
+Define, as equal expressions for a single function,
+\begin{align}
+ \alpha_p
+  &= B[s_B,p+\delta]\,F_s\,A[p,s_A] \nonumber\\
+  &= B[t_B,p+\delta]\,C_t\,A[p,t_A].\label{eq:alpha}
+\end{align}
+The equality follows from \eqref{eq:cross}. Its common value factors through the operation-preserving composite $Q_eF_s$ and hence is a genuine morphism, even when the individual set maps are not linear. Interchanging $A,B$ and using $G,D$ and choices $\bar S,\bar T$ gives $\beta_p$.
+
+For naturality it suffices to have edges $S(p)\to T(q)$ and $\bar S(p)\to\bar T(q)$ for $p\le q\le p+\eta$ with some $\eta>0$. Use the source formula at $p$ and target formula at $q$, then subdivide any longer ordered segment. For the two returns use the edges $S(p)\to\bar T(p+\delta)$ and $\bar S(p)\to T(p+\delta)$. The middle compositions are the last two equations of \eqref{eq:cross}. The selection rules themselves need not be monotone.
+
+\subsection{The length bound and zero distance}
+Assume first that the total length of $A(p)$ is at most $D$ everywhere. Put $\delta=(4D+1)\epsilon$ and $m_p=p+2D\epsilon$. Choose
+\[
+ a_p\in\{p+2i\epsilon:0\le i\le D\},\qquad
+ b_p\in\{p+4D\epsilon-2i\epsilon:0\le i\le D\}
+\]
+satisfying \eqref{eq:source} and \eqref{eq:target} at $m=m'=m_p$. Both choices exist by the nested chains of images and kernels in $A(m_p)$, since each strict change accounts for at least one unit of length. Choose $S(p)=(a_p,a_p-\epsilon)$ and $T(p)=(b_p,b_p+\epsilon)$. Include the edges indexed by all $p\le q$ from $S(p)$ to $T(q)$. They pass through $m_p\le m_q$ in $A$. On the $B$ side the expansion in the comparison is stationary. Thus \eqref{eq:cross} applies. Use $\bar S(p)=S(p+\epsilon)$, $\bar T(p)=T(p+\epsilon)$ for the other direction. All edges required by the gluing argument occur, proving the length bound.
+
+For zero distance one can apply the same idea on finite fragments. Given any $\delta>0$, impose finitely many equations of a $\delta$-interleaving. Include the finite sorts in their terms, and let $D$ bound their combined lengths at the finitely many midpoints $m_p=p+\delta/2$ required. Choose a feasible $0<\epsilon<\delta/(4D+4)$, and use the lists $a=p+\epsilon+2i\epsilon$, $b=p+\delta-\epsilon-2i\epsilon$ for $0\le i\le D$. The same image and kernel argument works at $m_p$, with $a_p\ge p+\epsilon$ and $b_p\le p+\delta-\epsilon$. The same choices serve both directions without moving the index $p$. Use all ordered pairs of the finitely many required indices, including those shifted for the return equations. This solves the finite fragment, and compactness gives a $\delta$-interleaving for every $\delta>0$. The converse is Lemma~\ref{lem:transport}.
+
+\subsection{The jump bound}
+We prove the two asserted bounds at once. Choose $K\ge1$ such that on any one diagonal either both diagrams have at most $K$ nonisomorphism steps, or one has at most $K-1$. Fix $\eta>0$ and set
+\[
+       \sigma=\epsilon+\eta,\qquad
+       \delta=(2K-1)\sigma+2\eta .
+\]
+Use both kinds of sources $(x,x-\epsilon)$ and $(x-\epsilon,x)$, requiring \eqref{eq:source} in the diagram at $x$ with $m=x+\eta$. Use both kinds of targets $(y,y+\epsilon)$ and $(y+\epsilon,y)$, requiring injectivity from $y$ to $y+2\epsilon$ in the diagram at $y$. Include every edge satisfying
+\[
+                s_A+\eta\le t_A,\qquad s_B+\eta\le t_B.
+\]
+When comparing expanded arrays only the tested source or target coordinates move, by exactly $2\epsilon$, so the required equalities are simultaneous.
+
+Put $b_i=i\bmod2$ and select the first eligible entry in each of the lists indexed by $0\le i,j\le2K$:
+\begin{align*}
+ S_i(p)&=(p+i\sigma-b_i\epsilon,\ p+i\sigma-(1-b_i)\epsilon),\\
+ T_j(p)&=(p+\delta-j\sigma+(1-b_j)\epsilon,\ p+\delta-j\sigma+b_j\epsilon).
+\end{align*}
+The source tests alternate $A,B,\ldots$ and the target tests alternate $B,A,\ldots$. Use the opposite order with roles interchanged for $\bar S,\bar T$. If a source test at $x$ fails, the arrow from $x-2\sigma$ to $x$ is nonsurjective. A failed target test gives a noninjective arrow on the next $2\epsilon$. Consecutive tests of the same diagram are spaced $2\sigma$ apart. Failing all $2K+1$ tests would give $K+1$ failures in one diagram and $K$ in the other. Thus all choices exist. The exterior inequalities for \eqref{eq:alpha} follow directly from the lists.
+
+For $p\le q\le p+\eta$, suppose the chosen indices satisfy $i+j\ge2K+1$. Take the first $i$ source failures and the first $2K+1-i$ target failures. A source failure at $x=p+r\sigma$ implies nonsurjectivity on the diagonal interval $[q+(r-2)\sigma,q+r\sigma]$, since
+\[
+      q+(r-2)\sigma\le x-2\epsilon\le x\le q+r\sigma\le x+\eta .
+\]
+Otherwise all of the later image from $x$ to $x+\eta$ would already come from $x-2\epsilon$. These intervals end by $q+(i-1)\sigma$. The target failures start no earlier than $q+(i-1)\sigma+2\eta$. Within either diagram all the selected failure intervals have disjoint interiors. Concatenating them gives $K+1$ failures on one side and $K$ on the other, impossible. Thus $i+j\le2K$. At equality the two indices have the same parity, and both target-minus-source differences are $q-p+\eta$. The lists are coordinatewise ordered, giving the required edges also below equality.
+
+For $S_i(p)\to\bar T_j(p+\delta)$, if $i+j=4K-1$ then the indices have opposite parity and both differences are $3\eta$. Smaller sums also work. The sole remaining case $i=j=2K$ would give $K$ source failures in each diagram. The reverse target failure at index zero is in $A$, starts at $p+2\delta$, and is separated from the last $A$ source failure, whose interval ends at $p+(2K-2)\sigma$. This again violates the hypothesis. The reverse return is identical with the names exchanged. The gluing argument proves an interleaving, and letting $\eta$ tend to zero then taking the infimum over feasible $\epsilon$ proves Theorem~\ref{thm:main}, with $K=L+1$ or $K=L$ respectively.
+\section{Sharpness of both jump constants}
+\label{sec:sharp}
+The constants in Theorem~\ref{thm:main} cannot be improved, even for bifiltrations with only a unit and square-zero positive part. We give the argument for linear diagrams over a finite residue field $k=R/\mm$, made into graded algebras $S(M)=k\oplus M$ with $M$ in degree two. This also works with the strictly smaller signature consisting of the linear diagram alone.
+
+For such objects the comparison by $J_1$ agrees with comparison by all ranks
+\begin{equation}\label{eq:ranktests}
+       \rk\big[M[s_i,t_j]\otimes C_{ji}\big]_{j,i}.
+\end{equation}
+The $C_{ji}$ are arbitrary finite coefficient blocks over $k$, with zeros wherever there is no edge. Indeed the bias of the map $rB_0 u$ for any linear block map $B_0$ of rank $b$ is $q^{-1}+(1-q^{-1})q^{-b}$ where $q=|k|$. Conversely condition on the two scalar slots and on all degree-zero inputs. The degree-zero output gives an indicator independent of $M$. Every degree-two output is a combination of transported degree-two variables. Its vanishing probability jointly with the other degree-two outputs is $q^{-\rk B_0}$. The comparison therefore holds for every test. This also works if cross-source products are admitted.
+
+Fix $L\ge1$, let $a_1=(0,2L+2),a_2=(2L+2,0)$ and $c=a_1\vee a_2$. Use the common space
+\[
+ W=ke\oplus T_1\oplus T_2,\qquad
+ T_i=\langle u_{i,1},\ldots,u_{i,L-1}\rangle.
+\]
+Take three diagrams of subspaces of $W$ with inclusions. They are zero below both upsets (that is, outside their union) and $W$ on the intersection. When just $a_i$ is reached use $\tau=\min_j(p_j-a_{i,j})$. For $1\le r\le L-1$ write
+\[
+ U_{i,r}=\langle e,u_{i,1},\dots,u_{i,r-1}\rangle,\quad
+ V_{i,r}=\langle u_{i,1},\ldots,u_{i,r}\rangle .
+\]
+The following table specifies the single-arm values. If $L=1$ omit the middle ranges.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Diagram & Zero & Intermediate & All of $W$\\
+\midrule
+$M$ & none & $U_{i,r}$ on $[2r-2,2r)$ & $\tau\ge2L-2$\\
+$N^*$ & $[0,1)$ & $V_{i,r}$ on $[2r-1,2r+1)$ & $\tau\ge2L-1$\\
+$N^0$ & $[0,1)$ & $U_{i,r}$ on $[2r-1,2r+1)$ & $\tau\ge2L-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Along each chain $M,N^*$ have at most $L$ nonisomorphism steps. Pointwise $M[-1]\subseteq N^0$ and $N^*[-1]\subseteq M$. Every block rank of $N^0$ is bounded by that of $N^*$. For $L\ge2$ extend to $k(z)$, fix $e$ and apply the common invertible change
+\[
+       u_{i,1}\mapsto e+zu_{i,L-1},\qquad
+       u_{i,j}\mapsto u_{i,j-1}\quad(j\ge2).
+\]
+Use transformed frames on the proper arm spaces and the original frame on the full space. Specializing the resulting polynomial arrow matrices at zero gives $N^0$. A nonzero minor after specialization was nonzero beforehand. This proves the needed rank inequality also over finite $k$, without asserting semicontinuity of an arbitrary finite-field character sum.
+
+For a diagram $P$, write $E_\epsilon P(t)=\im P[t-\epsilon,t+\epsilon]$. The rank of an expanded test on $P$ equals the unexpanded rank on $E_\epsilon P$: factor its columns through their images and include the output images. Ranks cannot increase on subdiagrams or quotients over a field, by linear lifting of the inputs for quotients or extension of the outputs for subobjects. For an injective diagram $E_1P\simeq P[-1]$. The preceding inclusions therefore give $d_J(S(M),S(N^*))\le1$. An identity window at $a_i+\epsilon$ fails for $\epsilon<1$ since $M[a_i,a_i+2\epsilon]$ is nonzero and the other space at the inner point is zero. For $\delta<2L-1$ the two images from $a_i+\delta$ in $N^*(c+\delta)$ lie in $T_1,T_2$, so the common $e$ at $c$ must map to zero. Its return must be nonzero. This proves $d_I=2L-1$ by Theorem~\ref{thm:main}.
+
+To reach the one-sided bound, let $Q_i=ke\oplus T_{3-i}$, $b_i=a_i+(2L-1)$ and $d_i=(b_i\vee c)+2$. Denote by $P_x$ the indicator of the principal upset of $x$. Inside $N^*$ take $B$ equal to $W$ in the intersection and $N^*\cap T_i$ on arm $i$. Retain independent copies of each last complement until they are identified two units after meeting the central region:
+\[
+  N=\left(B\oplus\bigoplus_i P_{b_i}\otimes Q_i\right)
+       \Big/\sum_i P_{d_i}\otimes
+                     \{(-v,\widehat v_i):v\in Q_i\}.
+\]
+The map $N\to N^*$ adding the components is pointwise surjective. Every kernel vector is a combination of the unmerged differences and dies within two units. Since $N^*$ is injective along its arrows, $E_1N\simeq N^*[-1]$. The same rank comparison, now also using the quotient $N^*$, gives $d_J=1$. For $\delta<2L+1$ the two images in $N(c+\delta)$ from $a_i+\delta$ lie in disjoint $T_i\oplus\widehat Q_i$, with an absent copy interpreted as zero. Again the common vector dies, so the exact distance is $2L+1$.
+
+\section{Which real moments are stable?}
+\label{sec:moment}
+We now keep the right input $Y$ fixed and allow an arbitrary finite left module $X$, target $Z$, and bilinear map $B:X\times Y\to Z$. We prove the complete restriction criterion in a finite local ring. Here restriction on the left is allowed to be any linear substitution.
+
+\begin{theorem}[Kernel averages]\label{thm:mobius}
+Let $R$ be a finite commutative local ring with maximal ideal $\mm$ and residue field of size $q$. For any real function $f$ on the lattice of submodules of $Y$ write uniquely
+\[
+                 f(K)=\sum_{H\subseteq K}c_H .
+\]
+Then $\E_x f(\ker B_x)$ never decreases under left restriction, for all $X,Z,B$, if and only if $c_H\ge0$ for every nonzero $H\le Y$.
+\end{theorem}
+\begin{proof}
+For each $H$, the condition $B(x,H)=0$ defines a submodule of $X$. Its uniform probability cannot decrease on restriction to a subgroup, since the quotient image cannot get larger. This proves sufficiency.
+
+For necessity fix $H\ne0$ and choose $y_1,\ldots,y_d$ mapping to a basis of $H/\mm H$. For any $l\ge d$ put $Z=\widehat R^{\,l}$ with the natural $R$-action and
+$X=\Hom_R(Y/\mm H,Z)$. Use $B(x,y)=x(\bar y)$. The dual module satisfies
+\[
+  \Hom_R(U,\widehat R)\simeq\widehat U,\qquad
+  T\mapsto(u\mapsto T(u)(1)),
+\]
+with inverse $\chi\mapsto(u\mapsto[a\mapsto\chi(au)])$. Restrict $X$ to the kernel $X_0$ of the map $x\mapsto\sum_{j=1}^d x_j(\bar y_j)$. Its image lies in $\widehat{R/\mm}$, a simple module of size $q$, and is nonzero by character separation, hence all of it.
+
+For an arbitrary $K\le Y$, the submodule $X(K)$ of maps killing $K$ lies inside $X_0$ exactly when $H\subseteq K+\mm H$. Indeed if some $\bar y_j$ survives modulo $K$, choose a separating character in that coordinate alone. By Nakayama's lemma on $H/(H\cap K)$ the condition is precisely $H\subseteq K$. If the condition fails, $X(K)$ maps onto the simple module and its relative probability is unchanged in $X_0$. If it holds, restriction multiplies its probability by $q$, and that original probability is $|K/\mm H|^{-l}$ by the dual formula. Consequently the change of expectation is
+\[
+             (q-1)\sum_{K\supseteq H} c_K |K/\mm H|^{-l}.
+\]
+Multiply by $|H/\mm H|^l/(q-1)$ and send $l$ to infinity. Every strict supermodule drops out. This gives $c_H\ge0$.
+\end{proof}
+
+\begin{corollary}[Sharp set of exponents]\label{cor:wall}
+Put $D_Y=\max_{H\le Y}\dim_{R/\mm}H/\mm H$. For $s\ge0$, $J_s$ is monotone under left restriction for all such maps precisely for
+\[
+                  s\in\Z_{\ge0}\ \cup\ [D_Y-1,\infty).
+\]
+Right restriction and output postcomposition separately cannot increase $J_s$ for any $s\ge0$. If $Y$ is unrestricted, exactly the nonnegative integer exponents work uniformly. Over a field $D_Y=\dim Y$. In contrast, the uncorrected average $\E_x|\im B_x|^s$ for $s>0$ fails to be nonincreasing under restriction whenever $D_Y\ge2$.
+\end{corollary}
+\begin{proof}
+Use $f(K)=|Y|^{-s}|K|^s$. For $d_H=\dim H/\mm H$ one has
+\begin{equation}\label{eq:hall}
+          c_H=|Y|^{-s}|H|^s\prod_{j=0}^{d_H-1}(1-q^{j-s}).
+\end{equation}
+For integer $s$ this is the normalized number of generating $s$-tuples of $H$: generation can be checked modulo $\mm$ by Nakayama, then counted by full-rank matrices. Summing over possible generated submodules proves the formula there. Both sides of the lattice identity are Laurent polynomials in $q^s$ since module sizes are powers of $q$. Thus the identity holds for real $s$ as well. This is the usual generating-tuple inversion \cite{Hall} in this setting.
+
+All the coefficients have the required sign in the stated range. Otherwise take a submodule of generator dimension $\lfloor s\rfloor+2$ by choosing that many independent generators inside a maximizing submodule. Its coefficient has one negative factor. For the uncorrected positive power use $-s$ in \eqref{eq:hall}. Nonincrease would require all nonconstant coefficients to be nonpositive, but a two-generator submodule gives a positive coefficient. The right-input and output assertions follow directly by inclusion or image size.
+\end{proof}
+\begin{example}[Failure even for translates]\label{ex:failure}
+Fix positive noninteger $s$, $d=\lfloor s\rfloor+2$, $Y=\F_q^d$. Compare all $d$ by $d$ matrices with the trace-zero hyperplane, acting on $Y$. In Theorem~\ref{thm:mobius} take $H=Y$, $l=d$, and identify the additive dual of $\F_q$ with a one-dimensional vector space. The sole contributing coefficient is strictly negative, so restricting the matrix input strictly \emph{increases} $J_s$.
+
+In degrees $2,4,6$ put the matrices, $Y$, and another $Y$, with just evaluation and its graded-commutative partner as nonzero positive products. Adjoin a unit. Use the trace-zero subalgebra until time zero and the full algebra afterwards. Compare this diagram with its translate earlier by $t>0$. Their interleaving distance is at most $t$. For every proposed shift $\epsilon\ge0$ take both inputs at $-t/2$ in the outer window of the original diagram, with output at $2\epsilon$ or later. The inner matrix input in the translated diagram is full. The strict inequality violates the required comparison for every $\epsilon$. Thus the naive erosion comparison has no finite feasible shift. One may pull the diagrams back along any coordinate.
+\end{example}
+
+For a list of bilinear maps $B_i:X\times Y_i\to Z_i$ with a \emph{shared} $x$, take
+\begin{equation}\label{eq:multiple}
+        -\log \E_x \prod_i |\im B_{i,x}|^{-s_i}.
+\end{equation}
+If each $s_i$ is in the range of Corollary~\ref{cor:wall}, this is monotone under a common left restriction and separate right restrictions and postcompositions. The product of the nonnegative expansions in \eqref{eq:hall} gives probabilities of \emph{simultaneous} vanishing on prescribed submodules. Each such condition cuts out a submodule of $X$. Necessity for an unrestricted list follows by setting the other maps to zero. For finite products of local rings, split the modules by the central idempotents. Uniform measures and cardinalities factor, so one applies the criterion separately. This includes every finite commutative ring.
+
+\section{A geometric realization with no loss of joint information}
+\label{sec:geometric}
+We combine taking simultaneous solutions of linear equations, encoding a homomorphism by its graph as an abelian code, and adding placed tensor values over locally tagged blocks. The finite linear relations in \cite[Definition 8.5 and Lemma 8.6]{SAC} motivated the first step, which is ordinary linear algebra here. We use the abelian cut formula \cite[Theorem A.1]{ATG} and the normalized spectral point \cite[Theorem 1.1]{ETG}. Only the interpretation as spectral values uses those inputs. The formulas on finite groups can be evaluated directly.
+
+\subsection{Two sites and a marker}
+Put $\Gamma_x=\{(y,B_xy):y\in Y\}$ and form $T_{\Gamma_x}=\sum_y e_y\otimes e_{B_xy}$ in a field of choice. Its matrix rank is $r_x=|\im B_x|$, by disjoint nonempty fibers. Include a third, one-dimensional tensor factor. Take the direct sum over $x$ with $|\ker B_x|^a$ copies for each $x$, $a$ a nonnegative integer, allocating separate summands on \emph{all three} legs. Place them at $0,\theta,1$ on a line, $0\le\theta\le1$. The normalized spectral value $F$ satisfies, by the wire law and additivity,
+\[
+        \frac{F\left(\bigoplus_x (T_{\Gamma_x}\otimes 1)^{\oplus|\ker B_x|^a}\right)}
+        {|X|\, |Y|^a}
+          =\E_x r_x^{\theta-a}= M_{a-\theta}(B).
+\]
+Thus $a=2,\theta=1$ gives $M_1$ as a normalized two-site rank. The multiplicity counts $a$ solutions to the same zero equation independently for fixed $x$. At $a=0$ the direct average of positive spectral values fails in general by Corollary~\ref{cor:wall}. For $a\ge D_Y$ the entire segment gives monotone negative logarithms. Use a common bound and the same $a$ for every diagram in the comparison. For $\dim Y\le D$ over a prime field, $D\ge1$, the single choice $a=D,\theta=1/(D+1)$ even recovers the whole distribution of $\rk B_x$. The average is a rational linear combination of $1,p^{1/(D+1)},\ldots,p^{D/(D+1)}$ with coefficients $\Pr(\rk B_x=j)p^{-Dj}$. The powers are independent by Eisenstein applied to $T^{D+1}-p$. Over $\F_{p^b}$ take $\theta=1/(b(D+1))$.
+
+\subsection{All cuts of a structured test}
+Decompose $Y=\bigoplus_iY_i$ and $Z=\bigoplus_j Z_j$ by the input and output labels. Place the individual labels of the graph code on these summands, plus one extra leg with a single local label within each block. Let $m$ count all these legs, including that marker. For a cut $C$, let $I',J'$ denote input and output labels on one side, $I'',J''$ those on the other. Use
+\[
+ L_{C,x}=(B_x)_{J',I''}\oplus (B_x)_{J'',I'},\qquad
+ r_C(x)=|\im L_{C,x}|.
+\]
+This is the cut rank of $T_{\Gamma_x}$. Indeed the projection cardinality on one side is $|Y_{I'}|\,|\im (B_x)_{J',I''}|$, and the other is analogous. Multiplying and dividing by $|\Gamma_x|=|Y|$ gives the formula. The marker cut $C_0$ has $r_{C_0}=1$.
+
+For each nonconstant cut choose one common integer $a_C\ge0$ so that $a_C-\omega_C(p)$ satisfies Corollary~\ref{cor:wall} on all relevant local factors for every placement being compared. An upper bound on the total composition length of $Y$ suffices. On the cut with constant value one for the image size, in particular the marker cut, $a_C=0$ is allowed. Give $T_{\Gamma_x}$ the multiplicity $\prod_C|\ker L_{C,x}|^{a_C}$. Take the sum over $x$ with separate blocks at every leg, including the marker, to obtain $T$. For nonconstant placements $p$ let $\omega_C(p)$ be the probability weights of Gaussian hyperplane cuts, weighted by threshold interval length and normalized to sum to one. Then
+\begin{equation}\label{eq:geometry}
+       \frac{F_p(T)}{|X|\prod_C |Y|^{a_C}}
+       =\E_x\prod_C r_C(x)^{\omega_C(p)-a_C}.
+\end{equation}
+Each $L_{C,x}$ has the entire $Y$ as domain by block reordering. At coincident sites unused off-diagonal summands may be discarded.
+
+\begin{theorem}[Joint geometric tests]\label{thm:geometry}
+For a common size bound as above, the negative logarithms of \eqref{eq:geometry} satisfy the interleaving-to-erosion inequality. All placements in $\R^{m-1}$ for one prescription determine precisely the joint distribution of $(r_C(x))_C$ under uniform $x$. All prescriptions together recover the diagram.
+\end{theorem}
+\begin{proof}
+The interleaving substitution is blockwise on the right inputs and targets and shared on the left. It therefore gives the required substitutions on every $L_{C,x}$. Apply \eqref{eq:multiple}. The abelian cut formula gives \eqref{eq:geometry}. The inverse theorem in the companion note \cite[Section 3]{Rec} gives linear independence for distinct projective rank vectors, with a common scaling factor evaluated at a fixed cut. Its proof works with arbitrary real coefficients. The marker makes all vectors already normalized. Thus the mass at a cut vector $r$ is recovered with multiplier $\prod_C r_C^{-a_C}$, which is known and strictly positive. Removing it gives the probability mass. The cut separating all original input labels from all original output labels gives $r_x$. Compute $M_1$ and apply Theorem~\ref{thm:main}. Conversely, equal joint laws give equal values directly.
+\end{proof}
+
+\paragraph{A second encoding.}
+Nonnegative integer exponents in \eqref{eq:multiple} recover every finite image-size distribution by multivariate interpolation on the reciprocal sizes. For fixed integers $s_i$ these are biases of repeated joint equations with a common left input and $s_i$ independent right variables for equation $i$. Thus the geometric method is not the only route to the joint data. Information equivalence need not preserve inequalities. Theorem~\ref{thm:main} compares the actual first moments, which can be included by using the separate two-site test above.
+\section{What survives over the integers}
+Let the fibers over $\Z$ be finitely generated abelian groups with the same operations. For every $p$ and $a\ge1$ use the finite tests on the quotient diagrams $A/p^a A$ over $\Z/p^a$. They determine exactly the isomorphism class of $A\otimes\Z_p$ at every prime, independently across primes. Indeed an isomorphism at $p$ gives all quotient isomorphisms. Conversely the finite-level isomorphisms exist by Theorem~\ref{thm:main}. In the product of the finite sets of maps and inverses at every grade, sort and precision, impose the compatibility, inverse and reduction equations. Each finite subsystem has a solution by choosing an isomorphism at the largest precision and reducing. Compactness and the inverse limit give the assertion. Finite generation identifies this limit with tensoring by $\Z_p$. The analogous argument with both interleaving equations works at a fixed shift if each quotient admits that shift.
+
+For topological input, reducing an integral cohomology diagram modulo $p^a$ and recomputing cohomology with those coefficients are different operations when torsion is present. The preceding claim concerns literal quotients. The obstruction to recovering an integral interleaving from separate local answers is treated in the companion arithmetic note.
+
+\paragraph{Scope.}
+Restriction comparisons and averaging use finite duality, generating-tuple counts and elementary kernel calculations. No functorial linear splitting over $R$ or arithmetic conjecture is needed. Shared variables are essential. Independent choices at two occurrences of one degree may make nonisomorphic algebras indistinguishable. For example over $\F_2$ the matrices $\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$ and the identity define nondegenerate pairings of the same dimension. Only the former has every square zero. These give commutative algebra examples by putting the inputs in degree two, the output in degree four, all other positive products zero and adjoining a unit. An individual tensor up to independent changes of basis cannot distinguish them. No claim of priority is made for the use of rank tests, matrix pencils or finite Fourier inversion.
+
+\begin{thebibliography}{9}\small
+\bibitem{Lov} S. Lovett, \href{https://arxiv.org/abs/1806.09179}{The analytic rank of tensors and its applications}, \S1.2.
+\bibitem{Ross} T. Rossmann, \href{https://arxiv.org/abs/1704.02668}{The average size of the kernel of a matrix and orbits of linear groups}.
+\bibitem{RossII} T. Rossmann, \href{https://arxiv.org/abs/1807.01101}{The average size of the kernel of a matrix and orbits of linear groups, II. Duality}.
+\bibitem{Hall} P. Hall, \href{https://doi.org/10.1093/qmath/os-7.1.134}{The Eulerian functions of a group}, \emph{Q. J. Math.} os-7 (1936), 134--151.
+\bibitem{SAC} OpenAI, \href{https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026}{Synthetic arithmetic cohomology I. Construction and Riemann--Roch}, 2026, p.~43.
+\bibitem{ATG} OpenAI, \href{https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Arithmetic-tensor-geometry-December-11-2026}{Arithmetic tensor geometry}, 2026, pp.~92--96.
+\bibitem{ETG} OpenAI, \href{https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Euclidean geometry in the asymptotic spectrum of tensors}, 2026, pp.~1--2.
+\bibitem{Rec} \emph{What Euclidean tensor prices recover in multiparameter persistence}, companion research draft, R1, Section 3.
+\end{thebibliography}
+\end{document}

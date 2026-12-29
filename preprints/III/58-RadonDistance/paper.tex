@@ -1,0 +1,534 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Tail criteria for distance covariance}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad DISTANCE COVARIANCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Tail criteria for distance covariance\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Dcyc}{D_{\mathrm{cyc}}}
+\newcommand{\Dcent}{D_{\mathrm{cen}}}
+\newcommand{\Dhilb}{D_{\mathrm{H}}}
+\newcommand{\wtX}{\widetilde X}
+\newcommand{\wtY}{\widetilde Y}
+\newcommand{\hx}{\widehat X}
+\newcommand{\hy}{\widehat Y}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\II}{\mathcal I}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ve}{\varepsilon}
+
+\begin{abstract}
+We study the integrability of the cyclic four-point statistic defining distance covariance. For $0<\alpha<2$ the optimal universal radial condition is membership in $L^{\alpha,2\alpha}$. It is necessary for every Hilbert-valued law. For $\alpha\ge2$ the sharp universal condition is a finite moment of order $2\alpha-2$. An independent pair of radii controls the population statistic. A repeated observation causes a different threshold for the empirical statistic. We give a counterexample to almost sure consistency under the weaker Lorentz condition, and prove that one deletion restores it. We also determine the joint finiteness criterion in Hilbert spaces for $0<\alpha<2$ and classify when negative infinity can occur on general metric spaces. These results address questions in Section 10 of Janson's 2021 paper. The proofs do not require finite-dimensional Hilbert targets.
+\end{abstract}
+
+\section{Questions and conventions}
+
+Let $(X,Y)$ have a Borel probability law on a product of separable metric spaces. The spaces may have different metrics, both denoted by $d$ when the argument determines the metric. Put $R_X=d(X,o)$ and $R_Y=d(Y,o')$ at fixed base points. Write $Z_i=(X_i,Y_i)$ for independent copies, and $X_5=X_1$, $Y_5=Y_1$ in cyclic expressions. For $\alpha>0$ put
+\begin{equation}\label{eq:definitions}
+ \hx=\sum_{i=1}^4(-1)^{i-1} d(X_i,X_{i+1})^\alpha,\quad
+ \wtX=\E[\hx\mid X_1,X_2],\quad
+ \Dcyc=\tfrac14\E[\hx\hy],\quad \Dcent=\E[\wtX\wtY].
+\end{equation}
+We require $\hx\in L^1$ to define $\wtX$, and likewise for $Y$. Finiteness of an expectation of a signed variable means absolute integrability. We allow a one-sided extended expectation when indicated. We use the conventions of Janson~\cite[Definitions 2.2 and 2.3, Sections 9--10]{J}, including his normalization without a square root. The Hilbert integral $\Dhilb$ of~\cite[Definition 7.1]{J} is recalled in Section~\ref{sec:hilbert}.
+
+\paragraph{Scope.}
+Numbering follows the published paper~\cite{J}. The earlier arXiv version uses Section 9. We address the questions as printed, without claims of priority.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.21\linewidth}p{0.74\linewidth}@{}}
+\toprule
+Question in~\cite{J} & Conclusion here\\
+\midrule
+Remark 10.5 & The anchored criterion holds in Euclidean spaces. It can fail on a countable metric space even with the anchor in the support.\\[3pt]
+10.7 and 10.10 & Sharp Lorentz conditions, with necessity in Hilbert spaces for $0<\alpha<2$.\\[3pt]
+10.11 & The empirical substitution can fail almost surely. One deletion suffices under the proposed condition.\\[3pt]
+10.13 & The two finite expressions agree. Their finiteness domains can differ even with both conditional means defined. We give the equivalence for nonconstant real marginals.\\[3pt]
+10.14 and 10.15 & Exact Hilbert self criterion and equality on its domain. For mixed pairs the integral can be finite while the cyclic expectation is undefined.\\[3pt]
+10.20 & Negative infinity can occur for $\Dcyc$ exactly when $\alpha\ge1$ and for $\Dcent$ exactly when $\alpha>1$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The link to the companion paper~\cite{PTG} is a tail statistic. If $\Phi(X)$ is its unweighted persistence feature in $d$ parameters, then $\|\Phi(X)\|^2$ is bounded above and below by positive constants times the $(d+1)$st power of interleaving distance to zero. Consequently the criterion below at $\alpha=1$ for the Hilbert variable $\Phi(X)$ is exactly the Pettis domain there. The results here apply independently of that construction.
+
+\section{A sharp marginal test}\label{sec:tail}
+
+For a nonnegative random variable $R$, write $R'$ for an independent copy. For $\alpha,s>0$ define
+\[
+ J_{\alpha,s}(R)=\E\min(R,R')^{\alpha s}
+     =\alpha s\int_0^\infty t^{\alpha s-1}\PP(R>t)^2\dd t .
+\]
+Finiteness is the Lorentz condition $R\in L^{\alpha s/2,\alpha s}$, by the distribution-function formula~\cite[(10.11)]{J}. In detail, if $R^*$ denotes the decreasing rearrangement, membership in $L^{a,b}$ here means
+$\int_0^1 (t^{1/a}R^*(t))^b\dd t/t<\infty$.
+Layer cake makes this integral equal to $a\int_0^\infty u^{b-1}\PP(R>u)^{b/a}\dd u$.
+
+\begin{theorem}[Marginal exponents]\label{th:marginal}
+For every $s>0$ the following conditions suffice for $\hx\in L^s$ on all metric spaces.
+\[
+\begin{array}{c|c}
+ 0<\alpha<2 & J_{\alpha,s}(R_X)<\infty\\
+ \alpha\ge2 & \E R_X^{s(\alpha-1)}<\infty
+\end{array}
+\]
+The first condition is necessary in every separable Hilbert space. The second is necessary in every finite-dimensional Euclidean space. In particular the conditions are sharp for a guarantee depending only on the distribution of the radius, already on the real line.
+\end{theorem}
+
+\begin{proof}
+Put $R_x=d(x,o)$ and
+\[
+ G(x,y)=R_x^\alpha+R_y^\alpha-d(x,y)^\alpha .
+\]
+In a cyclic alternating sum the one-variable terms cancel. For $r=\max(R_x,R_y)$ and $u=\min(R_x,R_y)$, the triangle inequality implies
+\begin{equation}\label{eq:factor}
+ |G(x,y)|\le C_\alpha B(r,u),\qquad
+ B(r,u)=
+ \begin{cases}
+ u^\alpha & (0<\alpha\le1),\\
+ r^{\alpha-1}u & (\alpha>1).
+ \end{cases}
+\end{equation}
+For $\alpha\le1$ use $|t^\alpha-r^\alpha|\le|t-r|^\alpha$. Otherwise apply the mean value theorem on $[r-u,r+u]$. The same estimate holds with $R_x^\alpha,R_y^\alpha,d(x,y)^\alpha$ replaced throughout by $f(R_x),f(R_y),f(d(x,y))$ whenever $f(0)=0$ and $|f(t)-f(r)|\le|t^\alpha-r^\alpha|$.
+
+For $\alpha\ge2$, $B(r,u)\le (1+r^{\alpha-1})(1+u^{\alpha-1})$, and independence proves sufficiency. For $\alpha<2$, group the radii by
+\[
+ i(x)=\big\lfloor\log_2(1\vee R_x)\big\rfloor,\qquad
+ p_i=\PP(i(X)=i),\qquad a_i=2^{\alpha s i/2}p_i,\qquad i\ge0.
+\]
+Then $J_{\alpha,s}<\infty$ if and only if $\sum_i a_i^2<\infty$. Indeed for the clipped radius $1\vee R_X$ the pair expectation is within a fixed factor of
+\[
+ \sum_{i,j\ge0} a_i a_j 2^{-\alpha s|i-j|/2}.
+\]
+The diagonal gives the lower bound and Cauchy--Schwarz at fixed difference gives the upper bound. Clipping changes finiteness by at most a bounded contribution. The same equivalence holds with any fixed base $b>1$ replacing $2$ throughout. Now put $\beta=\min(\alpha/2,1-\alpha/2)>0$. For radii in bins $i,j$,
+\begin{equation}\label{eq:dyadic}
+ B(r,u)\le C_\alpha\,2^{\alpha(i+j)/2}\,2^{-\beta|i-j|}.
+\end{equation}
+Thus the $s$th absolute moment of $G(X_1,X_2)$ is bounded by a constant times $\sum a_i a_j2^{-\beta s|i-j|}$, finite under the condition. Summing four terms proves sufficiency. This includes the range $1<\alpha<2$, where replacing the exponential factor in~\eqref{eq:dyadic} by one loses the sharp endpoint.
+
+For necessity when $\alpha<2$ in a Hilbert space take $o=0$ and choose $b>1$ sufficiently close to one that $2^{\alpha/2}b^\alpha<2$. Condition $X_1,X_2$ to a common shell $r\le R<b r$, $r=b^j$, of positive mass. Their conditional laws are independent copies. Hence
+\[
+ \E[\|X_1-X_2\|^\alpha\mid\text{shell}]
+ \le \big(\E[\|X_1-X_2\|^2\mid\text{shell}]\big)^{\alpha/2}
+ \le 2^{\alpha/2}b^\alpha r^\alpha .
+\]
+The second bound uses the nonnegative squared norm of the conditional mean. Choose $M$ with $\PP(R\le M)>0$ and also condition $X_3,X_4$ to this ball. The two negative terms in $\hx$ are at most $-(r-M)^\alpha$ each, and the remaining positive term is at most $(2M)^\alpha$. Thus for large $r$ the conditional expectation is below $-c r^\alpha$ for some $c>0$. On this event $|\hx|\le C r^\alpha$. These two bounds give conditional probability bounded away from zero of $|\hx|\ge c r^\alpha/2$, including when $s<1$. Summing over disjoint shells gives the required $\sum_j b^{\alpha s j}p_j^2<\infty$ with the new base.
+
+For the Euclidean necessity at $\alpha>1$, we prove the useful bound
+\begin{equation}\label{eq:euclid}
+ \hx\in L^s\quad\Longrightarrow\quad \E R_X^{s(\alpha-1)}<\infty .
+\end{equation}
+Translate to the affine span of the support and choose affinely independent support points $z_0,\ldots,z_m$ spanning it. Constant variables are immediate. On the unit sphere of that span,
+$\max_{j\ge1}|\langle u,z_j-z_0\rangle|$ has a positive minimum. This remains bounded below if the selected points are perturbed within sufficiently small balls, each of positive probability. Uniformly in bounded $z$ and unit $u$,
+\[
+ \|r u-z\|^\alpha
+    =r^\alpha-\alpha r^{\alpha-1}\langle u,z\rangle+O(r^{\alpha-2}).
+\]
+Given $X_1=ru$, choose a maximizing $j$. Restrict $X_2,X_4$ to the indicated balls about $z_j,z_0$ and $X_3$ to a fixed bounded set of positive probability. This has conditional probability uniformly bounded below, and $|\hx|\ge c' r^{\alpha-1}$ for all large $r$. This proves~\eqref{eq:euclid} and the remaining necessity. Changing the fixed origin does not affect any condition here.
+\end{proof}
+
+\begin{corollary}[Questions 10.7 and 10.10]\label{cor:questions}
+For $0<\alpha<2$ the optimal universal Lorentz assumption for finite cyclic self distance covariance is $L^{\alpha,2\alpha}$. In Hilbert spaces this is an equivalence for every law. For $\alpha\ge2$ the optimal universal assumption is $L^{2\alpha-2,2\alpha-2}$. The same conclusions hold for centred self distance covariance.
+\end{corollary}
+\begin{proof}
+Take $s=2$. Every radial distribution is realized on the nonnegative half-line. For the centred version apply~\cite[Theorem 9.11]{J}, which equates the two self finiteness conditions on any separable metric space. In particular, for $1<\alpha<2$ the suggestion $L^{\alpha,2}$ in~\cite[Remark 10.8]{J} is stronger than necessary. For instance take masses proportional to $2^{-\alpha j}j^{-b}$ at $2^j$, $j\ge1$, where $1/2<b\le\alpha/2$. The tail at scale $2^j$ is comparable to that mass, so the test for $L^{\alpha,2\alpha}$ sums $j^{-2b}$ and the test for $L^{\alpha,2}$ sums $j^{-2b/\alpha}$.
+\end{proof}
+
+\begin{proposition}[Anchoring, Remark 10.5]\label{prop:anchor}
+For each $\alpha,s>0$, $\hx\in L^s$ is equivalent to $G(X_1,X_2)\in L^s$ in finite-dimensional Euclidean spaces. This also holds in Hilbert spaces for $0<\alpha<2$. For each $\alpha>1$ and $s>0$ the converse to the implication from $G$ to $\hx$ fails on a countable metric space with the anchor in the support.
+\end{proposition}
+\begin{proof}
+The positive claims follow from Theorem~\ref{th:marginal} and its proof, since sufficiency was obtained by bounding $G$. For the counterexample let $r_n=2^n$, $\delta_n=1/n$, and take $M_n=\lceil 2^{2\alpha s n}\rceil$ high points of radius parameter $r_n$ for each $n\ge1$. For distinct high points, with parameters $r_n,r_m$ possibly equal, use distance $(r_n^\alpha+r_m^\alpha)^{1/\alpha}$. Add an anchor $o$ and low points $u_j$, $j\ge1$, with $d(u_j,o)=1/j$ and $d(u_j,u_l)=1/j+1/l$ for $j\ne l$. A high point at level $n$ is at distance $r_n+\delta_n$ from $o$ and $r_n+(\delta_n-1/j)_+$ from $u_j$. These are metrics. Two high points are at mutual distance between the larger parameter and their sum. The distances to any low point or $o$ are each between the corresponding parameter and that parameter plus one, so the mixed triangles with two high points hold. The distances to a fixed high point vary from the value at $o$ by at most $1/j$, giving the other triangles.
+
+Distribute half the probability uniformly within levels with total level weights proportional to $n^{-2}$. Give the other half to the $u_j$ with weights proportional to $2^{-(\alpha s+1)j}$. Subtract from each distance power the sum of the two endpoint values of the function equal to $r_n^\alpha$ at a high point and zero elsewhere. This leaves the cyclic statistic unchanged. The residual vanishes on distinct high points. On repeated high points its $s$th moment is bounded by a constant times $\sum n^{-4}r_n^{\alpha s}/M_n$. Against $u_j$ it vanishes for $n\ge j$ and is $O_\alpha(2^{\alpha j})$ otherwise. Low pairs are bounded. Hence $\hx\in L^s$. But against a fixed high point of level one, the anchored kernel $G$ on level $n>1$ is at least $(r_n+\delta_n)^\alpha-r_n^\alpha\ge\alpha r_n^{\alpha-1}/n$. Its $s$th moment diverges.
+\end{proof}
+
+\section{Population continuity and the empirical diagonal}\label{sec:empirical}
+
+Take $0<\alpha<2$ and assume both $J_{\alpha,2}(R_X)$ and $J_{\alpha,2}(R_Y)$ are finite. The population statistic $\Dcyc$ is finite by Cauchy--Schwarz, and $\Dcent=\Dcyc$ by~\cite[Theorem 10.12]{J}. For an empirical law the definition averages over four independent uniform indices drawn with replacement, even when the original observations themselves were independent. This distinction matters at the Lorentz endpoint.
+
+\begin{proposition}[Continuity]\label{prop:cont}
+Under weak convergence of joint laws and convergence of the two finite $J_{\alpha,2}$ values, $\Dcyc$ converges. For a Hilbert-valued variable, under weak convergence on the finite domain, convergence of cyclic self distance covariance is equivalent to convergence of $J_{\alpha,2}$.
+\end{proposition}
+\begin{proof}
+The bounded restrictions $2\alpha\int_0^M t^{2\alpha-1}\PP(R>t)^2\dd t$ are continuous under weak convergence by taking two independent clipped radii. Thus the tail integrals are uniformly small for large $M$ along the sequence. In the notation of Theorem~\ref{th:marginal} with $s=2$, the $\ell^2$ tails of $(a_i)$ are uniformly small. Indeed integrate over $[2^{i-1},2^i)$ to control $a_i^2$. By~\eqref{eq:dyadic}, the contribution to $\E|G|^2$ from $\max(i,j)\ge m$ is at most
+\[
+ C_\alpha\|\ind_{\{i\ge m\}}a\|_2\|a\|_2
+\]
+by summing the geometric convolution using Cauchy--Schwarz. Off this set $G$ is bounded uniformly at each fixed $m$. Hence the squares of both cyclic statistics are uniformly integrable, as is their product in absolute value by $2|ab|\le a^2+b^2$. The integrands on four independent copies are continuous, giving the claim by bounded truncation and weak convergence of finite products. Here and below one can use a common Polish support for Radon laws. For general separable metric spaces the finite-product convergence also follows by pushing to the metric completions, where the distance functions extend.
+
+For the converse in Hilbert space, weak convergence and convergence of $\E|\hx|^2$ give uniform integrability of these squares by truncation. In the shell proof of necessity one may fix $M$ with the probabilities of the bounded core uniformly positive, by weak convergence. The lower bound on $|\hx|$ in the shell proof thus gives uniformly small tails of $\sum_i b^{2\alpha i}p_i^2$. This controls the tails of the clipped pair statistic by the geometric convolution with base $b$. Continuous bounded truncations then give convergence of $J_{\alpha,2}$.
+\end{proof}
+
+\begin{theorem}[One deletion and Question 10.11]\label{th:empirical}
+For independent copies $Z_i$ as above, put
+\[
+ W_i=\max\{d(X_i,o),d(Y_i,o')\}^{\alpha}.
+\]
+In the empirical statistic $\Dcyc$, delete a single observation maximizing $W_i$ and renormalize the empirical probability to mass one. Then the statistic converges almost surely and in $L^1$ to the population value. Without deletion there is convergence in probability. For the self statistic with $Y=X$, almost sure convergence without deletion holds exactly when $\E R_X^\alpha<\infty$. Thus the almost sure conclusion of~\cite[Theorem 5.4]{J} fails under the weaker condition in Problem~10.11, even on $\R$.
+\end{theorem}
+
+\begin{proof}
+Let $h=\hx\hy/4$ be evaluated on four observations. The four-distinct-index contribution divided by $n^4$ converges almost surely to $\E h$ by the integrable $U$-statistic strong law~\cite[Theorem 3.1]{U}, applied after symmetrization. The convergence holds in $L^1$ by first clipping $h$ and then using the expectation of the absolute tail. Removing every tuple involving one selected index changes this distinct-index average by $o(1)$ almost surely and in $L^1$. In fact the contribution of any $O(n^3)$ selected bounded entries tends to zero and the full average of absolute tails above each integer cutoff converges to its expectation. Work on the common probability-one event for these countably many applications of the strong law. Expectations of the selected absolute tails have the same upper bound without taking a limit. The new denominator is harmless since $n^4/(n-1)^4\to1$.
+
+For tuples with repeated indices,~\eqref{eq:factor} and $2|ab|\le a^2+b^2$ bound $|h|$ by a constant times the sum of the squared $B$ terms on its four cyclic edges in each marginal. For each edge with two distinct fixed indices there are $O(n)$ choices of the remaining indices producing a repetition, and the pair bound is integrable. Summing gives $o(1)$ after division by $n^4$, almost surely and in $L^1$ by the same order-two law. For an edge with equal indices there are at most $n^2$ choices, giving a bound by a constant times
+\[
+  n^{-2}\sum_{i\ \mathrm{retained}} W_i^2 .
+\]
+The pair kernel $\min(W_i,W_j)^2$ is integrable by the union bound for the tails of $W$ and the two $J_{\alpha,2}$ assumptions. If $j_*$ maximizes $W_i$, the sum after its deletion is a single row of this kernel off the diagonal. Dividing by $n^2$ makes any selected row $o(1)$ almost surely and in $L^1$ by the preceding bounded-part and tail argument. This proves the trimmed claim.
+
+For the full list the extra diagonal bound is $\max_i W_i^2/n^2$. Integrability of the minimum squared implies $t\PP(W>t)\to0$ by integrating the squared tail with weight $2u$ over $[t/2,t]$. A union bound gives convergence in probability of the maximum divided by $n$ to zero. If $\E W<\infty$, the same holds almost surely by Borel--Cantelli.
+
+For $Y=X$ and $\E R_X^\alpha=\infty$, almost surely $R_{X_n}^\alpha/n$ has infinite upper limit by independence and Borel--Cantelli. Fix a ball of finite radius $M$ with positive probability. A positive fraction of the sample eventually lies there almost surely. In the empirical average take both first indices equal to $n$ and the two others in the ball. The first edge vanishes, the third is bounded and both negative terms are at most $-(R_{X_n}-M)^\alpha$ when $R_{X_n}>M$. Thus along the large observations the nonnegative self statistic is at least $c R_{X_n}^{2\alpha}/n^2$ for a fixed $c>0$. Its upper limit is infinite. For an explicit example put probability proportional to $2^{-\alpha j}/j$ at $2^j$, $j\ge1$. Its $J_{\alpha,2}$ is finite by the shell criterion and its $\alpha$th moment is infinite.
+\end{proof}
+
+\begin{corollary}[Persistence laws]\label{cor:tda}
+For a Radon law on the interleaving completion in~\cite{PTG}, write $R$ for distance to zero. The following conditions are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The unweighted persistence feature $\Phi$ admits a Pettis mean.
+\item For independent copies, $\E\min(R,R')^{d+1}<\infty$.
+\item At $\alpha=1$ the cyclic self distance covariance of $\Phi$ is finite.
+\end{enumerate}
+Under weak convergence in this domain the unweighted MMD tends to zero exactly when these self distance covariances converge to that of the limiting law.
+\end{corollary}
+\begin{proof}
+The companion paper proves (i) equivalent to (ii), $\|\Phi\|^2\asymp_d R^{d+1}$ and that the unweighted MMD metrizes weak convergence together with convergence of the expectation in (ii). Now (iii) follows in both directions from Theorem~\ref{th:marginal}, since $\Phi$ has separable essential range. Under weak convergence, convergence of either of the two comparable nonnegative pair expectations in (ii) and $J_{1,2}(\|\Phi\|)$ is equivalent to uniform integrability of the corresponding pair variables. This uses continuity of $R$ and $\Phi$ and weak convergence of pair laws. Comparability transfers uniform integrability. Apply Proposition~\ref{prop:cont}.
+\end{proof}
+
+\section{From cyclic to centred products}\label{sec:mixed}
+
+The next comparison uses no property of metric powers beyond measurability, symmetry and nondegeneracy of the contrasts. Write $A_{ij}=\wtX(X_i,X_j)$ for the centred kernel evaluated using its two arguments, and analogously $B_{ij}$ for $Y$. This notation is used when both conditional means exist. Then
+\begin{equation}\label{eq:centre}
+ \hx=A_{12}-A_{23}+A_{34}-A_{41},\qquad
+ \E[A_{12}\mid Z_1]=\E[A_{12}\mid Z_2]=0 .
+\end{equation}
+For the first identity condition each anchored contrast on its two displayed arguments using an \emph{independent} pair of extra observations. Equivalently average the following identity with a \emph{common} pair $u,v$ in its four terms. For $f(x,y)=d(x,y)^\alpha$ set
+\[
+ L(x,y,u,v)=f(x,y)-f(u,y)+f(u,v)-f(x,v).
+\]
+Then $L(X_1,X_2,u,v)-L(X_3,X_2,u,v)+L(X_3,X_4,u,v)-L(X_1,X_4,u,v)=\hx$. Each term is integrable by assumption, and the conditional kernel is symmetric by exchange of $u,v$. The zero conditional means follow from oddness on swapping the second and fourth arguments of $\hx$, or the first and third.
+
+\begin{lemma}[Products of differences]\label{lem:decouple}
+For real measurable $f,g$ on a probability space, take two ordered pairs of indices $(i,j),(k,l)$ among independent observations, with distinct indices within each pair. The pairs may overlap. Then
+\[
+ \E\left[|f_i-f_j|\,|g_k-g_l|\right]
+ \le 48\,\E\left[|f_1-f_2|\,|g_1-g_2|\right]
+\]
+where both products are inside the expectations, also for infinite values.
+\end{lemma}
+\begin{proof}
+On the at most four sampled points let $U,V$ be the ranges of the two functions. Some pair realizes a product of absolute differences at least $UV/8$. Indeed take a pair realizing $U$. If the second difference is less than $V/4$, choose a third point whose second value differs from that of the first endpoint by at least $V/2$. It differs from the second endpoint by at least $V/4$, and one of its two first differences is at least $U/2$. The left product is at most $UV$ and the maximum product is at most the sum over at most six pairs. Taking expectations proves the claim.
+\end{proof}
+
+\begin{theorem}[Mixed integrability]\label{th:mix}
+For nonconstant marginals, finite $\Dcyc$ implies existence of both conditional kernels, finite $\Dcent$ and $\Dcyc=\Dcent$. In fact every product $A_{ij}B_{kl}$ with $i\ne j$ and $k\ne l$ is integrable. Conversely, when both conditional kernels exist, finite $\Dcyc$ is equivalent to
+\begin{equation}\label{eq:mix}
+ \E|A_{12}B_{12}|<\infty,\qquad
+ \E[a(X)b(Y)]<\infty,\qquad
+ a(x)=\E|A(x,X')|,\qquad b(y)=\E|B(y,Y')|,
+\end{equation}
+where the primed variables are independent of the arguments.
+\end{theorem}
+\begin{proof}
+View the cyclic sum as a rectangular difference, with the first and third observations in one pair and the second and fourth in another independent pair. Hold the two pairs in the second slot for $X$ and $Y$ fixed. Lemma~\ref{lem:decouple} bounds the product in absolute expectation for any pattern of sharing in the first slot by $48$ times its value with fully shared first-slot indices. Conditional on this shared first slot, apply the lemma again to the second slot. Thus every such partially shared product of cyclic contrasts has absolute expectation at most $48^2\E|\hx\hy|$, provided the two slots are independent of one another.
+
+In particular completely disjoint copies give $\E|\hx|\E|\hy|<\infty$. Each factor is positive since the marginal is nonconstant. Indeed two separated support points give nonzero contrast on a product of neighbourhoods of the configuration $(x,x,y,y)$. This proves the conditional means exist. To bound $A_{ij}B_{kl}$, orient the two edges by symmetry so any shared endpoint is in the same slot in both. Use fresh independent observations to complete the two contrasts and condition on the displayed endpoints. By conditional independence of these fresh observations the conditional expectation of the product is the product of the conditional expectations. The preceding bound therefore implies integrability. Expand~\eqref{eq:centre} in both variables. The same-edge terms give four times $\Dcent$ and the others vanish by conditioning. This proves equality. Conversely~\eqref{eq:mix} is precisely integrability of the same-edge and adjacent-edge terms, using conditional independence for the latter. Opposite edges are independent. Expansion proves the converse.
+\end{proof}
+
+If one marginal is constant, $\Dcyc=0$ and the other conditional mean may be undefined. This elementary exception is why the nonconstancy assumption appears in domain comparisons.
+
+\section{The joint tail criterion in Hilbert spaces}\label{sec:hilbert}
+
+For $0<\alpha<2$, use the dyadic indices of Section~\ref{sec:tail} in the two spaces and set
+\[
+ p_{ij}=\PP(i(X)=i,\ i(Y)=j),\qquad
+ \II_\alpha(X,Y)=\sum_{i,j\ge0} 2^{\alpha(i+j)}p_{ij}^2 .
+\]
+Equivalently, up to constants depending only on $\alpha$, this is
+\begin{equation}\label{eq:jointmin}
+ \E\left[\min(1\vee R_X,1\vee R_{X'})^\alpha
+         \min(1\vee R_Y,1\vee R_{Y'})^\alpha\right],
+\end{equation}
+where $(X',Y')$ is an independent copy of the \emph{pair}. To see this group the two pairs by bins. For $c_{ij}=2^{\alpha(i+j)/2}p_{ij}$ the resulting sum is comparable to
+$\sum c_{ij} c_{kl}2^{-\alpha(|i-k|+|j-l|)/2}$.
+The diagonal and Cauchy--Schwarz at fixed differences give the two bounds. For the self pair $Y=X$ the condition is $J_{\alpha,2}<\infty$.
+
+\begin{lemma}[Sufficiency on any metric spaces]\label{lem:joint}
+If $\II_\alpha(X,Y)<\infty$, both $\Dcyc$ and $\Dcent$ are finite and equal. Each of $\hx,\hy$ is integrable.
+\end{lemma}
+\begin{proof}
+The marginal arrays $u_i=2^{\alpha i/2}\sum_j p_{ij}$ and $v_j=2^{\alpha j/2}\sum_i p_{ij}$ are in $\ell^2$ by Cauchy--Schwarz with the weights $2^{-\alpha j/2}$ or $2^{-\alpha i/2}$. Thus both cyclic sums are integrable by Theorem~\ref{th:marginal} at $s=1$. Use~\eqref{eq:dyadic} on the two anchored kernels of an edge pair. For identical edges the expectation of the absolute product is at most
+\[
+ C\sum_{i,j,k,l} c_{ij}c_{kl}\,2^{-\beta(|i-k|+|j-l|)}<\infty .
+\]
+For adjacent edges the same estimate holds with $c_{kl}$ replaced by $u_k v_l$, again square summable in $(k,l)$. For disjoint edges use independence. This gives absolute integrability of the cyclic product. Apply Theorem~\ref{th:mix}, with the constant case immediate since both conditional means exist.
+\end{proof}
+
+\subsection{The integral definition}
+
+Let $H,H'$ be separable real Hilbert spaces. Use origins zero and, on $H$, the real Hilbert feature
+\[
+ g_t(x)=e^{-t\|x\|^2}
+       \left(\frac{(2t)^{n/2}x^{\otimes n}}{\sqrt{n!}}\right)_{n\ge0}
+       \ \in\ \bigoplus_{n\ge0}H^{\otimes n},
+ \qquad \langle g_t(x),g_t(x')\rangle=e^{-t\|x-x'\|^2},
+\]
+with zeroth power one. Denote the analogous feature on $H'$ by $g'_u$. Put
+\[
+ \gamma_\alpha(\dd t)=\frac{\alpha}{2\Gamma(1-\alpha/2)}\,t^{-1-\alpha/2}\dd t,\qquad
+ C(t,u)=\E[g_t(X)\otimes g'_u(Y)]-\E g_t(X)\otimes\E g'_u(Y).
+\]
+All features at a fixed scale have norm one. With no moment hypothesis,
+\begin{equation}\label{eq:integral}
+ \Dhilb=\iint\|C(t,u)\|^2\gamma_\alpha(\dd t)\gamma_\alpha(\dd u)
+       \ \in [0,\infty].
+\end{equation}
+Indeed, in~\cite[Definition 7.1, (7.3)]{J} the squared difference of conditional characteristic functions, averaged over the two independent Gaussian sequences, is the expectation of the product of the two Gaussian kernels against two copies of the signed measure $\Law(X,Y)-\Law(X)\otimes\Law(Y)$. This follows by integrating each Gaussian exponential at a fixed difference of points, giving $e^{-r^2\|x-x'\|^2/2}$ and its second-space analogue. All integrals in this expansion are bounded for fixed frequencies. The result is $\|C(r^2/2,s^2/2)\|^2$, equivalently~\cite[(7.8)]{J}. The change $t=r^2/2$ sends $c_\alpha r^{-1-\alpha}\dd r$ to $\gamma_\alpha(\dd t)$ with $c_\alpha$ from~\cite[(7.1)]{J}. This proves~\eqref{eq:integral}. In Euclidean spaces it is also the usual characteristic-function integral by~\cite[Theorem 7.2]{J}.
+
+Define the anchored feature in the Hilbert space of square-integrable functions of $t$ with measure $\gamma_\alpha$ by
+\[
+ F(x)(t)=(g_t(x)-g_t(0))/\sqrt2 .
+\]
+Then $\|F(x)-F(y)\|^2=\|x-y\|^\alpha$, by integration by parts in $\int(1-e^{-t r^2})\gamma_\alpha(\dd t)=r^\alpha$. In particular $\langle F(x),F(y)\rangle=G(x,y)/2$. Write $P_m$ for restriction to $1/m\le t\le m$ extended by zero. These restrictions are bounded features and $P_m$ tends strongly to the identity. Use primes for the second space's feature and projections.
+
+\begin{lemma}[Independent inner products]\label{lem:pettis}
+Let $U,U'$ be independent copies of a Borel random vector in a separable real Hilbert space. If $\E|\langle U,U'\rangle|<\infty$, then $U$ has a Pettis mean and $\E\langle U,U'\rangle=\|\E U\|^2$.
+\end{lemma}
+\begin{proof}
+This is the integrable case of~\cite[Lemma B.1]{J}. For completeness fix a unit $h$ and take the Bochner integral of $U\operatorname{sign}\langle U,h\rangle$ restricted to $\|U\|\le m$. The square of its norm is at most $\E|\langle U,U'\rangle|$ by expansion with an independent copy. Pairing with $h$ and taking limits gives a uniform bound on $\E|\langle U,h\rangle|$. This gives Pettis integration, also on restrictions, by Riesz representation. Fubini and successive scalar testing yield the identity.
+\end{proof}
+
+\begin{theorem}[The mixed and self domains]\label{th:joint}
+Let $0<\alpha<2$ and let both Hilbert-valued marginals be nonconstant. The following conditions are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\II_\alpha(X,Y)<\infty$.
+\item $\Dcyc$ is finite.
+\item $\Dcent$ is defined and finite.
+\item $\Dhilb<\infty$ and both $\hx,\hy$ are integrable.
+\end{enumerate}
+On this domain the three values agree. For the self pair, without any extra integrability assumption,
+\[
+ \Dhilb(X,X)<\infty\quad\Longleftrightarrow\quad
+ J_{\alpha,2}(R_X)<\infty,\qquad
+ \Dhilb(X,X)=\Dcyc(X,X)
+\]
+with the last identity valid also at infinity.
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:joint} gives (i) to (ii), and Theorem~\ref{th:mix} gives (ii) to (iii). Suppose (iii) holds. By definition $\hx,\hy$ are integrable. By the $s=1$ case of Theorem~\ref{th:marginal} their marginal shell arrays $u_i,v_j$ in Lemma~\ref{lem:joint} are square summable. The proof of that theorem gives $\E|G(X_1,X_2)|<\infty$, and the analogous bound in the second space. By Lemma~\ref{lem:pettis} the feature means $m_X=\E F(X)$ and $m_Y=\E F'(Y)$ exist in the Pettis sense. Using the anchored kernel to take the conditional expectations now gives
+\[
+ A_{12}=-2\langle F(X_1)-m_X,F(X_2)-m_X\rangle
+\]
+and the corresponding formula for $B_{12}$. Thus
+\[
+ U=(F(X)-m_X)\otimes(F'(Y)-m_Y)
+\]
+has an integrable inner product with an independent copy. Another application of Lemma~\ref{lem:pettis} gives $\Dcent=4\|\E U\|^2$. The projection $(P_m\otimes P'_m)\E U$ is the Bochner mean of the projected tensor because both time restrictions are bounded. On the square $[1/m,m]^2$ its representative is $C(t,u)/2$ and it is zero outside. This follows by Fubini on the finite measure square, using the Hilbert tensor product of the two $L^2$ spaces as the $L^2$ space on the product with tensor-valued fibres. Passing to the limit by strong convergence of the projections proves $\Dcent=\Dhilb$, giving (iv).
+
+For (iv) to (i), set $a(t,x)=1-e^{-t\|x\|^2}$ and $b(u,y)=1-e^{-u\|y\|^2}$. Projection of $C(t,u)$ onto the two zeroth tensor coordinates shows
+\begin{equation}\label{eq:radcov}
+ |\E[a(t,X)b(u,Y)]-\E a(t,X)\E b(u,Y)|\le\|C(t,u)\|.
+\end{equation}
+The marginal integrability again gives Pettis means, whose zeroth coordinates are $-\E a(t,X)/\sqrt2$ and $-\E b(u,Y)/\sqrt2$, as follows on every finite square by projection. The product of the two scalar means therefore belongs to $L^2(\gamma_\alpha\otimes\gamma_\alpha)$. By~\eqref{eq:radcov} so does $\E[a(t,X)b(u,Y)]$. For $i,j\ge1$, on
+\[
+ [2^{-2i},2^{1-2i}]\times[2^{-2j},2^{1-2j}]
+\]
+the latter expectation is at least $(1-e^{-1})^2p_{ij}$. These rectangles are disjoint with measures proportional to $2^{\alpha(i+j)}$. This bounds the interior of the sum for $\II_\alpha$. The axes $i=0$ or $j=0$ are controlled by the marginal shell arrays. This proves (i).
+
+For the self pair, replace the squared distance $\|F(x)-F(y)\|^2$ in the cyclic contrast by $\|P_m F(x)-P_m F(y)\|^2$. For this bounded feature its cyclic self value is the integral in~\eqref{eq:integral} on $[1/m,m]^2$. Indeed, boundedness allows centring by~\eqref{eq:centre} and the same tensor calculation. The truncated contrasts converge pointwise to $\hx$, so Fatou gives $\Dcyc(X,X)\le\Dhilb(X,X)$. If the former is finite then the preceding equivalences imply equality for nonconstant $X$ and both sides vanish for constant $X$. If it is infinite then the integral is infinite. Theorem~\ref{th:marginal} gives the stated criterion.
+\end{proof}
+
+\begin{corollary}[Questions 10.14 and 10.15]\label{cor:14}
+For $1<\alpha<2$, $L^{\alpha,2\alpha}$ is necessary and sufficient for finite Hilbert self distance covariance. Applied to both marginals it implies all three definitions agree and are finite for the mixed pair, by Cauchy--Schwarz and Theorem~\ref{th:joint}. For $0<\alpha<2$ a finite cyclic mixed value always equals the Hilbert integral. The converse fails even for dependent real pairs with a strictly positive finite Hilbert integral.
+\end{corollary}
+
+\begin{proof}
+Only the counterexample needs proof. Begin with independent $X,Y$, with $Y$ a fair bit, and with $X$ putting masses $1/4$ at $0,1$ and the other half on $2^j$, $j\ge1$, proportional to $2^{-\alpha j/2}$. Then $J_{\alpha,1}(R_X)=\infty$. Add to the product law
+\[
+ \ve(\delta_0-\delta_1)\otimes(\delta_0-\delta_1),\qquad 0<\ve<1/8 .
+\]
+This preserves the marginals and nonnegativity and introduces dependence. The squared covariance integrand factors as $4\ve^2(1-e^{-t})(1-e^{-u})$, hence $\Dhilb=4\ve^2$. But $\hx$ is not integrable by Theorem~\ref{th:marginal}, so Theorem~\ref{th:mix} rules out a finite cyclic value. This strengthens the independence obstruction already implicit in~\cite[Example 9.7]{J}.
+\end{proof}
+
+\subsection{Why one deletion needs a marginal hypothesis}
+
+The joint condition in Theorem~\ref{th:joint} is strictly weaker than finiteness of both self distance covariances. An empirical law can be dominated by observations rare in a product of radial scales.
+
+\begin{proposition}[Divergence on the joint domain]\label{prop:joint-emp}
+For each $0<\alpha<2$ there is a nonconstant real pair with $\II_\alpha(X,Y)<\infty$ such that along deterministic sample sizes the empirical cyclic statistic tends to infinity in probability. The conclusion holds after any fixed bounded number of deletions, even if the deleted indices depend on the sample. On the entire finite cyclic domain one may instead take the average over distinct indices, or use the empirical distribution after deleting observations with
+$\max(R_X,R_Y)^\alpha>n^{1/4}$. Both alternatives converge almost surely.
+\end{proposition}
+\begin{proof}
+For integers $m$ sufficiently large put $k=16^m$, $W_m=2^{\alpha k/2}$ and $p_m=2^m/W_m$. Assign total probability $p_m$ equally to the pairs
+\[
+ (2^i,2^{k-i}),\qquad k/3\le i\le 2k/3,\qquad i\in\Z .
+\]
+Assign the remainder to $(0,0)$. We may start late enough that the total is below one. Block $m$ has order $k$ cells, so contributes $O(2^{\alpha k}p_m^2/k)=O(4^{-m})$ to $\II_\alpha$. At $n_m=\lfloor W_m2^{-m/2}\rfloor$ the expected count in this block is asymptotic to $2^{m/2}$. With probability tending to one the count is between half and twice this last number and no later block is observed, by the binomial variance bound and $n_m\sum_{j>m}p_j\to0$.
+
+On this event choose any surviving observation from block $m$ after the permitted deletions. Write its indices as $(i,k-i)$. On the rectangle used in the proof of Theorem~\ref{th:joint} for these indices, the empirical average of $a(t,X)b(u,Y)$ is at least $(1-e^{-1})^2/n_m$. Every earlier observation has both coordinates at most $2^{k/24}$, since the preceding block has total exponent $k/16$. Thus the two empirical averages of $a$ and of $b$ are each
+\[
+ O\big(2^{m/2}/n_m+2^{-7k/12}\big)
+\]
+uniformly on this rectangle, using $1-e^{-x}\le x$. Their product is $o(1/n_m)$ since $\alpha<2$. The rectangle has measure a fixed positive multiple of $2^{\alpha k}=W_m^2$. The empirical statistic equals the Hilbert integral for a finite law. By~\eqref{eq:radcov} it is at least a positive constant times $W_m^2/n_m^2$, which tends to infinity.
+
+For the last assertion, the distinct-index average converges by the integrable $U$-statistic law. The number of observations removed by the indicated threshold is $o(n)$ almost surely, by the scalar strong law at each fixed integer threshold and then increasing that threshold. The omitted distinct-index terms have negligible average by the simultaneous bounded-part and tail argument in Theorem~\ref{th:empirical}. On the retained observations $|h|=O_\alpha(n^{1/2})$ by the triangle inequality. The $O(n^3)$ tuples with a repetition therefore have negligible normalized contribution.
+\end{proof}
+
+\section{When do the two finite domains differ?}\label{sec:domains}
+
+\begin{theorem}[Real variables beyond the Hilbert integral range]\label{th:real}
+For nonconstant real marginals and $\alpha\ge2$, finiteness of either $\Dcent$ or $\Dcyc$ is equivalent to
+\[
+ \E\big[(1+|X|^{\alpha-1})(1+|Y|^{\alpha-1})\big]<\infty.
+\]
+Thus on the real line for every $\alpha>0$ the finite cyclic and centred domains agree for nonconstant marginals, by Theorem~\ref{th:joint} in the remaining range.
+\end{theorem}
+\begin{proof}
+Sufficiency follows by expanding the anchored contrasts and using the bound following~\eqref{eq:factor}. Each edge has at most one factor per endpoint for each of the two marginals. Apply Theorem~\ref{th:mix}. Conversely finite $\Dcyc$ implies finite $\Dcent$, so assume the latter. By~\eqref{eq:euclid} with $s=1$ the two marginal $(\alpha-1)$st moments are finite. Write $a_0(x)=\E G(x,X)$ and $c=\E G(X,X')$. These integrals exist absolutely. Then
+\[
+ A(x,u)=-G(x,u)+a_0(x)+a_0(u)-c,\qquad
+ \lim_{|x|\to\infty}\frac{A(x,u)}{\operatorname{sign}(x)|x|^{\alpha-1}}
+       =\alpha(\E X-u) .
+\]
+Indeed $G(x,u)$ divided by the denominator tends to $\alpha u$ by the mean value theorem, and for $|x|\ge1$ its absolute ratio is bounded by a constant times $1+|u|^{\alpha-1}$ by~\eqref{eq:factor}. This justifies dominated convergence in $a_0$. If $(X-\E X)(Y-\E Y)=0$ almost surely, the desired mixed moment follows by splitting the two events. Otherwise by Fubini choose a pair $(u,v)$ with both coordinates different from the marginal means such that $\E|A(X,u)B(Y,v)|<\infty$. The two displayed asymptotics control the mixed moment where both absolute coordinates are large, and the marginal moments control the complement.
+\end{proof}
+
+\begin{proposition}[Metric powers at most one]\label{prop:small}
+For arbitrary nonconstant metric-valued marginals and $0<\alpha\le1$, finiteness of either $\Dcent$ or $\Dcyc$ implies finiteness and equality of both.
+\end{proposition}
+\begin{proof}
+Only the implication from $\Dcent$ remains. Here $0\le G(x,y)\le2\min(R_x,R_y)^\alpha$. Integrability of $\hx$ implies $\E G(X_1,X_2)<\infty$. Indeed restrict $X_3,X_4$ to a fixed bounded ball of positive mass, so three of the four anchored terms are bounded. This also follows from~\cite[Lemma 10.4]{J}. Use $a_0(x)=\E G(x,X)$ and $c=\E a_0(X)$, and let $b_0,c'$ be the corresponding functions and constant for $Y$. We have
+\[
+ A(X_1,X_2)=-G(X_1,X_2)+a_0(X_1)+a_0(X_2)-c,
+ \quad a(X_1)\le 2a_0(X_1)+2c .
+\]
+On a bounded joint core for $Z_2$ of positive probability, $A_{12}\ge a_0(X_1)-C$ and $B_{12}\ge b_0(Y_1)-C$ with a fixed finite $C$. Thus finiteness of even the positive part of $A_{12}B_{12}$ forces $\E[a_0(X)b_0(Y)]<\infty$. Restrict first to both factors larger than $2C$ and use marginal integrability elsewhere. For finite $\Dcent$ this gives~\eqref{eq:mix}.
+\end{proof}
+
+For larger exponents the general equivalence in Question 10.13 fails. We give a countable metric example for every $\alpha>1$ and then one at the negative-type exponent two in Hilbert space.
+
+\begin{example}[A signed interaction on a countable metric space]\label{ex:signed}
+For $\alpha>1$ choose $0<\beta<\min(1,2^\alpha-2)$. At level $n\ge1$ put
+\[
+ w_n=2^{3n/2},\qquad r_n=w_n^{1/\alpha},\qquad M_n=2^{2n},
+       \qquad p_n=2^{-n}/4 .
+\]
+Each space contains an origin and, at each level, two types of points. In the first space the types are $C,L$ and in the second $C,R$. Every type has $2M_n$ points with a sign $\sigma=\pm1$ and a label in $\{1,\ldots,M_n\}$. Points at level $n$ have radius $r_n$. Define the distance powers by
+\[
+ d(x,x')^\alpha=R_x^\alpha+R_{x'}^\alpha+P(x,x')
+\]
+where $P=-2w_n$ on the same nonzero point, $P=\beta w_n\sigma(x)\sigma(x')$ for different types on the same level, and $P=0$ otherwise. Denote the analogous residual in the other space by $Q$. Within one level every distance between distinct points is in $[r_n,2r_n]$. To an outside point all points of the level have the same distance, at least $r_n$. Distances across distinct levels are between the larger radius and the sum of radii. These facts check all triangles.
+
+At each level assign probability $p_n$ to each of three cases. In case $C$ choose independent uniform points of type $C$ in both spaces. In case $L$ choose a uniform $L$ and the second origin. In case $R$ choose the first origin and a uniform $R$. Put the residual $1/4$ on the two origins. The kernels $P_{12},Q_{12}$ are integrable since $\sum p_n^2w_n<\infty$. Their centred versions are $A,B$ because additive endpoint terms cancel. Their row means are bounded since the signed terms cancel on averaging, leaving at most $2w_n p_n/(2M_n)$ from identical points. The product $P_{12}Q_{12}$ can be nonzero only on two central observations with duplicate labels and signs in both spaces. Its absolute expectation is bounded by $4\sum p_n^2 w_n^2/(2M_n)^2<\infty$. Thus $\Dcent$ is finite. On the configurations of four observations of types $(L,C,R,0)$ at one level, only $P_{12}$ and $Q_{23}$ contribute to the cyclic sums. Their product in the contrast has either sign with probability $1/2$ and absolute value $\beta^2 w_n^2$. Since $\sum p_n^3 w_n^2=\infty$, both parts have infinite expectation and $\Dcyc$ is undefined.
+\end{example}
+
+\begin{example}[An infinite-dimensional Hilbert example at $\alpha=2$]\label{ex:hadamard}
+Use two copies of the separable Hilbert orthogonal sum of Euclidean spaces of dimensions $m_n=2^{4n}$, $n\ge1$. In block $n$ use the coordinate basis $e_i$ and a second orthonormal basis $h_j$ with all $|\langle e_i,h_j\rangle|=m_n^{-1/2}$. Take tensor powers of $2^{-1/2}\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$. For $a_n=2^{2n}$, $b_n=2^{5n/2}$, $c_n=2^{-3n}/4$ and $l_n=2^{-n}/4$, assign these probabilities to the cases
+\[
+\begin{array}{c|c|c}
+ \text{case}&(X,Y)&\text{probability}\\
+ C &(\pm a_ne_i,\pm a_ne_i)&c_n\\
+ L &(\pm b_nh_j,0)&l_n\\
+ R &(0,\pm b_nh_j)&l_n .
+\end{array}
+\]
+Indices are uniform within their block and signs are independent and fair. The two central coordinates share the same index. Put the remainder at $(0,0)$. The independent inner products are integrable. For $X$ the sum of absolute contributions over levels is
+\[
+ \sum_n\left(\frac{c_n^2a_n^2+l_n^2b_n^2}{m_n}
+          +\frac{2c_nl_na_nb_n}{\sqrt{m_n}}\right)<\infty,
+\]
+and likewise for $Y$. Centring the residual kernels $-2\langle X_1,X_2\rangle$ and $-2\langle Y_1,Y_2\rangle$ does not change them by sign symmetry. Their product has absolute expectation $4\sum_n c_n^2a_n^4/m_n<\infty$. On configurations $(L,C,R,0)$ at one level, however, the product of contrasts takes both signs with equal probability and has absolute value $4a_n^2b_n^2/m_n$. Since $\sum l_n^2 c_n a_n^2 b_n^2/m_n=\infty$, $\Dcyc$ is undefined. This is compatible with~\cite[Theorem 10.17(v)]{J}, which assumes both expressions finite.
+\end{example}
+
+\section{When negative infinity is possible}\label{sec:neg}
+
+\begin{theorem}[Question 10.20]\label{th:minus}
+Allowing arbitrary separable metric spaces, the possible exponents for $\Dcyc=-\infty$ are exactly $\alpha\ge1$. The possible exponents for $\Dcent=-\infty$ are exactly $\alpha>1$.
+\end{theorem}
+
+\begin{proof}
+First suppose $\alpha>1$. Let $p_n=2^{-n}$, $w_n=2^n$, $r_n=w_n^{1/\alpha}$ and $M_n=2^n$. Use the same random label in both spaces, first choosing level $n$ with probability $p_n$ and then one of $M_n$ labels uniformly. Add an origin in each space. As in Example~\ref{ex:signed} use distance powers equal to the sum of radius powers plus a residual. Take both residuals $P,Q$ equal to $-2w_n$ at duplicate nonzero labels, $+\beta w_n$ and $-\beta w_n$ respectively at distinct labels of the same level, and zero otherwise. Use the $\beta$ in that example. The same triangle check applies.
+
+Both residuals have uniformly bounded absolute row means since $p_nw_n=1$. Their product has finite positive expectation on the diagonal since $\sum p_n^2 w_n^2/M_n<\infty$, and an infinite negative part since $\sum p_n^2 w_n^2(1-1/M_n)=\infty$. Centring the residuals adds only integrable errors to the product. In the cyclic expansion every term from different edges is integrable by conditional independence and the row bounds. Each same-edge product has positive coefficient. This gives $\Dcent=\Dcyc=-\infty$.
+
+For $\alpha=1$, modify Example~\ref{ex:signed} by making the residual on different types of the same level $-\tfrac12 w_n$ in each space, independent of sign. The same metric verification and marginal integrability hold. The same-edge products are integrable by the duplicate bound and opposite edges are independent. All adjacent products have negative sign in the cyclic expansion, since both residuals are nonpositive. One has infinite negative contribution on the configurations $(L,C,R,0)$ used there. Thus $\Dcyc=-\infty$, even with both marginal contrasts integrable.
+
+To exclude $\Dcent=-\infty$ when $\alpha\le1$, assume its positive part has finite expectation and both conditional means exist. The proof of Proposition~\ref{prop:small} gives $\E[a_0(X)b_0(Y)]<\infty$. Expand $A_{12}B_{12}$ using the centred anchored kernels. All terms other than $G_X(X_1,X_2)G_Y(Y_1,Y_2)$ are integrable, by conditioning on the common argument and using this bound or marginal integrability. The omitted product is nonnegative. Hence the negative part is finite.
+
+It remains to exclude $\Dcyc=-\infty$ for $0<\alpha<1$. We may assume neither marginal constant. In this range
+\begin{equation}\label{eq:concave}
+ (1-\alpha)\min(R_x,R_y)^\alpha\le G(x,y)\le2\min(R_x,R_y)^\alpha ,
+\end{equation}
+because $(r+u)^\alpha-r^\alpha\le\alpha r^{\alpha-1}u\le\alpha u^\alpha$ for $0<u\le r$. Assume $\E(\hx\hy)_+<\infty$. We first show $\E G_X(X_1,X_2)<\infty$. Choose two separated points of the support of $Y$ and $\delta>0$ less than half their distance. Assign each value of $Y$ one of two colours, indicating a chosen support point at distance at least $\delta$, with fixed tie breaking. If $Y_1,Y_2$ have the same colour, require $Y_3,Y_4$ to lie in a small ball around the indicated point and $X_3,X_4$ to lie in a fixed bounded core. For sufficiently large core this event has conditional probability uniformly positive for the two choices. When both $Y_3,Y_4$ equal the indicated point,~\eqref{eq:concave} at that anchor gives $\hy\le-(1-\alpha)\delta^\alpha$. Making the ball small preserves half this strict bound uniformly since $|d(x,y)^\alpha-d(x,z)^\alpha|\le d(y,z)^\alpha$. On this event $\hx\le-G_X(X_1,X_2)+C$ by boundedness of the other anchored terms. Thus
+\[
+ \E\left[\min(R_{X_1},R_{X_2})^\alpha
+           \ind_{\{Y_1,Y_2\ \mathrm{same\ colour}\}}\right]<\infty.
+\]
+Layer cake expresses this as an integral of the sum of the two squared tails restricted by colour. The square of the full tail is at most twice that sum. Hence $J_{\alpha,1}(R_X)<\infty$ and by exchange so is $J_{\alpha,1}(R_Y)$.
+
+Finally restrict $Z_3,Z_4$ to a bounded joint core of positive probability. Both cyclic contrasts are then the negatives of their first anchored kernels plus bounded errors. Since the anchored kernels are nonnegative and integrable, the finite positive part of the cyclic product forces $\E[G_X(X_1,X_2)G_Y(Y_1,Y_2)]<\infty$. By~\eqref{eq:concave} and the two marginal bounds this gives finiteness of~\eqref{eq:jointmin}, including the clipping at one. Lemma~\ref{lem:joint} now gives absolute integrability, as required.
+\end{proof}
+
+The examples are on countable metric spaces or a separable Hilbert space. They do not assert negative infinite values on spaces where both powered metrics are of negative type. In that setting~\cite[Theorem 10.18]{J} rules them out.
+
+\begin{thebibliography}{9}
+\bibitem{J}
+S.~Janson.
+\href{https://alea.impa.br/articles/v18/18-50.pdf}{On distance covariance in metric and Hilbert spaces}.
+\emph{ALEA, Lat. Am. J. Probab. Math. Stat.} 18 (2021), 1353--1393.
+\href{https://doi.org/10.30757/ALEA.v18-50}{doi:10.30757/ALEA.v18-50}.
+
+\bibitem{U}
+S.~Janson.
+\href{https://arxiv.org/pdf/1804.05509v1}{Renewal theory for asymmetric $U$-statistics}.
+arXiv:1804.05509v1, Theorem~3.1.
+
+\bibitem{PTG}
+Persistent Tensor Geometry III.
+\emph{Kernel means on the interleaving completion}.
+Internal companion draft, 29 December 2026, Sections~2, 4 and 7.
+\end{thebibliography}
+\end{document}

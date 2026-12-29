@@ -1,0 +1,878 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Interleaving schemes, marked curves and arithmetic specialization}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad ALGEBRAIC PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Interleaving schemes, marked curves\\and arithmetic specialization\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\Ic}{\mathcal{I}}
+\newcommand{\dd}{d_{\rm alg}}
+\newcommand{\di}{d_{\rm I}}
+\newcommand{\Pan}{\mathcal{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\AAf}{\mathbb{A}}
+\newcommand{\Gm}{\mathbb{G}_{\rm m}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Bdeg}{\mathcal{B}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\tail}{\operatorname{tail}}
+\newcommand{\Disc}{\operatorname{Disc}}
+\newcommand{\iso}{\simeq}
+\newcommand{\smallm}{\mathfrak{m}}
+
+\begin{abstract}
+The spaces of interleavings at successive delays carry natural algebraic maps. In response to a question of Meyer we study this functor, prove stability and give an isometric interval probe. Over a field every immediate transition is a projection with a trivial affine-space factor followed by a closed immersion. Conversely, up to a common unit factor, every finite chain of closed immersions of affine schemes occurs in two parameters, even with equal generalized ranks. In three parameters any finite sequence of such morphisms occurs with one intervening stage per arrow. With vector shifts we realize finite poset diagrams and all restrictions of a finite compatibility system.
+
+For a fixed grid of split inclusions the ordinary distance stays one over every nonzero coefficient ring. The algebraic progression nevertheless recovers marked elliptic curves. Matching these curves gives the exact algebraic and holomorphic distances, whereas the underlying smooth diagrams are isomorphic. Applied to the same family, two external arithmetic theorems give an effective height bound from singular reductions and a recursive bound on unlikely specializations. We determine the full rational exceptional set for any number of successive translates by a separate argument using classical rational isogeny theory.
+\end{abstract}
+
+\section{The question and a stable functor}
+The distinction between an interleaving and its cost is classical. Lesnick gave finite quadratic feasibility systems~\cite[Theorem 2.11.5 and Proposition 2.11.9]{Lesnick}. Meehan and Meyer treated the affine variety of interleavings in a finite-poset setting~\cite[Proposition 37]{MM}. For one-parameter sums of finite intervals, Meyer asked whether the varieties themselves give a useful persistence module and how much they remember beyond the distance~\cite[slide 33]{Meyer}. Acharya, Li, Meyer and Noory studied the successive varieties and classified the case of two individual intervals~\cite{ALMN}. Their results already give information beyond a scalar distance.
+
+We give a functorial answer using the maps between the varieties. We then change the domain of the realization question, allowing more than one persistence parameter. Sections~\ref{sec:adjacent}--\ref{sec:any} concern general affine schemes. Sections~\ref{sec:elliptic}--\ref{sec:collision} give a concrete family and exact distances. The arithmetic applications in Sections~\ref{sec:height}--\ref{sec:zp} invoke two preprints as external inputs. The rational classification in Section~\ref{sec:rational} is independent of both preprints. Section~\ref{sec:general} returns to both inputs on general parameter curves. None of the realization results asserts that all such sequences occur for ordinary barcodes.
+
+\paragraph{Convention.}
+Work over a commutative ring $R$ with identity. A diagram is a functor from $\R^d$ in the coordinate order to finite free $R$-modules, given on a finite rectangular grid and constant on its left-closed cells. Cells at the ends of a coordinate may be unbounded. We use the usual zero extension below a specified lower corner when one is given. Write $M[s](p)=M(p+s\one)$ for $s\ge0$ and $\eta_M^{s,t}:M[s]\to M[t]$ for $s\le t$. For a commutative $R$-algebra $B$, put $M_B=M\otimes_R B$. Define $\Ic(M,N)_s(B)$ to be the set of pairs
+\begin{equation}\label{eq:pair}
+\begin{aligned}
+ f &:M_B\longrightarrow N_B[s],& g &:N_B\longrightarrow M_B[s],\\
+ g[s]f&=\eta_{M_B}^{0,2s},& f[s]g&=\eta_{N_B}^{0,2s}.
+\end{aligned}
+\end{equation}
+Let $\di(M,N)$ be the infimum of delays with an $R$-valued pair, allowing infinity. Keep the base ring explicit when a change of coefficients is under consideration.
+
+\begin{proposition}\label{prop:stable}
+The functors of points in~\eqref{eq:pair} are affine schemes of finite presentation over $R$. They form a functor $\Ic(M,N)$ from $[0,\infty)$ to affine $R$-schemes, called the \emph{progression}. For the interleaving distance $\dd$ of these functors, with all scheme morphisms over $R$ allowed as comparison maps,
+\begin{equation}\label{eq:stable}
+       \dd(\Ic(M,N),\Ic(M',N'))\le \di(M,M')+\di(N,N').
+\end{equation}
+Over a field the same assertion holds after taking reductions, allowing reducible and empty varieties.
+\end{proposition}
+\begin{proof}
+For each coordinate refine the common grid by the breakpoints translated by $0,-s$. Within a refined cell the components of a natural transformation are constant, by using coordinatewise maxima to compare points there. Thus only finitely many matrix entries and linear naturality equations are needed. Check the two returns on the further refinement including translates by $-2s$. All equations have degree at most two and the description works under arbitrary base change.
+
+For $s\le t$ use
+\[
+       (f,g)\longmapsto
+         (\eta_{N_B}^{s,t} f,\eta_{M_B}^{s,t}g).
+\]
+Naturality moves extra shifts past the two maps, giving the required returns. These morphisms are linear in the matrix entries and compose strictly. Take interleavings of the endpoints with delays $a,b$. Compose along $M'\leftrightarrow M\leftrightarrow N\leftrightarrow N'$ with each successive map evaluated at the accumulated shift. This gives a morphism from stage $s$ to stage $a+s+b$, natural in $s$ and in the base algebra. The reverse comparison gives the return by $2(a+b)$. Indeed the two outer pairs insert structure shifts through $2a$ and $2b$, which commute past the middle pair by naturality. Taking infima proves~\eqref{eq:stable}. Reduction is functorial.
+\end{proof}
+
+\subsection{An isometric probe}
+For an $R$-module $V$ finite free, let $\AAf(V)$ denote the affine scheme with $B$-points $V\otimes_R B$. In this subsection take $R$ a field. Let $L>0$ and $M=R_{[0,2L)}$. For any finite sum $N$ of interval modules supported in $[2L,4L)$,
+\begin{equation}\label{eq:probe}
+ \Ic(M,N)_s=
+ \begin{cases}\varnothing&s<L,\\
+       \AAf(N(s))&s\ge L,
+ \end{cases}
+ \qquad \di(M,N)=L.
+\end{equation}
+The arrows on the second line are the structure maps of $N$. The reverse map in~\eqref{eq:pair} is zero because the supports do not meet in that direction. The return on $M$ forces $s\ge L$, when both returns vanish. The forward map is determined by its value at zero and any such value works. Indeed $N(s)=0$ if $s<2L$, and $N(s+2L)=0$ otherwise.
+
+\begin{theorem}\label{thm:probe}
+On this family $\dd(\Ic(M,N),\Ic(M,N'))=\di(N,N')$. The same is true for grid diagrams supported in $[2L,4L)^d$ with the box probe $R_{[0,2L)^d}$ if the progression is indexed by all shift vectors in $[0,\infty)^d$ and its distance uses common diagonal shifts.
+\end{theorem}
+\begin{proof}
+The upper bound follows from Proposition~\ref{prop:stable}, whose proof applies unchanged to vector delays. Zero maps give $\di(N,N')\le L$. For a comparison of the progressions at $e<L$, both maps preserve the origins for $s\ge L$ by naturality from the point at $L$, since the stage at $L+e$ is also a point. Differentiate at zero. The chain rule gives a linear $e$-interleaving of the diagrams on $[L,\infty)$, extending by zero before $L$. This proves equality, even for nonlinear regular comparison maps. Over finite fields the use of scheme maps matters for differentiation.
+
+For vector delays the progression is empty if all $s_j<L$ and equals $\AAf(N(s))$ otherwise. As before the forward map is determined at the origin. A nonzero initial value requires every $s_j\ge2L$, so crossing any upper face of the probe sends it to a zero fibre. The reverse map vanishes. Both returns vanish as soon as any $s_j\ge L$. On the whole upper orthant of $L\one$ use the same tangent argument based at $L\one$. Extension by zero to $\R^d$ gives the claim, since both original diagrams vanish outside that orthant and a nonzero shifted target requires the source grade to be inside it.
+\end{proof}
+
+For $L=n$ an integer, put $b_i=2n+i$, $d_j=3n+j$ for $1\le i,j\le n$ and $N_\pi=\bigoplus_i R_{[b_i,d_{\pi(i)})}$. All $n!$ choices have identical spaces separately at all delays. The dimension of the image closure from stage $s$ to $t$ for $n\le s\le t$ is
+\[
+                \#\{i:b_i\le s,\ d_{\pi(i)}>t\}.
+\]
+Differences at the births and deaths recover $\pi$. Thus retaining the arrows distinguishes all choices. This example uses precisely the one-dimensional finite-bar setting.
+\section{Immediate changes and closed immersions}\label{sec:adjacent}
+\begin{theorem}[An obstruction at a single change]\label{thm:adjacent}
+Over a field, for every $t>0$ and all $s<t$ sufficiently close to $t$, the transition $\Ic_s\to\Ic_t$ is isomorphic to
+\begin{equation}\label{eq:adjacent}
+            Z\times\AAf^a\longrightarrow Z\lhook\joinrel\longrightarrow\Ic_t ,
+\end{equation}
+where the first arrow is projection and the second is a closed immersion. In particular a map having a nonempty finite fibre of size greater than one cannot be an immediate transition. Neither can an immersion with nonclosed image.
+\end{theorem}
+\begin{proof}
+Write $H_s(U,V)=\Hom(U,V[s])$ and $L_{s,t}$ for its linear shift map to $H_t(U,V)$. For fixed $U,V$, this map is an isomorphism between sufficiently close delays in an open interval without differences of coordinate breakpoints. Indeed the common cells for $U$ and the shifted $V$ have the same ordered indices there. For nearby delays use a point in each corresponding pair of cells at once. Such a point exists if the change is smaller than every positive spacing in the coordinate grids. For example, a cell $[a,b)\cap[c-s,d-s)$ and its counterpart at $t>s$ overlap because $a<d-t$, $c-s<b$ and $t-s<d-c$. In these cell coordinates the shift map is the identity on the same list of naturality equations.
+
+In particular the self-Hom shift maps from $2s$ to $s+t$ for both $M,N$ are injective for $s$ sufficiently close to $t$ from below. Both arguments approach $2t$ strictly from below. Under the first of these shifts the composite $g[s]f$ becomes
+\[
+                (L_{s,t}g)[s] f=g[t](L_{s,t}f).
+\]
+Thus the bilinear map giving that composite vanishes if either variable lies in its shift kernel. The other composite has the same property. In the space $H_s(M,N)\oplus H_s(N,M)$ the quadratic equations therefore factor through the image of the direct sum $L$ of the two shift maps. This is an identity of polynomial laws and includes nonreduced solution schemes. Split the linear map onto its image. Its kernel gives $\AAf^a$ and the descended equations give a closed subscheme $Z$ of the image. Every point of $Z$ lifts functorially using the splitting, so the embedding into the target matrix space factors through $\Ic_t$. It remains a closed immersion.
+\end{proof}
+
+The proof also shows that the progression has finitely many changes. On open intervals avoiding differences and half-differences all Hom coordinates and both quadratic return equations are identified by the shift maps. Values at the breakpoints themselves can be treated separately.
+
+\subsection{A matrix implementation}
+For the realization results all schemes are affine of finite type over $\Z$, with arbitrary changes of base understood. We use an elementary matrix calculation, adapted from the first PTG manuscript on integral witnesses. We give it in full because the number of free scalar factors and the behaviour on rings with zero divisors affect the statements.
+
+A polynomial system can be written as a list of linear operations and multiplications by introducing a variable for each gate. Take a matrix $G$ with one master scalar block $(c)$, four spare scalar blocks, a two-dimensional block for every variable, and a three-dimensional block for every multiplication. The required diagonal blocks have shapes
+\begin{equation}\label{eq:matrix}
+       (c),\qquad
+       \begin{pmatrix} c&x\\0&c\end{pmatrix},
+       \qquad
+       \begin{pmatrix} c&x&z\\0&c&y\\0&0&c\end{pmatrix}.
+\end{equation}
+Require zero off the blocks, identical diagonals, triangular zeros, and equality of each displayed gate entry with its variable entry. These are linear tests. When $G$ is invertible the determinant $c^r$, where $r$ is the total size, makes $c$ a unit in every coefficient ring. A variable is read as $x/c$. The upper right entry in the inverse multiplication block is $(xy-cz)/c^3$. Requiring it to vanish implements the product.
+
+Each linear condition can use at most one entry per block. For this, introduce copies as needed and tie entries within a block through the master or an independent variable block. Once the off-block zeros hold, a condition can be written
+\[
+               \ell G u=0,
+\]
+by taking $u$ the sum of the designated column vectors and $\ell$ the weighted sum of the designated rows. The off-block zeros themselves are single-entry conditions. An inverse zero has the form $\ell G^{-1}u=0$. Use binary arithmetic gates so that each row and column has a unit pivot and each test involves at most three blocks. Constants or parameters $\theta$ can use $x-\theta c=0$ in forward tests with the pivot at $x$. All gate outputs are determined uniquely in terms of inputs and $c$. The resulting solution functor is the given affine scheme times $\Gm$.
+
+\begin{theorem}[Prescribing all inclusions]\label{thm:closed}
+Given a chain $X_0\hookrightarrow\cdots\hookrightarrow X_m$ of closed immersions and $1=\tau_0<\tau_1<\cdots<\tau_{m+1}=2$, there are finite-grid diagrams $M,N$ on the plane with split inclusion arrows and progression
+\begin{equation}\label{eq:closed}
+ \Ic_s=
+ \begin{cases}
+     \varnothing &0\le s<1,\\
+     \Gm\times X_i&\tau_i\le s<\tau_{i+1},\\
+     \GL_r &2\le s.
+ \end{cases}
+\end{equation}
+Between successive middle stages the maps are the given immersions times the identity. The final map is a closed immersion. Both diagrams have only scalar endomorphisms and their restrictions to every chain are isomorphic, after any base change.
+\end{theorem}
+\begin{proof}
+Embed $X_m$ in affine space. Use defining ideals $I_0\supseteq \cdots\supseteq I_m$ in this space. Compute generators of all ideals in a common circuit. Keep the gate equations until time $2$, but keep the vanishing of the outputs for $I_i$ only until $\tau_{i+1}$. On the $j$th plateau the remaining output tests generate $\sum_{i\ge j}I_i=I_j$, scheme-theoretically.
+
+Write $V=\Z^r$ for the ambient coordinate module. Each test has an expiration $T\in(1,2]$. For a forward test choose a spare coordinate $p$ outside all participating blocks and a coordinate $q\ne p$ outside the support of $u$. On a separate arm use these flags, with the columns exchanged for an inverse test.
+\begin{equation}\label{eq:arm}
+\begin{array}{c|cc}
+\text{local time }v & M & N\\ \hline
+{}[0,1) & \langle u\rangle &\langle e_p\rangle\\
+{}[1,T) & \ker e_q^* &\ker\ell\\
+{}[T,\infty) &V&V
+\end{array}
+\end{equation}
+All flag inclusions split with free successive complements by the specified pivots. Use further arms with the same line on both sides until time $1$, then $V$, for all $e_j$ and $e_j+e_{j+1}$ in range. Add a final short arm with $\langle e_1\rangle$ on one side and $\langle e_2\rangle$ on the other until time $1$, then $V$.
+
+For $h$ arms take anchors $(4(i-1),4(h-i))$, $1\le i\le h$. The diagram is zero where no anchor is dominated, and $V$ where two or more are dominated. With one anchor use its flag at the smaller of the two coordinate increments from it. All arrows are inclusions. This gives a finite grid with common eventual value $V$. Naturality into the eventual quadrant forces every interleaving to be restrictions of a single terminal matrix $G$ and its inverse.
+
+For $s<1$ the common short lines force a scalar matrix, impossible on the last arm over any nonzero ring. For $1\le s<T$ the two tests at the anchor in~\eqref{eq:arm} are exactly $\ell Gu=0$ and $e_q^*G^{-1}e_p=0$. The latter is automatic when the block form holds, since the spare line is preserved. The exchanged table gives the analogous tests with the roles of $G$ and $G^{-1}$ reversed. All primary tests together force the block form, so no extra solutions or restrictions result from the spare tests. A later grade in the arm either repeats these conditions or shifts to a full space, since $1+s\ge 2$. For $s\ge T$ there is no constraint from this arm.
+
+The terminal matrix is unchanged under delay translation. The coordinates give the indicated isomorphisms functorially, and matrix equations cut out a closed subscheme of $\GL_r$. Preservation of the common short lines forces every endomorphism of each individual diagram to be scalar. Any chain encounters at most one single-arm region before reaching full spaces. The two flags there have identical ranks with free successive complements. Choosing compatible bases gives the chain isomorphisms.
+\end{proof}
+
+Over fields each of these diagrams is absolutely indecomposable. Over a polynomial base the left endpoint can be held fixed if all varying coefficients occur only in forward rows. Their pivots and the spare coordinates can be fixed independently of the coefficients.
+
+\begin{corollary}[Realizing one immediate change]
+Up to a common factor $\Gm$, every morphism of affine schemes over $\Z$ of the form~\eqref{eq:adjacent} occurs as an immediate transition of a planar progression.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:closed} for $Z\hookrightarrow Y$ with change at $1<T<2$. Add a second pair, translated together into a square strictly below the lower corner of the first pair, consisting of the indicator of $[0,2)^2$ and $a$ copies of the indicator of $[1,T)^2$. At $s\ge1$ their progression is $\AAf^a$ until $T$ and a point thereafter by evaluation at the bottom corner, with zero reverse map. Maps from the core into a shifted added summand vanish by support. Maps in the other direction vanish by naturality to large grades and the injectivity of the core arrows. Thus the two progressions multiply. We do not assert indecomposability for this addition.
+\end{proof}
+\subsection{Keeping the generalized ranks fixed}
+For a diagram of vector spaces the generalized rank on a nonempty connected subposet is the rank of its canonical map from the limit to the colimit~\cite{KM}. Width is the supremum of the cardinalities of antichains.
+
+\begin{theorem}\label{thm:width}
+For every fixed positive integer $w$, Theorem~\ref{thm:closed} can additionally require both of the following, changing only the terminal size and embedding.
+\begin{enumerate}[label={(\roman*)}]
+\item The restrictions of the two diagrams to every subposet of width at most $w$ are isomorphic after every base change.
+\item Their generalized ranks agree on all connected subposets over every field.
+\end{enumerate}
+These agreements also hold between different parameter choices on a common layout, when the same inputs occur in the same forward rows and their coefficients vary with the prescribed pivots. The diagrams still have only scalar endomorphisms.
+\end{theorem}
+\begin{proof}
+Take many copies $V_1,\ldots,V_h$ of $V$ and use their direct sum as the full ambient space. Allocate one separate copy position to each test, one to the whole collection of common short lines and one to the conflicting short line. Space these allocated positions more than $w$ steps apart on the path $1,\ldots,h$. In each test arm use the earlier proper flag in its allocated copy and replace its full value by the entire ambient space. Treat the short lines likewise. Add common arms up to time two carrying the coordinate subspaces $V_j$ and the diagonals
+\[
+                D_{j,j+1}=\{(v,v):v\in V\}
+                              \ \subseteq V_j\oplus V_{j+1},
+\]
+then the entire ambient space. Use separated planar anchors as before.
+
+Before two, the coordinate markers force the full comparison to preserve all copies, and the diagonals force identical matrices on successive copies. The earlier calculation now holds without change, with terminal embedding $G\mapsto G^{\oplus h}$. The same argument at zero delay for a single diagram, using the common short lines, forces scalar endomorphisms.
+
+Two different sole-anchor regions are incomparable. A subposet of width at most $w$ therefore visits at most $w$ such regions. Connect positions only by the diagonal markers actually observed before they become full. No connected component of this path subgraph contains two allocated positions. Choose one basis change per component, using it on all copies in that component. At an observed test the two split flags have equal successive free ranks and can be identified by such a basis change. At the common short lines take identity and at the conflicting line use a coordinate permutation. This gives a single ambient isomorphism of the restricted diagrams. It need not extend to the whole parameter plane.
+
+For the second assertion, a connected inclusion diagram in a common vector space has generalized rank equal to the dimension of the intersection of all its values. Indeed the limit consists of constant compatible vectors, and the canonical map to the colimit is injective since its composite to the ambient space is inclusion. A diagonal marker has zero intersection with any subspace confined to a single copy and with any different diagonal marker. Subspaces in different copies meet trivially. Within a copy one sees at most one test flag, just one conflicting line, or the fixed collection of common lines. Their intersection dimensions are fixed, also over different fields, since the common lines are pairwise distinct over every field. This covers arbitrary intersections, including those involving full or zero values.
+\end{proof}
+
+Thus the short progression can carry an arbitrary chain of closed immersions even when all generalized ranks and all restrictions of any one prescribed finite width agree. The dependence of the realization on $w$ is essential here. For a fixed finite grid one cannot require agreement on every width and still distinguish the diagrams.
+
+\section{Arbitrary arrows at selected delays}\label{sec:any}
+The restriction in Theorem~\ref{thm:adjacent} has a precise consequence. An arbitrary morphism may need an intermediate stage. One intermediate stage per arrow always suffices if a third persistence coordinate is available.
+
+\begin{theorem}[A finite sequence with prescribed arrows]\label{thm:any}
+Let $X_0\xrightarrow{\phi_0}X_1\to\cdots\xrightarrow{\phi_{m-1}}X_m$ be any finite sequence of affine schemes of finite type over $\Z$. There are finite-grid diagrams of free abelian groups on $\R^3$ with only scalar endomorphisms, also after base change, whose progression has the following properties.
+\begin{enumerate}[label={(\roman*)}]
+\item At $m+1$ selected rational delays it equals the given sequence times $\Gm$, with the prescribed arrows and identity on $\Gm$.
+\item Between selected stages $i,i+1$ the only intervening stage needed is
+$\Gm\times X_{i+1}\times\AAf^{a_i}$, entered by a closed immersion and left by the projection to $\Gm\times X_{i+1}$.
+\item The progression starts empty and ends at a point. All nontrivial changes occur in $[1,2)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Choose rational numbers $T_i$ and delays $d_i$ by
+\[
+ T_i=2+\tfrac12\,3^{\,i-m},\qquad
+ \alpha_i=T_i/2,\quad \beta_i=T_i-1,\qquad
+ d_0=1,\quad d_{i+1}=\beta_i.
+\]
+We have $d_i<\alpha_i<\beta_i<2$. The ordinary stage for $i$ is $[d_i,\alpha_i)$ and its intermediate stage is $[\alpha_i,\beta_i)$.
+
+\paragraph{Algebraic data.}
+Choose presentations of $X_i$ by affine coordinates and polynomials. For $i<m$ lift the coordinates of $\phi_i$ to polynomials in the affine coordinates of $X_i$. Use a separate ambient block $A_i$ with the matrix implementation~\eqref{eq:matrix} for both lists of polynomials, a master $c_i$, and variable entries for the inputs and all intermediate values. For a defining equation with value $b$, add a \emph{fresh} multiplication gate $b\cdot1=z$ and impose $z=0$. For every output coordinate of $\phi_i$ with calculated value $b$, add its own fresh gate $b\cdot1=w$ and use $w$ as that output. These fresh output slots are never used as inputs to another calculation. The register for one is tied to $c_i$. Tie $c_i=c_{i+1}$ and the output entries $w$ to the corresponding input entries in $A_{i+1}$ by forward linear tests. Each such tie has one entry per participating block with coefficient $1$ or $-1$.
+
+Write $V=\bigoplus_{i=0}^m A_i$. In the plane use the anchor convention of Theorem~\ref{thm:closed}, with the following simpler flags for each forward test, reversed for an inverse test:
+\[
+\begin{array}{c|cc}
+v&M^{\rm pl}&N^{\rm pl}\\\hline
+{}[0,1)&\langle u\rangle&0\\
+{}[1,2)&V&\ker\ell\\
+{}[2,\infty)&V&V.
+\end{array}
+\]
+Use further arms with $A_i$ on both sides up to $2$, then $V$, one per block. Use common short lines for all individual basis vectors and sums of consecutive basis vectors up to $1$, then $V$. Include a common full arm if needed. These diagrams are increasing subspaces of $V$.
+
+\paragraph{The third coordinate.}
+At planar grade $p$ and third coordinate $z$, use
+\[
+\begin{aligned}
+ M(p,z)&=\operatorname{pr}_{\{i:\,0\le z<T_i\}}M^{\rm pl}(p),\\
+ N(p,z)&=\operatorname{pr}_{\{i:\,1\le z<T_i-1\}}N^{\rm pl}(p).
+\end{aligned}
+\]
+Here $\operatorname{pr}$ denotes the coordinate projection retaining just the listed summands. Use inclusions in the plane and projections after birth in $z$, with zero maps before birth. This is a functor since projections commute with restricting the source of an inclusion. The projected spaces are free and commute with base change. Indeed each line projects to zero or retains a unit pivot. A hyperplane which loses a participating block in a cross-block tie projects onto the full surviving space, since the deleted block had a unit pivot. Other hyperplanes either remain a hyperplane with a pivot or project onto the full space. Individual endomorphisms are scalar by the common short lines at birth, naturality to the full planar quadrant and the surjections in $z$.
+
+\paragraph{Exact comparison equations.}
+No interleaving exists for $s<1$ over a nonzero ring, since $M$ at $z=0$ in the full quadrant has a nonzero return and the intermediate $N$ vanishes. For $1\le s<2$ let
+\[
+                   I_s=\{i:s<\beta_i\},\qquad
+                   J_s=\{i:s<\alpha_i\}\subseteq I_s.
+\]
+The forward and reverse matrices on the full planar quadrant at source birth $0$ and $1$, respectively, are maps $V\to\bigoplus_{i\in I_s} A_i$. All other components are forced by these matrices. This follows first by inclusions into the full planar quadrant at each birth, then by the surjections from the birth spaces to later fibres. The arms for $A_i$ force both matrices to be block diagonal with zero on deleted blocks. Write their surviving blocks as $G_i,H_i$.
+
+At each test anchor the only spatial inclusion to check is the initial line into the shifted hyperplane, in the specified direction. Consequently the equations are exactly as follows.
+\begin{enumerate}[label={(\alph*)}]
+\item On every $i\in I_s$ require the linear forward tests on $G_i$ and the designated inverse-entry zeros on $H_i$. Impose ties across successive blocks when both survive.
+\item For $i\in J_s$ impose $H_{i}G_i=1$. There is no return equation on $I_s\setminus J_s$.
+\end{enumerate}
+To check sufficiency at all grades, observe that increasing $z$ can only drop target blocks. Every block surviving at the target is present at the source. For the reverse direction this uses $z+s<T_i$ and $s\ge1$, which imply $z<T_i-1$. Thus block-diagonal maps descend, and the hyperplane checks descend by projection too. The $M$ return at birth is the projection to $J_s$. The $N$ return is zero everywhere since $T_i<3$. The remaining returns follow by naturality. This proves the equation list on all coefficient rings.
+
+\paragraph{Reading the stages.}
+On $[d_i,\alpha_i)$ both lists of blocks are the suffix starting at $i$. The left inverse in (b) is a two-sided inverse for square matrices over commutative rings, by determinants. Thus the surviving systems recover $X_i$ and uniquely compute all its later images, with one common unit $c$. On $[\alpha_i,\beta_i)$ block $i$ is still present but has lost its return relation. All later blocks are unchanged. For $i<m$, these give $\Gm\times X_{i+1}$. In block $i$ the master is fixed by the next block. Its original inputs and every ordinary multiplication result are now free entries. Linear operations determine their outputs successively without a constraint on earlier inputs. The fresh gate outputs are fixed independently to zero or to the next block's inputs, precisely because the multiplication conditions are absent. The entries of $H_i$ are free except for the indicated individual zeros. This is a product with an affine space. For the final block the master itself is free at the intermediate stage, giving an affine space only.
+
+The passage at $\alpha_i$ keeps all matrices and drops equations, so is a closed immersion. At $\beta_i$ the shift drops exactly block $i$ in both matrices. This gives the stated projection, whose composite with the immersion implements $\phi_i$ with the unit unchanged. At $s\ge\beta_m$ all comparison maps are forced to be zero and both returns vanish. This proves the theorem.
+\end{proof}
+
+\begin{remark}
+Neither a splitting of arbitrary affine schemes nor a classification of every unrefined sequence has been assumed. For example $x\mapsto x^2$ on the complex affine line has two points in a general fibre and is impossible at one immediate transition by Theorem~\ref{thm:adjacent}. It occurs between selected stages in Theorem~\ref{thm:any}, with the common unit factor. A scalar factor is natural in this problem. Simultaneously scaling $f$ and $g$ by reciprocal units always gives an action. Over an algebraically closed field a nonempty interleaving space with finitely many points must be the reduced zero pair alone. Indeed any nonzero pair has an infinite orbit. If the zero pair is feasible, either Hom space alone can be varied with zero opposite map.
+\end{remark}
+
+\subsection{Simultaneous restrictions for vector delays}
+In several shift coordinates one can choose which blocks survive. This realizes a whole diagram, including all its compatibility tests, using one pair of persistence modules.
+
+\begin{theorem}\label{thm:poset}
+Give the vertices $i$ of a finite directed graph $Q$ affine schemes $X_i$ of finite type over $\Z$ and each edge $e:i\to j$ a morphism $\phi_e:X_i\to X_j$. For a nonempty subset $U$ of vertices put
+\[
+     Z_U=\left\{(x_i)_{i\in U}\in\prod_{i\in U}X_i:
+        \phi_e(x_i)=x_j\text{ for all edges }e:i\to j\text{ within }U\right\},
+\]
+using the scheme-theoretic equations. There is one pair of finite-grid diagrams on $\R^{2+|Q_0|}$, where $Q_0$ is the vertex set, whose vector-delay progression realizes the entire diagram of products $\Gm\times Z_U$ and coordinate restrictions for reverse inclusion of the sets $U$. Both modules have only scalar endomorphisms after arbitrary base changes.
+
+In particular, for any functor from a finite poset into affine schemes of finite type over $\Z$, its product with the constant $\Gm$ occurs at selected vector delays. When the poset embeds in a product of $d$ finite chains, $d+2$ persistence parameters suffice.
+\end{theorem}
+\begin{proof}
+Use one block per vertex, computing its defining equations and the coordinates of every outgoing morphism. For each edge tie those outputs to the inputs at its head. Loops can use separate output registers tied to the input in the same block. Tie the master scalars of every pair of vertices, regardless of adjacency. Use exactly the planar flags of Theorem~\ref{thm:any}, with planar delay $(1,1)$.
+
+Replace the third-coordinate intervals by boxes on the extra coordinates $l\in Q_0$. Block $i$ uses the two boxes
+\[
+  \prod_l[0,T_{il}),\qquad \prod_l[1,T_{il}-1),\qquad
+  T_{il}=\begin{cases}17/8&i=l,\\21/8&i\ne l.\end{cases}
+\]
+At each grade project onto the blocks whose boxes contain the grade. Use the vector shift with extra component $s_l=1$ for $l\in U$ and $s_l=5/4$ otherwise. The target blocks at birth are those with $s_l<T_{il}-1$ for every $l$. The blocks with a nonzero forward-then-reverse return have $2s_l<T_{il}$ for every $l$. These are the same list, precisely $U$. The other return vanishes. The proof by restrictions and projections of Theorem~\ref{thm:any} applies coordinatewise, since each box has a common lower corner for all blocks on its side. A cross-block tie vanishes when either endpoint is dropped. Thus the remaining equations impose exactly the listed compatibilities with one common unit. Increasing the delay to that for a smaller set projects to the corresponding tuple. This is the claimed functorial identification on all coefficient rings.
+
+For the poset take its arrows as edges. The diagram of compatible tuples on a principal upper set $\uparrow i$ is just $X_i$ by evaluation at its least element, and restriction gives the original maps. For the dimension bound label the ranks in coordinate $l$ by increasing integers $0,\ldots,n_l$. Use the times $T_b,d_a$ from Theorem~\ref{thm:any} with $m=n_l$. In block $j$ of coordinate rank $b$ use upper endpoint $T_b$ in that coordinate. To realize the vertex $i$ of rank $a$ there use shift $d_a$. Then
+\[
+            d_a<T_b-1\quad\Longleftrightarrow\quad
+            2d_a<T_b\quad\Longleftrightarrow\quad a\le b.
+\]
+Taking all coordinates thus retains exactly $\uparrow i$. The same master ties and comparison argument finish the proof.
+\end{proof}
+
+\subsection{Specialization of distance}
+For a finite grid with polynomial structure matrices the geometric distance strata are constructible subsets of the parameter scheme. For each delay use the image of~\eqref{eq:pair} over that scheme and Chevalley's theorem~\cite{Chevalley}. This tests existence over an algebraic closure of the residue field. Finitely many tests suffice by the breakpoint analysis of Section~\ref{sec:adjacent}, retaining singleton breakpoints as well as intervening open intervals. This also treats infinite distance.
+
+Conversely let $S_0\subseteq\cdots\subseteq S_m$ in an affine parameter space be specified by finite Boolean combinations of polynomial equalities. In a planar family with a fixed left endpoint the distance can be prescribed to be the first $\tau_i$ with parameter in $S_i$, or $2$ if none, at \emph{every} field-valued parameter. Partition by exact vanishing patterns of all defining polynomials. A piece is represented by its zero equations and $z\prod f=1$ for the nonvanishing factors. Its fibre is empty or a single reduced rational point. Take $X_i$ to be the disjoint union of the pieces selected by $S_i$. These are affine of finite type over the parameter ring with open and closed transition embeddings. Use Theorem~\ref{thm:closed} over that ring, introducing each parameter as a variable fixed by a forward row. The output assertions follow. For example the equations $\theta z=1$ and $\theta=0$ give opposite distance jumps at zero. The geometric constructibility statement by itself makes no assertion of rational-point constructibility over a nonclosed field.
+\section{A fixed family of interleaving schemes}\label{sec:elliptic}
+Fix $m\ge1$, set $\Delta=1/(m+1)$ and $\tau_i=1+i\Delta$ for $0\le i\le m+1$. Over $\Z[A,B]$ put
+\begin{equation}\label{eq:cubic}
+ L_i=A-2(i-1)B,\qquad
+ C_i:\ y_i^2=x_i(x_i-B)(x_i-L_i),\qquad o_i=(0,0)
+                    \quad(1\le i\le m).
+\end{equation}
+Use Theorem~\ref{thm:closed} with $X_i=\prod_{j\le i} C_j$ and maps appending $o_{i+1}$. Write $P_i=\Gm\times X_i$ and $\Pan_{A,B}$ for the progression. These are actual interleaving schemes, with the scalar factor retained.
+
+For all parameters use the following common layout. One variable block represents $B$, and seven per factor represent $L_i,x_i,y_i,u_i,v_i,z_i,w_i$. Prescribe $B,L_i$ by the forward rows with coefficients $B,A-2(i-1)B$. Use
+\begin{equation}\label{eq:gatefamily}
+ u_i=x_i-L_i,\qquad v_i=x_i-B,\qquad
+ z_i=x_i u_i,\qquad w_i=z_i v_i,\qquad w_i=y_i^2.
+\end{equation}
+Each input of the square goes in its own entry tied to $y_i$. Keep these tests until $2$ and release the zeros $x_i=y_i=0$ at $\tau_i$. With the master and four spare scalars the terminal size is $r=7+23m$. The left endpoint is fixed. The zero section with $c=1$ shows that the distance is one over every nonzero commutative coefficient ring, even at singular parameters. Chain restrictions agree by Theorem~\ref{thm:closed}. In particular all ordinary ranks and all changes of the ordinary distance with the coefficient ring miss the following information.
+
+\subsection{Reading a marked curve from an arrow}
+For now work over $\CC$ and put $t=A/B$. Assume that $t$ avoids the support of the divisor
+\[
+                D_m=[\infty]+\sum_{j=0}^{2m-1}[j]\quad\text{on }\PP^1.
+\]
+Scaling $x$ by $B$ and $y$ by a square root of $B^3$ identifies the curve in~\eqref{eq:cubic} with the Legendre curve of parameter $\lambda_i=t-2(i-1)$, with its point at infinity removed. Denote the smooth completion by $E_i$. It is a genus-one curve marked at $\infty$ and $o_i$. Its invariant is
+\begin{equation}\label{eq:j}
+      J_i(t)=J(\lambda_i),\qquad
+      J(v)=256\frac{(v^2-v+1)^3}{v^2(v-1)^2}.
+\end{equation}
+For example the Legendre equation has $c_4=16(v^2-v+1)$ and discriminant $16v^2(1-v)^2$, giving the formula.
+
+\begin{proposition}\label{prop:marked}
+The isomorphism class of the single arrow $P_{i-1}\to P_i$ determines $(E_i,\infty,o_i)$. Two such Legendre triples are isomorphic exactly when their parameters are equal or reciprocal. For $m\ge2$ the first two arrows recover $t$, even if the arrows are presented separately. These assertions hold over algebraically closed fields of odd characteristic whenever the indicated factors are smooth.
+\end{proposition}
+\begin{proof}
+Identify the small space with its closed image. Under an isomorphism of pairs, slice the original large space by fixing a point of $P_{i-1}$ and varying the new curve. Project the resulting map to the new curve of the target. The section maps to the target section, with no other point over it, because the inverse image of the small space is exactly the small space. This gives a nonconstant morphism of punctured curves. At the section its derivative is an isomorphism on the normal lines to the two small spaces. This proves separability even in positive characteristic.
+
+Extend to the smooth projective curves by properness. Riemann--Hurwitz~\cite{RH} shows that the extended map is unramified. The preimage of infinity is supported at one point, hence the map has degree one. Thus the marked curve can be read without choosing any global decomposition of a presented progression. One may equivalently use any transverse once-punctured genus-one slice meeting the small space in just its marked point.
+
+An isomorphism fixing infinity pulls back the target $x$ into the space of functions with pole order at most two there, spanned by $1,x$. The pullback is $ax+b$ with $a\ne0$. Fixing the mark gives $b=0$. The other branch values give $\{a,a\lambda\}=\{1,\mu\}$, precisely the two stated possibilities. Both are realized by scaling over the algebraic closure. The same argument without the mark allows the six transforms
+\[
+         v,\quad 1-v,\quad 1/v,\quad v/(v-1),\quad
+                         1/(1-v),\quad (v-1)/v.
+\]
+They are realized by affine changes of $x$ and scalings of $y$.
+
+Consequently an observer can recover $\omega_i=\lambda_i+\lambda_i^{-1}$ from the unordered ratio of the remaining branch values with the mark placed at zero. Directly,
+\begin{equation}\label{eq:recover}
+       t=\frac{4+2\omega_2}{4-\omega_1+\omega_2},\qquad
+       4-\omega_1+\omega_2=\frac{2(t-1)^2}{t(t-2)}.
+\end{equation}
+The denominator is nonzero under the hypotheses.
+\end{proof}
+
+\section{Exact distance by matching marked curves}\label{sec:matching}
+Consider two progressions of the same length $m$, over $\CC$ with smooth factors. Write their factors as $C_i,C'_j$. The next calculation only requires that the equations~\eqref{eq:gatefamily} are used with each factor having two nonzero distinct branch values $B_i,L_i$ in addition to zero. One may also use a separate variable block for each $B_i$ in \emph{both} presentations. Fix the same matrix layout on both sides.
+
+For $0\le k\le m$ make a bipartite graph on two copies of $\{1,\dots,m\}$. An edge $ij$ requires all of
+\begin{enumerate}[label={(\roman*)}]
+\item $|i-j|\le k$,
+\item $C_i$ and $C'_j$ are isomorphic as punctured curves,
+\item if $\max(i,j)>k$ an isomorphism carrying $o_i$ to $o'_j$ exists.
+\end{enumerate}
+Require a matching covering every index $\le m-k$ on \emph{both} sides. Write $\kappa$ for the smallest $k$ with such a matching. The choice $k=m$ always works.
+
+\begin{theorem}\label{thm:matching}
+For the two progressions $\Pan,\Pan'$ one has
+\[
+                            \dd(\Pan,\Pan')=\kappa\Delta.
+\]
+Thus the optimization over regular maps reduces to finite matching with the two explicit branch tests of Proposition~\ref{prop:marked}.
+\end{theorem}
+
+\begin{lemma}\label{lem:product}
+A nonconstant morphism from $\Gm\times\prod_{i=1}^n C_i$ to a punctured elliptic curve depends on just one curve factor, by an isomorphism of punctured curves. A morphism to $\Gm$ is constant on each curve slice.
+\end{lemma}
+\begin{proof}
+A map from $\Gm$ into an elliptic curve extends from $\PP^1$ and is constant by Riemann--Hurwitz. A nonconstant map on one curve slice extends to an isomorphism by the same degree argument as above. Varying the other coordinates in their connected complex manifolds gives homotopic maps on the slice. Since an isomorphism acts invertibly on the rank-two first homology, no such slice can be constant. The possible isomorphisms are finite in number, since each permutes the finite branch sets via an affine transformation, with at most two lifts. Evaluation at any point thus varies continuously in a finite set, proving independence of the other coordinates. Finally an invertible regular function on a punctured curve has divisor supported at infinity and of degree zero. It is constant.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:matching}, necessity]
+An interleaving at delay $e$ restricts at late grades to a regular automorphism $F$ between the two terminal matrix varieties and its inverse $G$. Naturality forces the earlier maps to be their restrictions because the structure maps to the terminal stage are closed immersions. Conversely such inverse automorphisms preserving the required shifted inclusions suffice.
+
+Assume $0\le e<1$ and put $k=\lfloor e/\Delta\rfloor$, $a=m-k$. At plateau starts we have
+\begin{equation}\label{eq:shifted}
+                F(P_i)\subseteq P'_{i+k},\qquad
+                G(P'_i)\subseteq P_{i+k}
+                         \quad (0\le i\le a).
+\end{equation}
+These containments also suffice throughout the plateaus. Consider $F:P_a\to P'_m$. For each $1\le i\le a$ let $D_i$ be the set of target curve coordinates responding nontrivially to the $i$th source curve. These sets are disjoint by Lemma~\ref{lem:product} and nonempty by injectivity and the statement about the unit. Each $j\in D_i$ has $j\le i+k$ by~\eqref{eq:shifted} on $P_i$. The corresponding isomorphism preserves the mark if $j>k$, by~\eqref{eq:shifted} on $P_0$.
+
+We claim that each $D_i$ contains a permitted partner. If $i>2k$ and all $j\in D_i$ were smaller than $i-k$, vary only the $i$th curve at unit one and the other marks. This slice maps into $P'_{i-k-1}$ because $F(P_0)\subseteq P'_k$ and the unit is constant on the slice. Its image under $G$ would lie in $P_{i-1}$, a contradiction. Hence some $j\ge i-k>k$ works. If $i\le2k$ and some $j>k$ occurs, this $j$ works as well. If $i\le k$ and all $j\in D_i$ are at most $k$, any one works.
+
+In the remaining case $k<i\le 2k$ and $D_i\subseteq\{1,\ldots,k\}$. Here $k<i\le m-k$, so $G(P'_k)\subseteq P_{2k}$. The same slice maps into $P'_k$. The projection of $G$ there to $C_i$ must undo the varying $i$th coordinate. By Lemma~\ref{lem:product} it uses one $j\in D_i$, through an isomorphism. It preserves the mark because $G(P'_0)\subseteq P_k$, and $j+k\ge i$ by~\eqref{eq:shifted} at $P'_j$. This proves the claim.
+
+The disjoint sets give a matching covering all required left vertices. Interchange $F,G$ to obtain one covering all required right vertices. Their union decomposes into common edges, alternating paths and cycles. On a cycle use either matching, on an odd-length path use the one covering both ends, and on an even-length path use the matching satisfying the requirements on the side of its two ends. Every internal vertex is then covered. This proves necessity.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:matching}, sufficiency]
+Complete the matching arbitrarily on unused indices. All unused indices on either side exceed $a=m-k$. For a matched pair use the affine-plane isomorphism of its two curve equations, preserving the mark whenever required. For each pair added in the completion use the identity of the two coordinate planes, which sends the origin to the origin. With the permutation of factors this is an affine automorphism $H$ on $2m$ coordinates. It takes the coordinate description of $P_i$ into that of $P'_{i+k}$ for $i\le a$, and conversely for $H^{-1}$. In fact a varying coordinate is matched within $k$ positions, and any required zero beyond $i+k$ receives a zero by the mark condition. The added pairs are inactive in both source lists.
+
+We must extend this comparison to the terminal matrix variety. An abstract isomorphism between two smaller stages alone need not give such an extension. Write the normalized core of~\eqref{eq:matrix} as $U(X)$ in the first model and $U'(X)$ in the second, where $X$ is the $2m$-tuple of input coordinates. Use the polynomials of~\eqref{eq:gatefamily} on the entire affine space, setting $z_i=x_i u_i$ and $w_i=y_i^2$ even off the curve. The resulting matrices and their inverses are polynomial and upper unitriangular. Every earlier stage has the form
+\[
+                Z=c\,\operatorname{diag}(1,I_4,U(X)).
+\]
+Index the master by $0$, the first spare by $1$. For each input coordinate $l$ denote its variable block indices by $a_l,b_l$ in that order. For an arbitrary $Z\in\GL_r$ set
+\[
+ \eta=(Z^{-1})_{00},\qquad
+ X_l(Z)=\eta Z_{a_l b_l},\qquad
+ Y_l(Z)=\eta Z_{1 b_l},\qquad
+ R(v)=I+\sum_l v_l e_1 e_{b_l}^*.
+\]
+Perform three left multiplications, reading the current matrix at each step.
+\begin{enumerate}
+\item Multiply by $R(X(Z))$.
+\item Multiply on core rows by $U'(H(Y(Z)))\,U(Y(Z))^{-1}$ and on all other rows by the identity.
+\item Multiply by $R(-H^{-1}(X(Z)))$.
+\end{enumerate}
+Each operation preserves $\eta$, because its multiplier fixes $e_0$. Each preserves the rows from which its coefficients are read. Hence it is a regular automorphism, inverted by using the inverse multiplier on those same data. On the displayed stage each row $b_l$ is $c e_{b_l}^*$, so the first step saves $X$ in the normalized spare row. The second changes the core as intended. The same bottom rows remain $c e_{b_l}^*$ and the last step clears the saved data. The result is $c\,\operatorname{diag}(1,I_4,U'(H(X)))$. This calculation works for all $X$, so the inverse implements $H^{-1}$ on the analogous stage. On arbitrary matrices the inverse is obtained by undoing the three operations in reverse order. Simply rerunning the forward recipe with swapped models need not give that inverse away from the prescribed stages. Thus~\eqref{eq:shifted} holds at delay $k\Delta$. This proves sufficiency and attainment.
+
+The same proof works for the enlarged family of Theorem~\ref{thm:width} with a common layout. The normalized stage matrices are identical copies in the terminal block diagonal. Read and save the coordinates in the first copy alone, and in the middle step multiply the core rows of every copy by the same indicated matrix. This extends the same comparison to the larger terminal variety.
+\end{proof}
+
+\begin{corollary}\label{cor:generic}
+For the translated family~\eqref{eq:cubic} with $m\ge2$, distinct ratios $t$ give distance at least $\Delta$. For fixed $t$, outside a finite set of other ratios the distance equals $m/(m+1)$. The constant one in~\eqref{eq:stable} is sharp even on this collection of families.
+\end{corollary}
+\begin{proof}
+At $k=0$ the first two marked arrows recover $t$. For fixed $t$ the parameters at which any one of its punctured curves is isomorphic to any curve of the second list form a finite set by the six transformations. Without any edge, $k=m$ is necessary. The input distance between any two distinct right endpoints of the translated family is one when $B=1$. Indeed, below one the short common lines force a scalar matrix, whereas a differing coefficient hyperplane at local time one stays a differing hyperplane after the shift up to time two. At delay one the identity suffices, since the initial lines are unchanged and the only varying hyperplanes contain the prescribed spare lines. The left endpoint is fixed. Let $m$ grow.
+\end{proof}
+
+\section{How much is lost by observing spaces separately?}\label{sec:collision}
+For a fixed $m$, two smooth translated progressions have isomorphic schemes at every separate delay if and only if all their $J_i$ agree coordinatewise. Indeed an isomorphism of products with the unit must match the curve factors up to permutation by Lemma~\ref{lem:product} and invertibility. Applying this to each successive prefix and taking multiset differences gives the ordered invariants. Conversely the six transformations show that equality of $J$ gives an isomorphism of punctured curves. Explicitly, the equation $J(u)=J(v)$ in $u$ has degree six after clearing denominators and factors into the six indicated linear factors over $\CC(v)$. It specializes also at the repeated roots for $v\ne0,1$.
+
+\begin{theorem}\label{thm:coll}
+For $m\ge4$, the list of separate schemes recovers $t$. For $m=3$ the only collisions of distinct parameters are four unordered pairs. They have $u=5-t$ with $t$ a root of one of
+\[
+       X^2-5X+1,\qquad X^2-5X+5,\qquad
+       X^2-6X+4,\qquad X^2-4X-1.
+\]
+Every such pair has $\dd=1/2$.
+\end{theorem}
+\begin{proof}
+The following finite elimination over $\QQ$ gives the exact list. Let $\mathcal{G}$ be the five nonidentity transformations in Proposition~\ref{prop:marked}. For $g\in\mathcal{G}$ use a coprime numerator-denominator pair $(a_g,b_g)$ of linear polynomials. For $\ell=1,2,3$ put
+\[
+ Q_{\ell,g}(X)=\prod_{h\in\mathcal{G}}
+ \left[(a_g(X)-2\ell b_g(X))b_h(X-2\ell)
+              -b_g(X)a_h(X-2\ell)\right].
+\]
+For $t\ne u$ there is a $g$ with $u=g(t)$. The first three equalities of the invariants require $Q_{1,g}(t)=Q_{2,g}(t)=0$, and the fourth requires $Q_{3,g}(t)=0$. The monic greatest common divisors are
+\[
+\begin{array}{c|c|c}
+ g(X)&\gcd(Q_{1,g},Q_{2,g})&\gcd(Q_{1,g},Q_{2,g},Q_{3,g})\\\hline
+ 1-X &1&1\\
+ 1/X&X^2-5X+1&1\\
+ X/(X-1)&X^2-5X+5&1\\
+ 1/(1-X)&X^2-6X+4&1\\
+ (X-1)/X&X^2-4X-1&1
+\end{array}
+\]
+For reproduction one may compute each row by multiplying the five displayed quadratic factors for each $\ell$, then repeatedly replacing $(P,Q)$ by $(Q,P\bmod Q)$ until the second is zero, and dividing the first by its leading coefficient. The accompanying exact-arithmetic script gives this calculation. No roots of the four quadratics are forbidden marks. On each surviving row $g(t)=5-t$, and the roots pair as asserted. Thus the cleared equations are also sufficient there.
+
+For all four rows the middle parameter $\lambda=t-2$ goes to $1-\lambda$. This differs both from $\lambda$ and $1/\lambda$. None of these middle curves is isomorphic to an outer curve. To see the latter and record data used below, direct substitution modulo the first, second and third quadratics, respectively, gives
+\begin{equation}\label{eq:collisions}
+\begin{array}{c|c}
+ J_1=J_3 & J_2\\ \hline
+ 16384/3&55296/25\\
+ 16384/5&2048\\
+ 3968+480t&(8128+1056t)/5.
+\end{array}
+\end{equation}
+The fourth quadratic gives the third row with $5-t$ in place of $t$. In the matching test, $k=1$ requires the middle factor to be matched by a marked isomorphism, which is impossible. At $k=2$ only the first factors need be matched, with no mark restriction. This gives $2\Delta=1/2$.
+\end{proof}
+
+\begin{theorem}[Holomorphic versus smooth comparisons]\label{prop:top}
+For the smooth complex families of Theorem~\ref{thm:matching}, the interleaving distance using all holomorphic maps still equals $\kappa\Delta$. After passage to real smooth manifolds the progressions are isomorphic for every choice of the parameters. In particular all their ordinary singular homology diagrams agree.
+\end{theorem}
+\begin{proof}
+We give the analytic details since a holomorphic unit on a punctured curve need not be constant. A once-punctured torus has universal cover the disk by uniformization. It is noncompact and its fundamental group is free nonabelian, whereas a fixed-point-free group of affine automorphisms of the complex line is a translation group. Therefore every holomorphic map from $\CC^\times$ to a punctured elliptic curve is constant, by lifting from the universal cover $\CC$ and applying Liouville's theorem.
+
+Every holomorphic map between the punctured curves extends to the compact completions. To see this, restrict near the source puncture to a punctured disk. If its induced fundamental group homomorphism is trivial, lift to the disk and use the removable singularity theorem and the maximum principle. Otherwise the image of each small concentric circle is noncontractible. By Schwarz--Pick on universal covers~\cite{Hyperbolic}, its hyperbolic length is at most $2\pi/|\log r|$ for radius $r$ in the unit punctured disk. This follows by pulling the punctured-disk metric back to the upper half-plane by the exponential covering. Noncontractible loops meeting any fixed compact subset of the target have lengths bounded away from zero by a finite cover by coordinate disks with smaller concentric subdisks. Hence the map tends to the missing target point, and extends there by removability in a local coordinate. The degree argument and the finite-choice argument of Lemma~\ref{lem:product} now apply to all holomorphic curve projections.
+
+In the necessity proof of Theorem~\ref{thm:matching} the sets $D_i$ are still nonempty. Otherwise the restriction to that curve slice would give an injective holomorphic map to $\CC^\times$. This is impossible, since two simple loops crossing transversely once on a punctured torus would have planar images crossing transversely once, contrary to the Jordan curve theorem. Injectivity of a holomorphic map of Riemann surfaces implies local univalence. All earlier bounds on the indices of the image depend only on the curve projections, since the unit coordinate is allowed at every nonempty stage. The inverse projections to curves are independent of the unit. Thus the same matching is necessary. Algebraic comparisons already give sufficiency.
+
+Finally choose real diffeomorphisms of the punctured tori preserving the marks. Their product $h$ carries each prefix with the later marked points onto the corresponding prefix of the second list. The full products of punctured curves are closed smooth submanifolds of $\CC^{2m}$, being smooth affine zero sets. Extend $h$ and its inverse separately to smooth functions $H,K:\CC^{2m}\to\CC^{2m}$ by local retractions and a partition of unity, using zero on the open complement for the extra chart. No reciprocal condition away from the products is needed.
+
+Use the three operations in Theorem~\ref{thm:matching} with $H$ in the second operation and $K$ in place of $H^{-1}$ in the third. Each is a diffeomorphism on the entire matrix variety by the unchanged-row argument. On the prescribed product, $K(H(X))=X$ clears the spare entries. The resulting ambient diffeomorphism takes every stage onto its counterpart. Its restrictions and their inverses therefore give an actual natural isomorphism, including the terminal space. This also works with the repetition of blocks in Theorem~\ref{thm:width}.
+\end{proof}
+
+\section{Witness heights from singular reductions}\label{sec:height}
+We now use the integral model, keeping track of the basis in which the matrix entries are measured. All statements in this section refer to the translated family~\eqref{eq:cubic}.
+
+\subsection{An exact minimization}
+Let $(A,B)$ be primitive integers with $B>0$. At every delay $1\le s<2$ the minimum possible maximum absolute entry of the two \emph{terminal} integral comparison matrices is
+\begin{equation}\label{eq:H}
+                 H_*=\max(1,B,|L_1|,\ldots,|L_m|).
+\end{equation}
+Indeed $c=\pm1$ and the constant registers give the lower bound. At the section $x_i=y_i=0$, one has $u_i=-L_i$, $v_i=-B$, $z_i=w_i=0$. The upper right entries of the inverse product blocks vanish. The section attains the bound in both directions.
+
+For all components a bound $2H_*$ suffices using the marked line generators and kernel bases obtained by eliminating the unit pivot. Each line generator in a test uses at most three columns in distinct blocks. In each output row at most one contributes. A common short line uses at most two columns. Each ordinary kernel basis vector uses at most two signed unit columns. For $x-\theta c=0$ with $\theta=B$ or $L_i$, the exceptional kernel vector is $e_{\rm master}+\theta e_a$ where $a$ is the first index of the variable block. Both columns are fixed at the normalized section by the matrix and its inverse. Target coordinates are obtained by projection.
+
+For algebraic $t$ put $F=\QQ(t)$, use $(A,B)=(t,1)$ and normalize the scalar to one by scaling the two comparison directions inversely. For the absolute logarithmic projective height $h$, the minimum of $h([1:\text{entries of }G,G^{-1}])$ equals
+\begin{equation}\label{eq:height}
+ h_* =h\big([1:(t-2j)_{0\le j<m}]\big),\qquad
+ h(t)\le h_*\le h(t)+\log(2m-1).
+\end{equation}
+The same section attains the local lower bounds from the constant entries at every place. At a finite place the largest norm is $\max(1,|t|_v)$, and at infinity the triangle inequality gives the stated comparison. For rational $t$, $h_*=\log H_*$. These are explicit model-dependent minima. Arbitrary changes of the two terminal bases are excluded.
+
+\subsection{A geometric test at each finite place}
+At $v$ finite in $F$, choose a locally primitive integral pair $(A_v,B_v)$ representing $[t:1]$. A different choice multiplies both by the same unit. The reduced cubics then become isomorphic over the algebraic closure of the residue field by scaling $x$ and $y$ by the unit and a square root of its cube, respectively. Call $v$ bad if the last short stage $P_m$ in this local model is geometrically singular. Over $\QQ$ the global primitive integral pair gives all these tests at once.
+
+Each affine cubic is free over the polynomial algebra in $x_i$ with basis $1,y_i$, so these products are flat over the parameter ring. The equations have disjoint variables and each factor has a section. Thus a product is singular exactly when some factor is singular, with the smooth unit factor immaterial. At odd residue characteristic the Jacobian criterion gives a repeated root of the cubic precisely when
+\begin{equation}\label{eq:bad}
+         B_v\prod_{j=0}^{2m-1}(A_v-jB_v)=0\pmod v.
+\end{equation}
+In characteristic two the $y_i$ derivative vanishes and the $x_i$ derivative has a root over the algebraic closure. There is a point of the curve over that root, so this characteristic is always bad. These statements concern the displayed model. A singular fibre still admits a delay-one interleaving.
+
+There is also a \emph{different} pair of diagrams testing~\eqref{eq:bad} by distance alone over prime fields for rational $t$. With ambient rank $2m+1$ set
+\[
+                 l=(B,A,A-B,\ldots,A-(2m-1)B).
+\]
+Use the common and conflicting short line arms of Theorem~\ref{thm:closed}, and further arms with the same coordinate lines on both sides until time three. Use a final arm with the all-ones line opposite $\langle l\rangle$ until time three. All arms then become full. The line splits integrally by primitivity. For $1\le s<3$ the terminal matrix must be invertible diagonal and send the all-ones line onto $\langle l\rangle$. This is possible exactly when every entry survives. The resulting distance is one or three, respectively.
+
+\subsection{The truncated height inequality}
+For $t\notin D_m$ define
+\[
+  \Bdeg_m(t)=\frac1{[F:\QQ]}
+                \sum_{\substack{v\ {\rm bad,\ finite}\\v\nmid 2}}
+                    \log\#\kappa(v),\qquad
+  d_F=\frac{\log|\Disc F|}{[F:\QQ]}.
+\]
+Each place occurs at most once. Over $\QQ$, $\Bdeg_m(t)$ is the logarithm of the odd radical of the integer in~\eqref{eq:bad}.
+
+\begin{theorem}[Application of the effective Vojta input]\label{thm:V}
+Given integers $m,b\ge1$ and rational $0<\epsilon<2m-1$, Theorem A of~\cite{VojtaInput} gives a computable constant $C=C(m,b,\epsilon)$ with
+\begin{equation}\label{eq:vojta}
+             (2m-1-\epsilon)h_* \le \Bdeg_m(t)+d_F+C
+\end{equation}
+for all $t\notin D_m$ of degree at most $b$ over $\QQ$. There is also an elementary upper bound $\Bdeg_m(t)\le (2m+1)h_*+O_m(1)$. The lower and upper limiting slopes over $\QQ$ are $2m-1$ and $2m+1$ respectively.
+\end{theorem}
+
+\begin{proof}
+We give the precise interface to the cited preprint, which treats the truncated height conjecture of Vojta~\cite[Conjecture 2.3]{Vojta}. Take base $\QQ$, smooth proper integral $X=\PP^1$, reduced geometric normal crossings divisor $D_m$, big bundle $\OO(1)$, and $S_0=S=\{\infty,2\}$. Over $\Z[1/2]$ use the standard projective model with the homogeneous boundary equation in~\eqref{eq:bad}. The generic marks are distinct. Collisions after reduction are counted once, precisely as in our singularity test. Use all monomials of degree $2m-1$ for $K_X+D_m\simeq\OO(2m-1)$ and the two coordinates for $\OO(1)$. The heights for these presentations are $(2m-1)h(t)$ and $h(t)$.
+
+Theorem A computes a proper closed exceptional set containing the boundary, and an additive constant giving the desired bound with $h(t)$ outside it. On the projective line that exceptional set is finite. A nonzero integral polynomial vanishing on its affine part bounds the height of every root by the log of the sum of the absolute coefficients, by the Mahler measure bound. Absorb all exceptional points off the boundary into the constant, then use~\eqref{eq:height}. This proves~\eqref{eq:vojta}. No numerical constant or running-time estimate is claimed. The preprint's effective conclusion includes a proof search, which we have not performed.
+
+For the upper bound, a finite mark $j$ costs at most $h(t-j)$ by the product formula, counting even the multiplicities of its positive finite valuations. The mark at infinity costs at most $h(t)$. Summing proves the bound. The next two arguments give both limiting slopes.
+\end{proof}
+
+\paragraph{The lower endpoint needs the loss in slope.}
+Take $t=2^{2\cdot3^k}$ for large $k$. Infinity and zero yield no odd contacts. Cubing successively gives $3^{k+1}\mid t-1$. Every remaining term is bounded by $t$, whence
+\[
+               \Bdeg_m(t)\le (2m-1)\log t-k\log 3,\qquad
+               h_*=\log t.
+\]
+Together with~\eqref{eq:vojta} for arbitrarily small fixed $\epsilon$ this proves the lower limiting slope. It also disproves a bounded additive error at that endpoint.
+
+\paragraph{The upper slope is attained to bounded error.}
+Take large positive $R$ and choose $B\in[R,2R]$, $A\in[4mR,(4m+1)R]$. Each factor in~\eqref{eq:bad} has size comparable to $R$. For primes $p\le2m$ prescribe $A\equiv1,\ B\equiv p\pmod {p^2}$. For $p>2m$ exclude $p\mid A,B$ and $p^2$ dividing any individual factor. These exclusions cost at most $(2m+2)/p^2$ of the residue pairs. No such $p$ then divides two factors. The product of the permitted local densities is positive. For any fixed cutoff $M>2m$ the Chinese remainder theorem and box counting give the corresponding finite product as the limiting density. Beyond $M$ the common-prime exclusions cost $O_m(R^2/M)$ pairs, by summing $O_m(R^2/p^2)$ up to $O_m(R)$. The square-divisor exclusions cost $O_m(R^2/M+R^{3/2})$ pairs, by summing $O_m(R^2/p^2+R)$ up to $O_m(\sqrt R)$. Choose $M$ sufficiently large and then $R$ large. Some primitive pairs remain with square-free product, so $\Bdeg_m(t)=(2m+1)h_*+O_m(1)$.
+
+\paragraph{The discriminant coefficient is sharp.}
+Let $t$ be a root of $X^2-X+2^n$ with $n\ge1$. Both conjugates have modulus $2^{n/2}$, so $h(t)=n\log(2)/2$. The field discriminant divides $1-4\cdot2^n$, whence $d_F\le h(t)+\log2$. Both $t$ and $1-t$ have norm $2^n$ and $t$ is integral. Each remaining mark $j$ costs at most $\frac12\log(2^n+j(j-1))$ by the norm. Therefore $\Bdeg_m(t)\le (2m-2)h(t)+O_m(1)$. Replacing the coefficient of $d_F$ in~\eqref{eq:vojta} by $0\le c<1$ fails for any $0<\epsilon<1-c$. The fields can be taken distinct by restricting $n+2$ to distinct odd primes. The numbers $2^{n+2}-1$ then are pairwise coprime nonsquares, the latter by reduction modulo eight.
+
+\subsection{What the observer can recover}
+The first arrow supplies the intrinsic height $h(J_1)/6$ in place of $h_*$ up to bounded error. In fact
+\[
+              -2\log256 \ \le\ h(J_1)-6h(t)\ \le\ \log6912.
+\]
+At a place normalize homogeneous coordinates $(a,b)$ by one of largest modulus. Evaluate $256(a^2-ab+b^2)^3$ and $a^2b^2(a-b)^2$. At finite places their maximum is between $|256|_v$ and one, since the quadratic is a unit whenever any of $a,b,a-b$ is a nonunit. At infinity the maximum is at most $256\cdot3^3$ and at least $1/256$. Indeed if one of $|a|,|b|,|a-b|$ is below $1/4$, the quadratic has modulus at least $1/2$ by writing it with a leading square of modulus one. Otherwise use the denominator. Summation gives the claim.
+
+If all bad odd primes of a primitive rational point belong to a specified finite set $S$, one can in principle enumerate all eligible parameters. Use
+\[
+                 H_*\le
+        \exp\left(\frac{\sum_{p\in S}\log p+C}{2m-1-\epsilon}\right)
+\]
+and an outward-rounded bound on the right, then test~\eqref{eq:bad}. This use of singularity of one stage requires a specified integral model. All the original distance observations stay one when $H_*$ is unbounded.
+
+\begin{proposition}[Recovery with erroneous reductions]\label{prop:recover}
+Let $m\ge2$ and $t=A/B$ be primitive with $B>0$ and $\max(|A|,B)\le H$. At distinct odd primes of product $Q$ observe the geometric isomorphism classes of the first two arrows. Outside a subset of primes of product at most $E$ these observations are correct and the reductions are good. If $Q>2H^2E^2$, the observations determine $(A,B)$ and hence a common integral comparison in the fixed model.
+\end{proposition}
+\begin{proof}
+At each correct prime formula~\eqref{eq:recover} recovers $t$ modulo that prime, without identifying bases between different primes. A primitive candidate in the height box agreeing at good primes of product at least $Q/E$ must agree with the true data at primes of product at least $Q/E^2$. Their product divides $AB'-A'B$, of absolute value at most $2H^2$. This proves uniqueness. Given affine equations and maps over finite fields, one may enumerate candidate isomorphisms and inverses over finite extensions, along with polynomial ideal-membership certificates of the identities. Dovetail these searches for all candidates and stop with a candidate of certified product at least $Q/E$. The true candidate has such certificates. No negative tests on corrupted inputs are needed.
+
+For the height exponent take arbitrarily large primes $p$, set $h=\lceil\sqrt p\rceil$, $c=h^2-p$. Then $0<c<2h$, $\gcd(c,h)=1$, and $h$ and $c/h$ give distinct rational parameters in the box $H=2h$ with the same good reduction modulo $p$ for large $p$. Their geometric arrow observations agree while $p/H^2\to1/4$. Thus no smaller exponent of $H$ suffices for a uniform threshold under a height-only prior.
+\end{proof}
+\section{Unlikely specializations of the recovered curves}\label{sec:zp}
+Take $m\ge3$. At a smooth complex parameter $t$ delete the elliptic curves with complex multiplication (CM) from the recovered list. Let $\rho(t)$ be the number of distinct complex isogeny classes among those remaining. An equivalent test is to join two completed curves when a nonconstant morphism exists. Indeed any morphism lifts on universal covers to an affine linear function, since the derivative is entire and doubly periodic. A nonconstant one is an isogeny after a translation. Each CM coordinate supplies one special condition and each non-CM class of size $q$ supplies $q-1$, so the total number of independent conditions is $m-\rho(t)$. Counting related pairs would overcount classes of size three or more.
+
+Set
+\[
+ \Sigma_m=\{t\in\CC\setminus\{0,\ldots,2m-1\}:m-\rho(t)\ge2\}.
+\]
+The ambient variety $S=Y(1)^m$ has its level-one modular interpretation and projective embedding $[1:j_1:\cdots:j_m]$. Recall the terminology of~\cite{ZPInput}. The defect of an irreducible subvariety is its codimension in the smallest special subvariety containing it. An irreducible relatively closed subvariety is optimal if its defect is strictly less than that of every strictly larger irreducible relatively closed subvariety of the input. The input curve itself is therefore optimal.
+
+\begin{theorem}[Application of the effective Zilber--Pink input]\label{thm:zp}
+With $F_S$ the recursive degree-sum bound in~\cite[Theorem 1.1]{ZPInput} for this fixed embedding,
+\begin{equation}\label{eq:zp}
+                    |\Sigma_m|\le F_S(4m+2)-(4m+2).
+\end{equation}
+The list of complex parameters can be computed given the fixed ambient data in~\cite[Theorem 1.2 and Section 6.3]{ZPInput}.
+\end{theorem}
+
+\begin{proof}
+The map $t\mapsto (J_1(t),\dots,J_m(t))$ has irreducible closed image $Y$ in the affine chart $S$. Indeed it extends to $\PP^1\to(\PP^1)^m$ and the omitted points are exactly those with some infinite coordinate.
+
+By the modular description of special subvarieties~\cite[Definitions 3.5--3.9]{HP}, they are built from fixed CM coordinates and free blocks of mutually related coordinates given by rational positive-determinant transformations in the upper half-plane. Each free block has dimension one. Thus the smallest special subvariety through a point has dimension $\rho$. A generically imposed isogeny between two coordinates would force the same pole sets for their rational functions on the parameter curve. To see this, use modular polynomials monic in either coordinate up to sign, or factor into prime-degree steps and use integrality in each direction~\cite[Definition 19.15 and Theorem 19.17]{Suth}. Integrality over every local discrete valuation ring gives the claim. Here the pole set of $J_i$ is $\{2i-2,2i-1,\infty\}$. All coordinates are nonconstant and no two have the same pole set. The curve is therefore Hodge generic, meaning that its special closure is all of $S$.
+
+All poles are of order two. The maximum pole divisor of the linear system $1,J_1,\ldots,J_m$ is $2D_m$ and the resulting sections have no common zero. The map is birational onto its image. In fact $\CC(t)/\CC(J_1)$ is Galois with the six displayed Legendre transformations since the degree is six and all six fix $J_1$. An automorphism fixing both $J_1$ and $J_2$ preserves their two pole triples. It fixes their unique intersection $\infty$. An affine map preserving each of $\{0,1\}$ and $\{2,3\}$ is the identity. Thus $\CC(J_1,J_2)=\CC(t)$. The projective image degree is $\deg(2D_m)=4m+2$.
+
+The curve has defect $m-1$. On this curve a point is optimal exactly when its defect $\rho$ is smaller than $m-1$. After subtracting the curve's own contribution $4m+2$ from the degree sum, each optimal point costs one. There is no multiplicity factor in~\eqref{eq:zp}. For $m\ge4$ injectivity follows from Theorem~\ref{thm:coll}. For $m=3$ the only possible multiple fibres are given by~\eqref{eq:collisions}. In each row the outer invariant and the middle invariant are non-CM and have different sets of denominator primes, so $\rho=2$. Here are the checks. Nonintegrality excludes CM by~\cite[Corollary 20.13]{Suth}. The integral exceptions are $2048$ and a root of $X^2-10816X+28094464$ of degree two, neither a singular modulus by the complete degree-one and degree-two tables in~\cite[Tables 1--2]{BLP}. In the last row the middle trace is $22592/5$, so there is a denominator place above five, whereas the outer invariant is integral. In the first two rows the distinct denominator supports are immediate. The two-way integrality of modular equations rules out isogeny. This proves the bound.
+
+For the listing assertion the connected modular variety has congruence level, the embedding is over $\QQ$ on its canonical model and $Y$ is given by equations over $\QQ$. These can be found by eliminating $t$ with an inverse to the product of the finite pole factors added first. Closedness of the image was checked above. Apply the cited Theorem 1.2 and retain the zero-dimensional optima. For each solve $J_1(t)=j_1$ over the algebraic numbers, exclude poles and check all coordinates. The fixed ambient input to the cited procedure includes a valid finite record on a smooth level cover, with the filtered connections, Betti trivializations, algebraic frames, cycles, branches, markings and arithmetic compatibility bounds of its Section 6.3. Its Proposition 6.8 supplies existence for each fixed component. We have neither supplied this record explicitly nor run the listing procedure. A degree bound alone would not produce the list.
+\end{proof}
+
+The finiteness question on an irreducible Hodge generic curve is an instance of Pink's codimension criterion~\cite[Conjecture 1.3]{Pink}. For these particular translates finiteness also follows from Daw and Orr~\cite[Theorem 1.3]{DO}, since the closure in $(\PP^1)^m$ contains $(\infty,\dots,\infty)$. The recursive bound and listing use the stronger cited input. This does not constitute an independent resolution of the general Zilber--Pink conjecture.
+
+\subsection{A second family without a common cusp}
+In~\eqref{eq:cubic} replace the two branch values by
+\[
+                   B_i=A-3iB,\qquad L_i=B+2(A-3iB).
+\]
+Use one variable block per $B_i$. Then $\lambda_i=2+1/(t-3i)$ and the pole triples $\{3i,3i-1,3i-1/2\}$ are disjoint. Infinity is good. The common-cusp hypothesis just mentioned fails. Hodge genericity follows as above. The maximal pole divisor now has degree $6m$. Thus the image degree is at most $6m$, and each point has at most six preimages by the first coordinate. The same external input gives the bound $6F_S(6m)$ on parameters with at least two independent special conditions. Each substitution on the homogeneous parameters has determinant $\pm1$, so the contact test at odd primes is still exactly membership in the reduction of the union of the $3m$ distinct marks. The proof of Theorem~\ref{thm:V} gives
+\[
+              (3m-2-\epsilon)h(t)\le\Bdeg(t)+d_F+C'
+\]
+for this family, with the analogous normalized bad-place count, bounded degree and rational $0<\epsilon<3m-2$.
+
+\begin{example}[Two isogeny conditions without a repeated invariant]
+In the modular assertion for $m=3$ replace $3i$ by $a_i=1/(2-v_i)$ with
+\[
+                   (v_1,v_2,v_3)=(9/25,1/16,1/81).
+\]
+The $a_i$ are distinct in $(1/2,1)$ so the pole triples remain disjoint. At $t=0$ the three parameters equal the $v_i$. The three invariants
+\[
+           111284641/50625,\quad13997521/225,\quad272223782641/164025
+\]
+are distinct and nonintegral. Nevertheless $\rho(0)=1$. For the parameter $s^2$ put $a=-(1+s^2)$, $b=s^2$. The functions
+\[
+              X=x+a+b/x,\qquad Y=y(1-b/x^2)
+\]
+satisfy $Y^2=X((X-a)^2-4b)$ since $y^2=x^2X$. The nonzero branch values are $-(1\pm s)^2$. This gives a degree-two map of completed curves with target Legendre parameter $((1-s)/(1+s))^2$. Use $s=3/5,4/5$. The two sources are isomorphic by $9/25+16/25=1$, and the targets have parameters $1/16,1/81$. The bound $6F_S(18)$ is uniform for all such triples with disjoint pole sets, in the fixed ambient embedding.
+\end{example}
+
+One special condition alone occurs infinitely often, since the first invariant attains infinitely many CM values. Hodge genericity also matters. With parameters $t,1-t,1/t$ all three completed curves are isomorphic throughout the smooth locus, and the image is on the special diagonal.
+\section{The complete rational exceptional sets}\label{sec:rational}
+For the translated family we can dispense with the effective listing theorem when the parameter is rational. The result holds for every $m$, including the case of several independent isogeny conditions.
+
+\begin{theorem}\label{thm:rational}
+For $m\ge3$,
+\[
+      \boxed{\displaystyle
+       \Sigma_m\cap\QQ=
+           \left\{q+\tfrac12:q\in\Z,\quad 2\le q\le 2m-4\right\}.}
+\]
+More generally, at smooth rational parameters $m-\rho(t)$ equals one for $t=-1,2m$, equals
+\begin{equation}\label{eq:count}
+           \#\{(i,j):0\le i\le j<m,\quad i+j=q\}
+\end{equation}
+for $t=q+1/2$ with $q$ integral, and is zero in every other case.
+\end{theorem}
+
+We give a proof using the classification of degrees of rational cyclic isogenies. All isogeny and isomorphism relations being tested are still over $\CC$. For a rational number $v\ne0,1$, write $E(v)$ for the completed Legendre curve.
+
+\begin{lemma}\label{lem:small}
+If $E(v),E(w)$ for rational $v,w$ are non-CM and isogenous over $\CC$, a least-degree isogeny has degree $N\in\{1,2,3,4\}$. Its kernel is Galois stable.
+\end{lemma}
+\begin{proof}
+One may work over $\overline{\QQ}$. Indeed a finite kernel is a subgroup of algebraic torsion points, and the quotient and its isomorphism to the target can be taken over $\overline{\QQ}$. A least-degree isogeny $f$ has cyclic kernel, since otherwise it factors through multiplication by a prime. The group of geometric homomorphisms has rank one. To see the part needed here, composition with a dual isogeny embeds this group in the endomorphism ring of the source, which is $\Z$. In particular all Galois conjugates of $f$ are $\pm f$, since they have the same degree. Its kernel is Galois stable. A target identified with the corresponding rational quotient by a geometric isomorphism has the same rationality of full two-torsion, because the ambiguity $\pm1$ acts trivially on two-torsion.
+
+Choose an order-two subgroup $U$ of the source on which $f$ is nonzero. On the target choose an order-two subgroup $V$ different from $f(U)$. Both are rational, since all two-torsion is rational. Precompose $f$ with the dual of the quotient by $U$, and postcompose with the quotient by $V$. The resulting degree-$4N$ map has Galois-stable kernel. Its kernel has just two elements on two-torsion because the initial dual maps two-torsion onto $U$ and neither later map kills that line. Its odd-primary parts remain cyclic since the outer maps have degree two. Thus it gives a rational cyclic isogeny of degree $4N$ by taking the quotient by that kernel over $\QQ$. The classification recalled in~\cite[Theorem 2.1]{Chou} permits only $4,8,12,16$ among the degrees divisible by four. This gives the assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:integer}
+Suppose $v=t-2i$ and $w=t-2j$ for distinct $0\le i,j<m$, where $t\in\QQ$ avoids $D_m$. If the two curves are non-CM and isogenous, then $v+w=1$ and they are isomorphic.
+\end{lemma}
+\begin{proof}
+The numbers $v,w$ differ by a nonzero even integer. In particular their reduced positive denominators agree. When they are integers they must be on the same side of $[0,1]$, since any allowed integral $t$ is at most $-1$ or at least $2m$. We check each degree in Lemma~\ref{lem:small}. For a parameter $\lambda=X/Y$ in lowest terms we will repeatedly use the fact that the six Legendre transforms have denominators among $|X|,|Y|,|Y-X|$.
+
+\paragraph{Degree one.}
+Assume $v-w=d>0$ by interchanging the indices. In the six-element list the transform $w=1-v$ gives the assertion. The other four nonidentity choices give quadratic equations in $v$ with discriminants $d^2+4$, $(d-1)^2-4$ or $(d+1)^2-4$. None is an integer square for an even $d\ge2$. For the first this follows by comparing $d^2$ and $(d+1)^2$. For the last two, a difference of squares equal to four with odd larger square is impossible.
+
+\paragraph{Degree two.}
+Relabel the source roots so that the kernel is at zero. This uses a rational affine change of $x$, possibly with a quadratic twist, which does not change the two-torsion test. For parameter $\lambda$ the other two nonzero branch values on the quotient are $-(1\pm\sqrt{\lambda})^2$ by the displayed degree-two map in the preceding section. Rational two-torsion of the quotient therefore forces $\lambda$ to be a rational square. After inverting if necessary take $\sqrt{\lambda}=a/b$ with $a>b>0$ coprime. This inversion does not change the quotient parameter up to the six choices. Put
+\[
+                  g=\gcd(a-b,a+b)\in\{1,2\},\qquad
+                  x=(a-b)/g,\quad y=(a+b)/g.
+\]
+The two parameter orbits have denominator lists
+\[
+          a^2,\ b^2,\ a^2-b^2
+          \qquad\text{and}\qquad x^2,\ y^2,\ 4ab/g^2.
+\]
+Here and below a denominator list includes the two parameters in the orbit associated to each displayed denominator, allowing repetitions.
+
+We spell out the coincidences. Among $a,b$ and $x,y$ only $b=x$ can occur, giving $(a,b)=(2,1)$ or $(3,1)$. Equality of a square $a^2$ or $b^2$ with $4ab/g^2$ gives only $(4,1)$. Since $a^2-b^2=g^2xy$, equality with $x^2$ is impossible and equality with $y^2$ gives $g=2$, $(x,y)=(1,4)$ and $(a,b)=(5,3)$. Equality with $4ab/g^2$ would force $a\mid b^2$. In the first two cases the common denominator is one and the two lists of integral choices are $\{4,-3\}$ and $\{9,-8\}$ in some order. Same-side differences are odd. In the last two cases the common denominator is $16$ and the choices are $\{1,15\}/16$ and $\{25,-9\}/16$. No difference is integral. This excludes degree two.
+
+\paragraph{Degree three.}
+Let $r$ be the rational $x$-coordinate of the two nonzero kernel points $\pm P$ on a source of parameter $\lambda$. The doubling formula $x(2P)=r$ reads
+\[
+     3r^4-4(1+\lambda)r^3+6\lambda r^2-\lambda^2=0.
+\]
+Its discriminant in $\lambda$ is $16r^3(r-1)^3$. Since $r\ne0,1$, there is a rational $u$ with $u^2=(r-1)/r$. Choose its sign to give
+\begin{equation}\label{eq:degree3}
+     \lambda=\frac{1+2u}{(1-u)(1+u)^3},\qquad
+     \mu=\frac{(1+2u)^3}{(1-u)^3(1+u)}
+\end{equation}
+where $\mu$ is one labeling of the target. To check the latter formula without any choice of quotient model, take the kernel-invariant function
+\[
+        X(Q)=x(Q)+x(Q+P)+x(Q-P)-2r.
+\]
+It descends to a function of pole order two at the quotient origin with no other poles, hence an affine coordinate change of the quotient $x$. At a branch value $e$, with the other two finite branch values $f,g$, the addition formula gives $X_e=3e+2(e-f)(e-g)/(r-e)-2r$. Substitution gives
+\[
+ X_1-X_0=\frac{(1-u)^2}{(1+u)^2},
+ \qquad X_\lambda-X_0=\lambda(1+2u)^2.
+\]
+The ratio gives $\mu$, since degree three maps two-torsion bijectively.
+
+Write $u=a/b$ in lowest terms, and $g=3$ if $a\equiv b\bmod 3$, otherwise $g=1$. Introduce three pairs of integers
+\[
+              (b,(b+2a)/g),\quad
+              (a,(2b+a)/g),\quad
+              (b+a,(b-a)/g).
+\]
+Members of different pairs are coprime across pairs. For the three second entries this follows since any common prime before division must divide three, and two numerators divisible by nine would force $3\mid a,b$. All other comparisons follow by taking differences and using $\gcd(a,b)=1$. The entries are nonzero by smoothness and the formula for $r$. By~\eqref{eq:degree3}, for each pair $(h,l)$ the first denominator list has $|h^3l|$ and the second $|hl^3|$. In fact the three homogeneous entries for $\lambda,1-\lambda,1$ are the three first products with the middle one negated, and likewise for $\mu$ with the second products.
+
+A common denominator greater than one must therefore use the same pair on both sides and requires $|h|=|l|$. A denominator one on even one side requires this too. But for the three pairs these equalities force one of $a,b,b+a,b-a,b+2a,2b+a$ to vanish. This follows directly by using $g=1$ and $g=3$ in turn. All possibilities are excluded.
+
+\paragraph{Degree four.}
+Factor the cyclic isogeny through its unique order-two subgroup. The middle curve has two different rational order-two subgroups, the dual kernel of the first map and the kernel of the second. They are distinct by cyclicity. Put these at zero and one in a rational labeling of its two-torsion. Both outer curves have full rational two-torsion. Applying the degree-two formula in both directions from the middle shows that its parameter and its complement are rational squares. Write them as $a^2/c^2,b^2/c^2$ with a primitive Pythagorean triple of positive integers, interchanging sides if needed to take $a$ odd. Thus
+\[
+          a=u^2-v_0^2,\quad b=2uv_0,\quad c=u^2+v_0^2,
+\]
+where $u>v_0>0$ are coprime of opposite parity. Applying the quotient formula to each outer curve gives the respective denominator lists
+\[
+  u^4,\ v_0^4,\ u^4-v_0^4 \qquad\text{and}\qquad
+  (u-v_0)^4,\ (u+v_0)^4,\ 8uv_0(u^2+v_0^2).
+\]
+The last entries cannot agree by parity. The first list's last entry lies strictly between the fourth powers in the second list. The second list's last entry cannot equal either fourth power in the first list since $u^2+v_0^2$ is coprime to both bases. Equal fourth powers leave only $u=2,v_0=1$. This gives the integral lists $\{16,-15\}$ and $\{81,-80\}$, again with odd same-side differences. This completes the degree check.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rational}]
+For a rational Legendre parameter $v=a/b$ in lowest terms, CM implies integrality of $J(v)$. Every odd prime dividing $ab(a-b)$ is a denominator prime by~\eqref{eq:j}. Hence $a,b,a-b$ are pairwise coprime signed powers of two, of which two are odd and have absolute value one. This gives $v=-1,1/2,2$. All three give $j=1728$ and CM, as the curve with parameter $-1$ admits $(x,y)\mapsto(-x,\sqrt{-1}\,y)$. At most one can occur in the list of distinct translates. The integral CM choices leave only $t=-1$ and $t=2m$ after removing the forbidden marks. No other isogeny can then occur by Lemma~\ref{lem:integer}.
+
+For nonintegral $t$, a CM occurrence is precisely $t=2i+1/2$ and a relation between two non-CM coordinates is precisely $t=i+j+1/2$ for $i<j$ using indices starting at zero. The latter equivalence follows from Lemma~\ref{lem:integer} and the isomorphism at complementary parameters. A non-CM coordinate cannot be isogenous to a CM one since isogeny preserves the rational endomorphism algebra. Distinct pairs with a given sum are disjoint, and the diagonal index records the CM occurrence. This proves~\eqref{eq:count}. In $0\le q\le2m-2$ the count is $1+\lfloor\min(q,2m-2-q)/2\rfloor$. Its values at least two give exactly the displayed set.
+\end{proof}
+
+For example $\Sigma_3\cap\QQ=\{5/2\}$. The rational inputs $5/2$ and $6$ have the same singular primes $\{2,3,5\}$ at the last short stage, the same ordinary distances over all rings, and different $\rho$. Prime support sufficient for a height estimate need not determine specialization.
+\section{A fixed model for more general modular data}\label{sec:general}
+The use of the two arithmetic inputs is not limited to successive translates. Here is one common family for every ordered list of $m$ modular parameters outside the two special values $0,1728$. It gives a criterion on an arbitrary parameter curve involving the heights of the recovered invariants themselves.
+
+\begin{proposition}\label{prop:universal}
+Over a characteristic-zero field, every ordered list $(j_1,\ldots,j_m)$ with $j_i$ finite and $j_i\ne 0,1728$ occurs as the invariants recovered from successive arrows on a fixed plane grid. The first persistence diagram can be fixed and the second depends polynomially on $m$ pairs of homogeneous coordinates. All distances from the first diagram remain one, including after reduction at every prime for any integral specialization. At residue characteristics greater than three, the last short stage of a locally primitive model is singular exactly when some $j_i$ reduces to $0,1728$ or $\infty$.
+\end{proposition}
+\begin{proof}
+Put $[A:B]=[j:j-1728]$ for each component separately. Use a scaled version of the usual Weierstrass model with prescribed invariant, here with a chosen section:
+\begin{equation}\label{eq:general}
+           y^2=x^3-108AB^3x+432AB^5,\qquad
+           o=(4B^2,8B^3).
+\end{equation}
+The cubic at the section equals $64B^6$. The discriminant and invariant are respectively
+\[
+       64\cdot108^3 A^2B^9(A-B),\qquad 1728 A/(A-B).
+\]
+A common scaling of $A,B$ by a unit acts by the square and cube of that unit on $x,y$, respecting the section. At a finite place above a prime greater than three the change of homogeneous coordinates from $[j:1]$ has invertible determinant. The discriminant test therefore gives exactly the asserted specializations. This concerns the chosen model, including its particular treatment of $j=0,1728$.
+
+Apply Theorem~\ref{thm:closed} to successive products of these cubics with the section for the later coordinates. Use forward rows for all parameter registers and auxiliary variables for the two section coordinates. A point exists over every ring from the section. The first part of the proof of Proposition~\ref{prop:marked} recovers each marked completion independently of the equation used, so it recovers $j$ even though the mark in~\eqref{eq:general} need not be a point of order two. Any two distinct ordered lists over $\CC$ give progressions separated by at least $\Delta$, by the shifted inclusions~\eqref{eq:shifted} at $k=0$.
+\end{proof}
+
+\begin{theorem}[An effective criterion along a parameter curve]\label{thm:curve}
+Let $C$ be a smooth projective geometrically integral curve of genus $g$ over a number field $K$. Let $j_i:C\to\PP^1$ be nonconstant maps, $1\le i\le m$. Set
+\[
+ D=\left(\bigcup_i j_i^{-1}\{0,1728,\infty\}\right)_{\rm red},
+ \quad d=\sum_i\deg j_i,\qquad
+ \tau=\frac{2g-2+\deg D}{d}.
+\]
+Fix a proper integral model of $C$ over the ring of $S_0$-integers to which the maps extend, excluding the archimedean places and all places over two and three. Use as boundary the union of the displayed inverse images on that model. For $x\notin D$, $F=K(x)$, let $\Bdeg(x)$ count the bad places of the last short stage of Proposition~\ref{prop:universal} away from $S_0$ with the same absolute normalization as in Section~\ref{sec:height}.
+
+For bounded $[F:K]$ and rational $0<\epsilon<\tau$, the external Theorem A of~\cite{VojtaInput} gives
+\begin{equation}\label{eq:generalheight}
+          (\tau-\epsilon)\sum_i h(j_i(x))
+                    \le d_F+\Bdeg(x)+O(1),
+\end{equation}
+with an effective constant given the fixed model and the finite height data specified below.
+
+Suppose also that the tuple has Hodge generic image in $Y(1)^m$, for example if the pole supports are pairwise distinct. Set $d_\infty=\deg(\max_i j_i^*[\infty])$, using the pointwise maximum of divisors. For $m\ge3$ the number of complex parameters $x\notin D$ with at least two independent special conditions is at most
+\begin{equation}\label{eq:genbound}
+                   (\min_i\deg j_i)\, F_S(d_\infty)
+\end{equation}
+using~\cite[Theorem 1.1]{ZPInput}. A list can be computed with the fixed ambient record in that preprint.
+\end{theorem}
+\begin{proof}
+Write $A=\bigotimes_i j_i^*\OO(1)$ and $L=K_C+D$. Then $\deg A=d>0$ and $\deg D\ge3$ since a nonconstant map is surjective. Present $A$ by products of the displayed coordinate pairs. Its height $h_A$ is exactly $\sum_i h(j_i(x))$. The boundary on the generic curve is reduced with geometric normal crossings. By Proposition~\ref{prop:universal} the truncated contact count is precisely $\Bdeg(x)$, including collisions of marked fibres. We detail the comparison to $h_L$ to make the effectivity qualification explicit.
+
+Write line bundles additively in the next paragraph. Use globally generated $L_+,L_-$ with $L=L_+-L_-$ and $L_+$ very ample. Present $L_+$ by embedding sections. Choose $p/q$ strictly between $\tau-\epsilon$ and $\tau$ with $q$ sufficiently divisible, so $qL-pA$ is generated by sections. Supply finite lists of generating sections for these bundles. Also supply the expressions of all products of the sections for $qL-pA$, $p$ copies of $A$ and $q$ copies of $L_-$ as degree-$q$ polynomials in the embedding sections of $L_+$. Such data exist. The first bundle has arbitrarily large degree after increasing $p,q$ in proportion. For all sufficiently large $q$ homogeneous polynomials restrict onto the sections of $qL_+$ by Serre vanishing on the embedding ideal sheaf~\cite{Serre}. These finite identities give
+\[
+               p h_A+q h_{L_-}\le q h_{L_+}+O(1)
+\]
+by the projective triangle inequality at each place, since the height of the first factor is nonnegative. The constant is bounded by the coefficient heights and the numbers of terms of the supplied polynomials. Thus $h_L\ge(p/q)h_A-O(1)$ with an explicit comparison.
+
+Apply Theorem A on $C$ with big bundle $A$ and tolerance $p/q-(\tau-\epsilon)>0$. Its exceptional closed set is finite. One can eliminate to obtain, for each $j_i$, a nonzero polynomial vanishing on the finite affine image of these exceptional points off $D$. As before the root-height bound absorbs them, proving~\eqref{eq:generalheight}.
+
+Finally take the closure of the image of $C\setminus D$ in the modular variety. It is an irreducible curve of projective degree at most $d_\infty$ by the linear system $1,j_1,\dots,j_m$. The defect calculation in Theorem~\ref{thm:zp} applies to this curve. Each optimal point lifts to at most $\min_i\deg j_i$ parameters. This gives~\eqref{eq:genbound}. To list, solve the finitely many fibre equations after applying the external listing theorem and discard parameters in $D$.
+\end{proof}
+
+The construction clarifies the role of the arithmetic theorems. A family of modular parameters is encoded deliberately. The arrows recover its invariants independently of coordinates, whereas the ordinary distances are fixed. The arithmetic inputs constrain singularity and exceptional relations on this observed family. They do not attach canonical arithmetic data to an arbitrary persistence module.
+
+\section{Scope and checks}
+The functor, the obstruction, the realization theorems and the matching calculation are algebraic proofs in this article. They address the persistence of interleaving spaces, whose existence at a fixed delay has earlier precedents. The exact metric theorem uses regular maps of schemes. Isomorphism of abstract rational-point sets is a different comparison. The arithmetic conclusions measure a deliberately constructed family. General persistence diagrams have no supplied boundary divisor, integral comparison basis or list of marked elliptic curves.
+
+\paragraph{Why the integral basis matters.}
+In dimension two use the planar placement of Theorem~\ref{thm:closed} with common lines $e_1,e_2,e_1+e_2$ lasting until local time two and one conflicting short line lasting until one. On $[1,2)$ the required terminal matrices are exactly $cI$. Change all ambient data of the right diagram by the unimodular shear
+\[
+                     P_n=\begin{pmatrix}1&n\\0&1\end{pmatrix}.
+\]
+The new terminal matrices are exactly $cP_n$ there. The entire progression remains isomorphic over $\Z$ by the induced change of coordinates. Yet the minimum maximum absolute entry of the integral terminal pair is $\max(1,|n|)$, since $c=\pm1$. Thus even isomorphism of integral progressions cannot control arbitrary coordinate heights.
+
+\paragraph{Why primitive local models matter.}
+For~\eqref{eq:cubic} take a rational parameter off $D_m$, represented by coprime integers $(A,B)$. At any odd prime $p$ of good reduction replace that pair by $(pA,pB)$. The complex marked curves are isomorphic by scaling, and Theorem~\ref{thm:matching} gives isomorphic complex progressions. But the new displayed integral cubic reduces to $y^2=x^3$ at $p$. This is precisely the extra degeneration excluded by the local primitivity convention.
+
+\paragraph{Finite evidence.}
+For the translated three-factor circuit there are $5778$ primary tests and $152$ short arms. Finite checks for this layout include the forward nullities $7,9,11,13$ at primes $2,3,37$ before the inverse tests, $1936$ one-factor input triples over small residue rings and $16735$ Jacobian comparisons. The new checks include a two-stage square map, all $34232$ pairs of partial covers of prefixes by injections through size five, the single-spare-row automorphism on general ambient matrices, the elimination for Theorem~\ref{thm:coll} and rational formulas for the degree-three quotient. Such checks validate formulas and examples only. Neither external arithmetic theorem has been re-proved or numerically instantiated here. The sharpness examples and the proof of Theorem~\ref{thm:rational} do not depend on those inputs.
+
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{4pt}\setlength{\parsep}{0pt}
+\bibitem{Lesnick} M. Lesnick, \href{https://arxiv.org/abs/1206.1365}{Multidimensional interleavings and applications to topological inference}, Stanford PhD thesis, 2012, Section 2.11.
+\bibitem{MM} K. Meehan and D. Meyer, \href{https://arxiv.org/abs/1710.02858}{An isometry theorem for generalized persistence modules}, Proposition 37.
+\bibitem{Meyer} D. Meyer, \href{https://homepage.divms.uiowa.edu/~fbleher/CGMRT2019/Slides/Meyer2019Slides.pdf\#page=33}{Tracking the variety of interleavings}, CGMRT 2019 slides, p.~33.
+\bibitem{ALMN} O. Acharya, S. Li, D. Meyer and J. Noory, \href{https://arxiv.org/abs/2010.13199}{Tracking the variety of interleavings}, 2020, Sections 2, 4--6.
+\bibitem{Chevalley} The Stacks Project, \href{https://stacks.math.columbia.edu/tag/054K}{Chevalley's theorem}, Tag 054K.
+\bibitem{KM} W. Kim and F. M\'emoli, \href{https://arxiv.org/abs/1810.11517}{Generalized persistence diagrams for persistence modules over posets}.
+\bibitem{RH} The Stacks Project, \href{https://stacks.math.columbia.edu/tag/0C1B}{Riemann--Hurwitz}, Tag 0C1B.
+\bibitem{Hyperbolic} C. McMullen, \href{https://abel.math.harvard.edu/~ctm/home/text/class/harvard/275/rs/rs.pdf}{Riemann surfaces, dynamics and geometry}, course notes, Section 2.1.
+\bibitem{Vojta} P. Vojta, \href{https://swc-math.github.io/aws/1998/98Vojta.pdf}{A more general abc conjecture}, 1998, Conjecture 2.3.
+\bibitem{VojtaInput} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/paper.pdf}{Vojta's conjecture and strong Bombieri--Lang}, preprint dated 11 December 2026, Theorem A and the removal of exceptional points in Corollary 1.1.
+\bibitem{HP} P. Habegger and J. Pila, \href{https://arxiv.org/abs/1409.0771}{O-minimality and certain atypical intersections}, Section 3.2.
+\bibitem{Suth} A. V. Sutherland, Elliptic Curves, MIT 18.783, 2022, \href{https://math.mit.edu/classes/18.783/2022/LectureNotes19.pdf}{Lecture 19} and \href{https://math.mit.edu/classes/18.783/2022/LectureNotes20.pdf}{Lecture 20}.
+\bibitem{ZPInput} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Effective-Zilber-Pink-for-mixed-Shimura-varieties-December-11-2026/paper.pdf}{Effective Zilber--Pink for mixed Shimura varieties}, preprint dated 11 December 2026, Theorems 1.1--1.2, Section 6.3 and Proposition 6.8.
+\bibitem{Pink} R. Pink, \href{https://people.math.ethz.ch/~pink/ftp/AOMMML.pdf}{A common generalization of the conjectures of Andr\'e--Oort, Manin--Mumford, and Mordell--Lang}, 2005, Conjecture 1.3.
+\bibitem{DO} C. Daw and M. Orr, \href{https://arxiv.org/abs/2208.06338}{Zilber--Pink in a product of modular curves assuming multiplicative degeneration}, Theorem 1.3.
+\bibitem{BLP} Y. Bilu, F. Luca and A. Pizarro-Madariaga, \href{https://arxiv.org/abs/1410.1806}{Rational products of singular moduli}, Tables 1--2.
+\bibitem{Chou} M. Chou, \href{https://arxiv.org/abs/1711.00412}{Torsion of rational elliptic curves over the maximal abelian extension of $\QQ$}, Theorem 2.1, for the classical classification of rational cyclic isogeny degrees.
+\bibitem{Serre} The Stacks Project, \href{https://stacks.math.columbia.edu/tag/0E3C}{global generation on curves}, Tag 0E3C, and \href{https://stacks.math.columbia.edu/tag/01XO}{ample bundles and vanishing}, Tag 01XO\@.
+\end{thebibliography}
+\end{document}

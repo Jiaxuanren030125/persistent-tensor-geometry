@@ -1,0 +1,656 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={What survives normalized stabilization?}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad STABILIZATION \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries What survives normalized stabilization?\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+\newcommand{\di}{d_{\mathrm I}}
+\newcommand{\D}{\mathsf D}
+\newcommand{\Db}{\overline{\mathsf D}}
+\newcommand{\mass}{\mathsf m}
+\newcommand{\cost}{\mathsf K}
+\newcommand{\wt}{\mathsf w}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\diff}{\smallsetminus}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\dd}{\mathrm d}
+\begin{abstract}
+We study interleaving distance versus the mass cost of adjoining a common summand, normalized over repeated copies. On a common grid we give a sharp lower bound charging the dimension of every unmatched summand in every cell. On arbitrary grids we obtain an inverse estimate with a square root of the number of distinct ranks along the centred windows at one point, maximized over points of just one input. A separate resampling argument improves the dependence on a one-sided fibre bound to a logarithm. A further estimate has no dependence on total fibre dimension if one input splits into summands with bounded fibre dimensions. We also give a planar obstruction. Even for a genuine interleaving of repeated modules with one common auxiliary, the total sampled rank loss at a nonisomorphic observation can stay bounded as the repetition count grows. The subsequent paper \texttt{DirectInverse} removes the growth loss by tracking whole time intervals.
+\end{abstract}
+
+\section{Definitions and conclusions}
+
+Fix any field $k$ and $d\ge1$. Our modules are pointwise finite-dimensional functors on the coordinate order of $\R^d$, of bounded support and constant on a finite left-closed rectangular grid. We use $p+t=p+t\one$, write $X[p,q]$ for structure arrows and denote a direct sum of $j$ copies by $jX$. An $h$-interleaving uses natural transformations $f\colon X\to Y[h]$ and $g\colon Y\to X[h]$ with both composites equal to structure arrows through $2h$. The infimal such $h$ is $\di(X,Y)$. Write
+\[
+ E_tX(p)=\im X[p-t,p+t],\qquad r_X(p,t)=\dim E_tX(p),
+ \qquad \mass(X)=\int_{\R^d}\dim X(p)\,\dd p.
+\]
+The maps on images come from commuting squares. For $h>0$, let $\cost_h(M,N)$ be the infimum of $\mass(Z)$ over all $Z$ in the category with $M\oplus Z$ and $N\oplus Z$ $h$-interleaved. We use the definitions and existence of limits from \cite[Sections 1--4]{R2},
+\[
+ \D(M,N)=\lim_{h\downarrow0}h\cost_h(M,N),
+ \qquad \Db(M,N)=\inf_{j\ge1}\D(jM,jN)/j.
+\]
+We recall a useful consequence. If the same $Z$ works at delay $e$ with $j$ copies, it works at delay $le$ with $lj$ copies, by changing $j$ summands at a time and using the same auxiliary at the next step. We may increase a delay by structure maps. Taking $l=\lfloor h/e\rfloor$, then $e\downarrow0$, gives
+\begin{equation}\label{fixed}
+ h\inf_{j\ge1}\cost_h(jM,jN)/j\ \le\ \Db(M,N).
+\end{equation}
+No restriction on $Z$ other than membership in the category enters below.
+
+For finite diagrams $A,B$ on the same quiver let $A\diff B$ denote the direct sum remaining in $A$ after cancelling all common indecomposable copies by Krull--Schmidt. Put
+\[
+ w_v(A,B)=\max\{\dim(A\diff B)_v,\dim(B\diff A)_v\},
+ \qquad \wt(A,B)=\max_v w_v(A,B).
+\]
+We also use this notation for quivers with finitely supported representations by restricting to their joint support. In a finite rectangular grid $A$ and $B$ stand for the two diagrams on cells, with zero cells included in a finite bounding rectangle. Such diagrams preserve and reflect the direct sum decompositions of their step extensions.
+
+\begin{theorem}[A sharp grid estimate]\label{grid}
+On a common finite grid with all finite cell side lengths at least $\rho>0$, let $\ell_{vi}$ be the lengths in cell $v$. Then
+\begin{equation}\label{gridbound}
+ \Db(M,N)\ \ge\
+ \sum_v w_v(A,B)\int_0^{\rho/2}\prod_{i=1}^d(\ell_{vi}-2u)\,\dd u
+ \ \ge\ \frac{\rho^{d+1}}{2(d+1)}\sum_v w_v(A,B).
+\end{equation}
+At finite delay $e>0$ and every integer $j\ge1$ one has
+\begin{equation}\label{finitegrid}
+ \frac{\cost_e(jM,jN)}{j}\ge
+     \sum_v w_v(A,B)\!
+     \sum_{\substack{l\ge1\\2le<\rho}}
+        \prod_{i=1}^d (\ell_{vi}-2le).
+\end{equation}
+On a uniform grid of side $\rho$, both bounds are exact whenever the remaining summands after cancellation are indicators of individual cells.
+\end{theorem}
+
+On arbitrary grids the following statements use $\delta=\di(M,N)>0$.
+\begin{theorem}[One input suffices]\label{main}
+The following bounds hold separately.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $M$ becomes a direct sum of modules each with fibre dimensions at most $b$ over some field extension of $k$, then
+\[
+ \Db(M,N)\ \ge\ 
+ \frac{\delta^{d+1}}{2d(d+1)b}.
+\]
+In particular $b=1$ works for interval-decomposable $M$. There is no bound on the total dimension or number of summands, or any decomposition hypothesis on $N$.
+\item Choose $a\ge0$ and $s>0$ such that $2a+3s<\delta$. Let
+\[
+ R=\sup_{p\in\R^d}
+     \#\{r_M(p,t):a\le t\le a+s/2\}.
+\]
+Then
+\begin{equation}\label{plateaubound}
+ \Db(M,N)\ \ge\ \frac{s^{d+1}}{\sqrt{32(d+1)R}}.
+\end{equation}
+For $\dim M(p)\le r$ everywhere this gives
+$\Db(M,N)\ge(\delta/3)^{d+1}/\sqrt{32(d+1)(r+1)}$.
+The estimate with $R$ also permits arbitrarily large rank jumps.
+\end{enumerate}
+\end{theorem}
+
+The strongest dependence on a large fibre bound comes from Theorem~\ref{log}. For a bound $r\ge1$ on the fibres of just $M$ it gives
+\[
+           \frac{d^d\,\delta^{d+1}}{(d+1)^{d+1}\big(192(1+\lfloor\log_2 r\rfloor)+24\big)}
+                       \le\Db(M,N).
+\]
+Take $a=0$, $g=dL/(d+1)$ and $s=2L/(3(d+1))$ in \eqref{logone} and let $L\uparrow\delta$. The result uses repeated restrictions and cancellations on quivers with a continuous time variable at every vertex. The number of rank changes, even on a single side of each window, can replace the maximum rank. This logarithmic loss is not proved optimal.
+
+The grid and one-input estimates use different information. A single interleaving is tested at a positive delay where a window of $M$ has stable rank. A second test at infinitesimal delay distinguishes a small surviving summand by a composition pairing. Their combination yields the square root in \eqref{plateaubound}. Section~\ref{iter} gives an iterative improvement at large ranks. Section~\ref{obstruction} shows that the dependence on size in the second test is necessary at an individual observation. These assertions concern the normalized cost. They do not imply stability for matching whole indecomposable decompositions.
+
+\begin{remark}
+The bounds in Theorems~\ref{main} and~\ref{log} also hold using their hypotheses on the pair remaining after cancelling arbitrary common summands over $k$. The normalized cost is unchanged by \cite[Sections 2--4]{R2}, and adding common summands can only decrease interleaving distance. Thus the original $\delta$ can still be used. This observation covers arbitrarily complicated common modules even if they violate every size bound in the statements.
+\end{remark}
+
+\section{Splitting at a stable window}
+
+\begin{proof}[Proof of Theorem~\ref{grid}]
+Take a comparison of $jM\oplus Z$ and $jN\oplus Z$ at delay $e>0$. Choose one point per axis interval and take their Cartesian product with vertices $p_v$. If every chosen point has distance greater than $le$ from its interval endpoints, the comparison on $lj$ copies at delay $le$ gives a diagram factorization
+\[
+ ljA\ \longrightarrow\ ljB\oplus (Z(p_v))_v\
+ \longrightarrow\ ljA
+\]
+of the identity. Indeed start at $p_v-le$, compare at $p_v$, return at $p_v+le$ and project to the original copies. Each collection of grades has the original comparison order. Thus $ljA$ is a direct summand of the middle diagram. Reversing the roles and applying Krull--Schmidt gives $\dim Z(p_v)\ge lj w_v(A,B)$.
+
+Fix a cell $v$ and any interior point $p$ of it. Use its coordinates on the corresponding axis intervals and midpoints elsewhere. Then all integers $l\ge1$ with $le<\min(\rho/2,\operatorname{dist}_\infty(p,\partial v))$ are allowed. For almost every $p$, the largest such $l$, with zero allowed, equals the sum of the indicators of the inner cells obtained by removing margins $le$ with $2le<\rho$. The choices for different $p$ need not coincide. Integrate over the cells and infimize over $Z$ to get \eqref{finitegrid}. Multiplication by $e$ and passage to the Riemann integral give \eqref{gridbound}.
+
+For equality on the uniform grid, each cell with unmatched summands carries them on only one side. Against zero the auxiliary given by successive erosions of one cell has mass $\sum_{l\ge1}(\rho-2le)_+^d$ by \cite[Section 6]{R2}. Sum these comparisons including each copy, and use the identity comparison on common terms. This achieves the finite lower bound and hence its limit.
+\end{proof}
+
+For later use, allow a quiver of centres $p_v$ with radii $t_v\ge h$. On each arrow $v\to w$ require $p_v\pm t_v\le p_w\pm t_w$ for both signs. Write $A_X$ for the diagram with values $E_{t_v}X(p_v)$ and maps induced by the arrows on endpoints. Changing every radius by $u$ produces $A_X^u$ when the new radii are nonnegative.
+
+\begin{lemma}[A one-sided splitting]\label{split}
+Assume at every vertex
+\[
+       r_M(p_v,t_v-h)=r_M(p_v,t_v+h).
+\]
+For an $h$-interleaving of $jM\oplus Z$ and $jN\oplus Z$, the diagram $jA_M$ is a direct summand of $jA_N\oplus A_Z$. Moreover
+\begin{equation}\label{spl}
+        j w_v(A_M,A_N)\ \le\ r_Z(p_v,t_v-h)\quad\text{for every }v .
+\end{equation}
+\end{lemma}
+\begin{proof}
+At a vertex put $l=p_v-t_v$, $u=p_v+t_v$. The four images in $M$ with left endpoint $l\pm h$ and right endpoint $u\pm h$ all have the same rank as $\im M[l,u]$. For fixed right endpoint the images are equal and right transports are isomorphisms between them. All identifications are natural along the selected arrows. Identify $jA_M$ first with $\im jM[l-h,u-h]$. Applying $f_{u-h}$ maps this into $jA_N\oplus A_Z$, by naturality from $l-h$. Now $g_u$ followed by projection to $jM$ lands in $\im jM[l+h,u+h]$ by naturality from $l$. Their composite is the isomorphism of images by the return through $2h$. This proves the splitting.
+
+Write $a_v=\dim(A_M\diff A_N)_v$ and $b_v=\dim(A_N\diff A_M)_v$. The splitting forces $ja_v\le r_Z(p_v,t_v)$. The longer arrow in $jN\oplus Z$ from $l$ to $u$ factors through the shorter arrow in $jM\oplus Z$ from $l+h$ to $u-h$. Taking ranks gives
+\[
+ j(b_v-a_v)\le r_Z(p_v,t_v-h)-r_Z(p_v,t_v).
+\]
+Together these prove \eqref{spl}.
+\end{proof}
+
+
+\section{Ranks with a controlled number of copies}
+
+Let $P$ be a finite acyclic quiver with at most $D$ arrows entering or leaving each vertex, counting each direction separately, $D\ge1$. A test is the rank of a natural block matrix
+\begin{equation}\label{test}
+  L_X\colon \bigoplus_v X_v^{a_v}\longrightarrow
+                 \bigoplus_v X_v^{b_v}
+\end{equation}
+whose entries are linear combinations of maps along directed paths, including identities. Its width is $\max_v\max(a_v,b_v)$. A test is additive and monotone under subquotients. For a subdiagram restrict the source and embed the target. For a quotient project the target and use surjectivity on the source. Thus under passage to a subquotient $Y$ the rank loss of a width $c$ test is at most
+\begin{equation}\label{lip}
+                  c\sum_v(\dim X_v-\dim Y_v).
+\end{equation}
+For a subdiagram one charges only the source and for a quotient only the target. This avoids adding the two multiplicities at a vertex.
+
+\begin{lemma}[Detecting a summand]\label{pair}
+Let $T$ be a nonzero indecomposable with $n_v=\dim T_v\le b$. There are two tests of width at most $Db$ whose difference on every $X$ is
+\[
+ \dim_k(\End(T)/\rad\End(T))\,m_T(X),
+\]
+where $m_T$ is the multiplicity of $T$. Relations on the quiver may be imposed throughout.
+\end{lemma}
+\begin{proof}
+Take a nonzero linear functional on the residue division algebra of $T$. Pull it back to $\End(T)$ and extend to $\ell$ on $\bigoplus_v\End_k(T_v)$. The pairing
+\[
+                   (f,g)\longmapsto\ell(gf),
+ \qquad f\in\Hom(T,X),\quad g\in\Hom(X,T)
+\]
+has the stated rank. Indeed a composite through another indecomposable cannot be a unit, by splitting. Nonunits of the finite-dimensional local ring $\End(T)$ form its radical. On a copy of $T$ multiplication followed by the functional is nondegenerate on the residue division algebra, because multiplication by any nonzero residue is bijective. The pairing splits across the summands.
+
+Let $P_X$ be the equations for $\Hom(T,X)$, with components
+\[
+ P_X\colon\bigoplus_v\Hom_k(T_v,X_v)
+  \longrightarrow \bigoplus_{a:v\to w}\Hom_k(T_v,X_w),
+ \quad f\longmapsto(X_a f_v-f_wT_a)_a .
+\]
+Let $Q_X$ be the corresponding equations for $\Hom(X,T)$. Then $P_X$ and $Q_X^\vee$ have entries of the required kind. On the ambient vertex spaces let $H_X$ be the matrix of the pairing using $\ell$, a scalar block matrix on each $X_v$. The two matrices
+\[
+ \begin{pmatrix} H_X&Q_X^\vee\\ P_X&0\end{pmatrix},
+ \qquad
+ \begin{pmatrix} 0&Q_X^\vee\\ P_X&0\end{pmatrix}
+\]
+give the rank difference in the statement. In fact after projecting off the lower rows, the first rank is $\rk P_X$ plus the dimension of the sum of $\im Q_X^\vee$ and $H_X(\ker P_X)$. The quotient by $\im Q_X^\vee$ restricts functionals to $\ker Q_X$.
+
+To reduce the size let $g_v$ be the codimension in $T_v$ of the sum of the incoming images, and $c_v$ the dimension of the intersection of the outgoing kernels. In $P_X$ the constant block at $v$ has $n_v-g_v$ identity pivots on $X_v$, by the incoming images. In $Q_X^\vee$ it has $n_v-c_v$ such pivots by the outgoing kernels. Eliminate both groups in each matrix. Acyclicity ensures that all nonconstant blocks go strictly forward in a topological ordering. The selected pivots from the two blocks form a triangular invertible matrix after ordering the two groups and the vertices. Its inverse uses scalar blocks and paths. Schur complementation therefore preserves the form~\eqref{test} and removes the same rank from both matrices.
+
+Unless $T$ is a vertex simple, $g_v+c_v\le n_v$. Otherwise a line in the outgoing kernels outside the incoming span would split off a vertex simple. We have removed $2n_v-g_v-c_v\ge n_v$ copies at $v$ from each side. Before elimination the two multiplicities were $n_v+\sum_{v\to w}n_w$ and $n_v+\sum_{w\to v}n_w$, so each is now at most $Db$. For a vertex simple these bounds follow directly from the original blocks and the absence of loops.
+\end{proof}
+
+\begin{remark}
+Multiplicity formulas using almost split sequences and Hom dimensions appear in \cite[Theorem 3.4 and Remark 3.5]{ANY} over an algebraically closed field. For interval summands of arbitrary finite-poset modules, \cite[Theorem 3.27]{AL} gives a block-rank formula using the structure maps. Our calculation uses a functional on the residue division algebra and keeps track of the number of copies at each vertex after elimination. These counts allow integration even if the number of overlapping summands is unbounded.
+\end{remark}
+
+For any two different finite diagrams $A,B$ there is a distinguishing test of width at most $D\wt(A,B)$, by choosing a surviving indecomposable in Lemma~\ref{pair}. If all indecomposables of $A$ have maximum dimension at most $b$, width $Db$ suffices even for unrestricted $B$. Indeed either some multiplicity occurring in $A$ differs, or $B$ has $A$ as a proper direct summand and an identity block at a vertex distinguishes them.
+
+\section{Integrating tests that vary with the observation}
+
+For $z\in[0,s)^d$ put $p_v=z+sv$, $v\in\Z^d$. Consider any of the quivers of these centres below with all arrows respecting both window endpoints, possibly with variable radii. The same inequalities of endpoints hold when every radius is increased by $e$. For input $X$ set
+\[
+ \Delta_X(e)=\sum_v\big(r_X(p_v,t_v)-r_X(p_v,t_v+e)\big).
+\]
+
+\begin{lemma}[Pointwise test inequality]\label{point}
+Suppose that a width $c$ test on a finite part of the quiver distinguishes $A_M$ and $A_N$. Then every $e$-interleaving of $jM\oplus Z$ and $jN\oplus Z$ satisfies
+\begin{equation}\label{pointineq}
+           \frac1c\ \le\ \Delta_M(e)+\Delta_N(e)+\frac{\Delta_Z(e)}j.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Suppose the test $L$ is larger on $A_M$. The longer arrows in $jM\oplus Z$ factor naturally through the shorter arrows in $jN\oplus Z$, by the interleaving. This gives
+\[
+  jA_M^e\oplus A_Z^e\ \preceq\ jA_N\oplus A_Z,
+\]
+where $\preceq$ denotes being a subquotient. Indeed take the image after the first two arrows in the factorization and then its image under the last arrow. Also $A_X^e\preceq A_X$ by the same argument using only structure maps. Additivity, monotonicity and integrality give
+\[
+ j\le j(L(A_M)-L(A_N))
+ \le j(L(A_M)-L(A_M^e))+L(A_Z)-L(A_Z^e).
+\]
+Apply \eqref{lip}, using all vertices to bound the loss on the chosen finite part. The other order of the test values uses $N$ in place of $M$.
+\end{proof}
+
+The lattice integrates dimension with no overlap. More precisely, if the conditional law of each $t_v$ for fixed $z$ has density bounded by $K$ on $[0,\infty)$, then
+\begin{equation}\label{unfold}
+  \int_{[0,s)^d}\E[\Delta_X(e)\mid z]\,\dd z
+       \le Ke\mass(X).
+\end{equation}
+For fixed $p$ integrate the rank drop in the radius over the positive line. It telescopes to the integral from $0$ to $e$, at most $e\dim X(p)$. Summing and integrating in $z$ proves the inequality. No independence is needed. All the choices below are measurable. For bounded radii and fixed spacing only finitely many relevant vertices occur on bounded supports, and the sample classes and their multiplicities are constant on finitely many cells given by endpoint cuts. In particular we never need a measurable choice of a distinguishing test.
+
+\begin{proof}[Proof of Theorem~\ref{main}\textup{(i)}]
+Take a common radius $t$ at all centres, with the usual lattice order and its cover quiver. If the two sample diagrams are isomorphic then $\delta\le s+2t$. Indeed round $p+t$ up coordinatewise to $q(p)$ on the lattice, transport from $M(p)$ through $E_tM(q(p))$, use the isomorphism, and continue from the other image to $N(p+s+2t)$. Reverse using the inverse. Rounding is monotone, and in each return the two windows are ordered with the first ending by the start of the second. Naturality cancels the two isomorphisms, yielding the structure map.
+
+For $0<L<\delta$ take $0<t<L/2$, $s=L-2t$. Every observation differs, even after scalar extension. Indeed an isomorphism over an extension on the finite joint support would give one over a finite extension, by taking a maximal ideal in the finitely generated coordinate algebra of the isomorphism and its inverse. Restriction of scalars and Krull--Schmidt would give isomorphism over $k$. This argument concerns isomorphism of the finite samples, with no descent assumption on positive-delay interleavings. Erosion and sampling commute with scalar extension. Each summand of the extended $M$ gives a sample of fibre dimensions at most $b$, so Lemma~\ref{point} applies with $c=db$ on a sufficiently large finite box over that extension. All base-field comparisons extend and the ranks and masses are unchanged. Integrate \eqref{pointineq} first over $z$ and then over $t$. The lattice unfolds separately at each $t$ even though $s$ varies. Tonelli and the same telescoping calculation as \eqref{unfold} yield
+\[
+ \frac{L^{d+1}}{2(d+1)db}
+ \le e\big(\mass(M)+\mass(N)+\mass(Z)/j\big).
+\]
+Infimize over $Z$, send $e$ to zero for each $j$, and take the infimum over $j$. Finally let $L$ increase to $\delta$. An interval indicator has fibre dimensions at most one. This last application permits an arbitrary second module, whereas generalized rank completeness in \cite[Theorem 3.14]{KM} concerns interval-decomposable inputs.
+\end{proof}
+
+
+\section{A square-root bound from two delays}
+
+We now take $t_v$ in $[a,a+s/2]$, allowing each vertex to make its own choice. On the lattice use just the arrows
+\[
+                 v\longrightarrow v+\one,\qquad
+                 v\longrightarrow v+\one+e_i\quad(1\le i\le d),
+\]
+where $e_i$ is a coordinate unit vector. Both endpoints of the windows increase along each arrow. These quivers are acyclic with at most $d+1$ incoming and $d+1$ outgoing arrows per vertex.
+
+\begin{lemma}[Sparse sampling]\label{samp}
+If the two resulting quiver representations are isomorphic for any such choices, then $\delta\le 2a+3s$.
+\end{lemma}
+\begin{proof}
+By natural image factorization, erosion by $t_v-a$ on $E_a M$ gives exactly the original image at $v$, and likewise on arrows and on $N$. Each input is $a$-interleaved with its erosion, by mapping into the image at the shifted centre and including from the image at the original centre. Thus we may prove the result with $a=0$ by applying that case to $E_a M,E_a N$ and adding $2a$.
+    
+Put $b=s/2$ and $E=2b+2s=3s$. Round $p+b$ up to $q(p)$ on the lattice. The windows at $q(p)$ and $q(p)+s$ are both inside $[p,p+E]$. Define the comparison via the first window as in the previous proof. It agrees with the comparison using the second by the arrow of increment $\one$.
+
+For a step $p\le p'$ increasing just one coordinate by at most $s$, either the rounding is unchanged or $q(p')=q(p)+se_i$. The centre $q(p')+s$ is accessible from both roundings by the listed arrows. Using it in the larger range $[p,p'+E]$ proves naturality. Every comparable pair is joined by finitely many such steps.
+
+For a return the second centre is $q(p+E)=q(p)+3s$, reached by three arrows of increment $\one$. Successive image maps compose to the map between the two windows, so conjugation by the isomorphism gives the required return.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}\textup{(ii)}]
+Put $L=s/2$ and $h=L/(4R)$. At each $p_v$ choose the radius uniformly from the subset of $[a+h,a+L-h]$ with equal ranks of $M$ at the two neighbouring radii $t_v\pm h$. That subset has length at least $L-2hR=L/2$. Indeed the rank is decreasing, so at most $R-1$ jump locations need to be avoided apart from the two endpoint margins. Values at isolated endpoints do not affect length.
+
+Write $\int$ temporarily for integration over $z\in[0,s)^d$ of the conditional expectation in the radii. Its total mass is $s^d$. Set $W=\wt(A_M,A_N)$. By Lemma~\ref{samp} we have $W\ge1$ throughout. For a comparison at delay $h$ Lemma~\ref{split} gives
+\[
+             jW\le\sum_v\dim Z(p_v).
+\]
+Integration and \eqref{fixed} give $h\int W\le\Db(M,N)$, since the right side integrates to the mass of $Z$ before division by $j$.
+
+For a separate comparison at delay $e$ take a test of width at most $(d+1)W$ by Lemma~\ref{pair}. Equations \eqref{pointineq} and \eqref{unfold}, with $K=2/L$, give
+\[
+ \int\frac{1}{W}
+   \ \le\ \frac{2(d+1)}{L}e\big(\mass(M)+\mass(N)+\mass(Z)/j\big).
+\]
+As before, taking the infimum in $Z$, the small-delay limit, then the infimum in $j$ replaces the last cost by $\Db(M,N)$. Cauchy--Schwarz now gives
+\[
+ s^{2d}\ \le\ \int W\,\int\frac{1}{W}
+      \ \le\ \frac{2(d+1)}{hL}\Db(M,N)^2 .
+\]
+Substitute $h$ and $L$. The fibre estimate follows by taking $a=0$, $R\le r+1$ and $s\uparrow\delta/3$.
+\end{proof}
+
+\begin{corollary}[Rank-free local control]\label{local}
+If one input is carried on a grid of minimum finite spacing $\rho>0$, then for $\delta<3\rho$ one has
+\[
+       \Db(M,N)\ge
+       \frac{(\delta/3)^{d+1}}{\sqrt{32(d+1)(2d+1)}} .
+\]
+\end{corollary}
+\begin{proof}
+For $a=0$ and $s<\rho$ each endpoint coordinate can encounter at most one cut as the radius traverses $[0,s/2]$. The rank is decreasing and constant between the cut events. If simultaneous cuts occur, the half-open convention can give an intermediate value at the common event, still accounting for at most one change per crossing coordinate. Hence $R\le2d+1$ and the claim follows by increasing $s$ to $\delta/3$.
+\end{proof}
+
+\begin{corollary}[Energy and mass]\label{energy}
+Let $\lambda(M)=\int_0^\infty \mass(E_uM)\,\dd u$. With constants depending only on $d$ one has
+\[
+ \Db(M,N)\ \gtrsim_d\
+ \frac{\delta^{d+1}}{\sqrt{1+\lambda(M)/\delta^{d+1}}},
+ \qquad
+ \Db(M,N)\ \gtrsim_d\
+ \frac{\delta^{d+1}}{\sqrt{1+\mass(M)/\delta^d}}.
+\]
+\end{corollary}
+\begin{proof}
+Use $a=\delta/8$, $s=\delta/5$. If $r_M(p,a)=r$, then $r_M(q,u)\ge r$ whenever $\|q-p\|_\infty+u\le a$, by factorization. Thus $\lambda(M)\ge 2^dr a^{d+1}/(d+1)$ and $\mass(M)\ge(2a)^d r$. Apply Theorem~\ref{main} with $R\le1+\sup_p r_M(p,a)$.
+\end{proof}
+
+\begin{remark}
+The proof gives a criterion using the length of the good set of radii, even if the number of rank changes is large. If that length is at least $\eta$ at each centre for a fixed $h>0$ with both neighbouring radii still in $[a,a+s/2]$, the same proof yields $\Db\ge s^d\sqrt{h\eta/(d+1)}$. The rank-free conclusion of Corollary~\ref{local} is local in the spacing of just one endpoint.
+\end{remark}
+
+
+\section{A genuine pointwise obstruction in the plane}\label{obstruction}
+
+Following \cite{Hilbert}, for spacing $s$, phase $z$ and radius $t$ define the loss of a comparison of $X,Y$ at delay $h$ by
+\begin{equation}\label{loss}
+  \mathcal L_{s,z,t}(X,Y;h)=
+   \sum_{p\in z+s\Z^2}
+     \big(r_X(p,t)-r_Y(p,t+h)+r_Y(p,t)-r_X(p,t+h)\big).
+\end{equation}
+Each of the two cross differences is nonnegative by factorization.
+
+\begin{theorem}[Failure of a loss bound proportional to the copy count]\label{failure}
+For every $j\ge2$ and every field there are planar bounded grid modules $M,N$ with $\di(M,N)=3$. For every $0<h\le1$ there is a common auxiliary $Z_h$ and a comparison
+\[
+             X=jM\oplus Z_h\simeq_h jN\oplus Z_h=Y.
+\]
+For $s=11/4$ there is an open set of phases and radii with $s+2t<3$ where the samples of $E_tM,E_tN$ are nonisomorphic but $\mathcal L_{s,z,t}(X,Y;h)=4$. This open set is independent of $j,h$. The maximum fibre dimension of either original endpoint is $8j-2$.
+\end{theorem}
+
+We first construct two pairs of linear maps over the given field. For $a\ge0$ let $P_a$ denote the Kronecker representation with source $k[x,y]_{a-1}$, sink $k[x,y]_a$ and arrows multiplication by $x$ and $y$. The subscript is homogeneous degree and negative degree means zero. Put $n=2j$ and
+\[
+                 A=P_{n-1}^{\oplus2},\qquad B=P_{n-2}\oplus P_n.
+\]
+They have the same source and sink dimensions $2n-2$ and $2n$, respectively. They are not isomorphic. For example, a map $P_n\to P_a$ must send the ordered monomials $x^{n-i}y^i$ to $x^{n-i}y^i f$ with $f$ homogeneous of degree $a-n$. The consecutive images satisfy $y u_i=x u_{i+1}$, and the source map is forced by the two arrows. Thus $\dim\Hom(P_n,A)=0$ and $\dim\Hom(P_n,B)=1$.
+
+\begin{lemma}[One row after repetition]\label{row}
+One can identify the sources of $jA,jB$ and their sinks so that the first arrows are equal and the second arrows differ by rank one.
+\end{lemma}
+\begin{proof}
+Write either sum as $\bigoplus_{i=1}^nP_{a_i}$ and put $c_i=n-a_i$. Then $c_i\ge0$ and $\sum_i c_i=n$. A map to $P_n^{\oplus(n-1)}$ on both source and sink is
+\[
+     (f_i)_{i=1}^n\ \longmapsto\
+      (y^{c_i} f_i-x^{c_{i+1}} f_{i+1})_{i=1}^{n-1}.
+\]
+The kernel in polynomial tuples consists of multiples of
+\[
+                g_i=y^{\sum_{l<i}c_l}x^{\sum_{l>i}c_l}.
+\]
+Indeed the recurrences give a common rational multiple, and the first and last coefficients have no common nonconstant divisor. Since $\deg g_i=a_i$ the map is injective at the source and has a one-dimensional kernel at the sink. Dimensions give a source isomorphism and a sink surjection.
+
+Identify both sources with that of the target. In each sink the image of multiplication by $x$ misses the kernel line since the last component of $g$ is a power of $y$. Choose a section of the sink surjection agreeing on the first arrow with its prescribed lift, and identify the kernel lines. This identifies the first arrows and makes the difference of the second arrows land in a single line. The difference cannot vanish by Krull--Schmidt and $A\not\simeq B$.
+\end{proof}
+
+Use the four labelled subspaces in a source plus sink,
+\[
+     U\oplus0,\quad 0\oplus V,\quad
+     \operatorname{graph}(x),\quad \operatorname{graph}(y)
+                           \qquad\text{in } U\oplus V .
+\]
+An ambient isomorphism preserving these labels is exactly an isomorphism of the two-arrow representations. Denote the subspaces of $A,B$ by $A_i,B_i$ for $i=0,1,2,3$. In the common ambient space $H$ of their $j$-fold repeats write $L_i=jA_i$, $K_i=jB_i$, with the identifications of Lemma~\ref{row}. Set $D_i=L_i\cap K_i$ and $C_i=L_i+K_i$. The first three pairs coincide, and $D_3$ has codimension one in each of $L_3,K_3$.
+
+\begin{proof}[Proof of Theorem~\ref{failure}]
+Use $s=11/4$, anchors $b_i=2s(i,3-i)$, and a common cap at either coordinate $10s$. Beyond the cap all fibres are zero. Below it take the sum of the contributions of all active anchors $b_i\le p$. An active anchor contributes $A_i$ to $M$ and $B_i$ to $N$ while
+\[
+                   u=\max_l(p_l-b_{i,l})<3,
+\]
+and the full respective ambient spaces from $u=3$ onward. Use inclusions below the cap. Two simultaneous activations already give full spaces since $2s>3$. All data are on a finite grid.
+
+At any delay below three, the forward comparison on the original pair must be invertible at $p_*=(6s,6s)$ by the return there. Naturality from the anchors forces this map to carry $A_i$ into $B_i$ for every $i$, hence onto by dimension. This contradicts the four-subspace description. At delay three any ambient isomorphism and its inverse restrict to a comparison, using zero if the target is beyond the cap. Every active source reaches the full region or exits, so naturality and the returns follow.
+
+Choose lines $L',K'$ complementary to $D_3$ inside $L_3,K_3$ respectively. Their images in $C_3/D_3$ are independent. On the same anchors define a family $P_w$ in $H$ for $0\le w\le3$. The first three anchors are unchanged from $jM$. At the last anchor, before the full space at $u=3$, use
+\[
+                     D_3+\mathbf{1}_{u\ge w} L'
+                          +\mathbf{1}_{u\ge3-w} K'.
+\]
+Then $P_0=jM$ and $P_3\simeq jN$. The two moving thresholds shift by at most $|w-w'|$ between $P_w,P_{w'}$. Hence ambient identities with zero past the cap give an interleaving at that delay. Subdivide at all $ih$ with $0<ih<3$, and take $Z_h$ to be the sum of all intermediate $P_{ih}$. Adding the successive comparisons at delay $h$ and permuting summands gives the stated comparison.
+
+Take $\|z-(3/2,3/2)\|_\infty<1/32$ and $0<t<1/16$. Both windows lie far enough from the activation and cap cuts that no lattice centre changes its active list or exits under either window. In each anchor coordinate the offsets of successive centres around its cut are near $-5/4,3/2,17/4$. The lower offset stays negative and the higher offset stays above three even with perturbation $1+t$. Thus only the four centres $b_i+z$ can change a sampled rank. For $M,N$ the ranks are unchanged at both radii. In $Z_h$ only $b_3+z$ can give a drop. Put $u=\max(z_1,z_2)$. All long-window starts and ends lie in the active region with offset between zero and three. Because the maps there are inclusions, losses count the moving thresholds in
+\[
+                        (u-t-h,u-t]\subset(0,3).
+\]
+There is exactly one threshold $ih$ and exactly one threshold $3-ih$ in this interval. Each contributes one, including when the two coincide. Hence $Z_h$ loses two. The original dimensions agree and \eqref{loss} is four. The four central fibres and the common upper fibre at $p_*+z$ recover the labelled subspaces, so the original samples are nonisomorphic. Also $s+2t<3$.
+\end{proof}
+
+\begin{corollary}[Linear width is necessary at a single observation]\label{nowidth}
+For the two original samples $U,V$ above, every additive real invariant $F$ monotone under subquotients with drop at most $c$ per unit of lost total dimension satisfies
+\[
+                         |F(U)-F(V)|\le c/j .
+\]
+In particular an integer-valued distinguishing test needs $c\ge j$.
+\end{corollary}
+\begin{proof}
+In the common coordinates of Lemma~\ref{row}, the repeated sample diagrams $jU,jV$ have a common subdiagram of codimension one, using $D_3$ at the sole differing vertex. Both values belong to the same interval of length $c$. Divide by $j$.
+\end{proof}
+
+The obstruction does not make the normalized distance small. In fact the grid in the theorem can be taken to have spacing at least $5/2$ for the two original inputs, using just the activation, full-space and cap cuts. Theorem~\ref{grid} already charges a positive multiple of $j$ since the four-subspace diagrams encode disjoint Kronecker decompositions. To see the latter directly, $\End(P_a)=k$ by the same monomial calculation. The four labels force this same endomorphism ring on the step extension, since all active fibres map by inclusions to a common full region under the cap. Thus the large unshared dimension at the common upper vertex is charged. The small loss in Theorem~\ref{failure} applies on a fixed open region of observations even as the delay tends to zero. The auxiliary cost still sees the full ambient spaces away from that region.
+
+
+\section{A contrasting case with large Jordan blocks}\label{depth}
+
+The example in Section~\ref{obstruction} uses the singular part of a matrix pencil. For comparison, Baraga\~na and Roca \cite[Theorem 3.4]{BR} bound changes of Weyr characteristics of pencils over an algebraically closed field under perturbations $uv(s)^{\mathsf T}$ with $u$ constant. Here the needed property concerns subquotients of arbitrary diagrams, and we prove it directly. We use the idea of following finite reductions of image lengths. In the different lattice setting of \cite[Definition 8.12 and Corollary 8.13]{SAC} the normalized lengths converge to rank and the defect is a torsion length. The useful operation here is taking consecutive differences before normalization. No arithmetic comparison theorem is assumed.
+
+\begin{proposition}[An integer test independent of the truncation]\label{serial}
+In \eqref{test} allow path coefficients polynomial in $u$, over any field extension $K/k$. For $e\ge1$ let $I_e$ be the image after scalar extension and reduction modulo $u^e$, with $I_0=0$. Then
+\[
+               F_e(X)=\dim_K I_e-\dim_K I_{e-1}
+\]
+is additive, integer-valued and monotone under subquotients. It satisfies \eqref{lip} with the original width, independent of $e$ and $K$.
+\end{proposition}
+\begin{proof}
+Write $R_e=K[u]/u^e$ and $\mu(U)=\dim_K U/uU=\dim_K\ker(u|_U)$ for finite $R_e$-modules. The first expression is monotone under quotients, the second under submodules. The reduction $I_e\to I_{e-1}$ is onto, with kernel $I_e\cap u^{e-1}R_e^m$ in the free target of rank $m$. This kernel is exactly the kernel of $u$ on $I_e$, proving $F_e=\mu(I_e)$. The function $\mu$ is subadditive in short exact sequences by right exactness modulo $u$.
+
+For a subdiagram the image embeds, and the quotient of the two images is a quotient of the lost free source coordinates. For a quotient diagram the kernel of the image surjection embeds in the lost free target coordinates. Since $\mu(R_e^l)=l$, subadditivity and monotonicity prove the stated bounds.
+\end{proof}
+
+\begin{example}[Four transverse subspaces]
+Take four arrows $f_i$ entering one vertex. In coordinates on $V\oplus V$, let them include the two coordinate spaces, the graph of $I$ and the graph of $S$, respectively. Assume $S$ and $S-I$ invertible. On this star a width-two matrix sends $(x_i)_{i=0}^3$ to
+\[
+ (f_0x_0+f_2x_2+f_3x_3,\quad f_1x_1+f_2x_2+(\lambda+u)f_3x_3).
+\]
+Eliminating $x_0,x_1,x_2$ leaves three identity blocks and $S-(\lambda+u)I$ up to sign. Over a splitting field, a Jordan block of size $a$ at $\lambda$ contributes $a-1$ units and a final scalar $u^a$ up to sign to the latter block, by successive unit pivots. All other blocks are invertible. Consequently
+\[
+     F_e=4\dim V-\#\{\text{Jordan blocks at }\lambda\text{ of size at least }e\}.
+\]
+This detects the full similarity class. Equality after extension implies equality over $k$, for instance by the elementary divisor classification over $k[x]$, or by restricting scalars from a common finite splitting field and cancelling multiplicities. If a second arbitrary star has identical dimensions and identical ranks for the four arrows and every pair of arrows placed side by side, its four images are also pairwise complementary. Choosing the first two as coordinates and the third as the identity graph reduces it to these same coordinates.
+
+Thus a mismatch of this kind gives \eqref{pointineq} with $c=2$ even at unbounded block size. For instance over $k$ with $\lambda\ne0,1$ compare
+\[
+         J_m(\lambda)^{\oplus2}
+             \quad\text{and}\quad J_{m-1}(\lambda)\oplus J_{m+1}(\lambda)
+              \qquad(m\ge2).
+\]
+All generalized ranks on connected subposets of the star are identical. With at least two leaves the intersection of the images is zero, and the one-leaf and singleton ranks agree by dimension. All tests in the displayed family at depths below $m$ agree, but the depth-$m$ values differ by one. This distinction illustrates why a large index in a test need not force a large loss constant.
+\end{example}
+
+
+
+
+
+\section{Resampling in one continuous coordinate}\label{iter}
+
+There is a stronger estimate at large ranks. We retain one time interval at every lattice vertex and compare across all pairs of times on each spatial arrow. This permits a separate change of time at each vertex after cancelling common summands.
+
+\begin{theorem}[A logarithmic estimate]\label{log}
+Let $a\ge0$, $s,g>0$ and $\delta>2a+g+3s/2$. Suppose $r\ge1$ bounds both $r_M(p,a)$ and $r_N(p,a)$ for all $p$. Put $m=1+\lfloor\log_2 r\rfloor$. Then
+\begin{equation}\label{lg}
+              \Db(M,N)\ \ge\ \frac{g^d s}{128\,m}.
+\end{equation}
+Here $s$ is the length of an auxiliary time interval and $g$ is the lattice spacing. 
+
+For a one-sided variant, let $J$ be the maximum, over all $p$, of the numbers of distinct values of the following two functions, taking the larger count.
+\[
+       u\longmapsto\rk M[p-a-u,p+a],\qquad
+       u\longmapsto\rk M[p-a,p+a+u],
+                         \qquad s/4\le u\le3s/4 .
+\]
+Put $r_*=\max(1,\lceil(J-1)/2\rceil)$ and $m_*=1+\lfloor\log_2 r_*\rfloor$. Then
+\begin{equation}\label{logone}
+                \Db(M,N)\ge \frac{g^d s}{128m_*+16}.
+\end{equation}
+Here $r_*\le\max(1,\sup_p r_M(p,a))$. No bound on the second input appears in \eqref{logone}.
+\end{theorem}
+
+\subsection{Diagrams on several time intervals}
+
+Fix a finite acyclic quiver $P$. At each vertex $v$ take a finite-step persistence module $F_v$ on $[0,L)$ with the usual half-open convention. For each arrow $v\to w$ take maps
+\[
+           F_v(u)\longrightarrow F_w(u')\qquad (0\le u,u'<L),
+\]
+even when $u>u'$. Require compatibility with all forward moves inside the source and target intervals. In particular the map from $u$ factors through any later source time and through any earlier target time. Morphisms preserve all the maps. These diagrams reduce to representations of a finite quiver with relations on any common subdivision. They admit Krull--Schmidt decomposition, since a direct summand is again constant up to isomorphism on each original step, using the restricted commuting projections. A comparison at delay $e$ is an interleaving on the interior where defined. Its maps run from $u$ to $u+e<L$. All naturality equations on internal arrows and across the quiver are required where both ends may be shifted, and both returns are required at $u+2e<L$.
+
+
+We use two elementary facts. First, we may restrict separately to finitely many disjoint half-open time intervals at each vertex, retaining the same total length $L'$ everywhere. Concatenate them by translations in their original order. This is pullback by right-continuous piecewise translations $\tau_v$ satisfying $\tau_v(t')-\tau_v(t)\ge t'-t$ for $t'\ge t$. An $e$-comparison restricts to an $e$-comparison. Compare at the old time $\tau_v(t)$ and then transport from $\tau_v(t)+e$ to $\tau_v(t+e)$. Naturality uses all pairs of times. For the return move the extra transport past the second comparison by naturality and use the old return, valid since $\tau_v(t+2e)\ge\tau_v(t)+2e$.
+
+Second, we may remove indecomposable summands on which every cross arrow vanishes when testing the cross arrows themselves. At any stage write the restricted pair as
+\begin{equation}\label{separate}
+              F=U\oplus H\oplus Q,\qquad G=V\oplus H\oplus Q',
+\end{equation}
+where $Q,Q'$ have zero cross arrows, $U,V$ have no such nonzero direct summands and no common indecomposable, and $H$ is common. Restricting further and decomposing again can be done just on $U,V$, since the discarded terms stay common or have zero cross arrows.
+
+Let $R_v(U)$ be the number of bars of the finite chain at vertex $v$, counted with multiplicity, and $R(U)=\max_v R_v(U)$. Use the earliest and latest steps of each chain. Let $b_v(U)$ be the rank of the incoming map from the direct sum of the latest spaces at incoming neighbours to the earliest space at $v$. Let $a_v(U)$ be the rank of the outgoing map from the latest space at $v$ into the sum of the earliest spaces at outgoing neighbours.
+
+\begin{lemma}[Counting bars by cross arrows]\label{barcount}
+If $U$ has no nonzero direct summand with zero cross arrows then
+\[
+                        R_v(U)\le a_v(U)+b_v(U).
+\]
+\end{lemma}
+\begin{proof}
+All cross arrows factor through the latest source and earliest target. Therefore any vertical bar meeting neither end of its chain splits off with zero cross arrows. Let $T\colon B\to D$ be the vertical map from the earliest to the latest space at $v$. Let $W\subseteq B$ be the incoming image and $K\subseteq D$ the outgoing kernel.
+
+We claim $K\subseteq\im T$. Otherwise, in an interval decomposition choose a vector $x\in K$ with a nonzero coefficient on a bar born after the initial step. Among its nonzero coefficients choose one with latest birth. The bar starting at this birth and reaching the end maps to the vertical chain by the corresponding combination of the bars carrying $x$. Projection to the selected coordinate and rescaling gives a retraction. Both maps respect the cross arrows. Outgoing maps vanish on $x$, and incoming maps have zero projection to a bar born after the initial step. This gives a forbidden summand. By reversal and linear duality the same argument gives $\ker T\subseteq W$.
+
+In fact $K\subseteq T(W)$. Otherwise take $x\in K\setminus T(W)$, lift it to $B$ and use the lift to map a full bar into the chain. Choose a functional on $D$ killing $T(W)$ and taking $x$ to one. Composing with the maps to $D$ gives a retraction to that bar, again compatible with all cross arrows. Thus $\dim W\ge\dim\ker T+\dim K$. The number of bars is $\dim D+\dim\ker T$ since each bar meets at least one end. This proves the inequality.
+\end{proof}
+
+\subsection{Using the unused ends of the original time intervals}
+
+Suppose that the original diagrams are on $[0,s)$ and have comparisons at $e_n\downarrow0$ for $j_n$ copies after adjoining $Z_n$, with
+\[
+      \limsup_n \frac{e_n}{j_n}\,\mu(Z_n)\le C,
+      \qquad \mu(Z)=\sum_v\int_0^s\dim Z_v(u)\,\dd u .
+\]
+For the remaining argument assume $P$ is bipartite with every arrow going from a source to a sink. Every bar at a source of a residual in \eqref{separate} reaches the latest step, since an earlier death would give an isolated summand. Dually every bar at a sink meets the earliest step. At a source the outgoing map on the latest space is injective and at a sink the incoming map to the earliest space is onto, by Lemma~\ref{barcount}.
+
+Make all restrictions inside the central interval $[s/4,3s/4)$ at every vertex. No structural hypothesis is imposed on the auxiliary diagrams.
+
+\begin{lemma}[One reduction]\label{halve}
+Suppose the current residuals in \eqref{separate} have $R(U),R(V)\le R$ for an integer $R\ge1$ on the current intervals of length $L$. For $0<\eta<L$, a further restriction losing at most $\eta$ in length, followed by decomposition as in \eqref{separate}, gives residuals $U',V'$ satisfying
+\[
+              \max(R(U'),R(V'))\le\frac{8(2R+1)C}{s\eta}.
+\]
+\end{lemma}
+\begin{proof}
+At any vertex at most $2R$ internal bar endpoints occur in the two residuals together since each bar meets a prescribed end of the chain. On each resulting interval the vertical arrows are isomorphisms and bases can be chosen giving constant data. Put $\Delta=\eta/(2R+1)$. Retain the initial part of each interval rounded down in length to a multiple of $\Delta$. Less than $(2R+1)\Delta=\eta$ length is lost. Trim any excess at the end to obtain the same total length at all vertices, equal to the minimum retained length. The residual pair is now on a common grid of mesh $\Delta$, and so are its summands $U',V'$ after the new cancellation. The new discarded terms $H',Q_1,Q_2$ in \eqref{separate} can have arbitrarily fine steps.
+
+For the original auxiliary write $Z_n^*$ for its restriction by the composite of all chosen restrictions, and put $j=j_n$, $e=e_n$. The restricted comparison can be viewed as one between $j(U'\oplus Q_1)$ and $j(V'\oplus Q_2)$ with common auxiliary $Z_n^*\oplus jH'$. At every grid step sample the midpoint, and take the largest integer $l$ with $le<\Delta/2$. Repeat the comparison $l$ times using that same auxiliary, as in \eqref{fixed}. Start on the $ljU'$ summands at the midpoints minus $le$, and project onto these summands on return at the midpoints plus $le$. This factors the identity of the entire sampled $ljU'$ through the midpoint samples of
+\[
+             ljV'\oplus ljQ_2\oplus Z_n^*\oplus jH'.
+\]
+All arrows are respected since the time shifts stay within the grid steps of $U',V'$ and all pairs of cross times are available. Midpoint sampling preserves the entire decompositions of $U'$ and $V'$. By Krull--Schmidt, the sampled $ljU'$ splits off the sampled $Z_n^*\oplus jH'$ alone, since $Q_2$ has zero cross arrows. The same conclusion holds for $ljV'$.
+
+The ranks $a_v,b_v$ of the sampled auxiliary can be bounded at the ends of the \emph{original} interval. All sampled times are in $[s/4,3s/4)$. The outgoing map from the latest sample at $v$ factors through $Z_{n,v}(t)$ at every $t\in[3s/4,s)$. The incoming map to the earliest sample at $v$ factors through $Z_{n,v}(t)$ at every $t\in[0,s/4)$. Thus the sum of the two ranks for the sampled $Z_n^*$ is at most $4\mu(Z_n)/s$. The corresponding sum on $H'$ is some finite $B_v$ independent of $n$. Additivity and Lemma~\ref{barcount} give
+\[
+             lj R_v(U')\le 4\mu(Z_n)/s+jB_v.
+\]
+Multiply by $e/j$ and take upper limits. Since $le\to\Delta/2$, we obtain $R_v(U')\le8C/(s\Delta)$, and the same for $V'$. This gives the claim. The initial bound on $R(U),R(V)$ was used only to bound the joint number of cuts by $2R$ at each vertex. That cut bound alone suffices for this step.
+\end{proof}
+
+\subsection{Returning to the original diagrams}
+
+\begin{proof}[Proof of Theorem~\ref{log}]
+Set $D_X=E_a X$. For $z\in[0,g)^d$ take $p_v=z+gv$ on a large finite box of lattice indices. Use two vertices $v^-,v^+$ at each index with all arrows $v^-\to w^+$ for $v\le w$. At these vertices take time intervals $[0,s)$ with
+\[
+              F_X(v^-,u)=D_X(p_v-s+u),\qquad
+              F_X(v^+,u)=D_X(p_v+u).
+\]
+Use all structure maps between the indicated source and sink times. Every such arrow with $v\le w$ factors through $D_X(p_v)$ and $D_X(p_w)$ because the source is at or before $p_v$ and the target at or after $p_w$. Take the box large enough to contain all indices where any of these time diagrams for $M,N$ can be nonzero for any phase.
+
+The interleaving on the original pair induces a comparison on the new pair by taking images and restricting. Further,
+\[
+             \int_{[0,g)^d}\mu(F_Z)\,\dd z\le 2s\mass(Z)
+\]
+by unfolding each of the two lattices at each $u$. Choose a sequence of original comparisons with $e_n\downarrow0$ and normalized auxiliary costs tending to $\Db$, using the defining infimum and limits. Fatou's lemma gives a phase with lower limit of corresponding new costs at most $2s\Db/g^d$. Pass to a subsequence for this phase and take $C=2s\Db/g^d$.
+
+If \eqref{lg} fails, $C<s^2/(64m)$. Restrict to the middle half and decompose as in \eqref{separate}. All incoming and outgoing ranks of the residuals are bounded by $r$ since the relevant families of maps factor through the same $D_X(p_v)$ at each vertex. Thus Lemma~\ref{barcount} and bipartiteness bound the bar count by $r$. Choose
+\[
+                   32 C/s<\eta<s/(2m).
+\]
+If the current count is bounded by $R$, Lemma~\ref{halve} bounds the next by a number less than $R/2+1/4$, hence at most $\lfloor R/2\rfloor$ by integrality. At most $m$ steps suffice to reach zero, since $2^m>r$. A positive length remains.
+
+At a fixed remaining time, the full restricted diagrams have the same summand $H$ plus terms with zero cross arrows. Before dropping those terms call the two samples $A,B$. They are restrictions of $D_M,D_N$ with labelled sources $l_v$ and targets $u_v$ satisfying
+\[
+         p_v-3s/4\le l_v\le p_v\le u_v\le p_v+3s/4 .
+\]
+Indeed the chosen restrictions only substitute times, using the same substitutions on both inputs. Extend by zero off the box. There are morphisms $P\colon A\to B$, $Q\colon B\to A$ given by identity on the common part and zero on the other parts. For each arrow $v^-\to w^+$ we have
+\begin{equation}\label{eq:mixed}
+        Q_{w^+} B_{vw}P_{v^-}=A_{vw},\qquad P_{w^+} A_{vw}Q_{v^-}=B_{vw}.
+\end{equation}
+
+For completeness take $E=g+3s/2$ and round $p+3s/4$ up to $p_{v(p)}$. Both labelled grades of $v(p)$ lie in $[p,p+E]$. Compare $D_M(p)$ to $D_N(p+E)$ by transport through the source and $P_{v(p)^-}$. Going through the target gives the same answer by the arrow at this index. Naturality for $p\le p'$ uses the source at $v(p)$ and the target at $v(p')$, joined by a quiver arrow. Use $Q$ in reverse. For the return the intermediate transport from the first source to the second target is also a quiver arrow, so \eqref{eq:mixed} gives the required identities. We conclude $\delta\le2a+E$, a contradiction.
+
+For the one-sided variant use the following consequence of direct rank factorization,
+\begin{equation}\label{rankL}
+  \int_{\R^d}\int_0^\infty |r_M(p,t)-r_N(p,t)|\,\dd t\,\dd p
+         \le 2\Db(M,N).
+\end{equation}
+Indeed the two longer ranks of an augmented comparison at $t+e$ are bounded by the opposite shorter ranks at $t$. The absolute difference of the shorter ranks is therefore bounded by the sum of both drops from $t$ to $t+e$. The common contributions cancel on the left and occur twice on the right. Integrating, dividing by $j$ and passing to the small-delay limits gives \eqref{rankL}.
+
+At $u\in[s/4,3s/4)$ consider
+\[
+ b_X(v,u)=\rk X[p_v-s-a+u,p_v+a],\qquad
+ c_X(v,u)=\rk X[p_v-a,p_v+a+u].
+\]
+The source map into $D_X(p_v)$ has rank $b_X$, and the map out to the sink has rank $c_X$. On any retained source interval where $b_X$ is constant, the images in $D_X(p_v)$ are equal. Hence the ranks to the sum of earliest neighbouring sink spaces are equal, because these maps factor through the common images by fixed maps. After applying \eqref{separate} these outgoing ranks are still constant on each summand, since each is increasing and the ranks add. The residual source maps along that interval are isomorphisms, since the outgoing maps are injective there and all source bars reach the end. Dually, where $c_X$ is constant the kernels out of $D_X(p_v)$ coincide and the residual sink maps are isomorphisms.
+
+Let $B(z)$ be the sum over lattice indices $v$ of the lengths where either number for $M$ differs from that for $N$, counting each index once. Unfold at each $u$. The radii for the two ranks are $a+(s-u)/2$ and $a+u/2$, with centres translated by $-(s-u)/2$ and $u/2$. Changing variables and using the integrality of the ranks in \eqref{rankL} yields $\int B(z)\,\dd z\le8\Db$. For the original comparison sequence let $C(z)$ be the lower limit of the normalized costs on these time diagrams. We saw $\int C(z)\,\dd z\le 2s\Db$. If \eqref{logone} fails, averaging gives a phase with
+\[
+               \frac{2B(z)}s + \frac{64m_* C(z)}{s^2}<1 .
+\]
+Pass to a subsequence for this phase. In the central half discard the exceptional times separately at each index, losing at most $B(z)$ of length. Trim to a common length $L>32m_* C(z)/s$, possible because $s/2-B(z)$ exceeds this threshold. We may remove arbitrarily small neighbourhoods of the finitely many boundary points to retain half-open intervals. On the retained times the rank functions agree between inputs. At each source the common $b$ takes at most $J$ values, and at each sink so does the common $c$. Thus we have at most $J-1\le 2r_*$ cuts per vertex for the residuals together. This suffices for the first use of Lemma~\ref{halve} with $R=r_*$. Choose $32C(z)/s<\eta<L/m_*$ and continue as before for at most $m_*$ steps. The same reconstruction gives a contradiction.
+\end{proof}
+
+As in Corollary~\ref{energy}, if just one input has energy at most $L$, the estimate has order at least
+\[
+               \frac{\delta^{d+1}}
+                {1+\log(1+L/\delta^{d+1})}
+\]
+up to constants depending on $d$. To see this take $a=s=g=\delta/5$, bound $r_M(p,a)$ by $O_d(L/\delta^{d+1})$ and apply \eqref{logone}. A mass bound gives the analogous conclusion with $L/\delta^d$.
+\paragraph{Scope.}
+Theorem~\ref{failure} rules out a universal positive multiple of $j$ in \eqref{loss} at each mismatching sample. It also obstructs all bounded-width additive monotone tests by Corollary~\ref{nowidth}. The normalized integral can charge the cost at other centres and radii. The unrestricted inequality $\delta^{d+1}\le C_d\Db(M,N)$ remains unresolved here when $d\ge2$. Any counterexample with fixed positive $\delta$ must have unbounded numbers of distinct centred ranks at relevant scales on each input by Theorem~\ref{main}, and unbounded dimensions in the individual summands of both inputs.
+
+\section{Finite checks}
+
+The accompanying \texttt{verify.py} uses exact rational arithmetic and elementary elimination over prime fields. Running \texttt{python -B verify.py} reproduces \texttt{checks.json}.
+\begin{itemize}
+\item For $j=2,3,4,6$ and $p=2,3,5$ it builds both polynomial comparison matrices from Lemma~\ref{row} modulo $p$. The extra sink coordinate is the coefficient of $y^{a_n}$ in the last block. Both changes of basis are checked for invertibility, the first arrows agree after alignment, and only the final row differs on the second arrows.
+\item For two repeat counts, five rational delays, three phases and two radii it evaluates the rank sums in Theorem~\ref{failure} on the full lattice inside the cap. The losses are four in all $60$ cases. It checks the two threshold movements along the auxiliary chain in each case.
+\item Over $\F_3$ at $\lambda=2$ it expands the four-arrow matrices over $\F_3[u]/u^e$ into ordinary matrices for the two block patterns with $2\le m\le5$ and $1\le e\le m+2$. The $44$ ranks give the stated first differences and the first separation is at $e=m$.
+\item For Lemma~\ref{barcount} it enumerates two-step vertical chains in rank normal form over $\F_2$ with endpoint dimensions at most three, and every possible pair of incoming image and outgoing kernel. Out of $1,802$ cases, $157$ have no isolated interval summand at that vertex. All obey the claimed bar bound.
+\end{itemize}
+The finite checks illustrate the constructions. Naturality, integration over all phases and the quantifiers over fields and auxiliary modules use the proofs above. These arguments have not been formalized in Lean.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{R2} Persistent Tensor Geometry II, article 32, \emph{The cost of stabilization in multiparameter persistence}, internal draft, 29 December 2026. Sections 1--4 and 6. Source \texttt{TensorTDA-R2/manuscript/Stabilization.tex}.
+\bibitem{Hilbert} Persistent Tensor Geometry III, \emph{Sampling, Hilbert and cancellation}, internal research plan, 29 December 2026. Source \texttt{TensorTDA-R3/notes/Hilbert-plan.md}. The lattice and one-step loss in \eqref{loss} come from this plan.
+\bibitem{ANY} H. Asashiba, K. Nakashima and M. Yoshiwaki, \href{https://arxiv.org/pdf/1703.07906v1\#page=6}{Decomposition theory of modules, the case of Kronecker algebra}, arXiv 1703.07906v1, 2017.
+\bibitem{AL} H. Asashiba and E. Liu, \href{https://arxiv.org/pdf/2411.11594v6}{Interval multiplicities of persistence modules}, arXiv 2411.11594v6, 2026.
+\bibitem{KM} W. Kim and F. M\'emoli, \href{https://arxiv.org/pdf/1810.11517v6\#page=15}{Generalized persistence diagrams for persistence modules over posets}, arXiv 1810.11517v6, 2021.
+\bibitem{BR} I. Baraga\~na and A. Roca, \href{https://arxiv.org/pdf/2507.07152v1\#page=10}{Bounds for the change of the Weyr characteristic of matrix pencils after 1-rank perturbations}, arXiv 2507.07152v1, 2025.
+\bibitem{SAC} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-II-Comparison-to-Galois-cohomology-December-25-2026/paper.pdf\#page=47}{Synthetic arithmetic cohomology II. Comparison to Galois cohomology}, 25 December 2026, pinned source F387-03.
+\end{thebibliography}
+\end{document}
+

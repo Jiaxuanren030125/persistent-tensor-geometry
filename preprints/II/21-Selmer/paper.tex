@@ -1,0 +1,880 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Selmer persistence and cyclic trace kernels}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad ARITHMETIC AND PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Selmer persistence and cyclic trace kernels\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\Sh}{\mathcal{X}}
+\newcommand{\Tor}{\mathrm{tors}}
+\newcommand{\PI}{\mathcal{I}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\di}{d_{\mathrm{I}}}
+\newcommand{\db}{d_{\mathrm{B}}}
+\newcommand{\dtime}{d_{\mathrm{time}}}
+\newcommand{\dd}{d_\triangle}
+\newcommand{\df}{d_{\mathrm{fib}}}
+\newcommand{\setm}{\smallsetminus}
+\newcommand{\res}{\operatorname{Res}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Sel}{\operatorname{Sel}}
+\newcommand{\Fitt}{\operatorname{Fitt}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\aurl}[2]{\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/#1-December-25-2026/paper.pdf}{#2}}
+\begin{abstract}
+We attach a persistence module to the connected character kernels of a cyclic action on an abelian variety. Its time coordinate records the divisibility filtration of Selmer duals. For a family of trace kernels in a prime-conductor tower, one first-layer central value determines the graded diagram in a specified range. We also give an integral reconstruction from a modular element for $p\ge5$, without the lower-layer torsion restriction in the cited presentation theorem. This step uses the Fitting inclusion of Bullach and Honnor and arithmetic inputs from the OpenAI manuscripts.
+
+All finite multisets of tower intervals with prescribed coverage occur in a common rational isogeny class. Regulator differences or inertia dimensions recover their ordinary persistence ranks. We construct $m+1$ nonisomorphic varieties of dimension $1368m$ with identical ordinary BSD data on every window, including the abstract groups. Their equivariant diagrams have pairwise time distance one. Independently of the arithmetic, we prove an exact matching theorem for diagonal shifts in three parameters and a sharp linear order of loss when testing windows separately.
+\end{abstract}
+
+\section{The diagram and the questions}
+
+\paragraph{Divisibility as a parameter.}
+Write $\Sh(A/k)$ for the Tate--Shafarevich group of an abelian variety over a number field. Use the ordinary local Kummer conditions at every place and set
+\[
+ Y(A/k)=\Sel_{p^\infty}(A/k)^\vee,\qquad
+ \operatorname{gr}_d Y=p^{d}Y/p^{d+1}Y\qquad(d\ge0),
+\]
+where the dual is Pontryagin duality. Finiteness of $\Sh$ gives the exact sequence
+\begin{equation}\label{eq:kummer}
+ 0\longrightarrow\Sh(A/k)[p^\infty]^\vee\longrightarrow Y(A/k)
+ \longrightarrow\Hom_{\Zp}(A(k)\otimes\Zp,\Zp)\longrightarrow0.
+\end{equation}
+Use the piece $\operatorname{gr}_{\lfloor t\rfloor}Y$ at time $t\ge0$ and multiplication by $p$ for each integer step. The time barcode has one infinite bar $[0,\infty)$ per rank and a bar $[0,e)$ for each cyclic summand of order $p^e$ of the primary group. This is immediate from~\eqref{eq:kummer} and the structure theorem over $\Zp$.
+
+Let $Z/\Q$ carry an automorphism $s$ of order dividing $p^N$. Write
+\[
+ D_j=s^{p^j}-1,\qquad F_j=\Phi_{p^j}(s)\ (j\ge1),\qquad
+ H_{a,b}=D_b/D_a=\prod_{a<j\le b} F_j
+\]
+as polynomial identities before evaluation, with $\Phi_n$ cyclotomic. Our windows are nonempty consecutive sets of levels $I=(i,j]\subseteq\{1,\ldots,N\}$. Use reverse inclusion on windows, and put
+\begin{equation}\label{eq:diagram}
+ Z[I]=\ker\bigl(H_{i,j}(s):Z\longrightarrow Z\bigr)^0,\qquad
+ M_Z(I,t)=\operatorname{gr}_{\lfloor t\rfloor}Y(Z[I]/\Q).
+\end{equation}
+The superscript $0$ takes the identity component. If $J\subseteq I$, divisibility of the polynomials gives $Z[J]\hookrightarrow Z[I]$. The dual Selmer arrow goes from $I$ to $J$ and commutes with the time maps. Thus~\eqref{eq:diagram} is a well-defined diagram of $\Fp$-representations of the same cyclic group. Fix the action on a dual by inverse pullback. Inverting the uniform generator convention throughout makes no difference to our results. An equivariant isomorphism of varieties induces an isomorphism of diagrams. All the arithmetic observations below are made \emph{after} this definition. Computing a leading term is no part of constructing the functor.
+
+\paragraph{A test family.}
+Throughout the main text $p$ is odd, $N\ge1$ and
+\begin{equation}\label{eq:setup}
+ E:\ y^2=x^3-4x^2-32x-16,\quad P=(13,33),\qquad
+ q\equiv1\pmod{2p^N},\quad q\ne389,\quad p\nmid\#E(\F_q),
+\end{equation}
+with $q$ prime. Let $K_j$ be the degree-$p^j$ subfield of $\Q(\zeta_q)$ and $X_j=\res_{K_j/\Q}E_{K_j}$. Thus $K_0=\Q$. We index fields by the number of steps, whereas~\cite[Section 16]{AT} uses the degree. Use compatible cyclic coordinate shifts on the restrictions of scalars. Put
+\[
+ B_{a,b}=\ker(X_b\xrightarrow{\tr_{b/a}}X_a),\qquad
+ Z_{\D}=\prod_{C=(a,b]\in\D} B_{a,b}.
+\]
+Here $\D$ is any finite multiset of windows, with overlaps and repeats allowed. Over a splitting field, trace is summation within disjoint groups of coordinates, so these kernels are connected. The class with one copy of each level in total is exactly the class of consecutive partitions.
+
+\begin{lemma}[Restriction of a block]\label{lem:intersect}
+In $Z_{\D}[I]$, a block $C$ contributes $B_{c,d}$ if $C\cap I=(c,d]$ is nonempty and zero otherwise. The arrows between these factors are induced by diagonal inclusion of the smaller restriction of scalars and inclusion of the corresponding kernels.
+\end{lemma}
+\begin{proof}
+In characteristic zero the permutation representation on the $p^b$ coordinates has every character of order dividing $p^b$ once. Trace removes precisely the character orders dividing $p^a$ from its kernel. The dimension of the connected kernel selected by $I$ on $B_{a,b}$ is therefore $p^d-p^c$ in the nonempty case. Repeating the coordinates of $X_d$ embeds the indicated $B_{c,d}$ into that kernel. Equality follows by the dimension count and connectedness. This argument inside each $X_b$ also identifies the inclusions.
+\end{proof}
+
+\paragraph{Results and dependencies.}
+Theorem~\ref{thm:one} recovers the full graded diagram from one first-layer valuation when $\D$ is given. Theorem~\ref{thm:integral} gives an integral presentation at $p\ge5$ from a larger observation, allowing rank jumps at any stage. Sections~\ref{sec:metric}--\ref{sec:comparison} prove exact isometries and a quantitative comparison without any number theory. Sections~\ref{sec:model}--\ref{sec:blind} show what is lost when $\D$ is hidden. Theorem~\ref{thm:inversion} recovers ordinary persistence ranks by marked height determinants. Section~\ref{sec:mass} bounds the savings in finite descent from knowing the total primary order. Corollary~\ref{cor:twins} shows that the cyclic action can distinguish varieties with identical ordinary BSD data even when the abstract groups on every window coincide. We do not assume that general persistent homology comes with arithmetic structures.
+
+The sources~\cite{AT,BSD,Ell,SAC} are used at the specified manuscript statements. In particular the arithmetic conclusions are conditional on these inputs. We have not independently established those general theorems. The scope statement~\cite{Lean} covers ordinary BSD, the twisted \emph{order} and existence of prescribed primary groups. It does not certify the presentation, simultaneous arrows or inverse results proved here.
+
+\section{From one twist to the graded diagram}\label{sec:first}
+Use the positive exponential in Gauss sums and the character convention of~\cite[Definition 16.1]{AT}. For a primitive order-$p^j$ character $\psi_j$ of the tower write
+\[
+ \theta_j=\frac{g(\bar\psi_j)L(E,\psi_j,1)}{\Omega_{\Q}(E)},\quad
+ \pi_j=1-\psi_j(s),\quad v_j=\ord_{\pi_j}\theta_j,\quad
+ f_j=(p-1)p^{j-1}.
+\]
+The period is the integral of the absolute minimal differential over all real components. Use $\ord_{\pi_j}\pi_j=1$ and $\ord_{\pi_j}0=\infty$. The modular element $\Theta_b\in\Lambda_b=\Zp[s]/(D_b)$ of~\cite[(16.3)]{AT} has augmentation zero and evaluates to $\theta_j$ at $\psi_j$ for $1\le j\le b$. Its coefficients are integral already over $\Z$ and it projects to $\Theta_a$ at every lower level. Thus the primitive valuations are independent of the individual choices. Set $\Theta_0=0$.
+
+\begin{theorem}[One layer suffices]\label{thm:one}
+Suppose~\eqref{eq:setup} and $1\le v:=v_1<p$. For each $1\le b\le N$ and $0\le a<b$ one has
+\begin{align}
+ E(K_b)&=\Z P,&
+ \Sh(E/K_b)[p^\infty]&\simeq(\Z/p^b)^{v-1},\label{eq:efield}\\
+ B_{a,b}(\Q)&=0,&
+ \Sh(B_{a,b}/\Q)[p^\infty]&\simeq(\Z/p^{b-a})^v.\label{eq:kern}
+\end{align}
+These two group formulas forget the cyclic action. Retaining that action, put $V_v=\Fp[u]/(u^v)$ with $s=1+u$. Then there is a simultaneous isomorphism
+\begin{equation}\label{eq:answer}
+            M_{Z_{\D}}(I,t)\simeq
+             \bigoplus_{\substack{C\in\D\\ t<|I\cap C|}} V_v.
+\end{equation}
+All arrows are coordinate projections keeping the surviving copies with the identity on each. This uses no higher-layer central values. For one trace kernel no additional information about a decomposition is required. The extra field parameter, including restriction maps, is treated in Theorem~\ref{thm:field}.
+\end{theorem}
+
+\subsection{Precisely which arithmetic facts enter}
+Abbreviate $Y_b=Y(E/K_b)\simeq Y(X_b/\Q)$ by Shapiro, $r_b=\rk E(K_b)$ and $T_b=\operatorname{tors}_{\Zp}Y_b$. Put $\ell(T)=\log_p|T|$ for a finite $p$-group.
+
+\begin{enumerate}[label={(\roman*)}]
+\item The calculation in~\cite[Lemma 20.1 and Corollary 22.3]{Ell} gives $E(\Q)=\Z P$ and $\Sh(E/\Q)=0$. Under~\eqref{eq:setup},~\cite[pp.~97--99, in particular (16.4)]{AT} gives torsion-freeness of $E(K_b)$, surjective local traces and cyclicity of $Y_b$ over $\Lambda_b$. It identifies the maps from $Y_b$ induced by inclusions with the quotients
+\begin{equation}\label{eq:descent}
+ Y_0=\Zp,\qquad Y_a=Y_b/D_{a}Y_b,\qquad
+ Y(B_{a,b}/\Q)=Y_b/H_{a,b}Y_b.
+\end{equation}
+The first quotient uses restriction onto the Selmer invariants. For the second, the Selmer group of the trace kernel is the kernel of trace, equivalently the kernel of the norm since restriction is injective. Dualizing gives the displayed maps. Inverting $s$ replaces each of the displayed polynomials by a unit multiple.
+\item The \emph{first} assertion of~\cite[Theorem 16.2]{AT} identifies
+\begin{equation}\label{eq:primitive}
+ Y_b/F_{j}Y_b\simeq Y_j/F_{j}Y_j\simeq
+        \mathcal{O}_j/(\theta_j),\qquad
+ \mathcal{O}_j=\Zp[\psi_j(s)],\qquad 1\le j\le b.
+\end{equation}
+Indeed $F_j$ divides $D_j$. The discrete valuation ring $\mathcal{O}_j$ has uniformizer $\pi_j$, residue field $\Fp$ and ramification index $f_j$. In particular the quotient has length $v_j$ when finite. The \emph{second} assertion of that theorem about all of $Y_b$ requires $\Sh(E/K_{b-1})[p]=0$. We do not invoke it.
+\item At a step of unchanged rank the group calculation in~\cite[p.~99, (16.5)]{AT} gives
+\begin{equation}\label{eq:jump}
+ \ell(T_j)-\ell(T_{j-1})
+          =\ell(Y_j/F_{j}Y_j)-r_{j-1}.
+\end{equation}
+Here one only needs the algebraic part of that calculation. Torsion-freeness and equal ranks imply $E(K_j)=E(K_{j-1})$, since a positive multiple of each point lies downstairs and all differences with its conjugates are torsion. Thus the trace index on points is $p^{r_{j-1}}$. Inflation--restriction makes restriction on $\Sh$ injective and Cassels--Tate duality makes corestriction surjective. The trace-kernel group is an extension of this corestriction kernel by the point quotient, using the local traces. Taking the primary orders proves~\eqref{eq:jump}.
+\end{enumerate}
+\subsection{The first layer and propagation}
+Write $m_b=\dim_{\Fp}Y_b/pY_b$. By cyclicity and reduction of $D_b$ modulo $p$, the reduced module is $\Fp[u]/(u^{m_b})$, $u=s-1$. The descent and primitive quotients imply
+\begin{equation}\label{eq:width}
+    m_a=\min(m_b,p^a),\qquad
+    \min(m_b,f_j)=\min(v_j,f_j).
+\end{equation}
+The first identity alone suffices for propagation once we know $m_1<p$.
+
+Define
+\[
+ W_b=q^{(p^b-1)/2}
+       \frac{L(B_{0,b}/\Q,1)}{\Omega_{\Q}(E)^{p^b-1}}.
+\]
+All nontrivial characters have conductor $q$ and are even. Pairing conjugate Gauss sums gives $q$ per pair. Artin factorization with all local factors therefore gives
+\begin{equation}\label{eq:W}
+ W_b=\prod_{j=1}^b\operatorname{Norm}_{\Q(\zeta_{p^j})/\Q}(\theta_j)
+      \in\Z_{\ge0},\qquad \ord_p W_b=\sum_{j=1}^b v_j.
+\end{equation}
+The valuation uses total ramification and residue degree one. If $W_b\ne0$, then
+\begin{equation}\label{eq:ratio}
+                  W_b=p^b\,\#\Sh(E/K_b).
+\end{equation}
+Indeed $L(E/K_b,z)=L(E/\Q,z)L(B_{0,b}/\Q,z)$ and~\cite[Theorem 1.1]{BSD} give $r_b=1$. The point lattice stays $\Z P$. The regulator grows by $p^b$ because heights are summed over the field. The discriminant is $q^{p^b-1}$ by tame total ramification at $q$ alone. A minimal differential remains minimal by good reduction there and unramified base change elsewhere. The archimedean factors are real, all finite component numbers are one and torsion is absent by~\cite[pp.~98--99]{AT}. Taking the ratio of the two leading coefficients gives~\eqref{eq:ratio}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:one}]
+At level one,~\eqref{eq:ratio} gives $\ell(T_1)=v-1$ and $r_1=1$. By~\eqref{eq:descent}, $T_1=uY_1$. It is cyclic and killed by $F_1$, hence $\mathcal{O}_1/(\pi_1^{v-1})$. Thus $m_1=1+\min(v-1,p-1)=v<p$. The first equation of~\eqref{eq:width} gives $m_b=v$ for every $b\ge1$.
+
+Choose a generator of $Y_b$ to regard it as the quotient ring
+$R_b=\Lambda_b/\Ann_{\Lambda_b}(Y_b)$. This ring is local with maximal ideal $(p,u)$, since it is finite over $\Zp$ and its reduction is local. Its quotient by $u$ is $\Zp$ by~\eqref{eq:descent}, giving an augmentation. Each $F_j$ for $1\le j\le b$ reduces to $u^{f_j}=0$ in $R_b/pR_b$ since $f_j\ge p-1\ge v$. Write $F_j=pz$ in $R_b$. Its augmentation is $p$, forcing the augmentation of $z$ to be one. Hence $z$ is a unit, including for $j=1$. We have shown
+\begin{equation}\label{eq:unit}
+          H_{a,b}Y_b=p^{b-a}Y_b \quad(0\le a<b).
+\end{equation}
+
+For $b\ge2$, the adjacent trace kernel has finite Selmer dual $Y_b/pY_b$ of order $p^v$. It has rank zero. Since trace composed with diagonal inclusion is multiplication by $p$, the rank of $E$ stays one. Equation~\eqref{eq:jump} now gives $\ell(T_b)=b(v-1)$. Moreover $T_b=uY_b$ and $uH_{0,b}=D_b$ acts by zero. By~\eqref{eq:unit}, $p^{b}T_b=0$. The $v-1$ cyclic factors have lengths at most $b$ summing to $b(v-1)$, proving~\eqref{eq:efield}. The equal point groups give $B_{a,b}(\Q)=0$ and~\eqref{eq:unit} now proves~\eqref{eq:kern} by~\eqref{eq:descent}.
+
+Choose one generator of $Y_N$. For $(c,d]\subseteq(a,b]$ the diagram of kernel inclusions inside $X_d\hookrightarrow X_b$ commutes by Lemma~\ref{lem:intersect}. The dual map of the smaller kernel from the larger one is precisely the quotient induced by $Y_b\to Y_d$, since $H_{c,d}$ divides $H_{a,b}$. Thus the chosen generator projects to compatible generators of every interval quotient. Each nonzero graded piece for one block has dimension $v$ by~\eqref{eq:kern}. It is cyclic over $\Fp[u]$ on the indicated power of $p$ times the generator. Since $u$ is nilpotent, the piece is $V_v$. Every surviving map carries the designated generator to the next one. Products give direct sums and prove~\eqref{eq:answer}.
+\end{proof}
+
+\paragraph{Reading the input.}
+At the first layer expand $\Theta_1(1+u)=\sum_{j=1}^{p-1}c_j u^j$ using the representative of degree below $p$. The constant term vanishes. The nonzero terms evaluated at $\psi_1(s)-1$ have distinct valuations $j+(p-1)\ord_p(c_j)$. Hence a nonzero residue coefficient modulo $p$ exists exactly when $v_1<p$, and its smallest index gives $v_1$. A different test uses one normalized exact value on the full product when $\D$ is a partition.
+
+\begin{corollary}\label{cor:W}
+For a consecutive partition, $W_N$ is unchanged if $B_{0,N}$ is replaced by $Z_{\D}$ in its definition. One has
+\[
+       1\le v_1<p\ \Longleftrightarrow\ W_N\not\equiv0\pmod{p^{pN}}.
+\]
+In this range $v_1=(\ord_p W_N)/N$.
+\end{corollary}
+\begin{proof}
+The product representation has each nontrivial cyclic character once, so the $L$-functions coincide. Under the displayed range,~\eqref{eq:efield} and~\eqref{eq:ratio} yield $\ord_p W_N=Nv_1$. Conversely if $W_N\ne0$, all ranks stay one and $v_1\ge1$ by~\eqref{eq:ratio}. If $v_1\ge p$ then the first-layer calculation gives $m_1=p$, so $m_j\ge p$ at every higher level. For $j\ge2$ we get $v_j\ge p$ by~\eqref{eq:width}, and~\eqref{eq:W} gives the contradiction.
+\end{proof}
+No valuation is taken on a floating-point approximation. A certified enclosure isolating the exact normalized integer suffices. The observation count does not estimate the cost of analytic evaluation.
+
+\subsection{A stopping rule and a boundary case}
+\begin{proposition}\label{prop:stop}
+Let $0\le L<N$ and suppose $m=m_{L+1}\le f_{L+1}$. This follows either from $m_L<p^L$ or from $v_{L+1}<f_{L+1}$, by~\eqref{eq:width}. In the first case $m=m_L$, in the second $m=v_{L+1}$. Then $r_j=r_L$ for $L\le j\le N$. For $b>L$ the following rules determine the window diagrams from $m$ and the divisibility data through level $L$.
+\begin{enumerate}[label={(\roman*)}]
+\item For $L\le a<b$ the dual $Y(B_{a,b}/\Q)$ is $(\Z/p^{b-a})^m$ as an abelian group.
+\item For $a<L<b$ the first $b-L$ graded pieces have dimension $m$. The remaining graded dimensions are those for $(a,L]$, translated by $b-L$.
+\end{enumerate}
+Each piece of dimension $e$ carries $V_e$, taking $V_0=0$, and the blockwise arrows send the chosen generator to the chosen generator when the target is nonzero.
+\end{proposition}
+\begin{proof}
+Since $m\le f_{L+1}<p^{L+1}$,~\eqref{eq:width} gives $m_j=m$ for $j>L$. For each such $j$, $f_j\ge m$. The augmentation argument proving~\eqref{eq:unit} shows that $F_j$ acts by $p$ times a unit on $Y_b$ whenever $b\ge j$. Hence the ranks stay at $r_L$ and~\eqref{eq:jump} gives
+$\ell(T_b)-\ell(T_L)=(b-L)(m-r_L)$.
+The kernel $D_{L}Y_b$ of the surjection to $Y_L$ has this length, since the free quotients map isomorphically. It is killed by $p^{b-L}$ using $D_L H_{L,b}=D_b$. There are exactly $m-r_L$ torsion factors in $Y_b$. Thus its subgroup killed by $p^{b-L}$ has at most the indicated length. Equality gives
+\[
+             D_{L}Y_b=Y_b[p^{b-L}],\qquad p^{b-L}Y_b\simeq Y_L ,
+\]
+and every torsion length is at least $b-L$. This proves (i). In (ii) the relation subgroup is $p^{b-L}H_{a,L}Y_b$. Before depth $b-L$ it has no effect, and the image of $p^{b-L}$ in the quotient is $Y_L/H_{a,L}Y_L$. The generator proof above applies unchanged.
+\end{proof}
+
+For instance, if $p\le v_1<\infty$ and $v_2=p$, then $m_j=p$ for every $j\ge1$ by~\eqref{eq:width}, since $p<f_2$. Take $L=1$. Let $A(w)$ be the list of $p-1$ integers as equal as possible with sum $w$, allowing zero entries. It lists the elementary divisor lengths of $\mathcal{O}_1/(\pi_1^w)$ since $p$ advances $p-1$ uniformizer layers. At $(0,b]$ the lengths are $A(v_1)+(b-1)$ entrywise, together with one further $b-1$. At $(a,b]$ with $a\ge1$ there are $p$ copies of $b-a$. A zero length contributes nothing. The equal-width metric formulas below are asserted in the range of Theorem~\ref{thm:one}.
+\section{Integral reconstruction with a Fitting inclusion}\label{sec:integral}
+Here the observation is the entire modular element at the highest layer. It contains information beyond its character valuations. The purpose of this section is to check the integral passage when lower levels already have nonzero primary torsion. No part of the matching argument below requires this refinement.
+
+\begin{theorem}\label{thm:integral}
+Under~\eqref{eq:setup} with $p\ge5$, using~\cite[Theorem 1.4(b)]{BH} in addition to the arithmetic inputs above, there are compatible isomorphisms
+\begin{equation}\label{eq:full}
+ Y_b\simeq\Lambda_b/(\Theta_b),\qquad
+ Y(B_{a,b}/\Q)\simeq\Lambda_b/(\Theta_b,H_{a,b}).
+\end{equation}
+The arrows of restriction to smaller windows are the quotient maps. This holds without a bound on $\ord_{\pi_1}\theta_1$, even if some primitive central values vanish. In particular it removes the hypothesis $\Sh(E/K_{b-1})[p]=0$ in the integral presentation~\cite[(16.2)]{AT} for this family and these primes. It does not prove an integral equivariant BSD statement for general varieties.
+\end{theorem}
+
+\subsection{Checking the external inclusion}
+Write $J_b=\Ann_{\Lambda_b}(Y_b)$. A cyclic module over the commutative ring $\Lambda_b$ has zeroth Fitting ideal $J_b$. We claim
+\begin{equation}\label{eq:weak}
+                         (\Theta_b)\subseteq J_b.
+\end{equation}
+
+First check~\cite[Hypothesis 1.2]{BH}. The conductor of $K_b$ for $b>0$ is $q$, prime to $p$ and to the conductor $6224=16\cdot389$ of $E$~\cite[p.~58]{AT}. The field is real and has no primitive $p$th root of unity. The prime $p$ is unramified. The residual image on $E[p]$ is all of $\GL_2(\Fp)$ by~\cite[p.~98]{AT}. We include the lifting argument to check the required $p$-adic image.
+
+The closure of the commutator group of the image lies in $\SL_2(\Zp)$ and surjects modulo $p$ onto $\SL_2(\Fp)$, since elementary unipotents are commutators and generate that group. For $T=e_{12}$ take a lift $g=1+T+pA$ in this closure. Then
+\[
+                  g^p\equiv1+pT\pmod{p^2}.
+\]
+Indeed the error after division by $p$ reduces to the sum of $(1+iT)A(1+(p-1-i)T)$ over $0\le i<p$, zero since the sums of $1,i,i^2$ vanish modulo $p$ for $p\ge5$. The conjugates of $T$ span all traceless matrices over $\Fp$ by elementary conjugations. Taking successive $p$th powers lifts $1+p^k B$ to $1+p^{k+1}B$ modulo $p^{k+2}$ for $k\ge1$. Thus the closure surjects onto every congruence quotient of $\SL_2(\Zp)$ and is the entire group.
+
+Next identify the modular elements. Under the identification sending the cyclotomic substitution $\sigma_u$ to $s$, the inverted element of~\cite[Definition 2.2 and Remark 2.3(c)]{BH} evaluates at an even nontrivial $\psi$ to
+$g(\bar\psi)L(E,\psi,1)/\Omega_{\Q}(E)$.
+Here all nontrivial characters have conductor $q$. The real period in~\cite[Section 2.1]{BH} includes all real components, as in~\cite{AT}. At the trivial character the projected element vanishes by the norm relation~\cite[Proposition 2.4]{BH} and $L(E,1)=0$. These evaluations identify the element with $\Theta_b$ by Fourier inversion. On coordinates the shift acts by the inverse automorphism of $K_b$~\cite[Definitions 11.5 and 16.1]{AT}. If this inverts the group-ring identification on the dual, it does not change the ideal. Indeed the functional equation~\cite[Remarks 1.5(a) and 2.5]{BH} makes the two modular elements associates for conductor prime to $6224$. The Selmer dual in~\cite[(1)]{BH} has the usual Kummer conditions. Their Theorem 1.4(b) now gives~\eqref{eq:weak}.
+
+\subsection{From one inclusion to equality at all layers}
+\begin{proof}[Proof of Theorem~\ref{thm:integral}]
+Induct on $b$, starting at $J_0=(0)$. Under $\Lambda_b\to\Lambda_{b-1}$, the ideals $J_b$ and $(\Theta_b)$ project to $J_{b-1}$ and $(\Theta_{b-1})$, respectively, by~\eqref{eq:descent} and the modular formula. By induction the images agree. It suffices in view of~\eqref{eq:weak} to compare their intersections with
+\[
+          U=D_{b-1}\Lambda_b=\ker(\Lambda_b\to\Lambda_{b-1}).
+\]
+Evaluation at a primitive root $\xi$ of order $p^b$ injects $U$ into $\mathcal{O}_b$, with image $D_{b-1}(\xi)\mathcal{O}_b$. Indeed multiplication by $D_{b-1}$ identifies $\Zp[s]/(F_b)$ with $U$ as a module.
+
+If $\theta_b=0$,~\eqref{eq:primitive} shows that the image of $J_b$ under this evaluation is zero. Thus both intersections vanish. Now suppose $\theta_b\ne0$. Then $r_b=r_{b-1}$ by~\eqref{eq:primitive} and the trace argument in Theorem~\ref{thm:one}. The image of $U$ in $Y_b$ on a chosen generator is $D_{b-1}Y_b$, the kernel of $Y_b\to Y_{b-1}$. The free quotients map isomorphically, so~\eqref{eq:jump} yields
+\begin{equation}\label{eq:index1}
+       \ell\bigl(U/(U\cap J_b)\bigr)
+       =\ell(T_b)-\ell(T_{b-1})=v_b-r_{b-1}.
+\end{equation}
+
+Let $F$ be the product of the irreducible factors of $D_{b-1}$ on which $\Theta_{b-1}$ is nonzero, using the empty product one. The cyclotomic factors here are irreducible over $\Q_p$ by the Eisenstein property after shifting by one. The annihilator of $\Theta_{b-1}$ in $\Lambda_{b-1}$ is $(F)$. In fact divisibility by this product is necessary and sufficient over $\Q_p$, and division by the monic polynomial preserves integrality. By induction
+\[
+         \deg F=p^{b-1}-r_{b-1},\qquad
+         U\cap(\Theta_b)=\Theta_b F\Lambda_b.
+\]
+The first identity counts the surviving rational character dimensions in $\Lambda_{b-1}/(\Theta_{b-1})$. For the second, a multiple of $\Theta_b$ lies in $U$ exactly when its multiplier projects into the annihilator just computed. The preimage of $(F)$ is $(F)$ because $F\mid D_{b-1}$.
+
+Each factor $G$ of $D_{b-1}$ has $\ord_{\pi_b}G(\xi)=\deg G$. For $s-1$ this is immediate, and for $F_j$ with $j<b$ subtract the valuations $p^j$ and $p^{j-1}$ of $\xi^{p^j}-1$ and $\xi^{p^{j-1}}-1$. Consequently
+\[
+       \ell\bigl(U/(U\cap(\Theta_b))\bigr)
+            = v_b+\deg F-p^{b-1}=v_b-r_{b-1}.
+\]
+The indices agree with~\eqref{eq:index1}. The containment gives equality of the intersections, completing the induction. Use one generator at the top as in Theorem~\ref{thm:one} for all arrows.
+\end{proof}
+
+Thus the elementary divisors and the maps can be computed by integral linear algebra from the multiplication matrices of $\Theta_b,H_{a,b}$ in the cyclic group ring, once the block list is known. The theorem supplies the entire primary Selmer dual with its action. It makes no identification of a particular torsor or a choice of point representatives. Equality of ideals here uses the actual containment~\eqref{eq:weak}. Equal characterwise lengths alone would not justify that step.
+\subsection{What is lost by retaining only character norms?}
+The following algebraic test keeps the full presentation format but varies its relation. It gives no existence assertion for arithmetic conductors.
+
+\begin{proposition}\label{prop:phase}
+For each odd prime $p$ there are two augmentation-zero relations in $\Lambda_2$ giving identical lower relations in $\Lambda_1$, identical valuations and norms on each primitive order, and different dimensions modulo $p$ of the two presented modules. Both relations are negated by $s\mapsto s^{-1}$.
+\end{proposition}
+\begin{proof}
+Let $f=p(p-1)$, $L=(p-1)^2/2$ and take
+\[
+  A=(s-s^{-1})s^{-f/2}F_2(s),\qquad
+  B=(s^p-s^{-p})(s+s^{-1}-2)^L,\qquad \Xi_\pm=A\pm B.
+\]
+Both relations project to $p(s-s^{-1})$ on the first layer, of primitive valuation $p$. On the second primitive order $A$ vanishes and $B$ has valuation $p+2L=f+1$. The values differ there only by a sign, invisible to the norm since $f$ is even. Both summands are negated by the involution, by reciprocity of $F_2$.
+
+In $\Fp[s,s^{-1}]$ put $z=s+s^{-1}-2=(s-1)^2/s$. The reductions satisfy
+\[
+   \overline A=(s-s^{-1})z^{f/2},\qquad
+   \overline B=\overline A\,(z+4)^{(p-1)/2}.
+\]
+The last factor has constant coefficient one in $z$ and nonzero linear coefficient. Hence the orders at $s=1$ are $f+1$ for $\overline\Xi_+$ and $f+3$ for $\overline\Xi_-$. Both are at most $p^2$. The dimensions of $\Lambda_2/(p,\Xi_\pm)$ are those orders, since $D_2$ reduces to $(s-1)^{p^2}$. Even after imposing $H_{0,2}$ the dimensions, truncated at $p^2-1$, remain distinct.
+\end{proof}
+Thus the list of norms does not algebraically determine an arbitrary presentation of this form. The issue is the integral relation between levels. An impossibility theorem for actual modular elements would need additional examples or an arithmetic realization argument.
+
+\section{An exact three-parameter matching theorem}\label{sec:metric}
+This section and the next use only linear algebra, intervals and finite matchings. The supports in~\eqref{eq:answer} are of a particular form. We specify a real extension of the discrete windows to address the usual simultaneous shift on all coordinates. A real interval $C=(a,b]\subseteq(0,N]$ has length $|C|=b-a$. For $(x,y,t)\in\R_{\ge0}^3$ use the window $(x,N-y]$, taken empty if necessary, and put
+\begin{align}
+ S_C
+ &=\{(x,y,t): t< |C\cap(x,N-y]|\}\label{eq:SC}\\
+ &=\{(x,y,t): t<b-a,\ x+t<b,\ y+t<N-a,\ x+y+t<N\}.\nonumber
+\end{align}
+Each displayed set is in the nonnegative orthant. Give $S_C$ a fixed nonzero finite-dimensional coefficient space $V$, with identities on the support and zero elsewhere. The result is a module for the coordinate order, since $S_C$ is a downset of the orthant. Extend by zero to negative coordinates if desired. Write $M_{\D}^V$ for the direct sum over the multiset $\D$. With $V=V_v$, the restriction to $x=i,y=N-j$ gives~\eqref{eq:answer}. The real extension is a choice of interpolation by intersection length. It does not require intermediate number fields at nonintegral levels.
+
+Fix $\lambda,\mu\ge0$, not both zero. Translate by
+$w_\delta=(\lambda\delta,\lambda\delta,\mu\delta)$.
+An interleaving consists of natural maps in both directions to the translated targets, with composite maps the structure maps by $2w_\delta$. Define the distance as the infimum of feasible $\delta\ge0$. We may require equivariance on $V$ for a fixed group action. Write $\dd$ for $\lambda=\mu=1$, and $\dtime$ for $\lambda=0,\mu=1$.
+
+For the test at $\delta$ write
+\[
+     a_C'=\max(a,\lambda\delta),\quad
+     b_C'=\min(b,N-\lambda\delta),\quad
+     l_C'=\max(0,b_C'-a_C').
+\]
+Call $C$ active at $\delta$ when $l_C'>\mu\delta$. Define a directed relation $A\to_\delta B$ which holds automatically for $B$ inactive at $\delta$, and otherwise holds exactly when
+\begin{equation}\label{eq:gate}
+ l_B'\le |A|+\mu\delta,\qquad
+ b_B'\le b_A+(\lambda+\mu)\delta,\qquad
+ a_B'\ge a_A-(\lambda+\mu)\delta.
+\end{equation}
+Subscripts on unprimed endpoints denote the original interval.
+
+\begin{theorem}[Exact test at every shift]\label{thm:metric}
+The modules for two finite multisets admit a $\delta$-interleaving if and only if there is a partial matching using pairs with both directed relations and covering every interval active at $2\delta$ on either side. The infimal delay is attained. The test is unchanged by requiring equivariance for any fixed common $V$. At $\lambda=0,\mu=1$ the same result holds with just the discrete windows and integral endpoints.
+\end{theorem}
+
+\begin{proof}
+For an interval $B$ let $S_B^\delta$ be the set of points in the orthant whose translate by $w_\delta$ belongs to $S_B$. This is empty exactly when $B$ is inactive at $\delta$. Otherwise it contains the least point $o=(0,0,0)$. For each $A,B$, a component of a comparison map is determined by its value at $o$. If $S_B^\delta$ is nonempty, a nonzero component is possible exactly when $S_B^\delta\subseteq S_A$. Indeed any missing point forces zero by naturality from $o$. With containment, any linear map on the coefficient space extends by the same component on the smaller support and zero elsewhere.
+
+The containment is equivalent to~\eqref{eq:gate}. In $S_B^\delta$ the suprema of $t$, $x+t$ and $y+t$ are, respectively,
+\[
+       l_B'-\mu\delta,\qquad b_B'-(\lambda+\mu)\delta,\qquad
+       N-a_B'-(\lambda+\mu)\delta.
+\]
+The first follows at $x=y=0$. For the second take $y=t=0$ and let $x$ approach the boundary. The third follows symmetrically. All three upper endpoints are excluded and the last inequality in~\eqref{eq:SC} is automatic for containment. Equivalently, for time translation the condition is
+$|B\setm A|\le\delta$, since the largest difference $|B\cap I|-|A\cap I|$ occurs at $I=B$. That window is available in the discrete setting as well.
+
+The key order property is
+\begin{equation}\label{eq:potential}
+        A\to_\delta B,\quad B\not\to_\delta A,\quad
+        B\text{ active at }\delta
+        \quad\Longrightarrow\quad l_A'>l_B'.
+\end{equation}
+Failure of the reverse length condition implies $l_A'>|B|+\mu\delta$. If instead $b_A'>b_B+(\lambda+\mu)\delta$, the forward condition gives $a_A'\le a_B'+(\lambda+\mu)\delta$, proving the strict length inequality. Failure at the left endpoint is symmetric. The \emph{clipped} lengths in this argument accommodate intervals touching the two outer boundaries.
+
+Use the root matrices $F,G$ of any interleaving, padding a row by zeros for an inactive target. Fix a submultiset $U$ on the first side consisting of intervals active at $2\delta$. The composition at the root restricted to these columns and rows is the identity. It is computed by the indicated submatrix of $GF$, since on all surviving target summands the shifted component of the second comparison is still its root value. Let $W$ be the set of mutual neighbours of $U$ on the opposite side. Every nonzero term from $A\in U$ through $B\notin W$ to $C\in U$ has
+$l_A'>l_B'>l_C'$ by~\eqref{eq:potential}. Indeed $B$ must be active at $\delta$ and neither arrow can be mutual. Consequently, after ordering by clipped length,
+\[
+           G_{U,W} F_{W,U}
+                  =1-\text{a strictly block triangular matrix}.
+\]
+It has rank $|U|\dim V$, so $|W|\ge |U|$. This is the triangular-matrix method of Bjerkevik~\cite[Lemma 4.8]{Bjer}, here with an exact cutoff for these supports. Hall's theorem covers all required intervals on the first side. Interchanging sides gives a matching covering all required intervals on the other side. The two matchings combine into one. On each alternating path or cycle choose the matching covering the required end vertices. On an even-length path the ends are on the same side and the matching for that side covers all required ends. On an odd-length path one matching covers both ends.
+
+Finally, for each matched pair use identity components on surviving targets. The mutual inclusions make these natural and ensure that every required return through $2w_\delta$ is the identity. On unmatched intervals use zero, as both corresponding returns vanish. Identity components are equivariant. Feasibility for a fixed partial matching is closed in $\delta$, by the weak inequalities, with inactivity allowing equality at a cutoff. There are only finitely many partial matchings, and a large shift kills every support.
+\end{proof}
+
+\begin{remark}[Several cyclic coefficient types]\label{rmk:types}
+With $s=1+u$ one may also assign separate $V_e=\Fp[u]/(u^e)$, $1\le e\le p^N$, to different summands. Equivariant matching must then be performed separately for each $e$. In the root calculation keep maps between copies of the same $V_e$ and reduce their multipliers modulo $u$. A composite $V_e\to V_f\to V_e$ for $f\ne e$ has image in $uV_e$. For $f>e$ the first map lands in $u^{f-e}V_f$, and for $f<e$ the second lands in $u^{e-f}V_e$. Thus the reduced matrices still give the required identities. Apply Hall's argument to each type. This does not require semisimplicity in characteristic $p$.
+\end{remark}
+
+\begin{corollary}\label{cor:metric}
+Let $\db(\D,\B)$ denote ordinary bottleneck distance on the original intervals, with the usual maximum endpoint cost and deletion at half length. Then
+\begin{align}
+ \dtime(M_{\D}^V,M_{\B}^V)
+ &=\min_{\text{partial matchings}}\,
+   \max\left\{\begin{array}{l}
+     \max\{|A\setm B|,|B\setm A|\}\text{ on matched pairs},\\
+     |A|/2\text{ on unmatched intervals}
+                  \end{array}\right\},\label{eq:time}\\
+ \db(\D,\B)&\le \dtime\le 2\,\db(\D,\B),\qquad
+                  \dtime/3\le\dd\le\dtime.\label{eq:compare}
+\end{align}
+Take the maximum of an empty cost list to be zero. The first comparison has sharp factors one and two. The factor three for diagonal translation is sharp.
+\end{corollary}
+\begin{proof}
+Use the time condition in the proof of Theorem~\ref{thm:metric}. For intersecting intervals the mutual loss bounds each endpoint discrepancy and is at most twice the maximum of the discrepancies. A disjoint matched pair can be deleted for the lower comparison. For the upper comparison, a disjoint pair has both lengths bounded by the maximum endpoint discrepancy. A diagonal shift shrinks both window ends by $\delta$, reducing the intersection length by at most $2\delta$. Thus a diagonal pairing at $\delta$ works for time alone at $3\delta$, including the cutoff for deletions. Time-only feasibility implies diagonal feasibility by monotonicity. Comparing $(0,4]$ with $(1,5]$ or $(1,3]$ realizes endpoint factors one or two. Comparing $(0,N]$ with the empty multiset gives $\dtime=N/2$ and $\dd=N/6$.
+\end{proof}
+
+The test computes each distance by a polynomial number of bipartite matching operations. Equivalently, assign each edge weight zero, one or two according to the number of its required endpoints. Compare the maximum matching weight with the total number of required intervals. For rational endpoints and rational shifts of fixed direction the cutoffs are rational breakpoints of the piecewise linear tests~\eqref{eq:gate} and the inactivity tests. Each pair has only a bounded number of breakpoints. This complexity is in the explicitly listed multiset size, without a succinct multiplicity encoding.
+\section{How much do separate windows lose?}\label{sec:comparison}
+For the discrete windows write $\df$ for the maximum of the ordinary bottleneck distances of the time barcodes at each window, with the action forgotten. A block $C$ contributes $\dim V$ copies of $[0,|C\cap I|)$ whenever this length is positive. Uniform repetition has no effect on bottleneck matching, by the two Hall inequalities used above. For any family $\D$ put
+\[
+ c_j(\D)=\#\{C\in\D:j\in C\},\qquad
+ R_{\D}(i,j)=\#\{C\in\D:(i,j]\subseteq C\}.
+\]
+Here $c_j=R_{\D}(j-1,j)$. The function $R_{\D}$ is the ordinary one-parameter rank invariant of the original bars from step $i+1$ through step $j$. The new diagram also reads this rank from one graded piece by
+\begin{equation}\label{eq:rank}
+   \dim M_{\D}^V((i,j],j-i-1)=(\dim V)R_{\D}(i,j).
+\end{equation}
+Taking finite differences recovers the multiplicity of $(a,b]$ as
+$R(a,b)-R(a-1,b)-R(a,b+1)+R(a-1,b+1)$, putting the rank zero outside the domain. Thus all separate time barcodes determine the family exactly. The inverse can still be poorly conditioned.
+
+\begin{proposition}[Partitions]\label{prop:partition}
+For two consecutive partitions $\D,\B$ define
+\[
+  C(\D,\B)=\max_{A\in\D}\min\left\{\frac{|A|}{2},
+                      |A|-\max_{B\in\B}|A\cap B|\right\}.
+\]
+Then
+\[
+              \dtime=\df=\max\{C(\D,\B),C(\B,\D)\}.
+\]
+\end{proposition}
+\begin{proof}
+Each matching of~\eqref{eq:time} restricts to an ordinary matching on every window, so $\df\le\dtime$. On the window $A$ of one partition the first barcode consists of copies of a single bar of length $|A|$. A separate matching at cost $\delta$ must cover it when $|A|>2\delta$. This proves the lower bound on $\df$ in both directions.
+
+At the proposed cost every such long block selects a unique block covering all but at most $\delta$ of its length, since this is more than half. If the selected block is short, its length outside the overlap is less than $\delta$. If it is long, it must select the original block in return, since any other selection misses an overlap longer than $\delta$. Two long blocks cannot select the same short one. This gives one partial matching in~\eqref{eq:time}.
+\end{proof}
+
+\begin{theorem}[Linear comparison]\label{thm:lip}
+For finite multisets of discrete intervals with $m=\max_{j}\max(c_j(\D),c_j(\B))\ge1$,
+\begin{equation}\label{eq:lip}
+                     \df\le\dtime\le 4m\,\df.
+\end{equation}
+Linear dependence on $m$ is necessary even for pairs with the same coverage, the same full-window time barcode and identical arithmetic observations specified in Theorem~\ref{thm:separation}. The upper bound also holds on real intervals with the supremum over all real windows and $m$ their maximum overlap.
+\end{theorem}
+\begin{proof}
+Only the upper bound needs proof here. This is a discretization of a rank comparison. For the related erosion and landscape distances, see~\cite[Theorems 3.19 and 4.2]{AN}. Take $\delta=\df$, $e=\lfloor\delta\rfloor$. At integers $x<y$ with $y-x>2\delta$, each block counted in $R_{\D}(x,y)$ gives a bar too long to delete. Its partner on that window misses at most $e$ steps. Use the same argument with the roles reversed. If $e=0$, all ranks for windows of length at least two agree. The only possible discrepancy is in singleton multiplicities, removable at cost $1/2$ when $\delta\ge1/2$ and absent otherwise.
+
+Suppose $e\ge1$ and set $H=(2m+1)e$. Call an integer $x$ left safe if no block of length at least $H$ in either family has its left endpoint in $(x,x+e]$. Call $y$ right safe if no such right endpoint lies in $[y-e,y)$. Use all integers, including outside $[0,N]$. Then
+\begin{equation}\label{eq:safe}
+ R_{\D}(x,y)=R_{\B}(x,y)
+ \quad\text{if $x,y$ are left and right safe and }y-x\ge H+e.
+\end{equation}
+Indeed for a window inside the domain, every required partner has length at least $H$ and the safety conditions force it to cover the entire window. Outside the domain both ranks vanish.
+
+The gap between successive left safe integers is at most $2me+1$. Otherwise $2me+1$ consecutive integers would all be unsafe, beginning at some $x_0$. The offending starts lie between $x_0+1$ and $x_0+2me+e$ inclusive. All the associated long intervals therefore contain the step $x_0+H+1$. At most $2m$ intervals across both families can do so, and each excludes at most $e$ integers. The right safe bound follows by reflection.
+
+Group starts into bins $(x^-,x]$ bounded by consecutive left safe integers and ends into bins $[y,y^+)$ using consecutive right safe integers. For each bin pair with $y-x\ge H+e$, taking the four differences in~\eqref{eq:safe} gives equal counts. Match those blocks in the same two bins. Each endpoint moves by at most $2me$, so each directed loss is at most $4me$. All other blocks have length less than $H+e+4me=(6m+2)e$, and deletion costs at most $4me$. This proves the discrete upper bound. For real endpoints approximate the finitely many distinct coordinates by a common rational grid preserving their order and ties, then rescale. If each endpoint moves by at most $\eta$, the corresponding lengths on every window change by at most $2\eta$ and the overlaps $m$ are unchanged. Equation~\eqref{eq:time} also gives a change at most $2\eta$ for each family. Passing to the limit proves the real version. The lower examples are constructed in Section~\ref{sec:blind}.
+\end{proof}
+\section{One rational isogeny class for each coverage profile}\label{sec:model}
+Return to~\eqref{eq:setup} and $1\le v<p$. Keep $p,q,N$ fixed. Unless stated otherwise $Z=Z_{\D}$. Write $R_h(A)$ for the absolute determinant of the Poincar\'e height pairing on integral bases modulo torsion for $A/K_h$ and its dual, with the empty determinant one. The height is the sum over $K_h$ as in~\cite[Theorem 1.1]{BSD}. In particular
+$R_h(E)=p^h R_0(E)$.
+
+\begin{theorem}[The common data]\label{thm:common}
+For every fixed profile $c=(c_1,\ldots,c_N)$, all the products $Z_{\D}$ with that profile are $\Q$-isogenous by equivariant isogenies of $p$-power degree, allowing a chain of such maps. For each fixed window $I$ the following observations of $Z[I]$ agree.
+\begin{enumerate}[label={(\roman*)}]
+\item Their rational isogeny classes with cyclic action, hence all Artin-twisted $L$-functions, also after common number-field base change.
+\item Over $\Q$, both rational point groups of the variety and its dual vanish. The finite Tamagawa numbers, ordinary N\'eron period, regulator, order of $\Sh$ and prime-to-$p$ part of $\Sh$ as a group are common.
+\item Over each $K_h$, the two point ranks, torsion orders, finite Tamagawa numbers, ordinary N\'eron periods and prime-to-$p$ parts of $\Sh$ are again common. The separate regulator and primary order may differ. Their exact compensation is given below.
+\end{enumerate}
+Conversely the rational character multiplicities of the marked cyclic action on the Lie space determine $c$.
+\end{theorem}
+
+\subsection{Isogenies and local data}
+Cut a block $(a,b]$ at $j$. Inside $B_{a,b}$ add the diagonally repeated copy of $B_{a,j}$ and the included $B_{j,b}$. Their intersection is killed by $p^{b-j}$, by tracing to $X_j$, and their dimensions sum to $p^b-p^a$. This gives an equivariant isogeny with kernel killed by a power of $p$. Iteration splits every product up to isogeny into $c_j$ copies of each elementary factor $B_{j-1,j}$. Each primitive character of order $p^j$ occurs $c_j$ times on the Lie space. Restriction to $I$ simply sets $c_j=0$ off $I$. The rational Tate representations of two products with the same profile are isomorphic. This persists after twisting, passing to any common extension and taking inertia invariants. In particular it includes bad local factors. Rational first cohomology with its Hodge structure also agrees by functoriality of isogenies. These rational identifications supply no integral lattice identification.
+
+The dual of the trace $X_b\to X_a$ is diagonal inclusion, using the product principal polarizations over a splitting field. The difference $s^{p^a}-1$ has kernel exactly that diagonal copy of $X_a$ and image $B_{a,b}$, by successive differences around each cycle. Thus $B_{a,b}^\vee\simeq X_b/X_a\simeq B_{a,b}$, the relative version of~\cite[Definition 12.1]{AT}. This is an isomorphism of varieties, with no assertion of a principal polarization. Over $\Q$ the point groups vanish by~\eqref{eq:kern}. Over $K_h$ they are torsion-free by embedding over $K_N$ into powers of $E$.
+
+The isogenies have inverses up to $p$-powers, inducing isomorphisms on all primary components away from $p$ of both $\Sh$ and the rational component groups of the N\'eron fibres. Away from $q$ an unramified extension splits all factors as powers of $E$. Formation of the N\'eron model commutes with unramified extension and the N\'eron fibres of $E$ are geometrically connected, including at $2$ and $389$~\cite[p.~98]{AT}. Thus those component groups vanish. Over $q$ each field is totally ramified with residue field $\F_q$. Its local points on $E$ are uniquely $p$-divisible by good reduction, $p\ne q$ and~\eqref{eq:setup}. The same holds for products and trace kernels, since $p$-division is unique on both source and target. Rational component groups are quotients of local points by smooth lifting and Lang's theorem, as in~\cite[p.~18]{AT}. They have no $p$-part. This proves the claims about the local factors.
+
+\subsection{Exactly what a regulator sees}
+Put $w_i=p^{i+1}-p^i$ and
+\[
+       r_h(c)=\sum_{j=1}^h w_{j-1}c_j,\qquad
+       \Delta_h(\D)=\log_p\!\left(\frac{R_h(Z_{\D})}
+                          {R_h(E)^{r_h(c)}}\right).
+\]
+The ranks over $K_h$ are $r_h(c)$. We claim
+\begin{equation}\label{eq:det}
+      \Delta_h(\D)
+       =\sum_{\substack{(a,b]\in\D\\a<h<b}} (b-h)(p^h-p^a).
+\end{equation}
+For the proof, put $L_j=\Z^{p^j}$ with its permutation action and
+$W_{a,b}=\ker(L_b\to L_a)$ using sums over residues modulo $p^a$. Its dual is $L_b$ modulo the corresponding repetition of $L_a$. An integral basis of differences in each trace fibre represents the kernel variety over $K_N$ as a power of $E$ with the action on this lattice. By $E(K_N)=\Z P$, writing $U_h=\Gal(K_N/K_h)$, the point lattice over $K_h$ is $W_{a,b}^{U_h}$ and the dual point lattice is $(W_{a,b}^*)^{U_h}$. The Poincar\'e pairing on these lattices is evaluation times the pairing on $E$, by functoriality in an integral difference basis. Equivalently compute over $K_N$ and divide each entry by $[K_N:K_h]$.
+
+If $h\le a$ the invariant rank is zero. If $h\ge b$ the evaluation is perfect. For $a<h<b$ the fixed vectors are repetitions of $W_{a,h}$. On the dual the fixed quotient is represented by repetitions of $L_h$ modulo repeated $L_a$. Indeed a translate of a representative differs from it by a vector in $L_a$ fixed by $U_h$. Iterating this finite order transformation forces the difference to vanish in the torsion-free lattice. Pairing the two repetitions multiplies the perfect evaluation at level $h$ by $p^{b-h}$ in each of $p^h-p^a$ directions. This proves~\eqref{eq:det}, and summing the invariant ranks gives $r_h(c)$. Replacing the fixed dual lattice by the abstract dual of the fixed lattice would miss the index.
+
+\subsection{Compensation by the primary order}
+For a block set $\sigma_h(a,b)=\ord_p\#\Sh(B_{a,b}/K_h)$. Then
+\begin{equation}\label{eq:sigma}
+ \sigma_h(a,b)=
+ \begin{cases}
+    p^h v(b-a), &h\le a,\\
+    p^a v(b-h)+(p^h-p^a)(v-1)b,&a<h<b,\\
+    (p^b-p^a)(v-1)h,&h\ge b.
+ \end{cases}
+\end{equation}
+For $h\le a$ the base change is a product of $p^h$ conjugate restrictions of the relative kernel over $K_a$. Shapiro with the local conditions, as in~\cite[Proposition 1.3]{AT}, gives the order from~\eqref{eq:kern} for each. For $h\ge b$ the variety is split and~\eqref{eq:efield} applies. In the middle range $X_b$ over $K_h$ is a product of $p^h$ copies of $\res_{K_b/K_h}E$ and $X_a$ is split. Each target coordinate receives a sum of $p^{h-a}$ traces after choosing compatible embeddings. Within each group replace one source coordinate by the sum of that group and retain the others. This integral automorphism leaves the kernel as $p^a$ copies of the relative trace kernel from $K_b$ to $K_h$ times $p^h-p^a$ copies of $\res_{K_b/K_h}E$. Apply Shapiro and~\eqref{eq:efield}--\eqref{eq:kern}.
+
+For the whole product we obtain
+\begin{equation}\label{eq:comp}
+ \ord_p\#\Sh(Z_{\D}/K_h)+\Delta_h(\D)
+         =(v-1)h\,r_h(c)+p^h v\sum_{j>h}c_j.
+\end{equation}
+Indeed inserting the cut $h$ in a crossing block increases its primary length by $(p^h-p^a)(b-h)$. All remaining terms depend only on the profile. This proves compensation without measuring the regulator via the unknown group. With equal leading coefficients and all other factors checked,~\cite[Theorem 1.1]{BSD} implies equality of the ordinary periods. Applying the same argument to each intersection family, and taking $h=0$ for the base field, completes the proof of Theorem~\ref{thm:common}.
+
+\begin{corollary}[All partitions in one class]\label{cor:partitions}
+For each odd $p$ and $N$ one can fix a single $q$ as in~\eqref{eq:setup} so that, in one rational isogeny class of rank-zero varieties, the primary groups over $\Q$ realize every abelian group of order $p^N$. Even the observations in Theorem~\ref{thm:common} agree, window by window.
+\end{corollary}
+\begin{proof}
+Use~\cite[Theorem 16.3]{AT} at degree $p^N$, with $e=1$ in that theorem and a character of order $p$. Eligible $q$ with $v=1$ exist, indeed with relative density $1-1/p$. Take the profile $c_j=1$ and vary the consecutive partition. By~\eqref{eq:kern} the whole primary group has one cyclic summand of the block length for each block. Every integer partition occurs.
+\end{proof}
+Realizing an arbitrary primary group by varying products is already~\cite[Corollary 16.5]{AT}. The additional assertion here is the common isogeny class and the simultaneous comparison of the labelled restrictions.
+\subsection{An obstruction even to unmarked isomorphism}
+The cyclic operator used above is specified in the construction. Nevertheless, for these twists of powers of the same elliptic curve, forgetting the mark does not produce extra isomorphisms. For comparison, Shiga~\cite{Shiga} studies nonisomorphic elliptic curves whose BSD data agree even with the two arithmetic groups compared as abstract groups. We consider higher-dimensional abelian varieties and their character kernels.
+
+\begin{lemma}\label{lem:unmarked}
+Fix an odd prime and one tower in~\eqref{eq:setup}. Every $\Q$-homomorphism between the products above intertwines the chosen shifts. This remains true for products constructed using several such towers with distinct prime conductors, choosing a generator in each and applying their shifts simultaneously.
+\end{lemma}
+\begin{proof}
+The splitting fields at distinct conductors are linearly disjoint, by the Chinese remainder theorem for the cyclotomic fields. Choose the Galois element of their compositum giving the specified generators. It has odd order. It admits a lift $\tau$ to the absolute Galois group fixing every geometric endomorphism of $E$. Indeed $\End^0_{\overline{\Q}}(E)$ has dimension at most two over $\Q$, since after embedding in $\C$ any analytic group endomorphism of the elliptic curve is multiplication by a complex number sending one fixed nonzero lattice vector into the lattice. The rational endomorphism algebra is a field of degree at most two, so its automorphisms have order at most two. Lift a square root of the chosen element in the odd order cyclic subgroup and square the lift.
+
+Over a splitting field identify each product with a power of $E$ in integral difference bases. On geometric points $\tau$ acts by the field action on the individual coordinates composed with the cyclic permutation in these bases. With the embeddings ordered by the chosen generator the latter matrix is the shift $s$. A geometric homomorphism is a matrix over $\End_{\overline{\Q}}(E)$, whose coefficients $\tau$ fixes. For a rational homomorphism, commutation with Galois action therefore reduces to commutation with the shifts, as asserted.
+\end{proof}
+
+\begin{corollary}\label{cor:many}
+For each positive integer $m$ and odd prime $p$, one rational isogeny class contains at least $m!$ pairwise nonisomorphic varieties over $\Q$ having identical ordinary BSD data, including both the point group and $\Sh$ as abstract groups, and identical Artin-twisted $L$-functions. The dimension in this assertion varies with $m$.
+\end{corollary}
+\begin{proof}
+Take $N=m(m+1)/2$ and a conductor with $v=1$ as in Corollary~\ref{cor:partitions}. Permute the lengths $1,\dots,m$ to obtain $m!$ consecutive partitions. Theorem~\ref{thm:common} gives the common observations. At the full window the primary groups are also isomorphic by the common list of lengths. The diagrams differ by~\eqref{eq:rank}. A rational isomorphism, even of the underlying varieties, could first be translated by a rational point to preserve the origin. It would then be a group isomorphism. Indeed on complex tori a lift to the universal covers has periodic derivative, which is constant by compactness. Lemma~\ref{lem:unmarked} would give an equivariant isomorphism, a contradiction.
+\end{proof}
+
+\section{Adding the field of definition as a parameter}\label{sec:allfields}
+One can in fact retain the arrows over the entire field tower. Define
+\[
+       \widetilde M_Z(I,h,t)
+           =\operatorname{gr}_{\lfloor t\rfloor}Y(Z[I]/K_h),
+             \qquad 0\le h\le N.
+\]
+Along the field coordinate use decreasing $h$ and the maps dual to restriction. These commute with the window and time maps. We distinguish the coordinate shift on the variety from the field automorphism in descent.
+
+\begin{theorem}[Simultaneous field and window recovery]\label{thm:field}
+Assume~\eqref{eq:setup}. Write $R=Y_N$ as a quotient ring by fixing one cyclic generator, with $T$ acting by the inverse of a chosen field generator $\sigma$ on the dual for $E$. Use $S$ for the action of the coordinate shift on the dual for the product. Each nonempty clipped block $(a,b]$ has integral dual over $K_h$
+\begin{equation}\label{eq:tensor}
+           R[S]/\bigl(H_{a,b}(S),\ S^{p^h}-T^{p^h}\bigr).
+\end{equation}
+All field and window arrows for this block are the canonical quotients. Take the direct sum over blocks. Thus for $p\ge5$ Theorem~\ref{thm:integral} gives these integral diagrams from $\Theta_N$ and $\D$.
+
+If $1\le v_1=v<p$, the \emph{graded} diagram over all tower fields needs only $v$ and $\D$. Put $u=T-1$, $z=S-1$, $k=\Fp$, $d=\lfloor t\rfloor$. For $h=0$ take $k[u,z]/(u^v,z-u)$ when $d<b-a$ and zero otherwise. For $h\ge1$ the piece is
+\begin{equation}\label{eq:table}
+                  k[u,z]/(u^e,z^f),
+\end{equation}
+with exponents given below. An exponent zero means the zero space.
+\[
+\begin{array}{c|c|cc}
+ \text{field range}&\text{depth range}&e&f\\ \hline
+ h\le a &d<b-a&v&p^h\\
+        &d\ge b-a&0&0\\ \hline
+ a<h<b &d<b-h&v&p^h\\
+        &b-h\le d<b&v&p^h-p^a\\
+        &d\ge b&1&p^h-p^a\\ \hline
+ b\le h&d<h&v&p^b-p^a\\
+        &d\ge h&1&p^b-p^a
+\end{array}
+\]
+In these coordinates every surviving map sends the generator one to one and respects the two actions. The trivialization in depth $d$ uses the image of $p^d$ times the integral generator.
+\end{theorem}
+
+\begin{proof}
+First we check descent for each $A=B_{a,b}$. In restriction from $K_h$ to $K_N$ the global $p$-power torsion on $A(K_N)$ vanishes, because $A$ splits into copies of $E$ and $E(K_N)$ is torsion-free. Local traces on $A^\vee$ are surjective. At $q$ the lower local points are uniquely $p$-divisible as in Section~\ref{sec:model}, so even lower-field points supply every trace. At other finite places the extension is unramified and the N\'eron fibres are geometrically connected. For clarity, on a connected special fibre the trace $1+F+\cdots+F^{l-1}$ of residue degree $l$ is surjective on geometric points by Lang's theorem for $F^l-1$. A preimage of an $F$-fixed point is fixed by $F^l$. On successive congruence quotients the residue-field trace on the Lie space is surjective. Smooth lifting and completeness give the desired trace. The real places split.
+
+By local Tate duality these surjections give injectivity on the corresponding local $H^1$ of $A$. Global inflation--restriction on $A[p^\infty]$ therefore identifies the Selmer group below with the subgroup of invariants above, since the local Kummer conditions are the kernels of the maps to local $H^1$ of $A$. On duals this gives coinvariants by $U_h$.
+
+Over $K_N$ the dual is $Y_N\otimes_{\Zp}(W_{a,b}^*\otimes\Zp)$ by the split integral basis. In coordinates indexed by embeddings $\sigma^i$, Galois acts by field action and cyclic permutation. With inverse pullback on duals the diagonal action of $\sigma$ on this tensor product is $T^{-1}S$. In the cyclic permutation lattice the quotient defining $W_{a,b}^*$ is the quotient by the repeated $L_a$, hence its presentation on the coordinate functional at index zero is $\Zp[S]/(H_{a,b}(S))$. Coinvariants by $U_h$ give~\eqref{eq:tensor}. For smaller windows, restriction of that functional through the repeated coordinate embedding still reads coordinate zero. The field arrows are successive coinvariant quotients. This proves the compatible integral claim.
+
+For the graded statement use Theorem~\ref{thm:one}. As a $\Zp$-module $R$ consists of a free generator and $uR$ of type $(\Z/p^N)^{v-1}$. Moreover $T^{p^j}-1$ is $p^j u$ times a unit for every $j\ge0$ up to $N$, by~\eqref{eq:unit}. For $h=0$ substitute $S=T$. If $1\le h\le a$, the polynomial $H_{a,b}(S)$ has the same class as $H_{a,b}(T)$ modulo $S^{p^h}-T^{p^h}$ and is $p^{b-a}$ times a unit. The resulting module is free of rank $p^h$ over $R/p^{b-a}R$ by monic division. Modulo $p$ the monic relation is $z^{p^h}=u^{p^h}=0$.
+
+When $b\le h$ we have $S^{p^h}=1$ modulo $H_{a,b}(S)$, so only $p^h u=0$ remains on the coefficient ring. The monic relation in $S$ reduces to $z^{p^b-p^a}$. Below depth $h$ the coefficient pieces have generator width $v$ and from depth $h$ onward width one.
+
+Finally take $a<h<b$, $r=b-h$, $g=H_{a,h}(S)$, $n=p^h-p^a$. Modulo $S^{p^h}-T^{p^h}$ the remaining relation generates $(p^r g)$ since $H_{h,b}(S)=H_{h,b}(T)$. In particular $p^b u=0$, by multiplying by $S^{p^a}-1$. Work first over $R'=R/(p^b u)$. In $R'[S]/(S^{p^h}-T^{p^h})$ a triangular basis is
+\[
+         1,S,\ldots,S^{n-1},\quad g,Sg,\ldots,S^{p^a-1}g.
+\]
+The ideal of $p^r g$ consists exactly of the $p^r$-multiples on the last $p^a$ basis positions. Indeed this span is closed under $S$ since $p^r(S^{p^a}-1)g=p^r(T^{p^h}-1)=0$. Up to depth $r-1$ all positions survive. From depth $r$ only the first $n$ survive and the extra relation modulo $p$ is $z^n=0$. The coefficient width drops to one at depth $b$. This proves~\eqref{eq:table}. The quotient presentations and the depth generators give all claimed arrows.
+\end{proof}
+
+\begin{corollary}[One stronger observation]\label{cor:tail}
+In this last range, at the full window, $h=N$ and $t\ge N$, knowing the conjugacy class of the entire action of $S$ determines $\D$. Indeed the Jordan block lengths are $p^b-p^a$ for the original intervals, with multiplicities. The valuation of each length gives $a$ and addition of $p^a$ gives $p^b$.
+\end{corollary}
+This explains two distinctions. The full unipotent operator is far richer than a fixed-point dimension. Also, if one retains the field parameter and requires equivariance while shifting time alone, distinct multisets have infinite interleaving distance. Their eventual constant representations at $h=N$ cannot be isomorphic. The finite distances of Section~\ref{sec:metric} concern the original object over $\Q$.
+
+\section{Recovering hidden intervals by scalar measurements}\label{sec:probe}
+The observer knows $E,p,N,q,v$ and $c$. It is promised an input of the form $Z_{\D}$ with the indicated action. The observer is not supplied $\D$, a marked matrix for its lattice or a description revealing the factors. A scalar probe returns only the specified integer or calibrated real number. The bounds count such queries and do not bound the cost of producing one answer.
+
+\subsection{Inertia, heights and the arithmetic form of the rank invariant}
+For $0\le h<N$ let $\mathcal{I}_h$ be inertia at the unique place above $q$ in $K_h$. Define
+\begin{equation}\label{eq:inertia}
+   d_h(\D)=\tfrac12\dim_{\Fp}
+       Z_{\D}(\overline{\Q}_q)[p]^{\mathcal{I}_h}
+         =\sum_{(a,b]\in\D}\min\{p^h,p^b-p^a\}.
+\end{equation}
+To prove the formula, $E[p]$ is unramified at $q$ by good reduction and $p\ne q$. Inertia acts on the lattice through the subgroup generated by $s^{p^h}$ up to inversion. In characteristic $p$, $L_b/pL_b$ is $\Fp[u]/(u^{p^b})$ and the relative kernel is the ideal $(u^{p^a})$ in it. Reduction is exact since $L_a$ is free. Multiplication by $s^{p^h}-1=u^{p^h}$ has kernel of the stated dimension on this single Jordan block. The factor two comes from $E[p]$.
+
+For a suffix $I_i=(i,N]$ use $d_h^i$ and $\Delta_h^i$ for~\eqref{eq:inertia} and~\eqref{eq:det} evaluated on $Z[I_i]$, using the clipped profile in the regulator normalization. These are intrinsic to the marked variety by Lemma~\ref{lem:intersect}. Write $\Delta_h^h=\Delta_N^i=0$.
+
+\begin{theorem}[Two inversion formulas]\label{thm:inversion}
+For $j\ge i+2$ one has
+\begin{align}
+ w_i R_{\D}(i,j)
+    &=\Delta_{j-1}^i-\Delta_{j-1}^{i+1}
+                           -\Delta_j^i+\Delta_j^{i+1},\label{eq:reginv}\\
+    &= w_i c_{i+1}-d_{j-1}^i+d_{j-1}^{i+1}.\label{eq:dinv}
+\end{align}
+Either the regulators or the inertia probes at indices $0\le i<h<N$ therefore determine $\D$ and the entire diagram. The $N(N-1)/2$ queries are optimal in the worst case among arbitrary multiplicities, even allowing adaptive mixtures of both scalar probes on \emph{all} windows and the free data in Theorem~\ref{thm:common}. The bound uses exact deterministic recovery.
+\end{theorem}
+\begin{proof}
+For $i<h$, a block that contributes to $\Delta_h^i-\Delta_h^{i+1}$ has $a\le i<h<b$. Its contribution is $(b-h)w_i$ even when its clipped left endpoint becomes $h$. Thus
+\[
+          \Delta_h^i-\Delta_h^{i+1}
+             = w_i\sum_{k=h+1}^N R_{\D}(i,k).
+\]
+Taking one further difference gives~\eqref{eq:reginv}. In~\eqref{eq:inertia} a block ending after $h$ that intersects both suffixes contributes the same $p^h$ to each. The difference $d_h^i-d_h^{i+1}$ counts $w_i$ for every block with $a\le i<b\le h$, including $b=i+1$. This proves~\eqref{eq:dinv}. The diagonal $d_h^h$ needed in that formula is not part of the query list. Reconstruct it in descending order of $h$ by
+\[
+ d_h^h=p^h\left(c_{h+1}+\sum_{a=h+1}^{N-1}
+                    \big(c_{a+1}-R_{\D}(a-1,a+1)\big)\right).
+\]
+The parenthesis counts blocks ending after $h$ by separating those containing step $h+1$ from those starting later. Only ranks recovered at larger $h$ enter. For both methods adjacent ranks come from $c$ and finite differences recover the multiplicities.
+
+For necessity put $n=N(N+1)/2$. A multiplicity array is an element of $\Z_{\ge0}^n$. The $N$ profile rows are independent by considering singletons. Each allowed normalized scalar is an integer linear function of the array, by~\eqref{eq:det} and~\eqref{eq:inertia} after clipping. Unnormalizing the regulator adds no information when $c$ is known. There are finitely many permitted rows. For every subset of fewer than $n-N$ rows there is a nonzero integral vector killed by the subset and the profile rows. Choose one for each such subset. Start the algorithm at a constant multiplicity array large enough to add any one of these vectors while remaining nonnegative. If it stops early, the vector for the actual query set preserves every answer and all the common data, hence also the adaptive transcript. Yet~\eqref{eq:rank} distinguishes the two diagrams. This proves the lower bound.
+\end{proof}
+
+\paragraph{Normalization and precision.}
+A marked determinant can furnish the regulator probes. For
+$A=\res_{K_h/\Q}(Z[I_i]_{K_h})$, let $r$ be its rank. Use independent integral point bases on $A$ and $A^\vee$, the even multiplier $m_0$ and bounded lifts of~\cite[Lemma 2.2]{SAC}, the split and doubled point marks of~\cite[Definition 2.4]{SAC}, and the indicated N\'eron Lie basis. Then~\cite[Proposition 2.5]{SAC} and~\cite[Propositions 1.3 and 4.5]{AT} give
+\[
+   R_h(Z[I_i])=\frac{c_\infty(A)|\det P_G|}
+                     {\Omega_{\Q}(A)(2m_0)^r},
+         \qquad c_\infty(A)=\#\pi_0(A(\R)).
+\]
+The N\'eron period is common by Theorem~\ref{thm:common}. Its absolute value, the component count and multiplier must be calibrated. The query model returns only the normalized scalar. Providing the point bases or the comparison itself could reveal more. These arithmetic marks have Betti, de Rham and \'etale data. No assertion that a rational Hodge structure alone determines the marked determinant is being made.
+
+If the normalized base-$p$ logarithms in~\eqref{eq:reginv} have absolute errors strictly less than $(p-1)/8$, each four-term expression divided by $w_i$ has error less than $1/2$ and can be rounded. This is a sufficient uniform bound. To obtain it from two log regulators one must include the factor $r$ multiplying the reference error.
+
+\subsection{Sharper budgets for consecutive partitions}
+\begin{proposition}\label{prop:small}
+For a consecutive partition and probes on the full product, the sharp separate worst-case budgets are $\lfloor N/2\rfloor$ inertia answers or $N-1$ regulator answers. Even mixing the two types cannot reduce the first bound.
+\end{proposition}
+\begin{proof}
+Let $e_h$ be the last block endpoint at or before $h$, using zero when none, and $n_h$ the number of endpoints after $h$, including $N$. Then~\eqref{eq:inertia} telescopes to
+\[
+                 d_h=p^{e_h}-1+n_h p^h.
+\]
+For $1\le h<N$, the test $p^h\mid d_h+1$ detects a cut at $h$ and $\lfloor d_h/p^h\rfloor=n_h$. Query the odd indices below $N$. The difference $n_h-n_{h+2}$ counts the two intervening possible cuts, of which the later is known. If the last internal index is even, the final odd query counts that cut plus the mandatory endpoint $N$. This gives the stated inertia budget. A regulator is zero exactly at a cut by~\eqref{eq:det}. All internal indices therefore suffice. On the partition with every internal cut, deleting one cut $h$ changes only $\Delta_h$ among regulator answers. This proves the separate regulator lower bound.
+
+For the mixed lower bound give a stronger oracle. At $h$ it returns $n_h$ and both nearest endpoints bracketing $h$, using $h$ itself on both sides if it is a cut, and treating zero as an endpoint. This supplies both kinds of answers. A probe at zero returns only the total block count.
+
+First suppose the number $j$ of internal cuts of a length-$n$ instance is supplied and $j\le\lfloor(n-1)/2\rfloor$. We claim at least $j$ probes are needed. Induct on $n$, with $j=0$ trivial. The first informative query is internal at some $h$. Declare $h$ a cut and choose nonnegative left and right counts $j_1+j_2=j-1$ with
+\[
+                j_1\le\lfloor(h-1)/2\rfloor,\qquad
+                j_2\le\lfloor(n-h-1)/2\rfloor.
+\]
+The two capacities sum to at least $\lfloor(n-1)/2\rfloor-1$. Even if both counts are now supplied, the two subproblems are independent. For a left query the right count adds a known constant and a right query has no dependence on earlier cuts. The boundary cut prevents the endpoint information from crossing. Separate adversaries can therefore impose $j_1+j_2$ further queries, regardless of their interleaving. This proves the claim.
+
+Finally induct with the count unknown. A first probe at zero can be answered with $\lfloor(n-1)/2\rfloor$ internal cuts, requiring at least $\lfloor n/2\rfloor$ probes in total. At an internal $h$, declare it a cut, fix $\lfloor(n-h-1)/2\rfloor$ internal cuts to its right and leave the left count unknown. The first answer and every future right answer are independent of the left. By the two inductions the total cost is at least
+\[
+              1+\lfloor h/2\rfloor+\lfloor(n-h-1)/2\rfloor
+                    \ \ge\ \lfloor n/2\rfloor.
+\]
+The empty internal range starts the induction. Different partitions always change the diagram by~\eqref{eq:rank}.
+\end{proof}
+\subsection{All intermediate groups without their actions}
+There is another way to recover the hidden intervals. Forget all actions and maps, and retain only the abstract primary groups at the full window over the successive fields. This data is weaker than all the represented groups and stronger than their orders.
+
+\begin{proposition}\label{prop:groups}
+With $1\le v_1=v<p$, the abstract groups $\Sh(Z_{\D}/K_h)[p^\infty]$ for $0\le h<N$ determine $\D$, hence the entire diagram of Theorem~\ref{thm:field}. The profile $c$ need not be given.
+\end{proposition}
+\begin{proof}
+Let $m_{a,b}$ be the unknown multiplicities, let $T(l)=\sum_a m_{a,a+l}$ and let $P_h(l)$ be the number of cyclic factors of length $l$ in the group at level $h$. First $P_0(l)=vT(l)$. We recover rows of the multiplicity array in order of increasing $a$. For $1\le h<N$ assume the rows $a<h-1$ known, and put $x_l=m_{h-1,h-1+l}$, zero beyond the available range.
+
+By the table in Theorem~\ref{thm:field}, all rows with $a\ge h$ contribute $p^h v$ copies of length $b-a$ per block. For $a=h-1$ the finite lengths are $b-h$ with multiplicity $p^{h-1}v$ when $b>h$ and $b$ with multiplicity $(p^h-p^{h-1})(v-1)$ for all $b\ge h$. In the latter statement $b=h$ is the split case. Subtract the known contribution of the rows $a<h-1$ from $P_h(l)$ and then subtract
+\[
+                p^h v\left(T(l)-\sum_{a<h-1} m_{a,a+l}\right).
+\]
+Divide the residual by $p^{h-1}$. What remains, for $l\ge1$, is the linear operator
+\[
+       x\longmapsto
+       \left(vx_{l+1}-pvx_l+
+             (v-1)(p-1)\mathbf{1}_{l\ge h}x_{l-h+1}\right)_{l\ge1},
+\]
+using zero at nonpositive indices. Its $\ell_1$ norm on any input is at least
+$(pv-v-(v-1)(p-1))\|x\|_1=(p-1)\|x\|_1$
+by the triangle inequality. Thus the row is unique and is recovered by linear algebra. The remaining final row follows from $T(l)$.
+\end{proof}
+
+\section{A sharp multiplicity threshold and a separation}\label{sec:blind}
+We now restrict the local probes to the full product, not the suffixes of Theorem~\ref{thm:inversion}. The answers contain more information than the partition formulas alone suggest.
+
+\begin{theorem}[Threshold for full-product inertia]\label{thm:digits}
+If every interval has multiplicity at most $p-1$, the $N$ answers $d_0,\ldots,d_{N-1}$ and the dimension recover the multiset. The bound $p-1$ cannot be raised to $p$ uniformly in $N$, even if all full-product regulators and the full-window time barcode over $\Q$ are supplied.
+\end{theorem}
+\begin{proof}
+Set $d_N=\dim Z_{\D}$. Write $n_k$ for the number of blocks ending strictly after $k$, so $n_0=d_0$. By~\eqref{eq:inertia},
+\[
+     \sum_{a<k} p^a m_{a,k}
+           =(p^k-p^{k-1})n_{k-1}-(d_k-d_{k-1})
+                  \qquad(1\le k\le N).
+\]
+Indeed blocks ending before $k$ contribute no increment, and those ending at $k$ subtract precisely their initial powers from the common increment. Read the base-$p$ digits to get $m_{a,k}$, then subtract the column sum from $n_{k-1}$ to get $n_k$. The next construction proves sharpness.
+\end{proof}
+
+\begin{theorem}[A joint separation]\label{thm:separation}
+For every fixed odd prime $p$ and integer $K\ge2$ there are $N=O(K)$ and a common conductor $q$ as in~\eqref{eq:setup}, with $v_1=1$, and two multisets $\D,\B$ of maximum individual interval multiplicity at most $p$ with the following properties.
+\begin{enumerate}[label={(\roman*)}]
+\item They have identical coverage and hence all common data of Theorem~\ref{thm:common} on every window. On the full product all $d_h$ and all $\Delta_h$ coincide. Thus the full-product primary orders even over every $K_h$ coincide, and the full-window primary groups over $\Q$ are isomorphic as abstract groups.
+\item All individual time barcodes over $\Q$ are within distance one, even on the interpolated real windows. The full-window time barcodes coincide. Nevertheless
+\[
+                       \df=1,\qquad \dtime=K,\qquad \dd\ge K/3.
+\]
+\item The maximum coverage is $O_p(K)$. Thus the factor depending on $m$ in Theorem~\ref{thm:lip} has optimal order, already inside this arithmetic family.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+We construct a signed integral array whose positive and negative parts will be the two lists of intervals. In an initial rectangle use row offsets $0,1,K,K+1$ with row weights
+$x=(p,-1,-p,1)$
+and column offsets $2K,3K,4K,5K$ with column weights
+$y=(1,-1,-1,1)$.
+At the pair of offsets $(a,b)$ give the interval $(a,b]$ the product of the two weights. The cancellations used below are
+\[
+        \sum_a x_a=0,\qquad \sum_a p^a x_a=0,\qquad
+        \sum_b y_b=0,\qquad \sum_b b y_b=0.
+\]
+They remain true after a common translation of the offsets.
+
+All row and column sums vanish, so the signed number of intervals covering any step is zero. At each column the count and the sum of $p^a$ vanish. Hence its contribution to~\eqref{eq:inertia} vanishes for every $h$, by splitting according to $b\le h$ or $b>h$. In~\eqref{eq:det}, when $h$ is at or below the first column, every included row sees zero weighted sum of $b-h$ over columns (the omitted equality, if any, has weight zero). Above the first column all rows are available and the sum of $p^h-p^a$ vanishes for each column. Thus the signed regulator exponent also vanishes.
+
+Set $T=8(p+1)$, $r=\lceil T/p\rceil$ and $l=K+r$. Use one copy of the signed array translated by $l$, and its negative translated by $l+6K$. Put $N=l+11K$. The two rectangles are disjoint. Now the positive and negative parts also have identical multisets of lengths, and each has $T$ blocks counted with multiplicity. Call them $\D_0,\B_0$. Obtain the final multisets $\D,\B$ by adding to both sides
+\[
+       \text{$p$ copies of each }(a,b]\quad
+                   (0\le a<r,\ a<b\le N).
+\]
+These intervals do not coincide with any of the special ones. All individual multiplicities are at most $p$. The simple count $T+prN$ bounds the total number of intervals on either side and hence the coverage. Choose $q$ as in Corollary~\ref{cor:partitions}. The cancellations and~\eqref{eq:comp} prove (i).
+
+In each rectangle the positive and negative intervals can be paired inside their own columns by shifting the start by $K$, matching offsets $0,K$ and $1,K+1$. Use the identity on common intervals. This gives $\dtime\le K$. Conversely consider the $p$ copies of $(l,l+2K]$ in the positive rectangle. A delay below $K$ cannot delete them. Among opposite intervals only one copy, with start $l+1$ in that same column, has mutual loss below $K$. A later column has right endpoint discrepancy at least $K$, and common intervals start more than $K$ earlier. Disjoint intervals cannot qualify either. Thus~\eqref{eq:time} forces $\dtime\ge K$.
+
+Fix any real window $I=(i,j]$. Let $M$ be the greatest length of the intersection with a special block on either side, so $M\le\max(0,j-\max(i,l))$. For every $1<s\le M$ and each integer $0\le a<r$, choose the largest integer $b$ strictly below $\max(i,a)+s$. Then $a<b\le j$ and $|(a,b]\cap I|\in[s-1,s)$. Thus each such band contains at least $pr\ge T$ common lengths. On each side at most $T$ additional bars occur. After sorting by decreasing length and padding by zeros, corresponding lengths differ by at most one. Indeed the number of bars on one side of length at least $s>1$ is at most the opposite count above or at $s-1$, by the common lengths if $s\le M$, and by identity otherwise. The resulting matching costs at most one. If every discrete window cost less than one, the argument for $e=0$ in Theorem~\ref{thm:lip} and equality of $c$ would force identical multiplicities, a contradiction. This proves (ii) and (iii).
+\end{proof}
+
+The lower bound in this example concerns stability of the inverse from separate window barcodes. At zero error~\eqref{eq:rank} still recovers every block. The full-operator observation of Corollary~\ref{cor:tail} and the higher abstract groups of Proposition~\ref{prop:groups} are deliberately outside the indistinguishable data.
+\section{The general mass comparison and a finite-depth bound}\label{sec:mass}
+Outside the tower one cannot ordinarily replace primary group data by elementary orders. For an abelian variety $A/k$ over a number field, put
+$\Sh(A/k)[p^\infty]\simeq\bigoplus_l\Z/p^{e_l}$ and $S_*=\sum_l e_l$.
+With the other factors independently known,~\cite[Theorem 1.1]{BSD} determines the rank $r$ and
+\[
+ S_*=\ord_p\!\left(
+ \frac{L^{(r)}(A/k,1)\# A(k)_{\Tor}\# A^\vee(k)_{\Tor}}
+      {r!\,\Omega_k(A)R_k(A)\prod_{w\nmid\infty}c_w(A)}
+ \right).
+\]
+Here the exact ratio is a positive integer. The $L$-function includes all finite Euler factors. The period includes the discriminant, all archimedean components, and the finite differential corrections. The regulator uses integral bases on the two free lattices. A central order by itself gives only the number of infinite bars. Even in a finite Galois tower, the orders of Artin twists give complex representation multiplicities by~\cite[Theorem 1.1]{AT}. Such rational information does not encode the finite bars in Theorem~\ref{thm:separation}.
+
+Suppose the orders of the ordinary finite-level Selmer groups are available through depth $m$. Kummer theory gives
+\[
+ t_j=\log_p|\Sel_{p^j}(A/k)|-jr-\log_p|A(k)[p^j]|
+       =\sum_l\min(j,e_l),\qquad t_0=0.
+\]
+This is the truncated length data, with $t_j-t_{j-1}$ counting bars of length at least $j$.
+
+\begin{theorem}\label{thm:mass}
+Among finite primary groups of fixed mass $S_*$, the smallest sufficient maximum depth for exact recovery of the ordinary finite barcode is $\lfloor S_*/2\rfloor$. At odd primes this is sharp for actual rank-zero varieties over $\Q$ in one rational isogeny class with all common data of Theorem~\ref{thm:common}.
+
+For $m\ge1$, set $k_*=t_m-t_{m-1}$ and $R_*=S_*-t_m$. The bottleneck diameter of the compatible finite barcodes is zero if $k_*\le1$. Otherwise it equals
+\begin{equation}\label{eq:diam}
+        \min\left\{\frac{m+R_*}{2},
+                         R_*-\left\lceil R_*/k_*\right\rceil\right\}.
+\end{equation}
+For $m=0$ the diameter is $S_*/2$ when $S_*\ge2$, and zero otherwise.
+\end{theorem}
+\begin{proof}
+The short lengths are fixed. It remains to distribute $R_*$ extra units over $k_*$ bars of length initially $m$. Ambiguity requires and suffices that both numbers be at least two. This requires $S_*\ge2m+2$, and then one may take exactly two long bars and no others. At depth zero compare the single length $S_*$ with $S_*$ copies of length one.
+
+For~\eqref{eq:diam}, delete all variable bars at cost at most $(m+R_*)/2$ or match the sorted extras in order. The largest extra lies between $\lceil R_*/k_*\rceil$ and $R_*$. All later entries are at most $\lfloor R_*/2\rfloor\le R_*-\lceil R_*/k_*\rceil$. For equality put all extras on one bar on one side and distribute them as equally as possible on the other. The former longest bar must be deleted or matched to one of length at most $m+\lceil R_*/k_*\rceil$.
+
+For arithmetic sharpness take $N=S_*\ge2$ in Corollary~\ref{cor:partitions}. All the partitions occur without point terms or torsion corrections. Even knowing the abstract groups at every depth through $m$, with natural inclusion and multiplication maps, does not remove the ambiguity. For these varieties the groups are $\Sh[p^j]$ and cyclic summands of lengths at least $m$ yield identical such systems through depth $m$. This conclusion uses descent on the whole variety. Separate depth-one tests on every two-step subvariety already detect every cut of a partition.
+\end{proof}
+
+\section{Examples, arithmetic checks and limits}
+\paragraph{The first nontrivial widths.}
+The exact computations below use the Manin relations and $T_2$ equation in~\cite[pp.~58--59]{AT}, followed by its formula (16.3). The coefficients are indexed by ascending powers of the shift with the least primitive root modulo $q$. At $p=5$ one obtains
+\[
+\begin{array}{rcrrrr}
+ q&N&\#E(\F_q)&\Theta_1\text{ coefficients}&
+     \operatorname{Norm}(\theta_1)&(v_1,\ldots,v_N)\\ \hline
+ 101&2&106&(2,0,-2,-2,2)&80&(1,1)\\
+ 251&3&274&(0,4,1,-1,-4)&605&(1,1,1)\\
+ 401&2&424&(-28,0,28,21,-21)&300125&(3,3)\\
+ 1601&2&1677&(0,-10,15,-15,10)&3125&(5,5)
+\end{array}
+\]
+For $q=401$, $E/K_1$ has primary group $(\Z/5)^2$, and $E/K_2$ has $(\Z/25)^2$ by Theorem~\ref{thm:one}. At the second layer the lower-level torsion hypothesis of~\cite[(16.2)]{AT} is false. Theorem~\ref{thm:integral} still applies. The two full products for the partitions $(2)$ and $(1,1)$ over $\Q$ have groups $(\Z/25)^3$ and $(\Z/5)^6$ respectively. Their inertia readings at $h=1$ are $5,9$ and their normalized regulator exponents are $4,0$. The primary lengths over $K_1$ are $19,23$ by~\eqref{eq:comp}. The original time distance is one.
+
+For contrast, the eligible $p=5$, $q=191$, $N=1$ gives $\#E(\F_{191})=188$ and the zero vector for $\Theta_1$. In this case~\eqref{eq:primitive} yields rank four for the adjacent kernel, outside the one-layer finite-width formula.
+
+For $q=251$, the ordered lengths $(1,2)$ and $(2,1)$ give identical whole-window time barcodes and diagram distance one. For $q=1601$, Proposition~\ref{prop:stop} gives lengths $(3,2,2,2,1)$ for $B_{0,2}$. The rule of five equal bars of length two would fail.
+
+\subsection{Equal ordinary diagrams and a surviving action}\label{sec:extra}
+Here is a comparison between different conductors in which even the whole-window equivariant barcode agrees. Use $p=7,N=3$. For each row below the prime is $1\bmod 686$, the point count is prime to seven and the coefficients use the least primitive root.
+\[
+\begin{array}{rrcr}
+ q&\#E(\F_q)&\Theta_1&v_1\\ \hline
+ 1373 &1375 &(-31,3,42,-42,-3,31,0)&1\\
+ 7547 &7404 &(-13,-14,14,13,2,0,-2)&3\\
+ 93983&94158&(-165,34,338,-338,-34,165,0)&5
+\end{array}
+\]
+For example, the first nonzero coefficient of $\Theta_1(1+u)$ modulo seven in the last row is in degree five. Write $Z_e(\D)$ for the product with width $e$ at the corresponding conductor, using one common abstract cyclic group $G=C_{343}$ for the shifts. Let $A$ denote the partition with ordered lengths $(1,2)$ and $B$ the partition with lengths $(2,1)$. Form the two products
+\begin{align*}
+       Z &= Z_1(A)\times Z_5(A)\times Z_3(B)^2,\\
+       Z'&= Z_1(B)\times Z_5(B)\times Z_3(A)^2.
+\end{align*}
+Each conductor separately retains its coverage. Thus the isogenies and scalar BSD agreements over $\Q$ in Theorem~\ref{thm:common} hold on every window, by taking products.
+
+\begin{proposition}\label{prop:action}
+With the action forgotten the two diagrams are isomorphic. All subgroup fixed-space diagrams with their inclusion maps agree as well, provided residual group actions are forgotten. At the full window the equivariant time diagrams are isomorphic. Yet the equivariant time interleaving distance of the joint diagrams is one and the same distance after applying $\ker((s-1)^2)$ is one.
+\end{proposition}
+\begin{proof}
+On each block of $A$ the coefficient on the first side is $V_1\oplus V_5$ and on the other it is $V_3\oplus V_3$. On $B$ the roles reverse. Both coefficients have dimension six and fixed dimension two for $G$. Every proper subgroup acts trivially since $(1+u)^7=1$. One vector-space isomorphism carrying the fixed two-plane to the fixed two-plane thus identifies the diagrams for all subgroups and all inclusions. The full window has the same list of lengths for each coefficient type, so one can match the corresponding time modules equivariantly there.
+
+On $I=(1,3]$, applying $\ker((s-1)^2)$ produces three length-two bars on the first side and four on the other. All other bars there have length one. For a delay $\delta<1$, a return at zero must have full rank on the four length-two bars. A length-one intermediate summand cannot map into a length-two bar at such a shift, by naturality at its death. Only three length-two intermediates are available. Conversely the two consecutive partitions have distance one by Proposition~\ref{prop:partition}. Match per conductor to obtain the equivariant upper bound, which descends through the kernel functor. This functor preserves comparisons and their returns because it commutes with translations and composition.
+\end{proof}
+
+\begin{corollary}[Agreement even window by window]\label{cor:twins}
+For each $m\ge1$ there are $m+1$ pairwise nonisomorphic varieties over $\Q$ of dimension $1368m$ in one rational isogeny class with all ordinary BSD data over $\Q$ identical even on every window, comparing $\Sh$ as a group. Their ordinary diagrams and the fixed-space diagrams with inclusions are isomorphic. Their equivariant diagrams have pairwise time distance one.
+\end{corollary}
+\begin{proof}
+Take $Z^i\times(Z')^{m-i}$ for $0\le i\le m$. Each side uses $4m$ copies of dimension $7^3-1$. The group at each window has the same prime-to-seven part by the isogenies, and the same seven-primary elementary divisors by the ordinary time bars on that window. Proposition~\ref{prop:action} proves the claimed isomorphisms of diagrams. The numbers of length-two bars on applying $\ker((s-1)^2)$ at $(1,3]$ are $4m-i$. Thus the same lower and upper distance bounds hold for each distinct pair. By Lemma~\ref{lem:unmarked} these varieties are nonisomorphic even without requiring the isomorphisms to respect the shift.
+\end{proof}
+
+\paragraph{Topological control.}
+Apply the finite two-skeleton of the classifying space of the additive group of each vector space, functorially using the nerve of the one-object category of the group. This gives diagrams of finite CW spaces with actions. Their first homology over $\F_7$ is naturally the original vector-space diagram. Indeed the edges are the group elements, the triangles impose addition, and the identity edge is degenerate. Fixed spaces are the same construction on fixed subgroups, since a nondegenerate simplex is an ordered tuple and each interior point belongs to a unique such simplex. The ordinary diagrams and the diagrams of fixed spaces with inclusions are therefore isomorphic across the example. Any unmarked cup or partition modules built functorially from those diagrams, and analytic ranks of their functorial tensors, must agree. The extra information comes precisely from retaining the operator. A rank test on its square difference already reads it. There is no claim that a new invariant of the \emph{unmarked} spaces was obtained.
+
+\paragraph{The even prime.}
+The simplification $v_1<p$ was used for an odd prime. There is also a reduced family at $p=2$. In~\eqref{eq:setup} take $N\ge2$ and require the equivalent conditions of~\cite[Theorem 16.3]{AT} with $e=2$. Its proof gives $Y_N=\Z_2[s]/(s^2-1)$ and $E(K_N)=E(K_1)$. Restrict the labels to $1\le a<b$. Then $H_{a,b}$ acts by $2^{b-a}$ and every such quotient is $(\Z/2^{b-a})[C_2]$, using the cyclic group of order two. Its nonzero graded pieces have type $V_2$ and all arrows are the same projections as in~\eqref{eq:answer}. The matching results apply on the shortened chain. This argument supplies pairs of identical cyclic factors, without asserting the odd-prime common-class realization for arbitrary $2$-groups.
+
+\paragraph{What the checks verify.}
+The numerical controls solve a finite linear system of modular symbols and compute cyclotomic values. The first-layer norms also have independent determinant checks. Further finite tests include $10{,}150$ pairs with shifts in the comparison of the matching criterion against all possible binary root matrices, and $2{,}003$ multisets in the tests of the inversion identities. The finite integral presentations used for algebraic tests include formal rings with no assumed arithmetic realization. These tests do not independently compute the higher Selmer groups or validate the upstream analytic theorems. In particular the one-layer theorem concerns associated graded modules in a specified range. Without a furnished block model the arithmetic probes are needed, and without the larger modular observation no reconstruction of a general integral group action has been assumed.
+
+\begin{thebibliography}{9}\small
+\bibitem{AT} OpenAI, \aurl{Artin-twists-and-the-equivariant-Birch-and-Swinnerton-Dyer-conjecture}{Artin twists and the equivariant Birch and Swinnerton-Dyer conjecture}, December 2026, Theorems 1.1, 16.2, 16.3, equations (16.3)--(16.5), and Corollary 16.5.
+\bibitem{BSD} OpenAI, \aurl{The-Birch-and-Swinnerton-Dyer-conjecture-for-abelian-varieties-over-number-fields}{The Birch and Swinnerton-Dyer conjecture for abelian varieties over number fields}, December 2026, Theorem 1.1.
+\bibitem{Ell} OpenAI, \aurl{The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q}{The strong Birch and Swinnerton-Dyer conjecture for elliptic curves over $\Q$}, December 2026, Sections 20--22.
+\bibitem{SAC} OpenAI, \aurl{Synthetic-arithmetic-cohomology-III-Periods-heights-and-regulators}{Synthetic arithmetic cohomology III\@. Periods, heights and regulators}, December 2026, Lemma 2.2, Definitions 2.3--2.4 and Proposition 2.5.
+\bibitem{Lean} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md}{scope of the group 387 Lean formalization}. All four linked OpenAI manuscripts and this scope file use the same repository revision.
+\bibitem{BH} D. Bullach and M. H. L. Honnor, \href{https://arxiv.org/abs/2511.07203v1}{On the refined \textquoteleft Birch--Swinnerton-Dyer type' conjectures of Mazur and Tate}, 2025, Hypothesis 1.2, Theorem 1.4(b), Remarks 1.5(a), 2.3(c), 2.5 and Proposition 2.4.
+\bibitem{Bjer} H. B. Bjerkevik, \href{https://arxiv.org/abs/1609.02086v3}{Stability of higher-dimensional interval decomposable persistence modules}, preprint version 3, Section 4, especially Lemma 4.8.
+\bibitem{AN} C. Ayhan and T. Needham, \href{https://arxiv.org/abs/2506.21488v3}{Equivalence of landscape and erosion distances for persistence diagrams}, preprint version 3, Proposition 4.1 and Theorems 3.19, 4.2.
+\bibitem{Shiga} A. Shiga, \href{https://arxiv.org/abs/2507.18574}{Infinitely many pairs of non-isomorphic elliptic curves sharing the same BSD invariants}, Section 1.
+\end{thebibliography}
+\end{document}

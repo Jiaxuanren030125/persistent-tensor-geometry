@@ -1,0 +1,594 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Sharp approximation hardness for interleavings of planar rectangle sums}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad PERSISTENCE AND COMPLEXITY \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Sharp approximation hardness for\\interleavings of planar rectangle sums\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\begin{abstract}
+We reduce $3$-SAT to the ordinary interleaving distance between sums of bounded half-open rectangles in the plane. The distance is $1$ on satisfiable inputs and $3$ otherwise, over every field. The bottleneck distance is always $3$. Thus the polynomial-time factor $3$ is optimal unless $\mathrm P=\mathrm{NP}$. The same reduction applies to free modules on four parameters.
+
+A rank constraint propagates truth values along lattice paths. A three-by-three inverse pair lets a clause reuse a true literal. Applications include deletion of designated summands and four fidelity thresholds of disjoint qubit pairs. In three free parameters, matching first fails at rank six, where the sharp ratio of bottleneck to interleaving distance is $5/3$.
+\end{abstract}
+
+\section{The question}
+
+Can one efficiently compare two sums of planar rectangles by interleavings? Optimal matching costs at most three times the distance, and Bjerkevik exhibited a pair attaining this bound \cite[Thm.~4.2 and Ex.~5.2]{pbStab}. The question is whether a different algorithm can do better.
+
+Here and throughout, a rectangle is $\prod_{h=1}^2[l_h,u_h)$ with finite $l_h<u_h$. Its interval module is the ground field $\kw$ on the rectangle and zero elsewhere, with identity maps between comparable points in the rectangle. A free generator on $\R^d$ means the interval module of a closed upper orthant. All orders are coordinatewise. We write $d_I$ for ordinary interleaving distance and $d_B$ for the bottleneck cost of a partial matching of summands, using $d_I$ as the cost of a pair and distance to zero for an unmatched summand. We encode finite lists by their endpoint or birth coordinates. A factor $c$ estimate of a nonnegative distance $d$ is a number in $[d,cd]$.
+
+\begin{theorem}[A sharp complexity threshold]\label{pb:main}
+For each nonempty formula of $m$ three-literal clauses one can construct in polynomial time two lists of bounded half-open rectangles in $\R^2$ such that over every field
+\[
+ d_B=3,\qquad
+ d_I=
+ \begin{cases}
+  1&\text{if the formula is satisfiable},\\
+  3&\text{otherwise}.
+ \end{cases}
+\]
+The same assertion holds for two lists of free generators in $\R^4$. The lists have equal length $O(m^2)$ without repetitions and integer coordinates of magnitude $O(m)$. All rectangles across both lists contain a common square of side greater than six. At shift one each summand has nonzero morphism spaces to at most $30$ shifted summands on the opposite side and receives such maps from at most $30$.
+    
+In either class, deciding $d_I\le 1$ is NP-complete over any fixed finite field, even on the indicated restricted inputs. For any field, obtaining an estimate in $[d_I,3d_I)$ on the positive finite distances is NP-hard. A factor $3$ estimate is computable in polynomial time on the whole class with rational coordinates.
+\end{theorem}
+
+We use conjunctive normal form and allow repeated literals. The same YES and NO instances work for every field. Completeness witnesses have entries in $\{0,1,-1\}$. We make no general NP membership claim over infinite fields.
+
+\paragraph{Prior results.}
+Bjerkevik and Botnan introduced constrained invertibility in this setting \cite[Sec.~4]{pbBB}. Bjerkevik, Botnan and Kerber obtained hardness with the $1$ versus $3$ gap for sums of planar staircases \cite[Thms.~5--8 and 13]{pbBBK}. The number of corners in their construction grows with the instance. Bjerkevik~\cite[Examples 5.2 and 5.3]{pbStab} already gives an isolated factor-three example and the passage from four rectangle endpoints to free coordinates. The new ingredient here is a simultaneous realization of the choices in an arbitrary formula. Bjerkevik discusses the limited number of coordinates available for rectangles \cite[Sec.~6]{pbStab} and relates approximation on sums of upsets to weakening constrained invertibility \cite[Thm.~6.13]{pbUpsets}. The ordinary distance studied here differs from the intrinsic metric on the space of rectangle sums, identified with bottleneck distance by Ali and Needham \cite[Thm.~4.4]{pbAli}. The companion draft \cite[Thm.~6.1]{pbGap} gives a threshold reduction in six free coordinates and hence for three-parameter boxes. We give a new reduction. It uses the known three-by-three obstruction locally and realizes all interactions using four coordinates at a fixed integer scale.
+
+\paragraph{Plan.}
+Section~\ref{pb:matrix} gives the precise matrix problem. Section~\ref{pb:paths} proves the logical equivalence for a family of allowed entries. Section~\ref{pb:geometry} realizes those entries in four coordinates. The main theorem uses only elementary linear algebra, the standard NP-completeness of $3$-SAT \cite{pbGJ}, and the cited upper bounds. Later sections give separate consequences with their own dependencies.
+
+\section{Interleaving matrices}\label{pb:matrix}
+
+The shift of a persistence module $M$ at $\delta\ge0$ is $M(\delta)_t=M_{t+\delta\one}$, where $\one$ is the vector of ones. A $\delta$-interleaving consists of natural maps in both directions into the shifted opposite module. The two composites, with the second map shifted, must be the structure maps through $2\delta\one$. The infimum of these shifts is $d_I$. An interleaving extends to any larger shift by postcomposition with structure maps.
+
+\begin{lemma}[Four coordinates]\label{pb:matrixlemma}
+Let $P=(P_x)_{x\in X}$ and $Q=(Q_y)_{y\in Y}$ be nonempty finite lists in $[0,H]^4$. For the associated free modules, a $\delta$-interleaving exists precisely when there are inverse matrices $A$ and $B$ satisfying
+\begin{equation}\label{pb:comparison}
+ A_{yx}\ne0\ \Longrightarrow\ Q_y\le P_x+\delta\one,\qquad
+ B_{xy}\ne0\ \Longrightarrow\ P_x\le Q_y+\delta\one.
+\end{equation}
+Replace a vector $(l_1,l_2,u_1,u_2)=(l,u)$ by the rectangle
+\[
+             [l,T\one+u),\qquad T=H+10 .
+\]
+For $0\le\delta\le3$ the same equivalence holds for these two rectangle sums. At these shifts matching summands in either class amounts to matching vectors at sup distance at most $\delta$, with no unmatched summands.
+\end{lemma}
+
+\begin{proof}
+For a free generator its image at birth determines the map uniquely. The available target generators give exactly the tests in \eqref{pb:comparison}. Above every birth the matrices multiply as usual. Evaluating there detects each map between the sums, so their composites impose exactly the inverse identities.
+
+For rectangles a nonzero map from $[a,b)$ to the $\delta$-shift of $[c,d)$ exists exactly when
+\begin{equation}\label{pb:boxes}
+                 c\le a+\delta\one<d\le b+\delta\one .
+\end{equation}
+All strict vector comparisons in this paper are strict in every coordinate. The source is generated at $a$. If the shifted target is absent there or extends past a source upper face, naturality forces zero. In the latter case move from $a$ to that face in its coordinate, keeping all other coordinates fixed. Otherwise the map is a freely chosen scalar on the overlap and zero elsewhere. This proves \eqref{pb:boxes}. In our family the middle strict comparison is automatic, leaving \eqref{pb:comparison}. Every rectangle contains $[H,T)^2$. Evaluating both composites at $H\one$ detects each double-shift matrix entry since this point and all required translates are in every rectangle. The same tests on single summands prove the matching assertion, as all double-shift maps are nonzero.
+\end{proof}
+
+Translation of both lists by a common vector preserves \eqref{pb:comparison}. We therefore work before translation with points $p_x,z_y\in\Z^4$ and actual free grades
+\[
+                 P_x=2p_x,\qquad Q_y=2z_y-\one .
+\]
+For $1\le\delta<3$ the allowed sets are constant. Write $\mathcal A_y$ for the permitted positions in row $y$ of $A$, and $\mathcal B_y$ for those in column $y$ of $B$. Then
+\begin{equation}\label{pb:masks}
+      \mathcal A_y=\{x:p_x\ge z_y-\one\},\qquad
+      \mathcal B_y=\{x:p_x\le z_y\}.
+\end{equation}
+Here an allowed position can carry zero. For $\delta<1$, no pair passes both tests since the actual grades have opposite parity in every coordinate. A diagonal entry of $AB$ could never be one. Thus we obtain a $1$ versus $3$ gap as soon as we realize a hard family in \eqref{pb:masks} and supply a matching at radius three.
+
+\begin{proposition}[Algorithms]\label{pb:algo}
+Threshold comparison with binary rational coordinates and nonnegative rational shift is in NP for both classes over a fixed finite field. Both classes have a polynomial-time factor $3$ algorithm.
+\end{proposition}
+\begin{proof}
+For free modules use \eqref{pb:comparison}, with different list lengths giving infinite distance. For arbitrary rectangle sums guess the scalars on the permitted overlaps from \eqref{pb:boxes}. For each source summand check both sides of its composite at the source minimum. The second map is evaluated at the shifted minimum. These tests suffice by generation and use polynomially many scalar operations. All support and membership tests are constant on a sufficiently small right neighborhood including the queried shift. This uses the half-open convention also for double shifts. Thus an infimum equal to the query causes no loss.
+
+For the algorithm compute $d_B$. For a pair of rectangles with corners $(a,b),(c,d)$ and minimum side lengths $w,w'$, the cost is
+\[
+       \min\left\{\max\{\|a-c\|_\infty,\|b-d\|_\infty\},
+                    \tfrac12\max\{w,w'\}\right\}
+\]
+by \cite[Thm.~A and Rem.~3.9]{pbBLP}. An unmatched rectangle costs $w/2$. Free generators cost their sup distance and cannot be left unmatched at finite cost. Thus one tests finitely many candidate costs by bipartite matching, adjoining dummy vertices for allowed omissions. A matching gives an interleaving by taking direct sums. Bjerkevik's bounds \cite[Thms.~4.2 and 4.16]{pbStab} are $2d-1$ for rectangles and $d-1$ for free modules in $d\ge2$ parameters. Both give the asserted factor.
+\end{proof}
+
+\section{A Boolean choice carried by a path}\label{pb:paths}
+
+Use one position for each literal occurrence, including repeated occurrences. For the moment assume that occurrences of any one variable have been cyclically ordered so that consecutive ones belong to distinct clauses. We can always duplicate the formula and alternate the two copies of each variable's list, using one occurrence from the first copy, its twin from the second copy, and so on. This preserves satisfiability and the optimum fraction of clauses satisfied. Write $m$ for the resulting number of clauses.
+
+We describe a square matrix problem with inner indices $X$ and outer indices $Y$. Thus $AB$ acts on $\kw^Y$, and a contribution of $x\in X$ to $(AB)_{yz}$ is $A_{yx}B_{xz}$. The following symbols are private to a clause. We suppress the clause number and use local indices $i\in\{1,2,3\}$ cyclically, writing $j=i+1$, $k=i-1$ modulo three.
+
+\begin{itemize}
+\item Put $U,V_1,V_2,V_3$ in $X$ and $C,D_1,D_2,D_3,T_1,T_2,T_3$ in $Y$.
+\item At occurrence $i$ put two further indices $a_i,r_i$ in $X$. Designate them as the left and right endpoints of this occurrence in that order if the literal is positive. Reverse the order if it is negative.
+\item For each variable join the right endpoint of each occurrence to the left endpoint of the next occurrence by a path. The paths have disjoint vertex sets in $X$. There are $3m$ paths. Each has at least four vertices, including its two endpoints, with fresh interior vertices. The neighbor of $a_i$ on its path is called $b_i$.
+\item Put one index in $Y$ for each path edge. A path with $s$ vertices contributes $s-1$ edge indices. Therefore $|X|=|Y|$ since the difference on the paths is $3m$ and each clause has four additional inner and seven additional outer indices.
+\end{itemize}
+
+A pair $(C,U)$ may be removed for any clause, deleting $C$ from $Y$ and $U$ from $X$. All other indices, including the two endpoints at each occurrence, remain. Entries in the following requirements are always restricted to the surviving indices.
+
+\begin{definition}[Required supports]\label{pb:rules}
+Use $a_*=\{a_1,a_2,a_3\}$ and likewise for $b_*,V_*$. Require the following allowed sets, with the last line specifying only inclusions.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$y$ & $\mathcal A_y$ & $\mathcal B_y$\\
+\midrule
+$C$ & $a_*\cup V_*$ & $a_*\cup b_*\cup\{U\}$\\
+$D_i$ & $\{a_i,r_i,U\}$ & $\{a_i,r_i,V_i,V_k\}$\\
+$T_i$ & $\supseteq\{a_i,U,V_i\}$ & $\supseteq\{a_i,U,V_i\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a path edge $e$ with vertices $x,x'$ require $x,x'\in\mathcal A_e$ and $\mathcal B_e=\{x,x'\}$, with one exception. At the edge $a_i b_i$ set
+\[
+                   \mathcal B_e=\{a_i,b_i,b_k\}.
+\]
+For this exception require $b_k\notin\mathcal A_f$ for \emph{every} edge $f$ of the path containing $a_i$. No other restrictions on edge rows of $A$ are needed.
+\end{definition}
+
+The extra $b_k$ is forced by our geometry. Discarding this entry without justification would invalidate the rank argument.
+
+\begin{lemma}[The endpoint constraint]\label{pb:rank}
+Suppose $AB=I$ under Definition~\ref{pb:rules}. Call an endpoint of a path \emph{free} if its row in $B$, restricted to the columns of the edges of its path, is zero. Each path has at most one free endpoint. Each occurrence has at least one free endpoint. Each retained clause has a free $a_i$.
+\end{lemma}
+
+\begin{proof}
+Let $S$ and $E$ be the vertices and edges of one path. On its principal edge block,
+\[
+      I_{|E|}=(AB)_{E,E}=A_{E,S}B_{S,E}.
+\]
+Indeed every possible contribution outside $S$ uses an exceptional $b_k$, which is excluded from all the rows of $A$ indexed by $E$. Hence $B_{S,E}$ has rank $|S|-1$ and cannot have two zero rows.
+
+The diagonal at $D_i$ must use at least one of $a_i,r_i$ with nonzero product. If $A_{D_i,a_i}\ne0$, the zero entry $(AB)_{D_i,e}$ for $e=a_i b_i$ forces $B_{a_i,e}=0$ since $A_{D_i,b_i}=A_{D_i,b_k}=0$. No other edge column on that path can use $a_i$. If $A_{D_i,r_i}\ne0$, use the first edge from $r_i$ in the same way. Its other vertex is internal and absent from $\mathcal A_{D_i}$. Thus at least one endpoint of each occurrence is free.
+
+Finally the diagonal at a retained $C$ must use some $a_i$ with $A_{C,a_i}\ne0$. The zero at $(C,a_i b_i)$ forces $B_{a_i,a_i b_i}=0$ because the entire set $b_*$ is absent from $\mathcal A_C$.
+\end{proof}
+
+\begin{proposition}[Simultaneous equivalence]\label{pb:equiv}
+For every subset of retained clauses, the matrix problem is solvable over any field precisely when one assignment satisfies those clauses. If any clause remains there is no perfect matching of inner and outer indices using only pairs $x\in\mathcal A_y\cap\mathcal B_y$.
+\end{proposition}
+
+\begin{proof}
+There are as many paths as occurrences. By Lemma~\ref{pb:rank} exactly one endpoint per occurrence and exactly one per path are free. If the left endpoint of an occurrence is free, its right endpoint is occupied, so the next left endpoint is free. The same implication with the roles reversed propagates a free right endpoint. Set the variable to true exactly when all its left endpoints are free. The definition of the order makes $a_i$ free exactly for true literals. Every retained clause therefore holds.
+
+For the converse let a satisfying assignment of the retained clauses be given. Reserve all left endpoints for a true variable and all right endpoints for a false one. There is one reserved endpoint per path. Pair the edges bijectively to the other vertices on that path, taking for each edge the vertex farther from the reserved endpoint. A pair $(y,x)$ means that row $y$ of $A$ and column $y$ of $B$ use only position $x$ with coefficient one. Initially pair each $D_i$ to its reserved endpoint and each $T_i$ to $V_i$. This uses all positions except the retained $C$ and $U$.
+
+For each retained $C$ choose a true literal $i$. Its $D_i$ uses $a_i$. Replace the two pairs at $D_i,T_i$ by the following block on outer indices $(C,D_i,T_i)$ and inner indices $(a_i,U,V_i)$,
+\begin{equation}\label{pb:block}
+    A_0=\begin{pmatrix}1&0&-1\\1&-1&0\\-1&1&1\end{pmatrix},
+    \qquad
+    B_0=\begin{pmatrix}1&1&1\\1&0&1\\0&1&1\end{pmatrix}.
+\end{equation}
+These are the three-by-three inverse matrices of \cite[Ex.~4.1]{pbBB} up to ordering and signs. The permitted positions in Definition~\ref{pb:rules} contain their supports. Direct multiplication gives $A_0B_0=I$ over the integers. All blocks and singleton pairs are disjoint, so this proves the converse in every characteristic.
+
+In a matching using only mutual pairs the edges of each path consume $|S|-1$ of its own vertices. There are just $3m$ vertices left on the paths. All $3m$ indices $D_i$ already require path vertices, and each retained $C$ needs one more. This is impossible.
+\end{proof}
+
+\begin{remark}
+The necessity argument never uses $U$ to force a clause. If some $C$ and some $U$ are deleted independently, existence of an inverse pair still forces satisfiability of all clauses whose $C$ remains. We only use the converse for paired deletions.
+\end{remark}
+
+\section{Realization with four coordinates}\label{pb:geometry}
+
+Write $e_1,\ldots,e_4$ for the standard basis of $\Z^4$ and $\sigma v=\sum_h v_h$. The hyperplane $\sigma p=-2$ is a copy of the integer lattice in three-dimensional space. We use its first three coordinates as spatial coordinates. Increasing a spatial coordinate by one decreases the fourth by one. A step of the form $e_h-e_{h'}$ with $h\ne h'$ will be called a root step. Coordinatewise maximum is denoted by $\vee$.
+
+\subsection{The indices near a clause}
+
+Put $L=16$. Number clauses $c=0,\ldots,m-1$ and translate all of the following local coordinates for clause $c$ by $6Lc(e_1-e_4)$. In particular this translation preserves $\sigma$. With $i,j,k$ cyclic as before, use
+\begin{equation}\label{pb:points}
+\begin{array}{c@{\qquad}l@{\qquad}c@{\qquad}l}
+\toprule
+x&p_x&y&z_y\\
+\midrule
+U&-2e_4&C&0\\
+V_i&-e_i-e_j+e_k-e_4&D_i&-e_i+e_j+e_k-e_4\\
+a_i&-e_i-e_4&T_i&e_k-e_4\\
+b_i&-2e_i-e_j&&\\
+r_i&-2e_i+e_j+e_k-2e_4&&\\
+\bottomrule
+\end{array}
+\end{equation}
+
+The path at $a_i$ begins at $a_i$, passes through $b_i$, and continues along $S_i$. The path at $r_i$ begins on $R_i$, since $R_i(2)=p_{r_i}$. The six sequences of regular points are
+\begin{align*}
+  S_i(t)&=-t e_i+(t-2)e_4,& 3\le t\le s_i,\quad &(s_1,s_2,s_3)=(L,L,3L),\\
+  R_i(t)&=-t e_i+(t-1)e_j+e_k-2e_4,&2\le t\le h_i,\quad &(h_1,h_2,h_3)=(2L,L,L).
+\end{align*}
+Every regular point has sum $-2$. The two edges $a_i b_i$ and $b_i S_i(3)$ use the same rule as all other edges,
+\begin{equation}\label{pb:edge}
+                 z_e=p_x\vee p_{x'}\quad(e=xx').
+\end{equation}
+For these first two edges this gives $-e_i$ and $-2e_i+e_4$ respectively, before translation. Their endpoints differ by at most one in every coordinate. The regular edges to be constructed are root steps and have the same bound. In particular their endpoints always pass both tests in \eqref{pb:masks}.
+
+\subsection{Connecting arbitrary prescribed endpoints}
+
+The next construction prevents crossings from adding matrix entries to unrelated paths. It is included to keep the separation and the polynomial coordinate bounds explicit.
+
+\begin{lemma}[Routing in three spatial coordinates]\label{pb:routing}
+One can connect the regular sequences in the prescribed pairs using root steps on $\sigma p=-2$. All resulting regular paths have distinct vertices, and no two nonconsecutive vertices of any one regular path differ by a root step. The construction uses $O(m^2)$ vertices of coordinate size $O(m)$. Every point added beyond the six sequences is at spatial sup distance at least six from the central points in \eqref{pb:points}, every regular sequence belonging to another path, and all added points on other paths.
+\end{lemma}
+
+\begin{proof}
+From each last point continue parallel to the first axis if needed to reach the spatial coordinates below, relative to the clause.
+\begin{center}
+\begin{tabular}{@{}c@{\quad}rrr@{\qquad\qquad}c@{\quad}rrr@{}}
+\toprule
+Sequence & $x$ & $y$ & $z$ & Sequence & $x$ & $y$ & $z$\\
+\midrule
+$S_1$ & $-L$ & $0$ & $0$ & $R_1$ & $-2L$ & $2L-1$ & $1$\\
+$S_2$ & $-L/2$ & $-L$ & $0$ & $R_2$ & $1$ & $-L$ & $L-1$\\
+$S_3$ & $2L$ & $0$ & $-3L$ & $R_3$ & $L-1$ & $1$ & $-L$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In these spatial tuples $z$ denotes height. Only $S_2,S_3$ require the extra horizontal segment. Number the paths $f=1,\ldots,3m$. From each of the two points assigned to path $f$ go vertically to height $(4+f)L$, then in the second coordinate to $y=4L$. Join those two new points by a first-coordinate segment. Take every integer point on each segment. All these axis steps lift to root steps.
+
+Here are the separation details. The six first coordinates in the table are separated by at least eight, including when all clause translations are used. Thus distinct vertical segments are separated, as are a segment at fixed first coordinate on a different path and a vertical segment. The horizontal connections for different paths are at heights separated by $L$. A segment along the first axis at $y=4L$ stays at distance at least $2L$ in the second coordinate from every vertical segment. All horizontal connections at those heights are far above all the original sequences.
+
+Below those heights the zones of different clauses, including their vertical segments, are separated in $x$ by at least $2L$. Within one clause the horizontal extension from $S_3$ lies at height $-3L$, at least $2L$ below all other sequences and their extensions. The horizontal extension from $S_2$ at $y=-L$ can approach only $R_2$ among the other sequences. Their separation is at least $\max\{|L-t|,t-1\}\ge (L-1)/2$ in $y,z$. The vertical from $S_1$ has the same bound in $x,y$ against $R_1$. The vertical from $S_2$ has $x=-L/2$, $y=-L$, separating it from $R_2$ in $x$ and from the others in $y$. The verticals from $S_3$ and $R_1$ are separated by their extreme $x$ coordinates. The one from $R_2$ starts at height $L-1$, above every other sequence. The one from $R_3$ has $x=L-1$ and stays above the low extension from $S_3$. The central points all lie within two of the center in each spatial coordinate. This proves the asserted clearance. The six original sequences have disjoint points, as is also immediate from their formulas.
+
+Finally on the regular points of each individual path form the graph of all root steps between those points. Retain a shortest path from one initial regular point to the other. Delete all discarded regular vertices from $X$, including vertices of the original straight segments. This removes any chord between nonconsecutive vertices and preserves all separation properties, since it adds no points. We append the special $a_i,b_i$ at those ends starting at $S_i(3)$. The preliminary paths already have length $O(m)$ each with all coordinates $O(m)$. The graph searches are polynomial.
+\end{proof}
+
+\subsection{Checking all required entries}
+
+\begin{lemma}\label{pb:real}
+The coordinates \eqref{pb:points}--\eqref{pb:edge} realize Definition~\ref{pb:rules}. Each of the two lists is multiplicity-free.
+\end{lemma}
+
+\begin{proof}
+Every $p$ has sum $-2$ or $-3$, with the latter occurring only at the $b_i$. Every $z$ has sum $0$ at a clause index and $-1$ at an edge. Consequently either of the two tests in \eqref{pb:masks} implies $\|z-p\|_\infty\le3$. Indeed $z-p$ has sum between one and three, and is either nonnegative or bounded above by $\one$. Also, for a regular edge and any $p$ of sum $-2$, the column test $p\le z_e$ is equivalent to $p=z_e-e_h$ for some $h$.
+
+First consider $C,D_i,T_i$. No external connecting point is close enough by Lemma~\ref{pb:routing}. Every $S_i(t)$ and every $R_i(t)$ with $t\ge3$ has one coordinate at most $-3$ locally, excluding it from these rows of $A$. For $S_i(t)$ its fourth coordinate is positive, and for $R_i(t)$ its $j$ coordinate is at least two. This excludes them from the three types of columns of $B$. Substituting the remaining points of \eqref{pb:points} gives the two equalities of Definition~\ref{pb:rules}. More explicitly, $C$ accepts the $a_i$ in both directions, the $V_i$ only in its row, and $U,b_i$ only in its column. At $D_i$ the column bound on coordinate $i$ selects just $a_i,r_i,V_i,V_k$ among the central points with fourth coordinate at most $-1$. Its row requires both coordinates $j,k$ nonnegative, leaving $a_i,r_i,U$. At $T_i$, $z_{T_i}$ is the coordinatewise maximum of $p_{a_i},p_U,p_{V_i}$ and their coordinate spans are one. This proves the required inclusions.
+
+At $a_i b_i$ the column bound $-e_i$ selects exactly $a_i,b_i,b_k$. At $b_i S_i(3)$ the bound $-2e_i+e_4$ selects just its two ends. These follow from \eqref{pb:points} and the sequence formulas, since the first bound requires no positive coordinate and the second requires coordinate $i$ at most $-2$ with fourth coordinate at most one and $j,k$ nonpositive. External connecting points cannot enter either column.
+
+Consider any regular edge. A third regular point in its column would differ by a root step from each endpoint. On the same path this contradicts the absence of chords. For an edge incident to an external connecting point the clearance rules out any point from another path and any central $a_i,b_i,U,V_i$. Indeed every possible column entry is within two of $z_e$ and $z_e$ is within one of the endpoint. An edge with both ends on the original sequences must lie along a single sequence, since the two ends of the path belong to distinct clauses. Its two possible bounds in local coordinates are
+\[
+ \begin{array}{ll}
+ S_i(t)\vee S_i(t+1)=-t e_i+(t-1)e_4, & t\ge3,\\
+ R_i(t)\vee R_i(t+1)=-t e_i+t e_j+e_k-2e_4, & t\ge2.
+ \end{array}
+\]
+In the first case the negative $i$ coordinate and the zero $j,k$ coordinates permit only that $S_i$ sequence. In the second the $i$ and fourth coordinates together permit only that $R_i$ sequence. On the indicated sequence in either case the column test selects exactly the two consecutive points. This accounts for all columns.
+
+For the exceptional $b_k$ allowed at $a_i b_i$, every edge row along the $S_i$ part of the path has $z_e$ coordinate $k$ equal to zero locally. The $k$ coordinate of $p_{b_k}$ is $-2$, so the row test fails. The other sequence on that path belongs to another clause. Any edge touching a connecting point is too far by the clearance estimate. Thus the exclusion holds on the entire path.
+
+The explicit points, separation and shortest paths give distinct $p$'s. The sum-zero $z$'s are distinct from one another by \eqref{pb:points}. Distinct edges have different column sets, including the exceptional columns uniquely identified by their $a_i$, hence different $z$'s.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{pb:main}]
+Use all clauses after duplication, and translate the actual grades into a common cube $[0,H]^4$ with $H=O(m)$. By Lemma~\ref{pb:matrixlemma}, \eqref{pb:masks}, Proposition~\ref{pb:equiv} and Lemma~\ref{pb:real}, the distance is one in the satisfiable case and at least three otherwise. The matching cost is always at least three. For the upper bound choose any truth assignment, carry out the singleton pairings in the completeness proof, and pair each $C$ with $U$ instead of using the block \eqref{pb:block}. The $C,U$ pair costs exactly three since $p_U=-2e_4$ and $z_C=0$ locally. All other pairs cost one. Thus $d_B=3$ and $d_I\le3$ in both classes.
+
+For the sparsity bound, a position permitted in the column direction has $z-p$ nonnegative of sum $1,2$ or $3$. In the row direction use the nonnegative vector $\one-z+p$ instead. At a fixed endpoint only two consecutive sums are possible. The number of possible opposite points is at most $\bin{5}{3}+\bin{6}{3}=30$ in either direction, by distinctness. Proposition~\ref{pb:algo} supplies membership and the approximation upper bound. Any estimate strictly below three times the distance distinguishes the two cases by comparison with three.
+\end{proof}
+
+The same proof gives a useful simultaneous statement. If the pairs $C,U$ are kept precisely for clauses indexed by $J$, then $d_I=1$ exactly when $J$ is satisfiable and $d_I=3$ otherwise. For $J=\varnothing$ the matching cost drops to one. Every nonempty $J$ still has $d_B=3$. All paths and occurrence indices remain in place for every $J$.
+
+\subsection{A common triangulated disk}
+
+\begin{corollary}\label{pb:disk}
+The $1$ versus $3$ hardness holds for reduced or ordinary degree-zero persistence of two piecewise linear maps from the same triangulated disk to $\R^2$. The triangulation is flag, with vertex degrees at most eight, and depends only on the list length. Every sublevel set has zero positive-degree homology. The same conclusions hold for the simplicial filtrations by vertex labels.
+\end{corollary}
+
+\begin{proof}
+We realize any list of $n$ rectangles with nonnegative endpoints. Start with a strip of $n$ squares, each cut by a diagonal of the same slope. Give all its vertices grade zero. On each successive upper edge $oo'$ attach a pentagon with boundary $o,o',w,t,u$ in cyclic order. Use the triangle $oo'w$ and cone the remaining quadrilateral $owtu$ from an interior vertex $h$. For instance above a unit horizontal edge starting at the origin take
+\[
+           w=(4/5,1),\qquad t=(1/2,2),\qquad
+           u=(1/5,1),\qquad h=(1/2,1).
+\]
+These are planar positions. For the corresponding rectangle $[a,b)$ assign the following grades,
+\[
+        g(t)=a,\qquad g(w)=(b_1,a_2),\qquad
+        g(u)=(a_1,b_2),\qquad g(h)=b.
+\]
+The attachments have disjoint interiors. The resulting disk is flag since each attachment and the strip are flag, and they meet along full edges, with no edges between their other vertices. Each upper strip vertex has degree at most four in the strip and gains at most three neighbors on one side and one on the other. All other vertices have degree at most four.
+
+First use the induced subcomplex on vertices of grade at most the parameter. Within the quadrant it contains the full strip. The vertex $t$ is an isolated component precisely on $[a,b)$. When a single one of $w,u$ enters, it connects $t$ to the strip. When both enter, $h$ enters too, filling the whole attachment. In all cases the component containing the strip is contractible, since each connected addition retracts to its attaching edge. Hence the classes $[t]-[o]$ give exactly the rectangle sum in reduced degree zero, with the prescribed maps. The complex is empty off the quadrant.
+
+Extend the grades affinely on each triangle. On every simplex the vertex labels form a chain. At a point in a sublevel set the least label among the vertices of positive barycentric weight is therefore at most the parameter. Retain the weights of all vertices satisfying the threshold and renormalize them to sum to one. The denominator is positive and the formulas agree on common faces. Straight-line interpolation within each simplex stays in its convex sublevel set, so the induced subcomplex is a deformation retract. Its inclusions into the piecewise linear sublevel sets are natural and give the same homology diagrams.
+
+Ordinary degree zero adds the same free generator at zero on both sides, by choosing one strip vertex. Every map from a bounded rectangle to a shift of this generator vanishes by naturality at a sufficiently high grade. Hence an interleaving restricts to the reduced summands, and a reduced interleaving extends by structure maps on the common generator. The two distances agree.
+\end{proof}
+
+\section{Small interleavings, matching and deletion}\label{pb:optional}
+
+\subsection{How many summands must a map mix?}
+
+At a specified shift consider the problem of finding an interleaving whose two matrices each have at most $k$ nonzero entries per column in the supplied decompositions. This is a restriction on the chosen maps, independent of the number of positions the geometry permits. Another restriction is that the interleaving split into independent interleavings of paired groups, each group using at most $k$ summands on each side. Use either free modules on $\R^4$ or rectangles all containing a common square of side greater than twice the shift. In the latter case the proof of Lemma~\ref{pb:matrixlemma} applies by evaluating inside the square with room for the double shift.
+
+\begin{proposition}\label{pb:sparse}
+For $k=2$ both existence tests reduce to bipartite matching. The column bound in just one direction already suffices. For $k=3$ both tests are NP-complete over a fixed finite field, even at shift one. The test for paired groups of size at most three is NP-complete over every field.
+\end{proposition}
+
+\begin{proof}
+Suppose $B$ is invertible with at most two nonzero entries per column. A nonzero term of its determinant gives a permutation of the rows making the diagonal nonzero. Normalize the diagonal to one. Direct a graph from column to row for every off-diagonal nonzero entry. Outdegree is at most one, so distinct directed cycles are vertex-disjoint. The determinant expansion factors as
+\[
+        \prod_{\text{cycles }D}\left(1+(-1)^{|D|-1}\prod_{j\to i\text{ in }D} B_{ij}\right)
+\]
+for this normalized matrix. Each principal submatrix just omits the cycles meeting the deleted vertices. Hence all principal minors are nonzero. By the cofactor formula the inverse has all diagonal entries nonzero. Undoing the normalization and row permutation gives a perfect matching of mutual nonzeros. Conversely such a matching yields singleton pairs. This proves the first claim.
+
+The completeness proof of Proposition~\ref{pb:equiv} uses groups of size one and three only. Thus Theorem~\ref{pb:main} proves hardness under either restriction. Over finite fields the usual certificates apply, adding the partition for the second test.
+
+For any field we give certificates for the paired groups via a classification at order three. Join $y,x$ if $A_{yx}B_{xy}\ne0$ in a given inverse pair. Both diagonal identities imply there are no isolated vertices. If there is no perfect matching, Hall's theorem gives two outer vertices $C,D$ with a single common neighbor $a$ and no other neighbors. The other two inner vertices must be mutual neighbors of the remaining outer vertex $T$. In $(AB)_{CD}=0$ the term through $a$ must be canceled by a term through one of these two vertices, say $V$. Similarly $(AB)_{DC}=0$ requires a term through the other vertex $U$, since using $V$ twice would give a forbidden mutual neighbor. Thus $A_{CV},B_{VD},A_{DU},B_{UC}$ are nonzero and the entries in the reverse directions vanish. The zeros at $(C,T)$ and $(T,C)$ then force $B_{aT}$ and $A_{Ta}$ to be nonzero. Consequently the supports contain the entire pair \eqref{pb:block}. A partition into singleton pairs and copies of that integer block is a polynomial certificate independent of the field.
+\end{proof}
+
+\subsection{A smaller dimension and the first failure of matching}
+
+In three free parameters Bjerkevik's upper factor is two \cite[Thm.~4.16]{pbStab}. There is an obstruction to transferring the preceding small blocks into that dimension. We determine the minimum rank at which matching can fail there and the sharp constant at that rank.
+
+\begin{theorem}\label{pb:three}
+For free modules on $\R^3$ with at most five generators each, $d_I=d_B$ over every field. At rank six, $d_B\le 5d_I/3$, and two lists of six generators attain $d_I=3$, $d_B=5$ over every field.
+\end{theorem}
+
+\begin{proof}
+Normalize a positive interleaving shift to one. Suppose the common rank is $n\le6$ and there is no perfect matching at some radius $\lambda\ge1$. In the bipartite graph of pairs at sup distance at most $\lambda$, choose an inclusion-minimal deficient set $S\subseteq Y$. Its neighbors $N\subseteq X$ number $|S|-1$, by minimality. Put $T=X\setminus N$. Direct every nonzero matrix entry from column to row. The induced directed graph on $S\sqcup T$ has a cycle. In fact
+\[
+                 I_S=A_{S,N}B_{N,S}+A_{S,T}B_{T,S}.
+\]
+The second term fixes a nonzero vector in the kernel of $B_{N,S}$. Without a cycle its sufficiently high powers would vanish.
+
+Across every arrow in this induced graph each coordinate increases by at most one, and at least one coordinate decreases by more than $\lambda$ since no cross pair is close. Mark each arrow by one such coordinate. A simple directed cycle cannot have length two. In a cycle of length four any coordinate could be marked at most once, since the decreases must be compensated. Three coordinates cannot cover four arrows. As $|S|+|T|=n+1\le7$, the cycle has exactly six vertices.
+
+Each coordinate is marked at most twice on this cycle, and hence exactly twice. If three consecutive marks were distinct, so would be the complementary three. Along each half every coordinate would increase overall by less than one. The opposite vertices would thus form a close cross pair. Consequently the marks have cyclic order $i,i,j,j,k,k$ up to relabeling. Indeed if no adjacent marks agree the absence of three distinct successive marks forces period two. Given an equal pair, the next two marks must agree since both occurrences of the first mark have been used. The last two also agree.
+
+Starting just before the first equal pair, the three alternate vertices have pairwise distances greater than $2\lambda$ by the double decreases. Every vertex needs a neighbor within one by the diagonal identities. These three require distinct neighbors outside the cycle. For $n\le5$ at most two are available, proving the first assertion on taking the infimum. Unequal ranks give two infinite distances.
+
+Now take $n=6$ and $\lambda=5/3$. Interchange sides if necessary. The three separated vertices are then $x_1,x_2,x_3\in T$ with distinct partners $f_1,f_2,f_3$ within one, outside $S$. Thus $T=\{x_1,x_2,x_3,w\}$, $S=\{y_1,y_2,y_3\}$ and the cycle goes $x_i\to y_i\to x_{i+1}$ with mark $i$ on both arrows, after permuting coordinates. The three $y_i$ have pairwise distance at most two. Indeed two consecutive steps between them give increases at most two, and the complementary four steps include a marked decrease in every coordinate, giving increases less than $3-\lambda\le2$.
+
+We claim $w$ is within one of every $f_i$. Otherwise form the set $H$ of $w$ and those $x_i$ for which $f_i$ is within one of $w$. Its radius-one neighbors are exactly those $f_i$, since each $x_i$ has only its own $f_i$ within one. Thus $|H|\le3$ and its neighbor count is $|H|-1$. The preceding cycle argument at radius one applies to $H$ and the complement of its neighbors. A six-cycle forces $|H|=3$. Its three separated vertices cannot lie in $H$, since they would have only two possible partners. Yet the opposite four vertices consist of the three $y_i$ and one $f_i$, so cannot contain three vertices pairwise more than two apart either.
+
+Translate $w$ to zero. The claim implies $\|x_i\|_\infty\le2$. Look at coordinate $i$ along the cycle, starting at $x_i$. Its six successive values $u,a,v,b,z,d$ satisfy
+\[
+      u-a>\lambda,\qquad a-v>\lambda,\qquad
+      b\le v+1,\quad z\le b+1,\quad d\le z+1,\quad u\le d+1.
+\]
+Since $|u|,|v|\le2$, we have $u>4/3$, $v<-4/3$ and $|a|<1/3$. Also $u-3\le b\le v+1$ and $u-1\le d\le v+3$. Thus all three $y$ values $a,b,d$ lie strictly between $-5/3$ and $5/3$. This works for each coordinate, contradicting the separation of $S$ and $T$. Taking the infimum gives the upper bound.
+
+For sharpness let $x_1,x_2,x_3$ be the cyclic rotations of $(4,-2,-6)$, moving the last coordinate to the first at each step. Similarly let $y_1,y_2,y_3$ rotate $(-1,1,-5)$ and $f_1,f_2,f_3$ rotate $(1,-3,-3)$. Set $v=(-2,-2,-2)$ and take the lists
+\[
+          (x_1,x_2,x_3,v,v,0),\qquad
+          (y_1,y_2,y_3,f_1,f_2,f_3).
+\]
+Write $P e_i=e_{i+1}$ cyclically, and set
+\[
+ D=\begin{pmatrix}1&0&0\\0&1&0\\1&1&1\end{pmatrix},\qquad
+ E=D^{-1},\qquad
+ A=\begin{pmatrix}I&E\\ I-P&-PE\end{pmatrix},\qquad
+ B=\begin{pmatrix}P&I\\D(I-P)&-D\end{pmatrix}.
+\]
+Multiplying gives $BA=I$. In the upper left blocks $x_i\to y_i$ and $y_i\to x_{i+1}$ have maximum increase three. The lower left block of $A$ uses $x_i\to f_i,f_{i+1}$, and $B$ uses $f_i\to x_i$, with maximum increase at most three. The two copies of $v$ are within three of all opposite points. The origin can map to every opposite point and is within three of the $f_i$. It receives nothing from the $y_i$ since the last row of $D(I-P)$ is zero. Hence the interleaving exists at three. Each $x_i$ is at least three from every opposite point, so the diagonal test gives $d_I=3$. Below five the three $y_i$ have only the two copies of $v$ as possible partners. Matching the lists in order costs five.
+\end{proof}
+
+The optimal factor for arbitrary ranks in three free parameters and the complexity of exact comparison in that dimension are left open here.
+
+\subsection{All proper coordinate projections}
+
+A list of generators has a multiset of projections onto any chosen subset of the four coordinates. For rectangles use the four coordinates of the two corners.
+
+\begin{proposition}\label{pb:proj}
+The $1$ versus $3$ hardness with $d_B=3$ persists when, for every proper subset of the four coordinates, the two projected multisets agree. This variant retains distinct summands, integer inputs and the common square. We do not impose the degree bound of Theorem~\ref{pb:main} in this variant.
+\end{proposition}
+\begin{proof}
+Start with free grades in $[0,H]^4$. For every $s\in\{0,1\}^4$ include a copy of both lists translated by $(H+4)s$, interchanging the lists when $\sum_h s_h$ is odd. Flipping a missing coordinate of $s$ pairs the projected contributions on the two sides. At shifts through three, a matrix entry from one copy to another can only decrease the copy index in the product order. Thus the block of either composite from copy $s$ back to itself can use only the two matrices internal to $s$. Global feasibility is equivalent to feasibility in every copy by taking block diagonal matrices for the converse. Matching also stays within copies. Apply Lemma~\ref{pb:matrixlemma} to the enlarged cube, observing that the final upper-corner translation preserves the projected equalities.
+\end{proof}
+
+Equality after deleting endpoint coordinates is a statement about the input multisets. It need not imply equality of the full rank invariants of the rectangle modules.
+
+\subsection{Deleting designated summands}
+
+Suppose some disjoint pairs of summands are marked, one summand in each list per pair. Unmarked summands are compulsory. Let $\rho$ be the largest fraction of marked pairs that can be retained while the remaining two sums are at distance at most one. We assume a nonempty set of marked pairs and feasibility after dropping all of them. The following result concerns this specified deletion problem. A fraction of marked pairs need not be a comparable fraction of the whole input.
+
+\begin{theorem}\label{pb:selection}
+For any fixed rational $0<\delta<1$ it is NP-hard to distinguish $\rho=1$ from $\rho\le\delta$ for either class in Theorem~\ref{pb:main}. This conclusion uses the perfect-completeness theorem \cite[Thm.~1.1]{pbTwo}. For every choice of retained pairs in this reduction the actual distance is $1$ or $3$. On the NO instances the same upper bound on the retained fraction applies even if marked summands can be dropped independently on the two sides.
+\end{theorem}
+
+\begin{proof}
+We give a transfer preserving the value of each individual game. Fix $\delta$ first. The polynomial-time reduction of \cite[Thm.~1.1, pp.~1 and 49--50]{pbTwo} produces a nonempty explicit list of unweighted edge occurrences of a bipartite game, with alphabets $[2q]$ and $[q]$ for a constant $q=q(\delta)$. For an occurrence $e=uv$ the table $\pi_e$ has exactly two preimages of each right label. An assignment satisfies $e$ when the label at $v$ equals $\pi_e$ of the label at $u$. A single labeling satisfies all occurrences in the YES case. In the NO case every labeling satisfies at most a $\delta$ fraction.
+
+Use Boolean variables $x_{u,a},y_{v,b}$ for the labels, with permanent clauses enforcing exactly one choice at each vertex. Impose the disjunction of its options and each pairwise exclusion. Give every occurrence $e$ its own variable $s_e$ and impose the permanent clauses
+\[
+                \neg s_e\ \lor\ \neg x_{u,a}\ \lor\ y_{v,\pi_e(a)}
+                       \qquad(a\in[2q]).
+\]
+Add one optional unit clause $s_e$ per occurrence. Short clauses become triples by repetition. Split a long disjunction $a\lor b\lor D$ into $a\lor b\lor h$ and $\neg h\lor D$ with a fresh variable $h$, iterating until length three. For any fixed original assignment these two clauses can be satisfied for some $h$ exactly when the old disjunction holds. Thus the permanent clauses together with any chosen optional clauses are satisfiable precisely when the game has a labeling satisfying those chosen occurrences. In particular all compulsory clauses alone can be satisfied.
+
+Use the doubled layout from Section~\ref{pb:paths}. Keep both copies of each permanent clause. For each optional clause omit its second pair $(C,U)$ at construction and mark its first pair. The simultaneous equivalence now gives
+\[
+               \rho=\max_{\text{labelings}}\frac{\#\text{satisfied occurrences}}{\#\text{occurrences}}.
+\]
+Parallel occurrences have separate variables and marked pairs. The number of clauses is polynomial because the tables are explicit and $q$ is fixed. If omissions are allowed independently, an interleaving forces equal numbers retained on the two sides by evaluation on the common square or at a common high grade. The necessity argument of Proposition~\ref{pb:equiv} applies to the retained $C$ indices. This proves the last assertion.
+\end{proof}
+
+This transfer works for arbitrary finite projection tables. Exact two-element fibers are a property of the cited hard source. The cited Lean declaration \cite{pbLean} concerns the binary reduction to the game. The conversion to rectangle sums here is a separate mathematical argument.
+
+\begin{corollary}[All clause pairs marked]\label{pb:all}
+If every $(C,U)$ pair in the doubled construction is marked, for every fixed $0<\epsilon<1/8$ it is NP-hard to distinguish $\rho=1$ from $\rho\le7/8+\epsilon$.
+\end{corollary}
+\begin{proof}
+Use H{\aa}stad's satisfiable Not-Two hardness \cite[Thm.~4.3]{pbHastad} in the form \cite[Cor.~1.3]{pbTwo}, with error $3\epsilon$. The predicate accepts every triple except those with two true inputs. For each signed triple take the three ternary clauses forbidding the three individual rejected patterns. Exactly one of these clauses is false on a rejected pattern, and none is false on an accepted pattern. Hence when the optimum accepted fraction is $v$, the optimum clause fraction equals $(2+v)/3$. Duplication leaves this unchanged. The simultaneous equivalence makes this exactly $\rho$. In the NO case $v\le5/8+3\epsilon$, proving the bound.
+\end{proof}
+
+\section{Four target sizes for disjoint qubit pairs}\label{pb:dimer}
+
+We give a consequence for the filtration in the companion manuscript \cite[Secs.~2, 5--6]{pbGap}. We use its star construction and local invertibility argument, recalling the details to separate the geometric reduction from the analytic input. A rational mesh in four fixed dimensions suffices at the precision needed here.
+
+For a state $\omega$ of two blocks let
+\[
+ F_h(\omega)=\max\left\{\operatorname{Tr}(Q\omega)\ \middle|\ 
+  0\le Q\le I,\quad -2^{-h}I\le Q^\Gamma\le 2^{-h}I\right\}
+ \qquad(h=0,1,\ldots),
+\]
+where $\Gamma$ is partial transpose on the first block. At $(r,s)\in\R^2_{\ge0}$ take all vertices and the edges whose $F_{\lfloor r\rfloor}$ is at most $s$. Use reduced degree-zero homology over $\kw$ and extend by zero outside the quadrant. This is the degree-zero diagram of the stated filtration, since higher simplices have no effect on this homology.
+
+There are $n+1$ observed blocks labelled $0,\ldots,n$. Put four independent pure qubit pairs across each unordered pair of blocks. Each such dimer is proportional to $|00\rangle+t|11\rangle$ with positive ratio $t$. The state on all sites is the product over the disjoint dimers and any remaining pure single sites. In the marginal of two blocks the other registers are independent local spectators. They do not affect the score. Indeed tensoring a test with the identity allows discarding them, and compression after purifying them locally preserves the constraints in the other direction. Under local isometric compression the partially transposed test is compressed with the conjugate isometry on the transposed side.
+
+We call the input a star if at every row all scores of the pairs $0i$ are at most all scores of pairs avoiding $0$. For complexity statements the list specifies rational ratios and the block labels.
+
+\begin{theorem}\label{pb:physical}
+On star inputs with four dimers per block pair, approximating the ordinary interleaving distance of these reduced degree-zero diagrams within any fixed factor $c<3$ is NP-hard, even on equal-size stars with a common fixed block layout. A polynomial-time factor $3$ estimate exists. Exact comparison to a supplied rational threshold is NP-complete over any fixed finite field. One can take the dimers on disjoint nearest-neighbor edges of a square lattice, with rational commuting projector Hamiltonians having a unique ground state and gap one.
+\end{theorem}
+
+\begin{lemma}[Scores on a four-dimensional box]\label{pb:chart}
+The four scores $F_1,\ldots,F_4$ of four pure dimers, as the ratios vary in $(0,1)^4$, have an image containing a closed dyadic cube of positive side in $(0,1)^4$ whose points have strictly decreasing coordinates. For every input $F_0=1$ and $F_h=2^{4-h}F_4$ for $h>4$.
+\end{lemma}
+\begin{proof}
+For $K=2^h$ and normalized nonnegative Schmidt amplitudes $w_d$, the pure-state formula \cite[Thm.~15]{pbRegula} reads
+\[
+      \sqrt{F_h}=\max\left\{\sum_d w_d u_d\ \middle|\
+          \sum_d u_d^2\le1,\ 0\le u_d\le K^{-1/2}\right\}.
+\]
+For this test it follows directly. A feasible $u$ gives the outer product of $\sum_d u_d|dd\rangle$ with itself, whose partial transpose has operator norm $\max_d u_d^2$. Conversely for the input ket $v$ and test $Q$ of positive value $f$, use $u_d=|\langle dd|Qv\rangle|/\sqrt f$. The norm bound follows from $Q^2\le Q$. Cauchy--Schwarz for $Q$ gives $u_d^2\le\langle dd|Q|dd\rangle\le1/K$. The objective is at least $\sqrt f$. The cases $h=0$ and $K\ge16$ now give the claimed initial and tail values.
+
+Write $t_I=\prod_{j\in I}t_j$ for $I\subseteq[4]$, $\nu(I)=\sum_{j\in I}2^{j-1}$ and $Z=(\sum_I t_I^2)^{1/2}$. Near $t_j=s^{2^{j-1}}$ for fixed sufficiently small $s>0$, the $16$ amplitudes $t_I/Z$ decrease strictly with $\nu(I)$ and each squared amplitude exceeds the sum of the following squares. Thus for $\ell=2^h-1$ and $1\le h\le4$,
+\[
+ G_h=\sqrt{2^h F_h}=\frac{\sum_{\nu(I)<\ell}t_I+R_h}{Z},
+ \qquad R_h=\left(\sum_{\nu(I)\ge\ell} t_I^2\right)^{1/2}.
+\]
+Indeed saturate the first $\ell$ entries at the cap, using the remaining norm proportionally to the tail. The objective vector equals a positive multiple of this optimizer plus a nonnegative vector supported on the saturated prefix. Each term is separately maximized.
+
+At the base point as $s\downarrow0$, the Jacobian of $(G_h)$ tends to the matrix $(\one_{j\le h})_{h,j=1}^4$. For $h\ge2$ the prefix contains the singleton terms exactly for $j\le h$ and all higher-degree derivatives there vanish in the limit. Here $R_h\sim s^\ell$. For $j\le h$ its derivative is at most $R_h/t_j$, tending to zero. For $j>h$ the bound $16t_j/R_h$ tends to zero. At $h=1$ the first derivative of $R_1$ tends to one by its leading singleton term, with the other derivatives tending to zero. Finally $Z\to1$ and its derivatives vanish. The limit is invertible, and the scores approach $2^{-h}$. The inverse function theorem and the density of dyadic rationals give the cube.
+\end{proof}
+
+\begin{lemma}[Comparison on a star]\label{pb:clip}
+Let $X,Y$ denote the two finite lists of four-vectors of star scores in rows $1,\ldots,4$. Then the diagram distance equals
+\[
+                   \min\{1/2,\ d_I(F(X),F(Y))\},
+\]
+where $F$ denotes the sum of the corresponding free generators on $\R^4$.
+\end{lemma}
+\begin{proof}
+In the basis $[i]-[0]$ of reduced vertex chains the diagram is a quotient by the span of indices whose star edges have entered. All other edges enter only once every star edge is present. Hence it is a sum of intervals generated at the origin, with death in row $h$ at the corresponding score. At $\delta<1/2$ the double shift from the origin survives on the whole space since its row is zero and $2\delta<1$. An interleaving therefore gives inverse matrices at the origin. A relation first appearing at the integer row $h$ and its death threshold must map into relations in that same row at threshold increased by $\delta$. These are precisely \eqref{pb:comparison} for the four score coordinates. They suffice because the tail only contracts differences, and increasing the horizontal coordinate into a later row can only add relations. The two matrices descend to every quotient and their composites give the structure maps. At $\delta=1/2$ all double-shift maps vanish, proving the formula.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{pb:physical}]
+Fix rational $0<\eta<1/4$ so small that $c(1+2\eta)<3-2\eta$. Take the grades of Theorem~\ref{pb:main} in $[0,H]^4$ with $H$ an integer of size $O(m)$. In a fixed cube $\alpha+[0,d]^4$ from Lemma~\ref{pb:chart}, shrink $d$ if necessary to have $d<1/8$. Let $\lambda$ be the largest dyadic power of two at most $d/(H+1)$. For each grade $v$ target the score vector $\alpha+\lambda v$ on its star pair. For all other pairs target $\alpha+\lambda(H+1)\one$. The ideal lists have distance $\lambda$ or $3\lambda$ by \eqref{pb:comparison} and Lemma~\ref{pb:clip}.
+
+Each target can be met to sup error $\eta\lambda$ using positive rational ratios of bit length $O(\log(H+2))$. To see this, enumerate a dyadic grid inside $(0,1)^4$ of mesh between $\eta\lambda/64$ and $\eta\lambda/32$. The normalized single-pair ket has derivative of norm at most one. Telescoping products and using $\|Q\|\le1$ shows that the scores change by at most eight times the sup change of the ratios. A grid point within one mesh of a preimage is therefore sufficient. The grid has polynomial size. The fixed cube can be hardcoded for this reduction.
+
+For clarity, one may also dispense with prior knowledge of the cube. Enumerate candidate dyadic lower corners and positive dyadic side lengths less than $1/8$ in order of encoding length, restricted to cubes with strictly decreasing coordinates in $(0,1)^4$. Try the grid procedure for every target, accepting a candidate only after all score errors are certified. A fixed successful cube on this list works for every $H$, so the number of attempts is bounded by a constant independent of the instance.
+
+The grid tests and the exact certificate use elementary arithmetic. Sort the unnormalized rational amplitudes $v_0\ge\cdots\ge v_{15}$ of an edge. For $K=2^h\le16$ start at $l=0$ and increase it while $v_l^2>D_l=\sum_{i\ge l}v_i^2/(K-l)$. This stops by $K-1$. Each increase decreases $D_l$, so the squared amplitudes in the removed prefix exceed the final $D_l$ and all remaining squares are at most $D_l$. The same optimizer argument as in Lemma~\ref{pb:chart} gives
+\[
+ F_h=\frac{\bigl(\sum_{i<l}v_i+\sqrt{(K-l)\sum_{i\ge l}v_i^2}\bigr)^2}
+                    {K\sum_i v_i^2}.
+\]
+Indeed the tail now uses squared norm $(K-l)/K$. Hence comparing scores with a rational offset takes a bounded number of rational operations and sign-checked squarings. This also checks the star condition. For a fixed finite field, at a threshold below $1/2$ guess the inverse matrices of Lemma~\ref{pb:clip}. At or above $1/2$ accept. The factor $3$ algorithm clips the free matching cost at $1/2$ and uses Proposition~\ref{pb:algo}.
+
+Since $2\eta<1$, the rational approximants still give stars. Their diagrams are within $\eta\lambda$ of the ideal ones by pairing corresponding scores. Thus the two alternatives have distances at most $(1+2\eta)\lambda$ and at least $(3-2\eta)\lambda$, respectively. This proves the approximation lower bound and gives exact decision hardness at threshold $2\lambda$. The scale is bounded below by a fixed positive constant times $1/(H+1)$.
+
+Use a horizontal matching on an open square of side $2(n+1)$, which contains at least $4\bin{n+1}{2}$ disjoint edges. Allocate four per block pair and assign the endpoints to the prescribed blocks. Fill unused sites by pure single-site states. The identity minus the local pure-state projector on each disjoint support gives the stated Hamiltonian with rational entries, taking computational basis states at unused sites. The layout is common to both inputs. The blocks need not be connected.
+\end{proof}
+
+\begin{remark}
+For real ratios one can also use the exact cube with Proposition~\ref{pb:proj}. The ideal star diagrams then agree after restriction to any three target rows at once, with all arrows among them, since the same leaf permutation works for the three selected coordinates. Row zero is fixed and every tail row depends only on row four. All ordinary ranks agree because maps within the quadrant are surjections. These exact equalities are not asserted after rounding the ratios to rationals.
+\end{remark}
+
+\clearpage
+\begin{thebibliography}{99}\small\raggedright
+\setlength{\itemsep}{2pt}
+\bibitem{pbAli}
+M.~Ali and T.~Needham.
+\href{https://arxiv.org/abs/2612.04235v1}{\emph{Intrinsic interleaving distance on the space of rectangle-decomposable persistence modules}}.
+arXiv:2612.04235v1, 2026.
+
+\bibitem{pbBLP}
+M.~A.~Batan, C.~Landi and M.~Pamuk.
+\href{https://arxiv.org/abs/2411.01430v2}{\emph{A closed formula for the interleaving distance of rectangle persistence modules}}.
+arXiv:2411.01430v2, 2024.
+
+\bibitem{pbStab}
+H.~B.~Bjerkevik.
+\href{https://arxiv.org/abs/1609.02086v3}{\emph{Stability of higher-dimensional interval decomposable persistence modules}}.
+arXiv:1609.02086v3. Numbering refers to this preprint. Published as
+\href{https://doi.org/10.1007/s00454-021-00298-0}{\emph{On the stability of interval decomposable persistence modules}},
+Discrete Comput.\ Geom.\ \textbf{66} (2021), 92--121.
+
+\bibitem{pbUpsets}
+H.~B.~Bjerkevik.
+\href{https://arxiv.org/abs/2305.15550v3}{\emph{Stabilizing decomposition of multiparameter persistence modules}}.
+arXiv:2305.15550v3.
+
+\bibitem{pbBB}
+H.~B.~Bjerkevik and M.~B.~Botnan.
+\href{https://arxiv.org/abs/1712.04281v2}{\emph{Computational complexity of the interleaving distance}}.
+arXiv:1712.04281v2, 2018.
+
+\bibitem{pbBBK}
+H.~B.~Bjerkevik, M.~B.~Botnan and M.~Kerber.
+\href{https://arxiv.org/abs/1811.09165v2}{\emph{Computing the interleaving distance is NP-hard}}.
+arXiv:1811.09165v2, 2019.
+
+\bibitem{pbGJ}
+M.~R.~Garey and D.~S.~Johnson.
+\emph{Computers and Intractability}.
+W.~H.~Freeman, 1979, Sec.~3.1.1.
+
+\bibitem{pbHastad}
+J.~H{\aa}stad.
+\href{https://doi.org/10.1137/120882718}{\emph{On the NP-hardness of Max-Not-2}}.
+SIAM J.\ Comput.\ \textbf{43} (2014), 179--193.
+
+\bibitem{pbTwo}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Perfect-completeness-for-2-to-1-games-September-23-2026/paper.pdf}{\emph{Perfect completeness for 2-to-1 games}}.
+September 23, 2026. Manuscript F105-01 at revision \texttt{0364b3e06d1c}.
+
+\bibitem{pbLean}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/105.md}{\emph{Formalization scope for family 105}} and
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Computability/PerfectCompleteness/Theorem11.lean}{\texttt{OAI.PerfectCompleteness.\allowbreak Theorem11.exists\_reduction}}.
+Same revision. The upstream build has not been replayed here.
+
+\bibitem{pbGap}
+Persistent tensor geometry, R3.
+\emph{Distillation fidelity as a bifiltration of quantum states}.
+Companion research draft, December 29, 2026.
+
+\bibitem{pbRegula}
+B.~Regula, K.~Fang, X.~Wang and M.~Gu.
+\href{https://arxiv.org/abs/1906.01648v2}{\emph{One-shot entanglement distillation beyond local operations and classical communication}}.
+New J.\ Phys.\ \textbf{21} (2019), 103017.
+\end{thebibliography}
+\end{document}

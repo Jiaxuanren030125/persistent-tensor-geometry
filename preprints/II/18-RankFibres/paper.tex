@@ -1,0 +1,892 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Sharp chain bounds and observation costs on rank fibres}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad MULTIPARAMETER PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Sharp chain bounds and observation costs\\on rank fibres\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\di}{d_{\rm I}}
+\newcommand{\dm}{d_{\rm mat}}
+\newcommand{\ui}{u_{\rm I}}
+\newcommand{\um}{u_{\rm mat}}
+\newcommand{\dv}{d_\vee}
+\newcommand{\dvo}[1]{d_{\vee,#1}}
+\newcommand{\uv}{u_\vee}
+\newcommand{\gr}{\operatorname{grk}}
+\newcommand{\colim}{\operatorname{colim}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\lin}{\operatorname{span}}
+\newcommand{\cod}{\operatorname{codim}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\bbN}{\mathbb{N}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\oB}{\mathcal{B}}
+\newcommand{\am}{\operatorname{Aut}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\impliesvia}{\longrightarrow}
+\begin{abstract}
+Consider multiparameter persistence modules with the same ranks on every diagonal line. Let $r$ bound the fibre dimensions. The interleaving distance between the ends of any finite chain in this class is at most $2r-1$ times its largest step. If the steps are measured instead by erosion of ranks of arbitrary scalar block matrices, the factor is $2r$. Both constants are sharp, already in three parameters over fields of size at least three. Without a uniform dimension bound, finite ranks at positive diagonal delays still force every connected subset of the metric quotient to be a singleton.
+
+For diagrams of inclusions we determine how much dimension is needed to realize an arbitrary finite metric inside one generalized-rank fibre. With one output measuring unweighted sums of images, the exact answer for $m$ points is $m+1$ over every field. With all two-slice tests it is $m$ when $m\ge3$ and the field has more than two elements. We give an arity tradeoff, a graph realization, an explicit nonexpansive decoder, and a three-dimensional realization of every separable ultrametric over an infinite field. Integer metrics of diameter three require only five dimensions for one-output recovery over the rationals. This suffices for the specified-facility metric clustering threshold.
+\end{abstract}
+
+\section{The comparison problem}
+Let $X$ be a functor from the coordinate order on $\R^n$ to vector spaces over a field $k$. Put $p+t=p+t\one$ and write $X[p,q]$ for a structure map. A delay-$a$ interleaving between $X$ and $Y$ consists of natural maps $X(p)\to Y(p+a)$ and $Y(p)\to X(p+a)$ whose two composites at each grade are the structure maps through $2a$. Their infimal delay is $\di$. All distances may be extended pseudometrics. A rank fibre consists of the diagrams with a specified value of a rank invariant. The indexing grades and the labels of a test are kept fixed when comparing the invariants.
+
+We distinguish four observations.
+\begin{enumerate}[label={(\roman*)}]
+\item Ordinary ranks are $\rk X[p,q]$ for $p\le q$. Diagonal ranks use only $q=p+t$, $t\ge0$. At $t=0$ these give the Hilbert function $h_X(p)=\dim X(p)$.
+\item For a nonempty connected subposet $J$, the generalized rank $\gr_J X$ is the rank of the canonical map from the limit to the colimit of $X|_J$. Connectedness means that any two indices can be joined by a finite zigzag of comparisons. All generalized-rank equalities below include nonconvex connected restrictions. In particular they include the usual intervals.
+\item For finite lists $x=(x_i)$ and $y=(y_j)$, with repetitions allowed, and $C=(c_{ji})$ over $k$ supported on $x_i\le y_j$, write
+\[
+       R_X(x,y,C)=\rk[c_{ji} X[x_i,y_j]]_{j,i}.
+\]
+A zero coefficient denotes a zero block, whether or not a structure map exists.
+\item A disjoint two-slice pattern consists of finite disjoint \emph{sets} $S,T$, with coefficients $\one_{\{s<t\}}$, where $s<t$ means $s\le t$ and $s\ne t$. Its static rank is the two-slice multirank of~\cite{CKK}. For a comparison we allow the same pattern at positions $s+u,t+v$ for vectors $u\le v$, retaining the original coefficients. Within each slice there may be comparable grades. A one-output pattern has a single target strictly above all participating inputs and every coefficient one.
+\end{enumerate}
+
+For any of these matrix families closed under erosion, a cost $a$ is feasible if for every test in the family
+\begin{equation}\label{eq:erode}
+ R_X(x-a,y+a,C)\le R_Y(x,y,C),\qquad
+ R_Y(x-a,y+a,C)\le R_X(x,y,C).
+\end{equation}
+The incidence mask is never recomputed after shifting. Let $\dm,d_2,\dv$ be the infimal costs for all scalar matrices, transported disjoint two-slice patterns, and unweighted one-output patterns, respectively. Use $\dvo{k'}$ if the last family has at most $k'$ sources. Composition of the inequalities gives the triangle inequality. Factoring through an interleaving at the input and output slots gives
+\begin{equation}\label{eq:order}
+          \dvo{k'}\le\dv\le d_2\le\dm\le\di.
+\end{equation}
+For $\dv$ it makes no difference whether all strict common upper bounds or only coordinatewise strict ones are used in the monic case below. Every one-output witness we construct uses mutually incomparable inputs and a coordinatewise strict target.
+
+For a given class $\mathcal{C}$ and a distance $\rho$ on it define
+\[
+ u_\rho(X,Y)=\inf_{X=X_0,\ldots,X_N=Y\ {\rm in}\ \mathcal{C}}
+                     \ \max_{1\le i\le N}\rho(X_{i-1},X_i).
+\]
+This is the greatest ultrapseudometric dominated by $\rho$. Concatenation proves the strong triangle inequality, and the strong triangle inequality for any competitor bounds it by every displayed maximum. Use $\ui,\um,\uv$ for the appropriate choices. The allowed class of intermediate diagrams is part of the definition.
+
+\begin{theorem}[Comparison on a diagonal-rank fibre]\label{thm:main}
+Fix $r\ge1$ and a common diagonal rank function with all values at most $r$. On any collection of modules with this function one has
+\begin{equation}\label{eq:mixed}
+       \di\le(2r-1)\ui,\qquad \di\le2r\,\um,\qquad
+       \dm\le r\,\um.
+\end{equation}
+The first two constants are exact in three parameters, over every field with at least three elements, even if all ordinary ranks are prescribed. For the second constant two modules suffice. The first concerns chains with arbitrarily many links. The same inequalities hold when the bound and agreement are required only on diagonal arrows of strictly positive delay.
+\end{theorem}
+The third inequality also has a sharp example in $O(\log(2r))$ parameters. The distinction between the distances matters. A single comparison by matrices can lose more than a whole chain measured by actual interleavings.
+
+\begin{center}\small
+\begin{tabular}{@{}llcl@{}}
+\toprule
+Endpoint & Largest step & Sharp factor & Witness in this paper\\
+\midrule
+$\di$ & $\di$ & $2r-1$ & Theorem~\ref{thm:pureexample}, exchanging coordinates\\
+$\di$ & $\dm$ & $2r$   & Theorem~\ref{thm:mixedexample}, one pair\\
+$\dm$ & $\dm$ & $r$   & Theorem~\ref{thm:tensor}, external tensor products\\
+\bottomrule
+\end{tabular}
+\end{center}
+The upper estimates are field independent. All three witnesses work in a common ordinary-rank fibre for each test family over fields with at least three elements. Over infinite fields one can impose common generalized ranks as well.
+
+\begin{theorem}[No connected variation]\label{thm:unbounded}
+Suppose the positive-delay diagonal ranks are finite and the same throughout a collection, with no uniform bound. Then $\um(X,Y)=0$ implies $\di(X,Y)=0$. In the metric quotient by $\di=0$, every connected subset is a singleton.
+\end{theorem}
+
+\paragraph{Context and contribution.}
+Vipond's local comparison~\cite[Theorem 4.1]{Vipond} already implies local isolation within a full fibre of line barcodes for finitely presented modules. Here the hypothesis involves only parallel diagonal ranks. Our constants do not depend on the spacing of the grades, and Theorem~\ref{thm:unbounded} uses no finite presentation. We use the block-rank and fixed-mask conventions of the previous PTG notes~\cite{R1rank,R1alg}. The unrestricted two-sided dimension estimate in~\cite{R1rank} is $(4r-1)\dm$. Prescribing the diagonal ranks permits common choices of the intermediate grades. The first constant in~\eqref{eq:mixed} will come from using maps with prescribed returns on long arrows instead of requiring isomorphisms everywhere.
+
+Embedding finite metrics into ordinary persistence diagrams is classical~\cite[Theorem 19]{BW}. The earlier array construction~\cite{R1alg} imposes rank equalities and recovers the metric with multiple inputs and outputs. The second part of this paper, beginning with Section~\ref{sec:monic}, gives optimal dimension bounds with explicit observation budgets. We use ordinary linear algebra, including the Hom criterion in~\cite{DKMV}. No general tensor-rank classification or arithmetic conjecture enters the proof.
+
+\section{Comparison maps on two sets of grades}\label{sec:maps}
+We first prove the sharper estimate for chains of interleavings. Assume pointwise dimensions at most $r$. Fix a chain $X_0,\ldots,X_N$ as in Theorem~\ref{thm:main}, and take $\eps$ strictly larger than every step measured by $\di$. There is an actual $\eps$-interleaving at each step by the upward closure of feasible delays.
+
+\subsection{An assembly lemma}
+Choose a common delay $\Delta$, and for every $p$ source and target grades $a_p,b_p$ such that
+\[
+  p\le a_p\le b_p\le p+\Delta,\qquad a_p\le b_q\quad(p\le q).
+\]
+Use two distinct tagged vertices even at coincident grades. Regard the maps $P^X_{pq}=X[a_p,b_q]$ for $p\le q$ as a bipartite diagram. A comparison from $X$ to $Y$ gives maps $A_p:X(a_p)\to Y(a_p)$ and $B_q:X(b_q)\to Y(b_q)$ obeying
+\begin{equation}\label{eq:edge}
+                     P^Y_{pq}A_p=B_q P^X_{pq}.
+\end{equation}
+Suppose a reverse comparison has components $C_p,D_q$ and that on each \emph{return edge}, namely $q=p+\Delta$, one has
+\begin{equation}\label{eq:cross}
+       D_q P^Y_{pq}A_p=P^X_{pq},\qquad B_q P^X_{pq} C_p=P^Y_{pq}.
+\end{equation}
+
+\begin{lemma}\label{lem:cross}
+These hypotheses imply a $\Delta$-interleaving. They are preserved under composition of comparisons with fixed $a_p,b_p,\Delta$, using reverse order in the return direction.
+\end{lemma}
+\begin{proof}
+Set
+\begin{align*}
+ f_p
+   &=Y[a_p,p+\Delta]\,A_p\,X[p,a_p]\\
+   &=Y[b_p,p+\Delta]\,B_p\,X[p,b_p].
+\end{align*}
+The equality is~\eqref{eq:edge} at $p=q$. For $p\le q$ use the first expression at $p$ and the second at $q$. Equation~\eqref{eq:edge} for $(p,q)$ proves naturality without any order requirement on the functions $p\mapsto a_p,b_p$. Define $g$ analogously. In $g_{p+\Delta}f_p$ the passage from $a_p$ to $b_{p+\Delta}$ is exactly the left side of the first identity in~\eqref{eq:cross}, giving $X[p,p+2\Delta]$. The reverse composite is identical with roles exchanged. For a chain, compose~\eqref{eq:edge} in the usual order. The inner pair in~\eqref{eq:cross} cancels on the same edge at each step, proving the assertion.
+\end{proof}
+
+\subsection{Saving one step using an actual interleaving}
+Put $\Delta=(2r-1)\eps$ and
+\[
+                 l_p=p+(r-1)\eps,\qquad h_p=p+r\eps.
+\]
+The following choices are common to the chain. If $\rk X[l_p,h_p]=r$, that arrow is invertible in each diagram. In this case take $a_p=l_p$, $b_p=h_p$ and call the pair \emph{full}. Otherwise choose
+\begin{align}
+ a_p&\in\{p,p+\eps,\ldots,l_p\},&
+ \im X[a_p-\eps,h_p]&=\im X[a_p,h_p],\label{eq:source}\\
+ b_p&\in\{h_p,h_p+\eps,\ldots,p+\Delta\},&
+ \ker X[l_p,b_p]&=\ker X[l_p,b_p+\eps].\label{eq:target}
+\end{align}
+There are $r$ steps in each nested comparison, and the rank of the middle arrow is at most $r-1$. Hence some equality occurs in each list. Common diagonal ranks make a single choice work throughout. In particular
+\[
+                  a_p\le l_p\le l_q<h_q\le b_q\qquad(p\le q).
+\]
+
+\begin{lemma}\label{lem:one}
+For any adjacent $\eps$-interleaving $(\alpha,\beta)$ from $X$ to $Y$ and back, these choices admit comparisons satisfying~\eqref{eq:edge} and~\eqref{eq:cross}.
+\end{lemma}
+\begin{proof}
+For the forward comparison use the following maps. At a full pair set
+\[
+   A_p=Y[l_p,h_p]^{-1}\alpha_{l_p},\qquad
+   B_p=\alpha_{l_p}X[l_p,h_p]^{-1}.
+\]
+At other sources choose a linear map $L_p:X(a_p)\to X(a_p-\eps)$ with
+\[
+               X[a_p-\eps,h_p] L_p=X[a_p,h_p]
+\]
+by~\eqref{eq:source}, and put $A_p=\alpha_{a_p-\eps} L_p$. At other targets choose a linear map $J_q:Y(b_q+\eps)\to Y(b_q)$ left-inverse to $Y[b_q,b_q+\eps]$ on the image from $l_q$. This is possible by~\eqref{eq:target}. Put $B_q=J_q\alpha_{b_q}$. Define $C_p,D_q$ by reversing the roles and using $\beta$, with independent choices of lifts and left inverses.
+
+Fix $p\le q$. Abbreviate $a=a_p$, $b=b_q$, and write $s=a$, $L=\id$ at a full source, $s=a-\eps$, $L=L_p$ otherwise. For every $z$ with $a+\eps\le z$ we have
+\[
+                   Y[a,z]A_p=Y[s+\eps,z]\alpha_s L.
+\]
+Also $X[s,b]L=X[a,b]$ because $h_p\le b$. For a full target, $b=h_q$, hence
+\[
+  B_q X[a,b]
+  =\alpha_{b-\eps} X[s,b-\eps]L
+  =Y[s+\eps,b]\,\alpha_s L.
+\]
+The first equality uses the inverse of $X[b-\eps,b]$, and the second is naturality. At any other target,
+\[
+       \alpha_b X[a,b]
+         =Y[s+\eps,b+\eps]\alpha_s L
+         =Y[b,b+\eps]Y[a,b]A_p.
+\]
+Since $a\le l_q$, the image in $Y(b)$ lies in the part on which $J_q$ undoes the last shift. Thus~\eqref{eq:edge} holds in both cases, and likewise in reverse.
+
+On a return edge $q=p+\Delta$ one has $a+2\eps\le b$, even when $r=1$. For a full target use $D_q=\beta_{b-\eps} Y[b-\eps,b]^{-1}$, giving
+\[
+ D_{q}Y[a,b] A_p
+   =\beta_{b-\eps} Y[s+\eps,b-\eps]\alpha_s L
+   =X[s,b]L=X[a,b].
+\]
+At the other targets, applying $\beta_b$ first gives
+\[
+             \beta_b Y[a,b] A_p
+          =  \beta_b Y[s+\eps,b]\alpha_s L
+          =  X[b,b+\eps] X[a,b].
+\]
+The chosen reverse left inverse removes $X[b,b+\eps]$ on this image. These identities use the interleaving returns. Reversing the roles proves the second half of~\eqref{eq:cross}. In particular no assumption of invertibility of the individual comparison maps was made.
+\end{proof}
+Lemmas~\ref{lem:cross} and~\ref{lem:one} and the limit as $\eps$ decreases give the first inequality of Theorem~\ref{thm:main}. At $r=1$ it says that $\di$ itself satisfies the strong triangle inequality on the fibre.
+\section{When only ranks of matrices are compared}\label{sec:matrix}
+There is no given $\alpha$ to transport across the middle arrow. We now leave an extra step for the argument detecting an isomorphism by ranks.
+
+\subsection{Two algebraic facts}
+For a finite bipartite diagram over a field, equality of the dimensions at the vertices and of the ranks of all scalar block matrices on its strict arrows implies isomorphism. A test can use repeated occurrences of a vertex. To see sufficiency, first allow identity blocks as well. Isolate constant identity pivots by ordinary row and column operations on the scalar matrices at the respective vertices. Clearing each pivot creates no product of two strict arrows, since no vertex has both incoming and outgoing strict arrows. This gives equality of all block ranks. If $Z$ is any representation on the finite poset, present it by a finite sum of representables and a finite sum of relations. Applying $\Hom(-,X)$ computes $\dim\Hom(Z,X)$ as a sum of input dimensions minus a block rank, by Yoneda. Equality for all $Z$ gives isomorphism by Auslander's criterion for the finite-dimensional incidence algebra~\cite[Theorem 3.1]{DKMV}.
+
+We also recall the passage from finite restrictions~\cite{R1rank}. Suppose two pointwise finite-dimensional diagrams on a small poset are isomorphic on every finite restriction. By Zorn's lemma choose a maximal partial assignment of component isomorphisms extendible to an isomorphism on every finite restriction, respecting the assigned vertices present there. At an unassigned vertex $v$, project the affine spaces of morphisms on each finite restriction containing $v$, with all prior assignments there, onto the component at $v$. Every projected space contains an invertible map. One of minimum dimension lies in all others, by taking unions of finite restrictions. Choose an invertible map there.
+
+For a finite restriction take a morphism realizing this value and an isomorphism respecting the old assignment. Composing the former with the inverse of the latter gives an endomorphism invertible on all designated components. In its Fitting decomposition, replace the operator on the stable kernel by the identity. A common sufficiently large power at all vertices makes this a decomposition by subdiagrams. It leaves every already invertible component unchanged. Composing back with the old isomorphism gives the required enlarged assignment, contrary to maximality. Thus all vertices can be assigned. The argument makes no countability or finiteness assumption on the field or on the set of grades.
+
+\subsection{A common bipartite diagram}
+Take $\eps$ strictly larger than all the consecutive matrix distances and set $\Delta=2r\eps$. For every $p$ let $c_p=p+r\eps$. Among the $r+1$ possible choices of each of the following grades select
+\begin{align}
+ a_p&\in\{p,p+\eps,\ldots,c_p\},&
+ \im X[a_p-\eps,c_p]&=\im X[a_p,c_p],\label{eq:mleft}\\
+ b_p&\in\{c_p,c_p+\eps,\ldots,p+\Delta\},&
+ \ker X[c_p,b_p]&=\ker X[c_p,b_p+\eps].\label{eq:mright}
+\end{align}
+Such choices exist simultaneously throughout the chain, by nesting and common diagonal ranks.
+
+Take the bipartite diagram of Section~\ref{sec:maps}. On any finite list of its edges the erosion by $\eps$ leaves each block rank unchanged. Indeed every outgoing arrow from a source passes through its $c_p$. Replacing that source by $a_p-\eps$ leaves the combined column image unchanged by~\eqref{eq:mleft}. Every incoming arrow to a target passes through its $c_q$. The postcomposition to $b_q+\eps$ is injective on the image from $c_q$ by~\eqref{eq:mright}. This applies to the direct sum of all rows. The mask stays fixed and the argument includes repeated source and target occurrences. Therefore~\eqref{eq:erode} forces equality of all these ranks along the chain. The dimensions of the tagged vertices also agree.
+
+By the two algebraic facts the bipartite diagrams of the endpoints are isomorphic. Use a global isomorphism and its actual inverse in Lemma~\ref{lem:cross}. Decreasing $\eps$ to the maximum step proves $\di\le 2r\,\um$. For scalar extensions of prime-field models one can use only coefficients of the prime subfield by applying this argument before extension. The proof with arbitrary modules uses all coefficients of the ground field.
+
+\subsection{A bound with unequal step costs}
+For a finite list $c$ of nonnegative numbers, let $s_j(c)$ be the sum of its $j$ largest entries, with zeros used when necessary and $s_0=0$.
+\begin{proposition}\label{prop:rstep}
+Under the hypotheses of Theorem~\ref{thm:main} with pointwise bound $r$,
+\[
+           \dm(X_0,X_N)\le
+                s_r\big((\dm(X_{i-1},X_i))_{i=1}^N\big)
+\]
+for a chain of finite step costs.
+\end{proposition}
+\begin{proof}
+Choose consecutive feasible costs $c_i$ arbitrarily close above the distances. Start with a test on $X_N$ at nominal inputs $x_j$ and outputs $y_l$. Traverse the chain backwards, eroding on the next module by the corresponding cost. We can undo an individual source erosion if the image in the \emph{original} input space at $x_j$ does not shrink. Likewise we can undo an individual target erosion if the kernel from the original target at $y_l$ does not grow. All arrows pass through their original endpoints, so these simultaneous reversions leave rank unchanged. The resulting rank after the step is at most the preceding rank.
+
+At each individual input or output a retained erosion thus costs at least one dimension. The integer values determining change are common to all diagrams and at most $r$. Each endpoint moves by at most $s_r(c)$. Eroding them all to this amount can only decrease rank. Reverse the chain and take cost infima. This uses the availability of arbitrary independent endpoint positions with a fixed scalar mask. The transported two-slice family alone does not carry this closure assumption.
+\end{proof}
+
+\subsection{Positive-delay finiteness}
+\begin{proof}[Proof of Theorem~\ref{thm:unbounded} and the positive-delay extension]
+First suppose all fibres are finite dimensional, with a common diagonal rank function and $\um=0$. Fix $\Delta>0$ and set $c_p=p+\Delta/2$. Choose $a_p$ strictly between $p$ and $c_p$ on the diagonal and $b_p$ strictly between $c_p$ and $p+\Delta$ such that~\eqref{eq:mleft} and~\eqref{eq:mright} hold for every sufficiently small $\eps>0$, possibly depending on $p$. This is possible since the relevant ranks are bounded monotone integer-valued functions on each of the two intervals. For any finite set of bipartite vertices choose a common such $\eps$ and a chain with matrix steps smaller than $\eps$. The preceding rank calculation gives isomorphism on this finite restriction. The chosen grades do not depend on the finite set, so the finite-to-global argument and Lemma~\ref{lem:cross} give a $\Delta$-interleaving. Let $\Delta$ tend to zero.
+
+For general positive-delay finiteness use the erosion module
+\[
+                   E_\eta X(p)=\im X[p-\eta,p+\eta],
+                                     \qquad \eta>0 ,
+\]
+with the induced maps. It is pointwise finite dimensional. Its diagonal ranks compare the original arrows at the same grades with endpoints moved out by $\eta$. It is $\eta$-interleaved with $X$ by the canonical image factorization. It transports interleavings without increasing the delay by naturality and restriction to images. The analogous matrix claim follows from
+\begin{equation}\label{eq:erosionid}
+                  R_{E_\eta X}(x,y,C)=R_X(x-\eta,y+\eta,C),
+\end{equation}
+since the outer input maps are surjective onto the images and the output inclusions are injective. If any original dimensions are infinite we use ranks as cardinals, ordered as usual. At positive erosion all the ranks being compared on the eroded side are finite. The same arguments prove the triangle inequality and~\eqref{eq:order}.
+
+Apply the preceding reasoning to the chain after erosion. Letting $\eta$ tend to zero and using the triangle inequality gives all three bounds for the stated positive-delay extension, including Proposition~\ref{prop:rstep}. It also gives the vanishing assertion without a uniform bound. Finally any two points in a connected subset of the metric quotient are linked by finite chains of arbitrarily small $\di$-steps. Indeed each chain component at a fixed positive scale is both open and closed there. Since $\dm\le\di$, the vanishing assertion makes these two points equal.
+\end{proof}
+
+\section{Sharpness for chains of interleavings}\label{sec:pure}
+We give a new construction to reach $2r-1$. The idea is to carry the exceptional coefficient through a succession of coordinate exchanges. At one end of the list a change becomes invisible at delay one. At the other end the same change is an obstruction until delay $2r-1$.
+
+\begin{theorem}\label{thm:pureexample}
+For every $r\ge1$ and $|k|\ge3$ there is a chain of $2r-1$ steps, each of interleaving distance one, with common ordinary ranks and maximum fibre dimension $r$, whose endpoints have interleaving distance $2r-1$. The modules are finitely presented on $\R^3$. Over every infinite field there are such chains with common generalized ranks on all connected subposets.
+\end{theorem}
+
+\subsection{A source flag, a quotient flag, and a cycle}
+Put $V=k^r$, with basis $e_1,\ldots,e_r$. For $t\ge0$ use the inclusion and quotient flags
+\[
+   F(t)=\lin\{e_i:i-1\le t\},\qquad
+   Q(t)= V/\lin\{e_i:2r-i\le t\}.
+\]
+Coordinate $i$ is visible in the map from $F(t)$ to $Q(t)$ exactly while $i-1\le t<2r-i$. The lengths are $2r-1,2r-3,\ldots,1$.
+
+Here is an explicit three-parameter placement with $b\ge1$ marker lines. Let $s=20r(b+2)$ and use the three standard coordinate vectors of $\R^3$, denoted $f_i$, to put $p_i=sf_i$ for $i=1,2,3$. In addition use
+\[
+       z_j=(s/2,\, 10rj,\,10r(b+1-j))\quad(1\le j\le b).
+\]
+These anchors form an antichain. A grade is labelled by the set of anchors below it. Nonzero values are allowed for singleton labels and for the pairs $12,13,23,1z_j$. All other labels have value zero. At grade $v$ give the singleton $1$ and $2$ regions the spaces $F(t)$ with $t=\min_\nu (v-p_i)_\nu$, the singleton $3$ region the full $V$, and each singleton $z_j$ region a copy of $k$. Give the $12$ region $Q(v_3)$ and the other allowed pairs $V$. Use the evident inclusions, quotient maps and identities within each region.
+
+Choose a diagonal matrix $T$ with all diagonal entries nonzero and nonzero vectors $w_j\in V$. Into $12$ use $T$ from $1$ and the identity from $2$, restricted to the source flag and followed by the target quotient. Into $13,23$ use the ordinary inclusions. Into $1z_j$ use the inclusion from $1$ and send $1\in k$ from $z_j$ to $w_j$. These prescriptions commute. Along comparable grades the labels only gain anchors, so a nonzero path between different labels can cross only once, from a singleton into an allowed pair. Within these two labels all composites use the same ambient map. This defines a module $X(T,w)$ on a finite grid with constant outer steps. Its ordinary ranks are independent of the choices because every truncated diagonal matrix has the same rank as the corresponding truncated identity. No rank condition involving a sum of different arrows is needed here.
+
+Write $q_{ij}=p_i\vee p_j$ and $q_{1z_j}=p_1\vee z_j$ for the coordinatewise joins. Each singleton anchor and each indicated pair join stays in its specified region through all diagonal shifts up to $4r$. For the three pair joins this uses the missing coordinate, in which each interfering marker is at least $10r$ higher. For the other joins it follows from the opposite ordering and the gaps of the last two coordinates of the markers. In the $12$ region the quotient itself becomes zero at $2r-1$.
+
+\subsection{The short steps}
+Simultaneously permuting the coordinates of $V$ by an adjacent transposition $\pi$, conjugating $T$ by $\pi$ and replacing $w_j$ by $\pi w_j$, costs at most one. Indeed $\pi F(t)\subseteq F(t+1)$ and $\pi$ sends the kernel of $V\to Q(t)$ into that of $V\to Q(t+1)$. Before imposing the flags, put the full space $V$ in the $1,2,12$ regions. The permutation is then an isomorphism of these ambient diagrams, with the identity on marker sources. Follow it by the unit shift. This restricts on the source flags and descends through the quotient flags by the two containments. If the shifted grade leaves the region, the same statement follows from the crossing maps or from the zero target. More formally, one first takes the subdiagram prescribed at $1,2$, then the quotient supported at $12$ by the kernels of $V\to Q(t)$. Both steps transport the maps and their returns. The inverse permutation gives the reverse comparison.
+
+Changing only the last entry $T_{rr}$, keeping it nonzero and holding the vectors fixed, also costs at most one. The values of the diagrams are identical and every arrow $v\to v'$ with $v+1\le v'$ agrees. Indeed in a crossing $1\to12$ a source containing $e_r$ has $v_3\ge r-1$, so that $v'_3\ge r$ and that coordinate is killed. The shared one-step structure maps in both directions therefore give an interleaving. For naturality the two composites equal the common arrow $v\to v'+1$ whenever $v\le v'$.
+
+\subsection{The long comparison}
+Take $b=1$, $w_1=e_1$ and matrices $T,T'$ differing only in the first diagonal entry, with two distinct nonzero choices there. Move that coordinate to the last position by $r-1$ adjacent exchanges, change the last coefficient, and undo the exchanges. This gives $2r-1$ steps, each costing at most one, and the marker returns to $e_1$.
+
+Suppose there is a $\delta$-interleaving of the endpoints for $\delta<2r-1$, with forward map $\alpha$. At $p_1,p_2$, the initial spaces are $k e_1$. At $q_{13}$ and $q_{23}$ naturality gives, in the fixed ambient coordinates,
+\[
+             \alpha_{p_1} e_1=\alpha_{p_3}e_1=\alpha_{p_2}e_1=v.
+\]
+At $q_{1z_1}$ it gives $v=c e_1$, where $c$ is the component at $z_1$. This is nonzero by the return at $z_1$. At $q_{12}$ the initial space is $Q(0)=V$. The two arrows into this join now force
+\[
+                    T_{11} [v]=[T'v]\quad\text{in }Q(\delta).
+\]
+The first coordinate survives there, which is impossible. Thus the endpoint distance is $2r-1$ by the triangle inequality, and every step has distance exactly one. This also treats $r=1$.
+
+\subsection{Preserving arbitrary connected ranks along the chain}
+For this strengthening suppose $k$ is infinite. Take $a,c\in k^\times$ such that $a$ has infinite order or prime order greater than $r+1$, and the coset of $c$ in $k^\times/\langle a\rangle$ has order greater than $r(r-1)$. In characteristic zero use $a=2,c=3$. In positive characteristic with a transcendental element $t$ use $a=t,c=t+1$.
+
+For an infinite algebraic extension of a finite field $\mathbb{F}_p$, the embedded finite subfields have unbounded sizes. The prime divisors of their multiplicative orders $p^n-1$ are unbounded as well. Indeed for each fixed prime $\ell\ne p$ dividing one of these integers, let $d$ be the order of $p$ modulo $\ell$, using modulo four instead at $\ell=2$ with even $n$. Whenever $d\mid n$, binomial expansion gives
+\[
+       v_\ell(p^n-1)=v_\ell(p^d-1)+v_\ell(n/d).
+\]
+Here $v_\ell$ denotes the exponent of $\ell$. Raising to a power coprime to $\ell$ preserves the initial valuation, and each raising to the $\ell$th power increases it by one, starting with valuation at least two for $\ell=2$. For odd $n$ and $\ell=2$ the valuation is just $v_2(p-1)$. Thus any fixed finite set of prime divisors would imply a polynomial bound on $p^n-1$ as $n$ grows. Choose $a$ of sufficiently large prime order in one finite subfield, and $c$ of sufficiently large order modulo the finite group $\langle a\rangle$ in a larger one.
+
+Use distinct powers $a^1,\ldots,a^r$ for the diagonal entries of $T$, and $a^{r+1}$ as the alternative value for its first entry. At all stages the diagonal entries $a_i$ and each ratio $a_i/a_l$ for $i\ne l$ have one and the same order $\gamma$, possibly infinite. Use $b=r+1$ markers
+\[
+              w_j=(1,c^j,c^{2j},\ldots,c^{(r-1)j})^{\mathsf{T}},
+                                           \quad 1\le j\le r+1.
+\]
+Every $r$ of these are independent by Vandermonde. All coordinates are nonzero, and for $i\ne l$, $j\ne j'$,
+\begin{equation}\label{eq:coset}
+              \frac{w_{j,i}/w_{j,l}}{w_{j',i}/w_{j',l}}
+                           \notin \langle a\rangle
+\end{equation}
+by the choice of $c$. Both properties persist after simultaneously permuting coordinates. Use the same chain as above, moving the marker vectors with the coordinates.
+
+At the endpoints the lower bound still holds. The map $\alpha_{p_3}$ is an automorphism of $V$ by the return there. In fact it preserves every marker line. At $p_1+(r-1)$ the source flag is full. The shifted joins $q_{13}+(r-1)$ and $q_{1z_j}+(r-1)$ are still in their respective regions through the additional shift $\delta$. Naturality with these joins gives $\alpha_{p_3}w_j=c_{j}w_j$, where $c_j$ is the component at $z_j$. The first $r$ vectors form a basis, and the last has all coordinates nonzero in this basis. Thus $\alpha_{p_3}$ is a nonzero scalar. At $q_{12}$ one again obtains the contradiction between the two first coefficients.
+
+It remains to check every connected restriction $J$ at every stage of the chain. A zero vertex makes its generalized rank zero, so suppose all values are nonzero. Call a point in a singleton $z_j$ region a marker source. Outside these sources all values are coordinate spaces and contain the first coordinate. On a zigzag write $m$ for the signed number of crossings from $1$ to $12$, with reverse crossings counted negatively. The convention $\gamma\mid m$ means $m=0$ when $\gamma$ is infinite.
+
+If $J$ has no marker source, split by coordinates. Each coordinate contributes one exactly if present everywhere and $\gamma\mid m$ on every closed walk. A missing coordinate gives a zero vertex on that summand. Otherwise the closed-walk criterion for nonzero rank follows by multiplying the nonzero scalars. Thus the answer is independent of the stage.
+
+Now assume $J$ contains a marker source, so the rank is at most one. Project to the first coordinate off marker sources and use the identity on them. This gives a quotient line diagram with nonzero arrows. On a closed walk all marker factors cancel, as one enters and exits each marker-source region with reciprocal factors. The product is $a_1^m$. If some such product differs from one the quotient has zero limit. Every section upstairs then vanishes at the marker source, giving rank zero. Otherwise choose a nonzero section $s_v$ of this quotient. Its image in the quotient colimit is nonzero. The desired rank is one if and only if this section lifts. Indeed any section with nonzero comparison must be nonzero at the marker source and can be rescaled to induce $s$.
+
+For $i>1$ normalize the unknown $i$th coordinate at every nonmarker point $v$ supporting it by dividing by $s_v$. The equations on these unknowns are as follows.
+\begin{enumerate}[label={(\alph*)}]
+\item Between such vertices the multiplier is $a_i/a_1$ on a $1$ to $12$ crossing and one elsewhere. A nonmarker source lacking coordinate $i$ forces value zero at a target supporting it. If the target lacks $i$, there is no constraint in that coordinate.
+\item From a marker source $z_j$ the prescribed normalized value at its target is $w_{j,i}/w_{j,1}$.
+\end{enumerate}
+On each connected component of the equations in (a) with both coordinates present, closed walks have product one by the previous divisibility condition. A zero prescription conflicts with any marker prescription. Two different marker labels always conflict by~\eqref{eq:coset}. Two occurrences of the same marker label agree exactly when $\gamma\mid m$ along a path between their prescribed vertices, because the ratio $a_i/a_1$ has order $\gamma$. This last check allows separate, incomparable occurrences of the very same marker label. If there is no conflict, propagate a prescribed value along paths, or use zero on a component without prescriptions. These conditions are independent of the stage and apply also to infinite connected restrictions. This completes Theorem~\ref{thm:pureexample}.
+
+\section{Sharpness for matrix erosion}\label{sec:sharp}
+The two other constants in~\eqref{eq:mixed} have different extremal mechanisms. The first uses one protected return. For the second we tensor a small rank discrepancy and then erode a list of nested supports.
+
+\subsection{A six-arrow calculation}
+Take $p_i=20r f_i$ and $q_{ij}=p_i+p_j$ in $\R^3$ for $1\le i<j\le3$, and $w=p_1+5r$. Write $v\ll z$ for strict inequalities in every coordinate. For $0\le a<b\le2r$ let
+\[
+ D(a,b;\tau)=
+ \left(\bigcup_{i=1}^3\uparrow(p_i+a)\right)
+ \cap
+ \left(\bigcup_{i<j}\{v:v\ll q_{ij}+b\}\ \cup\ W_\tau\right),
+ \quad
+ W_0=\varnothing,\quad W_1=\{v:v\ll w\}.
+\]
+This is an order-convex support. The extra upper region $W_1$ sees just the first minimal grade. A point lying above two different minimal grades is in at most one upper region, the one indexed by that pair. No point of the support lies above three minimal grades.
+
+On the outer support $D(0,2r;1)$ use a one-dimensional space at each grade. Give each incidence $(i,J)$ of a lower and an upper region a weight $c_{iJ}=1$, except $c_{1,12}=\lambda$ for a nonzero $\lambda\in k$. At a supported $v$ let $i(v)$ be the least index with $p_{i(v)}\le v$. For $v\le v'$ in the support use the scalar
+\[
+                          \frac{c_{i(v),J}}{c_{i(v'),J}},
+\]
+where $J$ is any upper region containing $v'$. If there is a choice, both indices are equal. Choosing the upper region at the last vertex of a chain proves composition. Restrict these weights to $D(a,b;\tau)$ and extend by zero outside, obtaining $L(a,b;\tau,\lambda)$. Order convexity ensures functoriality. The finite lower and strictly upper cuts give finite presentations. The common outer rule lets us compare the restrictions directly.
+
+At the six grades $p_i+t,q_{ij}+t$ with $a\le t<b$, the six incidence arrows form a cycle. Traversing it, using reciprocals in the backwards direction, gives product $\lambda$ or its inverse according to orientation. Thus a morphism of such cycles for distinct $\lambda,\mu$ vanishes everywhere. Indeed a nonzero component would force all six to be nonzero and the cycle products to agree.
+
+All ordinary ranks are independent of $\lambda$. Moreover $\lambda$ and $\lambda^{-1}$ give the same generalized ranks on every connected restriction. If there is a zero space in the restriction the canonical comparison factors through zero. Otherwise a nonzero compatible vector exists precisely if every closed zigzag has product one. In this case the restriction is isomorphic to the constant line and has generalized rank one. In the other case the limit is zero. Inverting all weights preserves this criterion.
+
+\subsection{One pair attaining the mixed estimate}
+\begin{theorem}\label{thm:mixedexample}
+For $|k|\ge3$ there are two finite-grid modules in three parameters of maximum fibre dimension $r$, with common ordinary ranks, such that
+\[
+                   \dm(X,Y)=\um(X,Y)=1,\qquad
+                   \di(X,Y)=2r.
+\]
+For $|k|\ge4$ they may be chosen to have all generalized ranks equal as well.
+\end{theorem}
+\begin{proof}
+Take $\lambda\ne\mu$ nonzero. For the stronger conclusion choose $\mu=\lambda^{-1}$ with $\lambda^2\ne1$. For $1\le h\le r$ put
+\[
+         a_h=r-h,\qquad b_h=r+h,\qquad
+         \tau_h=\one_{\{h=r\}}.
+\]
+On these supports let $X_h$ have weight $\lambda$ if $r-h$ is even and $\mu$ if it is odd. Let $Y_h$ use the other weight. Set $X=\bigoplus_h X_h$, $Y=\bigoplus_h Y_h$. Ranks add, and at $p_1+r$ all $r$ summands are present.
+
+We claim $E_1X$ is a subquotient of $Y$. On an unextended support, erosion changes the lower and upper cuts to $a_h+1,b_h-1$. The surviving weight is the restriction of the same common system, using the isomorphism on each surviving diagonal segment to identify its image with the value at its midpoint. Thus $E_1X_h=Y_{h-1}$ up to natural isomorphism when $2\le h<r$, and the smallest unextended layer disappears.
+
+For $h=r$ the eroded support is covered by its eroded pair regions and its eroded fourth region. The union of the former and the latter region are each downsets relative to the eroded support. Projection to each restriction extended by zero is therefore a morphism, and the two projections together are injective. The first restriction gives $Y_{r-1}$ if $r>1$, and zero otherwise. The second is the constant line on
+\[
+                         \{v:p_1+1\le v\ll w-1\}.
+\]
+It is a subquotient of $Y_r$. First take the quotient restricted to the downset $v\ll w-1$, then the submodule on the upset $v\ge p_1+1$. No other lower index occurs there. This proves the claim, including $r=1$. The reverse statement holds by symmetry. Passing to a submodule or a quotient cannot increase any of the block ranks, by restriction or passage to the induced quotient map. Equation~\eqref{eq:erosionid} gives $\dm\le1$.
+
+Take $2r-1\le\delta<2r$. At the six grades $p_i,q_{ij}$ only $X_r$ is present. At the six grades shifted by $\delta$ only $Y_r$ remains, since the other upper cuts are at most $2r-1$. The forward map of a $\delta$-interleaving would have to vanish on the six grades by the cycle calculation. But $X[p_1,p_1+2\delta]$ is nonzero by the fourth region. Hence no such delay, or any smaller one, is feasible. The mixed inequality now gives
+\[
+                 2r\le\di(X,Y)\le2r\,\um(X,Y)
+                              \le2r\,\dm(X,Y)\le2r.
+\]
+\end{proof}
+
+\paragraph{An independent determinant check.}
+For $\eps<1$ choose inputs $p_i+\eps$ and outputs $q_{ij}+\eps$. Use coefficient one on all incident pairs except $p_1\to q_{12}$ with coefficient $-\mu^{-1}$. On the eroded $X$ test only the last layer contributes because only it is active at the inputs. In the $12$ output multiply the row by $\lambda$ to use coordinates before the normalization at the upper index. The three rows, with the analogous harmless choices of bases, are those of
+\[
+                 \begin{pmatrix}
+                      -\lambda/\mu&1&0\\
+                      0&1&1\\
+                      1&0&1
+                 \end{pmatrix}.
+\]
+Its determinant is $1-\lambda/\mu$. On nominal $Y$ only the last layer occurs and the same matrix uses $\mu$ in place of $\lambda$, so has rank two. This witnesses $\dm\ge1$. When $\mu=-1$ the test is precisely an unweighted two-slice incidence matrix and $d_2=1$. This last choice does not in general give the generalized-rank equality.
+
+\subsection{Tensor amplification and the matrix chain constant}
+\begin{theorem}\label{thm:tensor}
+For $|k|\ge3$, the bound in Proposition~\ref{prop:rstep} is sharp. There are common-ordinary-rank chains with $\um=1$ and endpoint $\dm=\di=r$. They use at most $3n$ parameters where $n$ is any positive integer with ${(3/2)}^n>r$. For $|k|\ge4$ the chains may have identical generalized ranks throughout.
+\end{theorem}
+\begin{proof}
+Take the same $a_h,b_h$ but omit all fourth regions. For each $h$ and colour $c\in\{\lambda,\mu\}$ let
+\[
+        B_h(c)=\underbrace{L(a_h,b_h;0,c)\boxtimes\cdots
+                        \boxtimes L(a_h,b_h;0,c)}_{n\ {\rm factors}}
+\]
+on $(\R^3)^n$. This external tensor product uses a separate grade for each factor and the tensor of the maps. It is still a line on its support. Consider direct sums with one choice of colour per layer. Ranks on single arrows are fixed. For reciprocal colours the same closed-zigzag argument as before applies to the product lines, giving equality of the generalized ranks as well.
+
+One may flip the first colour at cost at most one by zero maps on that layer, because all its two-step arrows vanish. One may exchange adjacent colours at that same cost by pairing matching colours in adjacent layers. To verify this, for a fixed colour use the maps of the common outer diagram wherever the shifted points lie in both corresponding supports, and zero otherwise. A shifted point from one support meets the lower condition of the other since the lower cuts differ by one. Failure of membership is therefore only by exceeding an upper cut, which persists at all later grades. If the source survives a two-step shift, the intermediate point meets the upper condition because the two upper cut values differ by one. These observations imply naturality and both returns, coordinate by coordinate. Arbitrary words in the two letters are thus joined by chains of steps at most one.
+
+Take the constant words $X$ of colour $\lambda$ and $Y$ of colour $\mu$. For $r-1\le\eps<r$ tensor the preceding three-by-three test $n$ times, using all source and target tuples with grades shifted by $\eps$. On the eroded $X$ inputs only layer $r$ occurs, and that layer survives in every factor at the outputs since $2\eps<2r$. Its matrix has rank $3^n$. On nominal $Y$ all layers occur in every factor since $a_h\le\eps<b_h$. The rank is $r2^n$, by multiplicativity of ordinary matrix rank and additivity under direct sums. This is strictly less than $3^n$. Hence $\dm\ge r$. The maps through $2r$ all vanish, so $\di\le r$. Proposition~\ref{prop:rstep} and the chain of unit steps give the remaining equalities.
+\end{proof}
+
+The tensor argument uses multiplicativity of the rank of a linear map under external tensor products. It is distinct from any claim about asymptotic tensor rank. In particular it preserves the pointwise dimension of each line layer while increasing the number of parameter coordinates and the number of matrix slots.
+\section{Diagrams of inclusions}\label{sec:monic}
+A monic diagram has injective arrows. It embeds every fibre into its directed colimit, using the resulting subspace inclusions as structure maps. If the fibre dimensions are bounded by $r$, some grade has maximum dimension, and all grades above it already give the full colimit $V_X$. Every comparison map to a shifted monic diagram is the restriction of its linear map on colimits. In an interleaving those two maps on colimits are inverse. We henceforth identify monic diagrams with such systems of subspaces.
+
+For a connected restriction $J$ one has
+\[
+                     \gr_J X=\dim\bigcap_{p\in J}X(p).
+\]
+Indeed the limit consists of one common vector, and the comparison followed by the map of the colimit into $V_X$ is its inclusion. In particular the generalized ranks specify the dimension of $X(p)\cap X(q)$ even at incomparable grades. Use $[p,p\vee q]\cup[q,p\vee q]$. More generally any finite list of intersections can be obtained by adjoining a common upper bound and the intervening intervals. Thus all inclusions between labelled subspaces are known.
+
+For a list of inputs write
+\[
+                        J_X(x_1,\ldots,x_k)=\dim\sum_i X(x_i).
+\]
+This is a one-output rank at any strict common upper bound. Repetitions and order are immaterial. By~\eqref{eq:erode}, a cost $a$ works for $\dv$ if and only if
+\[
+                J_X(x_1,\ldots,x_k)\le J_Y(x_1+a,\ldots,x_k+a)
+\]
+and conversely for every finite list. To see the reverse implication from erosion to this formulation one can put the target sufficiently late. The same holds with a bound on the list length. In statements using arities below, the letter $k$ in a subscript or count denotes the input bound. We write $\mathbb{F}$ for the ground field there.
+
+\begin{theorem}\label{thm:monic}
+Let $X_0,\ldots,X_N$ be monic with common Hilbert function bounded by $r$.
+For $\rho=\di$ or $\dm$, and finite consecutive costs $c_i=\rho(X_{i-1},X_i)$,
+\[
+                       \rho(X_0,X_N)\le s_{r-1}(c).
+\]
+If also the inclusions between all pairs of labelled subspaces agree and $r\ge2$, the corresponding one-output estimate is
+\[
+                         \dv(X_0,X_N)\le s_{r-2}(c),
+                         \qquad c_i=\dv(X_{i-1},X_i).
+\]
+For $r=1$ all these distances vanish. The constants $r-1$ on a common Hilbert fibre and $r-2$ for $\dv$ on a common generalized-rank fibre are sharp over every field when positive.
+\end{theorem}
+\begin{proof}
+Increase each cost to a feasible $b_i$ by a common positive margin. Starting at $p$ with $h(p)>0$, test an advance by $b_i$ from the current grade at step $i$. Keep the advance only if the dimension strictly increases. Otherwise both grades have equal subspaces in every diagram. Each retained advance costs at least one dimension, so the net displacement is at most $s_{r-1}(b)$.
+
+For $\di$, compose the colimit maps of the chosen interleavings. By the preceding procedure the resulting isomorphism sends $X_0(p)$ into $X_N(p+s_{r-1}(b))$ for every $p$. Running the procedure in the other order with the actual inverse gives both required containments, hence an interleaving. For $\dm$, include all output spaces into the colimit, retaining separate output slots and all coefficients. This does not change rank. Equivalently put all targets at the same sufficiently late grade and use their original matrix. Thus the comparison depends on the source subspaces alone. Apply feasibility successively with the current sources, using outputs sufficiently late. Undo each advance whose source image did not grow. Bringing all final sources forward to the common advance cannot decrease rank. This proves the bound both ways. The same procedure applies to sums of images.
+
+For $\dv$ put $b=s_{r-2}(b_1,\ldots,b_N)$. Suppose an initial sum had strictly larger dimension than its counterpart at the common advance $b$ in $X_N$. This latter dimension is then at most $r-1$. At least one input $p_j$ must have needed net advance greater than $b$ in the procedure. Just before its first overrun at least $r-2$ strict increases had occurred. Thus $h(p_j+b)\ge r-1$. The whole final sum at advance $b$ must equal this one subspace. The same inclusions hold in $X_0$, whose initial sum therefore lies in $X_0(p_j+b)$. This contradicts strict inequality. The reverse comparison follows similarly. Let the cost margin go to zero. The $r=1$ case is immediate since all nonzero fibres are the whole colimit. The examples below prove sharpness.
+\end{proof}
+
+\subsection{A common ordering of the moving flags}
+Fix a finite metric space $(Z,d)$ of size $m\ge2$, a root $o\in Z$ and a minimum spanning tree of its complete weighted graph. For each $x\in Z$ define a permutation $\sigma_x$ of $Z$ by
+\[
+ \sigma_x(o)=x,\qquad
+ \sigma_x(i)=
+ \begin{cases}
+  \operatorname{parent}(i)&i\ne o\text{ on the path from }o\text{ to }x,\\
+  i&i\ne o\text{ off that path}.
+ \end{cases}
+\]
+This is a cyclic permutation on the root path. If $\sigma_x(i)\ne\sigma_y(i)$ for $i\ne o$, then the edge from $i$ to its parent lies on the path between $x$ and $y$. Its length is at most $d(x,y)$ by the exchange property of a minimum spanning tree. The root position itself attains equality. In $U=\mathbb{F}^Z$ set
+\begin{equation}\label{eq:flags}
+  t^x_{ji}=d(j,\sigma_x(i)),\qquad
+  V^x_j(s)=\lin\{e_i:t^x_{ji}\le s\}.
+\end{equation}
+The triangle inequality and $j=x,i=o$ give
+\begin{equation}\label{eq:sup}
+              \max_{j,i}|t^x_{ji}-t^y_{ji}|=d(x,y).
+\end{equation}
+A single permutation of the coordinate basis identifies \emph{all} the moving flags in one array with the corresponding flags in another. This simultaneous property will control intersections.
+
+Here is the common plane geometry. Use $h$ positions with anchors
+\begin{equation}\label{eq:anchors}
+      A_a=((h-1-a)(D+1),\,a(D+1)),\qquad 0\le a<h,
+                     \qquad D>4\diam Z.
+\end{equation}
+An anchor is active at a grade dominating it. With none active give zero. With at least two active give the whole ambient space $E$. With exactly one active, use its prescribed increasing flag at the smaller of the two coordinate increments from the anchor until time $D$, then $E$. Call this singleton region before $D$ an arm. The maps are inclusions. Points on distinct arms are incomparable. A common shift advances time by its size unless the value becomes full. All finite constructions use finite grids. Rational data give rational grades, and one can choose $D$ of polynomial bit length.
+
+For moving arms use~\eqref{eq:flags}. Every additional arm below is a fixed marker with constant value until time $D$. Then~\eqref{eq:sup} makes the identity of $E$ a comparison both ways at cost $d(x,y)$. The lower bounds will be certified by actual observations.
+
+\subsection{One-output recovery of a finite metric}
+\begin{theorem}\label{thm:oneout}
+Over every field, every $m$-point metric, $m\ge2$, embeds into monic bifiltrations of terminal dimension $m+1$ in a single generalized-rank fibre, with
+\[
+                 \dvo{m+1}=\dv=d_2=\dm=\di=d
+\]
+on the image. These diagrams have scalar endomorphisms after every scalar extension, identical restrictions to each chain up to isomorphism and identical multigraded Betti numbers on any common finite grid relabelled by integers. The dimension $m+1$ is optimal uniformly over $m$-point metrics under the requirement $\dv=d$ in such a fibre.
+\end{theorem}
+\begin{proof}
+Use $E=\mathbb{F} e_*\oplus U$, the $m$ moving arms and $m+2$ markers
+\[
+                  L_*=\mathbb{F} e_*,\qquad
+                  L_i=\mathbb{F}(e_*+e_i)\quad(i\in Z),\qquad U.
+\]
+An endomorphism acts on $L_*$ by a scalar, preserves $U$, and preserves each $L_i$. Comparing the $e_*$ coefficients forces this same scalar on all the $e_i$. This proves absolute indecomposability. Arbitrary intersections among moving spaces are carried into one another by a common permutation. Intersecting also with $U$ leaves them unchanged and intersecting with any of the other markers makes them zero. This proves the asserted rank equality, and a chain sees a flag classified by its dimensions. On a grid square with top-right, left, lower and lower-left spaces $R,V,W,T$ the three Koszul homology dimensions are
+\[
+       \dim R-\dim V-\dim W+\dim(V\cap W),\qquad
+                    \dim(V\cap W)-\dim T,\qquad 0.
+\]
+This follows from injectivity and exactness at the left of the corresponding two-variable Koszul complex. Thus the Betti numbers agree as well.
+
+Use $L_*$ and $L_i$ for $i\ne o$. Their sum is the hyperplane missing $e_o$, of dimension $m$. Adding the moving arm $j$ at time $s$ gives rank
+\begin{equation}\label{eq:rootbit}
+                         m+\one_{\{d(j,x)\le s\}}.
+\end{equation}
+Take $j=x$ and $s=0$. Advancing the corresponding list for $X_y$ by any amount smaller than $d(x,y)$ loses one rank compared with $X_x$. This proves the lower bound, and the upper bound follows from the common geometry and~\eqref{eq:order}.
+
+If $m$ consecutive points on the real line embed by $\dv$, the distance between the first and last is the sum of all $m-1$ positive gaps. Theorem~\ref{thm:monic} therefore forces $r-2\ge m-1$. Equal gaps give the sharp comparison $\dv\le(r-2)\uv$ on these fibres.
+\end{proof}
+
+For the corresponding sharpness on a Hilbert fibre use $E=U$ with markers $\mathbb{F} e_i$ for all $i$ and $\mathbb{F}\sum_i e_i$, and the same $m$ moving flags. All dimensions are still fixed. The sum of the markers $\mathbb{F} e_i$ for $i\ne o$ tests the same bit with baseline $m-1$. This gives $\dv=\dm=\di=d$ in dimension $m$, and $m=r$ equally spaced points prove sharpness of $r-1$ in Theorem~\ref{thm:monic}. These cheaper markers can change generalized ranks.
+
+\subsection{Additional distances on the one-output family}
+On the diagrams of Theorem~\ref{thm:oneout} the bottleneck distance on indecomposable summands, the common erosion-neighbourhood distance, the mutual erosion-subquotient distance, and the pruning distance of~\cite{Prune} all equal $d$. We record the reasons to keep the exact scope of this claim clear. In the bottleneck matching the only summand on either side cannot be discarded at finite cost because of its constant nonzero tail. For a monic module the $a$-erosion is simply $X[-a]$ in subspace notation. The common submodule $X\cap Y$ contains both delayed diagrams at the indicated cost, proving the upper bounds for the erosion comparisons. The lower bound follows since mutual inclusion of the erosions as subquotients is necessary for either comparison, and subquotients cannot increase any matrix rank. Use~\eqref{eq:erosionid} and Theorem~\ref{thm:oneout}.
+
+For the pruning definition, in a monic diagram the core $C_t$ before translation by $-t$ is the largest submodule invariant at each grade under all colimit maps of $2t$-shifted endomorphisms. The lower kernel is zero by injectivity~\cite[Definition 4.15]{Prune}. When $2t<D$ every such map is scalar by the marker tests at the anchors, so $C_t=X$. At $2t\ge D$ every ambient map works, giving the whole ambient space just on the common full-space upset, and zero elsewhere. In the latter case the core is a sum of copies of the same upset indicator. At cost $\beta$ the pruning comparison asks in both directions that $C_{t+\beta}(X)[-\beta]$ be a direct sum of subquotients of the indecomposables of $C_t(Y)$, one per summand and allowing zero, for every $t\ge0$~\cite[Definition 4.17]{Prune}. At $\beta=d(x,y)$ this holds by the delayed inclusions when $C_t(Y)=Y$, and by restriction of each upset indicator when the target core has split. At $\beta<d(x,y)<D/4$ the comparison at $t=0$ would require the delayed original diagram to be a subquotient of the other. The one-output witness rules this out. These identities on a selected family do not assert any general equivalence of the distances.
+
+\section{Observation budgets}\label{sec:arity}
+For integers $2\le\ell<k$ set
+\[
+ t=\ell-1,\qquad u=k-\ell,\qquad s=k-1=t+u,\qquad
+ B=\max\{b\in\Z_{\ge0}: b+t\lceil b/u\rceil\le r-1\}.
+\]
+If $r-1=qs+a$ with $0\le a<s$, then $B=qu+\max(0,a-t)$. These counts distinguish distinct input grades from repeated occurrences in other matrix tests.
+
+\begin{theorem}\label{thm:arity}
+Suppose the monic diagrams $X_0,\ldots,X_N$ have dimension at most $r$ and all their one-output ranks through arity $\ell$ agree. Then
+\[
+                \dvo{k}(X_0,X_N)\le
+          s_B\big((\dvo{k}(X_{i-1},X_i))_{i=1}^N\big)
+\]
+for finite step costs. The hypothesis follows from isomorphism of restrictions of width at most $\ell$. When $\ell=2$ it follows already from common generalized ranks.
+\end{theorem}
+\begin{proof}
+An input list of length $\ell$ with a common target has width at most $\ell$. For two inputs the rank is determined by the two dimensions and the intersection dimension. This proves the last assertions.
+
+Take feasible costs $c_i$ just above the step costs and set $b=s_B(c)$. For an input list of length at most $k$, with formal zero spaces used for padding, let $R$ denote its sum rank in $X_0$. Suppose the final rank at the common advance $b$ in $X_N$ were below $R$. Then every sublist of length at most $\ell$, in every diagram, with arbitrary individual advances in $[0,b]$, has sum rank at most $R-1$. This follows by equality of the prescribed data and monotonicity in $X_N$.
+
+Fix a nonzero initial source $p_j$. Extend a basis of its space, of dimension $h_j$, to a basis of the entire sum by taking vectors from other sources. Count the new basis vectors contributed by each of the $s$ other inputs, including zeros. Form a sublist $A_j$ from $j$ and the $t$ inputs with the largest counts. If the remaining $u$ counts sum to $w$, each chosen count is at least $\lceil w/u\rceil$. Hence
+\[
+               w+t\lceil w/u\rceil\le R-h_j\le r-1.
+\]
+Thus $w\le B$, and the original sum on $A_j$ has dimension at least $R-B$ in every diagram.
+
+Now advance each nonzero input independently, initially by zero. At step $i$, retain the proposed advance by $c_i$ for input $j$ only if it increases the rank of its sum with the \emph{original} values of the other inputs in $A_j$, as measured in $X_i$. This rank is fixed across diagrams for each specific choice of grades. Every discarded advance adds only vectors in the sum of the old space and those original values. All the original values are also in the sum of the retained spaces. Therefore undoing all unsuccessful advances leaves the same full sum as advancing every input. Its rank is at least $R$ at each step by feasibility.
+
+If $B=0$, the original $A_j$ already gives a contradiction for $R>0$. Otherwise a $B$th retained advance on a source would make its tested sublist have rank at least $R$ at cost at most $b$, again impossible. Thus every final advance is at most $b$. The final sum then has rank at least $R$ even at the common advance $b$, a contradiction. Interchange the ends and let the margins decrease to zero.
+\end{proof}
+\begin{theorem}[Exact tradeoff]\label{thm:trade}
+Fix $2\le\ell<k$, $m\ge2$, and let $a=\lceil(m-1)/(k-\ell)\rceil$. The optimal uniform maximum dimension for all $m$-point metrics in the following model is
+\begin{equation}\label{eq:cost}
+             r=m+(\ell-1)\left\lceil\frac{m-1}{k-\ell}\right\rceil.
+\end{equation}
+The model consists of absolutely indecomposable monic bifiltrations with common generalized ranks, common grid Betti numbers, and isomorphic restrictions on every subposet of width at most $\ell$. Require $\dvo{k}=d_2=\dm=\di=d$ on the family.
+
+The formula holds over all fields for $\ell=2$ or $k=\ell+1$. In general it holds over infinite fields and over finite fields of cardinality $q$ with $q^a\ge k-1$. In the remaining cases~\eqref{eq:cost} is a lower bound, and replacing $a$ by $\max(a,\lceil\log_q(k-1)\rceil)$ in the added term gives an upper bound.
+\end{theorem}
+\begin{proof}
+A line metric with $m$ ordered points needs all $m-1$ positive gaps in Theorem~\ref{thm:arity}. The condition $B\ge m-1$ is exactly the lower bound~\eqref{eq:cost}.
+
+For sufficiency write $H=\lin\{e_i:i\ne o\}\subset U$ and $E=W\oplus U$ with $\dim W=ta$. We require $s$ subspaces $B_1,\ldots,B_s$ of $W\oplus H$ of dimension $a$ such that
+\begin{enumerate}[label={(\roman*)}]
+ \item any $t$ of them project injectively to a direct-sum decomposition of $W$,
+ \item together they span $W\oplus H$.
+\end{enumerate}
+Here is a construction for fields with at least $s$ elements. Choose distinct $\lambda_i$ and in $(\mathbb{F}^a)^s$ take the $s$ spaces
+\[
+              \{(v,\lambda_i v,\ldots,\lambda_i^{s-1}v):
+                                                  v\in\mathbb{F}^a\}.
+\]
+Map the first $t$ groups identically to $W$ and the last $u$ groups onto $H$ by any fixed surjection, possible since $ua\ge m-1$. Vandermonde independence gives (i) and (ii). For a finite field, identify $\mathbb{F}^a$ with the degree-$a$ extension as a vector space and use distinct elements of that extension instead. The last surjection stays linear over $\mathbb{F}$. All the required rank properties persist under scalar extension.
+
+When $t=1$ use $W$ itself and the graphs of $u$ maps $W\to H$ whose images together span $H$. When $u=1$ use $a=m-1$, $W=H^t$ and take the $t$ coordinate summands together with the image of $v\mapsto(v,\ldots,v,v)$ in $W\oplus H$. These alternatives work over every field.
+
+Use the plane geometry of~\eqref{eq:anchors}, with one arm per $B_i$, plus arms for its chosen basis lines and the line of the sum of that basis. Add a fixed marker $L=\mathbb{F}\sum_{j\in Z}e_j$ and the moving arms~\eqref{eq:flags}. An endomorphism preserves $U$ since every moving flag reaches $U$. It acts by some scalar $\mu_i$ on each $B_i$ by the basis-line and sum-line constraints. In $E/U$ take the decomposition given by the first $t$ projections. Each further projection maps isomorphically onto each coordinate summand under the corresponding coordinate projection, by (i) with that summand replaced. It follows that all $\mu_i$ coincide. The endomorphism is this scalar on $W\oplus H$ by (ii). Every coordinate line in $U$ occurs as the initial line of some moving flag. Preserving those lines and $L$ makes its restriction to $U$ scalar. Since $H$ is nonzero, the two scalars agree. This proves the required absolute indecomposability.
+
+In a restriction of width at most $\ell$ with a proper moving value, the other proper arms can involve at most $\ell-1=t$ different $B_i$. Their total is direct and meets $U$ trivially by (i). Act by the common coordinate permutation on $U$ and by the identity on their total. This extends to an ambient isomorphism and respects $L$. If there are no proper moving values, the identity suffices. The restriction result follows. Any intersection involving both a moving space and a $B_i$ subspace is zero. The coordinate permutation preserves all other intersections involving moving spaces. This proves the generalized-rank and Betti claims as in Theorem~\ref{thm:oneout}.
+
+Finally take all $s=k-1$ whole $B_i$ markers and one moving source. Their rank is $r-1$ plus the indicator in~\eqref{eq:rootbit}. Thus the lower test uses exactly $k$ inputs, and the identity comparison still gives the upper bound. If the finite field is too small, the same argument with the enlarged $a$ gives the stated upper bound.
+\end{proof}
+
+For common generalized ranks alone, three inputs cost exactly $2m-1$ dimensions over every field. With at least $m+1$ inputs, the cost drops to $m+1$. If every width-$(k-1)$ restriction must agree, a $k$-input measurement costs $(k-1)(m-1)+1$. Whenever the construction applies with $m=B+1>1$, equally spaced points also show optimality of $B$ as a uniform comparison to the dominated ultrapseudometric for $\dvo{k}$. An embedding using fewer than $r$ dimensions can be placed within the same dimension bound. When $B=0$, the distance in Theorem~\ref{thm:arity} vanishes.
+
+\subsection{Reduced degree zero on graphs}
+\begin{proposition}\label{prop:graphs}
+Theorem~\ref{thm:oneout} and the all-field cases $t=1$ or $u=1$ of Theorem~\ref{thm:trade} admit a realization with $r+1$ fixed vertices, using reduced degree-zero cohomology with parameter reversal. They have the same distance under reduced and ordinary degree-zero homology with the transposed test, and for interleavings of the graphs themselves. In this fixed-vertex model $m+2$ vertices are optimal in Theorem~\ref{thm:oneout} with the indicated reversed one-output observation.
+\end{proposition}
+\begin{proof}
+Index $r$ vertices by a coordinate basis of $E$ and add a distinguished vertex $b$. A function modulo constants has a unique representative zero at $b$. In Theorem~\ref{thm:oneout} every fibre is spanned by indicators of disjoint nonempty subsets of the coordinate vertices. In the case $t=1$ choose the maps $W\to H$ so that each sends a basis to distinct coordinate vectors or zero, covering all coordinates over the $u$ maps. The graphs of these maps have such indicator bases. In the case $u=1$ use the indicated diagonal prescription. In both cases the basis lines, lines of sums and the extra marker $L$ have the same property.
+
+Complete the supports to a partition by grouping $b$ with the unused vertices. The subspace consists exactly of functions constant on each block, modulo constants. Two vertices belong to one block precisely when all these functions agree there, valid even over $\mathbb{F}_2$. A larger subspace therefore means a finer partition. Form $K_X(p)$ as the disjoint union of cliques on the partition for $X(-p)$. This gives a graph filtration by inclusions. Its component partitions give natural identifications
+\[
+             \widetilde H^0(K_X(-p);\mathbb{F})\simeq X(p),\qquad
+             \widetilde H_0(K_X(p);\mathbb{F})\simeq X(-p)^*.
+\]
+The unreduced version adds one common constant line, split by the distinguished vertex.
+
+The identity upper comparisons in the construction give graph inclusions after shifting in both directions. For reduced homology, finite-dimensional duality and reversing the grades transpose the rank witnesses, giving one input and several outputs. For ordinary homology the constant line adds one to both ranks of each nonempty transposed test, preserving the rank drop. Applying homology to a graph interleaving gives the graph lower bound. Replacing each graph by its flag complex leaves the component calculation unchanged.
+
+The generalized ranks of the reversed dual also agree. Indeed on a connected restriction the quotient spaces $E^*/X(p)^\perp$ have colimit $E^*/\sum_{p}X(p)^\perp$, using the same representative through each zigzag. Each representative gives a compatible section. Thus the comparison is surjective and has rank the original intersection dimension. Finally in a graph filtration on the same $v$ vertices the reduced $H_0$ maps are surjective and the dimensions are at most $v-1$. Reversal and duality give a monic family. The lower bound from Theorem~\ref{thm:oneout} forces $v\ge m+2$ for the stated task. In the ordinary model split off the same constant line first.
+\end{proof}
+These graphs allow multiple minimal grades of appearance for an edge. The vertex minimum is for this observation model, with every vertex present throughout. It gives no corresponding minimum for general Rips inputs or for filtrations allowing new components to be born by adding vertices.
+\section{Two disjoint slices can save a dimension}\label{sec:two}
+\begin{theorem}\label{thm:small}
+Consider the least dimension that suffices uniformly for all $m$-point metrics on absolutely indecomposable monic plane diagrams in one generalized-rank fibre, with common grid Betti numbers and $d_2=\dm=\di=d$.
+\begin{enumerate}[label={(\roman*)}]
+\item For $m\ge3$ and $|\mathbb{F}|\ge3$ it is $m$.
+\item For $m=2$ it is two when $|\mathbb{F}|\ge5$ and three otherwise.
+\item For $m=3$ over $\mathbb{F}_2$ it is four. For $m>3$ over this field the general lower and upper bounds here are $m$ and $m+1$.
+\end{enumerate}
+Each positive construction uses $O(m)$ sampled grades per test. The slices may contain comparable points, and their rank comparisons retain the original mask throughout the erosion.
+\end{theorem}
+
+\subsection{From marked lines to a matrix rank}
+The lower bound $m$ follows by Theorem~\ref{thm:monic} applied to an ordered line metric. For (i) use $E=U=\mathbb{F}^Z$ with the moving arms of~\eqref{eq:flags}. For $b\in\mathbb{F}\setminus\{0,-1\}$ take marker lines spanned by
+\[
+       v=\sum_i e_i,\qquad v_i=v+b e_i\quad(i\in Z),\qquad
+                 v_{io}=v+b(e_i+e_o)\quad(i\ne o).
+\]
+All coordinates of each marker vector are nonzero. Its line therefore meets any proper moving coordinate space trivially. Equality of all intersection dimensions follows from the common permutation, including intersections involving multiple fixed markers. The Koszul calculation above applies. For each $i\ne o$ the vectors $v,v_i,v_o$ are independent and $v_{io}=v_i+v_o-v$. Preserving their lines forces all their eigenvalues to be equal. Since $v_i-v=b e_i$, endomorphisms are scalar over every extension.
+
+For $i\ne o$ one has
+\[
+          \lin(v,v_i)\cap\lin(v_o,v_{io})=\mathbb{F} e_i.
+\]
+Use one variable from each of those four lines, called $u_i,w_i,r_i,s_i$, respectively. Let $z$ be a variable in the whole space $E$ and $x$ a variable in the chosen moving space. Take the rows in $E$ given by
+\begin{equation}\label{eq:system}
+     x-z,\qquad z-\sum_{i\ne o}(u_i+w_i),\qquad
+               u_i+w_i-r_i-s_i\quad(i\ne o).
+\end{equation}
+A vector $x$ can be completed to a zero of these rows precisely when $x\in H=\lin(e_i:i\ne o)$. Hence adding its column to the linear map increases rank by the dimension of the moving space modulo its intersection with $H$. This increment is the bit in~\eqref{eq:rootbit}. Add the first row to every other row. The moving coefficient is now one throughout, all other coefficients belong to $\{0,1,-1\}$, and the total count of nonzero coefficients is linear in $m$.
+
+\subsection{Converting these rows to an unweighted pattern}
+For completeness we give the special case of the incidence construction of~\cite[Section 2]{R1rank} used here. This verifies how the erosion acts on the samples. Order the marker arms before the moving arms in~\eqref{eq:anchors}. We must implement a list of equations in $E$ with coefficients $0,\pm1$ on marker variables, the option of full-space variables, and coefficient one on a final moving variable in every row. We allow different variables on the same marked line.
+
+Choose an input centre $(x_i,y_i)$ for each variable other than the moving one near its marker's anchor shifted by $D/2$, ordering them by increasing $y_i$. For a variable in $E$ take its first coordinate beyond all anchors by more than $2D$ and its second coordinate near the second marker's shifted second coordinate. This gives a full space throughout the needed shifts. Perturb the centres so that their first coordinates are distinct and their second coordinates distinct. Choose a late output $(X_j,Y_j)$ for each row, with $X_j$ increasing, beyond all input centres and anchors by more than $3D$ in both coordinates. At each mixed centre $(X_j,y_i)$ the value is either the first marker or full. In fact the first marker occurs if $y_i$ lies in the first marker band, and otherwise at least two anchors are active. All these spaces are unchanged for shifts by at most $D/4$ in either direction and for sufficiently small additional perturbations.
+
+Use a common positive unit for the following offsets, so small that all different first-coordinate bands and all different second-coordinate bands stay disjoint and all the preceding constancies hold. If $n_1,n_2$ count the centre variables and the equations, put $H_0=10(n_1+n_2+2)$. Coordinates in the following instructions are relative to their centres in offset units.
+\begin{enumerate}
+\item At $(x_i,y_i)$ use sources $u_i,v_i'$ at $(0,-H_0),(0,H_0)$ and one target at $(H_0,2H_0)$. This is an input pair and its total. These $u_i$ are names for the original variables, independent of the numbering in~\eqref{eq:system}.
+\item At $(X_j,y_i)$ for each nonzero coefficient $c_{ji}$ use
+\[
+\begin{array}{c|c|c}
+   &\text{source}&\text{target}\\ \hline
+ P_{ji}&(f,4j)&(f+1,4j+1)\\
+ Q_{ji}&(-f,4j+2)&(2H_0,2H_0)
+\end{array}
+\qquad f=4i\,c_{ji},
+\]
+where the input and output numbering starts at one. The second target gives the total for the pair.
+\item Include the late output points themselves, and the final moving source at the chosen moving anchor shifted by $0\le s<D/2$.
+\end{enumerate}
+The sets of sources and targets are disjoint, and each slot is a distinct point. For every target sum all the sources weakly southwest of it. This is exactly one static two-slice pattern.
+
+Each total sees whole groups or nothing, since it lies beyond its group in each band. Subtract earlier totals in order of the bands to isolate each group sum. In these monic examples all participating maps are inclusions into the common space, and whenever a group contributes its value lies in the target space. The input totals impose $v_i'=-u_i$. The first target in a mixed pair sees just $P_{ji}$ from that pair and $u_i$ from its input pair. It sees no other partial group. Earlier mixed groups in that row lie lower, and later ones farther to the right. In the same column, the two wings of every earlier row have first-coordinate offsets strictly between the current wings, and later rows lie above. Thus after removing complete groups this target imposes $P_{ji}=-u_i$ in its space. The mixed total gives $Q_{ji}=u_i$.
+
+At output $j$ the sole partial mixed groups lie in its own column. It sees $Q_{ji}$ if $c_{ji}=1$ and $P_{ji}$ if $c_{ji}=-1$. The final moving source is above all auxiliary targets in the second coordinate, and enters every output. The resulting equations on the free variables are exactly the desired ones. Each elimination uses an identity pivot at the corresponding marker or mixed space, so the full rank is the sum of these pivot dimensions and the rank of the desired matrix. The computation is unchanged by erosion of size less than $D/4$, apart from the moving input. Indeed the coefficient pattern stays fixed and each auxiliary space stays constant. This explains both the role of the mask and why no repetition of grades is needed.
+
+For labels $x_0,y_0$ and $\eps<d(x_0,y_0)$ take the moving arm $j=x_0$ at nominal time $\eps$. The eroded test for $X_{x_0}$ sees the bit one at time zero. The unshifted test for $X_{y_0}$ sees zero. The other rank contributions agree. Thus $d_2\ge d(x_0,y_0)$, proving (i) by~\eqref{eq:order} and~\eqref{eq:sup}.
+
+\subsection{Two-point exceptions}
+For dimension two and $|\mathbb{F}|\ge5$, let $o=1$ and choose $a,b,c$ with $a+b=e_2$, with $a,b$ independent, $c$ independent of either, and $a,b,c,c-a,c-b$ all of full coordinate support. For $|\mathbb{F}|\ge7$ take
+\[
+ a=(1,t),\qquad b=(-1,1-t),\qquad c=(u,w),
+\]
+where $t\ne0,1$, $u\notin\{0,1,-1\}$ and $w\notin\{0,t,1-t,tu,(t-1)u\}$. Over $\mathbb{F}_5$ use $a=(1,2)$, $b=(-1,-1)$ and $c=(2,1)$. Use the five corresponding marker lines, permitting repetition. Three distinct lines already force scalar endomorphisms.
+
+Use $z\in\mathbb{F} c$, $y\in\mathbb{F} a$, $y'\in\mathbb{F} b$, $r'\in\mathbb{F}(c-a)$ and $s'\in\mathbb{F}(c-b)$. The equations
+\[
+               x-y-y'=0,\qquad z-y-r'=0,\qquad z-y'-s'=0
+\]
+allow exactly $x\in\mathbb{F} e_2$. Indeed $z=\lambda c$ forces $y=\lambda a$, $y'=\lambda b$. Subtract each of the last two rows from the first, keeping the first and replacing each of the last two by its difference. The resulting system has coefficient one on $x$ throughout and all remaining coefficients $0,\pm1$. The same incidence construction works, proving the upper bound in (ii).
+
+In two dimensions the generalized ranks determine equality of all labelled lines. Over fields of size two or three every permutation of the projective line is projective linear, by sharp triple transitivity and the sizes of these sets. Over size four the projective linear group has order $60$. Squaring coordinates gives a nonidentity permutation fixing three points, so together the semilinear group gives all $120$ permutations. A bijection between the lines used by two diagrams can be extended to a permutation of the whole finite projective line. There is therefore a single semilinear identification carrying all labelled spaces to their counterparts. Such a map preserves every unweighted two-slice rank, including every transport, giving $d_2=0$. Theorem~\ref{thm:oneout} gives dimension three in these exceptional cases.
+
+\subsection{A binary obstruction in dimension three}
+\begin{proposition}\label{prop:binary}
+Over $\mathbb{F}_2$, on monic modules of dimension at most three with common generalized ranks, $\di$ satisfies the strong triangle inequality.
+\end{proposition}
+\begin{proof}
+It remains to treat colimit dimension three. Take a chain of interleavings of one delay $\eps$ and call its endpoints $X,Y$. Identify the colimits with separate copies of the same three-dimensional space. For every label $p$ with $h(p)=h(p+\eps)=1$ the successive colimit maps send the line at $p$ exactly to the next line at $p$, since that line stays unchanged through the shift in each diagram. Their product therefore supplies an isomorphism $T$ from the span $U_X$ of these specified lines to their counterpart $U_Y$.
+
+Each labelled plane is the kernel of one uniquely determined nonzero linear form. The ranks of all sublists of these forms agree between $X$ and $Y$ since they are codimensions of intersections. Choose a common set of labels indexing a basis of the row span. For any other row its coordinates in this basis are determined by which single-row replacements preserve rank, because a nonzero coefficient over $\mathbb{F}_2$ equals one. Let $L_X,L_Y$ be the matrices of the basis forms, both surjective onto the same coordinate space. Every labelled plane corresponds to the same row combination in these coordinates. Moreover $L_Y T=L_X$ on $U_X$. On each generating line this is the incidence of its unique nonzero vector with the basis planes, known from common generalized ranks.
+
+Extend $T$ to an ambient isomorphism $G$ with $L_{Y}G=L_X$. First extend the identification on $U_X\cap\ker L_X$ to an isomorphism of the two kernels. These choices agree on the overlap, hence define an isomorphism on $U_X+\ker L_X$. Finally lift a common basis of a complement of $L_X(U_X)$ on both sides and match the lifts. Thus $G$ respects every labelled plane, and every line required to stay a line through the shift. Any other nonzero constraint at a line has target a plane or the whole space. In the former case the labelled plane at $p+\eps$ in $X$ already contains the line at $p$, so its image lies in the required plane in $Y$. The same holds for $G^{-1}$. These two maps give an $\eps$-interleaving. Taking infima proves the proposition.
+\end{proof}
+Three ordered points on a line are not ultrametric. Together with Theorems~\ref{thm:monic} and~\ref{thm:oneout} this proves (iii) and concludes Theorem~\ref{thm:small}. The distinction in (ii) concerns unweighted tests. A matrix with arbitrary field coefficients need not be invariant under a semilinear identification.
+\section{Reading the thresholds with noise}\label{sec:read}
+The construction of Theorem~\ref{thm:oneout} has an explicit inverse observation. It is useful to distinguish a fixed geometry from a geometry which itself must be estimated.
+
+\subsection{A nonexpansive retraction}
+Keep the same $m+2$ markers and $m$ moving arms. Let $s=D/4$ and allow every entry of the threshold array $t=(t_{ji})$ to vary independently in $[0,s]$. Denote the resulting module by $X_t$. Only the permutation subfamilies of this cube are asserted to have the preceding common generalized ranks.
+
+\begin{theorem}\label{thm:retract}
+The map $t\mapsto X_t$ is an isometric embedding of $[0,s]^{m^2}$ in the sup norm for each of $\dv,d_2,\dm,\di$. There is a common nonexpansive retraction onto the cube from all pointwise finite-dimensional modules, computed by eroding $m^2$ fixed one-output tests.
+\end{theorem}
+\begin{proof}
+For the coordinate $(j,i)$ omit $L_i$ and take $L_*$ and the other line markers at arm time $D/2$, together with the moving arm $j$ at time $s$. Fix one sufficiently late output. For any module $N$ let $R_{ji}^a(N)$ be the one-output rank with all the inputs moved earlier by $a$ and the output later by $a$. The rank is nonincreasing in $a$ by factorization. Set
+\[
+     \theta_{ji}(N)=s-\sup\bigl(\{0\}\cup
+                  \{a\in[0,s]:R_{ji}^a(N)\ge m+1\}\bigr).
+\]
+The eroded marker values stay fixed and the moving time is $s-a$. The rank predicate is exactly $s-a\ge t_{ji}$ on $X_t$, giving $\theta_{ji}(X_t)=t_{ji}$ including both endpoints. Feasibility of $c$ for $\dv$ gives $R^{a+c}_{ji}(N)\le R^a_{ji}(M)$ and conversely. The two suprema therefore differ by at most $c$, also when one threshold set is empty. Taking infima,
+\[
+          \|\theta(M)-\theta(N)\|_\infty\le \dv(M,N).
+\]
+The identity on the ambient space gives $\di(X_t,X_{t'})\le\|t-t'\|_\infty$. Combine with~\eqref{eq:order} to get all the isometries and the nonexpansive retraction $N\mapsto X_{\theta(N)}$.
+\end{proof}
+On the permutation family the $m$ tests in the root column recover just the distance vectors $(d(j,x))_j$, which already realize the metric. The same observation uses the $k-1$ whole subspaces in Theorem~\ref{thm:trade}. Nonexpansiveness and the triangle inequality bound the distance from any input to its retraction by twice its distance to the model. For exact grid data one can inspect the finitely many crossings of a grid boundary and the open intervals between them, keeping the supremum even at an open end. With a rank oracle, additive error $\eta$ per coordinate costs $O(1+\log(s/\eta))$ queries for $0<\eta\le s$ by bisection.
+
+\subsection{Unknown translation, scale, and order of the axes}
+\begin{proposition}\label{prop:cal}
+Order the arms as $L_*$, then $L_i$ in a specified order, then $U$, then the moving arms. Suppose $m\ge2$, the origin $z=(z_x,z_y)$ in~\eqref{eq:anchors}, $D$, and a possible exchange of the coordinate axes are unknown. Assume
+\[
+                \di(N,X_t)<\delta<D/100,\qquad 0\le t_{ji}\le D/4
+\]
+with the geometry understood to include this translation and axis order. Suppose a search box contains all anchors and their offsets through $2D$, with margin greater than $2\delta$. Given $\delta$, the box, and the indicated ranks of $N$, one can recover the axis order and $m$ and estimate the threshold array to sup error at most $8\delta$. Exact membership with zero noise permits exact recovery.
+\end{proposition}
+\begin{proof}
+Write $P$ for the upper-right corner of the box and choose a common target $Q\gg P+2\delta$. For $p\le P$ put $f(p)=\rk N[p,Q]$. Interleaving factorization gives
+\[
+                      h_{X_t}(p-\delta)\le f(p)\le h_{X_t}(p+\delta).
+\]
+The ideal maps to late targets are injective. Thus $f(P)=m+1$, giving $m$ and $h=2m+2$. The function $f$ is monotone by factorization through the same $Q$.
+
+On each upper edge of the box find the infimum at which $f>0$ and the infimum at which $f=m+1$ as the free coordinate increases. Each infimum lies within $\delta$ of its ideal value. In the true order, along $(P_x,y)$ the thresholds are $z_y,z_y+D$. Along $(x,P_y)$ the thresholds are $z_x+\min_i t_{ji},z_x+D$ for the last moving row $j$. At the measured midpoints the ranks are exactly one and $m$, respectively. Indeed the first midpoint stays in the first marker band with margin greater than $\delta$, and the second is well beyond the last moving threshold and below the full-space threshold. This identifies the order.
+
+Write $\widehat z_y$ for the first threshold on the first edge and $\widehat X$ for the full threshold on the second. On the horizontal line through the measured first-edge midpoint, find the infimum $\widehat A$ of $x$ where $f>0$. Only the first marker can be active there, even within the coordinate error budget. Thus $\widehat A$ estimates $z_x+(h-1)(D+1)$ within $\delta$. Put
+\[
+  \widehat D=\frac{\widehat A-\widehat X-(h-1)}{h-2},
+                     \qquad \widehat z_x=\widehat X-\widehat D.
+\]
+The scale error is at most $2\delta/(h-2)$. The estimated anchor at index $a$ has coordinates
+\[
+  \bigl(\widehat X+(h-2-a)\widehat D+(h-1-a),
+                    \ \widehat z_y+a(\widehat D+1)\bigr).
+\]
+The respective errors are at most $3\delta$ and $3.5\delta$ since $h\ge6$. Including the nominal offsets $\widehat D/2$ or $\widehat s=\widehat D/4$ gives errors at most $4\delta$.
+
+Run the retraction test with this estimated geometry for erosions $0\le a\le\widehat s$. In the ideal module the ranks at source displacements $-a-5\delta$ and $-a+5\delta$ bound the observed rank from below and above. Indeed allow the $4\delta$ endpoint errors and use the interleaving factorization once at cost $\delta$, placing output grades sufficiently late. The markers stay on their plateaux. If the moving time becomes negative the corresponding ideal value is zero, and no other anchor enters. The threshold predicate therefore holds whenever $a\le s-t_{ji}-5\delta$ and fails whenever $a>s-t_{ji}+5\delta$. Clipping to $[0,\widehat s]$ with $|\widehat s-s|\le\delta/8$ gives error at most $6\delta$. One may approximate each infimum and the last supremum within $\delta/10$ by bisection. The same argument with $1.1\delta$ throughout, and this final rounding, gives at most $6.7\delta$, within the stated bound. At zero noise use the exact thresholds.
+\end{proof}
+
+For exact right-continuous grid data, membership in the model can be checked after this calibration. Verify the arm geometry, all zero and full regions and every fibre on a common refinement. Check injectivity into the terminal space and the declared dimensions. Choose a nonzero $v_*\in L_*$ and the complementary hyperplane $U$. Rescale each generator of $L_i$ uniquely to $v_*+v_i$ with $v_i\in U$. Require the $v_i$ to form a basis of $U$. This determines the change of coordinates up to common scaling. Compare all the moving spaces with the prescribed coordinate spans. These conditions are necessary and sufficient, by the subspace model of monic diagrams. The observation procedure by itself does not certify the promise for an arbitrary noisy input.
+
+\section{A fixed-dimensional transfer of metric clustering}\label{sec:median}
+The number of different distance \emph{values} may matter more than the number of labels. This gives a direct application of the approximation theorem in the OpenAI metric $k$-median manuscripts~\cite{Median}. We distinguish the imported algorithmic threshold from the following geometric construction.
+
+\begin{theorem}[Integer distances of bounded diameter]\label{thm:integer}
+Fix $L\ge1$. Over any infinite field, every finite metric with distances in $\{0,1,\ldots,L\}$ has a monic realization of maximum dimension $L+2$ on the plane with
+\[
+                  \dvo{L+2}=\dv=d_2=\dm=\di=d.
+\]
+All diagrams have scalar endomorphisms after any extension, identical generalized ranks and grid Betti numbers, and identical restrictions up to isomorphism to every subposet of width at most two. For a fixed number of points the grid and the common rank data can be chosen independently of the metric. Over $\mathbb{Q}$ the construction is deterministic polynomial time for fixed $L$. The dimension $L+2$ is optimal for the entire metric class with monicity, common generalized ranks and one-output recovery.
+
+If monicity and indecomposability are dropped, dimension $L+2$ suffices over every field using bounded supports and bounded lifetimes depending only on $L$. This last bound is on individual summands' support sizes and the lifetime of the sum. The full diagram can extend over a growing grid.
+\end{theorem}
+\begin{proof}
+First assume the field is infinite. Take the line metric on $\{0,1,\ldots,L\}$ with root zero, and its realization in Theorem~\ref{thm:oneout}. Retain only the moving row at label zero and all the fixed markers. This leaves one flag per state $u\in\{0,\ldots,L\}$. The threshold for the root coordinate in that row is $u$. For two states $u,v$ the identity comparisons cost at most $|u-v|$ by~\eqref{eq:sup}. The bit~\eqref{eq:rootbit} at time $\min(u,v)$ supplies the exact lower bound. The markers still force scalar endomorphisms. The proper moving spaces have the same dimensions for every state and lie in a fixed hyperplane $U$.
+
+Let the desired metric have $m$ labels. Use $m$ groups of these arms in the same antichain geometry, all with the same $D>4L$ and the same ambient space $E$ of dimension $L+2$. Choose a separate invertible change of coordinates $G_j$ for the whole group indexed by $j$. The diagram for $x$ uses state $d(j,x)$ in that group. The common ambient identity works at cost $d(x,y)$ since $|d(j,x)-d(j,y)|\le d(x,y)$. The query in group $j=x$ gives the matching lower bound. A single group still forces scalar endomorphisms.
+
+We choose the $G_j$ once, independently of the metric, so that intersections involving several groups have the expected dimensions. For each group the list of all potential proper spaces in all its states is finite, of size bounded in terms of $L$. Include every possible intersection within that group. Add the groups consecutively. For each existing intersection $A$ and each potential new space $B$ require
+\[
+                \dim(A\cap G_{j}B)=\max(0,\dim A+\dim B-\dim E).
+\]
+Each requirement contains a nonempty Zariski open condition on the entries of $G_j$. Indeed a basis extension taking $B$ to general position relative to $A$ yields a nonzero minor of a matrix of columns for $A$ and $G_{j}B$. Include also the determinant of $G_j$. Over an infinite field these finitely many nonzero polynomials can all be kept nonzero. It follows inductively that any cross-group intersection has dimension determined by the within-group intersection dimensions. These latter dimensions are independent of the state for each actual list of labelled grades by the one-row construction. This proves the generalized-rank and Betti claims.
+
+A width-two restriction sees at most two proper arms. Two labelled flags are classified up to simultaneous linear isomorphism by the dimensions of all their intersections. To check this, adjoin zero and the full space to each flag, then in each intersection take a complement to the sum of the intersections obtained by decreasing one index by one. A double induction gives a direct-sum basis compatible with both flags. This proves the width statement even with repeated stages.
+
+For polynomial complexity over $\mathbb{Q}$, each nonzero intersection in the list is realized by at most $\dim E$ individual spaces, since a new constraint can be discarded whenever dimension does not drop. Thus there are only polynomially many subspaces to track. In fixed dimension one can compute and select a nonzero minor symbolically for each condition in constant many variables of bounded degree. At each successive variable specialization, each remaining nonzero polynomial forbids at most its degree many integers at which it becomes identically zero in the remaining variables. Testing a larger finite integer range therefore produces an admissible specialization. The entries chosen have polynomial magnitude, and bases of the intersections can be recomputed directly using at most $\dim E$ original spaces, with polynomial bit lengths. This proves the algorithmic assertion. The line metric on $L+1$ points requires $L+2$ dimensions by Theorem~\ref{thm:monic}.
+
+For the arbitrary-field assertion use one independent copy of the one-row diagrams per group. Truncate to zero above a common finite box with lower corner zero, allowing room beyond every anchor and the late one-output target for shifts through $2L$. The original supports were contained in the nonnegative quadrant. Comparisons descend by zero whenever the target leaves the box, since the upper deleted part is an upset. Place the boxes on a long antichain with spacing greater than their side lengths plus $2L$ and use their direct sum. Then each grade sees at most one nonzero summand. All the lower tests and their erosions of size at most $L$ stay inside one box, and the upper comparisons are taken summand by summand. In fact every diagonal structure map of delay greater than the box side length is zero. Each box preserves the equal-rank claims, using zero whenever a connected restriction meets the zero extension. The width-two restrictions are isomorphic by the same two-flag argument within each summand. This proves the stated extension.
+\end{proof}
+
+\begin{corollary}[Specified candidate facilities]\label{cor:median}
+On the explicit five-dimensional families of Theorem~\ref{thm:integer} with $L=3$ over $\mathbb{Q}$, and also on the bounded-lifetime direct sums over any fixed finite field, the infimum deterministic polynomial-time approximation factor for metric $k$-median with specified candidates is $1+2/\mathrm{e}$ under $\mathrm{P}\ne\mathrm{NP}$. This applies to every distance shown equal in that theorem. The input can consist of the diagrams on the indicated labelled grid, a set of clients $J$, a nonempty set of candidate facilities $F$, and $1\le k\le |F|$. Clients and facilities can overlap. The output has to be a nonempty subset of $F$ of cardinality at most $k$.
+\end{corollary}
+\begin{proof}
+Use the root query in each group at the four successive integer times to determine the state. For every label this recovers its distance vector, hence all costs exactly in polynomial time. Use the deterministic $(1+2/\mathrm{e}+\eps)$-approximation from~\cite[Theorem 1.1]{Median} for every fixed $\eps>0$. Conversely the hardness instances in~\cite[Introduction and Corollary 1.2]{Median} have disjoint client and candidate parts, distance two between distinct points in a part, and distance one or three between parts according to incidence. This is already a metric of the required kind. Theorem~\ref{thm:integer} transfers every feasible set and its cost without changing the budget. This proves the lower bound under the stated assumption. It does not treat the variant requiring $F=J$.
+\end{proof}
+
+There is also a direct error guarantee. In a calibrated presentation suppose all recovered distance vectors have sup error at most $\xi$ relative to the ideal ones. Their sup distances then differ from the ideal metric by at most $2\xi$ by the triangle inequality. Add $\eta>0$ to all off-diagonal recovered distances if needed to separate coincident vectors. For rational observations and rational $\eta$, apply the same algorithm with factor $A=1+2/\mathrm{e}+\eps$. Each feasible cost differs from its ideal value by at most $|J|(2\xi+\eta)$. The ideal cost of the returned set is therefore at most
+\[
+       A\,\operatorname{OPT}+(A+1)|J|(2\xi+\eta).
+\]
+The retraction of Theorem~\ref{thm:retract} gives the individual bit thresholds with error at most the interleaving perturbation for known group geometry. Indeed it uses only the markers in that group and one moving arm. This is an additive error statement when the optimum is small. The transferred threshold builds on the first PTG round's algorithmic reduction~\cite{R1alg}. The added point here is that the hard metrics already occur in a five-dimensional model with common generalized ranks.
+
+\section{A whole class of infinite metric spaces}
+\begin{theorem}\label{thm:ultra}
+Over an infinite field a single generalized-rank fibre of monic bifiltrations of maximum dimension three contains isometric copies of all separable ultrametric spaces, with equality of $\dvo{3},\dv,d_2,\dm,\di$ on the family. The examples have scalar endomorphisms and identical restrictions on every subposet of width at most two. Conversely every metric realized by $\dv$ on such a three-dimensional fibre is ultrametric. Over any finite field a bounded-dimensional monic common generalized-rank fibre has just finitely many isomorphism types.
+\end{theorem}
+\begin{proof}
+Enumerate $(n,t)\in\bbN\times\mathbb{Q}_{>0}$ by $j$ and put $t_j=t$. Use the finite-distance component of the zero string for the extended distance
+\[
+             \sup\{t_j:x_j\ne y_j\},\qquad \sup\varnothing=0
+\]
+on binary strings. For a nonempty separable ultrametric space choose a dense sequence $z_n$ and a basepoint $o$. The bit at $(n,t)$ is the indicator of $d(x,z_n)<t$, flipped for every $x$ if the bit at $o$ is one. Distinct bits imply $d(x,y)\ge t$ by the strong triangle inequality. Conversely for $0<t<d(x,y)$ choose $z_n$ within $t$ of $x$. This proves isometry and the component assertion.
+
+Use $E=\mathbb{F} e_*\oplus U$ with $\dim U=2$. Choose pairwise distinct lines $\mathbb{F} v_j,\mathbb{F} w_j$ in $U$ over all indices. For each bit use three arms of length $4t_j+1$. Two are the constant markers $\mathbb{F} e_*$ and $\mathbb{F}(e_*+v_j)$. The third carries $\mathbb{F} v_j$ for bit zero and $\mathbb{F} w_j$ for bit one until time $t_j$, then $U$ before the full-space cutoff. For consecutive arms of lengths $L_i$ use anchors $(b_i,-b_i)$ where $b_0=0$ and $b_{i+1}-b_i=1+L_i+L_{i+1}$. Apply the same rule as in~\eqref{eq:anchors}. The grid is locally finite, since the anchor coordinates tend to opposite infinities faster than the offsets of the respective arm can cancel them. A common full space is reached above any pair of anchors.
+
+Two independent $v_j$ force each endomorphism to be scalar by the marker argument. Intersections do not change with the bits. Two distinct moving arms start on independent lines in $U$. A width-two restriction sees at most two proper arms. For two moving arms match their two initial lines. For one moving arm and one fixed arm extend the map on $U$ by fixing the latter line outside $U$. The remaining cases require no change. This proves the assertions about the observations.
+
+The identity works at the sup distance because a changed line has then advanced into $U$ or the full space. For a differing bit the sum of its three anchor spaces has dimension two in the zero state and three in the one state. A shift smaller than $t_j$ preserves this difference. The lower bound follows by taking a supremum. The converse follows from Theorem~\ref{thm:monic} with $r=3$. Dimension two could only give zero one-output distances under the common rank requirement.
+
+Finally, over a finite field with terminal dimension $r$ there are finitely many subspaces, say $L$, in the common ambient space. Equality of two labelled subspaces is fixed by the individual dimensions and their intersection dimension. Thus the equivalence classes of grades with equal subspaces are the same throughout the fibre. If there are $b$ classes, at most $L!/(L-b)!$ assignments to the fixed ambient space are possible. The arrows are just inclusions, proving finiteness.
+\end{proof}
+
+For an $m$-point ultrametric it suffices to use the cuts of a minimum spanning tree with edge lengths as weights. The maximum edge on a tree path equals the endpoint distance by the exchange property and the strong triangle inequality. This uses $m-1$ bits, hence works over finite fields with at least $2(m-1)$ projective lines in dimension two. More generally, a separable metric space admits a bi-Lipschitz embedding by $\di$ into some bounded-dimensional monic common generalized-rank fibre over an infinite field exactly when it is bi-Lipschitz equivalent to an ultrametric. Necessity applies Theorem~\ref{thm:monic} to chains inside the image. Sufficiency uses this one three-dimensional construction.
+\section{Limits of the statements}
+\paragraph{Intervals.}
+An interval module here means the constant line on a nonempty connected order-convex support, with identity maps there and zero elsewhere. Connected support with one-dimensional nonzero values does not imply that the module is this interval module. In Section~\ref{sec:sharp} the cycle product can obstruct a global choice of bases making all arrows identities.
+
+For pointwise finite-dimensional direct sums of interval modules, equality of all generalized ranks on intervals already gives isomorphism, as in the classical completeness result of Kim and M\'emoli~\cite{KM}. Indeed the rank on any tested interval $J$ counts the summands whose supports contain $J$. An individual summand contributes one exactly in this case. For an infinite direct sum, compute the comparison through a selected grade of $J$. Only finitely many summands meet that grade, so projection to the summands gives the same count. At a fixed grade $p$, the combined list of intervals in either decomposition containing $p$ is finite. Comparing their counts in decreasing inclusion order gives equality of each multiplicity. Varying $p$ gives all multiplicities. This uses observation on all the relevant intervals, possibly infinite. Our nontrivial common generalized-rank families therefore cannot consist of interval-decomposable modules.
+
+\paragraph{The binary field in dimension one.}
+If $\mathbb{F}=\mathbb{F}_2$ and the pointwise dimensions are at most one, common positive-delay diagonal ranks already give $\di=0$. In fact for any $p\ll q$ a nonzero arrow in one diagram forces every diagonal arrow of positive length in the box $[p,q]$ to have rank one in both. Subdivide the segment from $p$ to $q$ into steps of sup length less than half the smallest coordinate difference, including the midpoint. Each small step in the first half sits at the beginning of such a diagonal arrow, and each in the second half at the end of one. All steps are nonzero, and their composite is nonzero by the dimension bound. Thus the two diagrams have the same nonzero pattern on strictly increasing arrows. For each $\eps>0$ use the common scalar of the arrow from $p$ to $p+\eps$ in the unique bases when nonzero, and zero otherwise. Naturality follows by computing both sides as the same strictly increasing arrow from $p$ to $q+\eps$ for $p\le q$. The returns are the two-step arrows. This explains a genuine obstruction to extending the sharpness assertions to every field unchanged.
+
+\paragraph{Scope.}
+The mixed bound uses scalar matrix ranks with their multiplicities. It does not provide an inverse bound for a sole ordinary rank invariant, nor does a single unweighted witness prove such a bound for all two-slice observations. The equal-rank examples in three parameters do not decide the sharp constants on the plane. For larger binary metrics the last dimension in Theorem~\ref{thm:small}(iii) remains unsettled here. The intermediate-arity finite-field cases outside Theorem~\ref{thm:trade} also remain open in this analysis. All realizations are existential unless a search or calibration procedure is explicitly given.
+
+\paragraph{Finite checks.}
+The accompanying scripts use exact finite-field elimination and integer arithmetic. The first checks $16$ comparison chains, including $173\,008$ one-way naturality and return tests and $72$ linear obstruction tests at integer delays. It computes generalized ranks on $400$ small connected restrictions from their limit and colimit equations and checks $88$ tensor matrix pairs. The second tests six five-dimensional frames and all $3\,584$ nonempty facility choices across the three-by-three incidence instances. These are regression checks. The bounds at arbitrary real delays, all-field conclusions, and complexity transfer rely on the proofs and cited inputs.
+
+\begin{thebibliography}{10}\small
+\bibitem{BW} P. Bubenik and A. Wagner,
+\href{https://arxiv.org/pdf/1905.05604\#page=5}{Embeddings of persistence diagrams into Hilbert spaces}, Theorem 19.
+\bibitem{CKK} C. Chindris, M. H. Kang and D. Kline,
+\href{https://arxiv.org/abs/2510.22116v1}{The Jordan type of a multiparameter persistence module}, definitions of multirank and slices, and references therein to Thomas.
+\bibitem{DKMV} H. Derksen, I. Klep, V. Makam and J. Vol\v ci\v c,
+\href{https://arxiv.org/pdf/2109.09418v2\#page=5}{Ranks of linear matrix pencils separate simultaneous similarity orbits}, Theorem 3.1, reproducing Auslander's Hom criterion.
+\bibitem{KM} W. Kim and F. M\'emoli,
+\href{https://arxiv.org/abs/1810.11517}{Generalized persistence diagrams for persistence modules over posets}.
+\bibitem{Vipond} O. Vipond,
+\href{https://arxiv.org/pdf/2004.11926\#page=17}{Local equivalence of metrics for multiparameter persistence modules}, Theorem 4.1.
+\bibitem{Prune} H. B. Bjerkevik,
+\href{https://arxiv.org/abs/2305.15550v3}{Stabilizing decomposition of multiparameter persistence modules}, Definitions 3.8, 4.2--4.3 and 4.15--4.17.
+\bibitem{Median} OpenAI,
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-Approximation-Threshold-for-Metric-k-Median-September-24-2026/main.pdf}{The approximation threshold for metric $k$-median}, Theorem 1.1 and Corollary 1.2, with the \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/125.md}{scope of the upstream formalization}. The present transfers have not been formally verified.
+\bibitem{R1rank} PTG research drafts, first round,
+\emph{Two disjoint slices on dense parameter spaces}. The algebraic criterion, finite-to-global argument and incidence construction used here are given explicitly above.
+\bibitem{R1alg} PTG research drafts, first round,
+\emph{Two algorithmic reductions for bifiltrations}. Earlier fixed-rank threshold arrays and finite metric realizations.
+\end{thebibliography}
+\end{document}

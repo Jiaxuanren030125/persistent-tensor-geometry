@@ -1,0 +1,749 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Interleavings of free modules in three parameters}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad MULTIPARAMETER PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Interleavings of free modules in three parameters\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\begin{abstract}
+Deciding whether the ordinary interleaving distance of two finite free persistence modules is at most a given threshold is NP-complete in three parameters over each fixed finite field. Our instances have a known bottleneck distance, a unit additive gap and integer coordinates of linear size, all distinct on each axis. The result holds arbitrarily close to a sharp diameter threshold for exact matching. We also determine the largest ratio of bottleneck to interleaving distance through rank ten, over any field. It is one through rank five and $5/3$ at each rank from six through ten. No finite pair at positive distance attains the general factor two. A sharp diameter bound gives the optimal ratio at all larger ranks when one birth list has diameter at most twice the interleaving distance. Three distinct coordinate values per axis on just one list force exact matching, and four can already attain the ratio $5/3$. The proofs use directed cycles, coordinate inequalities and cancellation in two complementary matrix products.
+\end{abstract}
+
+\section{The question}
+
+Write $F_p$ for the persistence module on the product order of $\R^d$ equal to a fixed field $\kw$ at $u\ge p$ and zero elsewhere, with identity maps inside its support. We compare
+\[
+ F_X=\bigoplus_{x\in X}F_{p_x},\qquad F_Y=\bigoplus_{y\in Y}F_{q_y}.
+\]
+These are finite free modules. Lists carry separate indices even for coincident births. Write $d_I$ for the ordinary diagonal interleaving distance and $d_B$ for the bottleneck distance on summands. Their finite comparison requires equal list lengths $N$. For $\epsilon>0$, the two questions
+\[
+ d_I\le\epsilon\qquad\text{and}\qquad d_B\le\epsilon
+\]
+ask for inverse linear maps with constrained entries and a matching, respectively. How small can the parameter dimension, the rank or the range of coordinates be before the difference matters?
+
+\begin{theorem}[Threshold decision]\label{thm:hard}
+For each fixed finite field, deciding $d_I\le R$ on explicit lists with binary rational data is polynomial-time in dimensions one and two, and NP-complete in every fixed dimension $d\ge3$. The hardness holds over every field. In dimension three our reduction has the following properties, with $D_X,D_Y$ the sup diameters of the lists.
+\begin{enumerate}
+\item The rank $N$ is at most linear in the size of the ordered formula used as input. For integer $R=N+2$ the births belong to $[0,4R]^3\cap\Z^3$, $D_X<2R$, and
+\begin{equation}\label{eq:yesno}
+ d_B=R+1,\qquad d_I=
+ \begin{cases}R &\text{on satisfiable inputs},\\ R+1 &\text{otherwise}.\end{cases}
+\end{equation}
+\item Alternatively, for any integer $R\ge 2N$ the same distances hold, all $2N$ values on \emph{each} axis are distinct, the births lie in $[0,2R+2N)^3\cap\Z^3$ and $D_X<2N$. For every fixed $\eta>0$ one may thus take $R=O_\eta(N)$ with $D_X<\eta R$ and $D_Y<(2+\eta)R$.
+\end{enumerate}
+Hardness persists with unary integer data, or at the fixed threshold $1/4$ with dyadic data in $[0,1]^3$ of common denominator $O_\eta(N)$.
+\end{theorem}
+
+\begin{theorem}[Matching and its first failures]\label{thm:sharp}
+Work in dimension three over any field. Set $D_-=\min(D_X,D_Y)$ and $D_+=\max(D_X,D_Y)$. If $d_B>d_I$, then
+\begin{equation}\label{eq:spread}
+ d_B<2d_I,\qquad D_+\ge 2d_B,\qquad D_-\ge 3(d_B-d_I).
+\end{equation}
+Consequently matching at $R$ decides $d_I\le R$ whenever both diameters are at most $2R$. The largest possible $d_B/d_I$ for $d_I>0$ is
+\[
+ 1\quad(1\le N\le5),\qquad \frac53\quad(6\le N\le10).
+\]
+At every rank $N\ge6$ and ratio $1<t\le5/3$ there is a pair with
+\[
+ (d_I,d_B,D_-,D_+)=(1,t,3(t-1),2t).
+\]
+\end{theorem}
+
+In particular, for $N\ge6$ and $0\le D\le2$, the optimal ratio under $D_-\le Dd_I$ is $1+D/3$. The case $D=0$ is attained by translating a list of repeated points.
+
+The general upper bound in this dimension is $2$, by Bjerkevik \cite[Theorem 4.16]{Bjer}. His Example 5.3 attains the corresponding bound $3$ in dimension four. Oudot and Scoccola \cite[\S9, p.~23]{OS} discuss sharpness in dimensions two and four in connection with signed Betti barcodes. We prove strict inequality for every finite pair at positive distance. Whether a sequence approaches two remains unresolved here. Section~\ref{sec:small} gives a rank-independent obstruction to exceeding $5/3$. At that factor a Hall obstruction would need at least six vertices on \emph{each} side of the separated pair of subsets.
+
+Bjerkevik, Botnan and Kerber \cite[Theorems 5--8]{BBK} obtain hardness, including a factor-three gap, for sums of planar staircases with a growing number of corners. The fixed number of coordinates is precisely a distinction pointed out in \cite[\S6, note 7]{Bjer}. We use the constrained invertibility viewpoint of these works. Our reduction realizes a full identity product by just three comparisons in each direction, using a cyclic rank constraint for each clause. Its multiplicative gap tends to one. Equating the length metric and bottleneck on rectangle sums, as in Ali and Needham \cite[Theorem 4.4]{AN}, concerns a separate distance. We give the short fixed-rank free argument below and derive a complexity consequence.
+
+\section{Comparisons, cycles and intrinsic distance}\label{sec:masks}
+
+A $\delta$-interleaving consists of maps in both directions to the other module shifted by $\delta\one$. Each composite, shifting the second map as well, must be the structure map through $2\delta\one$. The distance is the infimum of feasible $\delta\ge0$. A free summand cannot interleave with zero at finite cost. For two such summands the cost is the sup distance between births. Thus $d_B$ is the minimum of the largest pairwise cost over bijections.
+
+\begin{lemma}\label{lem:criterion}
+An interleaving at $\delta$ exists exactly when there are inverse matrices $A,B$ such that
+\begin{equation}\label{eq:masks}
+ A_{yx}\ne0\ \Longrightarrow\ q_y\le p_x+\delta\one,\qquad
+ B_{xy}\ne0\ \Longrightarrow\ p_x\le q_y+\delta\one .
+\end{equation}
+Equal ranks imply that $d_I$ is attained and $d_I\le d_B$. At integral births $d_I$ is an integer.
+\end{lemma}
+\begin{proof}
+The image of a generator at its birth gives exactly the allowed coefficients. These determine natural maps, and composition at a sufficiently large common grade gives ordinary matrix products. At every other grade the same products restrict to the available generators, because an allowed image is already present at the first shifted birth. This proves the criterion and the necessity of equal ranks. Permutations suffice for the matching bound. The supports change at finitely many nonnegative coordinate differences, including an entry at equality, so the infimum is a minimum. The argument includes singletons.
+\end{proof}
+
+Draw an arrow $u\to v$ for an allowed coefficient from the earlier named index to the later one, meaning $v\le u+\delta\one$ in birth coordinates. We shall also use the subgraph of coefficients actually nonzero. Suppose matching at $t\ge\delta$ fails. By Hall's theorem \cite{Hall}, choose an inclusion-minimal deficient set in one list. Its neighborhood has size one less than the set, since removing any element gives the opposite inequality. Take the complement of that neighborhood in the other list. We have obtained two sets $S,H$, one per list, with
+\begin{equation}\label{eq:hall}
+ |S|+|H|=N+1,\qquad \|s-h\|_\infty>t\qquad(s\in S,\ h\in H).
+\end{equation}
+Conversely any such pair prevents matching. Either set may be named $S$.
+
+\begin{lemma}\label{lem:cycle}
+If an interleaving exists, every pair \eqref{eq:hall} contains a directed cycle of nonzero entries. In dimension three each such pair also contains a directed cycle of allowed entries with two successive steps dropping by more than $t$ in the same coordinate.
+\end{lemma}
+\begin{proof}
+Take $S\subset Y$, $H\subset X$ by renaming the lists. Write
+\[
+ C=A_{S,H},\quad D=B_{H,S},\quad U=A_{S,X\setminus H},\quad Z=B_{X\setminus H,S}.
+\]
+Then
+\begin{equation}\label{eq:residual}
+ I-CD=UZ,\qquad \rk(UZ)\le |S|-1 .
+\end{equation}
+If the graph on $S\cup H$ were acyclic, $CD$ would be strictly triangular in a topological order. This contradicts \eqref{eq:residual}.
+
+Each arrow in the separated sets drops by more than $t$ along some axis. Choose one such label per arrow on a shortest \emph{allowed} cycle. Three consecutive distinct labels would make the total increase in each coordinate less than $2\delta-t\le\delta$. The first vertex could jump to the fourth, shortening the cycle. Without consecutive equal labels this forces alternation of two labels, impossible because either corresponding coordinate has strictly negative total change.
+\end{proof}
+
+The repeated drop gives $D_+>2t$. Letting $t$ increase to $d_B$ with $\delta=d_I$ proves the bound on $D_+$ in \eqref{eq:spread}. Section~\ref{sec:narrow} proves the other two. In dimension three, at $t=2\delta$ every separated arrow strictly decreases the coordinate sum. This also proves the known $d_B\le2d_I$. In dimensions one and two the same argument works at $t=\delta$ and gives the polynomial-time half of Theorem~\ref{thm:hard}. Over a fixed finite field, guessing and multiplying the two matrices proves membership in NP.
+
+\begin{proposition}\label{prop:length}
+Among free modules of a fixed finite rank the length metric associated to $d_I$ is $d_B$. Two such modules admit a geodesic for $d_I$ within this class exactly when $d_I=d_B$.
+\end{proposition}
+\begin{proof}
+We give the proof in three parameters. In arbitrary fixed dimension the same proof uses the finite bound in \cite[Theorem 4.16]{Bjer} or its elementary coordinate-sum proof. Each point has a partner within $d_I$ by a nonzero term in its diagonal product. Fix a base list. For sufficiently nearby lists, the $2d_I$-balls at distinct base births are disjoint, by the positive minimum separation when there are distinct births. A matching within $2d_I$ fixes the number of partners in each ball, and the diagonal observation puts every one of them within $d_I$ of that same center. Hence $d_B=d_I$ locally from each fixed base list, including repeated births.
+
+Write $L(t)$ for the length of a rectifiable path $X$ up to $t$. The inequality $d_B(X(0),X(t))\le L(t)$ holds initially and extends to a right neighborhood of every time where it holds, by the triangle inequality and local equality. It holds at limits by continuity of both distances and of accumulated length. Thus every path has length at least $d_B$. Linear interpolation of births along a minimizing permutation is $d_B$-Lipschitz on the unit interval in either metric. This proves the length statement. When the endpoint distances agree the triangle inequality forces constant-speed equality for this interpolation on every subinterval.
+\end{proof}
+
+\section{An ordered satisfiability input}\label{sec:order}
+
+We use the journal version of Pilz \cite[Definition 1 and Theorem 10, pp.~3 and 15]{Pilz}. The input includes a Hamiltonian cycle with the clauses in a block and the variables in a block. There is a planar embedding of the union of this cycle and the incidence graph with positive edges on the inside and negative edges on the outside. Clauses have at most three variables and each variable occurs in at most three clauses. This is the sided variant also used in \cite[p.~20]{AOV}. We require neither an embedding algorithm nor a monotonicity assumption on the clauses.
+
+Read the cycle through the clauses and then the variables. Incidences of a single sign with distinct endpoints cannot alternate on this cycle, by planarity on their common side. An incidence coinciding with a cycle edge has consecutive endpoints and cannot alternate with another edge. Consequently, across increasing clauses and for a fixed sign, the old variable indices are nonincreasing, with the incidences in each clause sorted in decreasing variable order. This conclusion uses the order in the same direction on both blocks.
+
+Delete tautologies, repeated literals and unused variables. Repeatedly satisfy a variable occurring in only one polarity and delete its incident clauses. These operations preserve satisfiability and both orders. For an empty clause or an exhausted formula substitute a fixed no or yes instance, respectively, before continuing. For example use $(x),(\neg x)$ or $(y,x),(\neg y,\neg x)$ with $x$ before $y$. After relabeling, every remaining variable has both signs.
+
+Replace every occurrence of an old signed literal $s$ by its own positive variable $t$, and append one clause $\neg t\lor s$. Truth assignments extend by setting $t$ equal to $s$. Conversely a true occurrence variable forces the old literal true. Thus satisfiability is preserved. Call the two signed literals of each variable its \emph{symbols}. Give both signs of each old variable color red. Fresh variables are red for old positive occurrences and blue for old negative ones. Form an ordered list $\pi$ of all symbols while ordering the transformed clauses as follows.
+\begin{enumerate}
+\item Keep the replaced clauses first in their old order. Append their fresh positive symbols to $\pi$, using decreasing old variable indices within each color in each clause, red before blue.
+\item Visit old variables in order, with the positive symbol before the negative one. At symbol $s$, append its link clauses in reverse order of the initial positions of their variables $t$. Append the corresponding $\neg t$ to $\pi$ in that link order and finally append $s$.
+\end{enumerate}
+Write $n,m$ for the new numbers of variables and clauses, and $\pi_s$ for the one-based position of $s$.
+
+\begin{lemma}\label{lem:ordered}
+Each symbol occurs in a nonempty interval $[l_s,r_s]$ of clauses. In $\pi$ the $r_s$ are nondecreasing. If a later symbol is blue its left endpoint is at least every earlier left endpoint. The pairs joining the two symbols of each variable are nested or disjoint within each color.
+\end{lemma}
+\begin{proof}
+Fresh symbols occur in single clauses and old symbols occur on consecutive link blocks. Each old symbol is appended at the end of its block, giving right-endpoint order. The blue symbols are singletons, giving the left-endpoint assertion. The two ends of the fresh pairs in any color run in opposite orders, by planarity across distinct old variables and reversal within an old symbol. Within the endpoints of an old pair there are only blue fresh negative symbols. Hence old red pairs do not cross other red pairs.
+\end{proof}
+
+Let $h_i$ count strictly enclosing pairs of the same color for variable $i$. Write $u_s$ and $v_s$ for the one-based ranks of $s$ in $\pi$ among all symbols with its left endpoint and right endpoint, respectively. Both are at most three, by the size of the endpoint clauses.
+
+
+\section{Three simultaneous comparisons}\label{sec:geometry}
+
+Use inner indices $x\in X$ for columns of $A$ and outer indices $y\in Y$ for rows. We first give integer sorting keys. The actual coordinates will use their ranks. Set $L=4(m+n+1)$ and use cyclic axes $0,1,2$. A triple in local order $a$ lists axes $a,a+1,a-1$ modulo three. Without this qualification use ordinary axis order. Define
+\[
+ x_s=-\pi_s,\qquad y_s=80L+4(l_s-1)+u_s,\qquad z_s=-80L+4r_s+v_s .
+\]
+The letters for slots in the next table name indexed copies, even for identical keys.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Inner indices & Sorting keys\\
+\midrule
+$D_{a,c}$, all three groups & $(60L-c,-30L-c,-30L-c)$ in order $a$\\
+$P_{a,c}$, groups $1,2$ & $(0,75L,-65L)$ in order $a$\\
+$a_s$, one per symbol & $(x_s,y_s,z_s)$\\
+$b_s$, red, variable $i$ & $(x_s,h_i,z_s)$\\
+$b_s$, blue, variable $i$ & $(x_s,y_s,-90L+h_i)$\\
+$W_{d,e}$, $d<e$ sharing a symbol & $(10L,80L+4e,-80L+4d)$\\
+$J_c$, one per clause & $(20L,-40L,-40L)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each clause index ranges from $1$ through $m$. A signed symbol occurs at most three times, so the number $w$ of distinct $W$ slots is at most $3m$ by summing $\bin{k}{2}\le k$ over occurrence counts $k\le3$. The rank is $N=6m+4n+w$.
+
+For the outer indices prescribe one test on each axis. A lower test with key $b$ requires an inner key at least $b$ for row $A_y$. An upper test requires a key at most $b$ for column $B_y$. The opposite direction in each case is unrestricted on that axis. Use $-$ for no test. We denote the two sorts of test by $\ge b$ and $\le b$.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Outer index & Axis $a$ & Axis $a+1$ & Axis $a-1$\\
+\midrule
+$Q_{0,c}$ & $\ge60L-c$ & $\le80L+4c$ & $\le-30L-c$\\
+$Q_{1,c}$ & $\ge60L-c$ & $\ge-80L+4c$ & $\le-30L-c$\\
+$Q_{2,c}$ & $\ge60L-c$ & $-$ & $\le-30L-c$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $a$ is the group of the row. On all axes $K_c$ uses lower tests at $-40L$. Each $S_s$ uses upper tests at the keys of $a_s$. Each $G_i$ uses upper tests at the coordinatewise maximum of the two $b$ keys of variable $i$. These $4m+3n$ outer indices are called old. The remaining $N-(4m+3n)$ have unrestricted rows and columns.
+
+\begin{lemma}[Realizing the tests]\label{lem:orderkeys}
+The numerical conclusions on the coordinates in Theorem~\ref{thm:hard} are possible while realizing all the stated tests at radius $R$, with the following tie convention. Every $K_c$ rejects every $J_j$ in its forward row. At radius $R+1$ it can pair in both directions with $J_c$. Moreover $(Q_{0,1},D_{0,1})$ requires radius at least $R$ in the forward direction.
+\end{lemma}
+\begin{proof}
+On each axis sort the inner keys and the active outer tests together. At equal keys place lower tests before inner slots and upper tests after them. Give successive ranks starting at zero, with two exceptions.
+\begin{enumerate}
+\item On axis zero give $Q_{0,1}$ and $D_{0,1}$ a common rank at $60L-1$. These are the only objects there.
+\item At $-40L$ on axes one and two only $J_c$ and $K_c$ occur. Use successive distinct ranks for pairs $J_c,K_c$ in increasing $c$ on axis one and decreasing $c$ on axis two.
+\end{enumerate}
+For $R\ge 2N$ append each inactive test as a separate object after the sorted objects and assign successive ranks as well. All ranks are in $[0,2N-1]$. Use an inner rank $r$ itself for that birth coordinate. Use $r+R$ for a lower test, $r-R$ for an upper test and $r$ for an inactive test. For $R=N+2$, skip inactive objects in the ranking and set every inactive coordinate to $R$.
+
+Since the rank range is shorter than $2R$, each active test imposes exactly its specified inequality of ranks in \eqref{eq:masks}. For inactive coordinates the range gives automatic comparison in both directions, using its length less than $R$ in the distinct version. The interlaced ranks put $J_j$ below $K_c$ on at least one axis, by exactly one on both special axes when $j=c$. The first-coordinate test already passes. The common rank proves the last assertion. Translate both lists by $R\one$. The ranges now follow, and for $R\ge2N$ the three rank bands are disjoint. The only shared rank is used in two different bands.
+\end{proof}
+
+\begin{lemma}[Supports]\label{lem:table}
+All old rows and columns have the following allowed slots at radius $R$.
+\begin{enumerate}
+\item The $S_s,G_i$ rows are unrestricted. The $S_s$ column allows exactly $a_s,b_s$, and the $G_i$ column exactly $b_{i^+},b_{i^-}$.
+\item The $K_c$ rows allow exactly all $D$ slots. Their columns are unrestricted.
+\item On the $D$ slots row $Q_{a,c}$ allows $D_{a,j}$ for $j\le c$. Its column allows $D_{a,j},D_{a+1,j}$ for $j\ge c$. Here is the rest of the $Q$ table, with all unspecified indices free to vary over their ranges.
+\end{enumerate}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Slot & Allowed rows & Allowed columns\\
+\midrule
+$P_{a,j}$ & $Q_{a+1,c}$ & $Q_{a,c}$\\
+$a_s$ & $Q_{1,c}$ for $c\le r_s$ & $Q_{0,c}$ for $c\ge l_s$\\
+$W_{d,e}$ & $Q_{1,c}$ for $c\le d$ & $Q_{0,c}$ for $c\ge e$\\
+$b_s$, red & none & $Q_{0,c}$\\
+$b_s$, blue & none & $Q_{0,c}$ for $c\ge l_s$\\
+$J_j$ & none & $Q_{0,c},Q_{2,c}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+\begin{proof}
+The $S_s$ test excludes earlier symbols by $x$. Both slots of any later red symbol exceed the $z$ bound, by right-endpoint order and the tie rank $v$. Both slots of a later blue symbol exceed the $y$ bound by Lemma~\ref{lem:ordered} and $u$. For red $G_i$, the depth bound in $y$ keeps only red $b$ slots among the symbol slots. The $x,z$ tests restrict them to the interval of that pair in $\pi$. Any strictly interior red endpoints belong to deeper pairs, since there are no crossings. For blue $G_i$, the low $z$ bound selects blue $b$ slots and tests their depth. The $x,y$ tests delimit the interval among blue endpoints. In all these upper tests $D,P$ slots fail on axis two, whereas $W,J$ fail on axis zero.
+
+For $K_c$ every non-$D$ slot other than $J$ has a coordinate below $-40L$. The special ties exclude $J$. On the $D$ slots the high test of $Q_{a,c}$ selects group $a$ and $j\le c$. Its low test excludes group $a-1$ and requires $j\ge c$ in the other two groups. The middle tests impose no additional restrictions there.
+
+On $P$ only the $75L$ key can pass a high test and only the $-65L$ key can pass a low test. On $a_s,W_{d,e}$ the only high and low keys are in axes one and two. The remaining tests become $z\ge-80L+4c$ and $y\le80L+4c$. They give the displayed ranges because $1\le u_s,v_s\le3$. The red $b$ slots have no high key, and the blue ones fail the further lower test on $z$. The $J$ slots have no high key and their two low keys give precisely the indicated columns. All scale separations used here follow from $4m+3<L$, $2n<L$ and $h_i<n$.
+\end{proof}
+
+\section{Forcing the clause equations}\label{sec:forcing}
+
+Keep only old rows of $A$ and old columns of $B$ and impose their entire rectangular product $AB=I_{4m+3n}$. Any square solution restricts to one of these. Conversely $\im B$ is a complement to $\ker A$. Append a basis of $\ker A$ to $B$ and take the inverse. Its old rows are $A$ and both new supports are unrestricted. The same argument works integrally for an integral section, since a subgroup of a finitely generated free abelian group is free.
+
+\begin{lemma}[Soundness]\label{lem:force}
+Any solution of the rectangular identity over a field gives a satisfying assignment.
+\end{lemma}
+\begin{proof}
+The $m$ independent $K$ rows are supported on $D$ alone and annihilate $V=B_{D,Q}$. Thus $\rk V\le 2m$. In increasing clause order $V$ is block lower triangular. A diagonal block of size three has entries only on the diagonal and at $(a+1,a)$ modulo three. The diagonal product for $Q_{a,c}$ uses only $D_{a,c}$, by Lemma~\ref{lem:table}. Hence every diagonal entry of each block is nonzero. Any two matching row and column indices give a triangular two-by-two minor of nonzero determinant.
+
+The rank of the block matrix is at least the sum of the diagonal ranks, by combining nonsingular minors in the diagonal blocks. Equality at $2m$ follows, so every diagonal block has determinant zero. That determinant is the sum of the diagonal product and the cyclic product. All cyclic entries must therefore be nonzero, also in characteristic two.
+
+In entry $(Q_{1,c},Q_{0,c})$ of $AB$ the unique $D$ contribution from $D_{1,c}$ is now nonzero. A $W_{d,e}$ would require $e\le c\le d$, impossible for $d<e$. By the table the remaining possibilities are exactly the $a_s$ with $s$ in clause $c$. The zero equation requires a nonzero $a_s$ coefficient of this row for at least one such symbol.
+
+Select every symbol with a nonzero $a_s$ coefficient in some $Q_1$ row. These rows use no $b$ slots, so orthogonality to column $S_s$ forces $B_{a_s,S_s}=0$ for each selected $s$. Selecting both signs of $i$ would leave the three columns $S_{i^+},S_{i^-},G_i$ on just two $b$ slots. This violates independence. We can set all selected symbols true simultaneously, satisfying all clauses.
+\end{proof}
+
+\begin{lemma}[Completeness]\label{lem:wit}
+A satisfying assignment gives integral matrices satisfying the rectangular identity, with all entries in $\{0,1,-1\}$.
+\end{lemma}
+\begin{proof}
+Select a true symbol $\sigma_c$ in each clause. Put
+\[
+ T_{d,c}=\one_{d\ge c}\one_{\sigma_d=\sigma_c}.
+\]
+This is unit lower triangular. On each subsequence of equal labels its inverse is first difference, hence has entries in $\{0,1,-1\}$. Use group order $0,1,2$ and put
+\[
+ A_{Q,D}=I,\qquad B_{D,Q}=
+ \begin{pmatrix} I&0&-T^{-1}\\-T&I&0\\0&-I&I\end{pmatrix},
+ \qquad A_{K,D}=(T\ \ I\ \ I).
+\]
+The supported entries follow from the order of clause indices. On $P$ put
+\[
+ A_{Q_2,P_1}=B_{P_1,Q_1}=I,\qquad
+ A_{Q_0,P_2}=I,\qquad B_{P_2,Q_2}=T^{-1}.
+\]
+Use a one on $a_{\sigma_c}$ in row $Q_{1,c}$ and column $Q_{0,c}$. For $d<c$ with $\sigma_d=\sigma_c$ put one in row $Q_{1,d}$ and minus one in column $Q_{0,c}$ on $W_{d,c}$. The $a$ slots give the equal-label matrix in block $(1,0)$ and the $W$ slots cancel its strict upper triangle, leaving $T$. The two $P$ groups cancel the other cyclic blocks. Thus the $Q,Q$ product is the identity, and $A_{K,D} B_{D,Q}=0$. In column $K_c$ put $D_{2,c}-P_{1,c}$, with a slot denoting its basis vector. This gives the $K,K$ identity and $Q,K$ zero.
+
+For each variable use the true symbol's $b$ slot for both its row and its column. Use the false symbol's $a$ slot for its own row and column, and the false symbol's $b$ slot for $G_i$ in both directions. These distinct unit vectors and functionals avoid all preceding supports of nonzero entries. All unmentioned entries are zero. This checks the whole product.
+\end{proof}
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:hard}]
+The unique mutual slot $D_{0,1}$ for $Q_{0,1}$ and Lemma~\ref{lem:orderkeys} give $d_I\ge R$. At $R$ all $4m$ indices $Q,K$ can pair only with the $3m$ indices $D$. At $R+1$ match $Q_{a,c}$ to $D_{a,c}$, $K_c$ to $J_c$, $S_s$ to $a_s$ and $G_i$ to $b_{i^+}$. The unrestricted outer indices absorb every remaining slot. Integrality and the two preceding lemmas give \eqref{eq:yesno}. The constructions use linearly many indices and polynomial-time sorting and incidence computations. For the dyadic version take $R$ the least power of two at least $\max(2N,2N/\eta)$ and divide coordinates and distances by $4R$. Padding by constant coordinates preserves the comparison in all larger dimensions.
+\end{proof}
+
+\begin{corollary}
+Over each fixed finite field, deciding whether $d_I=d_B$ is coNP-complete in free dimension three. The same holds for deciding whether there is a geodesic within finite free modules. Hardness holds under either restriction in Theorem~\ref{thm:hard}.
+\end{corollary}
+\begin{proof}
+For equal ranks, compute $d_B$ by bipartite matching over the finite list of costs. Strict inequality has a certificate consisting of an interleaving at a smaller critical value from Lemma~\ref{lem:criterion}. Equation~\eqref{eq:yesno} gives hardness by complementing the satisfiability language. Proposition~\ref{prop:length} gives the second assertion. A finite-length path cannot change rank.
+\end{proof}
+
+
+\subsection{What slice comparisons see}
+
+Let $d_M$ be the weighted matching distance with the convention of Bjerkevik and Lesnick \cite[Definition 2.18]{BL}. Take the supremum of the one-dimensional bottleneck distances along lines $\ell(t)=a+tv$ with $\min_j v_j=1$. For these lists one can test the inequalities by counting points. Put $h_X(p)=\#\{x:p_x\le p\}$. Then
+\begin{equation}\label{eq:slices}
+ d_M\le r\ \Longleftrightarrow\
+ h_X(p)\le h_Y(p+r\one),\quad h_Y(p)\le h_X(p+r\one)\quad\text{for all }p.
+\end{equation}
+Indeed along each line there are only infinite bars, so sorted birth lists compare by their cumulative counts. Diagonal lines give necessity, and $\ell(t+r)\ge\ell(t)+r\one$ gives sufficiency.
+
+\begin{proposition}\label{prop:slices}
+There is a version of \eqref{eq:yesno} with $8(N+1)$ births per list for which $d_M=R$ on both outcomes and deleting any coordinate gives identical projected multisets. For the distinct-coordinate construction of Theorem~\ref{thm:hard} all birth triples remain distinct, although scalar coordinates now repeat. Integer magnitudes remain $O(R)$.
+\end{proposition}
+\begin{proof}
+Each of the two directed tests separately admits a permutation at $R$, independently of satisfiability. For $B$, match the $Q$ columns to their corresponding $D$ slots, the $K$ columns to $J$, and $S_s,G_i$ to $a_s,b_{i^+}$ respectively. For $A$, assign $Q_{0,c},Q_{2,c},K_c$ the three slots $D_{0,c},D_{2,c},D_{1,c}$ respectively. Assign $Q_{1,c}$ an $a$ slot of that clause, using a fresh positive symbol in each replaced clause and the fresh negative symbol in each link. These slots are distinct. All remaining rows or columns are unrestricted. Thus \eqref{eq:slices} holds at $R$, using the two permutations independently in the two inequalities.
+
+Adjoin $x_*=8R\one$ and $y_*=9R\one$ to the respective lists. For each $\beta\in\{0,1\}^3$ place a copy of the enlarged pair translated by $16R\beta$, interchanging lists for odd parity. This translation argument is a three-axis instance of the parity construction in \cite[Proposition 5.3]{Plane}. Flipping the deleted bit pairs the projections exactly. At radii up to $R+1$, arrows between different copies can only go from a larger bit set to a proper subset. Within each copy the added points can send arrows to the original blocks but cannot receive any from them. Consequently a diagonal return in either product stays inside its own block, so inverse feasibility restricts to every block. Conversely the blockwise maps work. A matching at these radii also stays within blocks. Thus both distances in \eqref{eq:yesno} are preserved.
+
+The two directed permutations extend within each copy, giving $d_M\le R$. At $p=8R\one$ the untranslated first list has $N+1$ births, while the untranslated second has only $N$ through $p+r\one$ for $0\le r<R$. No translated copy is visible at either grade. This proves the lower bound by \eqref{eq:slices}.
+\end{proof}
+
+\section{The first mismatch and the sharp diameter pair}\label{sec:rank6}
+
+Suppose $d_B>d_I$. Then $d_I>0$ by Lemma~\ref{lem:cycle} and the coordinate-sum argument. Rescale to an interleaving at one. In a separated pair \eqref{eq:hall} with $t\ge1$, label each nonzero arrow by an axis on which it drops by more than $t$. Each coordinate can rise by at most one per step. On a closed walk of length $k$ every label count is strictly less than $k/(t+1)$. In particular lengths two and four are impossible. At $t=5/3$, lengths eight and ten are also impossible.
+
+\begin{lemma}[Six steps]\label{lem:six}
+On a six-cycle, cyclically reorder the vertices and permute the coordinates so the cycle has the form
+\[
+ Q_i\longrightarrow P_i\longrightarrow Q_{i+1}\qquad(i\in\Z/3\Z),
+\]
+both displayed steps dropping by more than $t$ in coordinate $i$. In particular any two of the $Q$ points are at distance greater than $2t$. In each coordinate the four other increments are greater than $2t-3$.
+\end{lemma}
+\begin{proof}
+Each label occurs twice. If three successive labels are all different then on those three steps every coordinate changes by less than $2-t$ from above. The complementary three steps have the same property. Their opposite endpoints would be within $t$, contrary to separation regardless of any zero matrix entries. Thus a label isolated from its other occurrence has identical neighbors. Immediately outside that triple both positions must then use the isolated letter again, impossible. Hence there are three adjacent pairs. Any one of the remaining four increments in a fixed coordinate must exceed $2t-3$ to allow recovery in three other steps.
+\end{proof}
+
+At rank at most six the separated graph has at most seven vertices, so it must contain a six-cycle. Each $Q_i$ needs a distinct partner within one, by a diagonal product, and those partners must lie outside the separated sets. This rules out rank at most five. At rank six the chosen side containing the $Q$ points has size four and the other size three. Denote the extra chosen vertex by $K$, the three partners by $D_i$ and the two other unchosen vertices by $E_0,E_1$. Orient $A$ from the $D,P$ side to the $Q,K,E$ side.
+
+\begin{lemma}\label{lem:rank6}
+At rank six, if matching fails at $t\ge1$ then $t<5/3$ and $D_->3(t-1)$ in this normalization.
+\end{lemma}
+\begin{proof}
+Between the three $P$ and three $Q$ vertices there are no further nonzero arrows, since any would create a two- or four-cycle. Set $U=A_{Q,D}$ and $V=B_{D,Q}$. Both have nonzero diagonal by uniqueness of the partners. Since $Q_i$ exceeds $Q_{i+1}$ by more than two in coordinate $i$ and $D_j$ lies within one of $Q_j$, the only possible off-diagonal entries are $u_i=U_{i+1,i}$ and $v_i=V_{i+1,i}$.
+
+The $Q,Q$ product gives $(UV)_{i+1,i}\ne0$ to cancel the unique path through $P_i$, while $u_{i+1}v_i=(UV)_{i+2,i}=0$. At least one of $u_i,v_i$ is nonzero for each $i$. If any $v_i$ is nonzero these conditions propagate to all $v_i\ne0$, all $u_i=0$. Otherwise negate all births and replace $(A,B)$ by $(B^\top,A^\top)$. This reverses every arrow and preserves feasibility and distances. Reindexing the cycle and its axes puts us in the first case.
+
+The $K,K$ identity gives some $i$ with $A_{K,D_i}B_{D_i,K}\ne0$. Since $U$ is diagonal, the $(Q_i,K)$ zero forces $B_{P_{i-1},K}\ne0$. Now $A_{K,P_i}=0$, as otherwise $P_i\to K\to P_{i-1}\to Q_i\to P_i$ is a four-cycle. Thus the $(K,Q_i)$ zero forces $A_{K,D_{i+1}}\ne0$. It follows that
+\[
+ K\le\min(D_i,D_{i+1})+\one\le\min_j Q_j+2\one ,
+\]
+using both diagonal comparisons and $B_{D_i,Q_{i-1}}\ne0$ for the last step.
+
+Put $m_*=\min_j Q_j$ coordinatewise. The arrow $K\to P_{i-1}$ and separation give a coordinate $a$ with
+\[
+ (P_{i-1})_a<K_a-t\le(m_*)_a+2-t.
+\]
+Every $P$ point in this coordinate exceeds $(m_*)_a+2t-3$. For an ordinary increment use Lemma~\ref{lem:six}, and for a drop use the subsequent drop to a $Q$ point and $t<2$. The latter follows already from the count on the six-cycle. Hence $t<5/3$.
+
+Moreover the highest $Q$ in this coordinate exceeds $(m_*)_a+2t$. The preceding $P$ exceeds $(m_*)_a+2t-1$, so the $P$ side has diameter greater than $3(t-1)$. The $Q$ side has diameter greater than $2t>3(t-1)$ as well.
+\end{proof}
+
+Letting $t$ increase to $d_B$ proves the rank-six upper bounds directly. The following family realizes both diameter bounds at the same time.
+
+\begin{example}[All sharp rank-six profiles]\label{ex:sharp}
+Take $1<t\le5/3$ and let subscript increments be right rotations of triples. The two lists are
+\[
+\begin{array}{ll}
+ X:\ D_0=(2t-2,0,0),\quad P_0=(t-1,2t-2,1-t)
+    &\text{and their rotations},\\
+ Y:\ Q_0=(2t-1,2-t,-1)&\text{and its rotations},\\
+ \phantom{Y:\ }K=(1,1,1),\qquad E_0=E_1=(2-t)\one.&
+\end{array}
+\]
+Use a slot as its vector or coordinate functional according to the column or row. Set $T_i=D_i-P_{i-1}$ and take
+\[
+\begin{array}{ll}
+ A_{Q_i}=D_i+P_{i-1}, & B_{Q_i}=D_i-D_{i+1}+P_i,\\
+ A_K=\sum_iD_i, & B_K=T_2,\\
+ A_{E_j}=D_{j-1}+P_{j-2}-P_{j-1}, & B_{E_j}=T_j-T_2\quad(j=0,1).
+\end{array}
+\]
+Here $A_y$ is a row and $B_y$ a column. The $Q$ rows evaluate as the identity on the $Q$ columns and vanish on all $T_i$. The other rows kill all $Q$ columns. On the $T_i$ the $K$ row gives one and the $E_j$ row gives $\one_{i=j}$. This proves the inverse identities over $\Z$.
+
+Every required coordinate inequality at radius one is affine in $t$, so it suffices to test the endpoints $1,5/3$. For clarity, the largest forward or reverse increase on a nonzero entry, grouped by outer index, is
+\[
+\begin{array}{c|cc|cc}
+ &\multicolumn{2}{c|}{t=1}&\multicolumn{2}{c}{t=5/3}\\
+ &A&B&A&B\\ \hline
+ Q_i & 1&1&1&1\\
+ K &1&-1&1&1/3\\
+ E_j &1&-1&1&1
+\end{array}
+\]
+The first coordinate of $Q_0$ is one above the first-coordinate maximum in $X$, giving $d_I=1$. The four points $Q_i,K$ are all at distance at least $t$ from every $P_j$. The adjacent $Q,P$ comparisons use the two drops of size $t$, and the nonadjacent comparison has a difference $3t-2$. Matching $Q_i$ to $D_i$ and assigning the $P$ points to the rest attains $t$. Thus $d_B=t$. The coordinate ranges are exactly $3(t-1)$ and $2t$. For any higher rank add the same number of copies of $P_0$ to both lists. These births are within the existing coordinate ranges on both sides. The interleaving extends and the first-coordinate obstruction is unchanged. No new $X$ index is within cost strictly less than $t$ of a $Q_i$ or of $K$, so the matching obstruction also persists.
+\end{example}
+
+
+\section{An obstruction from small separated sets}\label{sec:small}
+
+This section proves the remaining upper bounds of Theorem~\ref{thm:sharp}. It is independent of the decision reduction and of Lemma~\ref{lem:rank6}. Its extra ingredient is cancellation against a left and a right null vector. This allows repeated and overlapping triangles in the matrix products.
+
+\begin{theorem}\label{thm:hall5}
+Suppose a pair is interleaved at one and $S,H$ satisfy \eqref{eq:hall} at $t=5/3$. Then $\min(|S|,|H|)\ge6$.
+\end{theorem}
+
+\subsection{The two-step graph on the smaller side}
+
+Take $S\subset Y,H\subset X$, and use the notation $C,D,U,Z$ of \eqref{eq:residual}. Let $J$ be either of $S,H$ with $|J|\le5$, assuming one exists. In the remainder of this proof use arrows of \emph{nonzero entries}. On $J$ draw $j\to i$ if there is a two-step walk from $j$ to $i$ inside $S\cup H$. Put
+\[
+ T_S=CD,\qquad T_H=DC .
+\]
+Nonzero entries of $T_J$ give arrows. The converse may fail. Keeping all arrows allows us to reason geometrically even when some path sums cancel.
+
+Choose nonzero $\ell_S,r_S$ with $\ell_S U=0$ and $Zr_S=0$, where $\ell_S$ is a row and $r_S$ a column. They exist because the intermediate size in $UZ$ is $|S|-1$. Put
+\[
+ \ell_H=\ell_S C,\quad r_H=D r_S,\qquad
+ \ell_S=\ell_H D,\quad r_S=C r_H.
+\]
+The last two equalities follow from \eqref{eq:residual}. All four vectors are nonzero and on either side are left and right fixed vectors of the corresponding $T$.
+
+\begin{lemma}\label{lem:flow}
+All simple cycles of the two-step graph on $J$ are triangles. There is a vertex $w$ common to every triangle. For each directed triangle $\gamma$ put
+\[
+ b_\gamma=\prod_{j\to i\text{ in }\gamma}(T_J)_{ij}.
+\]
+Then $\sum_\gamma b_\gamma=1$. There is a nonzero scalar $\alpha$ such that, writing $\ell=\ell_J$, $r=r_J$ and $T=T_J$,
+\begin{equation}\label{eq:flow}
+ \alpha\ell_i r_i=\sum_{\gamma\ni i}b_\gamma,\qquad
+ \alpha\ell_i T_{ij}r_j=\sum_{\gamma\ni(j\to i)}b_\gamma\quad(i\ne j).
+\end{equation}
+\end{lemma}
+\begin{proof}
+A cycle of length $k$ lifts to a closed walk of length $2k$. The label count excludes $k=1,2,4,5$. A cycle exists since $I-T_J$ is singular. Any two triangles meet since there are at most five vertices. Thus all cycles belong to a single strongly connected component. Within that component partition vertices by path length from a fixed vertex modulo three. This is well defined by closing paths with a common return path and decomposing closed walks into triangles. Every arrow advances one class. All three classes are nonempty and some class is a singleton $\{w\}$. Every triangle contains $w$, and every other vertex in the component lies with $w$ on a triangle.
+
+The determinant expansion of $I-T$ has only the constant term and the negative triangle products, since no two cycles are disjoint. Its vanishing gives the sum formula. Deleting $w$ gives determinant one, so the adjugate is $\alpha r\ell$ with $\alpha\ne0$. Deleting $i$ gives the first identity. For the second, take the cofactor by formally differentiating the determinant in the permitted variable $T_{ij}$ and multiply by $-T_{ij}$. Forbidden entries give zero on both sides. This argument is valid in every characteristic.
+\end{proof}
+
+Fix a triangle of nonzero weight and lift it by choosing a nonzero two-step path for each arrow. No vertex repeats except at closure, by exclusion of shorter cycles. Apply Lemma~\ref{lem:six}. From now on name the side of the $Q$ vertices $S$ and that of the $P$ vertices $H$, exchanging the two lists and choosing the corresponding null vectors afresh if necessary. The smaller side $J$ remains specified. In each coordinate the two drops have magnitudes in $(5/3,7/3)$ and the remaining four increments belong to $(1/3,1]$. The upper bound on one drop follows from the other drop and the four increases. For instance, translating $P_0$ to the origin gives
+\begin{equation}\label{eq:ranges}
+\begin{aligned}
+ &(Q_0)_0\in(5/3,7/3),\qquad (Q_0)_1,(Q_0)_2\in[-1,-1/3),\\
+ &(Q_1)_0<-5/3,\qquad (Q_1)_1,(Q_1)_2\in(1/3,1],\\
+ &(P_1)_2>4/3,\qquad (P_2)_2>2/3,\qquad (Q_2)_2>5/3 .
+\end{aligned}
+\end{equation}
+For the bound on $(P_1)_2$ use that any two ordinary increments in this coordinate sum to more than $10/3-2=4/3$. On a lifted triangle, two $P$ vertices differ in \emph{every} coordinate by more than $2/3$, using two increases or a drop and an increase. This is also true of two $Q$ vertices.
+
+\subsection{A cancellation at one intermediate vertex}
+
+Use a chosen $P_i$ as origin and read coordinates in cyclic order $i,i+1,i-1$, writing them as $0,1,2$ locally. For this origin put
+\[
+ L=\{s\in S:s_0\le1,\ s_1,s_2\le5/3\},\qquad
+ R=\{s\in S:s_0\ge-1,\ s_1,s_2\ge-5/3\}.
+\]
+They are disjoint by separation from the origin. Say that $P_i$ is \emph{regular for the chosen lift} when the following two implications hold.
+\begin{equation}\label{eq:regular}
+\begin{aligned}
+ u\in L,\ (\ell_S)_u\ne0&\ \Longrightarrow\ u_1,u_2>1/3,\\
+ v\in R,\ (r_S)_v\ne0&\ \Longrightarrow\ v_1,v_2<-1/3 .
+\end{aligned}
+\end{equation}
+In the first case necessarily $u_0<-5/3$, in the second $v_0>5/3$, again by separation.
+
+\begin{lemma}\label{lem:cut}
+At any regular $P_i$,
+\begin{equation}\label{eq:zero}
+ (\ell_S)_L (CD)_{L,R}(r_S)_R=0 .
+\end{equation}
+In the expansion through $H$, the contribution of $P_i$ to the left-hand side is $(\ell_H)_{P_i}(r_H)_{P_i}$. Every $h\in H$ giving a nonzero contribution must satisfy $|h_1|,|h_2|<2/3$ in the local coordinates.
+\end{lemma}
+\begin{proof}
+By disjointness and \eqref{eq:residual} we may replace $CD$ by $-UZ$. Suppose a term through $d\in X\setminus H$ has both factors nonzero after contraction with the two restricted vectors. Some $u,v$ as in \eqref{eq:regular} then satisfy $u\le d+\one$, $d\le v+\one$. Hence $|d_1|,|d_2|<2/3$. If $d_0\le0$, the entire column of $U$ at $d$ is supported in $L$, so the first factor is zero by $\ell_S U=0$. If $d_0>0$, the entire row of $Z$ at $d$ is supported in $R$, so the second factor is zero by $Zr_S=0$. This proves \eqref{eq:zero}. The same geometric bounds apply to any contributing $h$. At the origin the whole $C$ column is supported in $L$ and the whole $D$ row in $R$, giving the specified product.
+\end{proof}
+
+\subsection{Which intermediate vertices can fail regularity?}
+
+\begin{lemma}[Short paths]\label{lem:paths}
+With $P_0$ as origin, suppose $s\in L$ and either $s_1\le1/3$ or $s_2\le1/3$. If a path of length $1,3$ or $5$ in the separated graph goes from $s$ to any of $P_0,P_1,P_2$, its length is five, its endpoint $P_0$, and its labels are $20011$ or $21100$. In this case $s_2<-5/3$.
+\end{lemma}
+\begin{proof}
+Extend any shorter path to length five by following the given cycle. This appends a final pair $P_i\to Q_{i+1}\to P_{i+1}$ with \emph{different} labels. Both words in the conclusion end with equal labels, so it suffices to prove the length-five case.
+
+Write $p$ for its endpoint and $a_i$ for the number of steps labeled $i$. Since $s\in L$ is separated from $P_0$, some coordinate of $s$ is below $-5/3$. Bounding each labeled step by a loss of $5/3$ and each other one by a gain of one gives
+\begin{equation}\label{eq:counts}
+ s_i\ge p_i-5+\tfrac83 a_i ,
+ \qquad\text{strictly if }a_i>0.
+\end{equation}
+From the two-step differences on the base cycle, the coordinate intervals for the two nonzero endpoints are
+\[
+\begin{array}{c|ccc}
+ &0&1&2\\ \hline
+ P_1&(-4/3,-2/3)&(-4/3,-2/3)&(4/3,2]\\
+ P_2&(2/3,4/3)&[-2,-4/3)&(2/3,4/3).
+\end{array}
+\]
+For $p=P_1$, \eqref{eq:counts} and $s\le(1,5/3,5/3)$ give $a\le(2,2,1)$. Equality is forced by the sum five, which would give all $s_i>-1$. For $p=P_2$, we get $a\le(1,3,2)$. If $s_0$ or $s_2$ is below $-5/3$, the corresponding count is zero. If $s_1<-5/3$, then $a_1\le1$. Only $(0,3,2)$ can reach five in these cases. It gives $s_1,s_2>1$, contrary to hypothesis.
+
+Thus $p=P_0=0$. Each count is at most two, so they are $2,2,1$ in some order. The two repeated axes start above $1/3$. The single axis starts in $(-7/3,-5/3)$ and must be one or two. If it were one, $s$ would be within $5/3$ of $P_2$ by the table. Hence it is two.
+
+Compare the increments on an axis to the ideal increments $-5/3$ at its labels and $1$ elsewhere. All shortfalls are nonnegative. Their sum on axis $i$ is $s_i+5-8a_i/3$, bounded above by $2/3,4/3,2/3$ on the respective axes. Three successive different labels would therefore change each coordinate by at most $1/3$ and at least $1/3-4/3=-1$. The endpoints belong to opposite separated sets, which rules this out.
+
+Among the permutations of $00112$ without such a triple, only $00112,11002,20011,21100$ remain. If the last letter were two, the vertex just before the end would have coordinates in
+\[
+ [-1,-1/3)\ \times\ [-1,1/3)\ \times\ (5/3,7/3).
+\]
+Indeed the first two coordinates must reach zero in one step and have already had their two drops, and the third started below $-5/3$. This vertex would be within $5/3$ of $P_1$, again impossible. The two remaining words give the claim.
+\end{proof}
+
+Suppose $P_0$ fails the first implication in \eqref{eq:regular} at $s$. If $J=H$, follow $\ell_S=\ell_H D$ to a vertex of $H$ with nonzero left coefficient. From it follow nonzero entries of $T_H$ to vertices with nonzero left coefficient until reaching the base triangle. There are at most two other vertices and no cycles among them. Thus we have a path of length at most five as in Lemma~\ref{lem:paths}. If $J=S$, follow $T_S$ to a base $Q_j$ in at most two steps of the two-step graph, then append $Q_j\to P_j$. We again have such a path. If the second implication fails, negate all births and replace the inverse matrices by $(B^\top,A^\top)$. The arrows reverse, left and right vectors exchange by transposition, and $L,R$ exchange. Reverse the cyclic indexing, exchanging the other two axes as necessary. This permutes the three regularity tests because their last two bounds are symmetric. The same procedure handles a failure at any $P_i$.
+
+\subsection{Excluding a failure of regularity}
+
+Suppose some nonzero triangle and lift have a failure. Use the preceding symmetries to place it at $P_0$ in the first implication. The path forced by Lemma~\ref{lem:paths} is
+\[
+ s\longrightarrow h\longrightarrow e\longrightarrow g
+     \longrightarrow f\longrightarrow P_0 .
+\]
+Since the first label is $2$ we have
+\begin{equation}\label{eq:tails}
+ s_2<-5/3,\quad h_2<-10/3,\quad e_2<-7/3,\quad g_2<-4/3 .
+\end{equation}
+After the first step two drops remain on each of axes zero and one. Thus $h_0,h_1>4/3$. After the third step a pair of equal drops remains, so $g_0>10/3$ or $g_1>10/3$.
+
+\paragraph{Case $J=H$.}
+Here $h,g$ are precisely the two vertices beyond the base triangle. In the two-step graph they satisfy $h\to g\to P_0$. Neither reaches $P_1$ or $P_2$ by one two-step arrow, by \eqref{eq:tails} and \eqref{eq:ranges}. Thus $P_2$ is on only the base triangle. Indeed, its predecessor would have to be $P_1$, and neither extra vertex can be a predecessor of $P_1$. Equation~\eqref{eq:flow} gives $(\ell_H)_{P_2}(r_H)_{P_2}\ne0$.
+
+The vertex $P_2$ is regular for this lift. Another failure in the first direction would require the same two extra vertices in the order $h\to g$ (there is no two-cycle), ending with $g\to P_2$. A reversed failure would require $P_2\to h\to g$, giving the forbidden cycle $P_2\to h\to g\to P_0\to P_1\to P_2$. Apply Lemma~\ref{lem:cut} at $P_2$. The other base points are too far on the two transverse axes $0,1$. The point $h$ is too far in axis one, since $(P_2)_1<-4/3$. The point $g$ is too far in axis zero or one, since $(P_2)_0<4/3$ and $(P_2)_1<-4/3$. These bounds follow from a drop and a rise on axis zero and two rises on axis one from $P_2$ to $P_0$. Thus the only contribution is nonzero, contradicting \eqref{eq:zero}.
+
+\paragraph{Case $J=S$.}
+Here $s,e$ are precisely the two extra vertices, with $s\to e\to Q_0$ in the two-step graph. Neither has an arrow to $Q_1$ or $Q_2$, by \eqref{eq:tails} and \eqref{eq:ranges}. Thus $Q_1\to Q_2$ belongs only to the base triangle. At $P_1$ a first-direction failure would require $e\to Q_1$, and a reversed failure would require $Q_2\to s\to e$, producing the forbidden five-cycle through $Q_0,Q_1,Q_2$. Hence $P_1$ is regular.
+
+In \eqref{eq:zero} there the only possible contributing target in $L$ is $Q_2$. In fact the original coordinate two must exceed $(P_1)_2+1/3>5/3$, excluding $Q_0,Q_1,s,e$. The only possible source is $Q_1$, since $Q_0\to Q_2$ would create a two-cycle. The vertices $Q_1,Q_2$ belong respectively to $R,L$ by their arrows through $P_1$. Their contracted entry is nonzero by \eqref{eq:flow}, a contradiction.
+
+\subsection{When all three tests hold}
+
+It remains to suppose regularity at every intermediate point on every lift of every nonzero triangle. Use the common vertex $w$ of Lemma~\ref{lem:flow}.
+
+First suppose there is such a lift with $J=H$. Apply \eqref{eq:zero} at $w$, one of its $P$ vertices. Its own contribution is nonzero by \eqref{eq:flow}. If another $h\in H$ contributes, some $u$ with nonzero left coefficient receives an arrow from $h$, and some $v$ with nonzero right coefficient has an arrow to $h$. The coefficient identities give an onward path from $u$ to a cycle and a backward path from $v$ to a cycle. Indeed, a nonzero left coefficient permits following an outgoing arrow to another such coefficient, and a nonzero right coefficient permits tracing incoming arrows. Thus $h$ lies in the unique cyclic component of the two-step graph on $H$. It lies with $w$ on a triangle. On any lift of this triangle the two vertices differ by more than $2/3$ on every axis, contrary to Lemma~\ref{lem:cut}. This proves impossibility in this case.
+
+We may now suppose that $J$ is the side of the $Q$ vertices for every lift of a nonzero triangle. For each such triangle the two arrows leaving $w$ on its six-cycle drop twice on a single axis. This axis is intrinsic to the outgoing two-step edge, since its endpoint decreases by more than $10/3$ there and increases on both other axes. Group triangle weights by this axis. Pick a nonempty group of nonzero triangles and a representative lift with $w=Q_0$, its axis numbered zero. Apply \eqref{eq:zero} at $P_0$.
+
+The vertex $w$ belongs to $R$. For any triangle in this group the successor $u$ of $w$ satisfies $u_0<(Q_0)_0-10/3<-1$ and $u_1,u_2<2-1/3=5/3$ by \eqref{eq:ranges}. Thus every outgoing two-step edge of the group occurs in the contracted sum. Conversely, a nonzero contracted entry from $v\in R$ to $u\in L$ lies on some nonzero triangle by \eqref{eq:flow}. It must have $v=w$. Otherwise $w$ would be its third vertex and the two-step edge $u\to w$ would decrease both transverse coordinates by \eqref{eq:regular} and \eqref{eq:ranges}, impossible on the $Q$ side. The edge $w\to u$ drops in coordinate zero by separation and regularity. Thus all other entries contribute zero. By \eqref{eq:flow}, multiplying \eqref{eq:zero} by $\alpha$ gives exactly the weight sum of this group. Every group would have sum zero, contradicting total weight one.
+
+This proves Theorem~\ref{thm:hall5}. If $N\le10$, the sum in \eqref{eq:hall} is at most eleven, so the smaller side has size at most five. Together with Example~\ref{ex:sharp} this proves the sharp ratios through rank ten.
+
+\section{Range and number of levels}\label{sec:narrow}
+
+We now remove the rank bound while keeping track of the smaller diameter. The key step is an exact matching theorem at unit shift on the entire integer lattice. It also gives the following sharp restriction on the number of distinct coordinate values.
+
+\begin{theorem}[Three levels, arbitrary spacings]\label{thm:levels}
+In free dimension three, if on each axis the first list takes at most three distinct values, then $d_I=d_B$ with every second list of the same size. Four in place of three fails even if the bound holds on both lists. At rank six the four-level case attains $d_B/d_I=5/3$.
+\end{theorem}
+
+\begin{theorem}[The integral unit threshold]\label{lem:grid}
+If both lists have integral coordinates in dimension three, an interleaving at one implies a matching at one, with no bound on rank or coordinate range.
+\end{theorem}
+\begin{proof}
+Suppose matching fails. Choose separated subsets $S\subset Y,H\subset X$ satisfying \eqref{eq:hall} at one, and enlarge the pair while maintaining separation until no index can be added. Now $|S|+|H|>N$. All copies of any selected birth on its side are selected. In particular an outside index cannot have the same birth as a chosen index on its own side. We will use this maximality in the erasures below.
+
+Write $\sigma$ for the coordinate sum, $e_i$ for a coordinate vector, and $b_i=\one-3e_i$ for $i=0,1,2$. Every nonzero arrow inside $S\cup H$ drops by at least two on some axis, by integrality and separation. Thus $\sigma$ never increases. An arrow preserving $\sigma$ must have increment one of the $b_i$. Call $i$ its label.
+
+\paragraph{One vector space with two bases.}
+Realize the $X$ and $Y$ labels as two bases of a common space of dimension $N$, with $A$ sending $X$ coordinates to $Y$ coordinates and $B$ doing the reverse. Denote basis vectors by $v_z$ and their respective duals by $f_z$, where $z$ is a label in either list. On the selected indices the evaluation matrix is
+\begin{equation}\label{eq:eval}
+ (f_z(v_w))_{z,w\in S\cup H}=
+ \begin{pmatrix} I & C\\ D&I\end{pmatrix},\qquad
+ C=A_{S,H},\quad D=B_{H,S}.
+\end{equation}
+Whatever changes we make to the selected vectors and functionals, their new evaluation matrix still has rank at most $N$. We shall make it invertible. All changes are expressed in the \emph{original} bases.
+
+\paragraph{Choosing the changes.}
+For axes zero and one take $H$ as the set of possible middle vertices. For axis two take $S$ instead. Denote this choice by $M_i$, so $M_0=M_1=H$ and $M_2=S$. Work at a point $p$ represented in $M_i$ and consider copies of
+\[
+ v=p-b_i,\qquad u=p+b_i
+\]
+on the opposite selected side. Here $v,u$ denote birth points, distinct from the basis notation $v_z$. These are the possible source and target of two successive equal-sum arrows of label $i$ through $p$. Carry out the following instructions whenever both types are represented.
+
+Express the vectors and functionals on the opposite selected side in the basis of the middle side and its dual. In evaluating a target functional at $u$ on a source vector at $v$, any contributing intermediate index with birth $d$ satisfies
+\[
+ u-\one\le d\le v+\one.
+\]
+Thus $d=p+k e_i$ with $-3\le k\le3$. For an unselected intermediate index $k$ is nonzero by maximality. For every such unselected index make these erasures, for all indicated copies.
+\begin{enumerate}
+\item For $k<0$ set the coefficient of the source vector at that index to zero.
+\item For $k>0$ set the coefficient of the target functional at that index to zero.
+\end{enumerate}
+Use the union of these instructions over all $i,p$. Only coefficients at unselected indices of the other basis have changed.
+
+\paragraph{Evaluations within one side.}
+No erasure can affect an entry of nondecreasing sum other than one of the indicated types. For $k<0$ any other target $u'$ using the index $d$ satisfies $u'-p\le\one$ with coordinate $i$ at most zero. Separation from $p$ forces some coordinate at most $-2$. If $\sigma(u')\ge\sigma(v)$ the other two must both be one, so the negative coordinate is $i$ and $u'=u$ as points. For $k>0$ any possible source $v'$ satisfies $v'-p\ge-\one$ with coordinate $i$ nonnegative. Separation and $\sigma(v')\le\sigma(u)$ force $v'=v$. This reasoning applies to every individual erasure even when other entries are erased as well.
+
+At an indicated pair all unselected terms disappear. The remaining terms go through selected middle vertices of sum $\sigma(p)$, since arrows within the selected sets cannot increase the sum. Both steps must then have label $i$, since their total increment is $2b_i$. Conversely all such terms survive. In particular all diagonal entries remain one.
+
+\paragraph{Evaluations across the two sides.}
+The two linear terms in the change of $f_z(v_w)$ vanish for $z,w$ on opposite sides. Indeed a changed vector component uses an unselected index in the original basis of the functional, and the assertion for a changed functional is dual. It remains to check the product of two changes. An erased component of a target functional uses a point $p+k e_i$ with $k>0$, $p\in M_i$. An erased component of a source vector uses a point $q-l e_j$ with $l>0$, $q\in M_j$. We identify indices with births in these formulas. Since the target and source are on opposite sides, so are $p,q$, hence $i\ne j$ by our choice of $M_i$. Their evaluation is an entry of $A$ or $B$, so a nonzero value would require
+\[
+ p-q\le\one-k e_i-l e_j .
+\]
+For a nondecreasing entry we have $\sigma(p)\ge\sigma(q)$ since the associated source and target have sums $\sigma(q)$ and $\sigma(p)$. Separation and $p-q\le\one$ then require $p-q$ to be a permutation of $(-2,1,1)$. But two coordinates on the right of the displayed inequality are nonpositive. Thus the quadratic term vanishes at all nondecreasing entries.
+
+\paragraph{The equal-sum blocks.}
+Order the new evaluation matrix by sum. It is block triangular. On one level write $T$ for the off-diagonal part of the original matrix \eqref{eq:eval} restricted to this level. Write $T_i$ for the part with label $i$ and $\Pi_i$ for the diagonal projection onto $M_i$ on the level. The new diagonal block is exactly
+\[
+ I+T+W,\qquad W=\sum_{i=0}^2 T_i\Pi_i T_i .
+\]
+We prove its invertibility by a finite walk argument. In any walk of $T$ mark a pair of successive equal labels $i$ if its middle vertex belongs to $M_i$. Two marked pairs cannot overlap in a step. Indeed this would require the same label and middle vertices on opposite sides, while $M_i$ is fixed on one side.
+
+There is no closed walk of positive length without a marked pair, counting pairs cyclically. A closed walk must use all three labels equally often, since the increments are $b_i$. Three consecutive different labels would return after three steps to the same point on the opposite side, violating separation. Hence there are adjacent repetitions, since without them the word would alternate between two labels.
+
+Between consecutive repetition centers the labels alternate between two letters. If the gap between centers is odd, the repeated letters agree, but their centers lie on opposite sides. One of the repetitions must then be marked. Thus in an unmarked closed walk the gaps are even, and all repetition centers lie on the same side. Every label must repeat somewhere. In fact partition the word into consecutive pairs centered on the other side, so the two letters in each pair differ. If a never-repeated letter $b$ ends a pair $(a,b)$, the next pair must begin with $a$ to avoid a triple of different letters. It must end in $b$ for the same reason. This propagates around the cycle, excluding the third letter. If $b$ starts a pair, argue backward. This proves the assertion. Since both sides occur among $M_0,M_1,M_2$, some repetition is marked after all.
+
+For precision, in the formal inverse of $I+zT+z^2W$ the coefficient at degree $m$ is the sum over walks of length $m$ and their decompositions into single steps and marked pairs. This follows by expanding $\sum_{r\ge0}(-zT-z^2W)^r$. Each walk contributes its fixed product of entries times the sum of $(-1)^{\#\text{parts}}$ over decompositions. If a marked pair occurs, this sum is zero because the marked pairs are disjoint and any subset can be used. The cancellation holds in characteristic two as well. Sufficiently long walks without a marked pair do not exist, since repeating a directed edge gives an unmarked closed walk, including its cyclic seam. Thus the formal inverse is a polynomial. Evaluating at $z=1$ proves invertibility.
+
+All diagonal blocks are invertible, contradicting the rank bound $N<|S|+|H|$ for the modified evaluation matrix. This proves the theorem.
+\end{proof}
+
+\begin{corollary}\label{cor:endpoint}
+For free modules of equal finite rank in three parameters with $d_I>0$ one has $d_B<2d_I$. At integral births the bound is $d_B\le2d_I-1$ whenever $d_I>0$.
+\end{corollary}
+\begin{proof}
+Normalize $d_I=1$ and suppose $d_B\ge2$. Take floors of all coordinates. Comparisons at one are preserved. Every absolute coordinate difference at least two remains at least two, so no matching at one exists after flooring. Theorem~\ref{lem:grid} rules this out. Integrality before normalization gives the second assertion.
+\end{proof}
+
+\begin{proof}[Proof of the bound on $D_-$ in \eqref{eq:spread}]
+Rescale to $d_I=1<d_B$ and assume the contrary. After renaming and translating let $X$ lie in $[0,D]^3$ with $D=D_-<3(d_B-1)$. Choose
+\[
+ D/3<\epsilon<d_B-1\le1.
+\]
+In each coordinate send $p$ on the $X$ side to $p'=\lfloor p/\epsilon\rfloor\in\{0,1,2\}$. Send a $Y$ coordinate $q$ to
+\[
+ q'=\begin{cases}
+ \lfloor(q+1)/\epsilon\rfloor-1 & q<D-1-\epsilon,\\
+ 1 & D-1-\epsilon\le q\le1+\epsilon,\\
+ \lfloor(q-1)/\epsilon\rfloor+1 & q>1+\epsilon.
+ \end{cases}
+\]
+The outer regimes are disjoint. In the first $q'\le0$ and the forward inequality $q'\le p'+1$ is automatic. The reverse inequality $p\le q+1$ implies $p'\le q'+1$. Also $p>q+1+\epsilon$ implies $p'\ge q'+2$. In the last regime $q'\ge2$, so the reverse comparison is automatic. The forward comparison $q\le p+1$ is preserved and $q>p+1+\epsilon$ implies $q'\ge p'+2$. In the middle both new comparisons hold and $|p-q|\le1+\epsilon$. The bounds $0\le p\le D$ ensure that every difference larger than $1+\epsilon$ was covered by the respective outer case.
+
+Thus the same inverse matrices work at one, while any matching at one on the rounded lists would pull back to a matching at $1+\epsilon$ on the original lists. Theorem~\ref{lem:grid} gives the contradiction. This completes Theorem~\ref{thm:sharp}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:levels}]
+For any queried radius $\delta$, each $q_y$ has a partner within $\delta$ if the interleaving exists. On each axis the $X$ levels within $\delta$ of the corresponding $Y$ value are a nonempty consecutive set. This set determines both directed tests, which retain respectively all levels from the first such level upward and all levels through the last downward.
+
+Call an axis narrow if the span of its $X$ levels is at most $2\delta$. On a narrow axis place its levels in order at $0,1,2$ using only as many as needed. On an axis of greater span place them at $0,2,4$ in the same way. For each $Y$ value choose an integer inducing the same interval of levels at radius one. With three narrow levels the singleton middle interval is impossible initially, since excluding both extremes would require span greater than $2\delta$. Every other nonempty interval occurs on the new grid. With three widely spaced levels the full interval was impossible initially and every proper nonempty interval occurs on the new grid. With one or two levels all required intervals are immediate. The comparisons, and thus the interleaving and matching decisions, are unchanged.
+
+Theorem~\ref{lem:grid} gives a matching on these integer lists. Thus the decisions agree at every radius. In Example~\ref{ex:sharp} both lists take at most four values on each axis, proving sharpness.
+\end{proof}
+
+
+\begin{corollary}[Integral distance spectrum]\label{cor:spectrum}
+For any integer $r\ge1$ and rank $6\le N\le10$, the possible bottleneck distances at $d_I=r$ with integer births are precisely the integers
+\[
+ r,\ r+1,\ \ldots,\ \lfloor 5r/3\rfloor .
+\]
+The same holds at every rank $N\ge6$ when $r\in\{1,2,3\}$.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:sharp} for the first upper bound and Corollary~\ref{cor:endpoint} for the second, since $\lfloor 5r/3\rfloor=2r-1$ at these three shifts. Translate a list of repeated points for the value $r$. For a larger permitted integer $s$ use Example~\ref{ex:sharp} at $t=s/r$ and multiply all coordinates by $r$.
+\end{proof}
+
+\section{What remains at higher rank}\label{sec:search}
+
+\paragraph{Update on the first two higher ranks.}
+The proof in this article establishes the sharp upper bound through rank ten. Two subsequent internal supplements, \texttt{FreeUpper} and \texttt{FreeLower}, address the case of two Hall sets of size six using exact finite case checks. Taken with the smaller-side bound of Section~7, their proposed exclusion extends the value $5/3$ through rank eleven. The argument below gives the finite reduction independently of those additional certificates. A further extension in \texttt{FreeUpper} treats rank twelve. Its combined verification also excludes the simple fourteen-cycle case at rank thirteen. The six-by-six exclusion has a separate internal proof audit. The additional rank-twelve argument has passed its finite checks but is outside that audit. The unrestricted supremum is unresolved.
+
+The bound $5/3$ was proved using the small side of a Hall obstruction. At size six a directed twelve-cycle can pass the initial label test. Two disjoint triangles also fit, so neither the common vertex nor the adjugate argument above follows. The following reduces the search for a larger ratio at \emph{any specified rank} to a finite set of small integer lists and supported inverse pairs.
+
+\begin{proposition}[Attainment and discretization]\label{prop:grid}
+Fix a field and $N\ge1$. The supremum $c_N$ of $d_B/d_I$ over rank-$N$ free modules in three parameters with $d_I>0$ is attained. It has the form $a/b$ for positive integers $a,b$ with $a+b$ even and at most $2N$, and is attained with integer births in $[0,4N^2]^3$ and $d_I=b$, $d_B=a$. In particular
+\[
+ c_N\le 2-\frac{1}{\lfloor(2N+1)/3\rfloor}.
+\]
+\end{proposition}
+\begin{proof}
+Normalize $d_I=1$. Fix the two exact nonzero supports of any feasible inverse pair and a separated pair of sets of total size $N+1$ witnessing failure of matching below $d_B$. Such a pair exists by applying Hall to costs strictly less than $d_B$. For each cross pair in these sets choose a coordinate and sign witnessing an absolute difference at least $d_B$.
+
+Keep these discrete choices, replace $d_B$ in the last inequalities by a variable $t\ge1$, and allow the births to move. On each axis we have constraints $p_v-p_u\le w$ on $2N$ vertices. Each support edge has weight $1$ and each chosen separation edge has weight $-t$, oriented to impose the chosen direction. Feasibility is equivalent to nonnegative weight on every simple directed cycle. Necessity follows by summation. For sufficiency add a source with zero edges to every vertex and use shortest path distances. No negative cycle exists, so simple paths suffice.
+
+There must be a cycle using a separation edge. Otherwise $t$ could be arbitrarily large, whereas the fixed inverse pair gives $d_I\le1$ and the fixed separated pair gives $d_B\ge t$, contradicting $d_B\le2d_I$. The largest feasible $t$ is therefore the minimum cycle ratio $a/b$ counting positive and negative edges, with $b>0$. All edges go between the two lists so the cycle length is even and at most $2N$.
+
+There are finitely many discrete choices, retaining only supports realizable over the given field. Their largest feasible $t$ is at least the original supremum. At a realization of this maximum one must have $d_I=1$ and $d_B=t$, since otherwise normalization gives a strictly larger ratio. Scale shortest path weights to $b,-a$. Distances are integers between $-4N^2$ and zero by the simple path bound and the added source edges. Translate to the stated cube. By Corollary~\ref{cor:endpoint}, $k=2b-a\ge1$. Since $3b\le2N+k$, we get $b\le k\lfloor(2N+1)/3\rfloor$. For $k=1$ this is immediate. For $k\ge2$ use $b\le N$ and $\lfloor(2N+1)/3\rfloor\ge N/2$. Thus $2-c_N=k/b$ gives the asserted bound.
+\end{proof}
+
+\begin{corollary}[Coefficient fields]\label{cor:fields}
+For unary $N$ and rational $t\ge1$, the predicate $c_N\ge t$ belongs to NP over each fixed finite field. Over the real or complex field both this predicate and the rational-input interleaving threshold problem belong to $\exists\R$.
+\end{corollary}
+\begin{proof}
+For the first assertion guess the integer lists of Proposition~\ref{prop:grid}, the radius $b$, and an inverse pair at $b$. Check by matching that no bijection has cost strictly less than $bt$. These tests suffice since $d_B\ge bt>0$ ensures $d_I>0$.
+
+For the second assertion one may instead quantify real births, require an inverse pair at one, and impose the separation choices of the proposition at $t$. Use one Boolean variable per vertex with $z(z-1)=0$, sum $N+1$, and require every selected cross pair to have some signed coordinate difference at least $t$. Impose each implication in \eqref{eq:masks} by a disjunction allowing a zero coefficient, and use ordinary quadratic equations for the matrix products. For input decision fix the coordinates and impose the support tests at the requested radius, including zero, omitting the separation conditions. A complex coefficient is represented by its real and imaginary parts. Clearing positive denominators gives polynomially many polynomial tests with integer constants of polynomial bit length. This is an existential real sentence in both cases.
+\end{proof}
+
+These sentences fit the integer arithmetic circuit encoding in \cite[p.~2 and Theorem A.1]{OAI}. That preprint's containment would give counting-hierarchy level $\mathsf C_{26}\mathsf P$. Meiburg's \cite[Theorem 2]{Mei} would give $\mathsf C_4\mathsf P$. Neither input is used in our proofs. We claim no polynomial-size certificates for arbitrary real or complex inverse pairs.
+
+The unrestricted supremum lies in $[5/3,2]$. Approach to two requires unbounded rank. At rank eleven the only possible larger optima are $7/4,9/5,13/7$, by listing even $a+b\le22$ with $5b<3a<6b$. Thus it suffices to test interleaving at four against matching below seven. Shortest paths with weights $4,-7$ on 22 vertices give the integer cube $[0,147]^3$. Both separated sets must have size six by Theorem~\ref{thm:hall5}. Hardness at any fixed relative approximation gap in dimension three remains open here.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}\raggedright
+\bibitem{AOV} O. Aichholzer, J. Orthaber and B. Vogtenhuber.
+\emph{Separable Drawings: Extendability and Crossing-Free Hamiltonian Cycles}.
+\href{https://arxiv.org/abs/2410.09922v2}{arXiv:2410.09922v2}, 2026.
+
+\bibitem{AN} M. Ali and T. Needham.
+\emph{Intrinsic Interleaving Distance on the Space of Rectangle-Decomposable Persistence Modules}.
+\href{https://arxiv.org/abs/2612.04235v1}{arXiv:2612.04235v1}, 2026.
+
+\bibitem{Bjer} H. B. Bjerkevik.
+\emph{Stability of higher-dimensional interval decomposable persistence modules}.
+\href{https://arxiv.org/abs/1609.02086v3}{arXiv:1609.02086v3}, 2020.
+
+\bibitem{BBK} H. B. Bjerkevik, M. B. Botnan and M. Kerber.
+\emph{Computing the interleaving distance is NP-hard}.
+\href{https://arxiv.org/abs/1811.09165v2}{arXiv:1811.09165v2}, 2019.
+\href{https://doi.org/10.1007/s10208-019-09442-y}{Foundations of Computational Mathematics}.
+
+\bibitem{BL} H. B. Bjerkevik and M. Lesnick.
+\emph{$\ell^p$-Distances on Multiparameter Persistence Modules}.
+\href{https://arxiv.org/abs/2106.13589v2}{arXiv:2106.13589v2}, 2021.
+
+\bibitem{Hall} P. Hall. On representatives of subsets.
+\emph{J. London Math. Soc.} 10 (1935), 26--30.
+
+\bibitem{Mei} A. Meiburg. $\exists\R\subseteq\mathsf{CH}$.
+\href{https://arxiv.org/abs/2610.10514v1}{arXiv:2610.10514v1}, 2026.
+
+\bibitem{OS} S. Oudot and L. Scoccola.
+\emph{On the stability of multigraded Betti numbers and Hilbert functions}.
+\href{https://arxiv.org/abs/2112.11901v4}{arXiv:2112.11901v4}, 2024.
+\href{https://doi.org/10.1137/22M1489150}{SIAM Journal on Applied Algebra and Geometry}.
+
+\bibitem{OAI} OpenAI. \emph{Existential--universal real sentences in the counting hierarchy}.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Existential-universal-real-sentences-in-the-counting-hierarchy-October-4-2026/etr-counting-hierarchy.pdf}{Preprint of 4 October 2026, archived version 0364b3e}.
+
+\bibitem{Pilz} A. Pilz. \emph{Planar 3-SAT with a Clause/Variable Cycle}.
+\href{https://dmtcs.episciences.org/articles/5521/download}{Discrete Mathematics \& Theoretical Computer Science} 21(3), article 18, 2019.
+\bibitem{Plane} Persistent Tensor Geometry.
+\emph{Sharp approximation hardness for interleavings of planar rectangle sums}.
+Companion research draft, 29 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

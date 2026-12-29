@@ -1,0 +1,746 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Exact matching distances on diagonal bands}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\newcommand{\dI}{d_{\mathrm I}}
+\newcommand{\dB}{d_{\mathrm B}}
+\newcommand{\dm}{d_{\mathrm{match}}}
+\newcommand{\BI}{I_S}
+\newcommand{\BB}{B_S}
+\newcommand{\up}{\uparrow}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad MULTIPARAMETER PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Exact matching distances on diagonal bands\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\begin{abstract}
+Dey and Xin proposed comparing two persistence modules by a supremum of bottleneck distances on scaled bands. For finite presentations and finite cuts we compute this supremum exactly in polynomial time under their interval decomposition hypothesis, and test that hypothesis. A genuine positive direction attains the supremum. Without the hypothesis attainment can fail and threshold decision is NP-complete over fixed finite fields. Using joins of incomparable grades in the full presentations gives a deterministic $\widetilde O(n^5)$ algorithm and an isometry on every band. The resulting lower bound on interleaving can exceed ordinary matching by an unbounded factor with two generators. Using joins only within noninterval summands gives sharp factor $5/3$ relative to the ambient bottleneck distance. With the interval hypothesis alone this factor is unbounded even for two bands. For cuts chosen afresh by either join rule, the greatest pseudometric below the resulting function is ordinary matching.
+\end{abstract}
+
+\section{The problem and the answers}
+
+Dey and Xin~\cite[pp.~10, 12, 14]{DX} propose a finite-direction approximation and ask for exact evaluation. We use their Definition~4.4. Their sampling algorithm on p.~12 evaluates the bottleneck version, under the hypothesis in Proposition~4.4. We distinguish that problem from the one in which an interleaving is sought between the two entire restricted modules.
+
+Let $M,N$ be finitely presented functors from the coordinatewise ordered plane to vector spaces over a field $\kw$. A presentation has a list of generator grades, a list of relation grades and a matrix with those row and column labels. Nonzero entries require row grade at most column grade. At $p$ the active rows generate, modulo the columns active at $p$, with activity starting at the indicated grade, inclusively. Write $n\ge 2$ for two plus the total number of rows and columns, counting repetitions.
+
+Write $p+h$ for $p+h\one$, where $\one$ has all coordinates one. On any index set invariant under these translations let $X[h](p)=X(p+h)$. An $h$-interleaving consists of natural maps $X\to Y[h]$ and $Y\to X[h]$ whose two composites with the shifted opposite map give the structure maps at delay $2h$. Their infimum over $h\ge0$ is $\dI$. The bottleneck distance $\dB$ minimizes the largest $\dI$ cost in a partial matching of indecomposable summands, charging unmatched summands their $\dI$ to zero. We allow infinity and give the empty matching of empty lists cost zero. Finite grids below justify the finite Krull--Schmidt decompositions used here. An interval is a nonempty order-convex set connected by finite zigzags of comparisons. Its indicator has fibre $\kw$ on that set and identity maps between active comparable grades.
+
+Use reciprocal scales $a=(\alpha,\beta)$ with $0<\alpha,\beta\le1$ and $\max(\alpha,\beta)=1$. Put $A=\operatorname{diag}(\alpha,\beta)$ and $M_a(p)=M(A^{-1}p)$. The grades transform by $p\mapsto Ap$. For finite $S\subset\R^2$ of size $m$, place cuts at the distinct offsets
+\[
+ w_s(a)=\beta s_y-\alpha s_x,\qquad s\in S.
+\]
+Use the closed bands $C=\{(x,y):\ell\le y-x\le u\}$ between consecutive cuts, including the exterior bands. With no cuts use the whole plane. Denote the resulting cover by $\Ccuts(a,S)$ and put
+\[
+ \BB(M,N)=\sup_a\sup_{C\in\Ccuts(a,S)}\dB(M_a|_C,N_a|_C),
+ \quad
+ \BI(M,N)=\sup_a\sup_{C\in\Ccuts(a,S)}\dI(M_a|_C,N_a|_C),
+\]
+where $a$ ranges as above. These are respectively $\widetilde d_B^{\Ccuts_S}$ and $\widetilde d_I^{\Ccuts_S}$ in~\cite{DX}. Taking all individual diagonal lines at all such scales gives the ordinary matching distance $\dm$, since in the original plane time has velocity $A^{-1}\one$ with smallest component one. We use the one-dimensional isometry theorem, also a special case of Theorem~\ref{thm:hooks} below.
+
+\begin{theorem}[Exact evaluation]\label{thm:general}
+For finite presentations and finite $S$, one can test in polynomially many arithmetic operations whether both restrictions are interval decomposable for every scale and band. If they are, one can compute $\BB$ exactly in polynomially many operations. The supremum is attained. For rational grades and cuts the answer and an attaining direction can be taken rational, allowing value $+\infty$. The algorithm takes deterministic polynomial bit time over a fixed finite field or $\mathbb Q$.
+\end{theorem}
+
+For each of the four grade lists separately form all coordinatewise joins of incomparable pairs. Let $S_*$ be their union. This is a correction of the join construction associated with Propositions~4.6--4.8 of~\cite{DX}. We apply it to the entire presentations, including grades of summands that may already be intervals.
+
+\begin{theorem}[Join cuts]\label{thm:fast}
+If $S\supseteq S_*$, then $\dI=\dB$ on the pair of restrictions to each band at each scale. In particular
+\begin{equation}\label{eq:main}
+ \dm(M,N)\le \BI(M,N)=\BB(M,N)\le\dI(M,N).
+\end{equation}
+For fixed such $S$ the value is determined by the two rank invariants. The deterministic operation bound for exact evaluation is
+\[
+ O\bigl(nQ\log^5(2Q)\bigr),\qquad
+ Q=(m+1)(m+n^2+1),
+\]
+with $O(Q)$ words. For $S=S_*$ this is $O(n^5\log^5 n)$ operations. The fast bound counts unit-cost field operations, rational arithmetic and comparisons. With a fixed finite field and rational input grades it gives polynomial bit time.
+\end{theorem}
+
+\begin{theorem}[Scope of the comparison]\label{thm:scope}
+The following hold for finite rational data.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For $S=\{(0,0)\}$, under the hypothesis of Theorem~\ref{thm:general}, one can have $\BI=\dI=\dB=1$ and $\BB=C$ for every odd integer $C\ge3$, over every field.
+\item If each pair is assigned a finite set of cuts including the joins of its minimal presentation lists, the greatest extended pseudometric dominated by the resulting $\BB$ is $\dm$. The same holds for the component rule of Theorem~\ref{thm:component}. For either rule with minimal presentations and no extra cuts the triangle defect is unbounded multiplicatively.
+\item Over a fixed finite field, for every fixed finite rational $S$, evaluating $\BI$ is NP-hard even on inputs satisfying the interval hypothesis. Without that hypothesis, evaluating $\BB$ is NP-hard as well.
+\end{enumerate}
+\end{theorem}
+
+Part (i) contradicts the bottleneck refinement claim in~\cite[Proposition~4.3(1)]{DX} and the upper bound by $\dB$ in~\cite[Proposition~4.4]{DX}. The computation in Theorem~\ref{thm:general} uses only the interval hypothesis of that proposition. Part (ii) concerns varying the cuts between comparisons. With common fixed cuts both functions obey the triangle inequality by their definitions.
+
+There is an intermediate rule. The procedure on p.~12 of~\cite{DX} asks for cuts for the noninterval indecomposable summands only. The following bound applies when the corrected join construction is used on each of those summands.
+
+\begin{theorem}[Joins within noninterval summands]\label{thm:component}
+For each noninterval indecomposable of $M$ and $N$, choose a finite presentation and include in $S$ the joins of incomparable row pairs and the joins of incomparable column pairs of that presentation. No joins involving interval summands or different indecomposables are required. Then the interval hypothesis holds and
+\[
+                           \BB(M,N)\le \frac53\,\dB(M,N).
+\]
+The constant is sharp over every field.
+\end{theorem}
+
+\section{Projecting a presentation to a band}\label{sec:projection}
+
+\begin{lemma}[Two retractions]\label{lem:retract}
+With missing terms omitted, put
+\begin{align*}
+ \pi_C(p)&=\bigl(\max(p_x,p_y-u),\ \max(p_y,p_x+\ell)\bigr),\\
+ \rho_C(p)&=\bigl(\min(p_x,p_y-\ell),\ \min(p_y,p_x+u)\bigr).
+\end{align*}
+These are the least point of $C$ above $p$ and the greatest point of $C$ below $p$, respectively. Pullback by $\rho_C$ from $C$ to the plane preserves and reflects interleavings, indecomposable decompositions, interval decomposability and both distances. The pulled-back restriction of a presented module has the same matrix with each grade $g$ replaced by $\pi_C(g)$.
+\end{lemma}
+
+\begin{proof}
+The formulas lie in $C$ and their coordinates are forced bounds for points of $C$ above and below $p$, respectively. Both maps preserve order, fix $C$ and commute with diagonal shifts. For a functor pulled back by $\rho_C$ the map from $\rho_C(p)$ to $p$ is the identity. Naturality here shows that transformations between pullbacks are uniquely determined by their restrictions, and every transformation on $C$ pulls back. This applies also after shifting and gives the interleaving assertion. The same argument for idempotents identifies direct summands, since idempotents split pointwise.
+
+An interval pulls back to an interval. Order convexity follows from monotonicity and each point joins its projected point by a comparison. Conversely, each direct summand of a pullback has isomorphisms from $\rho_C(p)$ to $p$. An interval summand therefore restricts to a nonempty interval, since applying $\rho_C$ to a connecting zigzag gives a connecting zigzag. Finally, the two conditions
+\[
+                  \pi_C(g)\le p \quad\Longleftrightarrow\quad g\le\rho_C(p)
+\]
+are equivalent because each says that a point of $C$ lies between $g$ and $p$. Thus the two presentations have identical active rows and columns and identical structure maps.
+\end{proof}
+
+Grades move up, while evaluation points move down. The piecewise formula in~\cite[(9)]{DX} and the proof in their Appendix B use the upward grade convention, despite a reversed inequality in the minimum on p.~13. We use the coordinatewise join, compatible with the scaling in Definition~4.4. These choices matter when the two scale factors differ.
+
+
+\begin{lemma}[Which cuts order the grades?]\label{lem:order}
+The projected grades in each of the four lists form a chain on every band at every scale if and only if $S\supseteq S_*$.
+\end{lemma}
+
+\begin{proof}
+Work first in scaled coordinates. For incomparable $p,q$ with $p_x<q_x$ and $p_y>q_y$, let $w=p_y-q_x$. If $\ell\ge w$, then $\pi_C(p)\le\pi_C(q)$. If $u\le w$, the opposite comparison holds. For $\ell<w<u$, the first coordinate of $\pi_C(p)$ is strictly smaller and its second coordinate strictly larger. Comparable pairs stay comparable. Since scaling commutes with joins, this proves sufficiency.
+
+Necessity follows already on the chart $(\alpha,\beta)=(t,1)$ for $0<t\le1$. The affine function $t\mapsto r_y-tr_x$ of each required join $r$ must coincide at every $t$ with some cut function. A finite family of other affine functions cannot cover its graph unless one is identical. This forces $r\in S$.
+\end{proof}
+
+\begin{remark}[The printed anchor formula]\label{rem:printed}
+Proposition~4.8 of~\cite{DX} prints the two coordinates of a join in reverse order and writes the unscaled covering. Both details affect its conclusion. Consider three generators at $(4,2),(5,1),(6,0)$ with one relation $e_1+e_2+e_3$ at $(6,2)$. Each generator fibre is one-dimensional, and preserving the relation forces its three endomorphism scalars to agree. The module is indecomposable with eventual dimension two, so it is not an interval. Swapping the coordinates of the joins puts all cuts at positive offsets, leaving all grades in the bottom band at identity scale. Even with coordinatewise joins, keeping the cuts unscaled leaves all scaled grades in the top band at reciprocal scale $(1/4,1)$. In either case Lemma~\ref{lem:retract} retains this indecomposable on the indicated band. We use the ordinary join and scale the points as in Definition~4.4.
+\end{remark}
+
+Adjoin a single top element $\infty$ to the grade poset, with $\infty+h=\infty$. Write
+\[
+ H(g,z)=\kw_{\up g\,\setminus\,\up z},\qquad
+ g\le z,\qquad \up\infty=\varnothing.
+\]
+Here $g$ is finite. We call $H(g,z)$ a hook, allow $H(g,g)=0$ for bookkeeping, and call $H(g,\infty)$ free.
+
+\begin{lemma}[Reduction]\label{lem:pivot}
+A presentation whose generator grades and relation grades separately form chains presents a sum of hooks. The birth and death lists of the hooks separately form chains as well.
+\end{lemma}
+
+\begin{proof}
+Sort each list in increasing order, resolving ties arbitrarily. Reduce columns from left to right, subtracting multiples of earlier columns to obtain distinct last nonzero rows as pivots. Such operations preserve every prefix span of columns. Normalize each pivot column and substitute it for the coordinate vector at its pivot row, retaining the other coordinate vectors. This triangular change of basis preserves every row prefix. At any grade the active columns span exactly those new basis vectors whose pivot columns are already active. The vector with row grade $g$ therefore gives $H(g,z)$ where $z$ is the corresponding column grade or $\infty$ for an unused row. This argument identifies all structure maps, including those at tied grades.
+\end{proof}
+
+\section{An isometry for hooks with ordered endpoints}\label{sec:hooks}
+
+The following statement works in any number of parameters. The two modules may use different birth chains, different death chains and different orders pairing their births to deaths. For general hook sums the bound in~\cite[Proposition~4.3]{BOOS} has factor $2d-1$ in $d$ parameters. The individual distance calculation below agrees with~\cite[Lemma~4.4]{BOOS}. We include details because the matrix of a shifted composite is crucial.
+
+\begin{lemma}[Single hooks]\label{lem:single}
+A nonzero map $H(g,z)\to H(b,d)[h]$ between nonzero hooks is possible exactly when
+\begin{equation}\label{eq:mor}
+       b\le g+h,\qquad d\nleq g+h,\qquad d\le z+h.
+\end{equation}
+Each such map is specified by one scalar. Deletion at $h$ is possible exactly when $z\le g+2h$. If at least one hook cannot be deleted, the two hooks are $h$-interleaved precisely when
+\begin{equation}\label{eq:pair}
+       \norm{g-b}\le h,\qquad \norm{z-d}\le h,
+\end{equation}
+where two infinite deaths have distance zero and a mixed pair has infinite distance.
+\end{lemma}
+
+\begin{proof}
+The image at $g$ determines the map. A nonzero image requires the first two conditions, and the relation at $z$ kills it exactly under the last. The doubled structure map vanishes exactly when it vanishes at $g$. A nonzero doubled return requires nonzero maps in both directions, giving~\eqref{eq:pair}. Conversely suppose~\eqref{eq:pair} holds and $z\nleq g+2h$. Then $d\le g+h$ would imply $z\le g+2h$, and $z\le b+h$ would do the same. Thus both maps exist with scalar one. Their composites at each generator are the required returns, since any live endpoint of a return receives the generator with coefficient one. The other case is symmetric.
+\end{proof}
+
+\begin{lemma}[An order for one endpoint type]\label{lem:height}
+Let $X,Y$ be two finite chains of endpoint values and fix $h\ge0$. For $x<x'$ in $X$ declare the pair adjacent if some $y\in Y$ satisfies
+\begin{equation}\label{eq:near}
+                   x'\le y+h,\qquad y\le x+h.
+\end{equation}
+There is a strictly increasing function $f$ on the distinct values of $X$ with gap less than one for adjacent pairs and greater than one for all other distinct pairs.
+\end{lemma}
+
+\begin{proof}
+Adjacency passes to subintervals of the chain. Insert values in increasing order. When inserting a new value $v$ with earliest earlier neighbour $w$, choose $f(v)$ just below $f(w)+1$, above the preceding value of $f$ and above $f(w^-)+1$ if $w$ has a predecessor $w^-$. This is possible since $w$ is equal or adjacent to the preceding point. With no earlier neighbour choose a gap greater than one. Start at zero.
+\end{proof}
+
+\begin{theorem}[Four separate chains]\label{thm:hooks}
+Let each of two finite sums of hooks on $\R^d$ have its births on a chain and its deaths on a chain, including $\infty$. Then $\dI=\dB$. More precisely an $h$-interleaving implies a matching covering all hooks with nonzero doubled return, using only pairs satisfying~\eqref{eq:pair}.
+\end{theorem}
+
+\begin{proof}
+Discard zero hooks. Let $F,G$ be the scalar matrices of the two interleaving maps in forward and reverse order. Call a hook long when its doubled return is nonzero. We follow the triangular Hall argument of~\cite[Lemmas~4.6--4.8]{Bjer}, using an order depending on the two lists and $h$.
+
+Fix a subset $T$ of long source hooks. Let $U$ consist of target hooks meeting~\eqref{eq:pair} with some member of $T$. Apply Lemma~\ref{lem:height} separately to the two endpoint types, taking $X$ from $T$ and $Y$ from all target hooks. Order $T$ by the sum
+\[
+                 P(i)=f_g(g_i)+f_z(z_i).
+\]
+Consider a nonzero scalar product $G_{kj}F_{ji}$ with $i,k\in T$. For either endpoint type write $x,y,x'$ for the values at $i,j,k$. We have
+\[
+                    y\le x+h,\qquad x'\le y+h.
+\]
+Hence $f(x')-f(x)<1$, using~\eqref{eq:near} when $x<x'$. Failure of either reverse comparison $x\le y+h$ or $y\le x'+h$ forces $x'<x$ by the source chain.
+
+Suppose $j\notin U$. Each of the two steps has a failed reverse comparison for some endpoint type. If they fail at different types both contributions to $P$ decrease. If both fail for the same type, the gap there exceeds one. Indeed a witness $y'$ for adjacency of $x'<x$ would satisfy $x\le y'+h$ and $y'\le x'+h$. The first is impossible if $y'\le y$, the second if $y'\ge y$. The target chain covers these alternatives. Thus $P(k)<P(i)$ in either case.
+
+A scalar product can fail to represent the actual composite at $g_i$ if $z_k\le g_i+2h$. In that case $z_k<z_i$ by longness of $i$, and $g_k<g_i$ by longness of $k$, using both source chains. Again $P(k)<P(i)$. Otherwise the two maps carry the indicated generator with the stated coefficients. In fact $g_k\le g_i+2h$ follows from the two birth inequalities. Therefore for $P(k)\ge P(i)$ the interleaving equation gives
+\[
+                   (G_{T,U}F_{U,T})_{ki}=\delta_{ki}.
+\]
+In increasing order of $P$ the product is unit upper triangular, also when there are ties. Rank gives $|U|\ge |T|$.
+
+Hall's theorem yields a matching covering all long source hooks. Exchange the sides for a matching covering all long target hooks. In their union keep common edges and alternate on each cycle or path. A choice can satisfy both required ends of a path, since ends in opposite parts of a bipartite graph have an odd number of edges between them and hence the same incident matching on an alternating path. Ends in the same part can both use the matching that covers the required vertices of that part. This gives a single matching covering every long hook. Lemma~\ref{lem:single} now applies. The reverse inequality follows by direct sum of interleavings and zero maps for deletions.
+\end{proof}
+
+By Lemmas~\ref{lem:retract}--\ref{lem:pivot} and Theorem~\ref{thm:hooks}, join cuts give the equality in~\eqref{eq:main}. Any global $h$-interleaving induces one on the scaled modules. At $p$ follow its map at $A^{-1}p$ by the structure map to $A^{-1}(p+h)$, which is available because $A^{-1}\one\ge\one$. Naturality gives both return equations. Restricting to a band preserves them. Finally, every diagonal line lies in a band and supports a further restriction. This proves all inequalities in~\eqref{eq:main}.
+
+\begin{corollary}\label{cor:rank}
+On any collection of presentations with common join cuts the distance in~\eqref{eq:main} depends only on the rank invariants. It vanishes exactly on pairs with equal rank invariants.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:retract} the rank of every arrow of the extended restriction is read from the original module. For a hook sum this rank at $p\le q$ counts the pairs with $g\le p$ and $z\nleq q$. Compare two possible hook lists with identical ranks. For any birth $b$ in their union and any $q\ge b$, successively subtract earlier birth contributions at $p=b$ to recover the count with $g=b$ and $z\nleq q$. At $q=b$ this gives the whole multiplicity born at $b$. Subtraction and the same induction over finite deaths recover the individual pairs, with the remaining multiplicity assigned death $\infty$. Empty hooks are omitted. This proves determination by ranks. Conversely, zero ordinary matching gives equality of ranks on every strictly increasing segment by one-dimensional persistence. For an arbitrary $p\le q$, replace $q$ by $q+\epsilon$ for sufficiently small positive $\epsilon$. Finite inclusive presentations preserve the arrow rank under this change.
+\end{proof}
+
+
+\section{What a fixed family of bands detects}\label{sec:gaps}
+
+\begin{example}[Two generators suffice]\label{ex:cross}
+For an integer $L\ge3$, take
+\[
+       g_0=(0,0),\quad g_1=(1,0),\qquad
+       z_0=(L,0),\quad z_1=(L,1).
+\]
+Let $M$ pair the two births to their correspondingly indexed deaths and let $N$ interchange the deaths. All four lists are chains and $S_*=\varnothing$. By Theorem~\ref{thm:hooks} and Lemma~\ref{lem:single}, $\dI=\dB=1$. Yet
+\[
+                         \dm(M,N)=\frac{1}{L+1}.
+\]
+Indeed on the scaled line $y=x-v$ the two birth times and two death times are
+\[
+         \max(0,v),\quad \max(\alpha,v),\qquad
+         \max(L\alpha,v),\quad\max(L\alpha,\beta+v).
+\]
+Write $b,d$ for the respective nonnegative gaps. Matching by equal deaths or by equal births bounds the cost by $\min(b,d)$, allowing a zero bar to be deleted. When both gaps are positive,
+\[
+                 Lb+d=\beta+v-L\max(0,v)\le1.
+\]
+At $v=0$, $\alpha=1/(L+1)$ and $\beta=1$, each gap is $1/(L+1)$. The bar born at zero and dying at $L/(L+1)$ in $M$ cannot be deleted or matched more cheaply. One can require a nonempty join set by adding to both modules a common free summand at $(-1,2)$. Its bar on each line must match the other immortal bar. The only new join is $(0,2)$ and the lower band at identity scale retains all the displayed endpoints.
+\end{example}
+
+For comparison, the single-generator estimate in~\cite[Proposition~7.2]{MMV} bounds $\dI$ by $3\dm$ for a wider class of cyclic modules in the plane. Example~\ref{ex:cross} shows what can happen as soon as two hooks are paired, even when the rank invariant is complete on the class.
+
+\begin{lemma}[A uniform mesh]\label{lem:mesh}
+Suppose all grades of $M,N$ lie in $[-R,R]^2$. Let $S$ contain $(-u,u)$ for a mesh of $[-R,R]$ including both endpoints and with spacing at most $\eta/2$. Then
+\[
+                         \BI(M,N)\le\dm(M,N)+\eta.
+\]
+\end{lemma}
+
+\begin{proof}
+In scaled coordinates the mesh cuts have offsets $(\alpha+\beta)u$. They cover the offset range of all grades with gaps at most $\eta$. In a band of width at most $\eta$, project upwards to the middle diagonal line by the least point on it above each grade. This map $r$ satisfies $p\le r(p)\le p+\eta/2$ and commutes with shifts. A restricted diagram $X$ has distance at most $\eta/2$ to $X\circ r$, by the structure maps to $r(p)+\eta/2$ and from $r(p)$ to $p+\eta/2$. The pullbacks of the two line modules cost at most $\dm$. This proves the claim for narrow bands.
+
+For a band entirely above all grade offsets, projection of all grades lands on the lower boundary. The resulting plane presentation is also the extension of the restriction to that boundary line by Lemma~\ref{lem:retract}. The analogous statement holds below all offsets. This handles exterior bands and any further cuts outside the mesh.
+\end{proof}
+
+\begin{proposition}[Metric closure of the adaptive rule]\label{prop:closure}
+For each pair choose any finite $S(M,N)$ containing the joins of incomparable grades in their respective minimal presentation lists, or satisfying the component rule of Theorem~\ref{thm:component}. Write $D(M,N)=B_{S(M,N)}(M,N)$. Then
+\[
+       \inf_P\bigl(D(M,P)+D(P,N)\bigr)=\dm(M,N),
+\]
+where $P$ ranges over finitely presented modules. Rational $P$ suffice for rational data.
+\end{proposition}
+
+\begin{proof}
+For every cut set, $\dm\le\BI\le\BB$ by restriction to lines. This and the triangle inequality for $\dm$ give the lower bound. Assume $\dm$ finite. Let $T$ contain the mesh points of Lemma~\ref{lem:mesh} and all joins $S_*$ for fixed presentations of $M,N$. We force these cuts in the comparison of $P$ to $N$ by adding to $M$ one small noninterval indecomposable for each $s\in T$.
+
+For $\delta>0$ give this summand generators $a,b,c$ at
+\[
+            s-(2\delta,0),\qquad s-(\delta,\delta),\qquad s-(0,2\delta).
+\]
+Impose $a+b+c=0$ at $s$, and kill $a,b$ at $s+\delta$. Each generator fibre is one-dimensional. The relation forces equal endomorphism scalars and the dimension at $s$ is two. Thus the summand is noninterval and indecomposable. Every generator dies by a shift of $3\delta$. The three birth grades occur in every generating list of that summand and of the enlarged module $P$, since the quotient at a grade by images from strictly earlier grades is additive on sums. Consequently $T\subseteq S(P,N)$ for either rule.
+
+At any fixed cuts, the band bottleneck cost between $M$ and $P$ is at most $3\delta/2$. Match the common restrictions identically and delete every summand of each restricted addition, whose doubled structure map still vanishes after scaling and restriction. Write $S=S(P,N)$. By the triangle inequality with this one fixed set, and~\eqref{eq:main} for $M,N$ at $S$, we have
+\[
+ \begin{aligned}
+ D(M,P)+D(P,N)
+     &\le 3\delta/2+\BB(P,M)+\BB(M,N)\\
+     &\le 3\delta+\dm(M,N)+\eta.
+ \end{aligned}
+\]
+Let both positive errors decrease to zero.
+\end{proof}
+
+Every extended pseudometric dominated by $D$ is bounded by this two-step infimum. Ordinary matching itself is dominated by $D$. Applying the proposition to Example~\ref{ex:cross} proves Theorem~\ref{thm:scope}(ii), even with $M,N$ given by two hooks each. A common fixed set of joins for a whole finite data set avoids this defect.
+
+\begin{proposition}[The data of the cuts]\label{prop:cuts}
+Even for the two-hook inputs, identical covers at identity scale can have different values of both $\BB$ and $\BI$. If $S\subseteq S'$, then $I_{S'}\le I_S$. If in addition $S$ satisfies the interval hypothesis for this pair, then so does $S'$, and $B_{S'}\le B_S$.
+\end{proposition}
+
+\begin{proof}
+Use Example~\ref{ex:cross} with $L=3$ and a mesh as in Lemma~\ref{lem:mesh} with $\eta=1/8$. The two values are at most $3/8$. Translate all mesh points by $H\one$. At identity scale the offsets are unchanged, while at $(\alpha,\beta)=(1/2,1)$ they increase by $H/2$. For $H$ large the lowest band retains all scaled grades. Its cost is $1/2$ by Lemma~\ref{lem:single} and Theorem~\ref{thm:hooks}. Indeed each real pair costs at least $1/2$, each deletion costs at least $1/2$ and pairing equal deaths attains that bound. Thus the labelled point set matters in Definition~4.4 of~\cite{DX}. Refinement only at identity scale cannot give a comparison for the scaled suprema.
+
+Inclusion of the point sets gives actual band refinement at every scale. Interleavings restrict. For the bottleneck assertion, an interval on a closed band restricts to an interval or zero on any smaller closed band. To see this, connect two surviving points by a zigzag in the interval and interpolate each comparison by a straight segment. The segments stay in the interval by order convexity and convexity of the band. Any excursion outside the smaller band has its endpoints on the same boundary line. These are comparable, so replacing the excursion by the segment between them preserves membership and gives a zigzag in the smaller band. Restrict each matched pair separately, allowing deletion when its partner disappears. This proves both remaining statements. The same shortcut argument applies to the intersection with a band in any positive direction, since each boundary is a chain.
+\end{proof}
+
+\section{Failure of bottleneck monotonicity under restriction}\label{sec:stitch}
+
+The proof uses a previously known obstruction for upsets. The additional step is to realize both sums as the lower half of two indecomposable modules in such a way that every scaled upper half still splits into intervals.
+
+\begin{lemma}[Directed distances]\label{lem:directed}
+Fix an odd $C\ge3$ and a field $\kw$. There are inverse square matrices $A_0,B_0$ over $\kw$ on two lists of equal length $r$ with the following property. Use the nonzero entries of $A_0$ as arcs from source columns to target rows and those of $B_0$ as arcs back. Put
+\[
+                    d(i,j)=\min\{C,\text{directed distance from }i\text{ to }j\}.
+\]
+Across the bipartition no perfect matching has both directed costs strictly below $C$ on every edge.
+\end{lemma}
+
+\begin{proof}
+Apply Ren~\cite[Theorem~1]{Ren} at the positive odd integer $C-2$. The theorem gives a set of left vertices with fewer reciprocal neighbours than its size for sufficiently large construction parameter. A finite opposite-side distance strictly below $C$ is odd and at most $C-2$. This is exactly the forbidden matching.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scope}(i)]
+Number all $2r$ labels by $1,\dots,2r$, let $K>C$ be an integer, and put $p_i=(Ki,-Ki)$. Use the truncated staircase realization of~\cite[Lemma~22.3]{PM}, adding a common corner at the origin. For each label $j$ let $U_j$ be the upset generated by
+\[
+                 (0,0) \quad\text{and}\quad
+                 p_i+d(i,j)\one\quad (1\le i\le 2r).
+\]
+For $0\le h\le C$, the inclusion $U_i+h\one\subseteq U_j$ is equivalent to $d(i,j)\le h$. Sufficiency uses the triangle inequality for the truncated directed distances and the common corner. Necessity follows by testing $p_i+h\one$. Its second coordinate is negative, and the spacing $K>C$ excludes all generators with another index. In particular $p_i$ belongs to just one of the upsets.
+
+On each side take the direct sum of its upset indicators, viewed as coordinate subspaces of $\kw^r$ with structure maps given by inclusion. An interleaving of two individual upset indicators requires both shifted inclusions, since the return at every point in either upset is nonzero. Conversely the inclusions give the interleaving. No such indicator can be deleted at finite cost. Thus the two sums have bottleneck distance exactly $C$ by Lemma~\ref{lem:directed}. They admit a $1$-interleaving by restriction of the constant linear maps $A_0,B_0$, since each entry supported on an arc has the required shifted inclusion.
+
+On both sides now add the line spanned by $\mathbf v=(1,\dots,1)$ to the subspace at each point above $(-1,0)$. Write $M,N$ for the new subspace diagrams. The change occurs only for $-1\le x<0$, $y\ge0$, since the whole space is already present at $(0,0)$. This gives finite presentations. One can identify the generators of each upset at their pairwise joins and impose the relation between the extra generator and the sum of the coordinate generators at the origin. Shifting by one takes the changed region into the full fibre. Thus $A_0,B_0$ still give an interleaving. At $p_i$ the opposite module is absent for all shifts less than one, and the source return is nonzero. Hence $\dI(M,N)=1$.
+
+Every endomorphism is the restriction of a single linear map on the common full fibre by naturality to upper bounds. The isolated coordinate lines at the $p_i$ on that side force the map to be diagonal. Preserving the line at $(-1,0)$ forces it to be scalar. The two modules are indecomposable, so $\dB(M,N)=\dI(M,N)=1$.
+
+Take the single cut through the origin. At every positive scale the lower band $y\le x$ omits the entire changed region and retains every scaled upset generator. Lemma~\ref{lem:retract} gives exactly the scaled original sums on extending this restriction. Their bottleneck cost is $C$ at identity and at most $C$ at every scale by the same shifted inclusions. On the upper band both modules have the same diagram. For $x\ge0$ the fibre is full, and for $x<0$ only the added line can occur. A basis beginning with $\mathbf v$ exhibits a sum of principal upset indicators on that band. All required restrictions are therefore interval decomposable. The lower-band witness $p_i$ at identity still forces interleaving delay one. This proves
+\[
+                       \BI=\dI=\dB=1,\qquad \BB=C.
+\]
+\end{proof}
+
+For a small instance take $\kw=\F_2$ and
+\[
+ A_0=\begin{pmatrix}0&1&1\\1&0&1\\1&1&1\end{pmatrix},
+ \qquad
+ B_0=\begin{pmatrix}1&0&1\\0&1&1\\1&1&1\end{pmatrix}.
+\]
+Their products are identities. At $C=3$ the first two source vertices have just the third target as reciprocal neighbour. This instance needs no unbounded-family input.
+
+\begin{remark}[Bounded support]\label{rem:bounded}
+The unbounded ratio persists for bounded supports. Keep the diagrams only on $x<B$, $y<B$ and extend by zero, with $B>2rK+2C+2$. Clipping both diagrams to a common downset in this way preserves every given interleaving at the same delay. Use the original maps when the target point is still inside, and zero otherwise. A surviving return has its intermediate point inside. The scalar-endomorphism argument persists since the coordinatewise maximum of any two retained points is still inside. On the lower band the restricted upset indicators are connected by this same maximum, and all witnesses $p_i$ and their shifts through $2C$ survive. Thus no deletion or cheaper matching is introduced. At all scales the two old decompositions on the bands merely intersect their supports with the scaled box. The three costs in part (i) of Theorem~\ref{thm:scope} stay one and the fourth stays $C$.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scope}(iii)]
+Use the $1$ versus $3$ hardness constructions over a fixed finite field of Bjerkevik, Botnan and Kerber~\cite[Theorems~6--8 and Corollary~16]{BBK}. The first uses finite sums of planar staircase upsets. The second uses indecomposables. Both have polynomial-size rational presentations. For nonempty $S$ translate both presentations by a common vector so that every grade has $x$ strictly above every cut point's $x$ and $y$ strictly below every cut point's $y$. This needs only polynomially many bits and preserves both original distances.
+
+At every scale the bottom band retains all grades, so its extended restrictions are just the scaled inputs. Every higher band projects all grades to its lower boundary, giving the cost on a single line. Scaling cannot increase $\dI$, and cannot increase $\dB$ since it preserves indecomposability by order isomorphism and contracts each cost. Thus $\BI=\dI$ and $\BB=\dB$ for these translated instances. For empty $S$ the same equalities hold directly. The staircase sums meet the interval hypothesis on all bands. For the indecomposable pair the original distances coincide. This proves the two hardness statements, including the corresponding one-sided approximation gap below three.
+\end{proof}
+
+
+\subsection{The sharp loss when interval summands need no cuts}\label{sec:mixed}
+
+\begin{lemma}[Maps from an interval to a hook]\label{lem:strips}
+Let $Y$ denote a nonempty interval in the plane and its indicator. Write $U=\up Y$ for its upward closure. For $H=H(g,z)$ the maps $Y\to H[h]$ are specified by one scalar on each comparison component of
+\[
+                   D_z(h)=\{p\in U:z\nleq p+h\}.
+\]
+A component is eligible for a nonzero scalar precisely if every $p$ in it belongs to $Y$ and satisfies $g\le p+h$. For finite $z$ this set is the union of two strips $D^s_z(h)=\{p\in U:p_s<z_s-h\}$, one for each coordinate $s$. Each nonempty strip is connected.
+\end{lemma}
+
+\begin{proof}
+Extend the scalar value by zero where either fibre is absent. For $p\le q$ in $D_z(h)$, a nonzero value at $p$ forces equality at $q$ since the target arrow is then the identity. A nonzero value at $q$ implies $p\in Y$ by order convexity and $p\in U$, and naturality again forces equality. Conversely the stated assignments give natural maps. A comparison leaving $D_z(h)$ upwards from a point in it has zero target fibre, while a comparison within the source ending in $D_z(h)$ starts there. Each strip is closed under coordinatewise maximum. For $z=\infty$ the entire set $U$ is connected by the same argument.
+\end{proof}
+
+\begin{theorem}[One interval against ordered hooks]\label{thm:mixed}
+Let $Y$ be an interval indicator in the plane, and $X$ a finite sum of nonzero hooks whose births form a chain and whose deaths form a chain. Then
+\[
+                        \dB(X,Y)\le \frac53\,\dI(X,Y).
+\]
+\end{theorem}
+
+\begin{proof}
+Rescale any positive feasible delay to one. Write $H_i=H(g_i,z_i)$ and denote the components of the interleaving by $a_i:H_i\to Y[1]$, $b_i:Y\to H_i[1]$. Set $y_i=g_i+1$. If $a_i\ne0$, then $y_i\in Y$ and $z_i+1\notin Y$ for finite $z_i$, by the generator and relation of the hook.
+
+There is at most one hook with a nonzero doubled return. Indeed, if $H_i$ has such a return then $b_i$ is nonzero at $y_i$. For $j\ne i$ with $g_j\le g_i$ and $a_j\ne0$, one would have $y_j\le y_i$ in $Y$. Naturality would force $b_i$ nonzero at $y_j$, contradicting the off-diagonal return from $H_j$ to $H_i[2]$. Thus any hook with nonzero return has strictly earliest birth among hooks with nonzero forward map.
+
+Choose $j$ of earliest birth among indices with both $a_j,b_j$ nonzero. If none exists all doubled returns vanish. Otherwise every other hook is deletable at one. We show that $H_j$ and $Y$ interleave at $k=5/3$. Abbreviate $g=g_j$, $z=z_j$. Use the forward map $a_j$ normalized to one on the generator and followed by structure to delay $k$. For the reverse map put one on every eligible component of $D_z(k)$ as in Lemma~\ref{lem:strips}.
+
+If $z\nleq g+2k$, the points $g+1$ and $g+k$ lie in the same component of $D_z(1)$, where $b_j$ is nonzero by the hook return. This puts $g+k$ in $Y$ and its component of $D_z(k)$ is eligible, since $D_z(k)\subseteq D_z(1)$. Thus the new return is correct at the hook generator.
+
+Now let $p,p+2k\in Y$. By order convexity $p+2\in Y$, so some index $i$ contributes nontrivially to the original return at $p$. In particular
+\[
+          g\le g_i\le p+1,\qquad b_i(p)\ne0,\qquad
+          z_i+1\nleq p+2k,\qquad z+1\nleq p+2k .
+\]
+The last two assertions follow since $y_i,y_j\in Y$, each below $p+2k$, and a finite relation shifted by one cannot be in $Y$. We use $\infty+1=\infty$. Hence $p\in D_z(k)$ and $H_j(p+k)$ is live. It remains to show that the component of $p$ in $D_z(k)$ is eligible. This will give the required return on $Y$, since the normalized forward map acts by one there.
+
+If $b_j(p)\ne0$ eligibility follows by restriction. If $z_i\ge z$, then $D_z(k)\subseteq D_{z_i}(1)$, and $b_i(p)\ne0$ gives eligibility as $g\le g_i$. In the remaining case $z_i<z$ and $b_j(p)=0$. Since $b_j$ is nonzero somewhere, $z$ is finite and the two strips of $D_z(1)$ are disjoint and nonempty. Write $s$ for the coordinate of the strip containing $p$, and $r$ for the other coordinate. We have
+\[
+                   p_r\ge z_r-1\ge (z_i)_r-1.
+\]
+Thus $p\in D^s_{z_i}(1)$, where $b_i$ is nonzero throughout. Also $z_s\le g_s+2$. Otherwise $H_j$ would have a nonzero unit-delay return and $g+1$ would lie in the same strip as $p$ with $b_j$ nonzero.
+
+The $r$-coordinate satisfies $(z_i)_r+1\le p_r+2k$. The failed comparison $z_i+1\nleq p+2k$ therefore gives
+\[
+              (z_i)_s>p_s+2k-1\ge g_s+2k-2 .
+\]
+At $k=5/3$ these two estimates meet exactly,
+\[
+                 z_s-k\le g_s+2-k=g_s+2k-3<(z_i)_s-1 .
+\]
+The component of $p$ at delay $k$ lies in $D^s_z(k)\subseteq D^s_{z_i}(1)$, so it is eligible. This proves both return equations and the asserted bound by taking infima.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:component}]
+An interval restricts to an interval or zero by Proposition~\ref{prop:cuts}. Each other indecomposable restricts to a sum of ordered hooks after the extension in Lemma~\ref{lem:retract}. Take an ambient matching. On each band and scale, the interleaving cost of each original pair can only decrease. If both summands were intervals, their restrictions can be paired directly. If neither was an interval, apply Theorem~\ref{thm:hooks} to the two extended restrictions. In a mixed pair apply Theorem~\ref{thm:mixed}. A zero restriction presents no problem, since the distance to zero is the maximum of the summand deletion costs. Combine these matchings and deletions with multiplicity. This gives the bound. The next example proves sharpness.
+\end{proof}
+
+\begin{example}[Sharpness of the component rule]\label{ex:sharp}
+Use generators $a,b,c$ of $M$ at grades
+\[
+             (0,0),\qquad(1,0),\qquad(-1/4,6)
+\]
+and the relations
+\[
+        a=0\text{ at }(3/2,2),\quad b=0\text{ at }(3/2,4/3),
+        \quad c=a+b\text{ at }(1,6).
+\]
+This is minimal. An endomorphism acts by scalars on $a,c$. The image of $b$ can have no $a$ coefficient, since $a$ survives the relation on $b$. At $(1,6)$ the first two generators are independent, forcing all three scalars to coincide. Thus $M$ is indecomposable and has a two-dimensional fibre. Let $Y$ be the interval
+\[
+  \left(\up(-1,1)\ \cup\ \up(1/2,-1)\right)
+       \ \setminus\ \left(\up(5/2,7/3)\ \cup\ \up(4,1/3)\right).
+\]
+The two lower generators have their join in $Y$, giving connectivity.
+
+At delay one map $a,b,c$ to $1,-1,0$ in the shifted indicator, respectively. The two death relations land outside $Y$ and the third is respected. In the reverse direction send the basis at $(x,y)\in Y$ to $a$ for $x<1/2$, to $-b$ for $y<1/3$, and to zero otherwise. These cases are disjoint on $Y$. This map factors through the two hooks on $a,b$ before adjoining $c$. For the first hook the strip $x<1/2$ in $\up Y$ lies in $Y$ with $y\ge1$, and is disjoint from the other strip $y<1$. For the second hook the strip $y<1/3$ lies in $Y$ with $x\ge1/2$ and is disjoint from the other strip $x<1/2$. Thus Lemma~\ref{lem:strips} proves naturality. The return on every generator of $M$ is zero, as is its doubled structure map. On $Y$ the only points omitted by the reverse map have $x\ge1/2$, $y\ge1/3$ and die by delay two. The composites on the other live returns are one. At $(-1,1)$ any smaller delay misses $M$ despite a live return. Thus $\dI(M,Y)=\dB(M,Y)=1$.
+
+The component rule gives $S=\{(0,6),(1,6),(3/2,6)\}$. At identity scale the lowest band is $y-x\le9/2$. Here $M$ is the sum of the two hooks on $a,b$. Indeed $c$ is active only where the relation $c=a+b$ is already active. For $0\le h<5/3$, the point $(-1,1)$ has a live doubled return on $Y$ but misses the shifted hook on $b$. It misses both hooks for $h<1$. For $1\le h<5/3$ the point $(1/2,-1)$ also has a live doubled return. A map to the shifted hook on $a$ must vanish there by naturality to $(4,1/3)$, which lies outside $Y$ although that hook is still active after shift at both points. All witnesses and their diagonal translates lie in the band. Hence neither a match nor deletion of $Y$ is possible below $5/3$. Theorem~\ref{thm:component} gives equality. The lower-band extensions also show sharpness in Theorem~\ref{thm:mixed}.
+
+The same example works on $x<20$, $y<40$ with zero extension. For $M$ add relations killing $a,b$ at $(20,0)$, killing $a$ at $(0,40)$ and $c$ at $(-1/4,40)$. The relation $c=a+b$ then kills $b$ at $(1,40)$ as well. All new joins have offsets at most $-14$ or at least $20$. Thus the band $-14\le y-x\le9/2$ remains available. It contains the witnesses above, and clipping removes no active point of either hook in that band. The scalar-endomorphism and unit-interleaving arguments still apply.
+\end{example}
+
+\section{Exact computation for arbitrary promised cuts}\label{sec:algorithm}
+
+We prove Theorem~\ref{thm:general}. Computation for one pair of planar interval modules was developed in~\cite[Sections~3--4]{DXcost}. Polynomial interval recognition and recovery using generalized ranks and summand tests appear in~\cite[Section~4]{DKM}. We give direct finite-grid versions to track the dependence on the scale and to avoid any general indecomposable decomposition algorithm.
+
+\subsection{The finite diagram}
+
+Use the two charts $(t,1),(1,t)$, with $0<t\le1$. For a band with extended restrictions as in Lemma~\ref{lem:retract}, form the combined lists of projected grade coordinates in each axis. The map $\lambda$ taking a point to its two counts of coordinates weakly below it gives the half-open grid of cells, including lower tails on which the module is zero. Use distinct coordinates for these counts. The two presentations factor through the product of the two finite chains of indices. The fibre at each index is the quotient by active relations and the arrows are induced by inclusions of active rows.
+
+This grid has $O(n^2)$ vertices and fibre dimensions at most $n$. Each cell is connected by comparisons. Any two ordered cells have a comparable pair of representatives, and naturality forces maps to be constant within each cell in the presentation bases. Thus the endomorphism algebra, idempotent splittings and indecomposable decompositions are exactly those of the finite diagram. Finite-dimensional Krull--Schmidt applies. An order-convex connected support on the finite grid pulls back to an interval, by connecting representatives inside cells and along comparisons. Conversely, an interval summand is constant up to isomorphisms on the cells, and induces an interval summand on the grid. One may restrict to a monotone section choosing one coordinate representative in each one-dimensional cell. The image of a connecting zigzag shows connectivity of the grid support.
+
+\begin{lemma}[Testing and recovering intervals]\label{lem:recover}
+Given a finite grid diagram $X$ by matrices, one can decide in polynomially many field operations whether it splits into intervals and, if so, recover the supports with their multiplicities. This uses polynomial bit time for rational matrices or a fixed finite field.
+\end{lemma}
+
+\begin{proof}
+For a connected set $T$ of vertices in the undirected grid graph take the rank of the map from the limit to the colimit on the vertices and grid edges inside $T$. This map goes through any vertex, by connectivity. Both spaces and the map are computed by linear equations. On an interval indicator the result is one precisely when $T$ is contained in the interval, and zero otherwise. Indeed if any fibre is zero the map factors through zero. This rank is additive.
+
+Subtract from each query the number of intervals already recorded that contain $T$. Start at a singleton of positive residual rank. Grow a connected set by adjoining any neighbouring vertex that keeps the residual rank positive, stopping when no such vertex exists. If an interval decomposition exists, some remaining occurrence contains the entire current set. Its support is connected in the grid graph, by order convexity and zigzag connectivity. Thus at termination the current set must equal a remaining interval. Record one copy and repeat until all residual dimensions vanish. Reject negative residual dimensions or a proposed support failing the interval test. Even on arbitrary input each copy reduces the remaining total dimension, and each growth step can check all vertices.
+
+Verify the proposed list on the original diagram. For a distinct proposed indicator $J$ use the rank of the composition pairing
+\[
+            \Hom(J,X)\times\Hom(X,J)\longrightarrow\End(J)=\kw .
+\]
+An invertible minor of order $b$ gives maps $J^b\to X\to J^b$ with composite the identity after changing basis, hence a splitting. The rank is additive on sums in $X$ and vanishes on a different indecomposable, since a nonzero composition would split off $J$. Thus the rank is exactly the multiplicity by Krull--Schmidt. Check all proposed multiplicities and total dimension. These tests certify a decomposition and handle repeated occurrences.
+
+Only polynomially many linear systems and ranks occur. Over $\mathbb Q$ use bases from the original input by elimination and polynomial-size minors. The queries avoid iterated basis changes to residual diagrams, so there is only a bounded number of consecutive layers of linear algebra. Standard determinant bounds give polynomial bit lengths.
+\end{proof}
+
+\subsection{Interleavings on shifted grids}
+
+For a fixed scale and $h\ge0$ refine each coordinate list using the cuts
+\begin{equation}\label{eq:cuts}
+                         c-jh,\qquad j=0,1,2,
+\end{equation}
+where $c$ ranges over that axis's projected coordinates. This determines the three cell labels at $p,p+h,p+2h$. Each crossing, for example $X\to Y[h]$, uses the grid for $j=0,1$. A component of a map between interval indicators is a scalar where both fibres are present and zero elsewhere. It is constant on each cell of this two-level grid. For each comparable pair of cells, naturality becomes an equality of two scalar variables, a forced zero, or a tautology. Comparable representatives exist and the indicators have only zero and identity arrows. Impose these constraints on the two crossings separately.
+
+For a nonzero doubled return both factors of the composite must be present and unforced to zero. This is checked on the three-level grid by looking up the two-level cells of $p$ and $p+h$. Conversely send every unforced scalar class to one. A zero return has at least one absent endpoint because the support is an interval, so that composite is automatically zero. This gives a decision test valid over every field. Deletion is tested by vanishing of all doubled returns. A bipartite matching with dummy vertices now tests the existence of a partial matching with actual interleavings at $h$. Its infimum equals the bottleneck distance by finiteness of the lists and monotonicity in the delay.
+
+\subsection{Taking the supremum}
+
+Cut offsets are affine in $t$. Sort their crossings, including the singleton scales where offsets coincide. Between consecutive crossings each band has specified boundary labels. Split further at changes of the maxima in $\pi_C$ and at changes in the weak orders of the projected coordinates. Each step uses polynomially many comparisons of affine expressions. Work on each resulting open interval and each singleton separately. The finite diagram and its decomposition test are constant there, since the active rows and columns at each grid index are constant. Thus Lemma~\ref{lem:recover} tests the promise in polynomial time.
+
+On an open interval with fixed diagram the nonnegative critical heights for~\eqref{eq:cuts} are drawn from
+\begin{equation}\label{eq:critical}
+                   0,\qquad c-c',\qquad (c-c')/2
+\end{equation}
+for ordered coordinate pairs on a common axis. There are $O(n^2)$ such affine functions. Between consecutive heights at fixed $t$ the shifted grids with all labels and both lookup maps are unchanged. Compare the heights as functions of $t$, subdividing at every crossing. On each resulting subinterval one sample identifies the first feasible gap of heights and hence its lower boundary as the answer, or identifies infinity if there is no feasible gap. Indeed interleavings at one delay extend to larger delays by structure maps. This also covers cost zero. At singleton scales use the same test with numerical heights. Thus every band cost on each final subinterval is affine or identically infinite. We can take its supremum using both one-sided limits. This part of the algorithm needs no continuity assumption.
+
+All enumerations are polynomial. For rational data the coordinates of crossings and samples have polynomial bit length, since the operations involve a bounded number of affine substitutions, intersections and midpoints from input coordinates. Grid matrices are obtained by quotients and solving linear systems from the given presentations. This proves the computational assertions in Theorem~\ref{thm:general}. In fact infinity occurs exactly for unequal eventual dimensions. At a large enough grade the eventual dimension counts the interval summands containing the uppermost grid cell. Each other summand has zero doubled return for large delays, since all active cells have a common lower bound. Any two summands meeting the uppermost cell interleave at a large delay by taking their active fibres to the common upper tail. Equal eventual dimensions therefore give finite cost at each scale, and the finite affine subdivision bounds the supremum.
+
+\subsection{Why a positive scale attains the answer}\label{sec:attain}
+
+Attainment requires a check at disappearing cells. A direct summand on a grid need not stay indecomposable on an arbitrary subgrid. Here the changes come from diagonal bands.
+
+\begin{lemma}[Limits of band intervals]\label{lem:limit}
+Take an open parameter interval on which boundary labels, projected coordinate orders and the finite diagram are fixed. Assume its two finite diagrams split into intervals. At either endpoint of the parameter interval, allow coincident coordinate cuts, a band of width zero and even $t=0$ in the affine grade formulas. Every interval summand of each finite diagram induces an interval or zero in the limiting plane presentation. Consequently the limiting bottleneck cost equals the limit of the costs on the open parameter interval.
+\end{lemma}
+
+\begin{proof}
+Write $t_0$ for the endpoint. Use the coordinate lists of the open parameter interval, retaining all their entries when some values become equal at $t_0$. Then $\lambda_{t_0}$ counts all tied cuts at equality. The limiting presentation is still $X\circ\lambda_{t_0}$ for the same grid diagram $X$, since at each point exactly the indicated rows and columns are active. The summands pull back with order-convex supports. If $\delta$ is the largest coordinate displacement from $t$ to $t_0$, then
+\[
+       \lambda_t(p)\le\lambda_{t_0}(p+\delta),\qquad
+       \lambda_{t_0}(p)\le\lambda_t(p+\delta).
+\]
+These inequalities interleave corresponding pullbacks of every grid summand at $\delta$. Thus it suffices to prove connectivity of each nonempty limiting support. Matching corresponding summands and deleting those that disappear will then give the distance limit by the triangle inequality.
+
+First suppose $t_0>0$ and the limiting band has positive width. Work in the original unscaled plane with
+\[
+                        D_t=A_t^{-1} C_t.
+\]
+Each $D_t$ is cut out by parallel lines of positive slope, with a missing boundary allowed. For a fixed summand write $J_t$ for its support restricted to this band in original coordinates. In the open parameter interval $J_t$ is connected by Lemma~\ref{lem:retract}. At $t_0$ connectivity on $D_{t_0}$ suffices as well, since every point in the whole extended support joins its image under $\rho_{C_{t_0}}$ in scaled coordinates.
+
+Subdivide the original plane into half-open cells at the original unscaled grade coordinates. In any one cell meeting $D_t$, the entire clipped cell has the same membership in $J_t$. Indeed it is closed under coordinatewise maximum, and every arrow inside that cell is an isomorphism on the whole input and hence on each summand. This applies at $t_0$ as well. In each original cell meeting $D_{t_0}$ choose a point strictly inside the cell and the band, avoiding the finitely many limiting projected coordinate walls after scaling. Such a point exists by moving a little in both positive coordinate directions, favouring the direction into the band at a boundary. The cell is open on its upper sides. Every chosen point stays inside $D_t$ near $t_0$ and its scaled grid label stays unchanged. Finiteness permits one $t$ close enough for all these points. Thus $J_t$ and $J_{t_0}$ agree on $D_t\cap D_{t_0}$, and this overlap meets every original cell meeting $D_{t_0}$.
+
+The intersection $J_t\cap D_{t_0}$ is connected by comparisons whenever nonempty, by the boundary shortcut in the proof of Proposition~\ref{prop:cuts}. Every point of $J_{t_0}$ connects to this overlap in its own original cell by the maximum argument. This proves the required connectivity.
+
+If $t_0>0$ and the band collapses to a line, restriction to that chain gives connectivity directly. At $t_0=0$ consider the chart $(t,1)$. The projected grades become
+\[
+                  v(y)=\bigl(\max(0,y-u),\ \max(y,\ell)\bigr).
+\]
+They form one chain, and the other chart follows by exchanging coordinates and reversing the boundary offsets. Every point with a nonzero fibre has a largest projected grade below it in the combined list. The arrow from that grade is an isomorphism because the active presentation is identical. Its restriction to each summand is an isomorphism. Thus each nonempty support connects to its part on this chain, which is order convex and connected. This completes the proof.
+\end{proof}
+
+A positive endpoint with distinct limiting band boundaries gives an actual band. A collapsed band has the cost of its line, bounded by the cost on any actual band containing it by the one-dimensional isometry and restriction of interleavings. For a zero-scale endpoint in the chart $(t,1)$, observe that
+\[
+             \norm{v(y)-v(y')}=|\max(y,\ell)-\max(y',\ell)|.
+\]
+Hence Lemmas~\ref{lem:pivot} and~\ref{lem:single} identify its cost with that of the one-dimensional presentations sorted by $y$ and clipped below at $\ell$. Clipping both barcodes this way cannot increase their matching cost, since it contracts all endpoint gaps and lifetimes. The unclipped presentations already occur on an actual diagonal line of slope one. In the parametrization $(s+H,s)$ take $H$ at least $\max_g(g_x-g_y)$ over all input grades $g$, so each grade enters exactly at its $y$-coordinate. Empty grade lists give no constraint. The other chart uses the analogous line. Consequently every candidate supremum at an excluded endpoint is bounded by an actual band cost. The proof gives rational witnesses by taking the appropriate boundary scale, a rational interior sample for a constant piece, or the indicated identity scale. This proves Theorem~\ref{thm:general}.
+
+
+\subsection{The unrestricted decision problems}
+
+\begin{corollary}\label{cor:np}
+Over each fixed finite field and with rational grades, cuts and threshold $h\ge0$, the two unrestricted decisions $\BI\le h$ and $\BB\le h$ are NP-complete. They remain so for any fixed finite rational $S$. For $\BI$ the same holds with the interval hypothesis imposed. Both unrestricted values lie in a polynomial-size computable list of rationals and infinity, and can be evaluated with logarithmically many calls to an NP oracle. The supremum defining $\BI$ is attained even without the interval hypothesis.
+\end{corollary}
+
+\begin{proof}
+Use the scale subdivision above with $h$ included among the compared heights. On each open subinterval and singleton choose one rational sample and use the open gap of delays immediately to the right of $h$ at this sample. Take a rational delay in the gap, allowing $h+1$ if the gap is unbounded. An interleaving of arbitrary grid diagrams is certified by giving matrices on the two-level cells and verifying naturality and both returns on the indicated grids. The equations are identical throughout the gap and throughout the corresponding gaps at all scales in the same subdivision piece. Feasibility in the gap is equivalent to infimum at most $h$, by monotonicity. The number of samples and total certificate size are polynomial.
+
+For $\BB$, first decompose the grid diagrams deterministically in polynomial time by Chistov, Ivanyos and Karpinski~\cite[Theorem~5]{CIK}. On the direct sum of the vertex fibres take the algebra generated by the vertex projections and the arrow matrices extended by zero. Its submodules are precisely the subdiagrams, by the projections. Compute a basis by closing a matrix span under multiplication by generators, then compute the multiplication table. Its dimension is at most the square of the total fibre dimension. The deterministic bound of the cited theorem is polynomial in input size plus the characteristic, which is fixed here. A certificate now supplies a partial matching, the component interleavings and deletion checks at each sample. Theorem~\ref{thm:scope}(iii) gives hardness at threshold one. The interval hypothesis itself can be checked by Theorem~\ref{thm:general}.
+
+For the list of values, use~\eqref{eq:critical} on the affine subdivision, taking the two endpoint values of every height on every piece as candidates and including infinity. The same constant-equation argument shows that each local infimum is one of these affine functions or infinity, even if the indecomposable decomposition changes at a boundary. Binary search on the list proves the oracle assertion. Finally, the interlacing inequalities in Lemma~\ref{lem:limit} always apply to the whole grid diagram. Continuity of the whole-module interleaving cost follows without the connectivity argument. The positive-scale and zero-scale endpoint comparisons apply unchanged to $\BI$.
+\end{proof}
+
+\begin{example}[An unattained bottleneck supremum]\label{ex:unattained}
+Take $S=\{(1,1)\}$. For $i,j\in\{0,1\}$ form a subspace diagram $T_{ij}$ in $\kw^2$. Put the full space at and above the origin. Add the lines of $e_1,e_2,e_1+e_2$ at and above the respective grades
+\[
+                  (4+i,-4),\qquad (8+j,-8),\qquad (-1,0),
+\]
+taking sums wherever the prescriptions overlap. The maps are inclusions. These are finite grid diagrams with zero lower tails, hence finitely presented by taking generators for each grid fibre and imposing the grid arrow relations. Compare
+\[
+              M=T_{00}\oplus T_{11},\qquad N=T_{01}\oplus T_{10}.
+\]
+At $(\alpha,\beta)=(t,1)$ with $0<t<1$ the cut offset is $1-t>0$. The lower band contains both scaled private births and a point $(x,0)$ with $-\min(t,1-t)<x<0$, at which just the sum line occurs. Every endomorphism of a restricted $T_{ij}$ is given by a single linear map on a sufficiently high full fibre, since any two points in this band have a common upper bound there. Preservation of the three lines forces a scalar. Thus these are the indecomposables in the lower band.
+
+Every opposite pair differs in at least one private birth and costs exactly $t$. For the upper bound the identity on the common ambient space gives the shifted inclusions. For the lower bound, test the earlier of the differing births. Its source survives, while the target remains zero there until delay $t$. The other private birth is excluded by its $x$-coordinate at the first test and by its $y$-coordinate at the second. No summand is deletable. The upper band sees no private contribution outside the common full region, since $y\ge x+1-t$ and private contributions require $x>0$.
+
+At $(\alpha,\beta)=(1,t)$ for $0<t\le1$ the lower band excludes the extra sum line outside the full region. There the two sums are isomorphic by matching the separate coordinate upsets. In the upper band a private contribution requires $x\ge4$, hence $y\ge x+t-1>0$, so the upper restrictions also coincide. Thus $\BB=1$, approached as $t$ increases to one in the first chart, but no scale and band attain it.
+\end{example}
+
+\subsection{Sampling a finite number of directions}
+
+\begin{corollary}[Sharp directional modulus]\label{cor:sampling}
+Let $D_x,D_y$ be the spans of the respective coordinates of all grades and points of $S$, taking the span of an empty set to be zero. Suppose $\BB$ is finite and the interval hypothesis holds. The maximum band cost as a function of $(t,1)$ is piecewise affine and $D_x$-Lipschitz on $(0,1]$. On $(1,t)$ the constant is $D_y$. Both bounds hold for finite $\BI$ without the interval hypothesis. Consequently sampling at covering radius $\eta$ in each reciprocal chart loses at most $\eta\max(D_x,D_y)$. The two directional constants are sharp.
+\end{corollary}
+
+\begin{proof}
+On a piece with specified boundaries and branches, each finite cost is selected from~\eqref{eq:critical}. On the chart $(t,1)$ a projected first coordinate has slope $g_x$ or $s_x$ for some grade $g$ and upper boundary label $s$. A projected second coordinate has slope zero or $g_x-s'_x$ with the same lower boundary label $s'$ for every grade. Thus differences on either one axis have slopes bounded in magnitude by $D_x$, including exterior bands with a missing boundary. The same estimate applies to half-differences and to a finite maximum over the bands.
+
+To pass crossings, each positive-width limiting band is present on both sides, possibly with changed boundary labels. The one-sided limits equal the new costs by Lemma~\ref{lem:limit}, and any collapsed band contributes only a line score bounded by the actual maximum there. For $\BI$ use the whole-diagram interlacing in Corollary~\ref{cor:np}. Thus the maximum is continuous, and summing over the finite pieces proves the bound. Exchange the axes for the other chart. With no cuts, free births $(0,0)$ and $(1,0)$ have cost $t$ on the first chart. Exchanging coordinates gives equality on the other chart.
+\end{proof}
+
+\section{A faster sweep for the join cover}\label{sec:fast}
+
+The ordinary slice problem admits a polynomial arrangement algorithm~\cite{KLO} and a faster decision sweep with barcode and matching updates~\cite{BK}. We use a sweep over \emph{all band ranks at once}. The point is that each coordinate of a projected grade uses only one of the two boundary cuts. A comparison involving that coordinate therefore affects only the band on a specified side of one cut.
+
+\subsection{Records and band ranks}
+
+Fix a chart and a threshold $h\ge0$. For $0<t<1$ away from cut crossings sort the $m$ affine offsets. Index the bands by $r=0,\ldots,m$ according to the number of cuts below their interiors. We carry state by rank when the labels determining the boundaries change. A raw scaled grade $p=p(t)$ below means $A_t g$ for an input grade $g$. For each cut $s$ form two lists of coordinates
+\[
+ X_s(p)=\max(p_x,p_y-w_s),\qquad
+ Y_s(p)=\max(p_y,p_x+w_s).
+\]
+Only the band immediately below $s$ uses $X_s$ and only the one immediately above uses $Y_s$. Include the missing exterior boundaries by single lists $X_{+\infty}(p)=p_x$ and $Y_{-\infty}(p)=p_y$.
+
+Make the following records, each an affine equation in $(t,h)$.
+\begin{enumerate}
+\item Compare all pairs of cut offsets, and include $t=0,1$.
+\item Record equalities of the two branches of each maximum. Within each individual $X_s$ list and each individual $Y_s$ list compare every pair of branch expressions $f(p),f'(q)$ by
+\[
+                    f(p)-f'(q)= jh,\qquad j=0,\pm1,\pm2 .
+\]
+Include all input grades, repeated with labels.
+\end{enumerate}
+This gives $O(Q)$ records. At fixed $h$ sort the distinct isolated roots in $0<t<1$. Equations holding identically need no event. On each open slab between roots no order, branch or comparison relevant to the threshold can change. By Lemma~\ref{lem:limit} one can test just these open slabs. Each actual positive-width band at a crossing is the limit of a band with the same two boundary values, and the end $t=1$ is covered by its one-sided limit. The same applies to constant costs and zero threshold.
+
+\begin{lemma}[Cost of changes]\label{lem:charge}
+During a sweep it suffices to revisit $O(Q)$ band ranks in total, including repeated visits. The sum of the numbers of adjacent transpositions required to update the four lists in their respective ranks is $O(mn^2)$.
+\end{lemma}
+
+\begin{proof}
+At a simultaneous cut crossing of $k\ge2$ labels at one offset, mark the $k+1$ incident ranks, charging these visits to the $\binom{k}{2}$ pair records. The order within that block can be reversed, since the cut functions are distinct affine functions. Disjoint blocks at the same time are handled together. For each other record at this time, mark the rank on its indicated side before and after the event. Unmarked ranks have the same boundary labels and threshold statuses. Sorting the records, maintaining the cut labels and their inverse positions and marking all ranks take $O(Q\log(2Q))$ operations in total.
+
+For a raw comparable pair use the same compatible order throughout, breaking identical grades by occurrence. For an incomparable pair the projected order on a positive-width band is strict by the calculation in Lemma~\ref{lem:order}. It depends only on which side of the band's interior the pair's join cut occupies. This defines legitimate sorted orders, for example by sorting projected grades lexicographically and resolving ties by raw lexicographic order and occurrence. As a join changes rank by $b$ positions the pair reverses order in $|b|$ bands. Each join crosses at most $m-1$ other cut functions throughout the sweep. Summing over all grade pairs bounds all inversions, including simultaneous crossings. Adjacent inversion swaps achieve the bound.
+\end{proof}
+
+\subsection{Updating reductions and matchings}
+
+For clarity we describe the matrix updates underlying the vineyard method~\cite{Vine,BK}. Maintain a factorization $P=RU$ of each ordered presentation, where $U$ is invertible upper triangular and $R$ has distinct pivot rows in its nonzero columns. For a row swap apply the swap to $R$. Only columns pivoting on the two exchanged rows can change pivot. If they collide, clear the later column with the earlier one. The old two columns were independent on the exchanged rows, so the other pivot is recovered. Update $U$ by the inverse operation.
+
+For a column swap $W$ exchanging $j,j+1$, set $V=I+cE_{j,j+1}$ with $c$ chosen to make $(V^{-1}U)_{j,j+1}=0$. Then
+\[
+                        PW=(RVW)(WV^{-1}UW).
+\]
+The second factor is upper triangular. Only the two affected columns can collide in pivot. If this happens the first of them contains a nonzero multiple of the old column $j$ with its leading pivot, and clearing the later one leaves a multiple of the old column $j+1$ or zero. The pivot set is restored. Every swap costs $O(n)$ operations and changes only a bounded number of pairings. The intermediate matrices need only be reduced as matrices. Interpret the paired grades as hooks at the completed sample orders.
+
+Use every row as a persistent vertex, labelled by its birth and current pivot death or $\infty$. At threshold $h$, edges between real left and real right vertices use~\eqref{eq:pair}. Give each real vertex its own dummy on the opposite side and connect it to that dummy if its doubled return vanishes. Join all left dummies to all right dummies. A perfect matching is exactly a feasible bottleneck comparison. Pairs with two deletable members need no real edge, since one may delete both. Zero hooks are harmless as persistent vertices. If paired by~\eqref{eq:pair} to a real hook, that partner is deletable by the triangle inequality for endpoints.
+
+Initialize the reductions and a perfect matching for each rank at the first sample. In moving to the next slab, first make all updates for each marked rank, then discard matched edges that have ceased to be allowed. Use augmenting paths in the \emph{new} graph to complete the matching. If impossible, terminate with failure. No intermediate graph at a multiple event is tested.
+
+\begin{lemma}[Number and cost of searches]\label{lem:augment}
+There are $O(Q)$ augmenting searches, each taking $O(n\log^2(2n))$ operations.
+\end{lemma}
+
+\begin{proof}
+Initialization uses $O((m+1)n)$ searches. At subsequent visits, a lost edge incident to a vertex whose pairing changed is charged to a transposition. For unchanged pairings any lost match requires a changed endpoint comparison or a deletion test. Each label supplies at most one birth or death in a given rank. With fixed boundary labels, a change has a record at that event in the appropriate one-sided list. When a boundary label changes, the corresponding projected coordinate is still continuous at the event, since the two boundary values there agree. A changed comparison therefore has an equality on at least one of its incident pieces where the equation is nonidentical. Its record names a single rank on that side. This includes a comparison identically tight on the other piece. Thus each record can be charged only constantly many lost matches. Every successful augmentation restores one match, and at most one failed search is needed.
+
+For one search index the unseen real right vertices by their two ranks in the right birth and death orders, using an arbitrary consistent order on equal values. For a real left vertex each test of~\eqref{eq:pair} selects an interval of ranks by monotonicity in both grade coordinates. Find its ends by binary search. Handle infinite deaths as a separate final block, compatible only with infinite deaths. Thus the possible real neighbours are the points of a rectangle in the rank plane.
+
+Use a balanced binary tree on first ranks, each node storing a balanced search tree of the second ranks below it. Build in $O(n\log^2(2n))$ time. A rectangle query or deletion takes $O(\log^2(2n))$ time by the canonical subtrees of the first-rank interval or the ancestor path of a point. Dummies use lists and individual lookups. Start alternating search from all free left vertices. Each newly discovered right vertex is removed and its matched left vertex, if any, is reached next. A reached matched left vertex already has its own matched right vertex removed. Each left vertex needs at most one unsuccessful query after its discoveries. Thus the entire search takes the stated time, including rebuilding the trees.
+\end{proof}
+
+The initial reductions cost $O((m+1)n^3)$. For each visit, sorting endpoints and checking existing matched edges cost $O(n\log(2n))$ apart from the swaps. Compute the new order at a sample in the next slab and use its inverse permutation to list adjacent inversions by insertion sort. Lemmas~\ref{lem:charge} and~\ref{lem:augment} therefore give
+\[
+  \text{decision time } O\bigl(nQ\log^2(2Q)\bigr),
+  \qquad
+  \text{space } O(Q).
+\]
+The space includes $O((m+1)n^2)$ entries for all simultaneous reductions. The search trees can be reused between visits.
+
+\subsection{Exact optimization}
+
+First compare eventual dimensions and test zero. Write $D$ for the remaining positive finite answer. The record lines in the $(t,h)$ plane specify all possible changes. Indeed for a fixed rank and between cut crossings choose pivot labels using the orders in Lemma~\ref{lem:charge}. Every partial matching has cost the maximum of its deletion costs and the two endpoint gaps of its real pairs. Using these real-pair costs in place of the minimum with joint deletion leaves the optimum unchanged. On a region where all maxima have fixed branches the costs are upper envelopes of a subset of the recorded affine heights, together with zero. The optimal cost is the minimum of finitely many such envelopes after ignoring impossible infinite assignments. Hence the supremum is either a horizontal record height or the height of an intersection of two record lines, including the boundary lines. This reasoning also applies at the limits by Lemma~\ref{lem:limit}.
+
+We detail an elementary parametric search~\cite{Meg} to avoid forming all intersections. Keep horizontal record heights as direct candidates. Invert all other nonconstant equations in their own chart to affine functions $t_i(h)$, including constant functions from vertical lines. Sort these functions by their values just below $D$, using their labels to break persistent ties. The comparison of any two functions with a crossing at $b$ needs only the test $b<D$. For nonnegative $b$ this is the negation of the decision $D\le b$, and negative $b$ are automatic.
+
+To batch these comparisons, merge sorted lists by finding the position of every element in the opposite list by binary search. A merge level needs $O(\log(2Q))$ rounds of independent comparisons, and there are $O(\log(2Q))$ levels. Sort each round's at most $O(Q)$ numerical crossing heights and locate the change in the decision answer by binary search, using $O(\log(2Q))$ decisions. This implements all the sorts with $O(\log^3(2Q))$ decisions and $O(Q)$ additional words. The remaining sorting work is $O(Q\log^3(2Q))$.
+
+If two nonidentical functions cross at $D$, all functions tied at that value and abscissa appear consecutively in the order just below $D$. Some adjacent nonidentical pair in that group has the same crossing height. It therefore suffices to take the least feasible candidate among horizontal heights and crossings of adjacent nonidentical functions in the two sorts. This last binary search proves the claimed time bound in Theorem~\ref{thm:fast}. All comparisons use input affine expressions, their intersections and sample midpoints of polynomial bit size. The polynomial bit claim for rational matrix entries in Theorem~\ref{thm:general} uses the finite-grid algorithm there, so it requires no bit-growth assumption on a long sequence of vineyard updates.
+
+The bounds charge the supplied cuts explicitly. No construction cost is assumed for an arbitrary accuracy-dependent covering. In particular Theorem~\ref{thm:fast} computes a lower bound using a finite set of at most quadratically many joins, with the precise stability and triangle limitations proved above.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{Bjer}
+H.~B. Bjerkevik.
+\href{https://arxiv.org/abs/1609.02086v3}{Stability of higher-dimensional interval decomposable persistence modules}.
+Version 3, 2020, Lemmas 4.6--4.8.
+
+\bibitem{BBK}
+H.~B. Bjerkevik, M.~B. Botnan and M. Kerber.
+\href{https://arxiv.org/abs/1811.09165v2}{Computing the interleaving distance is NP-hard}.
+Version 2, 2019, Theorems 6--8 and Corollary 16.
+
+\bibitem{BK}
+H.~B. Bjerkevik and M. Kerber.
+\href{https://arxiv.org/abs/2111.10303v2}{Asymptotic improvements on the exact matching distance for 2-parameter persistence}.
+Version 2, 2023, Sections 4--5.
+
+\bibitem{BOOS}
+M.~B. Botnan, S. Oppermann, S. Oudot and L. Scoccola.
+\href{https://arxiv.org/abs/2208.00300v3}{On the bottleneck stability of rank decompositions of multi-parameter persistence modules}.
+Version 3, 2024, Proposition 4.3 and Lemma 4.4.
+
+\bibitem{CIK}
+A. Chistov, G. Ivanyos and M. Karpinski.
+\href{https://theory.cs.uni-bonn.de/marek/publications/85169-cs.pdf}{Polynomial time algorithms for modules over finite dimensional algebras}.
+1997, Theorem 5, p.~7.
+
+\bibitem{Vine}
+D. Cohen-Steiner, H. Edelsbrunner and D. Morozov.
+\href{https://doi.org/10.1145/1137856.1137877}{Vines and vineyards by updating persistence in linear time}.
+Proceedings of SoCG, 119--126, 2006.
+
+\bibitem{DKM}
+T.~K. Dey, W. Kim and F. M\'emoli.
+\href{https://arxiv.org/abs/2111.15058v3}{Computing generalized rank invariant for 2-parameter persistence modules via zigzag persistence and its applications}.
+Version 3, 2022, Section 4.
+
+\bibitem{DXcost}
+T.~K. Dey and C. Xin.
+\href{https://arxiv.org/abs/1803.02869v3}{Computing bottleneck distance for multi-parameter interval decomposable persistence modules}.
+Version 3, 2019, Sections 3--4.
+
+\bibitem{DX}
+T.~K. Dey and C. Xin.
+\href{https://arxiv.org/abs/2108.07429v1}{Rectangular approximation and stability of 2-parameter persistence modules}.
+Version 1, 2021, Definitions 2.7 and 4.4, Propositions 4.3--4.8, Section 5 and Appendix B.
+
+\bibitem{KLO}
+M. Kerber, M. Lesnick and S. Oudot.
+\href{https://arxiv.org/abs/1812.09085v2}{Exact computation of the matching distance on 2-parameter persistence modules}.
+Version 2, 2019, Theorems 9 and 11.
+
+\bibitem{MMV}
+S. Majhi, A. Mitra and \v Z. Virk.
+\href{https://arxiv.org/abs/2611.16965v2}{Asymptotic dimension of persistence modules of bounded presentation}.
+Version 2, 2026, Proposition 7.2.
+
+\bibitem{Meg}
+N. Megiddo.
+\href{https://doi.org/10.1145/2157.322410}{Applying parallel computation algorithms in the design of serial algorithms}.
+Journal of the ACM 30, 852--865, 1983.
+
+\bibitem{PM}
+S. Pineda Montoya.
+\href{https://doi.org/10.5281/zenodo.25142226}{Stability of persistence decompositions through terminal data, directed matchings and pruning}.
+Version 1.0.0, Lemma 22.3.
+
+\bibitem{Ren}
+J. Ren.
+\href{https://doi.org/10.5281/zenodo.24545866}{No uniform weakening for constrained invertibility}.
+Zenodo version 006, 2026, Theorem 1 and Corollary 1.
+
+\end{thebibliography}
+
+\end{document}

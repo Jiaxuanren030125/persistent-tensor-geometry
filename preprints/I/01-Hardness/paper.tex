@@ -1,0 +1,324 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Approximation gaps for the interleaving distance}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R1}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\hsp}{\mathcal H}
+\newcommand{\Ccuts}{\mathcal C}
+\newcommand{\Sp}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf k}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Graph}{Graph}
+\newcommand{\Lin}{\mathcal L}
+\newcommand{\amb}{\mathcal A}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad MULTIPARAMETER PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Approximation gaps for the interleaving distance\par}
+\vspace{9pt}
+\noindent{\small AI-assisted proof draft for independent review. No claim of publication or priority.}
+\vspace{9pt}\hrule
+\begin{abstract}
+We give a reduction from promise graph colouring. Six flags of subspaces suffice. For each fixed factor, it is NP-hard to approximate the interleaving distance of two bifiltered vector spaces up to that factor. For the hard pairs, all generalized ranks and all multigraded Betti numbers agree, the spaces are absolutely indecomposable as diagrams, and all structure maps are injective. The critical grid depends only on the desired factor. We compute every interleaving below the final threshold using Laurent monomials and graph homomorphisms. A simultaneous topological realization gives the same gap for strict and homotopy interleavings. A second realization uses the same rational Euclidean point cloud with two coordinate functions, for ordinary two-parameter persistent homology.
+\end{abstract}
+\section{Statement and conventions}
+Work with the coordinate order on $\R^2$, write $p+t=p+(t,t)$, and let $M[t](p)=M(p+t)$. A $t$-interleaving is a pair of natural maps $M\to N[t]$, $N\to M[t]$ with composites the two structure maps by $2t$. Write $d_I$ for the infimum. Use left-closed steps at finite integer breakpoints. Finite descriptions list a vector space at each grid point and matrices along covers. They can also be converted to graded presentations by putting generators at every grid point and imposing the arrow relations along covers. Evaluation at a grid point then eliminates all earlier generators.
+
+\begin{theorem}\label{thm:gap}
+Fix any odd integer $c\ge1$, and set $g=c+1$. Over any fixed finite field it is NP-hard, under the promise $d_I\in\{1,g\}$, to decide which value occurs. The same reduction works over any field on matrices given by integers in the prime subfield. The following hold simultaneously.
+\begin{enumerate}[label=(\roman*)]
+\item Both modules have injective maps, are constructible on one grid depending only on $c$, and have scalar endomorphisms, even after arbitrary field extension. There are no nonzero unshifted maps in either direction.
+\item They have the same restriction up to isomorphism to every chain, the same generalized rank on every nonempty connected interval, and identical multigraded Betti numbers.
+\item With $b$ vertices and edges in total in the input graph, the maximum pointwise dimension is $O_c(b\log(2b))$.
+\end{enumerate}
+\end{theorem}
+In particular, for any fixed $A\ge1$, take $g>A^2$. Even a two-sided estimate $d_I/A\le a\le A\,d_I$ would decide the promise by comparison with $A$. For fixed finite fields the promised cases have the usual polynomial witness for the small distance. One guesses the matrices for the integer shift one on the finite common grid and checks all naturality and interleaving equations. The strong constant gap does not require a complexity assumption beyond the cited NP-hardness input. Ruling out polynomial-time algorithms then uses $\mathrm P\ne\mathrm{NP}$.
+
+Bjerkevik, Botnan and Kerber \cite{BBK} proved hardness for approximation factors below three, including a reduction to sums of intervals, and proved exact hardness for indecomposables. The separated-upset examples of Ren \cite{Ren} address a different issue, namely failure of uniform comparison with matching and refinement. Section 8, page 24 of the arXiv version of \cite{BBK}, explicitly asks about NP-hardness for every constant at least three. Theorem~\ref{thm:gap} answers the general graded-matrix formulation affirmatively. Our flags can involve noncoordinate subspaces. Theorem~\ref{thm:gap} gives no arbitrary-factor hardness result for interval-decomposable inputs or for constrained invertibility with only prescribed zero entries.
+
+\paragraph{Formal coverage.}
+The accompanying Lean module \texttt{ShortInverse.lean} formalizes the six-arm algebraic construction, the correspondence at each short real shift, the distance formula and its two promised cases, scalar endomorphisms, chain restrictions, generalized ranks and the Koszul comparison. The compatibility module \texttt{SixCompatibility.lean} relates the distances to the existing persistence library. The graph promise theorem is an external input. The time and encoding estimates, width amplification and topological realizations here are mathematical arguments outside those modules.
+
+\paragraph{External input.}
+Krokhin and Opr\v{s}al \cite[Theorem 3.1]{KO} show that for each fixed nonbipartite three-colourable graph $H$ it is NP-hard to distinguish graphs admitting a homomorphism to $H$ from graphs with no proper three-colouring. Use $m=3c$ and $H=C_m$, the cycle on $\Z/m$ with steps $\pm 1$. Inputs are finite undirected loopless graphs $G$. Adjoin a disjoint edge, preserving both cases, to ensure at least one edge. Fix an arbitrary orientation of each edge for indexing. No algorithm for the promise problem is assumed.
+
+\section{A filtered algebra with two parities}
+The main difficulty is that a linear combination of colourings can have cancellation. We put the possible linear combinations in a commutative algebra. Requiring a short inverse will force a \emph{single} assignment of labels.
+
+Choose any $P>4cm$ depending only on $c$ (for example $(4c+1)m$) and write $T=\Z/P$. For an arbitrary field $k$ put
+\[
+ L=\prod_{v\in V(G)} k[T]\ \times\!
+             \prod_{e\in E(G)} k[T^2].
+\]
+Write the monomial at a vertex as $z^a$, and at an oriented edge as $z^a w^b$. The unit $\one_L$ has the constant monomial in every block. We use the regular representation on this vector space. All coordinates below refer to the monomial basis.
+
+Put $h_0=(m-1)/2$. For $0\le i\le c$ and parity $\pi=0,1$ put
+\[
+ D_i^\pi=\{\overline d\in\Z/m: -i\le d\le i,\quad d\equiv\pi\pmod 2\}.
+\]
+Define $W_i^\pi\subseteq L$ by three conditions on a tuple $(f_v,f_e)$.
+\begin{enumerate}
+\item Every exponent individually lies in the image of $[-ih_0,ih_0]$ in $T$. At edge $e$ only monomials with $\overline{b-a}\in D_i^\pi$ are allowed.
+\item For $e=(v,u)$, $f_e(z,1)=f_v(z)$ and $f_e(1,w)=f_u(w)$.
+\item All blocks have the same augmentation (sum of coefficients).
+\end{enumerate}
+Write $E_i=W_i^0,\ O_i=W_i^1$. Both flags increase. We have $E_0=k\one_L$ and $O_0=0$. For the last assertion an edge block is zero, so all augmentations vanish and every vertex polynomial is constant. Products obey
+\begin{equation}\label{eq:filtration}
+ W_i^\pi W_j^\tau\ \subseteq\ W_{i+j}^{\pi+\tau\ \mathrm{mod}\ 2},
+ \qquad i+j\le c.
+\end{equation}
+Indeed exponent bounds and integer differences add. Evaluation at one and augmentation are algebra maps. Residues modulo $m$ are always taken on the unique lifts in the permitted integer interval. No wrap occurs for the products in \eqref{eq:filtration}, even when $m\nmid P$.
+
+\begin{lemma}[Short inverses]\label{lem:unit}
+Fix $0\le s\le c$. The tuples $F\in O_s$ with inverse in $O_s$ are precisely
+\[
+ F_v=\lambda z^{a_v},\qquad
+ F_e=\lambda z^{a_v}w^{a_u}\quad(e=(v,u)),
+\]
+with $\lambda\in k^\times$, $a_v\in[-sh_0,sh_0]\cap\Z$ and $\overline{a_u-a_v}\in D_s^1$ at every edge.
+\end{lemma}
+\begin{proof}
+Lift both factors blockwise to Laurent polynomials with the indicated exponent bounds. Their product has exponents in $[-2cm,2cm]$ in each coordinate, which injects into $T$ since $P>4cm$. Hence the lifted product is one in each ordinary Laurent ring. Order the exponent lattice lexicographically. The largest exponent in a product of two nonzero polynomials is the sum of their largest exponents, since only that pair attains it and the leading coefficients have nonzero product. The same holds for the smallest. Equality of both sums forces the support of each factor to be a singleton. This reasoning does not require semisimplicity of the group algebra. Augmentation ties the nonzero coefficients and the two projections tie the edge exponents to the vertices. Conversely negating all labels and inverting $\lambda$ gives the required inverse.
+\end{proof}
+\begin{remark}
+The lemma uses individual bounds on the inverse as well as the element. Dropping that test is unsound. For example $1+2z$ has a many-term inverse in $\mathbb Q[T]$ by a finite geometric series, but it is not a Laurent unit. We will read the two inverse tests from different slots of a single flag.
+\end{remark}
+\section{Five markers and a moving flag}
+Index the $b$ blocks of $L$ with distinct $l$-bit labels, where $l=\lceil\log_2 b\rceil$. Write $D_1,\ldots,D_l$ for their binary diagonal matrices (constant within each block). Let $S_1,S_2$ simultaneously translate the first and second exponents by one on each block. The second translation is the identity on vertex blocks. Set
+\[
+ r=l+3,\quad U=k^r\otimes L,\quad J e_j=e_{j+1}\ (j<r),\quad J e_r=0 .
+\]
+Consider two operators on $U$,
+\[
+ A=J\otimes I,\qquad
+ B=J^{\mathsf T}\otimes I+\diag(0,D_1,\ldots,D_l,S_1,S_2).
+\]
+The ambient space is $\amb=U\oplus U$. Use the following five common subspaces:
+\[
+ U\oplus0,\quad 0\oplus U,\quad \{(x,x)\},\quad
+ \Graph A,\quad\Graph B,\qquad \Graph A=\{(x,Ax):x\in U\}.
+\]
+\begin{lemma}\label{lem:marker}
+An endomorphism of $\amb$ taking each marker into itself is exactly two equal copies of $I_r\otimes L_F$ for a unique $F\in L$, where $L_F$ is multiplication by $F$.
+\end{lemma}
+\begin{proof}
+The first three markers force two equal diagonal blocks $Q$, and the last two force $QA=AQ$, $QB=BQ$. The kernel of $B$ is exactly $e_1\otimes L$: the first row forces $x_2=0$ and recursively every later $x_j=0$. Thus $Q$ preserves the first slot, and commuting with $A$ repeats its action on all slots. Commutation with $B$ now requires the common action to commute with each bit matrix and both translations. Two distinct blocks differ at a bit, so there is no mixing, even in characteristic two. On each block every basis element is a translate of $1$. The image of $1$ thus determines the action as regular multiplication. The converse follows directly.
+\end{proof}
+
+Inside the first $U$ of $\amb$ use the sixth flag
+\begin{equation}\label{eq:flags}
+ M_i=(e_2\otimes E_i)\oplus(e_3\otimes O_i),\qquad
+ N_i=(e_2\otimes O_i)\oplus(e_3\otimes E_i).
+\end{equation}
+Here $r\ge 4$. Every vector of either flag has second $U$ coordinate zero.
+
+\paragraph{Extension to the plane.}
+Take six incomparable anchors $a_j=(D(j-1),D(6-j))$, $1\le j\le6$, with $D=g+1$. An anchor is active at $p$ if $a_j\le p$. If none is active assign zero, and if at least two are active assign $\amb$. Where only $a_j$ is active put $t=\min_\nu(p_\nu-a_{j,\nu})$. For $t\ge g$ assign $\amb$. For $0\le t<g$ assign the $j$th common marker if $j\le5$, and the flag value of \eqref{eq:flags} at $i=\lfloor t\rfloor$ if $j=6$. All arrows are inclusions. This is a finite grid extension. A shift $\delta<g$ of any anchor stays in its arm. A point farther along an arm may instead enter the full region, where all comparisons are allowed.
+
+\begin{theorem}[All short interleavings]\label{thm:exact}
+For $0\le\delta<g$ and $s=\lfloor\delta\rfloor$ the set of $\delta$-interleavings is in bijection with
+\[
+ k^\times\times
+ \{a\in([-sh_0,sh_0]\cap\Z)^{V(G)}:
+                   \ \overline{a_u-a_v}\in D_s^1\ \text{for all }(v,u)\in E(G)\}.
+\]
+Let $H_j$ have vertex set $\Z/m$ and adjacency given by differences in $D_j^1$. Then
+\begin{equation}\label{eq:distance}
+ d_I(M,N)=\min\big(\{j=1,3,\ldots,c:\ G\to H_j\}\cup\{g\}\big),
+\end{equation}
+where the arrow denotes a graph homomorphism. This is an attained minimum.
+\end{theorem}
+\begin{proof}
+Every comparison is forced by its value on a common late quadrant with value $\amb$ and identity arrows. Indeed any point maps to this quadrant by inclusion and naturality fixes the comparison there and at the original point. In an interleaving the terminal matrices are inverse. At the first five anchors each must preserve the markers, so Lemma~\ref{lem:marker} gives $F,F^{-1}$. At the sixth anchor the forward map sends $e_2\otimes\one_L$ into $e_2\otimes O_s$, and the reverse sends $e_3\otimes\one_L$ into $e_3\otimes O_s$. Thus the parameters in the displayed set are necessary by Lemma~\ref{lem:unit}.
+
+Conversely those two multipliers send each parity into the other at index $i+s$ whenever $i+s\le c$, by \eqref{eq:filtration}. Since $\lfloor t+\delta\rfloor\ge\lfloor t\rfloor+s$, this suffices at every proper value. Inclusions everywhere else and the inverse identities complete the interleaving. At $g$ the identity works, since every nonzero source then has a full target. For $s\ge1$ the labels may represent all residues modulo $m$. For even $s>0$ we have $D_s^1=D_{s-1}^1$. There is no label at $s=0$ because an edge is present. This proves \eqref{eq:distance}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}]
+We have $H_1=C_m$. For $H_c$, multiply residues by $(m-1)/2$ modulo $m$. The images of two adjacent vertices have circular distance at least $(m-c)/2=c$, since an odd difference $d$ with $|d|\le c$ goes to $(m-d)/2$ modulo $m$. Colour the images in the three consecutive blocks of length $c$. Adjacent vertices cannot share a block. In the other direction $\{0,c,2c\}$ spans a triangle in $H_c$. Thus $G\to H_c$ is equivalent to three-colourability. The external promise theorem and \eqref{eq:distance} yield the gap.
+
+A self-map preserves all markers. The $E_0$ slot then forces $F\in k\one_L$, whereas a map between the two diagrams at zero shift must satisfy $F\in O_0=0$. This also proves the assertions over all field extensions. Equal fibre dimensions and monic arrows give isomorphisms on chains by extending bases of the resulting finite flags.
+
+For the generalized rank, the inverse limit over any nonempty connected subposet is the intersection of its fibres inside $\amb$. A common vector maps into the colimit and then back to $\amb$ as itself. Hence generalized rank equals intersection dimension. Unchanged markers cause no discrepancy, and values of the moving flag are nested and of equal dimensions across the two diagrams. Among markers, the first contains the moving flag. Each other marker has zero intersection with it: for the graphs use $\ker A=e_r\otimes L$ and $\ker B=e_1\otimes L$, disjoint from slots two and three. This proves the stronger equality for all such subposets. On the integer lattice the Koszul complex at $p$ gives, writing $X$ for the current value, $Y,Z$ for left and lower neighbours, and $T_0$ for the lower left value,
+\[
+ \beta_0=\dim X-\dim Y-\dim Z+\dim(Y\cap Z),\qquad
+ \beta_1=\dim(Y\cap Z)-\dim T_0,\qquad \beta_2=0.
+\]
+The same argument applies after choosing a common finite critical grid with its usual extension. Finally $\dim\amb=2r(|V(G)|P+|E(G)|P^2)$. All masks and matrices are explicit. Field elimination constructs bases and arrow matrices in polynomial time for each fixed finite field. We justify a simultaneous integral description next.
+\end{proof}
+\begin{corollary}[Multiplicity]
+Over a finite field of order $q$ the number of $1$-interleavings is exactly $(q-1)\#\Hom_{\rm graphs}(G,C_m)$, because the allowed vertex interval has precisely one representative of every residue. The count concerns the graph after any padding.
+\end{corollary}
+\section{Two refinements of the construction}
+\subsection{An integral model}
+For each fixed mask, view the allowed pairs on a particular edge as the edge set of a bipartite graph between two copies of the allowed vertex indices. The edge coefficients have prescribed row sums and column sums. Over any commutative ring this is feasible precisely when the two totals on each connected component agree. To see this, choose all nontree coordinates freely, subtract their contributions and solve on each spanning tree by successively removing a leaf. The final equality is the condition on the two totals. This is an integral elimination with all pivots equal to $\pm1$.
+
+For positive $i$ each residue class has representatives. In the odd case the steps $1,-1$ connect all residues on either side via differences of two, since $m$ is odd. In the even case $i\ge2$, the steps $0,2$ do the same. Copies of a given residue have identical nonempty neighbour sets, so the bipartite graph is connected. Thus only the common augmentation condition on the vertices remains. For the even case $i=1$ the components are indexed by residues. Within each connected component of $G$ the vertex totals at each residue must agree, with one common overall augmentation across components. Choose that augmentation, choose all but one residue total in each component, and then choose all but one coefficient in each vertex residue class. These are free parameters. The cases $i=0$ were computed above.
+
+Consequently the flags over $\Z$ have free integral coordinates compatible with arbitrary change of coefficients. The inclusions into the ambient lattice are split, either by the elimination just given or by saturation of kernels in free abelian groups. Between any two nested flags the inclusion then splits by restricting an ambient retraction. The procedure is polynomial for fixed $c$. All coordinate choices and elimination steps use a polynomial number of additions and subtractions, of polynomial bit length. In particular the matrices can be given once over $\Z$ independent of the field. For a nonzero commutative ring, any interleaving specializes to a residue field and every graph solution gives a permutation over the integers. Thus the distance formula itself holds uniformly over such rings. We do not assert the classification of \emph{individual} interleavings over rings with zero divisors.
+
+\subsection{Invisible on every restriction of prescribed width}
+\begin{theorem}\label{thm:width}
+Given $w\ge1$ the hard pairs in Theorem~\ref{thm:gap} can also have isomorphic restrictions to every subposet of width at most $w$. The grid in this version depends on $c,w$. There is a construction with a linear factor $w+1$ in the ambient dimension and $O(w)$ anchors.
+\end{theorem}
+\begin{proof}
+Replace $U$ by $\widehat U=\bigoplus_{j=0}^w (k^2\otimes U)_j$. Retain the first five markers for this new space, repeating $A,B$ identically. Add one graph marker for each of the following operators on $\widehat U$:
+\begin{enumerate}
+\item the coordinate projection onto each site $j$,
+\item for $1\le j\le w$, the identity from site $j-1$ to site $j$, zero elsewhere,
+\item on site $0$ only, the projection to the first copy and the interchange of the two copies, extended by zero.
+\end{enumerate}
+All markers have their own arms. For $h$ arms use anchors $(D(j-1),D(h-j))$. The only moving arm lies on site $w$ in the first of the two outer coordinates. Place $e_2\otimes E_i$ and $e_2\otimes O_i$ in the two copies there and exchange them on the other diagram.
+
+The extra markers force block diagonality by sites, equality across neighbours, and then two identical copies by the conditions at site zero. Lemma~\ref{lem:marker} applies to the remaining common map. Both tests in Theorem~\ref{thm:exact} are unchanged. The same arguments give the scalar endomorphisms, vanishing mutual Hom and the generalized ranks. For the latter, the kernel of each extra operator either contains or misses the entire supporting slot of the moving values. Hence its graph contains those values or has zero intersection with them.
+
+A point with exactly one active anchor is incomparable with every such point of another arm. A subposet of width at most $w$ therefore misses a proper arm among the $w$ neighbour markers and the moving arm. If the moving arm is missed the identity suffices. Otherwise, for a missed neighbour marker $j$, interchange copies at every site from $j$ through $w$, in both outer coordinates. This permutation commutes with every required operator other than the missing one. It exchanges the two moving flags, inducing the claimed isomorphism on the whole restriction. The permutations work integrally.
+\end{proof}
+
+This allows $w$ to grow polynomially in the graph size while keeping the construction polynomial. For instance, for any $\alpha<1$ one may take $w$ to be a sufficiently high fixed power of $b$ so that all subposets of width at most the maximum pointwise dimension to the power $\alpha$ are covered for large inputs. The finite small cases can instead be padded by extra disjoint edges. The local identifications are allowed to depend on the subposet. Requiring that they agree on intersections would fundamentally change these data.
+\section{Other distances on the same inputs}
+We use the conventions of \cite[Sections 3 and 4]{Bje}. In particular, $d_{\rm EN}$ asks for a common member of the two erosion neighbourhoods, and $\widetilde d_E$ asks that the erosion of each diagram be a subquotient of the other. These are module constructions and are distinct from erosion of the \emph{numbers} given by a rank invariant.
+
+\begin{proposition}\label{prop:other}
+For the six-arm pairs one has
+\[
+ d_B=f_R=d_{\rm EN}=d_I,\qquad d_P=\tfrac12.
+\]
+One also has $\widetilde d_E=1$ over every infinite field, or over any field of characteristic $p>0$ if $P$ is chosen to be a power of $p$.
+\end{proposition}
+\begin{proof}
+For a monic diagram $X$ an $\epsilon$-erosion neighbour is exactly a submodule containing $X[-\epsilon]$, up to isomorphism, since the allowed kernel is zero. A common neighbour of $M,N$ contains their respective delayed diagrams, hence has full dimension on a common tail. It gives a single identification of the terminal spaces. Under this identification $M(p-\epsilon)\subseteq N(p)$ and $N(p-\epsilon)\subseteq M(p)$, giving the interleaving. Conversely an interleaving identifies terminal spaces and their pointwise intersection is a common neighbour. This proves $d_{\rm EN}=d_I$. Each module is indecomposable, so the common refinement condition is exactly this common-neighbour condition. In bottleneck matching neither can be sent to zero at finite cost because of its full tail. The sole possible finite match costs $d_I$.
+
+For pruning, write $\operatorname{Pru}_u(X)=I_u[-u]$. Indeed the pruned kernel is zero since all structure maps are injective. The fibre $I_u(p)$ is the largest subspace of $X(p)$ invariant under every ambient operator of maps $X\to X[2u]$, by Definition 4.15 of \cite{Bje}. Such spaces are nested by maximality, hence give a submodule. If $2u<1$, all these operators are scalar by the same marker and initial-slot argument, and $I_u=X$. If $1\le2u<g$, every operator preserves the markers. Among the operators is the simultaneous translation by $1$ at all vertices and by $(1,1)$ at all edges. This preserves parity differences and enlarges each exponent bound by at most one. Any invariant subspace inside a proper moving value is zero: iterating this permutation takes any nonzero monomial coordinate outside the allowed exponent interval, without cancellation. Thus $I_u$ keeps only the markers and full values. For $2u\ge g$ all ambient operators occur, so only full values remain. Both later descriptions are identical for the two diagrams.
+
+In Definition 4.17 of \cite{Bje}, an infinite refinement takes one subquotient of each indecomposable summand. For $\epsilon=1/2$ and every $u\ge0$, $\operatorname{Pru}_{u+\epsilon}(M)$ is such a refinement of $\operatorname{Pru}_u(N)$. When $2u<1$ it is a submodule of the delayed indecomposable $N[-u]$. When the two underlying retained diagrams coincide, delay each summand separately, a submodule by monicity. If the later pruning keeps only full values, in each summand restrict to that delayed full upset and put zero elsewhere. On the common full tail the summands are constant subspaces, so this gives precisely the required sum. Interchange $M,N$ for the reverse direction. For $\epsilon<1/2$ take $u=0$. A subquotient of $N$ isomorphic to $M[-\epsilon]$ must be a submodule since it has full dimension on a tail and no nonzero submodule of $N$ vanishes there. But $\Hom(M,N[\epsilon])=0$ by the initial-slot argument. This proves the value of $d_P$.
+
+Finally, a subquotient comparison at scale below one for $\widetilde d_E$ is impossible for the same reason. At one it suffices to find $F\in O_1$ whose multiplication is invertible, with no support constraint on its inverse. Indeed use it separately for each one-way injection between the delayed and undelayed diagrams. Each block determinant is a polynomial on $O_1$ which is nonzero somewhere. For a selected edge block prescribe a single allowed monomial with coefficient one, prescribing its two vertex marginals. For a selected vertex choose a monomial there. Fill all remaining vertices with any allowed monomial of augmentation one and solve each unspecified edge by the spanning tree argument of Section 4. Thus each selected block can be a unit. Their determinant product is a nonzero polynomial, and an infinite field has a point where it is nonzero. In characteristic $p$ with $P$ a power of $p$, every augmentation-one element in a block is a unit, since the augmentation ideal is generated by the nilpotents $z-1$ and, for an edge, $w-1$. The same spanning tree construction then suffices over the finite field as well.
+\end{proof}
+
+This supplies a common family on which generalized ranks give distance zero, pruning gives a fixed positive value, and the interleaving distance still has an arbitrarily large hard gap. It is consistent with the dimension-dependent bound proposed in \cite[Conjecture 4.20]{Bje}.
+\begin{proposition}[Noise distance]
+For the noise system of \cite[Section 7]{BBK}, assuming the field and period condition for $\widetilde d_E$ above,
+\[
+                     d_{\rm noise}=\min(2d_I,g+1).
+\]
+Consequently there is no fixed-factor polynomial-time approximation unless $\mathrm P=\mathrm{NP}$.
+\end{proposition}
+\begin{proof}
+The cost is the infimum of $a+b$ over spans $M\leftarrow X\to N$ with kernels and cokernels killed by shifts $a$ and $b$, respectively. The kernels coincide: an element of either is killed after a shift and thus maps to zero in the other monic target. Divide by this kernel. On a common tail both injections are isomorphisms by the cokernel conditions. Identifying tails, their common image contains $M[-a]$ and $N[-b]$. Conversely under any tail identification with $M[-a]\subseteq N$ and $N[-b]\subseteq M$, use the intersection as the span. Each delay is at least one by the Hom computation. When both are below $g$, Lemma~\ref{lem:unit} applied at the larger integer part forces a monomial, and the two opposite supports allow the \emph{same} labels at the smaller integer part. Thus both are at least $d_I$. Otherwise the cost is at least $g+1$. The interleaving gives cost $2d_I$, while the one-sided invertible multiplier at delay one in Proposition~\ref{prop:other} allows arbitrary inverse at delay $g$. This proves the formula.
+\end{proof}
+
+\section{Strict bifiltrations of spaces}
+The upper bound in this section comes from a permutation of a common space. Merely realizing the homology modules would not prove it.
+\begin{theorem}\label{thm:top}
+For the six-arm construction there are two finite bifiltrations by subcomplexes of one finite simplicial complex, of polynomial total size for fixed $c$, realizing $M,N$ on $H_2$. For these models the ordinary interleaving distance of spaces, the homotopy interleaving distance allowing objectwise weak equivalences, and the interleaving distance in the homotopy category all equal \eqref{eq:distance}. Each nonempty value can be taken connected.
+\end{theorem}
+\begin{proof}
+First describe the permutations needed. A list of residues $(a_v)\in T^{V(G)}$ permutes every copy of $L$ by translation $a_v$ on vertex blocks and $(a_v,a_u)$ on edge blocks. All five marker inclusions, in their indicated bases, are equivariant for this group. Each column in a marker inclusion is a sum of one, two or three distinct ambient basis vectors in an equivariant order: for the last graph use the input, the backward shift if present, then the diagonal term if present. This order uses only the slot and block.
+
+In each of the two moving slots, the equations in conditions 2 and 3 defining $W_i^\pi$ are independent of the mask. Use one equation per incidence and marginal coordinate and the equations comparing each block augmentation with a fixed block. Combine the two lists into an integer matrix $R$ on all ambient columns, extending by zero on other columns. The group permutes rows and columns compatibly. In the list of nonzero signed rows for each column one can order by slot, incidence or augmentation comparison, independently of exponents. Each such type of row occurs at most once in that column. Thus translations carry the ordered lists and signs to the corresponding lists. Write $S$ for any mask on the two moving slots, with no other columns selected. The wanted flag value is $\ker(R|_S)$ included in the space on all columns.
+
+\paragraph{Complexes for the equations.}
+Take a bouquet $D_0$ of oriented triangulated circles indexed by the rows, with a common basepoint. For each column choose an oriented polygon mapping simplicially to that bouquet by following its ordered signed list of circles. Use a constant polygon for an empty list. Attach the mapping cylinder of each polygon map to $D_0$ and cap the free end with a disk. Denote by $Z_S$ the bouquet with just the cylinders and caps in $S$. In the full complex $Z$ take all columns and also add the cone on $D_0$. In homology relative to $D_0$ the caps with their cylinders give one two-dimensional class per column with specified boundary $R$. Therefore
+\[
+ H_2(Z_S;k)=\ker(R|_S),\qquad
+ H_2(Z;k)=k^{\{\text{all columns}\}},
+\]
+where the second computation is relative to the contractible cone. The induced map is the coordinate inclusion. This also follows by the relative homology exact sequences since the bouquet has zero second homology. The bases and maps are equivariant.
+
+Here and below a simplicial version of a cylinder of $f:X\to Y$ uses disjoint vertices for $X,Y$ and adjoins all faces of $\sigma\cup f(\sigma)$ for each simplex $\sigma$ of $X$. It retracts to $Y$ by mapping the source vertices through $f$. The straight segment to this retraction stays in the same simplex or an enlarged simplex of the stated form. Its free end is a copy of $X$. In particular a cylinder attached to $D_0$ retracts relative to $D_0$, and the map from its free end realizes the intended attaching map on homology. Caps then give precisely the relative computation above. The construction commutes with the indicated permutations.
+
+\paragraph{Adding the markers.}
+Let $Y$ be a bouquet of two-spheres with one sphere per ambient column. There is a simplicial map $Z\to Y$ sending the cone and all column cylinders to the basepoint and each cap with its boundary collapsed to the corresponding sphere with degree one. For example use a polygonal equator with the same number of edges as that column's polygon. Triangulate the cap with an inner polygon and an annulus. Send the inner polygon to the equator, the centre to the north pole, and the outer boundary to the common south pole. The annular strips triangulated with coherent diagonals cover the southern hemisphere once. Make these choices identically for every column of the same type.
+
+For each marker map a separate bouquet of two-spheres to $Y$ by the ordered column sums. One may use a sphere with at most three disjoint polygonal disks for each source sphere, perform the preceding degree-one construction on each disk, and map the complement of the interiors to the basepoint. This gives a simplicial map by triangulating the remaining planar surface with the prescribed polygon boundaries. It has a polynomial number of simplices and can be chosen identically throughout each column type. All these maps commute strictly with translations.
+
+Glue the six simplicial cylinders (one for $Z$ and five for the marker bouquets) at their target $Y$. The resulting full complex retracts to $Y$. Use the five free marker ends for their respective arms, the subcomplexes $Z_S$ of the free $Z$ end for the moving arm, the empty complex where no anchor is active, and the full complex in the full region. Every structure map is now a literal inclusion. If nonempty initial values are desired, use the basepoint of $Y$ initially and include in each proper value also the edge in its cylinder joining its own basepoint to that of $Y$. This leaves $H_2$ unchanged. All maps are defined without knowing a colouring. The number of signed row occurrences and total polygon lengths are polynomial. The simplicial cylinder construction uses bounded source dimension, and therefore a polynomial total number of faces.
+
+At any attainable odd $j<g$, choose the integer labels in Theorem~\ref{thm:exact} and take scalar one. Translation and its inverse send every mask into the appropriate opposite mask at delay $j$ by the support part of \eqref{eq:filtration}. They act by inverse simplicial automorphisms on the whole complex and preserve every marker. Restrictions give a strict interleaving. Delay $g$ always works by identity. The lower bound in all three settings follows by applying $H_2$, which inverts weak equivalences and factors through the homotopy category.
+\end{proof}
+\section{A single rational Euclidean point cloud}
+\begin{theorem}\label{thm:cloud}
+For fixed $c$, the gap in Theorem~\ref{thm:gap} holds also for the distance between the two ordinary $H_2$ diagrams of the \emph{same} finite rational Euclidean point cloud with two orthogonal coordinate heights. Each diagram uses a height sublevel and the Vietoris--Rips diameter parameter. The cloud, including its coordinates, is computable in polynomial time. The dimension is allowed to grow.
+\end{theorem}
+\begin{proof}
+Use the nonempty version of Theorem~\ref{thm:top}. We give the details because the lower bound must survive the finite lifetime of all cycles in a Rips filtration.
+
+First give each simplex a single birth. On the finite nonnegative grid of each diagram $K$, replace $K_p$ by the union of the pieces
+\[
+          |K_{q_0}|\times[q_0,\ldots,q_a],
+          \qquad q_0<\cdots<q_a\le p,
+\]
+inside the product of the full complex with the order complex of the grid. Triangulate compatibly using fixed vertex orders and staircase triangulations of products. Any simplex has a unique largest indexing vertex, its birth. Indeed its first projection is present at the least indexing vertex used, and conversely every such product face is included. Projection to $K_p$ is a natural homotopy equivalence by coning the second coordinate to $p$, keeping the first unchanged. The indexing grid depends only on $c$, so this is polynomial. Extend with constant steps off the grid. Write $K_1,K_2$ for the two new diagrams, and choose in each a vertex of birth $(0,0)$.
+
+Choose $H$ larger than all birth coordinates and $5D+4g+2$. Identify the two chosen vertices as one common symbol $o$. For every nonempty face $\sigma$ of either final complex, except the chosen singleton in each, introduce points $x_\sigma,y_\sigma$. Add one more point $w$. The first two coordinates $a_1,a_2$ are as follows, where $(a,b)$ is the birth of $\sigma$:
+\[
+\begin{array}{c|cc}
+ &a_1&a_2\\\hline
+ o&0&0\\ w&H&H\\
+ x_\sigma,\ K_1&a&H\\ y_\sigma,\ K_1&H&a\\
+ x_\sigma,\ K_2&H&a\\ y_\sigma,\ K_2&a&H
+\end{array}
+\]
+Thus the two height multisets are identical. For $N$ points use $C=8NH$. Prescribe distances between distinct points.
+\begin{itemize}
+\item Every distance from $w$ is $C$.
+\item For comparable faces in the same model, put $d(x_\sigma,x_\tau)=C+\max(b_\sigma,b_\tau)$, using $o$ for either chosen singleton.
+\item Put $d(y_\sigma,o)=C+b_\sigma$. All other distances are $C+H$.
+\end{itemize}
+These are actual Euclidean distances with rational coordinates. Write $D_2$ for the squared distance matrix, $J_0$ for projection off constants, and $Q$ for the two-column height matrix. Then
+\[
+                 T_0=-J_0D_2J_0/2-J_0QQ^tJ_0
+\]
+is positive semidefinite. Indeed for $x$ orthogonal to constants, comparison with an equilateral simplex and Cauchy--Schwarz give
+\[
+ -x^tD_2x\ \ge\ (C^2-N(2CH+H^2))\|x\|^2,\qquad
+ \|Q^tx\|^2\le 2NH^2\|x\|^2.
+\]
+Rational symmetric elimination gives a sum of rational positive pivots times rational outer products, skipping zero rows. Entries of Schur complements are ratios of minors and have polynomial bit length by the determinant bound. For a positive pivot $a/b$, expand $ab$ in binary. Each even power of two is a square, and each odd power is a sum of two squares. Dividing the resulting integers by $b$ expresses $a/b$ as a sum of polynomially many rational squares. This gives a deterministic polynomial construction of $T_0=PP^t$, requiring no number-theoretic search. The rows of $(Q,P)$ have the prescribed distances by evaluating on differences of coordinate vectors.
+
+Use heights $a_i\le s$ and edges of length at most $r$. In $0\le s<H$, $C\le r<C+H$, the main complex is exactly the barycentric subdivision of $K_i(s,r-C)$ because cliques of comparable faces are chains. Present faces whose second birth is too late are isolated vertices. The auxiliary points contribute leaves at $o$ or isolated vertices. The inclusion of the main complex thus induces a natural isomorphism on $H_2$. Below $C$ there are no edges. At $s\ge H,r\ge C$ the complex has cone vertex $w$, and for $r\ge C+H$ it is a simplex whenever nonempty. Thus the modules are the original modules translated in the second coordinate, restricted to the displayed box and extended by zero.
+
+The interleavings above truncate to this common order-convex box: use their restrictions when both ends lie in the box and zero elsewhere. Convexity verifies both naturality and the composites. Conversely, at any $\delta<g$ the shifted anchors and a common late point with both original coordinates $5D+g$ still lie inside the box after shifts by $2\delta$. Naturality from that point to its translate forces inverse matrices there, and naturality from the anchors to it forces precisely the marker and initial-slot tests. This proves the same lower bound as before. The cloud assertion concerns homology of the Rips complexes, without asserting strict interleavings of those complexes.
+\end{proof}
+
+\paragraph{Scope of the transfer.}
+The common idea with tensor tests is to keep the two incidences of each edge and both comparison directions consistent. The algebraic step uses the tensor product $k[T^2]=k[T]\otimes k[T]$, the two augmentation maps and the filtration \eqref{eq:filtration}. The complexity result is an independent reduction. It does not require a spectral existence theorem, a number-theoretic conjecture, or a comparison between all tensor invariants and interleaving distance. The integral and rational-cloud constructions adapt the terminal matrix and geometric realization methods of the companion note \cite{Arith}.
+
+\begin{thebibliography}{9}\small
+\bibitem{BBK} H. B. Bjerkevik, M. B. Botnan and M. Kerber, \href{https://arxiv.org/pdf/1811.09165\#page=24}{Computing the interleaving distance is NP-hard}, arXiv:1811.09165, Theorem 8 and Section 8.
+\bibitem{KO} A. Krokhin and J. Opr\v{s}al, \href{https://arxiv.org/pdf/1904.03214\#page=9}{The complexity of 3-colouring H-colourable graphs}, arXiv:1904.03214, Theorem 3.1.
+\bibitem{Bje} H. B. Bjerkevik, \href{https://arxiv.org/abs/2305.15550}{Stabilizing decomposition of multiparameter persistence modules}, Sections 3--5.
+\bibitem{Ren} J. Ren, \href{https://doi.org/10.5281/zenodo.24545866}{No uniform weakening for constrained invertibility}.
+\bibitem{Arith} \emph{Integral witnesses and the space of interleavings}, companion research note, R1.
+\end{thebibliography}
+\end{document}

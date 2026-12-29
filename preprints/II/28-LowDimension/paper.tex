@@ -1,0 +1,696 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1in,bottom=1in,left=1in,right=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Planar matching, tree distortion and a sharp doubling obstruction}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Metric comparison \quad R2}\cfoot{\small\thepage}
+\setlist{itemsep=3pt,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0em}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setcounter{tocdepth}{1}
+\raggedbottom{}
+\begin{document}
+\begin{center}
+{\small\sffamily PERSISTENT TENSOR GEOMETRY \qquad RESEARCH DRAFT}\\[12pt]
+{\LARGE\bfseries Planar matching, tree distortion\\[4pt] and a sharp doubling obstruction}\\[12pt]
+{\small 29 December 2026 \qquad Draft for independent review}
+\end{center}
+\begin{abstract}
+For finite planar point clouds we propose polynomial-time witness algorithms for additive distortion with a factor of 48 for bijections and couplings and a factor of 40 for unrestricted correspondences. For unit-edge trees the vertex algorithms achieve a factor of order the smaller of the doubling constant and the square root of the order. At the other extreme, approximating several metric comparisons within any fixed factor is NP-hard even at doubling constant two and on connected cubic graph metrics, by separate constructions. We distinguish vertex, continuous and sampled models and identify hypotheses needed to carry arguments between them.
+\end{abstract}
+\tableofcontents
+\medskip
+\textbf{Scope.} The proofs are presented for independent review. They have not been peer reviewed or fully formalized. External complexity inputs, the relationship to earlier papers, and the finite checks are identified separately in the text.
+\clearpage
+
+\section{Planar additive matching}
+
+\textbf{Literature question.} \href{https://arxiv.org/pdf/2606.17051v2\#page=16}{Majhi, version 2, Section 6, pp. 15--16} explicitly leaves open the existence of a polynomial-time constant approximation for additive distortion of a bijection of planar point sets. The \href{https://arxiv.org/abs/2606.17051}{version history} matters. The bijective result claimed in version 1 was withdrawn in version 2. The current paper obtains a factor below \(356(1+\epsilon)\) for ordinary GH by a frame, adaptive windows and a Boolean choice of signs. The related question on bijections goes back to Hall and Papadimitriou. We use the frame and Boolean ideas with a different construction of signs and a new way to handle capacities. The argument does not rely on the withdrawn dendrogram construction.
+
+For metric spaces \(X,Y\) a correspondence \(R\subseteq X\times Y\) projects onto both spaces. Put
+\[
+ \Delta(R)=\sup_{(x,y),(z,w)\in R}|d_X(x,z)-d_Y(y,w)|.
+\]
+Write \(d_{GH},d_{GH}^{\rm bij},GW_\infty\) for one half of the infimum of this quantity over all correspondences, over graphs of bijections, and over supports of couplings of given full-support probability measures. A coupling has both prescribed marginals. In the finite setting all three optima are attained when the respective models are feasible, since there are only finitely many possible supports. For equal uniform measures on finite sets, \(GW_\infty=d_{GH}^{\rm bij}\) by Hall's theorem applied to the support of a doubly stochastic matrix. A general correspondence need not respect capacities.
+
+\textbf{Theorem 1 (independent proof).} For finite nonempty planar sets with Euclidean distances there are deterministic polynomial-time witness algorithms with these approximation factors.
+
+\begin{center}\begin{tabular}{llr}\toprule
+ Model  &  Witness  &  Factor \\
+\midrule
+ Equal cardinality  &  Bijection  &  48 \\
+ Full-support positive rational probabilities  &  Coupling  &  48 \\
+ Arbitrary cardinalities  &  Correspondence  &  40 \\
+\bottomrule\end{tabular}\end{center}
+
+The algorithms are polynomial in binary length for rational coordinates. The first and third require respectively \(O(N^5\log(2+N))\) and \(O(N^4\log(2+N))\) elementary real arithmetic operations and comparisons, including square roots, where \(N=|X|+|Y|\). The second uses polynomial-time transportation in place of matching.
+
+Two ingredients underlie the result. First, two cone envelopes give just two predicted heights for each point. Second, a wide longitudinal gate forces a common sign on all targets in it. Its entire set of targets lies in a single order interval. Uncrossing between distinct intervals changes only the assignments of narrow gates, so one can prescribe the mass going from each source to each interval \emph{before} choosing the signs. Two matching problems per interval suffice, followed by 2-SAT\@.
+
+\subsection{A centered frame}
+
+Fix a trial threshold \(t\) and for completeness suppose an optimal witness has distortion \(\mu\le t\). Soundness will follow by checking the actual output. Let \(D=\operatorname{diam}X\). If \(t\ge D/31\), any witness has distortion at most \(D+t\le32t\), since \(\operatorname{diam}Y\le D+t\). For such trials return any witness after checking its cost. This covers \(D=0\). Suppose \(0<t<D/31\).
+
+Fix a diameter pair in \(X\). Try each ordered pair of distinct points of \(Y\) as its proposed partners. One trial has true partners, for which the distance \(D'\) between them is at least \(D-t>0\). Center a frame in each space at the midpoint of its chosen pair, with first axis along the ordered pair. Call the coordinates \((p,h)\). The two transverse directions may be chosen independently. In the correct frame every pair \((x,y)\in R\) satisfies
+\[
+                    |p(x)-p(y)|\le g t,\qquad g=21/10.           \tag{1}
+\]
+Indeed, if \(a,b\) are distances to the diameter endpoints and \(a',b'\) are distances to their target partners, then \(p(x)=(a^2-b^2)/(2D)\). Subtracting the target formula gives
+\[
+ |p(x)-p(y)|\le t\,\frac{a+b+t+|p(x)|}{D'}
+       \le t\,\frac{2D+t}{D-t}.
+\]
+Here \(a+b+|a^2-b^2|/(2D)\le2D\) on \([0,D]^2\) by monotonicity in each variable. The last ratio is at most \(21/10\).
+
+At zero, an isometry in the correct frames uses a single global choice \((p,h)\mapsto(p,\pm h)\). The two distances to the endpoints determine the abscissa and absolute height, and each pair of nonzero heights has its relative sign determined by the pair distance. Check both choices and, for weighted inputs, check the masses as well. Zero-distortion correspondences on metric spaces are bijective. This also gives the zero test for ordinary GH\@.
+
+\subsection{The sign of steep displacements}
+
+Throughout this proof let
+\[
+ \gamma=2g=21/5,\quad M=29/4,\quad A=M+g=187/20,
+      \qquad K=2(M+\gamma)=229/10.
+\]
+Rescale by \(1/t\) temporarily, so that distortion is bounded by one. Fix a matched base pair \((x_0,y_0)\). For the other pairs of the correspondence write \((u_i,v_i),(u_i',v_i')\) for their signed differences from this base in the two frames. Write \(d_i,d_i'\) for their norms. Call a comparison significant if
+\[
+                  |v_i|>|u_i|+M\quad\text{or}\quad |v_i'|>|u_i'|+M. \tag{2}
+\]
+
+\textbf{Lemma 2.} At each base pair there is a sign \(s\in\{+1,-1\}\) with \(|v_i'-s v_i|\le M\) simultaneously for every significant comparison. This sign is forced if any such comparison exists. Two pairs making a significant comparison have the same forced sign.
+
+\textbf{Proof.} For a significant comparison put \(H_i=\max(|v_i|,|v_i'|)=M+b_i\), with \(b_i>0\). On the witnessing side the horizontal displacement has magnitude at most \(b_i\), and on the other side at most \(b_i+\gamma\) by (1). On the witnessing side the distance has upper bound
+\(\sqrt{(M+b_i)^2+b_i^2}\le M+\sqrt2 b_i=:D_i\). Thus \(d_i+d_i'\le2D_i+1\). Subtract squared distances to obtain
+\[
+           |v_i^2-{v_i'}^2|\le 2D_i+1+\gamma(2b_i+\gamma).         \tag{3}
+\]
+For \(b\ge0,\ H=M+b,\ D_b=M+\sqrt2 b\) one has
+\[
+ 2D_b+1+\gamma(2b+\gamma)< \min\{M(2H-M),\,3H^2/4\}.           \tag{4}
+\]
+Replacing \(\sqrt2\) by \(3/2\), the first difference has positive constant \(52.5625-33.14\) and slope \(14.5-11.4>0\). The second difference is at least \(6.281875-0.525b+0.75b^2>0\). The left side of (3) is \(q_i(2H_i-q_i)\) with \(q_i=\big||v_i|-|v_i'|\big|\). By monotonicity on \([0,H_i]\) we have \(q_i<M\) and both heights in absolute value exceed \(H_i/2\).
+
+For two significant comparisons at the same base, let \(d_{ij},d_{ij}'\) denote their pair distances. The polarization identity, \(|d_{ij}-d_{ij}'|\le1\) and \(d_{ij}+d_{ij}'\le d_i+d_i'+d_j+d_j'\) yield
+\[
+ |v_i v_j-v_i'v_j'|\le 2D_i+2D_j+2+\gamma(b_i+b_j+\gamma).
+\]
+For the horizontal product error, average the bounds obtained by expanding first in either factor and use \(|u_i|+|u_i'|\le 2b_i+\gamma\). The displayed bound is strictly less than \(H_{i}H_j\) because
+\[
+            4M+2+\gamma^2=48.64<M^2,\qquad 2\sqrt2+\gamma<M.
+\]
+If the signs of \(v_i v_i'\) and \(v_j v_j'\) were different, the absolute product difference would be the sum of the absolute products. This is at least \(H_{i}H_j\), since either the maxima occur on the same side, or both products exceed \(H_{i}H_j/2\). Thus choose the common sign of \(v_i v_i'\), or either sign if no comparison is significant. The same sign is forced on reversing a significant pair.\hfill\(\square\)
+
+\subsection{Two scalar predictions}
+
+Restore the scale \(t\). For a planar set \(Z\), an abscissa \(a\) and a sign \(s\), let
+\[
+ U_Z^s(a)=\max_{z\in Z}\{s h(z)-|p(z)-a|\}.
+\]
+Use the predictions and gate
+\[
+ T_s(x)=U_Y^+(p(x))-U_X^s(p(x))+s h(x),\quad
+ G(x)=\{y\in Y:|p(y)-p(x)|\le g t\}.                          \tag{5}
+\]
+The gate is an interval in the list of targets sorted by abscissa. These quantities are available before any assignment is made. The reverse predictions are defined with the roles exchanged.
+
+\textbf{Lemma 3.} For every pair \((x,y)\) in the optimal relation the sign in Lemma 2 satisfies
+\[
+                          |h(y)-T_s(x)|\le A t.                 \tag{6}
+\]
+The same assertion holds for the reverse prediction.
+
+\textbf{Proof.} In units of \(t\), compare the two maxima \(U_X^s(p(x))-s h(x)\) and \(U_Y^+(p(x))-h(y)\). Both are maxima over the pairs in the relation by surjectivity in both coordinates. At significant pairs the terms differ by at most \(M+g\), using Lemma 2 and (1). At insignificant pairs the source term is at most \(M\) and the target term at most \(M+g\). By the base pair the first maximum is at least zero and the second at least \(-g\). Considering a maximizer on either side now gives an absolute difference bounded by \(M+g=A\). Reverse the roles for the other prediction.\hfill\(\square\)
+
+\subsection{Correspondences}
+
+For every source and each sign choose one arbitrary point in the gate satisfying (6), or mark the sign unavailable. Do the same for the reverse direction. Introduce one Boolean variable per point for the sign. Each available choice contributes one ordered pair in \(X\times Y\). Forbid each unavailable sign and any two choices whose pairs have discrepancy above \(40t\). These are unary and binary clauses, solvable by 2-SAT\@. Use the union of selected pairs. It is a correspondence since both directions were included.
+
+The true signs of one actual partner per point supply available choices. The selected representatives for these signs differ from their true pairs in only one endpoint, by Euclidean distance at most \(t\sqrt{\gamma^2+4A^2}\). Two such representatives therefore incur discrepancy at most
+\[
+                          (1+2\sqrt{\gamma^2+4A^2})t<40t.       \tag{7}
+\]
+Hence the Boolean system is satisfiable. Any solution obeys the cost bound by construction.
+
+\subsection{Simultaneous assignment and orientation}
+
+For bijections or couplings, call \(x\) wide if the vertical spread of \(G(x)\) exceeds \(K t\). A nonempty gate of smaller or equal spread is narrow. An empty gate fails the trial. Form the equivalence classes on the target list generated by putting every wide gate in a single class. Call these classes blocks. Since gates are sorted intervals, the blocks are intervals too, including the possible singleton classes.
+
+\textbf{Lemma 4 (synchronization).} Every target of a wide gate has a forced sign, the same for every pair over every such target. Thus each block containing a wide gate has a common sign.
+
+\textbf{Proof.} Let \(y_-,y_+\) be the two vertical extremes in the gate. Every \(y\) in the gate differs vertically from at least one of them by more than \(K t/2=(M+\gamma)t\). Their horizontal separation is at most \(\gamma t\). Hence every true pair over \(y\) makes a significant comparison to every true pair over that extreme. The two extremes also make a significant comparison. Lemma 2 forces agreement, even if several sources supply a given target. Propagate through overlapping wide gates.\hfill\(\square\)
+
+Order sources and targets in increasing abscissa, breaking ties arbitrarily. Give the points on each side consecutive subintervals of \([0,1)\) of lengths equal to their masses. Let \(I_x\) be the source interval for \(x\) and \(J_B\) the combined interval of target block \(B\). Set
+\[
+                         q_{xB}=|I_x\cap J_B|.                    \tag{8}
+\]
+For equally many uniform points each source gets precisely one positive quota, \(1/|X|\).
+
+\textbf{Lemma 5 (uncrossing).} From any gated coupling one can obtain another with the quotas (8) and all wide source rows unchanged. For equally many points the same holds for permutations.
+
+\textbf{Proof.} Among all gated couplings keeping the specified wide rows, initially without imposing the quotas, maximize \(\sum i(x)j(y)\lambda_{xy}\), where \(i,j\) are the sorted ranks. The feasible set is nonempty and compact. If \(i(x)<i(z)\), \(j(y)>j(w)\), and \((x,y),(z,w)\) carry positive mass to different blocks, swapping equal positive masses to \((x,w),(z,y)\) respects the gates. Indeed
+\[
+ p(x)-g t\le p(z)-g t\le p(w)\le p(y)\le p(x)+g t\le p(z)+g t.
+\]
+Both gates contain targets in two different blocks, so neither source is wide. The swap increases the score by the swapped mass times \((i(z)-i(x))(j(y)-j(w))>0\), a contradiction. With no inversions between distinct blocks, the mass sent by an initial segment of sources to an initial segment of blocks equals the minimum of their masses. Otherwise a positive flow out of the first segment and into the second segment from outside would give an inversion. Take consecutive differences to obtain (8). For a permutation maximize over the finite set of such permutations and swap whole images.\hfill\(\square\)
+
+For each block \(B\) and each sign \(s\), solve a transportation problem with row sums \(q_{xB}\), prescribed target masses on \(B\), and only gate edges. At wide sources also require (6) with this sign. At narrow sources impose no height condition. For the bijective problem this becomes perfect matching on the corresponding source ranks and target block. Choose \emph{one} arbitrary feasible plan per available sign. Forbid each unavailable sign, each plan with internal discrepancy above \(48t\), and every pair of block choices whose supports jointly violate this bound. Again these are 2-SAT clauses. A satisfying assignment gives the required plan by union over blocks.
+
+For completeness, apply Lemma 5 to the optimal plan. Every wide source retains its row. Thus by Lemmas 3 and 4 a feasible plan exists in each block for its common true sign, choosing arbitrarily if none is forced. The actual plans chosen by the algorithm may differ. Even so, using these true signs, every wide source edge has a target differing from an actual partner by at most \(\gamma t\) horizontally and \(2At\) vertically. At narrow sources the vertical difference from every true target is at most \(Kt\). Since \(2A<K\), every pair of edges selected in this way has discrepancy at most
+\[
+                   t\left(1+2\sqrt{\gamma^2+K^2}\right)<48t.       \tag{9}
+\]
+Thus a solution to the clauses exists, and an arbitrary solution is certified by the clauses themselves.
+
+\subsection{Search and complexity}
+
+All optima lie among the \(O(N^4)\) absolute differences of two input distances, including zero. For each trial the algorithm either returns a witness directly certified within factor times the threshold or fails. Failure implies the optimum is larger. A successful trial is allowed to occur below the optimum because the output has a factor guarantee. Binary search between a failed lower index, initially a sentinel, and a successful upper index gives a successful threshold at most the optimum when the indices become adjacent. Success need not be monotone below the optimum.
+
+There are \(O(N^2)\) ordered frames per trial. Gates and envelopes take \(O(N^2)\) operations by direct evaluation. For ordinary correspondences all representative choices and all binary clauses also fit in this quadratic bound per frame. In the bijective case the two matching problems per block have total vertex count \(O(N)\), allowing elementary augmenting paths in \(O(N^3)\) operations. Checking all internal and cross-choice distortions costs \(O(N^2)\), as does 2-SAT by the implication graph. For nonuniform weights use polynomial-time flow and \(O(N^4)\) comparisons to check supports per frame, since every possible edge occurs in at most two plans. Clearing all mass denominators multiplies by a number of polynomial bit length.
+
+Rational coordinates give a frame coordinate by rational arithmetic and a single square root. Retain the maximizer index in every envelope. Each geometric comparison involves only a fixed number of square roots of nonnegative rational numbers of polynomial bit length. The sign of \(a+b\sqrt c\) reduces to the signs of \(a,b,c\) and, only when necessary, \(a^2-b^2 c\). Each new expression contains one fewer radical, with constant recursion depth and no independence assumption. This proves Theorem 1.
+
+\textbf{Limits.} The proof uses a one-dimensional transverse coordinate. It does not determine the best planar constant, address exact planar complexity, or prove a fixed-dimensional statement in three or more dimensions. The multiplicative guarantee for \(GW_\infty\) does not imply one for a finite order \(p\).
+
+\clearpage
+\section{All vertices of a unit-edge tree}
+
+\textbf{Literature question.} \href{https://arxiv.org/pdf/2610.16926v1\#page=16}{Breitung, Gervens and P\"orzgen, Section 8, p. 16} ask for approximation algorithms for graph distortion on trees, even with sublinear dependence on input size. Their principal maximum distance, defined in their Equation (2), is the least additive distortion of a \emph{bijection} of all graph vertices. The hardness theorem there rules out every fixed factor below two on a restricted tree class. The \href{https://arxiv.org/pdf/1509.05751\#page=17}{Agarwal et al.\ tree algorithm} concerns ordinary GH of the entire geometric realization of a metric tree. It is not a solution to the bijective graph problem. The construction below includes capacities and computes an actual vertex permutation.
+
+Write \(d_*(X,Y)\) for the minimum of \(\Delta\) in any one of the three models in Theorem 1. Thus \(d_*\) here is twice the corresponding distance. In particular, with all vertices of equal-order unit-edge trees and a bijection, \(d_*\) is exactly \(\delta_{D,(\infty)}\) of Breitung et al. All trees in this section are finite, unweighted, connected graphs with their vertex shortest-path metrics. Positive rational masses are allowed in the coupling case. A metric has doubling constant at most \(\lambda\) if every closed ball of radius \(r>0\) can be covered by at most \(\lambda\) closed balls of radius \(r/2\) in that metric.
+
+\textbf{Theorem 6 (capacitated tree comparison).} Suppose the two trees each have at most \(n\) vertices, and let \(\lambda\) bound the doubling constants of their vertex metrics. For each of the three models a deterministic polynomial-time algorithm produces a witness. Write \(\mu=d_*(X,Y)\) for the optimum. The output is exact when \(\mu=0\). Otherwise the distortion is at most
+\[
+ \min\{400\lambda\mu,\ 100\sqrt{n\mu}\}.                       \tag{10}
+\]
+In particular the multiplicative factor is \(O(\min\{\lambda,\sqrt n\})\) even if no doubling bound is supplied. The statement applies in particular to the bijective maximum distortion on equally many vertices. For fixed rational \(p>4\) it also gives the sublinear factor \(100 n^{1/2+2/p}\) for the entrywise \(\ell_p\) distance on bijections of \(n\) vertices, by the norm inequalities.
+
+We give a full proof because the role of masses and the adaptivity of the cuts matter. The conceptual parallel with the subspace flag argument of the PTG drafts is that equal-birth data alone fail to give the required joint identification. A correspondence with tightly controlled ancestor depths must induce the \emph{same} matching on every later descendant system. The residual freedom is exactly one signed flow across each edge of that matched system. No external arithmetic theorem is needed.
+
+\subsection{Rooting and protected cuts}
+
+Root \(X\) at an arbitrary vertex. Try all target roots, including a partner of the chosen vertex in an optimal witness. Write \(h(x)\) for distance from the root, and
+\[
+               c(x,z)=\frac{h(x)+h(z)-d(x,z)}{2}
+\]
+for the depth of the last common ancestor. On a trial of threshold \(t\ge\mu\), for the true root choice and all \((x,y),(z,w)\) of the optimal support,
+\[
+      |h(x)-h(y)|\le t,\qquad |c(x,z)-c(y,w)|\le 3t/2.          \tag{11}
+\]
+All distances are integral, so it suffices to try integer \(1\le t\le n\) and separately test zero. At zero, test rooted isomorphism by comparing the multisets of descendant types from the leaves up, including the vertex mass in the type for weighted inputs. This works because graph adjacency is distance one and a zero-distortion correspondence is an isometry.
+
+Fix an integer \(m\ge9t+1\), chosen below. Put \(H=m+4t\). In either tree mark the core \(C\) of vertices each having a descendant at distance at least \(m\). This core is empty or an ancestor-closed rooted subtree. Call its leaves and vertices with at least two children its events. The core is used only to \emph{locate} cuts. Every original vertex, including each short leaf, will have to be matched.
+
+At depth \(l\) inside a pair of subtrees rooted at depth \(l_0<l\), require the following exclusions in both subtrees.
+\[
+\begin{array}{ll}
+\text{No branching event}&\text{at depths in }[l-2t,l+2t],\\
+\text{No leaf event}&\text{at depths in }[l+3t,l+5t].
+\end{array}                                                       \tag{12}
+\]
+Select the active vertices at level \(l\) having a descendant at depth at least \(l+H\). These are anchors. Each anchor actually has a descendant of depth at least \(l+H+t\). In fact any vertex at level \(l\) with a descendant of depth at least \(l+H-t\) has one of depth at least \(l+H+t\). Otherwise, if \(z\) is a deepest descendant, the vertex \(m\) steps above \(z\) is a core leaf with depth in the second forbidden range. This uses deepest height, not merely a selected endpoint.
+
+\textbf{Lemma 7 (ancestor synchronization).} Suppose the two subtrees being compared are the full rooted trees or paired anchor subtrees from the preceding step, at depth \(l_0\). In the second case suppose true pairs whose source or target is in that subtree at depth at least \(l_0+H-t\) remain inside the corresponding subtree on the other side, and if both endpoints have depth at least \(l_0+H-t\), they are in matched anchor subtrees. Take \(l\ge l_0+2t\) satisfying (12). The active anchors admit a unique matching induced by the true relation restricted to pairs with both depths at least \(l+H-t\). Whenever either endpoint in such a pair is below an active anchor, its partner is below the corresponding anchor.
+
+Here and below “below” means descendant or equal. Only the statement for pairs with both endpoints above the depth threshold is needed in the recursion. In fact the proof yields the slightly stronger assertion for a single endpoint at depth \(l+H-t\), with the other at least \(l+H-2t\).
+
+\textbf{Proof.} Each active anchor contains a point of depth at least \(l+H+t\), giving a true pair with both depths at least \(l+H\). This holds in either direction. Compare this representative pair to any other pair having one endpoint of depth at least \(l+H-t\) and both of depth at least \(l+H-2t\). At the previous level both depths are at least \(l_0+H\), so the comparison is internal to the two subtrees. If the two source vertices have a common ancestor at level \(l\), while the targets have distinct ancestors there, then (11) forces the target last common ancestor to have depth in \([l-2t,l)\). Both downward branches from it contain vertices of the core, since the descendants have depth at least \(l+H-2t=l+m+2t\). Hence this is a forbidden branching event. Interchange the trees to rule out the reverse discrepancy. In particular the pairs with both depths at least \(l+H-t\) induce a bijection of active anchors, since both sides are covered. For a pair with only one endpoint reaching the threshold, compare it to the representative of the anchor of that endpoint. This proves the stronger assertion and supplies the induction hypothesis.\hfill\(\square\)
+
+\subsection{Existence of a short next step}
+
+At any pair of equal-depth anchors \(a,b\) at depth \(l_0\), or the two original roots at depth zero, use the first allowable integer
+\[
+                        l_0+2t\le l\le l_0+m-5t-2              \tag{13}
+\]
+in (12) for the two descendant subtrees. If none exists mark this state infeasible. This rule depends only on the pair being compared. It does not require the optimal relation to be known.
+
+\textbf{Lemma 8.} A next level always exists if either of the following conditions holds:
+\[
+                  m=30\lambda t
+       \qquad\text{or}\qquad m=\lceil5\sqrt{nt}\rceil+4t+1.
+\]
+
+\textbf{Proof.} The number of candidate integers is \(m-7t-1\). For the first choice, truncate each core below the given anchor at relative depth \(m-1\), keeping the vertices from relative depth 0 through \(m-1\). In a nonempty truncated core, take for each of its leaves an original descendant at distance \(m\). These points are at pairwise distances strictly larger than \(2m\) because the truncated leaves are incomparable. All belong to a ball of radius \(2m-1\) around the anchor. The doubling condition gives at most \(\lambda\) such leaves. The number of branch vertices is at most the number of leaves. All events relevant to (13) are at relative depths at most \(m-2\), hence any relevant core branch is also a branch of the truncated core. Any relevant leaf remains a leaf. Together the two subtrees exclude at most
+\[
+                 2\lambda(4t+1+2t+1)\le16\lambda t
+\]
+integer choices, strictly fewer than \(m-7t-1\).
+
+For the second choice use the entire core in each tree. Its leaves have disjoint descendant paths of length \(m\), thus there are at most \(n/m\) of them. The same counting gives at most \(16nt/m\) excluded choices. With \(q=\sqrt{t/n}\in(0,1]\), we have
+\[
+ \frac{m(m-7t-1)}{nt}\ge(5+4q)(5-3q)=25+5q-12q^2\ge18>16.       \tag{14}
+\]
+Hence fewer than \(m-7t-1\) choices are excluded.\hfill\(\square\)
+
+\subsection{Bags, quotas and a dynamic program}
+
+Temporarily fix the recursive choices of matches of active anchors. These form two rooted skeletons with matched vertices at equal depths. Each root starts at depth zero, even when its core is empty. At a nonroot anchor \(a\) of depth \(l_0\), set \(T_a=l_0+H\), and set \(T_{\rm root}=0\). Write \(S_a\) for all descendants of \(a\) at depth at least \(T_a\), including \(a\) itself if applicable. In a state at paired anchors \(a,b\), let \(l\) be the chosen next level. The bag of \(a\) comprises exactly the vertices of \(S_a\) of depth strictly below \(l+H\). Its complement inside \(S_a\) is the disjoint union of \(S_{a'}\) over the active children at level \(l\). The bag of \(b\) is defined the same way. No child is created in a tree beyond its height. The bags partition the full original vertex set. Each bag contains a vertex because the paths reach depth \(T_a\) and \(l>l_0\).
+
+A true pair can join only corresponding or adjacent bags in the common skeleton. At a current cut, if both depths reach \(l+H\), Lemma 7 assigns them to the same matched child state. If one reaches it and the other does not, the deeper one has depth less than \(l+H+t\), so cannot reach the \emph{next} cut in its new subtree, which is at least \(2t\) deeper. They therefore join adjacent bags. Applying this reasoning recursively from the root proves the claim. The actual choice of the next cut for a matched pair can depend on that pair.
+
+\textbf{Lemma 9 (flow criterion).} Given a matched skeleton, let \(w_a,w'_a\) be the two masses of a bag, using unit mass per vertex in the bijective case. Let
+\[
+                  D_a=\operatorname{mass}(S_a)-\operatorname{mass}(S'_a).
+\]
+There is a matching of all masses joining corresponding and adjacent bags precisely if \(D_{\rm root}=0\) and, at every node,
+\[
+                D_a^+ + \sum_{j\text{ child of }a}D_j^- \le w_a.  \tag{15}
+\]
+Here \(v^+=\max(v,0)\) and \(v^-=\max(-v,0)\).
+
+\textbf{Proof.} On the cut above \(a\), the net outward flow must be \(D_a\). Its only crossing edges are between \(a\) and its parent. The minimum outward expenditure at \(a\) is therefore the left side of (15). Conversely put exactly this net flow on each edge, directed according to the sign. The corresponding minimal incoming expenditure at \(a\) is \(D_a^-+\sum_{j}D_j^+\), and the two remaining masses agree because
+\[
+                           D_a=w_a-w'_a+\sum_j D_j.
+\]
+Assign these balances within the common bag. Any bag-level flow can be refined to point pairs, since all edges between each permitted pair of bags are allowed. Unit masses yield integer flows and a bijection by assigning distinct points to the allotted slots.\hfill\(\square\)
+
+Now compute a table on \emph{all} equal-depth pairs \(a,b\) in the two trees, retaining only active pairs and the root pair. Process from greatest depth upwards. The chosen next level determines both bags and both lists of children. The states for potential child pairs are already evaluated. Retain only feasible pairs. To make a state feasible one needs a perfect matching of the child lists for which the sum of the costs \(D_j^-\) is at most \(w_a-D_a^+\). The value of \(D_j\) for a proposed child pair is known independently of the later choices, since it uses all the mass above the child threshold inside its subtree. Therefore a minimum-cost bipartite matching decides feasibility. No hidden choices of subtree matchings remain to be compared between different parents. Keep the choices and recover point pairs by Lemma 9. In the correspondence case ignore all masses and use perfect matching only on the active children. Pair each bag by its full Cartesian product with the opposite bag. This covers both trees because every bag is nonempty.
+
+\textbf{Lemma 10 (distortion of the output).} Every output has distortion at most \(12m+16t\). If the first and final offsets in (13) are retained, the more precise bound \(12m-24t-16\) holds whenever a next choice can be made at every visited state.
+
+\textbf{Proof.} Put \(R=m-5t-2\), the upper bound on the length of a skeleton edge. The distance of a point to its anchor is at most \(H+R\). For any two anchors the two corresponding distances differ by at most \(2R\). Indeed in the ancestor case they agree exactly. Otherwise, the two last common ancestors are between the last shared anchor depth and the next cut below it, an interval of length at most \(R\). A target of a point of bag \(a\) lies at distance at most \(H+2R\) from the target anchor paired to \(a\), also when the target is in an adjacent bag. Two applications of the triangle inequality bound pairwise distortion by
+\[
+                  2(H+R)+2R+2(H+2R)=4H+8R=12m-24t-16.
+\]
+This is no greater than the first stated bound.\hfill\(\square\)
+
+\textbf{Completion of the proof of Theorem 6.} Try every root partner, \(1\le t\le n\), and \(9t+1\le m\le30nt\), retaining the least realized distortion. The enumeration is polynomial. Each state uses rooted tree counts and a bipartite minimum-cost assignment on lists of at most \(n\) children. In the coupling version all costs can be made integral by clearing denominators as in Section 1.6. Equations (11)--(13) guarantee successful choices with the true partner of the root and \(t=\mu\). In particular the true matching of children proves feasibility at the root by induction and Lemma 9. For \(m=30\lambda t\), Lemma 10 gives at most \(360\lambda t\). For \(m=\lceil5\sqrt{nt}\rceil+4t+1\), the bound is at most \(60\sqrt{nt}+24t+8\le92\sqrt{nt}\) since \(1\le t\le n\). This proves (10) with room to spare. For the entrywise \(\ell_p\) assertion use
+\[
+ \|A\|_{\max}\le\left(\sum_{ij}|A_{ij}|^p\right)^{1/p}
+                            \le n^{2/p}\|A\|_{\max}
+\]
+for the discrepancy matrix of each permutation. This last calculation concerns the entrywise norm, not the induced operator norm.\hfill\(\square\)
+
+\textbf{Refinements.} The argument is local along the two candidate subtrees. For each subtree at most the number of leaves of its core truncated at depth \(m-1\) controls the number of unavailable next choices. It is therefore enough to have this bound on one side, provided one controls packing on the other through the witness. For example, a set of points in a target ball of radius \(2m-1\) at pairwise distances strictly greater than \(2m\) has chosen source partners at pairwise distances greater than \(2m-t\), in a ball of radius at most \(2m+t\) about a partner of the ball center. Two applications of doubling on the first tree suffice to bound this number by \(\lambda_X^2\), as \(m\ge9t+1\). The proof then gives an \(O(\lambda_X^2)\)-approximation with only the first doubling bound.
+
+\textbf{Scope.} Equation (10) is sublinear as a multiplicative bound because every positive optimum on these graphs is an integer at least one. It is compatible with the additive inapproximability of \href{https://arxiv.org/pdf/2610.16926v1\#page=3}{Breitung et al., Theorem 1}, since \(\sqrt{n\mu}\) can be linear when \(\mu\) is large. The theorem does not follow from the usual barycentric introduction of points on edges. All matching and flow assertions here concern \emph{all original vertices} with their original cardinalities. The proof does not assume every correspondence refines to a bijection.
+
+\section{Arbitrary factors already at doubling constant two}
+
+Here a negative result complements the preceding positive ones. It illustrates a precise obstruction to transferring a multiplicative metric embedding theorem to a maximum \emph{additive} distortion problem. One can make each input individually almost planar and almost a tree submetric while preserving a large, hard cost of jointly matching the two metric tables.
+
+\textbf{Theorem 11 (independent reduction using a cited promise theorem).} Fix \(0<\varepsilon<1\) and \(0<\alpha<1\). For every fixed approximation factor \(A\ge1\), approximating any one of \(d_{GH},d_{GH}^{\rm bij},GW_\infty\) to a two-sided factor \(A\) is NP-hard on the following common class of equal-size inputs. Both spaces have the same \(N\) labels and uniform masses.
+
+\begin{enumerate}
+\item All positive distances are integers. Each space has doubling constant exactly two, and each is simultaneously an exact \(\ell_1\) metric and a rational Euclidean metric. The Euclidean realization can use just \(0,1/2\) coordinates in polynomial, growing dimension.
+\item Both spaces admit embeddings into the \emph{same} finite subset of a line with distortion at most \(1+\varepsilon\). They also admit embeddings into the same finite ultrametric with distortion at most \(1+\varepsilon\), hence into the leaves of one common weighted tree. In fact the relative error to the common ultrametric can be made at most \(N^{-b}\) for any preassigned positive integer \(b\).
+\item All labelled distance-matrix laws from at most \(N^\alpha\) uniform samples agree. This holds with or without replacement and with any one prescribed first point fixed. Every individual point's distance multiset is the same in the two inputs.
+\item The two spaces have objectwise homotopy equivalent Rips and degree-Rips diagrams, via natural transformations to one common diagram. All positive homology vanishes.
+\end{enumerate}
+
+The exact distances of the three types in the statement agree on every pair constructed. The result concerns metrics \emph{near} line and tree metrics. Exact planarity would be incompatible with the polynomial approximation in Section 1 unless \(\mathrm{P}=\mathrm{NP}\). Exact restriction from a tree is not asserted.
+
+\subsection{A binary hierarchy and a circular shift}
+
+Use the graph promise theorem of \href{https://arxiv.org/pdf/1904.03214v2\#page=9}{Krokhin and Opr\v{s}al, Theorem 3.1}. For any fixed nonbipartite three-colourable \(H\), it is NP-hard to distinguish \(G\to H\) from \(G\nrightarrow K_3\). Choose a fixed integer \(g>A^2\), \(g\ge2\), and \(m=2^l\ge6g\). For \(a\in\mathbb{Z}/m\) let \(|a|_m\) denote cyclic distance to zero. Set
+\[
+ F_\pi(a)=\min\{g, |a-\pi m/2|_m\},\qquad \pi\in\{0,1\}.
+\]
+For integers \(j=0,\ldots,g-1\) let \(H_j\) have residues as vertices and allow steps with \(F_1\le j\). For an input simple graph \(G\) put
+\[
+            \Delta_G=\min\bigl(\{j\in\{0,\ldots,g-1\}:G\to H_j\}
+                                          \cup\{g\}\bigr).
+\]
+This modifies \textit{PTG R1, Paper 14, Section 4}. The change to a binary cyclic group matters for doubling. We have
+\[
+ |F_\pi(a)-F_{1-\pi}(a+u)|\le j
+                   \qquad\text{when } F_1(u)\le j<g                 \tag{16}
+\]
+by translation invariance and the triangle inequality on the cycle. Every \(H_j\) is three-colourable by splitting the residues into three consecutive blocks as equally as possible. Indeed the distance on the cycle between allowed neighbours is at least \(m/2-g+1>\lceil m/3\rceil-1\). The graph \(H_1\) is nonbipartite. Its step \(m/2-1\) is odd and generates the cycle of order \(m\). Going \(m/2\) such steps, an even number, reaches the antipode, which is also a neighbour of the initial vertex. Use \(H=H_1\) in the external theorem. Adjoin a disjoint copy of \(H_1\) to the input to ensure that it never maps to the bipartite \(H_0\). Both promise cases are unchanged, and \(\Delta_G\) is exactly 1 or \(g\) in the respective cases.
+
+Fix an integer \(q\ge3\). Replace each graph edge by a path of \(2q+1\) edges, marking the middle edge as a constraint and all others as equality edges. For each original vertex add a separate pendant path of \(q\) equality edges ending at a terminal. Call the vertices in this enlarged graph positions. Number them \(1,\dots,s\). At each position \(v\) put two layers \(\sigma=0,1\) with \(m\) points each, labelled \(a\in\mathbb{Z}/m\). Also add a single guard at each position. There are \(N=(2m+1)s\) points.
+
+Choose an integer \(B\ge100/\varepsilon\). Build a rooted binary hierarchy. Every internal node receives a positive integer height. A leaf has height zero. Let \(U\) denote the ultrametric in which distinct leaves have distance the height of their last common ancestor.
+
+\begin{itemize}
+\item At position \(v\), the guard and the set of all \(2m\) main points are the two children of a node of height \(D_v=(2s+v)B^{l+1}\). The two layers are the children of a node of height \(D_v/B\). Inside each layer read the \(l\) digits of \(a\) from the least significant bit to the most significant. If \(r\) is the first differing digit starting at one, use distance \(B^{l-r}\). At a terminal only, double all intra-layer distances for layer one. Addition of any residue preserves the first-differing digit.
+\item On the \(s\) positions build a balanced binary tree by splitting each list in halves, of height in edges at most \(\lceil\log_2 s\rceil\). If an internal node's longest downward path to a position has \(k\) edges, set its height to \(D_{\max}B^k\). Select the guard of the first position in its left child as the guard of this outer node. A guard can serve more than one node. There is no additional child.
+\item Each child height is at most the parent height divided by \(B\). All distances across positions exceed all within-position distances. The largest height \(U_{\max}\) is polynomial in \(s\) for fixed \(l,B\).
+\end{itemize}
+
+Choose a common integer scale \(L\) so large that
+\[
+ L\ge100Ng(U_{\max}+1),\qquad
+                 L\ge 100 g N^b/\varepsilon.                   \tag{17}
+\]
+This has polynomial magnitude for fixed parameters. For \(\theta=0,1\), prescribe the two distance tables by \(d_\theta=L U-f_\theta\), with these symmetric nonnegative deductions.
+
+\begin{itemize}
+\item If the last common ancestor is an outer node and one of the points is its selected guard, deduct \(g\). In particular no guard deduction is made within a position.
+\item For main points on an equality edge deduct \(g\) exactly when both layer and residue coincide.
+\item For main points \((v,\sigma,a),(u,\tau,b')\) across a constraint edge deduct \(F_{(\theta+\sigma+\tau)\bmod 2}(b'-a)\).
+\item All remaining deductions are zero. Diagonal entries are zero.
+\end{itemize}
+
+The rules are unambiguous because equality and constraint edges are disjoint and no main point is a guard. On a guard pair apply the deduction only once. The triangle inequality for distinct points follows since the slack of \(LU\) is at least \(L\), and the deductions lie in \([0,g]\). All positive distances are at least \(L-g\).
+
+\subsection{Exact optimal distortion}
+
+\textbf{Lemma 12.} The least distortion of a correspondence, of a bijection and of a support of an equal-mass coupling is exactly \(\Delta_G\).
+
+\textbf{Proof.} The identity always costs at most \(g\). For a graph homomorphism to \(H_j\), translate the residue at each original vertex, its attached path, and its side of each subdivided path by the corresponding vertex label. Leave layers and guards unchanged. This is an isometry for \(U\) and respects all equality edges. Equation (16) shows that every constraint discrepancy is at most \(j\). These bijections witness all three upper bounds.
+
+In reverse, a correspondence of distortion less than \(g\) must be a bijection since the minimum positive distances exceed \(g\). The distance between two leaves determines their value of \(U\) even allowing a perturbation less than \(g\), because different values of \(U\) differ by at least one, and \(L>2g\). Thus the bijection preserves \(U\) exactly. The nontrivial components under distances \(U\le D_{\max}\) are the individual positions. Their diameters \(D_v\) are distinct, so every position is fixed setwise. The guard is the singleton child of its position. The two layers are the two nonempty components for \(U<D_v/B\) on its main points. Terminal layers cannot be exchanged because their diameters differ. Across an equality edge, the matching of equal labels must be preserved, as the two possible deductions differ by \(g\). Following the terminal paths fixes layer zero throughout all positions, and the point \((v,0,0)\) at each original vertex goes to \((v,0,a_v)\) with that residue propagated along every incident chain of equality edges. For the central edge associated to \(uv\), the two layer-zero, residue-zero points have deduction \(F_0(0)=0\) on side zero. Their images have deduction \(F_1(a_u-a_v)\) on side one. Hence the maximum of these discrepancies is an integer at most \(g-1\), and supplies a homomorphism to the corresponding \(H_j\). This proves the lower bound for every correspondence. A coupling support is a correspondence and each bijection supports a uniform coupling.\hfill\(\square\)
+
+\subsection{The geometry of the input tables}
+
+\textbf{Doubling.} In either metric consider any ball meeting at least two points. Take the minimal hierarchical node containing it, of unscaled height \(h\). Some point of the ball lies in a different child from the center, so its radius is at least \(Lh-g\). Each child has diameter at most \(Lh/B \le (Lh-g)/2\) in the actual metric. Pick a point of the ball in each child it meets. Half-radius balls about these at most two points cover the ball. A ball of radius equal to the least positive distance containing both ends of a nearest pair cannot be covered by one half-radius ball.
+
+\textbf{A shared line approximation.} At each internal node of height \(h\), place one child center at the node's center and the other \(Lh\) units to its right on the real line. Iterate from the root. For any two leaves whose common height is \(h\), their line distance is within \(2Lh/(B-1)\) of \(Lh\), since the subsequent displacements on either side sum to at most \(Lh/(B-1)\). Thus both input metrics embed into this same subset of the line with distortion at most
+\[
+ \frac{1+2/(B-1)}{(1-2/(B-1))(1-g/L)}\le1+\varepsilon.
+\]
+Likewise \(LU\) itself approximates each distance with relative error at most \(g/(L-g)\le N^{-b}\). Replace every hierarchy edge from parent to child by a tree edge of length half the height drop in \(LU\). The induced leaf distances equal \(LU\).
+
+\textbf{Exact cut and Euclidean realizations.} Write \(\delta_A\) for the cut semimetric of \(A\). For \(k=1,2\) the powers here are \emph{entrywise}, and \(S^k=(LU)^k\) is an ultrametric. The preceding tree representation writes \(S^k\) as a positive weighted sum of cuts, with singleton weights at least \(L^k/2\). Put \(e_{ij}=S^k_{ij}-d_{\theta,ij}^k\). The nonnegative values \(e_{ij}\) are bounded by \(g\) when \(k=1\), and by \(2LU_{\max}g\) when \(k=2\). For each pair \(i<j\), add
+\[
+              \frac{e_{ij}}{2}
+                 \left(\delta_{\{i,j\}}-\delta_{\{i\}}-\delta_{\{j\}}\right).
+\]
+This subtracts \(e_{ij}\) only from that pair. By (17) the resulting weights are still nonnegative. The case \(k=1\) proves exact \(\ell_1\) embeddability. For \(k=2\), realize a cut of weight \(w\) by \(4w\) copies of its indicator divided by two. All weights are half-integral, and their total is polynomial in the instance size for fixed parameters. This gives an exact rational Euclidean realization of \(d_\theta\), since squared Euclidean differences recover the second entrywise powers. The same proof gives nonnegative cut decompositions for higher fixed integer powers by increasing (17).
+
+The relevance of the OpenAI graph embedding programme is a boundary condition here. \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/089.md}{Family 089, formal scope} concerns multiplicative embeddings of planar or bounded-treewidth graph shortest-path metrics into \(L_1\). A multiplicative guarantee on each space individually is insufficient to estimate a small additive distortion \emph{between} them. Here the embeddings in \(L_1\) are even exact, and both spaces admit the same tree approximation with arbitrarily small relative error, while the optimum remains hard to determine within a prescribed factor. This is an independent obstruction to that proposed use of an embedding theorem. It does not prove a complexity lower bound for the restricted graph classes of family 089.
+
+\subsection{Which observations remain equal?}
+
+Condition on the positions, guard occurrences and their order in a labelled sample of size at most \(q\). Because each original edge has been replaced by \(2q+1\) edges, the positions touched induce a forest. No connected component meeting a terminal can include a constraint edge. Choose a bit at each seen position, equal across equality edges and opposite across constraint edges. Prescribe the bit zero at each terminal and at the position of a fixed first sample if required. A component with a terminal admits the constant zero choice. Other components use tree propagation. Choose the bits deterministically from the position record and the specified root alone.
+
+Flip layers at the seen positions according to these bits. Keep residue labels and guards fixed. All internal distances are preserved, because any position that flips has two identical layers. Equalities are preserved, and the one bit change across each constraint edge cancels the change of \(\theta\). The map preserves every coincidence and every distance in the sample. It is an involution on the label choices of this record, proving equality of laws with or without replacement. In particular the distance multiset at each point agrees. Within each layer at any fixed position all residues have the same distance multiset even on one fixed side, by translation of all residue labels together. If \(b_0=|V(G)|+|E(G)|\), then \(N=O_g(b_0 q)\). Set \(q=b_0^J\) with fixed integer \(J>\alpha/(1-\alpha)\), padding finitely many small graphs by disjoint edges as needed. Then \(q\ge N^\alpha\).
+
+For an outer node of height \(h\), the first cross-child edges are present at threshold \(Lh-g\). This is the threshold at which the guard is joined to every other point below the node. Below it there are no cross-child edges. For an inner node all cross-child distances are identical, without deductions. These merger times strictly decrease on descending through the hierarchy, by (17). Thus at any threshold the components in the distance graph are the same in both inputs. Each is either a clique or a cone with a universal vertex. For degree-Rips use degrees in the full distance graph before selecting a minimum degree \(\kappa\). In each such component the universal vertex is retained as soon as any vertex qualifies. The induced complex is then contractible, and the criterion for being nonempty is exactly that the component size exceed \(\kappa\). The projection onto the discrete set of qualifying components is a natural objectwise homotopy equivalence for each diagram, since these components merge consistently under increasing distance and decreasing degree constraints. This proves the last property of Theorem 11. Together with Lemma 12 and the cited promise theorem it proves Theorem 11.
+
+\section{All vertices of connected unweighted graphs of maximum degree three}
+
+The distinction between full graph metrics and submetrics in \href{https://arxiv.org/pdf/2610.16926v1\#page=8}{Breitung et al., Section 3} can also be addressed directly. Subdividing a weighted complete graph and retaining the old vertices as marked points would be insufficient. The following argument treats \emph{all} subdivision vertices, with their new masses, and also treats the continuous graphs.
+
+\textbf{Theorem 13 (independent reduction).} Approximating maximum distortion of a bijection of all vertices of two connected simple unweighted graphs within any fixed multiplicative factor is NP-hard, even for 3-regular graphs. The same statement holds for ordinary GH and uniform \(GW_\infty\) of all vertices. For continuous unit-edge realizations the ordinary GH statement holds for maximum degree three. These graphs need not be planar or trees. The finite-metric input of Section 3 has a low doubling constant. No uniform doubling assertion is made for the graphs in this section.
+
+\subsection{Filling every edge}
+
+Use the two tables \(d_0,d_1\) of Theorem 11, on a label set of size \(N\ge4\). Use a fixed \(g\) with \(g>400A^2\) for the desired factor \(A\). Their minimum positive distance is greater than \(100g\), their entries are polynomially bounded integers for fixed parameters, and all corresponding rows have equal distance sums. The bijection produced by a yes colouring pairs rows of equal sums in addition to having distortion at most one, as observed in Section 3.4.
+
+Make \(N\) disjoint copies of the same full rooted binary tree with \(N-1\) leaves and two children at each nonleaf. Use the leaves of copy \(i\) as ports indexed by \(j\ne i\). Let \(a\) be its diameter, and put \(B=20(a+1)\). In graph \(\mathcal{G}_\theta\), for every unordered pair \(i,j\), join the corresponding two ports by an internally disjoint path of length
+\[
+                            2B\,d_\theta(i,j)+1.                \tag{18}
+\]
+All edges have length one. Call the binary tree copies cores. Both graphs are connected, of maximum degree three and minimum degree two. They have equal order by the equality of all row sums. For any points in cores \(i,j\), including interior points of core edges in the continuous version, their distance lies in
+\[
+                   [\,2B\,d_\theta(i,j),\ 2B\,d_\theta(i,j)+2a+1\,].
+                                                                    \tag{19}
+\]
+Use the direct path for the upper bound. For the lower bound any path gives a walk of whole connectors between successive cores, whose costs dominate the original table by triangle inequality. For \(i=j\) the same bounds hold.
+
+\subsection{The upper bound includes every vertex}
+
+Let \(\pi\) denote the row-sum preserving bijection from a yes instance. Match the binary tree cores by rooted tree isomorphisms from copy \(i\) to copy \(\pi i\), with no need to respect the port labels.
+
+For each connector between \(i,j\) divide the noncore vertices into the two halves of \(B\,d_\theta(i,j)\) points nearest each endpoint. Match each half as far as it goes to the corresponding half at the opposite graph, starting at the middle and proceeding outwards. At most \(B\) points are left over on one side of any comparison of halves. Every leftover point is within \(B\) of its own endpoint. For each core the total number of incident half-vertices is the same on the two sides by the matched row sums. Thus the leftovers can all be paired arbitrarily at their own corresponding cores. This is a bijection.
+
+To check distances, temporarily replace each leftover vertex by its own port and keep all other vertices unchanged, on both sides of the bijection. The triangle inequality contributes at most \(4B\) in total for restoring the original pair on each graph. A matched interior point retained in the middle of a connector changes each of its two distances \emph{along that connector} to the corresponding endpoint by at most \(B\), because the two lengths differ by at most \(2B\) and the middle positions align. Distances between two such points on the same connector are computed by taking the minimum of their direct separation and the costs via endpoints. On different connectors only the latter options occur. For core points there is just one endpoint option, with zero additional cost. By (19), corresponding endpoint-to-endpoint costs change by at most \(2B+2a+1\), including when a port is replaced by a different point in the corresponding core. Direct separations on the same connector change by at most \(2B\). Taking minima proves total distortion at most
+\[
+                  4B+2B+(2B+2a+1)<9B.
+\]
+For continuous graphs pair corresponding connectors by linear parametrization and take the full relation within corresponding cores. Each in-connector segment then changes by at most \(2B\). The same minimum argument bounds distortion by \(6B+2a+1<9B\), including endpoints with several partners.
+
+\subsection{Any small correspondence must recognize the cores}
+
+Suppose there is a correspondence of distortion \(s<Bg/10\). For each source core choose its root \(r_i\) and a partner \(r_i'\). Put \(T=4(s+a+1)\), an integer in the graph-vertex case. Choose three distinct incident connectors and on each the point \(T\) edges from its own source port. In the continuous version take the point at that arclength. These three points are at distance at most \(T+a\) from the root, and pairwise at distance at least \(2T\). Indeed each incident connector has length greater than \(4T\), and reaching a port costs at least \(T\) from the chosen point.
+
+If \(r_i'\) were farther than \(T+a+s\) from every target core, its ball of radius \(T+a+s\) would be contained in an interval of one connector of length at most \(2(T+a+s)\). The three partner points lie in this ball and are pairwise separated by at least \(2T-s>T+a+s\), impossible even when distances are bounded above by their interval separations. Hence some target core's root is within
+\[
+                 R=T+2a+s=5s+6a+4
+\]
+of \(r_i'\). Distinct source roots must supply distinct target cores because by (19) they are separated by much more than \(2R+s\). This gives a permutation of the original \(N\) labels. Again by (19) it has distortion at most
+\[
+               \frac{2R+s+2(2a+1)}{2B}
+                  =\frac{11s+16a+10}{2B}<g.
+\]
+The last inequality uses \(B=20(a+1),\ s<Bg/10,\ g\ge2\). Lemma 12 now excludes the no case.
+
+\subsection{Cubic graphs}
+
+In the discrete version attach a fresh copy of \(K_4\) with one edge subdivided to every vertex of degree two, joining the subdivision vertex to the old vertex by one bridge. This makes every degree three and preserves simplicity and connectivity. The yes bijection of Section 4.2 preserves all original degrees, so it extends by the corresponding attachment isomorphisms. Every added vertex lies at distance at most three from its original vertex. Old distances have not changed. Hence the yes distortion is at most \(9B+12\). Projecting any correspondence back onto original vertices gives a correspondence of distortion at most the given one plus 12, so the no distortion is at least \(Bg/10-12\). The number of degree-two vertices agrees between the two sides, independently of the yes promise, by (18) and the equal row sums. With \(g>400A^2\) and \(B\ge20\), the no bound exceeds \(A^2\) times the yes bound. All costs and sizes are polynomial for fixed \(A\), proving Theorem 13.
+
+\section{Real trees and sparse finite observations}
+
+We separate two further models. A \emph{geometric tree} includes all the points on its edges, with intrinsic shortest-path distance. A \emph{sampled tree} retains just a specified finite subset with the induced metric. The latter may include all vertices, only the leaves, or arbitrary marked points. Neither model is the same as the unit-edge vertex problem in Section 2.
+
+\textbf{Theorem 14.} Let \(T_1,T_2\) be finite trees with positive rational edge lengths. Write \(\Lambda\) for the larger of the doubling constants of their \textbf{continuous geometric realizations}. Then deterministic polynomial-time \(O(\Lambda)\)-approximation algorithms exist for
+
+\begin{itemize}
+\item ordinary GH of the two geometric trees, with a finitely described correspondence,
+\item ordinary GH, the equal-size bijective variant or \(GW_\infty\) of the sampled trees with rational sample positions on the edges and positive rational masses in the weighted case.
+\end{itemize}
+
+The algorithm needs no bound on the ratio of lengths of different edges. The sampling assertion allows a minimal spanning subtree as the underlying tree. In general the doubling constant of the sample alone need not control that of this subtree. Theorem 14 does not give a universal constant for all trees.
+
+\textbf{Proof.} We detail the adjustments to Section 2. For a sampled tree, replace its ambient tree by the union of its sample-to-sample arcs, retaining all branching and sample points as vertices, and suppress redundant degree-two vertices. Every geometric leaf is then a sample. If working with the original \(\Lambda\), the packing argument below uses the original ambient balls, so monotonicity of doubling constants under subspaces is unnecessary. Root at a source sample and try every target sample as partner.
+
+For the continuous case root each tree at its center, the midpoint of a diameter, splitting the containing edge if needed. Every point has eccentricity equal to its depth \(h\) plus half the diameter. Indeed if a point projects at \(z\) to a diameter, the distances to its endpoints give exactly this maximum value, and all points are within half the diameter of its midpoint by maximality of the diameter. In a correspondence of distortion at most \(t\), eccentricities differ by at most \(t\) and diameters by at most \(t\). Thus the height discrepancy is at most \(3t/2\), and the last common ancestor discrepancy at most \(2t\). For sampled trees the true root choice gives (11).
+
+For \(t>0\) use units \(\tau=t\) for the sampled case and \(\tau=2t\) for the continuous case. In both models heights differ by at most one unit and last common ancestor depths by at most two units. Let \(k\) be a positive integer trial and \(m=30k,\ H=m+4\) in these units. In the geometric tree the core is now the closed set of points with a descendant at distance at least \(m\). It is an ancestor-closed finite tree or empty. It can be computed by trimming each final branch using its deepest descendant. Only the polynomial number of leaves and branch points of this core are used.
+
+First use the same steps (12)--(13) with integer \(l_0,l\) in these units and \(t\) there replaced by one. Event depths may now be nonintegral. The witness in the proof of Lemma 7 is a geometrical point exactly \(m\) above a deepest leaf. If two depths are at least \(l+H-2\), no ambiguity at the level \(l\) can arise from a last common ancestor shift by at most two. A discrepancy of ancestor classes would still produce a branching event in the first forbidden range. At most five integers and three integers are forbidden by each branch or leaf respectively. The truncated core used in Lemma 8 has at most \(\Lambda\) leaves, by the same packing at radius \(2m-1\) along the continuous edges. This also holds if a required descendant is an interior point of an edge. It has at most the total number of leaves of the original tree as well. Thus \(k\) need only be tried from 1 to the larger number of leaves (or one if both trees are points).
+
+\textbf{Long intervals.} Unit-by-unit descent would be pseudopolynomial. Keep a fixed list of all critical depths on both trees, consisting of their original vertices, marked points, roots, and the core leaves and branching points. For a state at depth \(l_0\), let \(L_0\) be the next depth in this global list *at or above the number \(l_0\)*, allowing equality. If \(L_0-l_0>10m\), replace the usual step by a jump to
+\[
+                              l=\lfloor L_0-3m\rfloor.           \tag{20}
+\]
+The two current anchors are then interiors of unbranched arcs. In each subtree there is a unique anchor at \(l\), active because the path continues at least to \(L_0\). The two exclusions hold, and there is no critical event up to \(l+H\). If there is no further critical depth, a visited active state cannot exist, since each anchor has a deepest leaf beyond it. In all other states use the short steps. This deterministic rule needs only polynomially many levels. A short-step parent has a critical depth within \(10m\), and every child produced by a short step is then within \(11m\) of one. A long jump ends within \(3m+1\) of a critical depth. Hence apart from zero, each possible state depth belongs to a list of \(O(m)\) integers per critical depth. At each such level the finite list of candidate anchors comes from intersecting the actual tree edges with the level. Sort these levels in descending order for the dynamic program, discarding unreachable states as necessary. All comparisons use rational numbers with polynomial bit length.
+
+\textbf{Sampled trees.} At (20) both parent bags have zero sample mass. No positive mass can travel across that edge between adjacent bags. For the bijective or coupling versions, equation (15) and its proof still apply, allowing zero-mass bags. For ordinary correspondences one requires that each nonempty bag have a nonempty opposite bag at the same or adjacent node, in both directions. This condition is necessary for true pairs by the same depth comparison, and sufficient by using full products of corresponding or adjacent nonempty bags. For the dynamic program, pass two bits saying whether the two parent bags are nonempty. At a given pair its own two bag-nonemptiness bits are fixed by the level rule. Child feasibility is tested with these current bits as their two parent bits. Either all the current coverage requirements are already met, or one or two specified coverage conditions must be supplied by children. Enumerate at most two witnessing child pairs, allowing coincidence, and test the remaining child matching. The enumeration is polynomial. All edges crossing which a pair could be assigned have short length, and only short steps can split into several children. For any nonempty bag its points are within \(H+m\) of the anchor. This proves Lemma 10's bound \(4H+8m\) in units of \(\tau\), also when some unused edges are long. The optimum must occur among the pair-distance differences on the samples, so try them as thresholds. Zero isometry for weighted sample data can be tested by isomorphism of the two minimal geometric trees marked at the sample positions with their masses. Equality of a finite sample metric determines the spanned labelled tree, as justified below.
+
+\textbf{Continuous trees.} All bags are nonempty. Use only child matchings and no mass checks. Pair short-step bags by full Cartesian product, and pair the two long-step parent bags by equal height along the unbranched arcs. The result is a finite description using subtrees cut by intervals and affine maps on the long pieces. Heights of matched points differ by at most \(H+m\). Last common ancestors in distinct incomparable bags differ in height by at most \(m\) because a splitting step is short. If the two bags coincide or one lies below the other, and the earlier bag uses a short step, the two last common ancestors lie between the common earlier anchor and height at most \(H+m\) above it. If the earlier step is long, this part of the tree is a single arc, so the last common ancestor is simply the earlier point, and the heights agree exactly (use the smaller height if the points are in the same long bag). Thus all pairwise discrepancies are at most \(4(H+m)\tau\).
+
+\textbf{Positive threshold list for the continuous case.} Take a common denominator \(Q\) of the original lengths, of polynomial bit size. The zero test uses weighted tree isomorphism after suppressing unmarked degree-two vertices and rooting at the centers. To justify it and the analogous sampled test, an isometry of generating labels (all leaves suffice) extends uniquely to the spanned real tree. Every point is on a segment between such labels. Its distances to any third label are determined by its position on that segment, because the third label projects to a point whose two distances to the ends are given by the three-point formula. The extension thus preserves all distances to labels and is well defined. The supremum of absolute differences of distances to the labels equals the distance between any two points, by taking a leaf on the continuation of their segment, or the endpoint itself when it is a leaf. This proves distance preservation and surjectivity follows from the spanning property.
+
+Unless the two geometric trees are isometric, their optimal distortion is at least \(1/(5Q)\). Indeed suppose a correspondence has positive distortion \(s<1/(5Q)\). For a leaf \(x\) and a partner \(y\), some target leaf is within \(2s\) of \(y\). Otherwise there are two points in opposite directions from \(y\) at distance \(2s\), at mutual distance \(4s\). Their partners are at distances in \([s,3s]\) from \(x\), all within its first edge, hence only \(2s\) apart at most, impossible. Different leaves cannot be assigned to the same leaf since their separation is at least \(1/Q>5s\). The two injections of leaf sets establish equality of cardinalities and hence this assignment is bijective. The paired leaf distances differ by at most \(5s<1/Q\), so coincide. This would give a full isometry by the preceding argument. The case of a one-point tree can be handled directly by diameters.
+
+One may now try dyadic multiples of \(1/(5Q)\) up to the first larger than the maximum diameter. The first feasible bound in this list is at most a factor two above the optimum, using compactness of optimal correspondences or a limit from above. At each successful trial the guarantee \(4(H+m)\tau\) is known, so one can minimize the guarantee over successful trials. The number of thresholds is polynomial in binary length. This proves Theorem 14.\hfill\(\square\)
+
+\textbf{Comparison with doubling alone.} In this proof we used descendants at distance exactly \(m\), even on edges containing no sample. A sparse sample's doubling constant need not bound the doubling constant of its geometric hull. For example, a star with exponentially increasing leaf distances has a bounded-doubling leaf metric but arbitrarily many equal-length directions near the center. No argument here replaces the continuous doubling bound by sample doubling on arbitrary weighted hulls.
+\section{Angular distance on the unit two-sphere}
+
+Here is a distinct instance of the planar argument that makes the role of the ordering precise. It applies to a curved surface without a preferred global longitudinal direction. We also give a partial result in Euclidean dimension three.
+
+\textbf{Theorem 15.} For nonempty finite subsets of \(S^2\subset\mathbb{R}^3\) with angular distance \(\alpha(x,z)=\arccos\langle x,z\rangle\), ordinary GH, the bijective variant and \(GW_\infty\) with positive rational masses each admit a polynomial-time factor \(3000\) witness algorithm. For rational unit vectors the witnesses can be obtained using only algebraic comparisons and rational linear programming, even though angular distances need not be algebraic.
+
+\textbf{Proof.} For a relation measure the maximum discrepancy for both chord functions
+\[
+                         c_\pm(x,z)=\|x\mp z\|_2.
+\]
+Use the maximum over both signs and all pairs, denoted \(\Delta_\pm\). For angular distortion \(\Delta_{\rm ang}\) we have
+\[
+                     \Delta_\pm\le\Delta_{\rm ang}\le 3\Delta_\pm.
+                                                               \tag{21}
+\]
+Indeed as functions of the angle the two chords are \(2\sin(\alpha/2),2\cos(\alpha/2)\), each 1-Lipschitz. The Euclidean displacement of this pair of functions between angles \(\alpha,\beta\) is \(4\sin(|\alpha-\beta|/4)\ge2|\alpha-\beta|/\pi\), and is at most \(\sqrt2\) times the larger coordinate displacement. It suffices to obtain factor 1000 in the signed chord score. Trial thresholds can again be chosen among the finitely many discrepancies. Zero is checked by Gram matrices, trying images of an independent spanning subset of at most three points and checking all points, dimensions and applicable weights. A Gram isometry extends to an orthogonal transformation, and exactly recovers both chords. For \(t\ge1/200\) any witness has cost at most \(2\le400t\).
+
+\textbf{Frame.} Suppose \(0<t<1/200\) and a true witness has \(\Delta_\pm\le t\). Fix \(a\in X\) and choose \(b\in X\) maximizing
+\[
+               \rho=\sqrt{1-\langle a,b\rangle^2}.
+\]
+Enumerate partners \(a',b'\) in \(Y\). Every \(x\in X\) lies within chord distance \(\sqrt2\rho\) of one of \(a,-a\). At \(\rho\le100t\), group each side by its nearer pole, using \(a',-a'\) in the target. True pairs have the same pole sign, because the signed chord to the corresponding pole is at most \(\sqrt2\rho+t\le143t<1\). Solve the matching, coverage or capacity problem just within corresponding groups. Every target within a given group lies within \(286t\) of any other target in that group. Thus the discrepancy of this choice is at most \((1+572)t\), using that either chord changes by at most the movement of either argument. As elsewhere, incorrect frames may be discarded if the witness fails its explicit final check.
+
+Suppose \(\rho>100t\). Use the orthonormal frame with first axis \(a\), second axis along the orthogonal projection of \(b\), and any unit normal. Define the analogous target frame. Write projected coordinates \(P=(p,q)\), \(p(x)=\langle a,x\rangle\), and normal height \(h\). In the correct frame
+\[
+                           \|P(x)-P(y)\|_2\le12t                   \tag{22}
+\]
+for every true pair. Here and below each point is expressed in the frame for its own side.
+
+To see this, the smaller source chord to a pole of \(a\) is at most \(\sqrt2\rho\), and the smaller to a pole of \(b\) at most \(2\sqrt2\rho\), by the triangle inequality through a pole of \(a\). Use the corresponding \emph{same sign} target chord. Taking half the difference of their squares bounds the inner product error by the smaller source chord times \(t\), plus \(t^2/2\). Thus the errors in \(p(x),p(b)\) are at most \(1.5\rho t\) and in \(\langle b,x\rangle\) at most \(3\rho t\). In particular \(|\rho'-\rho|\le3t\) since the squared radii differ by at most \(3\rho t\), so the target frame exists. Use
+\[
+             \rho q(x)=\langle b,x\rangle-p(b)p(x)
+\]
+to get \(|\rho q(x)-\rho' q(y)|\le6\rho t\), then \(|q(x)-q(y)|\le9t\). Indeed \(\rho'\ge0.97\rho\), so \(|\rho'-\rho|\le3\rho t/(\rho+\rho')\le(3/1.97)t\). Moreover \(q(y)^2\le1-p(y)^2\le\rho^2+3\rho t\), giving \(|q(y)|\le \rho+1.5t\). The resulting bound is \((6+3\cdot1.015/1.97)t<9t\). This proves (22).
+
+\textbf{One height.} Lemmas 2 and 3 apply to vector-valued \(P\) whenever (1) is replaced by a norm bound. In Lemma 2 use the norm of the horizontal displacement and the horizontal inner product in the polarization argument. The product-error estimate is unchanged by Cauchy--Schwarz. In Lemma 3 replace the absolute difference of abscissae by Euclidean distance in the projection. The two numerical tests in (4) and after the polarization bound hold here with
+\[
+                     g=12,\quad \gamma=24,\quad M=100,\quad A=112.
+\]
+For example \(2D_b+1+\gamma(2b+\gamma)\le777+51b\), below both expressions on the right of (4), and \(4M+2+\gamma^2=978<M^2\). We only need the ordinary chord in this part of the proof. For ordinary GH use Section 1.4 with these parameters, using both chords in the clauses. Any endpoint moved by at most \(t\sqrt{24^2+224^2}\) changes either chord by at most that amount. The resulting factor in signed chords is below 1000.
+
+For the two models with capacities, first handle the case that either side has a point \(z\) of absolute height at least \(1/4\). Reverse the roles if necessary to put it in \(X\). Try its partners \(z'\) and reflect the target normal so the two heights have the same weak sign. From (22) their squared heights differ by at most \(24t\), so their heights now differ by at most \(96t\). Even if the partner has zero height, either sign may be used. For any true pair the dot products with the corresponding anchors \(z,z'\) differ by at most \(2t\) by squaring ordinary chords. Projected dot products differ by at most \(24t\). Thus
+\[
+ |h(z)|\,|h(x)-h(y)|\le(2+24+96)t,\qquad |h(x)-h(y)|\le488t.
+\]
+Solve a single matching or transportation problem on the graph defined by (22) and this height inequality. Each chosen edge has endpoints at Euclidean distance at most \(489t\) in the identified frames, so both chord discrepancies are at most \(978t\).
+
+\textbf{Circular gates.} It remains that all heights on both sides have magnitude at most \(1/4\). Put \(r=\|P\|\) and \(\omega=P/r\in S^1\). We have
+\[
+ r\ge\sqrt{15}/4,\qquad
+ |r_1-r_2|\le|h_1-h_2|/3
+\]
+by the derivative of \(\sqrt{1-h^2}\) on this interval. Use the gate
+\[
+                 \|\omega(x)-\omega(y)\|\le25t                    \tag{23}
+\]
+on the circle. All true pairs satisfy it by (22) and the triangle inequality for normalization. This is an arc of fixed angular radius less than \(\pi/4\). Within one gate any two targets satisfy
+\[
+               \|P(y)-P(w)\|\le50t+|h(y)-h(w)|/3.
+\]
+Mark a source wide when its gate has vertical spread greater than \(450t\). Each target in that gate has height difference greater than \(225t\) from one of its extremes. The last display then implies significance within that gate with \(M=100\). Lemma 4 again synchronizes all targets in each block generated by wide gates. The blocks are circular intervals in sorted target order. If there is only one block, use all row masses in it. With more than one block choose the target order cut at any block boundary.
+
+We use the following circular version of Lemma 5. In that lemma's mass coordinate, take an arbitrary order cut for the source circle. There is a shift \(\delta\in[0,1]\) so that after uncrossing, the quotas are
+\[
+                 q_{xB}(\delta)=
+          \sum_{k\in\mathbb{Z}}|I_x\cap(J_B+\delta+k)|,            \tag{24}
+\]
+without altering any wide row. For permutations \(\delta\) can be chosen to be an integer multiple of \(1/|X|\).
+
+Indeed, periodically lift both angle orders to the real line. Each gated pair has a unique near lift of its target for each lift of its source. Among the gated couplings keeping the wide rows, minimize the sum of the masses times squared angular displacement of the near lifts over one period. To break ties in angles, use strictly increasing perturbed ranks in this objective alone, with period \(2\pi\), leaving the original permissible pairs and lifts unchanged. If two increasing lifted sources supply targets in reversed order in distinct lifted blocks, their angular separation is at most twice the gate radius. The same holds for the lifted targets. Thus the sources are distinct modulo a period, as are the targets. The swapped pairs of lifts are permitted by the real-line gate inequality in Lemma 5. Each source gate contains both targets and cannot be wide, since the lift of each wide gate lies in a single lifted block. For the latter assertion observe that a wide gate crossing the selected cut would join the two blocks on either side of it. Swapping positive mass strictly decreases the squared-displacement objective. The argument for permutations swaps whole targets.
+
+Consequently the sequence of lifted block indices receiving positive flow is nondecreasing, listing the receiving blocks in order within each source. Subdivide each lifted source mass interval accordingly. The consecutive intervals assigned to one lifted block have total length its prescribed mass, by periodicity and the target marginals. They concatenate to give the full periodic list of block intervals, with only its origin undetermined. This proves (24), including the discrete shift for permutations.
+
+For fixed shift and block sign solve the corresponding matching or transportation problem. Use (23) on every edge. On wide rows impose in addition (22) and the analogue of (6) with \(A=112\). The true signs admit these plans after uncrossing. For arbitrary plans with these signs, wide source targets differ from true ones by at most \(t\sqrt{24^2+224^2}\). Narrow source targets differ from true ones in height by at most \(450t\) and in projection by at most \(200t\). Thus the discrepancy of either chord for the combined plans is at most
+\[
+                      t(1+2\sqrt{450^2+200^2})<1000t.
+\]
+Use the same 2-SAT check on both chord discrepancies as before.
+
+In the rational mass case, it suffices to examine polynomially many shifts. Partition \([0,1]\) at all coincidences of endpoints in (24), with the two translated endpoint sets taken modulo one. On each resulting closed interval every quota is affine in the shift. For each block and sign, feasibility of a plan is a linear program with that extra scalar variable. Its projection onto the interval is empty or a closed interval whose endpoints are computed by minimizing and maximizing the shift. Try all these endpoints and the endpoints of the original partition. If any shift permits all true signs, their feasible intervals intersect and one of the tested endpoints is in that intersection. At that endpoint arbitrary feasible plans with those signs still obey the same discrepancy bound, because closeness to a true partner used only rowwise conditions. This justifies the finite search. In the permutation case directly try all discrete shifts.
+
+All geometric comparisons can be made with a fixed number of arithmetic and square-root operations on rational quantities, using polynomial bit complexity as in Section 1.6. Circular order uses quadrants and determinants, with no angle evaluation. The perturbed objective is only used for existence. This proves Theorem 15.\hfill\(\square\)
+\section{A codimension-one condition in fixed ambient dimension}
+
+\textbf{Proposition 16.} Fix \(d\ge2\) and rational \(0<\eta\le1\). Ordinary GH on finite subsets of \(\mathbb{R}^d\) has a polynomial-time constant approximation if one input of diameter \(D>0\) contains an ordered list of \(d\) anchors \(a_0,\ldots,a_{d-1}\) such that each \(a_i,\ i>0\), has distance at least \(\eta D\) from the affine span of its predecessors. The other input need not satisfy an additional assumption. There is no lower bound on the extent in the last normal direction. In particular in dimension three a single triangle with two successive altitudes bounded below relative to the diameter suffices.
+
+\textbf{Proof.} Use the Gram--Schmidt frames of the successive anchor differences from \(a_0\), and try all images in the other set. Put
+\[
+ R_0=0,\qquad R_i=R_{i-1}+
+          \frac{5+3R_{i-1}+6(1+R_{i-1})/\eta}{\eta},
+                    \qquad g=R_{d-1}.
+\]
+At trial \(t\ge D/(2g+1)\) an arbitrary correspondence costs at most \(D+t\le(2g+2)t\) when a true witness of distortion at most \(t\) exists. For smaller positive trials we show inductively that in the correct frame the first \(i\) coordinates of any matched pair differ in norm by at most \(R_i t\). Here the comparison is after translating by the respective first anchors.
+
+Write \(R=R_{i-1}\). The differences of squared norms of matched vectors are bounded by \(3Dt\), as the source norms are at most \(D\) and target norms at most \(D+t\le2D\). Differences of inner products are bounded by \(5Dt\), by the three squared distances. For the projected vectors onto the first \(i-1\) coordinates the analogous squared norm and inner product errors are at most \(3DRt\). The new anchor altitudes \(\rho,\rho'\) satisfy
+\[
+                |\rho-\rho'|\le3(1+R)t/\eta
+\]
+by subtraction of squared residual norms and \(\rho\ge\eta D\). This is less than \(\eta D/2\) by the choice of trial range, so the next target axis exists. If \(u,u'\) are the new coordinates, then
+\[
+          |\rho u-\rho'u'|\le (5+3R)Dt
+\]
+by subtraction of the projected inner products. Since \(|u'|\le2D\), these inequalities prove the claimed induction. The base case uses an empty projection.
+
+Now apply the vector form of Lemmas 2 and 3 from Section 6 with \(\gamma=2g\), \(M=10(1+\gamma)\), \(A=M+g\). The inequalities in (4) follow by comparing coefficients after bounding \(\sqrt2\) by \(3/2\), and \(4M+2+\gamma^2<M^2\), \(2\sqrt2+\gamma<M\). Section 1.4 gives a factor below \(100(1+g)\). Zero is handled by independent spanning subsets after translation. All enumerations are polynomial for fixed \(d\), with bounded-depth radical comparisons for rational data.\hfill\(\square\)
+
+The argument leaves open the general three-dimensional question, including arbitrarily thin neighbourhoods of a line, and gives no general prescription of quotas in dimension two or higher for the projected variables.
+
+\section{Finite orders via the OpenAI Min-UnCut gap}
+
+There are two further consequences at finite powers. For \(1\le p<\infty\), write
+\[
+  E_p(\lambda)=
+  \left(\sum_{i,a,j,b}\lambda_{ia}\lambda_{jb}
+           |d_0(i,j)-d_1(a,b)|^p\right)^{1/p},
+                  \qquad 2GW_p=\min_\lambda E_p(\lambda).
+\]
+We also consider its minimum over bijections, with the uniform weights retained. This latter score is the entrywise \(\ell_p\) distortion divided by \(N^{2/p}\). This is the convention used in \href{https://arxiv.org/pdf/2610.16926v1\#page=6}{Breitung et al., Equation (8)}.
+
+\textbf{External theorem.} Use \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Constant-factor-hardness-of-Min-UnCut-September-23-2026/paper.pdf}{OpenAI, Constant-factor hardness of Min-UnCut, Theorem 1.1} with the same interface as in \textit{R1, Transport, Section 1}. For each fixed integer \(K\ge2\), deterministic polynomial reductions supply a finite simple unweighted graph \(G\) and positive integer \(k\) with \(U(G)\le k\) or \(U(G)>Kk\) in the respective satisfiable and unsatisfiable cases. Here \(U\) counts the minimum number of monochromatic edges of a binary colouring. The \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Computability/MinUncut/Main.lean\#L106}{Lean theorem entry} was inspected, without replaying the upstream build. The following metric computations are independent of this input. Only the NP-hardness conclusions for finite orders rely on it.
+
+\textbf{Theorem 17.} For every fixed rational \(p\ge1\) and every fixed factor \(A\ge1\), two-sided factor-\(A\) estimation of \(GW_p\) and of the bijective entrywise \(\ell_p\) distortion is NP-hard on each of the following classes, with uniform weights.
+
+\begin{itemize}
+\item Distances satisfying all four geometric and observational conditions of Theorem 11, including doubling constant two.
+\item All vertices of connected simple unweighted cubic graphs.
+\end{itemize}
+
+The metrics in the first part differ from the particular maximum-order reduction in Section 3. The cubic graphs in the second part need not satisfy the first part's geometric or observational conditions.
+
+\subsection{Two labels per position and exact finite-order cost}
+
+Add a disjoint triangle to the input graph to make \(U\) positive. This increases \(U\) by exactly one. Replace each edge by a path of \(2q+1\) edges, which preserves \(U\) because exactly one monochromatic edge is necessary and sufficient on a path with equally coloured endpoints, and none is needed for opposite colours. Call the resulting graph \(J\). The positions are now just the vertices of \(J\), without the terminal paths of Section 3. Use the same outer hierarchy, but inside position \(v\) put a guard and two main points labelled by bits. The main points have distance \(D_v/B\) in \(U_{\rm tree}\), the common base ultrametric, and the guard has distance \(D_v\) to each. Take \(D_v=(2s+v)B^2\). There are \(N=3s\) points.
+
+Use \(L U_{\rm tree}\) with (17) for \(g=1\), increasing \(L\) also to exceed \(10N^2+1\). Deduct one at each selected guard as before. Between main points on adjacent positions deduct one for \emph{equal} bits in the first table, and one for \emph{different} bits in the second. Else deduct zero. A permutation preserving the hierarchy must fix positions and guards, with one bit flip variable per position. For a fixed edge of \(J\) the four unordered main-point pairs all have zero discrepancy for opposite flips, and all have discrepancy one for equal flips. Counting both orientations yields the exact identity, simultaneously for every real \(p\ge1\),
+\[
+                 N^2\min_\lambda E_p(\lambda)^p=8U(J).           \tag{25}
+\]
+
+To justify the minimum over couplings, decompose \(N\lambda\) as a convex combination of permutation matrices. For independent permutations \(P,Q\) drawn from this decomposition the left objective before minimizing is the expectation of
+\[
+                  \sum_{i,j}|d_0(i,j)-d_1(Pi,Qj)|^p.
+\]
+If \(P\ne Q\), at some \(i=j\) the term is at least \((L-1)^p>8U(J)\). If \(P=Q\) but this permutation fails to preserve the hierarchy distances, a term is again at least \((L-1)^p\). Otherwise the preceding edge count applies. This proves (25) and also shows that every optimizer is a permutation after rescaling. The hierarchy arguments of Section 3.3 apply unchanged. In Section 3.4 the sampled positions induce a forest and the required layer bits are a proper two-colouring of that forest with the first point's position fixed when required. The same \(q\) growth gives the same sample bounds. All row distributions, ordinary Rips and degree-Rips assertions follow as before.
+
+Choosing \(K>2A^{2p}\) in the external theorem now gives the first hardness claim by (25). We next give an explicit preservation argument for finite-power costs on all vertices of cubic graphs.
+
+\subsection{A uniform-mass approximation by cubic graph vertices}
+
+The input tables of Section 8.1 have equal corresponding row sums, by matching the number of each type of deduction. Write \(D\ge1\) for the largest entry of either table. We will approximate both optimal scores \(e=\min E_p\) by graph scores \(\widetilde e\), with graph distances divided by an explicit scale \(2B'\), to accuracy
+\[
+               |\widetilde e-e|\le\frac{1}{10N^2}.               \tag{26}
+\]
+The graph size is polynomial in \(N,D\) for fixed \(p\). In the hardness inputs \(D\) itself has polynomial magnitude. The parameters below are deliberately generous to avoid dependencies on rounding or on an unknown optimum.
+
+Set \(r=\lceil p\rceil,\ F=10^5 N^2(D+1)(r+1)\), take \(M\) the first power of two at least \(F^{10r}\), and put \(B'=F^3\). Use a complete rooted binary tree with \(M\) leaves for each core. Reserve \(N-1\) distinct leaves as ports. Make the connecting paths in (18) using \(B'\) in place of \(B\). At each vertex of degree \(h<3\) attach \(3-h\) fresh copies of the subdivided \(K_4\) by bridges as in Section 4.4. This includes the unused leaves, at which two copies are needed. All vertices now have degree three. The graph is simple and connected. Its heavy parts consist of the binary trees together with attachments made at their vertices. Each has the same number \(W\ge M\) of vertices and diameter at most
+\[
+                        a=2\log_2 M+6.
+\]
+The remaining light vertices are the interior path vertices and their attachments. Their total count is the same on both sides by equal row sums. This count satisfies
+\[
+            R\le6 B' N^2 D,\qquad
+            f=\frac{R}{NW+R}\le 6F^{4-10r},
+\]
+where \(f\) is the common fraction of light vertices. In particular \(a\le20r\log_2 F+8\le21 F^2\).
+
+Project a uniformly chosen heavy vertex to its core label. For a light vertex use a uniformly random label. The projected measure is uniform on the \(N\) labels. On two heavy vertices the graph distance divided by \(2B'\) differs from their table distance by at most \((2a+1)/(2B')\) by (19). For arbitrary vertices the corresponding error is at most \(10(D+1)\), since a connector vertex is within \(B'D+4\) of a core and every attachment is within distance three of its base.
+
+Take any coupling of the graph measures. Project it to a label coupling, using independent draws for the labels of light endpoints. Conversely an optimal table permutation exists by (25). Lift it to arbitrary bijections between corresponding heavy parts and match all light vertices bijectively. In this reverse construction choose the auxiliary label at a light source uniformly and pair it with its image under the optimal permutation. In either construction sample two independent pairs from the joint distribution so obtained. The chance of any light endpoint among the four is at most \(4f\). The reverse triangle inequality in \(L_p\) shows the two scores differ by at most
+\[
+             \frac{2a+1}{B'}+20(D+1)(4f)^{1/p}
+              \le \frac{43}{F}+20(D+1)F^{-5}
+              < \frac{1}{10N^2}.
+\]
+Here \(4f\le24F^{4-10r}\le F^{-5r}\). The lower bound uses projection of any coupling, and the upper uses a bijective lift. Consequently (26) holds for both optima.
+
+Since \(U(J)\ge1\), equation (25) gives \(e\ge1/N^2\). Thus (26) gives a relative error at most one tenth. Choose \(K>2(2A^2)^p\) in the external theorem. The two ranges of graph scores after the known scaling are separated by a factor greater than \(A^2\), since \((9/11)\,2>1\). For rational \(p\) the comparison with the separating thresholds uses fixed powers, with a fixed rational slack if necessary. This proves Theorem 17.\hfill\(\square\)
+\textbf{Stronger proximity to a line.} Theorems 11 and 17, on the finite metric inputs only, have a variant with shared line distortion at most \(1+N^{-b}\) for any fixed positive integer \(b\). Use \(\varepsilon=N^{-b}\) in choosing \(B,L\), so the common scale and maximum height now have polynomial bit length though possibly superpolynomial magnitude. Instead of repeating coordinates, write \(2w\) in base four for each half-integral cut weight \(w\) in the decomposition of the squared distances. A unit of digit \(j\) contributes two coordinates both equal to the cut indicator times \(2^j/2\). Their squared differences have weight \(4^j/2\), giving an exact rational realization of polynomial bit size. This variant drops the two-value coordinate restriction and is not used in the graph subdivision arguments.
+
+\section{A direct transfer of the graph embedding theorem}
+
+The following consequence and its limitation clarify where a common cut description can be useful for persistence. Use \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/089.md}{OpenAI family 089} as an external embedding theorem. For finite connected planar graphs with positive real edge lengths there exists a universal \(C\ge1\) giving a noncontracting embedding into real \(L_1\) with expansion at most \(C\). For finite connected graphs of bounded treewidth there is such a constant depending only on the treewidth bound. Any vertex subset inherits the bound. We use the existence assertion, without claiming a particular time bound for computing the embedding.
+
+For a finite correspondence \(R\) write \(d_X,d_Y\) also for the pulled-back semimetrics on \(R\). Let \(b_C(R)\) be the least \(\eta\ge0\) such that an \(L_1\) semimetric \(D\) on \(R\) satisfies, entry by entry,
+\[
+       \max(d_X,d_Y)\le D\le C\min(d_X,d_Y)+\eta.
+\]
+This is a finite linear program in the nonnegative cut weights and \(\eta\), generally of exponential size. Indeed each real coordinate distance is an integral of differences of threshold indicators. Integrating over all coordinates gives a nonnegative sum of the finitely many cut semimetrics on \(R\), and conversely each such sum realizes an \(L_1\) semimetric. Minimize \(b_C(R)\) over correspondences to get \(b_C(X,Y)\).
+
+\textbf{Proposition 18 (direct consequence and stability).} If either input has such a \(C\)-embedding then
+\[
+ \max_{u,v\in R}\big(\max(d_X,d_Y)-C\min(d_X,d_Y)\big)_+(u,v)
+          \le b_C(R)\le (C+1)\Delta(R).
+\]
+In particular when \(C=1\) and one input embeds isometrically into \(L_1\), the minimized value lies between \(2d_{GH}\) and \(4d_{GH}\). Without any embedding hypothesis one has
+\[
+ |b_C(X,Y)-b_C(X',Y')|
+  \le 2(C+1)\max\{d_{GH}(X,X'),d_{GH}(Y,Y')\}.
+\]
+
+\textbf{Proof.} The first lower bound is immediate. Pull back a noncontracting embedding metric for one input and add \(\Delta(R)\) times the discrete metric on \(R\), itself an \(L_1\) metric. The result satisfies the displayed cut constraints. For stability, compose a minimizing relation with optimal correspondences from the primed inputs to their originals. Choose an intermediate witnessing pair in the old relation for each pair in the composite. Pull back \(D\) by these choices and add the discrete metric times \(\delta\), the larger of the two comparison distortions. Both input distance arrays change by at most \(\delta\) on corresponding indices. This increases the required slack by at most \((C+1)\delta\). Reverse the argument for the absolute difference.\hfill\(\square\)
+
+For the graph classes above there is therefore one common cut filtration on \(R\) through which both Rips filtrations can be compared. On the common index set a simplex in either Rips complex at scale \(s\) is a simplex for \(D\) at \(Cs+\eta\), and a \(D\)-simplex at \(s\) belongs to both input complexes at \(s\). These inclusions are natural. Projection of each pulled-back Rips complex to its original is an objectwise homotopy equivalence, since any fixed section is simplicial and its composite with projection is contiguous to the identity. This is an existence consequence with a multiplicative change of scale.
+
+The limitation is exact. At every fixed \(C>1\), both reductions of Sections 3 and 8.1 permit \(L\) large enough that \(D=LU\) on the identity correspondence satisfies the cut constraints at \(\eta=0\). The ultrametric is a cut metric, and \(L/(L-g)\le C\) suffices. The true distances remain strictly positive in the promised instances. Thus the common cut condition with any fixed multiplicative slack cannot certify a positive GH lower bound on those examples. The obstruction concerns this particular consequence of the embedding theorem and does not settle approximation on planar graph metrics.
+
+\clearpage\small
+\section{Review record}
+
+\textbf{Status and provenance.} Theorems 1 and 6 target two distinct explicit literature questions. The first addresses existence of a constant-factor algorithm for the planar bijective problem. The second addresses existence of a sublinear multiplicative algorithm for maximum distortion on trees. The literature links near each statement specify the versions used. We count neither the ordinary planar improvement nor the other model variants as additional resolutions of those same questions. Theorems 11, 13 and 17 strengthen restrictions on hardness constructions in R1. Theorems 14 and 15 and Proposition 16 supply further positive regimes. These are proposed proofs for review. There is no claim of peer review, external acceptance or exhaustive priority search. No result on an arithmetic conjecture is assumed. A theorem from the OpenAI algorithmic programme directly enters Section 8. Section 3 identifies a limitation on using multiplicative embeddings alone. The geometric algorithms use elementary metric and combinatorial arguments.
+
+\textbf{Persistence consequence.} For each of the individual hard pairs of Section 3 or 8.1, the projection to common components in Section 3.4 yields identical ordinary and degree-Rips persistent homology over every field, with identical cohomology rings by functoriality. In particular all positive-degree products and their associated tensors vanish. Yet the original metric comparison has strictly positive optimum on the promised instances. An estimator based only on these invariant diagrams and the listed small-sample laws cannot have any finite multiplicative guarantee even without a running-time restriction. For a given hard pair, the pair of the first space with itself has exactly the same two observations and optimum zero. The assertion concerns these particular observations and does not apply to an algorithm given the full distance matrices or the labelled filtered complexes.
+
+\textbf{Finite checks.} Run \textit{verify.py} with standard Python 3.10 or newer from this folder and compare with \textit{verified.json}. Geometric witness inequalities in the planar test are checked exactly by squaring integers with sign guards. These tests cover separate ingredients only.
+
+\begin{itemize}
+\item The planar test used 300 known good frames, including 150 nonuniform trials. It checked 4,654 wide rows and 5,781 narrow rows with independent local reflections, capacity assignment on 6,634 blocks and both distortion bounds. It checks feasibility with the sign choices guaranteed by the argument. It does not implement the end-to-end frame search or the 2-SAT solver.
+\item The bag test compared (15) with all Hall inequalities on 221,818 equal-total mass pairs for 34 rooted parent lists with up to five nodes and bag masses zero, one or two. Of these, 117,406 were feasible. It does not test the approximation factor of the full dynamic program.
+\item The hierarchy test included 39,424 cyclic inequalities, a 462-point table pair, all 1,288 rooted subsets of positions of size at most three on its subdivided path, and 276,606 pairwise flip checks. This small illustration uses one subdivided original edge, without padding by the promise template.
+\item The circular test generated 900 gated permutation instances with possible angular ties. In 328 of these a nonzero cyclic shift was necessary. This tests the quota property with wide rows fixed, independently of geometry on the sphere.
+\item For the finite-order construction the test checked 32,768 graph and colouring combinations over every simple graph of order five. This checks the factor eight in (25) on bit-flip permutations. The fractional lower bound, asymptotic reduction and graph sizes are proved above and do not rely on these tests.
+\end{itemize}
+
+\textbf{Open here.} Exact planar complexity, arbitrary fixed dimension at least three, a universal constant on trees, sample doubling alone for arbitrary weighted tree hulls, finite-power approximation on planar inputs and sharp constants throughout remain outside these proofs. Neither hardness construction is claimed to be planar.
+\end{document}

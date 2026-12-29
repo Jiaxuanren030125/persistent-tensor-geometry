@@ -1,0 +1,338 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={How tensor order changes the cost of reconstructing a persistence module}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad RECOVERY FROM TENSOR RANKS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries How tensor order changes the cost of\\reconstructing a persistence module\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\Fq}{\mathbb F_q}
+\newcommand{\dI}{d_{\mathrm I}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\bo}{\boxtimes}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\pp}{\mathcal I_n}
+\newcommand{\wt}{\operatorname{wt}}
+\begin{abstract}
+What does it cost to choose the rank tests needed for reconstruction when the matrices themselves are hidden? Over a fixed finite field we give a family of bipersistence modules on a fixed grid with identical generalized ranks. Any two distinct members have interleaving distance one. All their pointwise tensor powers of order at least two are isomorphic at each fixed order. Yet ranks of block matrices on \emph{external} tensor powers of order at most $k$ have optimal total expanded dimension $q^{n/k}$ up to factors polynomial in $n$ for fixed $k$. Here $2n$ is the maximum fibre dimension. The lower bound allows adaptive randomized probes, arbitrary extension coefficients and permutations of tensor factors. The upper bound uses a fixed list of probes over the ground field. Optimizing over the order gives $\exp(\Theta_q(\sqrt{n\log n}))$. If evaluation and coevaluation with the dual are allowed, order two suffices at polynomial cost. We give the finite topological realization over prime fields and an explicit radius on which reconstruction withstands arbitrary interleaving perturbations.
+\end{abstract}
+
+\section{Observation and recovery}
+
+All modules are covariant functors on the plane with its product order. All shifts are diagonal. We measure interleaving by the usual two natural transformations whose returns are the two structure maps through twice the delay~\cite{Lesnick}. A list of probes can depend on the promise class. The observer is told the field, the dimensions, the anchors and the construction but does not receive the structure matrices. This restriction is indispensable. With the matrices in hand, computing the characteristic polynomial of a single operator solves the problem.
+
+Fix a prime power $q$ and $n\ge 2$. Let $\pp$ be the monic irreducible polynomials of degree $n$ over $\Fq$. With
+\[
+             V_f=\Fq[z]/(f),\qquad T_f(v)=zv,
+\]
+take four labelled subspaces of $W_f=V_f\oplus V_f$ in the indicated order,
+\begin{equation}\label{eq:spaces}
+ L_0=V_f\oplus0,\quad L_1=0\oplus V_f,\quad
+ L_2=\{(v,v)\},\quad L_3=\{(v,T_f v)\}.
+\end{equation}
+No two intersect in a nonzero vector. For $0\le i\le3$ set $a_i=(i,3-i)$. Define $M_f(p)$ below the two exit lines $p_1=6$ and $p_2=6$ to be the sum of the $L_i$ for $a_i\le p$. Set the fibre to zero if either coordinate is at least six. Use inclusions within the untruncated sum diagram and the zero map at exits. This construction is on a fixed finite grid with its usual left-closed extension.
+
+\begin{definition}[Probes and their cost]\label{def:probe}
+At order $j\ge1$ write
+\[
+     U(p_1,\ldots,p_j)=M(p_1)\otimes\cdots\otimes M(p_j),
+                 \qquad p_i\in\R^2.
+\]
+Choose input and output lists of such tuples, with repetitions. Each block from an input tuple to an output tuple is a linear combination of maps obtained by permuting factors and applying structure maps in the individual slots. Use only comparable pairs after the permutation. Zero blocks are allowed. Coefficients may lie in an extension field used throughout the probe. The answer is the rank of this one block matrix. Its \emph{cost} is the sum of the dimensions of its source and target over the coefficient field, counted with repetitions. Delete summands of dimension zero. A plain probe uses only the identity permutation.
+\end{definition}
+
+We charge the expanded linear spaces. A rank on a billion-dimensional source cannot be hidden inside a single unit-cost request. The charge is also distinct from the number of arithmetic operations, bit operations or nonzero entries. At order one these are the scalar block ranks used in rank separation by linear pencils~\cite{DKMV}. Unweighted two-slice tests of~\cite{CKK} are a restricted example. Isomorphism invariance follows by conjugating the lists by the tensor products of the fibre isomorphisms, which commute with factor permutations and every arrow. No coordinatewise multiplication of entries in arbitrary bases is used.
+
+\begin{theorem}[Order versus cost]\label{thm:main}
+Fix $q$. For the family above, let $B_k(n)$ be the least worst-case total cost, at orders $1$ through $k$, of identifying the unknown $f$ with probability at least $2/3$ on every input. The cost cap is taken over random coins and inputs. For all sufficiently large $n$ and $1\le k\le n$,
+\begin{equation}\label{eq:budget}
+    \frac{q^{\lceil n/k\rceil}}{5k}\ \le\ B_k(n)\
+      \le\ n^{k} q^{\lceil n/k\rceil} \operatorname{poly}_q(n).
+\end{equation}
+The polynomial on the right is independent of $k$. The lower bound also holds for recovery within interleaving distance strictly less than $1/2$, even with arbitrary output modules. The upper bound holds for deterministic nonadaptive plain probes over $\Fq$. For unbounded order the optimal cost $B_\infty(n)$ satisfies
+\[
+ (1-o(1))\sqrt{n\log n\log q}
+   \le \log B_\infty(n)
+   \le (2+o(1))\sqrt{n\log n\log q},
+\]
+with natural logarithms.
+\end{theorem}
+The distinction is between a test for one specified pair and a strategy that works on a large family. A single order-one pencil of polynomial size can already separate any specified pair here. Its coefficients can depend on one of the polynomials. In the recovery problem no such polynomial is supplied.
+\section{Information visible before taking external products}
+
+\begin{proposition}\label{prop:baseline}
+If $f\ne g$ in $\pp$, then $\dI(M_f,M_g)=1$. Every generalized rank on every nonempty connected subposet is independent of $f$. At each $j\ge2$ the \emph{entire} pointwise power $M_f^{\otimes j}$ is independent of $f$ up to isomorphism.
+\end{proposition}
+\begin{proof}
+A comparison at delay $h<1$ sends each anchor to the same labelled arm on the other side. At $c=(3,3)$ the top arrow through $2h$ is an isomorphism, so the comparison there is invertible. By naturality the top isomorphism carries each labelled subspace onto its namesake. The first two force a block diagonal matrix, the third forces equal blocks and the last forces similarity of $T_f,T_g$. Their characteristic polynomials are $f,g$. At delay one, any active point moves into the full space or exits, because shifting any anchor by one dominates a second anchor. Restrict any fixed ambient isomorphism and its inverse, using zero on exit. This gives natural maps with the required returns.
+
+For a connected subposet meeting a zero fibre the canonical map from limit to colimit is zero. Otherwise all arrows are inclusions in the ambient space. The limit is the common intersection. Its map to the colimit is injective because the colimit maps to the ambient space with this composite the original inclusion. The possible dimensions are $2n,n,0$ according as zero, one, or at least two different proper arms occur.
+
+For the pointwise powers, first split over a field containing all roots. The diagram is a sum of $n$ four-line configurations $(1,0),(0,1),(1,1),(1,x)$ with $x$ running through the roots, using the indicated spanning vectors. A tensor power expands into ordered tuples of roots. In each tuple, any sublist of at most $j+1$ product lines is independent. To isolate one label assign all other labels to distinct factors and on each assigned factor choose a functional killing the unwanted label but retaining the chosen one. Thus for $j\ge3$ all four lines are independent. At order two the first two product lines supply the two pure coordinate vectors. Modulo these, the last two have coordinates $(1,1)$ and $(y,x)$ for roots $x,y$. If $x\ne y$ the four lines are independent. If $x=y$ the four form a projective frame in their three-dimensional span. These two types are independent of the roots, with multiplicities $n(n-1)$ and $n$.
+
+Here descent can be checked without any general field descent theorem. At orders $j\ge3$ the four leaf spaces are in direct sum already over $\Fq$. At order two the relation space among the four leaf spaces has dimension $n$, and its projections into the four individual spaces are injective, since any three spaces are independent. These rank assertions descend. Choose one basis of the relation space and take its projections as the first $n$ basis vectors in each arm. Extend bases freely. This identifies the relations of any two configurations, hence also the quotients by the relations. Extend across an arbitrary complement at the top. The resulting isomorphism carries the whole diagram. Compare the general theory of tensoring rooted-tree representations in~\cite{Kinser}.
+\end{proof}
+
+\begin{proposition}[A topological source]\label{prop:space}
+For $q$ prime and each fixed $b\ge1$, the modules above occur as degree-$b$ homology of finite bifiltrations of based connected finite CW complexes with the basepoint always present. The other reduced homology groups vanish. All products of two positive-degree classes vanish at every grade.
+\end{proposition}
+\begin{proof}
+Take one wedge $C$ of $2n$ spheres of dimension $b$ and four wedges $D_i$ of $n$ such spheres. Realize the four inclusion matrices by based cellular maps $D_i\to C$, using integer lifts and pinches with integer degrees. At $b=1$ use words with the prescribed exponent sums. Attach four reduced mapping cylinders to their common target $C$. The resulting complex $Y$ deformation retracts to $C$, and contains each source wedge as a subcomplex, with sources meeting only at the basepoint. Use the point, the appropriate source wedge, or all of $Y$ according to the active set of anchors being empty, a singleton, or larger. At exit use a single common cone on $Y$. The subcomplexes are nested. Their maps on homology give the specified module. The statements on products and other groups follow at each grade.
+\end{proof}
+Consequently ordinary ranks, all generalized ranks in the relevant degree, and the images of products with at least two positive inputs, including their partition refinements, agree on these examples. The individual homogeneous positive cup tensors are zero and so have analytic rank zero over a finite field. An observation retaining an entire one-factor cohomology diagram is stronger. Such an observation has already retained the unknown module up to duality. Over a nonprime field the construction in~\eqref{eq:spaces} is algebraic, without a claim that all these examples come from ordinary homology.
+
+\section{A rank drop cannot see many irreducibles}
+
+Put $L_n=n|\pp|$, the number of elements of degree exactly $n$ in $\mathbb F_{q^n}$. The union of proper subfields gives
+\begin{equation}\label{eq:degree}
+     L_n\ge q^n-\sum_{i=1}^{\lfloor n/2\rfloor}q^i.
+\end{equation}
+We next permit the coefficient field of a test to be arbitrarily large. Embed it in an algebraically closed field containing a copy of $\mathbb F_{q^n}$.
+
+\begin{lemma}\label{lem:rotate}
+For a tuple of $j$ residues modulo $n$ there is a simultaneous cyclic translation putting all entries in the integer interval $[0,n-\lceil n/j\rceil]$.
+\end{lemma}
+\begin{proof}
+List the entries in cyclic order with multiplicities. The $j$ successive gaps sum to $n$, counting the return from the last entry to the first plus $n$. Translate the entry following a largest gap to zero.
+\end{proof}
+
+\begin{lemma}\label{lem:drop}
+For an order-$j$ probe of cost $w$ there is one reference answer independent of $f$, with at most
+\begin{equation}\label{eq:exception}
+               wj q^{n-\lceil n/j\rceil}/n
+\end{equation}
+exceptional members of $\pp$.
+\end{lemma}
+\begin{proof}
+For any root $x$ of $f$, use the eigenbasis indexed by $x^{q^e}$ for $0\le e<n$. An arm basis vector has entries $0,1$ or $x^{q^e}$ in its two ambient coordinates. A structure map either vanishes, is an identity, or is one of these inclusions. In external order $j$ the matrices break into blocks indexed by exponent tuples. A permutation merely moves the tuple within its orbit. Group the domain and codomain by orbits of permutations of these tuples. This grouping works simultaneously across all occurrences of all grades.
+
+For an orbit choose a single translation $r$ as in Lemma~\ref{lem:rotate}. It works for every permutation of the representative. Replacing $x$ by the variable $y$ representing $x^{q^{(-r\bmod n)}}$ lets us write every $x^{q^e}$ in this orbit as $y^{q^{(e+r\bmod n)}}$. This is an identity on the finite field, and the change of parameter is bijective there. Thus all entries in the orbit matrix are evaluations of polynomials of degree at most $j q^{n-\lceil n/j\rceil}$. The constants of the probe do not undergo Frobenius.
+
+Take the generic rank $r_O$ over the rational function field in $y$. No specialization can exceed it. If $r_O>0$, a nonzero $r_O$-minor can vanish on at most $r_O j q^{n-\lceil n/j\rceil}$ field values. If $r_O=0$ there are no exceptions. Sum the generic ranks for the reference answer. The sum of $r_O$ is at most $w$, since the orbit grouping decomposes the original expanded spaces. The union bound counts exceptional field elements. An exceptional irreducible contributes all its $n$ roots, because the actual integer answer is basis independent and the reference answer was fixed before any root was chosen. This proves~\eqref{eq:exception}.
+\end{proof}
+\begin{proof}[Lower bounds in Theorem~\ref{thm:main}]
+Choose a uniform member of $\pp$. Fix the coins of a strategy and follow the branch of reference answers in Lemma~\ref{lem:drop}. Truncate any branch at the budget if necessary, even on unattainable transcripts. Apart from one possible correct output on this branch, every success requires some first deviation from it. Thus the average success probability is at most
+\begin{equation}\label{eq:success}
+           \frac{n+\sum_\ell w_\ell j_\ell
+                    q^{n-\lceil n/j_\ell\rceil}}{L_n}
+         \le\frac{n+B k q^{n-\lceil n/k\rceil}}{L_n}.
+\end{equation}
+This holds also after averaging the coins. A transcript giving an arbitrary module as output can be right within strict error $1/2$ for at most one member, by Proposition~\ref{prop:baseline} and the triangle inequality. Equation~\eqref{eq:degree} gives the stated estimate for large $n$. The same reasoning works if all the common data in Proposition~\ref{prop:baseline} are given free.
+
+Every nonempty summand at order $j$ has dimension at least $n^j$. Hence $j\le\log B/\log n$ for every informative probe. If $B\ge n^n$ the asymptotic lower bound is immediate. Otherwise apply the first part with $k=\lfloor\log B/\log n\rfloor$, which is at least one for a successful strategy and at most $n$. Writing $u=\log B$, we obtain
+\[
+               u\ge \frac{n\log n\log q}{u}-\log(5n).
+\]
+The positive root of this quadratic inequality gives the claimed lower estimate.
+\end{proof}
+
+\section{Recovering one entire Frobenius orbit}
+
+The upper bound can use a much smaller list of grade types than those allowed by Definition~\ref{def:probe}. We use the anchors and the top. Write $V=V_f$ and $T=T_f$. The space $V^{\otimes k}$ is the value at the tuple of $k$ copies of $a_0$ up to the evident identifications. On this space let $T_i$ act by $T$ on slot $i$, leaving every other slot unchanged. The matrices of the $T_i$ are unknown.
+
+\begin{lemma}[Linear equations at the anchors]\label{lem:compiler}
+Suppose a homogeneous system of vector equations uses variables in $V^{\otimes k}$, arbitrary scalar linear combinations, and assignments $v=T_i u$. If there are $s$ variables, equations and assignments in total, the dimension of its solution space is obtained by one plain order-$k$ probe of cost at most $Csn^k$ for an absolute $C$. Coefficients in a degree-$e$ extension can be replaced by ground-field blocks, at a factor $e$ in cost. The dimension over the extension is then the returned nullity divided by $e$.
+\end{lemma}
+\begin{proof}
+Scalar combinations are blocks of identities at the all-zero-label tuple. For an assignment keep every slot except $i$ on arm zero and use the top in slot $i$ as equation space. Write $\iota_l$ for the four arrows, tensoring with the unchanged identities. Introduce variables $w,z,d$ on arms $1,3,2$ in slot $i$. Impose
+\[
+       \iota_0 u+\iota_1 w-\iota_3 z=0,\qquad
+       \iota_0 v+\iota_1 w-\iota_2 d=0.
+\]
+In the model coordinates these identities say $z=u$, $w=T_i u$ and $v=d=w$. Every admissible assignment therefore extends uniquely. All equation spaces have dimension at most $2n^k$. Nullity is input dimension minus rank. Finally expand each coefficient into its multiplication matrix over the ground field. The resulting multiplicity lists implement restriction of scalars, with the stated change in dimensions.
+\end{proof}
+
+Choose integers $s_1,\ldots,s_k$ equal to $\lfloor n/k\rfloor$ or $\lceil n/k\rceil$ summing to $n$. Put $b_1=0$ and $b_i=s_1+\cdots+s_{i-1}$ for $i>1$. Work temporarily with coefficients in $E=\mathbb F_{q^n}$, an auxiliary fixed field independent of $f$. On one unknown $v\in V^{\otimes k}\otimes_{\Fq} E$ impose
+\begin{equation}\label{eq:chain}
+        T_{i+1}v=T_i^{q^{s_i}}v\quad(1\le i<k).
+\end{equation}
+In the joint eigenbasis, the surviving tuples are exactly
+\[
+       (x,x^{q^{b_2}},\ldots,x^{q^{b_k}}),\qquad f(x)=0.
+\]
+There are $n$ such tuples, and each has a one-dimensional joint eigenspace. No equation is needed to close the cycle.
+
+\begin{lemma}[Counting linear measurements of the roots]\label{lem:count}
+For any list of $t$ ground-field linear functionals on $E$ with prescribed values in $\Fq$, a single plain probe counts how many distinct roots of $f$ satisfy all of them. Its cost is at most
+\[
+            C' n^{k+1}\big(k q^{\lceil n/k\rceil}+t+1\big).
+\]
+\end{lemma}
+\begin{proof}
+Every functional is $x\mapsto\Tr_{E/\Fq}(u x)$ for some $u\in E$ by nondegeneracy of the trace pairing. For a specified value $d$ add
+\begin{equation}\label{eq:trace}
+ \sum_{i=1}^k\sum_{a=0}^{s_i-1}
+       u^{q^{b_i+a}} T_i^{q^a}v=dv.
+\end{equation}
+On the tuples in~\eqref{eq:chain}, the consecutive chunks of Frobenius exponents partition $0,\ldots,n-1$. Thus the eigenvalue of the left hand side is precisely the trace. The joint solution dimension equals the desired count. Compute the vectors $T_i^l v$ by successive assignments for $1\le l\le q^{s_i}$. They can be shared among all equations. The auxiliary variables carry no additional freedom. Lemma~\ref{lem:compiler} with $e=n$ now proves the bound.
+\end{proof}
+
+\begin{proof}[Upper bounds in Theorem~\ref{thm:main}]
+One adaptive method takes coordinate prefixes in a fixed basis of $E$ and keeps exactly the prefixes with a positive count. At most $n$ survive at any depth. We give a nonadaptive implementation to avoid a dependence on earlier ranks.
+
+Identify an element $x\in E$ with $(x_0,\ldots,x_{n-1})\in\Fq^n$. Choose an auxiliary field $D$ over $\Fq$ of cardinality strictly greater than $\binom n2(n-1)$ and at most $q(1+n^3)$. For each $a\in D$ let
+\[
+                   H_a(x)=\sum_{l=0}^{n-1}x_l a^l.
+\]
+For any $n$ distinct vectors there is an $a$ for which $H_a$ is injective on them, since each pair forbids at most $n-1$ values. The coordinates of $H_a$ are ordinary ground-field linear functionals. For each $a$ and each $d\in D$, query the count for $H_a(x)=d$ and all refinements by $x_l=c$ with $c\in\Fq$. This is a deterministic polynomial number of requests for fixed $q$. The number of equations per request is $O_q(\log n+1)$.
+
+Choose an $a$ with $n$ singleton buckets. For each such bucket the refinements read its unique vector. Their product polynomial $\prod_x(z-x)$ is the answer $f$. No extension $D$ occurs in a probe, since the hashing equations have already been expanded into scalar functionals. The order-$k$ bound follows from Lemma~\ref{lem:count}. This argument specifies probe cost, without requiring a uniform polynomial construction of large fields. One can for instance supply the auxiliary fields by defining polynomials. For the unbounded-order estimate take $k$ nearest to $\sqrt{n\log q/\log n}$, with $k\ge1$. Then
+\[
+       \log B_\infty(n)\le k\log n +\lceil n/k\rceil\log q
+                                      +O_q(\log n),
+\]
+as asserted.
+\end{proof}
+\section{A sharp noise radius}
+
+The construction at exact integer breakpoints may look sensitive to an arbitrarily small delay. One can use long arrows ending at a common top to remove this sensitivity. This gives a larger radius than symmetric erosion of an individual cell.
+
+\begin{theorem}\label{thm:noise}
+Let $X$ be any pointwise finite-dimensional bipersistence module with $\dI(X,M_f)<1/2$. Put $b_i=a_i+(1/2,1/2)$ and $b=(9/2,9/2)$. The configuration
+\begin{equation}\label{eq:observed}
+       \left(\im X[b_i,b]\ \subseteq\
+                    \sum_l\im X[b_l,b]\right)_{0\le i\le3}
+\end{equation}
+is isomorphic to~\eqref{eq:spaces}. The same fixed probes recover $f$ on this image configuration. If probes must be applied directly to $X$, the reconstruction holds with the upper cost in~\eqref{eq:budget} multiplied by at most $C (R/n)^k$ for an absolute $C$, where $R$ is the maximum dimension at the five sampled grades. At distance $1/2$ there is one common observation $X$ for \emph{every} $f$, even if the full module is supplied.
+\end{theorem}
+\begin{proof}
+Choose an interleaving $F:M_f\to X[\eta]$, $G:X\to M_f[\eta]$ at $\eta<1/2$. The map $F_{b-\eta}$ is injective by the return on the full space. Since $b_i+\eta\le b-\eta$, the arrow from $b_i$ to $b$ factors as
+\[
+        X(b_i)\xrightarrow{G_{b_i}} M_f(b_i+\eta)
+          \longrightarrow M_f(b-\eta)
+          \xrightarrow{F_{b-\eta}} X(b).
+\]
+This follows by the return on $X$ and naturality. Both $b_i-\eta$ and $b_i+\eta$ are on arm $i$, so $G_{b_i}$ is onto that arm. Thus all four images are simultaneously identified by the same injection at the top.
+
+Every variable in Lemma~\ref{lem:compiler} lives on a tuple of arms. Replace it by a variable at the corresponding tuple of $b_i$ in $X$. Each equation can be sent injectively into the all-top tensor space on the recovered configuration, since the arrows from its output arms into the top are injective there. Use the actual arrows $X[b_i,b]$ in every slot. The raw matrix factors as a surjection onto the desired product of image spaces, the original matrix, then a common injection on each output summand. Its rank is unchanged. Compute nullities using the model dimensions, not those of the raw inputs. Each variable or equation now costs at most $R^k$, and the original occurrences cost at least $n^k$ each. This explains why a raw cost guarantee uniform over noise requires a dimension bound.
+
+Finally, let $U$ denote the upset of points dominating at least two anchors, before truncation. Put a common $2n$-space on the support
+\[
+         \{p:p+(1/2,1/2)\in U,\quad p_1,p_2<6\},
+\]
+with identity internal arrows and zero elsewhere. Shifting an active point of $M_f$ by $1/2$ lands in this full space or exits, since shifting by one reaches $U$. Shifting a point of this full space by $1/2$ lands in the full part of $M_f$ or exits. The ambient identity and its inverse restricted at these points give comparisons. The support is upward closed below the common exits, hence both naturality and the two returns hold. For $h<1/2$ the proposed centre is zero at $a_i+h$ while the return of $M_f$ at $a_i$ is nonzero. Thus its distance to each member equals $1/2$, also for a singleton family. Distinct $f$ are separated by one, so no smaller common radius is possible as soon as $|\pp|>1$.
+\end{proof}
+
+\section{What one dual pairing changes}
+
+A permutation only changes the order of covariant input wires. A pair of dual wires also allows the canonical maps
+\[
+          \Fq\longrightarrow V\otimes V^*,\quad
+             1\longmapsto \id_V,
+   \qquad V\otimes V^*\longrightarrow\Fq,\quad A\longmapsto\Tr(A).
+\]
+No volume form, inner product or chosen basis occurs. We enlarge the observation model to block equations admitting these maps, carrying along an unchanged dual copy of the zero-labelled arm. An arrow tensored with its identity is allowed. Dimensions of all occurrences are charged as before.
+
+\begin{theorem}\label{thm:dual}
+In the enlarged model, a fixed list of ground-field rank probes using at most two simultaneous slots and total cost $O(q n^4)$ recovers $f$. The procedure also works on the image configuration of Theorem~\ref{thm:noise}.
+\end{theorem}
+\begin{proof}
+For each $0\le s<2n$ and $d\in\Fq$ use a scalar unknown $u$ and set $v_0=u\id_V$. By the pair of equations in Lemma~\ref{lem:compiler}, carrying the unchanged dual, set $v_{l+1}=(T\otimes\id)v_l$ for $0\le l<s$. Add the equation $\Tr(v_s)=du$. Every auxiliary variable is unique given $u$. The nullity is one exactly for $d=\Tr(T^s)$ and otherwise zero. These tests cost $O(n^2(s+1))$ each.
+
+Write $t_i=\Tr(T^i)$. Over a splitting field they are the power sums of the $n$ distinct roots, with weight one at each root. The matrix $H=(t_{i+j})_{0\le i,j<n}$ is the product of the Vandermonde matrix on the roots with its transpose. It is invertible in every characteristic, including when $t_0=0$. Solving
+\[
+           H(c_0,\ldots,c_{n-1})^{\mathsf T}
+                 =-(t_n,\ldots,t_{2n-1})^{\mathsf T}
+\]
+recovers the coefficients of the monic polynomial $f$. All equations use natural pairings, so changing the model basis leaves the answers unchanged.
+\end{proof}
+This is the classical trace recurrence in a representation by rank probes. Traces of paths alone in the original acyclic poset would not supply it. The pair of linear relations on the four arms implements the return to a common vector space before the trace is taken. The contraction maps are essential to this implementation. Lemma~\ref{lem:drop} excludes any simulation by polynomial total expanded dimension using only covariant slots, even with arbitrary order.
+\section{Beyond the irreducible family}
+
+\begin{theorem}[All regular four-subspace configurations]\label{thm:regular}
+Allow an arbitrary quadruple of labelled $n$-dimensional subspaces of a $2n$-space with every pair transverse, extended by the same anchor construction. Over a fixed finite field the bounds of Theorem~\ref{thm:main} hold for classifying the quadruple, with the same uniform polynomial convention and with adaptive probes in the upper bound. The sharp radius in Theorem~\ref{thm:noise} is unchanged. In particular no diagonalizability promise is needed.
+\end{theorem}
+\begin{proof}
+Decompose along the first two spaces. The third is the graph of an isomorphism which identifies their coordinates. This leaves one operator $T$ up to similarity, with $T$ and $T-I$ invertible. The metric and image arguments still apply, as does the lower bound by inclusion of the irreducible family.
+
+For $m=1,\ldots,n$ run the preceding scheme on $j=\min(m,k)$ slots with lengths $s_i$ summing to $m$, using $E_m=\mathbb F_{q^m}$. Include the closing equation
+\[
+                       T_1v=T_j^{q^{s_j}}v.
+\]
+Now the space of solutions of the cyclic system is stable under all $T_i$, since the operators commute. The equations imply that each restricted $T_i$ satisfies $Z^{q^m}-Z=0$ there. This polynomial splits with distinct roots over $E_m$. Thus the restricted operators are simultaneously diagonalizable. On a joint eigenspace the tuple of eigenvalues has the same form as in~\eqref{eq:chain}, with $x$ ranging over eigenvalues of $T$ in $E_m$. Conversely each such $x$ gives a nonzero joint eigenspace, by choosing eigenvectors in the separate factors. The dimension of this joint eigenspace is the product of their geometric multiplicities, as follows by extending bases of the single-slot kernels.
+
+We can therefore query the presence of a root in any specified list of trace fibres using positivity of the nullity, even though its exact weight need not be one. Use coordinate prefixes as in the adaptive argument. There are at most $n$ positive prefixes at every depth. Alternatively one can still use a fixed polynomial list for the support. Use polynomial hashes with more than $\binom n2(m-1)$ evaluation points. Choose a hash maximizing the number of nonempty buckets. Such a hash is injective on the support by the same pair bound. Its nonempty buckets recover all roots via the coordinate refinements. At every $m$ the cost is bounded by $n^k q^{\lceil n/k\rceil}$ times a polynomial in $n$ for fixed $q$. Indeed $\lceil m/j\rceil\le\lceil n/k\rceil$.
+
+Take the distinct minimal polynomials $p$ of the recovered roots. Each eigenvalue appears by the time $m=\deg p$ is reached. For each identified $p$ use plain order-one probes to compute $d_h=\dim\ker p(T)^h$ for $0\le h\le n$, by the assignment construction of Lemma~\ref{lem:compiler} and polynomial evaluation. These requests are polynomial in total cost. On a cyclic block for $p^a$ the nullity is $(\deg p)\min(a,h)$, and on every other primary component it is zero. Consequently $(d_h-d_{h-1})/\deg p$ is the number of elementary divisors $p^a$ with $a\ge h$. These determine the similarity class by the structure theorem over $\Fq[z]$.
+\end{proof}
+
+The proof does not simultaneously classify two unrelated endomorphisms up to joint similarity. Nor does the trace argument alone distinguish repeated primary blocks in small characteristic.
+
+\begin{corollary}[An exact order for one slot]\label{cor:one}
+For both families, $B_1(n)=\Theta_q(q^n)$ when extension coefficients are allowed. With only ground-field coefficients the optimal cost is $\Theta_q(n q^n)$. Both upper bounds are nonadaptive.
+\end{corollary}
+\begin{proof}
+For every irreducible $p$ of degree $m\le n$ fix a single root $\alpha$ of $p$ in a splitting field. Use the assignment construction in Lemma~\ref{lem:compiler} to compute the nullities of $(T-\alpha I)^h$ over that extension, for $1\le h\le\lfloor n/m\rfloor$. These nullities are the ground-field nullities for $p(T)^h$ divided by $m$, by separability and the primary decomposition. Each probe costs $O(nh)$. There are at most $q^m/m$ polynomials of degree $m$. All probes together cost
+\[
+       O\left(\sum_{m=1}^n q^m n^3/m^3\right)=O_q(q^n),
+\]
+by splitting the sum at $n/2$. For ground-field probes expand by the extension degree $m$, giving an upper bound $O_q(n q^n)$.
+
+The extension lower bound is~\eqref{eq:budget}. With ground coefficients we can improve Lemma~\ref{lem:drop} at $j=1$. The $n$ summands in the eigenbasis use the \emph{same} pencil evaluated on conjugate roots. The pencil has size, measured by the sum of the two dimensions, $w/n$. A single nonzero maximal generic minor over $\Fq$ has degree at most $w/n$. If the answer differs from the reference, this minor vanishes on a root and hence on all the conjugate roots. Thus at most $w/n^2$ irreducibles are exceptional. Substitute this estimate in the reference branch argument to obtain the extra factor $n$.
+\end{proof}
+\section{Coevaluation without trace}
+Allow just the canonical insertion of the identity in $V\otimes V^*$ and covariant arrows with one unchanged dual factor as above. No contraction back to a scalar is needed for adaptive recovery.
+
+\begin{proposition}\label{prop:minimum}
+For the whole regular family and fixed $q$, polynomial total expanded dimension suffices in two batches of probes in this enlarged model.
+\end{proposition}
+\begin{proof}
+A vector equal to $T^i$ can be generated by the successive assignments from the identity, with unique intermediate variables. With independent scalar inputs one can thus measure the dimension of the span of any linear combinations of $I,T,\ldots,T^n$ by nullity. In the first batch request all prefix dimensions. For every possible first dependent power $d$ and each $i<d$ test
+\[
+       T^d-cT^i\in\operatorname{span}\{T^l:0\le l<d,\ l\ne i\}
+                                      \qquad(c\in\Fq).
+\]
+Membership means equality of the ranks with and without the extra vector. One value of $c$ works at each $i$ for the actual $d$, giving the entire minimal polynomial. Extract its distinct irreducible factors. The second batch consists of the ordinary primary tests from Theorem~\ref{thm:regular} for just these factors. Both batches have polynomial size and cost.
+\end{proof}
+
+\section{Interpretation and limits}
+The four-subspace reduction is classical. The use of a labelled subspace configuration in multipersistence goes back at least to Carlsson and Zomorodian~\cite{CZ}. Rank pencils separate simultaneous similarity orbits~\cite{DKMV}, and tensor decomposition on rooted quivers has a substantial prior theory~\cite{Kinser}. The trace pairing, primary decomposition, polynomial evaluation hashes and elementary Frobenius identities are standard tools. Our proposed contribution is the cost comparison in a specified black-box model, the loss of information under diagonal tensoring on the same family and the sharp common observation radius. No conclusion about superiority over direct access to a presentation is intended.
+
+The multiplicative constant in the exponent with unbounded order is open in this analysis. The cost of computing a rank after the matrix has been formed is separate. Gaussian elimination gives a polynomial in the expanded dimension, hence still a subexponential number of field operations at the optimizing order. It need not preserve the leading constant in the exponent. The proof of Theorem~\ref{thm:main} uses no unproved algorithmic transfer. In particular a matrix multiplication exponent alone would neither prove the lower bound on probe cost nor supply the missing observations.
+
+\begin{thebibliography}{9}
+\bibitem{CZ} G.~Carlsson and A.~Zomorodian. \emph{The theory of multidimensional persistence}. Discrete and Computational Geometry 42 (2009), 71--93.
+\bibitem{CKK} C.~Chindris, M.~H.~Kang and D.~Kline. \href{https://arxiv.org/abs/2510.22116}{The Jordan type of a multiparameter persistence module}.
+\bibitem{DKMV} H.~Derksen, I.~Klep, V.~Makam and J.~Vol\v{c}i\v{c}. \href{https://arxiv.org/abs/2109.09418}{Ranks of linear matrix pencils separate simultaneous similarity orbits}.
+\bibitem{Kinser} R.~Kinser. \href{https://arxiv.org/abs/0807.4496}{Rank functions on rooted tree quivers}.
+\bibitem{Lesnick} M.~Lesnick. \href{https://arxiv.org/abs/1106.5305}{The theory of the interleaving distance on multidimensional persistence modules}.
+\end{thebibliography}
+\end{document}

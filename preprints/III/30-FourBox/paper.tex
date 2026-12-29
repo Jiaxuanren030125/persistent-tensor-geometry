@@ -1,0 +1,762 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Interleaving distance with prescribed rectangle corners}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad PERSISTENCE AND COMPLEXITY \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Interleaving distance with prescribed rectangle corners\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\begin{abstract}
+Comparing planar rectangle sums by ordinary interleavings is NP-complete over every fixed finite field. One list is fixed and the other pairs prescribed lower and upper corners. A formula with $h$ triples needs $62h+3$ rectangles per side. The bottleneck distance is fixed, and deciding whether a geodesic exists within rectangle sums is coNP-complete. These results also hold for free modules on four parameters. We classify the distances under common repetition, realizing every additive submonoid of nonnegative integers as the multiplicities passing a threshold. Further reductions fix all three-coordinate projections and the weighted matching distance, and give hardness for sublevel homology of piecewise linear maps on a ball.
+\end{abstract}
+
+\section{The question}
+
+How difficult is interleaving comparison when the corner locations are known in advance? A rectangle is $[l,u)=\prod_{i=1}^2[l_i,u_i)$ with $l_i<u_i$ finite. Its module is the ground field $\kw$ on this set and zero outside, with identities between comparable points inside. A free summand on $\R^d$ is the indicator of a closed upper orthant, specified by its minimum. The order is coordinatewise. All inputs are finite explicit lists of summands with binary rational coordinates. Repetitions count separately.
+
+We use the ordinary interleaving distance $d_I$ of the sums. The bottleneck distance $d_B$ minimizes the maximum cost of a partial matching, charging $d_I$ on pairs and distance to zero on omissions. Both distances are defined for real coordinates. The complexity statements use deterministic polynomial-time many-one reductions.
+
+\begin{theorem}[A fixed reference and a permutation]\label{fb:main}
+For each $h\ge1$ put $N=62h+3$ and $R=2N$. There are lists of $N$ lower corners, $N$ upper corners and a reference list of $N$ rectangles, constructible in polynomial time from $h$ in unary. Given a formula with $h$ three-literal clauses, one can pair the first two lists in polynomial time so that the resulting sum $M$ and the reference sum $L$ satisfy, over every field,
+\[
+ d_B(M,L)=R+1,\qquad d_I(M,L)=
+ \begin{cases}
+ R-1&\text{if the formula is satisfiable},\\
+ R+1&\text{otherwise}.
+ \end{cases}
+\]
+Only a bijection between two prescribed antichains of $9h$ corners can vary. All rectangles contain $[3R,8R)^2$. Endpoints are integers in $[0,11R)$, with all $4N$ endpoints distinct on each axis across both lists.
+
+The analogous assertion holds for free generators on $\R^4$ with the two halves of each birth vector in place of the two corners. The birth coordinates belong to $[0,3R)$ and on each axis the $2N$ coordinates form a complete residue system modulo $R$.
+
+Consequently, over every fixed finite field, deciding $d_I\le r$ is NP-complete in either class. Hardness holds with unary integers. It also holds with fixed $r=1/16$ and dyadic data in $[0,1]$ having a common denominator less than $64N$.
+\end{theorem}
+
+\begin{theorem}[Two further decisions]\label{fb:geo}
+Over every fixed finite field, the following problems are coNP-complete, already on the instances of Theorem~\ref{fb:main}.
+\begin{enumerate}
+\item Decide whether $d_I=d_B$.
+\item Decide whether the two modules can be joined by a $d_I$-geodesic within the class of finite sums of bounded half-open rectangles, or within the class of free modules of the given rank, respectively.
+\end{enumerate}
+Intermediate modules may have real coordinates. For rectangles their number of summands may change.
+\end{theorem}
+
+Section~\ref{fb:copies} classifies the possible behavior under repeated direct sums. Section~\ref{fb:fibres} gives another restriction. We keep a fixed reference and prescribe \emph{every} three-coordinate projection of the four-coordinate lists. For the planar sums we can simultaneously fix the weighted matching distance at one. The short-distance inputs still have $d_I=R-1$ and the others $d_I=R+1$. This construction allows ties in individual coordinates. Section~\ref{fb:pl} realizes the comparison on a unit square, and gives certificates for general piecewise linear inputs.
+
+\paragraph{Context.}
+Bjerkevik, Botnan and Kerber \cite[Sec.~2 and Thms.~5--8]{fbBBK} use constrained invertibility to obtain hardness with distances one and three for planar staircases. Their summands may have growing numbers of corners. Bjerkevik \cite[Exs.~5.2--5.3 and Sec.~6]{fbBj} exhibits the connection between planar rectangles and free generators on $\R^4$ and notes the restriction to a fixed number of coordinates. Batan, Landi and Pamuk \cite[Thms.~A and B]{fbBLP} compute pair costs and the bottleneck objective. Ali and Needham \cite[Thm.~4.4]{fbAN} identify the length metric within finite rectangle sums with bottleneck distance.
+
+The four orders in Sections~\ref{fb:algebra}--\ref{fb:rank} originate in an internal review of the six-coordinate construction in \cite[Sec.~6]{fbGap}. We give the full reduction, including a signed completion, separation of all ties and the fixed corner lists. The separate companion draft \cite{fbPlane} uses paths in a lattice to obtain a factor-three gap with growing coordinate spread relative to the shift. We address the fixed-reference and bounded-spread questions here. All arguments below are independent of the two companion drafts. No general NP upper bound over infinite coefficient fields is claimed.
+
+\section{Maps, returns and exact decisions}\label{fb:maps}
+
+Write $t+\delta$ for $t+\delta\one$ when $t$ is a grade. A $\delta$-interleaving consists of natural maps $f_t:M_t\to L_{t+\delta}$ and $g_t:L_t\to M_{t+\delta}$ for $\delta\ge0$, with
+\[
+ g_{t+\delta}f_t=M(t,t+2\delta),\qquad
+ f_{t+\delta}g_t=L(t,t+2\delta).
+\]
+The infimum of such $\delta$ is $d_I$, with $\inf\varnothing=\infty$. Postcomposition with structure maps extends an interleaving to a larger shift by naturality. Concatenating two interleavings gives one at the sum of their shifts, since the middle return is a structure map and commutes past the adjacent natural map. This proves the triangle inequality. Composing partial matchings gives the triangle inequality for $d_B$ by the single-summand triangle inequality, including zero. Direct sums of interleavings give $d_I\le d_B$.
+
+\begin{lemma}[Individual maps]\label{fb:mapslemma}
+For bounded half-open boxes $I=[a,b)$ and $J=[c,d)$, the space of maps from $I$ to the $\delta$-shift of $J$ has dimension one exactly when
+\begin{equation}\label{fb:hom}
+ c\le a+\delta<d\le b+\delta .
+\end{equation}
+It vanishes otherwise. Here strict inequalities between vectors are strict in every coordinate. For free summands only $c\le a+\delta$ is required.
+\end{lemma}
+\begin{proof}
+The value at $a$ determines a map by generation, so $a+\delta$ must belong to $J$ for a nonzero map. If $d_i>b_i+\delta$, change just $a_i$ to $b_i$. The shifted target is still present there while the source has died. Naturality forces the original value to vanish. Conversely, a scalar on the overlap and zero elsewhere defines a map under \eqref{fb:hom}. At a grade in the source the shifted target has already been born, and once the source dies along an increasing path the shifted target is absent there as well. These facts check the two possible boundaries of the overlap. The free case has no upper boundary.
+\end{proof}
+
+\begin{lemma}[Common region]\label{fb:common}
+For lists of free births $(p_x)_{x\in X}$ and $(q_y)_{y\in Y}$, a $\delta$-interleaving is equivalent to matrices $A,B$ satisfying
+\begin{equation}\label{fb:ci}
+ \begin{aligned}
+ A_{yx}\ne0&\ \Longrightarrow\ q_y\le p_x+\delta,&
+ B_{xy}\ne0&\ \Longrightarrow\ p_x\le q_y+\delta,\\[-2pt]
+ AB&=I_Y,& BA&=I_X .
+ \end{aligned}
+\end{equation}
+For boxes take $p_x,q_y$ to be the concatenated lower and upper corners. The same criterion holds if a common grade $t$ and $t+2\delta$ belong to every box. One may subtract a common translation separately in each corner block in the comparison tests.
+\end{lemma}
+\begin{proof}
+For free generators evaluate both returns above all births. Every entry is its scalar from Lemma~\ref{fb:mapslemma} there. Evaluation also detects every possible double-shift map, so both identities suffice at all grades.
+
+For boxes, $a\le t$ and $t+2\delta<d$ for every source and target. Thus $a+\delta<d$, and \eqref{fb:hom} tests the two corners in the same direction. At $t,t+\delta,t+2\delta$ all summands are present, and both composites at $t$ are ordinary matrix products. Conversely matrices with these supports give the natural maps of the previous lemma. The difference of either return from its prescribed structure map has entries that are double-shift maps. Each possible nonzero entry is a nonzero scalar at $t$, since the source at $t$ and the final summand at $t+2\delta$ are present. The identities therefore imply equality everywhere. Constant translations cancel in the comparisons.
+\end{proof}
+
+\begin{proposition}[Finite certificates]\label{fb:cert}
+In both classes any finite $d_I$ is attained at a member of a polynomial-size, polynomial-time computable list of rational candidates. Threshold decision belongs to NP over a fixed finite field. One can compute $d_B$ in polynomial time.
+\end{proposition}
+\begin{proof}
+For arbitrary boxes, guess one scalar for each allowed entry in both directions. At the minimum $a$ of each source summand, apply its column of the first map, keeping the intermediate summands present at $a+\delta$. Apply the second map at $a+\delta$ with final summands present at $a+2\delta$. The result must be the basis vector of the initial summand if it survives at $a+2\delta$, and zero otherwise. Do this for each list as source. These tests suffice by generation. In particular the unrestricted matrix products in \eqref{fb:ci} need not be used outside a common region. For example, $[0,1)^2$ and $[2,3)^2$ admit zero maps at $\delta=1/2$ although their supports permit no inverse pair there. For free modules use \eqref{fb:ci} directly.
+
+All tests change only at zero or nonnegative endpoint differences divided by one or two on the same axis. Use all such numbers as candidates. Birth tests include equality, survival tests exclude equality at death, and $d\le b+\delta$ includes equality. Thus the tests are constant from each candidate up to but excluding the next, including the last unbounded interval. Extension to larger shifts proves that a finite infimum is attained. All guesses and checks at a rational threshold are polynomial over a fixed finite field.
+
+For a box $I$ set $w(I)=\tfrac12\min_i(b_i-a_i)$, its distance to zero by the double-shift test. Pair costs are
+\[
+ \min\bigl\{\max\{w(I),w(J)\},\ 
+                  \max\{\|a-c\|_\infty,\|b-d\|_\infty\}\bigr\}.
+\]
+Indeed, either both returns vanish or a surviving return forces both maps to be nonzero, hence both endpoint tests. Conversely, given the endpoint bounds at shift $\delta$, if $a+2\delta<b$ then $a+\delta<d$ and $c+\delta<b$. The two scalar-one maps give the required return at $a$ and also at $c$ if that generator survives. The argument applies with the roles exchanged if only $J$ survives. On a dead generator the final space is zero. This proves the formula of \cite[Thm.~A]{fbBLP} in our convention. A free pair costs the sup distance and omissions cost infinity. Test the finitely many costs by bipartite perfect matching, adding one dummy opposite each real vertex for permissible omission and joining all dummy pairs. Unmatched dummies can always be paired when all real vertices are covered.
+\end{proof}
+
+\section{Ordered clauses and a signed inverse}\label{fb:algebra}
+
+An ordered CNF is \emph{contiguous} if each signed literal occurs in an interval of clause indices or is absent. This is the restriction of Alipour and Parsa \cite[Thm.~1]{fbAP}. We give the conversion used here. Replace every occurrence of a signed literal $L$ by a private positive variable $t$, keeping the original clauses first. Append $\neg t\vee L$ for each occurrence, grouped by $L$. Each new sign occurs once and each old sign has a single group. A satisfying assignment extends by setting $t$ equal to $L$. Conversely every old clause has a selected $t$ and its implication forces the corresponding $L$ true. The argument allows repeats, tautologies and units.
+
+Fix such an ordered formula with $n\ge1$ variables and $m\ge1$ nonempty clauses $C_1,\ldots,C_m$. Use inner and outer index sets
+\[
+ \begin{aligned}
+ X&=\{e,f,d\}\sqcup\{a_i^+,b_i,a_i^-\}_{i=1}^n
+                    \sqcup\{r_c,s_c\}_{c=1}^m,\\
+ Y_0&=\{0,*\}\sqcup\{i^+,i^-\}_{i=1}^n\sqcup\{C_c\}_{c=1}^m,\qquad
+ Y=Y_0\sqcup Y_1 ,
+ \end{aligned}
+\]
+where $|Y_1|=n+m+1$ so that $|X|=|Y|=N=3n+2m+3$. Write $\mathcal A$ for the literal slots, $\mathcal A_c$ for those of $C_c$, and $\mathcal B=\{b_i\}$. The following table prescribes sets of allowed entries. An allowed scalar may vanish.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+$y$ & Row $A_y$ & Column $B_y$\\
+\midrule
+$0$ & $\{e,d\}\cup\mathcal A$ & $\{e,f\}$\\
+$*$ & $\{e,f\}$ & $\{e,d\}\cup\mathcal B\cup\{s_i\}_{i=1}^m$\\
+$i^\sigma$ & $X$ & $\{a_i^\sigma,b_i\}$\\
+$C_c$ & $\{d,r_c,s_c\}$ &
+ $\{d,f\}\cup\mathcal B\cup\mathcal A_c\cup\{r_i:i>c\}\cup\{s_i:i<c\}$\\
+$y\in Y_1$ & $X$ & $X$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[Signed completion]\label{fb:signed}
+Over every field the table admits inverse matrices if and only if the formula is satisfiable. In that case one may take $A$ signed with entries in $\{0,1,-1\}$ and $B$ binary, with both products equal to the identity over $\Z$. Outside characteristic two the two matrices cannot both have at most two distinct entries.
+\end{lemma}
+\begin{proof}
+For necessity keep the rows and columns on $Y_0$, retaining \emph{all} inner indices. Their product is still $I_{Y_0}$. The $(0,0)$ and $(*,*)$ entries both use only $e$. Hence $A_{0e}B_{e*}\ne0$. Only $d$ can cancel this term in $(0,*)$, forcing $A_{0d}\ne0$.
+
+The two sign columns of $B$ for variable $i$ are independent, so they cannot both use only $b_i$. For each sign the $(0,i^\sigma)$ equation gives
+$A_{0,a_i^\sigma}B_{a_i^\sigma,i^\sigma}=0$.
+At most one of the two literal coefficients in row zero is nonzero. This is the variable argument of \cite[Sec.~2]{fbBBK}. Each clause diagonal uses only $d$, forcing $B_{d,C_c}\ne0$. To cancel $A_{0d}B_{d,C_c}$ in $(0,C_c)$ a literal in $C_c$ must have nonzero coefficient in row zero. Declare all such signs true and assign the remaining variables arbitrarily.
+
+For sufficiency let $t_i$ denote the true literal slot of variable $i$, and choose one true slot $t(c)$ in each clause. Use slot names as coordinate vectors or functionals according to the side. On $Y_0$ set
+\[
+\begin{array}{ll}
+ A_0=e+d+\sum_i t_i, & B_0=e-f,\\
+ A_*=e+f, & B_*=e-d+\sum_i s_i,\\
+ A_{C_i}=d+r_i+s_i, &
+ B_{C_c}=d-t(c)-\sum_{i>c}r_i-\sum_{i<c}s_i .
+\end{array}
+\]
+For each true sign take its row and column both equal to $b_i$, and for the false sign take both equal to its own literal. The table allows these choices. The sign rows and columns form an identity pairing orthogonal to the other columns and rows, since only true literal slots occur in the displayed formulas. The $0,*$ block has diagonals one and off-diagonals $1-1$. On clause columns row zero gives $1-1$ and row $*$ gives zero. Each clause row gives zero on $B_0$ and $-1+1$ on $B_*$. Its value on $B_{C_c}$ is $1-\one_{i>c}-\one_{i<c}$. Thus $AB=I_{Y_0}$ over $\Z$.
+
+To complete the matrices while controlling coefficients, let $J$ insert the coordinate vectors $f,r_1,\ldots,r_m,t_1,\ldots,t_n$ in $\Z^X$. Construct a matrix $C$ with $CB=0$ and $CJ=I$. For a row of $C$ prescribe its values at those slots as a unit row $(z,u_1,\ldots,u_m,v_{t_1},\ldots,v_{t_n})$. Put zero at all middle and false slots and set
+\[
+ \begin{aligned}
+ C(e)&=z, & C(d)&=v_{t(1)}+\sum_{i=2}^m u_i,\\
+ C(s_i)&=u_{i+1}+v_{t(i)}-v_{t(i+1)}\quad(i<m),&
+ C(s_m)&=v_{t(m)}-z .
+ \end{aligned}
+\]
+Here $C(x)$ denotes the current row evaluated at $x$. Each value is signed or zero, including when consecutive choices coincide. The value on $B_{C_1}$ is zero and the successive differences on clause columns are $v_{t(i)}-v_{t(i+1)}+u_{i+1}-C(s_i)=0$. The sum of the $s_i$ values is $C(d)-z$, which kills $B_*$. Column zero and the sign columns vanish directly. Now
+\[
+ \begin{bmatrix} A\\ C\end{bmatrix}
+ \begin{bmatrix}B&(I-BA)J\end{bmatrix}=I_Y .
+\]
+The new columns are $f-B_*$, $r_i-B_{C_i}$ and $t_i-B_0$, each signed since the subtracted column omits that slot. Both new supports are unrestricted. The square product identity implies the reverse identity over $\mathbb Q$, hence over $\Z$. Reduction to any field preserves both products.
+
+One can even arrange that $B$ is binary. For each new column $t_i-B_0$ subtract the new column $f-B_*$. Compensate by adding the sum of the new $t_i$ rows to the new $f$ row. The changed columns are $t_i-d+\sum_j s_j$. The changed row is $e+f+d+\sum_i t_i$, by the formulas for $C$. All adjusted outer indices are unrestricted. Negate the inner coordinates $f,d$ and the outer coordinates of all old clauses and the new $f$ index, always negating the paired row and column in the two matrices. Directly in the displayed lists every column of $B$ is now binary. The inverse $A$ is still signed. Conversely each matrix must have a zero entry by the table. If both had at most two distinct entries, their nonzeros would be constant within each matrix. The two nonzero products in $(0,*)$ would coincide, forcing characteristic two.
+
+\end{proof}
+
+\newpage
+\section{Four ordered coordinates}\label{fb:rank}
+
+We first specify orders, then turn them into distances. In coordinate $k$ an inner slot $x$ has a key $p^0_{xk}$. Each outer index has either a lower test $L(a)$, imposing $p^0_{xk}\ge a$ on row $A_y$, or an upper test $U(a)$, imposing $p^0_{xk}\le a$ on column $B_y$. A test leaves the opposite direction free. Write the coordinates as $(u,v,z,w)$ and put
+\[
+ T=3n+2,\qquad D=T+m+1,\qquad H=m+5.
+\]
+Use the following keys. In the fourth row use positions $j=3i-1,3i,3i+1$ in the order shown.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Slot $x$ & Key $p^0_x$\\
+\midrule
+$e$ & $(1,D+1,H,2)$\\
+$f$ & $(1,D+1,0,3)$\\
+$d$ & $(D,D,2,2)$\\
+$a_i^+, b_i, a_i^-$ & $(j,T+1-j,z_x,w_x)$\\
+$r_i$ & $(T+i,D-i,0,4+m-i)$\\
+$s_i$ & $(T+i,D-i,4+i,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A middle slot has $(z_x,w_x)=(0,0)$. For a signed literal occurring in exactly clauses $l,\ldots,r$ take $(3+l,3+m-r)$. For an absent literal take $(H-1,H-1)$.
+
+\par\noindent\begin{minipage}{\linewidth}
+For $i^\sigma$ let $[a,b]$ be the two adjacent positions of its literal and middle slot. Use the following tests.
+\begin{center}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$y$ & $u$ & $v$ & $z$ & $w$\\
+\midrule
+$0$ & $U(1)$ & $L(0)$ & $L(2)$ & $L(2)$\\
+$*$ & $L(0)$ & $L(D+1)$ & $L(0)$ & $U(2)$\\
+$i^\sigma$ & $U(b)$ & $U(T+1-a)$ & $L(0)$ & $L(0)$\\
+$C_c$ & $L(T+c)$ & $L(D-c)$ & $U(3+c)$ & $U(3+m-c)$\\
+$y\in Y_1$ & $L(0)$ & $L(0)$ & $L(0)$ & $L(0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}
+
+\begin{lemma}\label{fb:orders}
+The tests give exactly the table of Section~\ref{fb:algebra}.
+\end{lemma}
+\begin{proof}
+Row zero needs $z,w\ge2$, leaving $e,d$ and the literals. Its column needs $u\le1$, leaving $e,f$. Row $*$ needs $v\ge D+1$, giving $e,f$, and its column needs $w\le2$, giving $e,d$, the middles and the $s_i$. Each sign column selects $a\le j\le b$ on variable positions. The $v$ test excludes $e,f$, and the $u$ test excludes $d,r_i,s_i$. Sign rows and both directions at $Y_1$ are unrestricted.
+
+For $C_c$, the lower tests allow $d$, reject all variables and $e,f$, and impose $i\ge c$ and $i\le c$ on the correction slots. The upper tests allow $d,f$ and the middles, reject $e$ and absent literals, and impose $l\le c\le r$ on each occurring literal. On $r_i$ they give $4+m-i\le3+m-c$, hence $i>c$, and on $s_i$ they give $4+i\le3+c$, hence $i<c$. This includes the first and last clause.
+\end{proof}
+
+\begin{lemma}[Separation without ties]\label{fb:ties}
+Let $R\ge2N$ be an integer. The orders give two lists of $N$ points in $\{0,\ldots,3R-1\}^4$. On each axis, the residues across both lists modulo $R$ are exactly $0,\ldots,2N-1$ once each. The masks in \eqref{fb:ci} throughout $[R-1,R+1)$ equal the prescribed table. Moreover
+\[
+ d_B=R+1,\qquad
+ d_I=\begin{cases}
+ R-1&\text{for a satisfiable formula},\\
+ R+1&\text{otherwise}
+ \end{cases}
+\]
+for the associated free modules and for the rectangles $[l,8R\one+u)$ obtained by splitting each point as $(l,u)$.
+\end{lemma}
+\begin{proof}
+On each axis sort the $2N$ events (points and tests) by increasing key, taking lower tests before points before upper tests in a tie. In $u$ order $f$ before $e$ at key one. In $w$ put $f$ first among points at key three and $r_i$ first at its key $4+m-i$. Break other ties in fixed index order. If an event has zero-based position $j$, assign coordinate
+\[
+ \begin{array}{c|ccc}
+ \text{event}&L&\text{point}&U\\ \hline
+ \text{coordinate}&2R+j&R+j&j .
+ \end{array}
+\]
+This proves the residue and range claims. For a lower test at $j$ and a point at $k$ the rise from point to test is $R+j-k$, while the reverse rise is negative. At any $\delta\in[R-1,R+1)$ the test passes exactly for $k>j$, reproducing the weak lower bound on keys. For an upper test the reverse rise is $R+k-j$, passing exactly for $k<j$. The forward rise is negative. This proves both masks.
+
+At $u=1$ the point $e$ immediately precedes the sole upper test $0$ there. Thus the rise from $q_0$ to $p_e$ is $R-1$ on this axis. Below $R-1$ no inner slot can contribute to $(AB)_{00}$, since $e$ was the only possible one at $R-1$. At $R-1$ Lemma~\ref{fb:signed} gives precisely the desired satisfiability test. On a negative instance the unchanged masks rule out every shift below $R+1$.
+
+For any shift below $R+1$, both $0$ and $*$ have at most $e$ as a mutual partner, precluding a perfect matching. At $R+1$ match $0$ to $e$, $*$ to $f$, each sign to its literal and $C_i$ to $r_i$. The remaining inner slots go bijectively to $Y_1$. The only failed tests at $R$ in these pairs are the upper $w$ tests of $*$ and $C_i$. The former at key two is immediately followed by $f$ at three. The latter at $3+m-i$ is immediately followed by $r_i$ at $4+m-i$. Indeed each of these upper keys has a unique upper test and no lower test occurs at a following key. Both missing comparisons cost exactly $R+1$. This proves the upper bound on both distances.
+
+The rectangles contain $[3R,8R)^2$, so Lemma~\ref{fb:common} applies through $R+1$. Each rectangle is also too long to omit there, and pairwise interleavings through that shift require exactly mutual comparisons. This transfers both distances.
+\end{proof}
+
+\begin{corollary}[An alternative integer realization]\label{fb:plain}
+One can instead take $R=N+2$, leave ties in place, and obtain $d_I=R$ for satisfiable formulas and $d_I=R+1$ otherwise, always with $d_B=R+1$.
+\end{corollary}
+\begin{proof}
+Use the same three coordinate rules with $j$ equal to the original key. All keys are in $[0,R]$, so at $R$ the unrestricted direction always passes and the other direction is the indicated weak inequality. The same masks persist up to $R+1$ excluded. On $e$ the forward $w$ test of $0$ costs exactly $R$, and only $e$ can contribute at $(0,0)$. The matching above needs increases of one in the same two types of $w$ comparisons. The common region still contains $3R\one$ and its translates through $2(R+1)$.
+\end{proof}
+
+\section{Fixing the reference and all corner locations}\label{fb:proof}
+
+\begin{lemma}[Where the input enters]\label{fb:fixed}
+Start with a CNF whose ordered clause sizes and counts of each signed literal are fixed. Apply the contiguous conversion and Lemma~\ref{fb:ties}. The entire outer list and every inner first pair $(u,v)$ are fixed. The only dependence on the formula can be confined to a permutation of the last pairs $(z,w)$ at the negative signs of the private variables.
+\end{lemma}
+\begin{proof}
+Keep the old variables first and number private variables by the original occurrence positions. Fix the order of old signed literals for the appended groups. Within each group take any specified order of its occurrences. The interval of each old sign is fixed, as is the position of each private positive sign in an original clause. The private negative signs occur bijectively at the appended clause positions, one at each. Thus their unranked last pairs are assigned by this bijection. All other keys and all tests are fixed.
+
+In the last two orders each key has at most one private negative sign, since these signs have distinct singleton positions. In a tie, use one common priority for private negatives relative to the other points, retaining the required precedence of $f,r_i$. Its rank therefore depends only on the appended position. Every other rank is fixed. In the first two orders take fixed index priorities. This proves the claim for the actual coordinates, including the outer tests. The mutable lower pairs have strictly increasing first and decreasing second coordinate in position order. The upper pairs have the same property in appended clause order. Thus both sets are antichains.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{fb:main}]
+Use the classical NP-completeness of $3$-SAT \cite{fbGJ}. Take $h$ triples and enumerate their $3h$ occurrences. At occurrence $j$ introduce a fresh variable $v_j$ for the truth of its literal, so all triples now consist of positive $v_j$. Write $s_j=v_j$ for an originally positive occurrence and $s_j=\neg v_j$ for a negative one. For each original variable join its signed copies $s_j$ in a directed cycle of implications, retaining a self-implication for one occurrence. Order the added clauses by the index of the tail. If one signed copy is true, truth propagates around its cycle. Otherwise all copies there are false. This recovers a consistent assignment to each original variable. Conversely a satisfying original assignment extends by literal evaluation.
+
+There are $h$ triples followed by $3h$ pairs. Each $v_j$ occurs positively twice and negatively once, since its incoming and outgoing implications supply opposite signs. This remains true for a self-implication. There are $9h$ occurrences in this fixed layout. The contiguous conversion now gives $n=12h$, $m=13h$ and $N=62h+3$. Lemmas~\ref{fb:ties} and \ref{fb:fixed} give the stated fixed data and permutation. A template may be generated from any one formula of this size. Distinct residues give distinct scalar coordinates, and the upper-corner translation separates the lower and upper ranges. The lists and their orders have polynomial construction time.
+
+Proposition~\ref{fb:cert} gives membership. Integer coordinates of size $O(N)$ permit unary encoding. For the dyadic claim choose $R$ instead as the least power of two at least $2N$, so $R<4N$. Divide all coordinates and the threshold by $16R$. Positive scaling carries the map tests and their returns to the scaled shifts, giving the threshold $1/16$ with denominator bound $16R<64N$. A linear denominator is necessary up to constants under the distinctness condition, since $4N$ different endpoints in $[0,1]$ require denominator at least $4N-1$ when using one denominator.
+\end{proof}
+
+\section{What changes under repeated direct sums?}\label{fb:copies}
+
+Write $M^{\oplus k}$ for $k$ copies of a module. At a prescribed summand this replaces its coefficient space by $\kw^k$. The maps can mix copies. We obtain an exact description for every $k$ on the ordered reduction.
+
+\begin{theorem}\label{fb:rep}
+Let $\Psi$ be a nonempty CNF with nonempty clauses. Apply the contiguous conversion in Section~\ref{fb:algebra} and Lemma~\ref{fb:ties}, giving $M,L$. For every integer $k\ge1$ the distance between $M^{\oplus k}$ and $L^{\oplus k}$ is $R-1$ if there are integer values $u_\ell$ on the original signed literals satisfying
+\begin{equation}\label{fb:integer}
+             0\le u_\ell\le k,\qquad u_\ell+u_{\neg\ell}=k,\qquad
+             \sum_{\ell\in D}u_\ell\ge k\quad(D\text{ a clause of }\Psi).
+\end{equation}
+The sum counts occurrences, including repeats. Otherwise the distance is $R+1$. In both cases the bottleneck distance is $R+1$. For the smaller distance the matrices can again be signed and binary, respectively, over the integers.
+\end{theorem}
+
+\begin{proof}
+Use $k$-by-$k$ blocks at every permitted position of the table. Below $R-1$ the entire $(0,0)$ return vanishes. Below $R+1$ the $2k$ copies of $0,*$ can only match $k$ copies of $e$, and the matching at $R+1$ repeats. It remains to solve the table at $R-1$.
+
+For necessity denote by $r_s$ the rank of the block in row zero at literal slot $s$ of the converted formula. Both special diagonals use only $e$, so $A_{0e},B_{e*}$ are invertible. From $(0,*)$ we deduce $A_{0d}B_{d*}=-A_{0e}B_{e*}$, forcing $A_{0d}$ invertible. Each clause diagonal forces $B_{d,C_c}$ invertible. Therefore $(0,C_c)$ implies that the images of its literal blocks in row zero span $\kw^k$. The two sign columns of any variable jointly have rank $2k$. Their images lie in the direct sum of the two literal kernels and the middle space by the zeros against row zero. This gives
+\[
+          2k\le (k-r_s)+(k-r_{\neg s})+k .
+\]
+At the link $\neg t\vee\ell$ of a private variable $t$, spanning gives $r_{\neg t}+r_\ell\ge k$. Hence $r_t\le r_\ell$. The original clauses with private positives now give the last inequality in \eqref{fb:integer} for the old ranks. Increasing either rank of each old variable until its two ranks sum to $k$ preserves all these inequalities.
+
+Conversely, choose a subset $I_\ell\subseteq\{1,\ldots,k\}$ of size $u_\ell$ for each old signed literal. For the private variable $t$ at an occurrence of $\ell$, take $I_{\neg t}$ to be the complement of $I_\ell$. Give $I_t$ size $u_\ell$, choosing the subsets in each original clause to cover all $k$ labels. This is possible by allocating successive cyclic runs of the required lengths, since their sum is at least $k$ and no length exceeds $k$. Each converted clause now covers all labels, and $|I_s|+|I_{\neg s}|=k$ for each variable.
+
+Reserve the copies of literal $s$ indexed by $I_s$. Pair the $k$ copies of its sign row and column with all $k-|I_s|$ unreserved copies of its literal and $|I_s|$ copies of its middle slot, partitioning the middle copies between the two signs. These singleton pairs respect the table in both directions. At each copy label $j$, the remaining literal slots are precisely the signs $s$ with $j\in I_s$. They meet every clause. Use the scalar construction of Lemma~\ref{fb:signed} on these slots together with the $j$-th copies of $e,f,d,r_c,s_c$ and $0,*,C_c$. After the sign pairs have been removed that construction requires only a list of available slots meeting every clause, even if both signs or neither sign of a variable are present. With $t$ available slots the completion uses $1+m+t$ unrestricted indices. The total is $k(1+m+n)$ since there are $kn$ reserved literal copies. Distribute the unrestricted indices accordingly. The disjoint blocks give the two integral inverses.
+\end{proof}
+
+\begin{corollary}\label{fb:parity}
+In Theorem~\ref{fb:main} all $k\ge2$ give distance $R-1$, independently of satisfiability. Thus single-copy threshold comparison remains NP-hard even when supplied with witnesses for both two and three copies at $R-1$. There are also fixed pairs of lists for which the distances alternate between $R-1$ and $R+1$ indefinitely as $k$ grows.
+\end{corollary}
+\begin{proof}
+For \eqref{fb:integer} a unit literal must take value $k$ and its opposite zero. Iteratively remove satisfied clauses and erase false occurrences, without contracting repeated occurrences. An empty clause gives failure for all $k$. Otherwise all remaining clauses have size at least two. For even $k$ give all remaining signs value $k/2$. For odd $k\ge3$ feasibility is equivalent to satisfiability of just the remaining binary clauses. Indeed the signs with value above $k/2$ must meet every pair. Conversely a satisfying assignment of those pairs gives values $(k+1)/2$ and $(k-1)/2$ to its true and false signs. Three or more occurrences suffice since $3(k-1)/2\ge k$.
+
+In Theorem~\ref{fb:main}, $\Psi$ consists of triples and cycles of binary implications. Those implications alone admit an explicit solution by setting all signed copies on each cycle false. This gives witnesses in polynomial time for $k=2,3$. For alternation, take the four binary clauses on two variables with all sign choices. They have no common satisfying assignment and no units. Thus precisely the even multiplicities give the smaller distance.
+\end{proof}
+
+\subsection{All possible sets of multiplicities}
+
+The alternation above is one instance of a general restriction. Include zero by convention in the set
+\[
+ S_r(M,L)=\{0\}\cup
+ \{k\in\Z_{\ge1}:d_I(M^{\oplus k},L^{\oplus k})\le r\}.
+\]
+Direct sums make this an additive submonoid of $\Z_{\ge0}$. A small change to the four orders gives a converse.
+
+\begin{lemma}[Groups of two or three]\label{fb:groups}
+Take nonempty groups of two or three symbols each, and a nonempty list of nonempty clauses on those disjoint groups. Repetitions are allowed. There are free lists on $\R^4$ and bounded rectangle lists in the plane such that $k\ge1$ belongs to $S_R$ exactly when nonnegative integers $u_s$ satisfy
+\begin{equation}\label{fb:group}
+           \sum_{s\in G}u_s=k\quad\text{for every group},\qquad
+           \sum_{s\in D}u_s\ge k\quad\text{for every clause}.
+\end{equation}
+Their distances are again $R-1$ on success and $R+1$ on failure. The list sizes are linear in the numbers of symbols and occurrences, and $R$ can be any integer at least twice the list size.
+\end{lemma}
+\begin{proof}
+Replace each occurrence of $s$ by a fresh positive $t$ from a binary group $\{t,\neg t\}$ and append $\neg t\vee s$ grouped by $s$. In the converted formula let $b$ be the number of symbols, $n$ the number of groups and $m$ the number of clauses. Use one literal slot and one outer sign index per symbol, with one middle slot per group. Now $N=b+n+2m+3$, still with $n+m+1$ unrestricted outer indices. The support table is unchanged with the shared middle of a group replacing that of a variable.
+
+Put $T=b+2$, keeping $D=T+m+1$ and $H=m+5$. Number the symbols consecutively by group in positions $2,\ldots,b+1$. A symbol at $j$ has first pair $(j,T+1-j)$ and its column has upper tests with these two keys. For a group occupying positions $[l,r]$ put its middle at $(l,T+1-r)$. A symbol column selects only itself among symbols and precisely the middle with $l\le j\le r$. All these points have first coordinate at least two and both coordinates less than $T$, so the remaining exclusions in Lemma~\ref{fb:orders} persist. Keep all last pairs and all other rules as before. The three adjacencies used in Lemma~\ref{fb:ties} are unchanged, and the same matching works.
+
+For necessity the $|G|$ sign columns have joint rank $k|G|$, while the available kernels and middle space have total dimension $k(1+|G|)-\sum_{s\in G}r_s$. Thus the rank sum is at most $k$. The link argument of Theorem~\ref{fb:rep} and increasing ranks to saturate each old group prove \eqref{fb:group}. Conversely the coordinate subsets in that proof require only that the reserved sizes in each group sum to $k$. Partition the $k$ middle copies among all its signs in those sizes. The remaining scalar blocks and their counts are unchanged.
+\end{proof}
+
+\begin{theorem}[Multiplicity sets and distance sequences]\label{fb:all}
+Over every field, for either free lists on $\R^4$ or bounded planar rectangle lists, the following hold.
+\begin{enumerate}
+\item Every additive submonoid $S$ of $\Z_{\ge0}$ occurs as $S_R(M,L)$. For $S\ne\{0\}$ with positive generators $d_1,\ldots,d_t$, it suffices to use $O(\sum_j\log(1+d_j))$ summands per list. The clauses in Lemma~\ref{fb:groups} can all have at most three occurrences.
+\item Up to strictly increasing relabelling, the sequences of finite distances $f(k)=d_I(M^{\oplus k},L^{\oplus k})$ are exactly the finite-range sequences satisfying
+\[
+                         f(k+l)\le\max\{f(k),f(l)\}.
+\]
+Their least eventual period is the gcd of the positive indices attaining the smallest value.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+If $S\ne\{0\}$ let $a$ be its smallest positive member. Together with $a$, the least representatives in the residue classes met by $S$ generate $S$, since one can add $a$ repeatedly. For $S=\{0\}$ use the two opposite units from a binary group.
+
+A binary group represents a variable $x$ and its complement $\neg x$, with respective values $u_x$ and $k-u_x$. Enforce $u_x+u_y=u_z$ by a fresh ternary group $\{p,q,r\}$ and four clauses
+\[
+           (x,y,\neg z),\qquad
+           (\neg x,p),\qquad(\neg y,q),\qquad(z,r).
+\]
+The first gives $u_x+u_y\ge u_z$. The last three require capacities at least $u_x,u_y,k-u_z$ in a group of total $k$, giving the reverse inequality. Equality permits exactly these three capacities. The rule allows $x=y$.
+
+For each generator introduce an input $x_j$. Compute $d_j u_{x_j}$ by doubling and adding according to its binary digits, then sum the results and force the output to be $k$ by a unit clause. This has the stated size. Every feasible computation represents $k=\sum_j d_j u_{x_j}$. Conversely such a representation keeps every intermediate value between zero and $k$ because all summands are nonnegative. It therefore gives all the required capacities, including those of the ternary groups. This proves the first assertion.
+
+For the second, the candidate set in Proposition~\ref{fb:cert} is independent of $k$. The inequality follows by taking direct sums. Conversely, suppose the distinct ordered values are $\gamma_1<\cdots<\gamma_t$. Write $S_i$ for the submonoid given by $f(k)\le\gamma_i$ together with zero. For $i<t$ use the first assertion on $S_i$ and choose a common positive integer $B$ divisible by all such $i$, large enough that $R_i=B/i+1$ is admissible for each construction. Scale the $i$-th free lists by $i$. The two distances at any multiplicity become $B$ and $B+2i$. Translate both lists of each pair together along $\one$, with the coordinate ranges of successive pairs separated by more than $B+2t$. At shifts through $B+2t$, no directed comparison can jump to a later pair. Thus neither two-step return can leave its pair and come back. Both diagonal products use only the internal matrices and, conversely, the separate inverses combine block diagonally. Thus the combined distance is the maximum of the separate distances, namely $B+2(j-1)$ when $f(k)=\gamma_j$. A constant sequence needs just one pair at distance $B$. In either case a common upper offset sufficiently large for Lemma~\ref{fb:common} transfers the construction to rectangles.
+
+Finally take $a$ the first index at the smallest value. Each $S_i$ contains $a$ and eventually contains every integer in each residue class modulo $a$ that it meets. Its residues form a subgroup, since an additive submonoid of a finite cyclic group is a subgroup. The residues for $S_1$ are precisely the multiples modulo $a$ of $g=\gcd(S_1\setminus\{0\})$. All larger subgroups are invariant under adding $g$. Thus $g$ is an eventual period. Since only multiples of $g$ attain the minimum eventually, no smaller period works.
+\end{proof}
+
+\begin{corollary}[Size of the first witness]\label{fb:size}
+For the grouped inputs of Lemma~\ref{fb:groups} with clause lengths at most three and list size $N$, the largest possible least successful positive multiplicity, when one exists, is $2^{\Theta(N)}$ in the worst case over sizes at most $N$. The same order holds for the onset of eventual periodicity.
+\end{corollary}
+\begin{proof}
+Normalize \eqref{fb:group} to $k=1$. The resulting bounded polytope in $b$ original symbol coordinates has vertices of common denominator per vertex at most $3^b$ by Cramer's rule and Hadamard's bound, since every constraint row has Euclidean norm at most three. Each feasible normalized point is a convex combination of at most $b+1$ vertices. Indeed one can split a nonvertex along a line preserving all its tight constraints until each endpoint gains a constraint, then eliminate affine dependencies.
+
+Consequently every integer solution $(k,u)$ lies in a cone spanned by at most $b+1$ integral vertex lifts $(d,dv)$ with $d\le3^b$. Subtract the integer parts of the nonnegative coefficients times the corresponding lifts. The residue is integral, still in the cone, with first coordinate at most $H=(b+1)3^b$. Thus the successful multiplicities are generated by values at most $H$. Modulo the least positive generator $a$, a shortest walk to any reachable residue using these generators has at most $a-1$ steps, by removing loops. All reachable residues therefore have a witness at most $H^2$, after which adding $a$ suffices. If no positive multiplicity succeeds the sequence is constant.
+
+The generator $2^m$ needs only $O(m)$ slots. For the onset use the two generators $a=2^m,a+1$. Their gcd is one, but $a^2-a-1$ cannot occur because its residue requires at least $a-1$ copies of $a+1$. These give both exponential lower bounds.
+\end{proof}
+
+\begin{corollary}\label{fb:difficult}
+For each fixed $k\ge1$, threshold comparison after repeating both inputs $k$ times is NP-complete over any fixed finite field, for both classes.
+\end{corollary}
+\begin{proof}
+At multiplicity $k$ enforce $u_x=k u_y$ by the addition construction for each Boolean variable, using its own binary input $y$. For $k=1$ just take $x=y$. Since $0\le u_x\le k$ and $u_y$ is integral, $u_x$ must be zero or $k$, with both choices attainable. The corresponding original triples now impose exactly Boolean satisfiability through \eqref{fb:group}. This is a polynomial construction and membership follows by explicitly repeating the lists. Thus the collapse in Corollary~\ref{fb:parity} depends on the particular encoding.
+\end{proof}
+
+\section{Equality and geodesics}\label{fb:geodesics}
+
+We give a short proof of the length argument for both classes. The rectangle result is the half-open case of Ali and Needham \cite[Thm.~4.4]{fbAN}. The direct rank argument below handles repetitions without choosing a decomposition along a curve.
+
+\begin{lemma}[Equality from a fixed center]\label{fb:local}
+Fix a finite sum $M$ in either class. There is $\eta>0$ such that $d_I(M,L)<\eta$ implies $d_I(M,L)=d_B(M,L)$ for every $L$ in the class.
+\end{lemma}
+\begin{proof}
+The zero case follows from the deletion costs. For the others, represent each distinct summand of $M$ by its vector $p$ of endpoints or births. Take $2\eta$ smaller than every positive sup distance between distinct such vectors, and $4\eta$ smaller than every side length in $M$ for boxes. Ignore vacuous restrictions.
+
+Let $\delta=d_I(M,L)<\eta$. Attainment follows from the finite-test argument of Proposition~\ref{fb:cert}, also for real endpoints. For each $p$ of multiplicity $k$, let $J_p$ consist of the summands of $L$ whose vectors lie within $\delta$ of $p$. The sets $J_p$ are pairwise disjoint. At the minimum $a$ of $p$ the return on its $k$ copies is the identity. Every contributing intermediate vector $q$ must satisfy $p-\delta\le q\le p+\delta$ by Lemma~\ref{fb:mapslemma} in the two directions. Thus $k\le |J_p|$.
+
+Conversely all of $J_p$ are present from $a+\delta$ through $a+3\delta$, by the side length condition. Their return at $a+\delta$ has rank $|J_p|$. Any intermediate vector $p'$ of $M$ contributing from $q\in J_p$ to $q'\in J_p$ satisfies $q'-\delta\le p'\le q+\delta$. It lies within $2\delta$ of $p$, forcing $p'=p$. Hence $|J_p|\le k$. Every remaining summand of $L$ must have zero double-shift map, since otherwise its diagonal return would place it in some $J_p$. Pair each cluster and omit only these remaining summands. The cost is at most $\delta$.
+\end{proof}
+
+\begin{proposition}\label{fb:length}
+The least $d_I$-length of a continuous curve between two finite sums in the given class at finite distance is $d_B$. A constant-speed $d_I$-geodesic exists in the class if and only if $d_I=d_B$.
+\end{proposition}
+\begin{proof}
+Length is the supremum of sums of consecutive distances over finite partitions. For every time $t$ on a continuous curve on $[0,1]$, choose a relative open neighborhood $U_t$ of $t$ where distances \emph{from} the value at $t$ agree by Lemma~\ref{fb:local}. There is a finite partition with a tag $t$ in each closed subinterval and that subinterval contained in $U_t$. Otherwise repeated bisection gives nested failing intervals of vanishing length. Their common point is a valid tag for a sufficiently late interval, a contradiction. Inserting the tags in the partition and using the $d_B$ triangle inequality proves that length is at least $d_B$.
+
+Take an optimal matching, discarding pairs whose cost is attained by deleting both members. Interpolate each retained pair of vectors linearly on $[0,1]$. Unmatched boxes shrink to zero by moving opposite faces on a shortest side at equal speeds toward its midpoint, or grow by the reversed rule. At the degenerate end use zero. Each component moves by at most $|s-t|d_B$ between times $s,t$, including a deletion endpoint. Direct sums have the same bound. This proves the length assertion. If $d_I=d_B$ at the endpoints, the triangle inequality along $0,s,t,1$ forces equality in every subinterval bound. Conversely a geodesic has length $d_I$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{fb:geo}]
+At finite distance, strict inequality $d_I<d_B$ has an NP certificate by Proposition~\ref{fb:cert}, using a candidate strictly below the polynomially computable $d_B$. Equality on the hard family is equivalent to unsatisfiability. Proposition~\ref{fb:length} proves the second assertion.
+\end{proof}
+
+\section{Fixing all proper projections}\label{fb:fibres}
+
+A projection of a list deletes coordinates, retaining multiplicities. We now hold every proper projection fixed across \emph{all} inputs of one size, and equal to that of a single reference. This condition requires allowing repeated scalar coordinates. Individual summands remain distinct.
+
+\begin{theorem}\label{fb:projections}
+From $h\ge1$ alone one can construct a list $P(0)$, a reference $Q^*$ and disjoint pairs of rows of $P(0)$ grouped into sets of $128$ pairs. A bit for each set specifies whether to transpose the last coordinate pairs within all its row pairs. Write $P(b)$ for the result. The lists have $256N$ points in $\{0,\ldots,18R-1\}^4$ with $N=O(h\log(h+1))$ and $R=2N$. The following hold.
+\begin{enumerate}
+\item Every proper projection of $P(b)$ is independent of $b$ and equal to that of $Q^*$. Neither list repeats a point.
+\item For free modules $d_B=R+1$ and $d_I\in\{R-1,R+1\}$. Any $h$-clause $3$-SAT instance can be encoded in polynomial time by bits $b$ so that $d_I=R-1$ exactly for satisfiable instances.
+\end{enumerate}
+The same holds for rectangles after a sufficiently large common upper-corner translation. At every multiplicity of at least two the ordinary distance is $R-1$ for all bit strings.
+\end{theorem}
+
+\begin{proof}
+We first produce a fixed CNF layout with variable pin values. Take $k$ the least power of two at least $3h$. A fixed network of $O(k\log k)$ binary switches can route any permutation of $k$ inputs. For completeness, pair the inputs and the outputs, with one switch per pair at each end and two recursively constructed half-size networks between. At size one use a wire. For a desired permutation, draw an edge for each input from its pair to its prescribed output pair. The bipartite multigraph is $2$-regular. Alternate two colors on each even cycle, including parallel-edge cycles. Each pair sends and receives one wire per color, so the two colors give permutations for the half-size networks. This constructs the settings recursively in polynomial time, as in the rearrangeable networks of Bene\v{s} \cite{fbBenes}.
+
+Give the first $3h$ input wires Boolean values, with one control per adjacent pair to impose equality when requested. The remaining wires are padding. Use the network, allow a controlled negation at each of the first $3h$ outputs, and require the disjunction on each consecutive triple of these outputs. Given a formula, order its occurrences by variable on the input side, imposing equality exactly within each variable group. Route to the given occurrence order on the output side and negate according to the signs. Equality within groups and routing determine a consistent variable assignment. Conversely any satisfying assignment supplies all required wire values. With all controls off, all input wires may be true.
+
+For each control use a bit variable $b_j$ and interpret its effective value as $b_j\mathbin{\mathrm{xor}}b_0$ with one common extra bit. Each equality condition, switch, negation and triple is a relation on constantly many variables. For every forbidden local tuple include the disjunction false exactly on that tuple. This gives a fixed polynomial-time constructible CNF of size $O(k\log k)$. Pad any shorter fixed clause to length three by repeating literals. Use a variable $z$ forced true by $(z\vee z\vee z)$. To pin every bit including $b_0$, append
+\[
+                 (\ell_j\vee\neg z\vee\neg z),\qquad(\neg\ell_j\vee z\vee z),
+\]
+where $\ell_j$ is its positive literal for a prescribed one and its negative literal for a prescribed zero. The first clause enforces the pin and the second keeps both signed counts fixed. The resulting formula $\Phi_b$ is satisfiable exactly when $\Phi_{\bar b}$ is, with $\bar b$ the bitwise complement. Both constant strings give satisfiable formulas.
+
+Apply Lemma~\ref{fb:fixed}, ordering the implication groups internally by occurrence position. Each pin pair contributes one occurrence to each of its two signed groups, always after their fixed occurrences. Toggling a bit exchanges the two corresponding private negative slots' last pairs and changes nothing else. Denote the inner lists by $X_b$ and the fixed outer list by $Y$. They have size $N=O(k\log k)$ and satisfy the multiset identity
+\begin{equation}\label{fb:balance}
+ X_b\sqcup X_{\bar b}=X_0\sqcup X_{\bar 0}.
+\end{equation}
+Indeed every independent transposition occurs on exactly one side of each complementary pair.
+
+Use $256$ translated copies. For $j\in\{0,1,2,3\}^4$, add $5Rj$ to the two lists in the column indexed by $\sum_i j_i\bmod 4$ below.
+\[
+\begin{array}{c|cccc}
+     &0&1&2&3\\ \hline
+ P(b)&X_b&X_{\bar b}&Y&Y\\
+ Q^*&Y&Y&X_0&X_{\bar 0}
+\end{array}
+\]
+For a missing axis, run its digit through all four values while fixing the others. The projected translation is constant, and \eqref{fb:balance} proves equality and independence. Each bit toggles its transposition in precisely $128$ copies. The ranges are disjoint between copies in at least one coordinate. This use of translates refines the two-color projection argument of \cite{fbPlane} to keep the reference itself fixed.
+
+At shifts through $R+1$, a directed comparison from copy $j$ to copy $j'$ forces $j'\le j$, since any coordinate increase between copies costs at least $5R-(3R-1)>R+1$. Hence a two-step return to $j$ uses only that copy. In both inverse identities its diagonal block must be the identity from the two internal matrices. Conversely take block diagonal witnesses. A mutual pair also stays within its copy. Lemma~\ref{fb:ties} and the complement symmetry now give the asserted distances. After repetition the same return argument applies. All clauses of each $\Phi_b$ have length at least three, so the balanced values of Corollary~\ref{fb:parity} give the smaller distance. For rectangles use Lemma~\ref{fb:common} with any upper offset in each axis greater than $18R+2(R+1)$.
+\end{proof}
+
+\section{A fixed value for the matching distance}\label{fb:slices}
+
+The weighted matching distance $d_M$ takes the supremum of one-parameter bottleneck distances on all affine lines of positive slope. We use $x$ as time on slopes at least one and $y$ on slopes at most one, as in \cite[Defs.~6--7]{fbBK}. For the finite rectangle sums here each slice is simply a list of intervals, with empty intersections omitted.
+
+\begin{theorem}\label{fb:lines}
+Let $s\ge2$ be an integer and take $W=18R$ in Theorem~\ref{fb:projections}. One can choose the upper offset and add eight fixed rectangles per list so that the fixed reference, proper projection equalities, distinct summands and both distance conclusions persist. In addition,
+\[
+                       d_M=\frac{R-1}{s}.
+\]
+All members of the resulting family, including the reference, have isomorphic restrictions to each of the following subsets, with the isomorphism allowed to depend on the subset.
+\begin{enumerate}
+\item Any subset of horizontal extent less than $W$ or vertical extent less than $sW$.
+\item Any entire affine line of positive slope at most $s-1$.
+\end{enumerate}
+All coordinates are nonnegative integers of size $O(sR)$. In particular $s=R-1$ gives threshold hardness with $d_M=1$. The claims of Theorem~\ref{fb:geo} remain coNP-hard under the same restrictions.
+\end{theorem}
+
+\begin{proof}
+Put $a=R-1$, $D=4W$ and $E=s(D+a)-a$. The main lists use upper offset $(4W,256sW)$. Their lower corners lie in $[0,W]^2$ and their upper corners in $(4W,256sW)+[0,W]^2$. For the extra rectangles put $v=(2W,2sW)$. Use the lower and upper corners
+\[
+        v+a(i,j),\qquad v+(D,E)+a(k,l),\qquad (i,j,k,l)\in\{0,1\}^4.
+\]
+Take even parity on the variable side, odd parity on the reference side. Flipping a missing bit proves equality on all proper projections. All boxes contain $(3W,3sW)$ and every diagonal translate through $2(R+1)$. The first birth coordinate prohibits a map from a main rectangle to an extra one through shift $R+1$. Thus both diagonal returns stay within the two respective groups, as in Theorem~\ref{fb:projections}. Flipping one bit matches the extras at cost $a$. The two distances are unchanged.
+
+\paragraph{Local restrictions.}
+In either group, the gap from the largest lower coordinate to the smallest upper coordinate on the horizontal axis is greater than $W$, and on the vertical axis it is greater than $sW$. On a subset of smaller extent in that axis, either all lower tests there are automatic or all upper tests are automatic. Delete the corresponding coordinate. Equality of the remaining projected lists pairs the restricted indicators identically, including all arrows.
+
+For a positive line the birth time of a rectangle is the maximum of the two lower crossing times, and its death time is the minimum of the two upper crossing times. If the line misses the lower-corner square of a group, the two possible ranges of lower crossing times are disjoint. The same axis wins every lower maximum, so the slice is fixed by a proper projection. The upper square gives the same conclusion for minima. Hence only lines meeting both corner squares of a group need consideration. For the main lists such a line has slope
+\[
+              \rho\ge\frac{(256s-1)W}{5W}>50s.
+\]
+For the extras it has $\rho\ge(E-a)/(D+a)=s-2a/(D+a)>s-1$. This proves the line restriction assertion.
+
+\paragraph{Upper bound for the main lists.}
+At the remaining slopes use $x$ as time. Pair main rectangles preserving both horizontal endpoints by projection equality. Both vertical crossing times change by at most $W/\rho$, so the maximum and minimum change by at most this amount. If one intersection is empty, the other has length at most $2W/\rho$ and can be omitted. Thus the main cost is at most $W/(50s)<a/s$.
+
+\paragraph{Upper bound for the extra rectangles.}
+Measure coordinates relative to $v$. Let $L_0,L_1$ be the lengths in $x$ of the intersections of the line with $[0,a]^2$ and $(D,E)+[0,a]^2$, respectively, zero for a miss. The slice cost is at most $\min(L_0,L_1)$. To see this, fix the upper bits. For the two lower bits let the crossing times be $x_0<x_1$ and $y_0<y_1$. The even and odd pairs of maxima have the same largest value $\max(x_1,y_1)$. Their remaining values differ by
+\[
+           \max\{0,\min(x_1,y_1)-\max(x_0,y_0)\}=L_0 .
+\]
+Pair in sorted order, keeping death fixed. With the lower bits fixed the analogous minima have a common smallest value and the remaining values differ by $L_1$. This follows by negating the crossing times and using the same maximum calculation. Empty intervals may again be omitted.
+
+Suppose $L=\min(L_0,L_1)>0$. Each chord gives $\rho L\le a$. From the exit of the first square to the entry of the second the horizontal displacement is at most $D+a-2L$ and the vertical displacement at least $E-a$. Therefore
+\[
+ L(E-a)\le L\rho(D+a-2L)\le a(D+a-2L),
+ \qquad L\le\frac{a(D+a)}{E+a}=\frac as .
+\]
+Combining the two matchings proves the global upper bound.
+
+\paragraph{A line attaining the bound.}
+Take $y=sx$, which passes through $v$. Measured from $v$ in horizontal time, the even list contains the interval $[0,D+a)$, from bits $(0,0,1,1)$. Its birth is unique among lower bit pairs and its death is unique among upper bit pairs. The possible birth values are $0,a/s,a$ and the deaths are $D,D+a-a/s,D+a$. No odd interval has both extreme endpoints, and any change from either extreme costs at least $a/s$. Deletion costs $(D+a)/2>a/s$. The main intervals start at horizontal time at most $W$ in the original coordinates, at least $W$ away from this birth at $2W$. Hence even a matching mixing the groups costs at least $a/s$.
+\end{proof}
+
+The window assertion does not give the full rank invariant. In fact the complete rank data determine these lists, in agreement with \cite[Thm.~8]{fbBLO} on integer grids. For integer corners the rank at $p\le q$ counts rectangles with $l\le p$ and $u>q$. To extract the multiplicity of $[l,u)$ evaluate at $p=l,q=u-\one$, difference backward in each coordinate of $p$ and forward in each coordinate of $q$ (subtract the larger-$q$ value). All queries remain comparable. This leaves exactly the four equality tests for the given corners.
+
+\section{Continuous sublevel sets on a ball}\label{fb:pl}
+
+For a piecewise linear map $F:|K|\to\R^d$ on a finite simplicial complex, write
+\[
+               K^F_p=\{x\in |K|:F(x)\le p\}.
+\]
+Use the homology of these actual sublevel sets and the maps induced by inclusion. The input lists all simplices including faces, and the rational values of $F$ at the vertices, extended affinely. Even one edge with endpoint grades $(0,1),(1,0)$ meets the sublevel at $(1/2,1/2)$ without either vertex being present. A certificate for general inputs must allow this behavior.
+
+\begin{theorem}\label{fb:PLhard}
+Fix $d\ge2$, a homological degree $i\ge0$ and a finite coefficient field. For either ordinary or reduced homology, threshold comparison of the sublevel persistence modules of two such maps is NP-complete. On a common triangulation, deciding equality of their interleaving distance with $\|F-G\|_\infty$ is coNP-complete.
+
+For hardness one can take a common triangulated closed $(i+2)$-ball with the grades on each simplex forming a chain. One map and the triangulation can be fixed for each number of input clauses. For $i=0$ the domain is the unit square with vertex degrees at most seven and every nonempty sublevel component contractible. For threshold comparison one may additionally fix the entire first coordinate function across both inputs.
+\end{theorem}
+
+\subsection{Realization}
+
+\begin{lemma}\label{fb:disk}
+A list of $n\ge1$ bounded half-open rectangles with nonnegative corners is the reduced degree-zero sublevel module of a map on a triangulation of the unit square with $6n+2$ vertices and $7n$ triangles. For two ordered lists of the same size the sup distance of the constructed maps is the maximum sup distance of corresponding corner vectors.
+\end{lemma}
+\begin{proof}
+Divide the square into $n$ equal vertical strips. Give all endpoints of the dividing segments and of the two vertical sides grade zero. For a strip with rectangle $[l,u)$, insert three vertices on its top edge at fractions $1/4,1/2,3/4$ from the left. Give them grades, respectively,
+\[
+                     (u_1,l_2),\qquad l,\qquad(l_1,u_2).
+\]
+Give the strip center grade $u$ and cone its seven boundary edges to the center. Neighboring strips share their vertical edge. The displayed counts follow, with maximum degree seven. Each triangle has comparable vertex grades in a chain.
+
+For such a chain the subcomplex induced by vertices of grade at most $p$ includes into the sublevel by a homotopy equivalence. Indeed, in the barycentric support of a point of the sublevel, a least grade is at most the affine average and hence at most $p$. Discard weights on vertices failing the test and renormalize the rest. This continuous projection respects shared faces and gives a straight-line deformation on the convex slice of each simplex. The inclusions are natural in $p$, giving isomorphisms of persistence modules.
+
+If a coordinate of $p$ is negative the sublevel is empty. Otherwise the bottom edge and all vertical edges form a connected tree. A live center brings in its entire strip, which retracts onto the bottom and vertical sides fixing them, for example by projection along rays from a point above the top midpoint. In a strip without its center at most one of the two outer top vertices is present. Each such vertex joins the middle top vertex to the tree. Consequently the only other components are isolated middle vertices, one for each $l\le p<u$. Every nonempty component is contractible. Subtracting a fixed tree vertex from each isolated vertex gives a basis of reduced degree zero. Inclusions preserve these basis elements until attachment and kill them thereafter. The formulas for the grades give the asserted sup distance, since the maximum of an absolute affine difference on a simplex occurs at a vertex.
+\end{proof}
+
+Ordinary degree zero adds a single free summand born at zero, split off by the fixed tree vertex. A bounded summand has no map to a shifted free one, by naturality at an upper face. Thus both products on the bounded blocks of any interleaving factor through the bounded blocks alone. The free summands pair identically in the converse direction. The two ordinary modules therefore have exactly the reduced modules' distance.
+
+Use the explicit $R+1$ matching in Lemma~\ref{fb:ties} to put the reference and variable lists into corresponding strips. The matching is fixed by the index sets, choosing the remaining bijection in fixed order. The maps have sup distance $R+1$, so equality is equivalent to unsatisfiability. For the additional restriction on threshold comparison use Theorem~\ref{fb:projections} instead. Pair by the common projection $(l_1,u_1)$ in the same fixed order as the reference, which makes the first scalar functions identical everywhere by the grade formulas. This last ordering is used only for comparison.
+
+For degree $i>0$ suspend the triangulated domain $i$ times, adjoining two nonadjacent cone points of grade zero at each step. The suspension of a closed ball is a closed ball one dimension higher, as seen by taking the two cones on opposite sides of a convex realization. The chain condition persists. At $p\ge0$ the induced subcomplex is the suspension of the preceding nonempty induced subcomplex. The two cones are contractible, so the reduced Mayer--Vietoris sequence gives a natural degree shift by one. Outside the nonnegative quadrant all sublevels stay empty. The added vertices change no sup distance. Finally pad the maps by $d-2$ zero coordinates. At nonnegative extra grades the original modules are constant in those grades, with identities along them. Restricting an interleaving there recovers the old one by naturality, and the reverse extension is constant there and zero from absent sources. This proves all hardness assertions.
+
+\subsection{Certificates for general piecewise linear maps}
+
+Lesnick's stability theorem and positive-degree geometric lifts \cite[Thm.~5.3 and Prop.~5.8]{fbLes} address the relation between function and module distances. Banerjee and Basu \cite[Thm.~1]{fbBB} give constructibility for continuous semialgebraic filtrations under closedness and bounded-domain hypotheses. Here we need polynomial bit bounds on all naturality and return tests for the explicit linear input model.
+
+\begin{lemma}\label{fb:poset}
+For fixed $d,i$ the sublevel module admits a description by polynomially many rational tests $a\cdot p\ge c$ with nonzero $a\ge0$. The vector space at a grade and the structure map for comparable grades are computable in polynomial time from the respective truth patterns. Identical patterns give identity structure maps.
+\end{lemma}
+\begin{proof}
+A simplex $\sigma$ is active when $D_\sigma(p)=\sigma\cap K^F_p$ is nonempty. This means some convex combination of its vertex grades is at most $p$. One may use at most $d+1$ grades. In a longer positive combination an affine dependence allows moving the weights until one becomes zero while preserving the sum and the average. For each subset of at most $d+1$ vertices eliminate the weights from the nonnegativity, sum and average tests. Pairing each lower bound on a variable with each upper bound eliminates it exactly. The number of eliminated variables and initial tests per subset are bounded, and nonnegative combinations preserve the sign of the coefficients of $p$. Discard constant tests. The union over the subsets therefore uses polynomially many tests of the stated form.
+
+Let $S_p$ be the poset of active simplices by inclusion. Its order complex, with simplices the nonempty chains, models the sublevel naturally on homology. To prove this, choose one point of $D_\sigma(p)$ for each active simplex and map the corresponding vertex there. Extend linearly over chains, using convexity inside the largest clipped simplex. Call the map $a_p$. For $p\le q$ the two composites to $K^F_q$ are homotopic by straight interpolation on each chain, since both land in the largest clipped simplex at $q$.
+
+For a homotopy inverse use the complex of all clipped simplices and their faces, identifying duplicates. This is a polyhedral complex since two original simplices meet in a common face or are disjoint, and clipping preserves that face relation. Subdivide barycentrically. Send the barycenter of each clipped face to the least original simplex containing that face. These carriers are ordered by inclusion, giving a map $b_p$ to the order complex. On $D_\sigma(p)$ the composite $a_pb_p$ is homotopic to the identity by straight lines inside $D_\sigma(p)$. On each chain ending at $\sigma$, both $b_pa_p$ and the identity land in the order complex of active faces of $\sigma$, a cone with apex $\sigma$. Construct a homotopy in increasing simplex dimension. On the boundary of each simplex times the unit interval it has already been defined, with the two ends prescribed. All these values lie in the indicated cone, so coning the boundary of the prism to its apex extends the homotopy. This proves the equivalence.
+
+For $i$-th homology one needs only chains of at most $i+2$ simplices. Their number is polynomial in the explicit input size. Compute spaces and inclusion maps by elimination on the boundary matrices, with one basis choice per pattern. This also works with the augmentation for reduced homology.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{fb:PLhard}]
+Pool the tests of the two maps. Write $u(p)$ for their truth pattern. At a fixed $\delta$, both interleaving maps must be constant on each realized pair
+\[
+                            \big(u(p),u(p+\delta)\big).
+\]
+Indeed the realizing set is convex. Two comparable points in it give the same map by naturality. Along the segment between any two points the false tests have uniformly positive slack. Subdivide finely enough that the coordinatewise maximum of successive points still satisfies those strict tests. The true tests persist at each maximum by monotonicity. This yields a zigzag of comparable points within the pair.
+
+Guess both matrices per realized pair. Impose naturality for every two pairs realized at $p\le q$. For each realized triple $(u(p),u(p+\delta),u(p+2\delta))$, check both returns using its first and last adjacent pairs and the structure maps from its first to its third pattern. Lemma~\ref{fb:poset} makes these tests necessary and sufficient.
+
+We detail the size and endpoint issues. Enumerate the pair, comparable-pair and triple patterns, now allowing $\delta\ge0$ to vary. Each uses linear tests in at most $2d+1$ variables. Append one test at a time, keeping a branch only if its weak true and strict false inequalities, with $p\le q$ where required, are feasible. Elimination as above works with strictness propagated if either bound is strict, in polynomial time for fixed dimension. For $m$ test hyperplanes in fixed dimension $D$ there are only $O((1+m)^D)$ patterns at every stage. Every feasible pattern occurs in an open cell by increasing the grade variables slightly in all coordinates, increasing $q$ more than $p$ when necessary, and increasing $\delta$ slightly. The weak true tests then become strict and the false tests stay false. The cell bound follows by induction, since the cells split by a new hyperplane are counted by the induced arrangement on that hyperplane.
+
+Project each feasible pattern onto the $\delta$ axis by the same elimination, obtaining intervals with polynomial-bit rational finite endpoints. Between successive endpoints the finite certificate system is constant. At any fixed shift every realized pattern remains realized at all sufficiently close larger shifts, using the same witnessing grades. This holds simultaneously for the finite collection. Hence solutions at arbitrarily close larger shifts restrict to a solution at the shift itself. Together with extension of interleavings this proves attainment at a listed endpoint or zero when finite. Thus threshold comparison is in NP.
+
+Finally the sup distance on a common triangulation is the maximum at vertices. At that shift the two sublevel inclusions in opposite directions give an interleaving. Strict inequality has a polynomial certificate using a smaller candidate and its matrices, giving the claimed coNP upper bound.
+\end{proof}
+
+\section{The scale of the gap}\label{fb:gap}
+
+Theorem~\ref{fb:main} has relative gap $2/(R-1)$. There can be no fully polynomial approximation scheme unless $\mathrm P=\mathrm{NP}$. Indeed an estimate within relative error $1/(2R)$, even allowing two-sided error, lies below $R$ in the positive case and above $R$ in the negative case. Under the hypothesis that $3$-SAT on $h$ clauses has no $2^{o(h)}$-time algorithm, no $2^{o(N)}$-time algorithm gives exact comparison on these lists, and a scheme with time $2^{o(1/\epsilon)}$ times a polynomial in input length is impossible. Both statements use $N=62h+3$. The clause hypothesis follows from the exponential time hypothesis by sparsification \cite[Cor.~1]{fbIPZ}.
+
+There is a converse limitation on gap reductions. The next elementary argument uses the idea behind sparse hardness obstructions \cite{fbMah}. It needs no algorithm for the rounded comparison problem.
+
+\begin{proposition}[Spread and precision]\label{fb:spread}
+Fix a coefficient field. Consider polynomial-time reductions of $3$-SAT with $h$ clauses to explicit pairs of lists, with at most $n(h)$ summands per side and positive threshold $r$. Suppose a positive input gives $d_I\le r$, a negative one gives $d_I\ge(1+\epsilon)r$, and all coordinates after common translation lie in $[0,Cr]$. Here $C=C(h)\ge1$ and $0<\epsilon=\epsilon(h)\le1$ are polynomial-time computable rationals. Write $k$ for the fixed number of coordinates per summand, counting both corners of a box.
+\begin{enumerate}
+\item A bounded $C/\epsilon$ implies $\mathrm P=\mathrm{NP}$.
+\item If $n(h)=O(h)$ and $(C/\epsilon)^k=o(h)$, the reduction gives a $2^{o(h)}$-time algorithm for $3$-SAT with $h$ clauses.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Subtract coordinatewise minima and divide by $r$. Round down births and lower corners, and round up upper corners, on mesh $\epsilon/8$. The boxes remain nonempty. Pairing with the original summands costs at most $\epsilon/8$ on either side, so the distance changes by at most $\epsilon/4$. Infinite free distances from unequal ranks stay infinite. Thus formulas giving the same two rounded histograms have the same satisfiability status. There are at most
+\[
+             B=\binom{n(h)+K}{K}^{\!2},\qquad
+             K=(2+\lceil8C/\epsilon\rceil)^k
+\]
+different histogram pairs, by counting multiplicities with one slack variable.
+
+Branch on one variable per surviving formula, discarding contradictions and stopping if a branch has no clauses. Remove satisfied clauses, erase false literals, pad short clauses by repeating literals and restore $h$ clauses by duplication. Relabel variables consecutively. These operations preserve satisfiability and introduce no new variables. Apply the reduction to each residual formula and retain one representative per histogram pair. No possible positive answer is lost. At most $3h$ levels are needed and each takes time polynomial in $B$ and $h$, since the list size at any step before pruning is at most $2B$. If $K$ is bounded, $B$ is polynomial. If $n(h)=O(h)$ and $K=o(h)$, then $\log B=O(K\log(1+h/K))=o(h)$ by the binomial bound.
+\end{proof}
+
+For $k=4$ the second statement precludes a constant gap at spread $o(h^{1/4})$ for linear-size reductions under the clause hypothesis. In the model of Theorem~\ref{fb:main} with fixed threshold and template per size, the stronger obstruction $C/\epsilon=o(\sqrt h)$ holds. Indeed after rounding each mutable planar antichain has only $O(C/\epsilon)$ distinct points, since one coordinate increases and the other decreases. Only the $O((C/\epsilon)^2)$ resulting pair types vary, so the same count applies with that smaller $K$. \begin{proposition}[A geometric obstruction for the prescribed masks]\label{fb:sharp}
+Suppose the two masks of Section~\ref{fb:algebra} with $m\ge2$ clauses hold under the tests \eqref{fb:ci} in $d'$ coordinates at every shift in $[\lambda,\lambda+\Delta)$, where $\lambda\ge0$ and $\Delta>0$. Then
+\[
+        d'\ge4,\qquad
+        m\le\bigl(1+\lfloor2\lambda/\Delta\rfloor\bigr)^{d'-3}.
+\]
+In four coordinates $(m-1)\Delta\le2\lambda$. In particular integer coordinates at integer shift $\lambda$ require $m\le2\lambda+1$, irrespective of their range.
+\end{proposition}
+\begin{proof}
+For $c<c'$ let $y=q_{C_c}$, $z=q_{C_{c'}}$, $x=p_{s_c}$. The table gives $y\le x+\lambda$ and $x\le z+\lambda$. In the two forbidden directions there must be coordinates $i,j$ with
+\[
+             z_i\ge x_i+\lambda+\Delta,\qquad
+             x_j\ge y_j+\lambda+\Delta .
+\]
+Indeed the finite maximum rise in a forbidden direction must be at least the excluded endpoint. Thus $z-y$ is at least $\Delta$ on both axes. They are distinct because all clause points are within $\lambda$ of $p_d$ by the mutual comparisons, giving $\|z-y\|_\infty\le2\lambda$. Replacing $x$ by $p_{r_{c'}}$ and exchanging the clauses gives two distinct axes with $y-z$ at least $\Delta$. This proves the dimension bound.
+
+On each axis take the floor of $(q_{C_c}-p_d+\lambda)/\Delta$. Each coordinate now takes at most $1+\lfloor2\lambda/\Delta\rfloor$ values. Every two clause words differ on at least four axes, so deleting any three axes leaves distinct words. Counting gives the bound. Integer masks persist up to the next integer excluded, so one may use $\Delta=1$.
+\end{proof}
+
+Theorem~\ref{fb:main} has $m=13h$ and $R=124h+6$. Thus the relative width of its constant-mask interval is optimal in order for these particular supports. Other masks can have different behavior.
+
+Our argument does not classify unrestricted free modules on three parameters. For comparison, the polynomial matching rule in free dimension two \cite[Thm.~4.16]{fbBj} has the following direct extension.
+
+\begin{proposition}\label{fb:three}
+For equal finite ranks, testing $d_I\le r$ on free modules is equivalent to a perfect matching of births at sup distance at most $r$ in dimensions at most two. In dimension three this holds if \emph{each} of the two birth lists has sup diameter at most $2r$.
+\end{proposition}
+\begin{proof}
+A matching gives inverse permutation matrices. Conversely suppose \eqref{fb:ci} holds at $r$. For a subset $S$ of one list let $J$ consist of the opposite vertices within $r$ of some member of $S$ and $H$ of the others. On $S\sqcup H$ draw all cross arrows $p\to q$ with $q\le p+r$. There is no two-cycle. Each arrow therefore drops by strictly more than $r$ in some coordinate, which we use as a label. In dimension at most two the sum of coordinates strictly decreases.
+
+In dimension three suppose there is a shortest directed cycle. Consecutive labels must differ, since a repeated label gives two same-side points more than $2r$ apart. Three successive labels cannot all differ. The net increase in each coordinate on such a three-step segment would be less than $2r-r=r$, giving a shortcut to its opposite-side endpoint and a shorter cycle. Thus two labels alternate. Either labeled coordinate would strictly decrease around the cycle, a contradiction.
+
+In a topological order on $S$, the part of its return matrix factoring through $H$ is strictly triangular. Consequently the part factoring through $J$ is invertible, forcing $|J|\ge |S|$. The perfect matching criterion follows by the usual augmenting-path argument. Indeed if a maximum matching leaves a first-side vertex uncovered, start there and follow unmatched edges forward and matched edges back. Every reached opposite vertex must be matched or an augmenting path exists. The reached first-side vertices then outnumber their entire neighborhood by one.
+\end{proof}
+
+\clearpage
+\begin{thebibliography}{99}\small\raggedright
+\setlength{\itemsep}{2pt}
+
+\bibitem{fbAN}
+M.~Ali and T.~Needham.
+\href{https://arxiv.org/abs/2612.04235v1}{\emph{Intrinsic interleaving distance on the space of rectangle-decomposable persistence modules}}.
+arXiv:2612.04235v1, 2026.
+
+\bibitem{fbAP}
+S.~Alipour and S.~Parsa.
+\href{https://arxiv.org/abs/1805.07724v2}{\emph{Hardness of segment cover, contiguous SAT and visibility with uncertain obstacles}}.
+arXiv:1805.07724v2, 2020.
+
+\bibitem{fbBB}
+A.~Banerjee and S.~Basu.
+\href{https://arxiv.org/abs/2407.13586v2}{\emph{Complexity and speed of semi-algebraic multi-persistence}}.
+arXiv:2407.13586v2, 2026.
+
+\bibitem{fbBLP}
+M.~A.~Batan, C.~Landi and M.~Pamuk.
+\href{https://doi.org/10.1007/s00009-025-02856-9}{\emph{A closed formula for the interleaving distance of rectangle persistence modules}}.
+Mediterr.\ J.\ Math.\ \textbf{22} (2025), article 90.
+\href{https://arxiv.org/abs/2411.01430v2}{arXiv:2411.01430v2}.
+
+\bibitem{fbBenes}
+V.~E.~Bene\v{s}.
+\href{https://doi.org/10.1002/j.1538-7305.1964.tb04103.x}{\emph{Optimal rearrangeable multistage connecting networks}}.
+Bell System Technical Journal \textbf{43} (1964), 1641--1656.
+
+\bibitem{fbBj}
+H.~B.~Bjerkevik.
+\href{https://arxiv.org/abs/1609.02086v3}{\emph{Stability of higher-dimensional interval decomposable persistence modules}}.
+arXiv:1609.02086v3, 2020. Numbering refers to this version.
+Published as \href{https://doi.org/10.1007/s00454-021-00298-0}{\emph{On the stability of interval decomposable persistence modules}},
+Discrete Comput.\ Geom.\ \textbf{66} (2021), 92--121.
+
+\bibitem{fbBBK}
+H.~B.~Bjerkevik, M.~B.~Botnan and M.~Kerber.
+\href{https://doi.org/10.1007/s10208-019-09442-y}{\emph{Computing the interleaving distance is NP-hard}}.
+Found.\ Comput.\ Math.\ \textbf{20} (2020), 1237--1271.
+Numbering follows \href{https://arxiv.org/abs/1811.09165v2}{arXiv:1811.09165v2}.
+
+\bibitem{fbBK}
+H.~B.~Bjerkevik and M.~Kerber.
+\href{https://arxiv.org/abs/2111.10303v2}{\emph{Asymptotic improvements on the exact matching distance for 2-parameter persistence}}.
+arXiv:2111.10303v2, 2023.
+
+\bibitem{fbBLO}
+M.~B.~Botnan, V.~Lebovici and S.~Oudot.
+\href{https://arxiv.org/abs/2002.08894v4}{\emph{On rectangle-decomposable 2-parameter persistence modules}}.
+arXiv:2002.08894v4, 2022.
+
+\bibitem{fbGJ}
+M.~R.~Garey and D.~S.~Johnson.
+\emph{Computers and Intractability}. W.~H.~Freeman, 1979. Problem LO2.
+
+\bibitem{fbIPZ}
+R.~Impagliazzo, R.~Paturi and F.~Zane.
+\href{https://doi.org/10.1006/jcss.2001.1774}{\emph{Which problems have strongly exponential complexity?}}
+J.\ Comput.\ Syst.\ Sci.\ \textbf{63} (2001), 512--530.
+
+\bibitem{fbLes}
+M.~Lesnick.
+\href{https://arxiv.org/abs/1106.5305v4}{\emph{The theory of the interleaving distance on multidimensional persistence modules}}.
+arXiv:1106.5305v4, 2015.
+
+\bibitem{fbMah}
+S.~R.~Mahaney.
+\href{https://doi.org/10.1016/0022-0000(82)90002-2}{\emph{Sparse complete sets for NP. Solution of a conjecture of Berman and Hartmanis}}.
+J.\ Comput.\ Syst.\ Sci.\ \textbf{25} (1982), 130--143.
+
+\bibitem{fbGap}
+Persistent Tensor Geometry.
+\emph{Distillation fidelity as a bifiltration of quantum states}.
+Companion research draft, 29 December 2026.
+
+\bibitem{fbPlane}
+Persistent Tensor Geometry.
+\emph{Sharp approximation hardness for interleavings of planar rectangle sums}.
+Companion research draft, 29 December 2026.
+
+\end{thebibliography}
+\end{document}

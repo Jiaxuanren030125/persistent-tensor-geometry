@@ -1,0 +1,778 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Kernel means on the interleaving completion}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad PROBABILITY LAWS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Kernel means on the interleaving completion\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Bcal}{\mathcal B}
+\newcommand{\mass}{\mathsf m}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Du}{\mathcal D_0}
+\newcommand{\Prad}{\mathcal P_{\mathrm R}}
+\newcommand{\Pfin}{\mathcal P_J}
+\newcommand{\Iset}{\mathcal I}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\del}{\delta}
+\newcommand{\pnt}[1]{\delta_{#1}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Th}{\Theta}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\Zz}{\mathbf 0}
+
+\begin{abstract}
+A lattice sample of an eroded persistence module records an entire diagram of vector spaces. We prove that the bounded mean feature of the eroded lattice construction metrizes weak convergence of Radon laws over any field. For the unweighted feature we determine the largest domain of Pettis integration and its topology. The key statistic is the expected $(d+1)$st power of the smaller of two independent distances to zero. On the full domain, removing one observation of largest feature norm makes the empirical mean strongly consistent. Without removal, strong consistency holds exactly on the Bochner domain. A deterministic bound uses every partial matching radius of two empirical samples and has matching examples for each prescribed profile up to dimension constants. Against zero we give an exact optimization with fixed lifetime distribution.
+\end{abstract}
+
+\section{The question}
+
+A comparison of two populations of persistence modules can lose information twice. A statistic of each module can forget its maps. Averaging the statistic can then erase differences between laws. For instance every additive statistic has the same mean under $\tfrac12(\pnt{0}+\pnt{X\oplus X})$ and $\pnt X$. We study a statistic that records the entire isomorphism class after sampling, with one orthogonal coordinate per label.
+
+Fix an arbitrary field $k$ and $d\ge1$. Let $\Bcal$ consist of isomorphism classes of bounded-support, finite rectangular grid modules in $d$ parameters over $k$, with left-closed, right-open cells. Let $(S,\del)$ be their metric completion for the diagonal interleaving distance. Write $0$ for the zero module and $\delta_x$ for the unit mass at $x$. Set
+\[
+ R(x)=\del(x,0),\qquad q=d+1,\qquad p=q/2 .
+\]
+We call $R$ the lifetime. A law is a Borel probability, and $\Prad(S)$ denotes the Radon laws, those inner regular by compact sets. Weak convergence is tested against $C_b(S)$, the bounded continuous real functions. For $X,X'$ independent of law $\mu$, define
+\[
+ J(\mu)=\E\min(R(X),R(X'))^q
+       = q\int_0^\infty t^{q-1}\mu\{R>t\}^{\,2}\dd t,
+ \qquad \Pfin(S)=\{\mu\in\Prad(S):J(\mu)<\infty\}.
+\]
+For a single Borel law the tail expression always makes sense, using two independent copies of the real random variable $R$. Write $\D$ and $\Du$ for the Hilbert distances between means of the bounded feature $\Psi$ and the unweighted feature $\Phi$ of Section~\ref{sec:construction}. These are maximum mean discrepancies (MMDs).
+
+\begin{theorem}[Main conclusions]\label{th:main}
+The following statements hold over every $k$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The distance $\D$ induces the weak topology on $\Prad(S)$. A one-sided approximation of one law by finitely many centres controls a coupling to the other law.
+\item On Radon laws, $\Phi$ is Pettis integrable exactly on $\Pfin(S)$ and Bochner integrable exactly when $\E R^p<\infty$. The topology of $\Du$ is weak convergence together with convergence of $J$.
+\item For independent identically distributed observations with law in $\Pfin(S)$, the empirical mean of $\Phi$ converges in probability. Deleting a single observation of largest feature norm gives almost sure convergence. For the unmodified mean, almost sure convergence is equivalent to Bochner integrability.
+\item For two empirical laws of size $N$ let $b_\ell$ be the smallest maximum distance among matchings of $\ell$ pairs of indices. Uniformly in the samples,
+\[
+ \D^2\ \gtrsim_d\ N^{-2}\sum_{\ell=1}^N\min(1,b_\ell)^q,
+ \qquad
+ \Du^2\ \gtrsim_d\ N^{-2}\sum_{\ell=1}^N b_\ell^q .
+\]
+For each ordered profile one pair of samples attains both orders.
+\end{enumerate}
+\end{theorem}
+
+Here and below $\gtrsim_d$ allows a positive multiplicative constant depending only on $d$. Sections~\ref{sec:weak}--\ref{sec:sampling} prove the theorem with explicit estimates and sharpen it when lifetimes are prescribed. Section~\ref{sec:limits} characterizes which Cauchy sequences of laws converge and treats the boundary between Radon and arbitrary Borel laws. Section~\ref{sec:dimension} exhibits a compact doubling family of empirical laws requiring infinite-dimensional bi-Lipschitz targets.
+
+\paragraph{Background.}
+The point construction and its countable-field law theorem are from the companion draft~\cite{PTG}. The internal audit~\cite{Audit} proposed the Radon, tail and matching arguments. We give proofs at the level of the metric completion, without identifying its points with particular functors. The bounded sampling rule is a centered random partition kernel in the sense of Davies and Ghahramani~\cite[Definition 1 and Lemma 3.1]{DG}. Giusti and Lee~\cite[Theorem 5.4 and Corollary 6.1]{GL} use normalized signatures for paths in spaces associated to persistence diagrams. Our base observations are entire multiparameter modules.
+
+For general kernels, separation of probabilities and weak metrization are different requirements on noncompact spaces~\cite[Theorems 7 and 9]{SGB}. Barp et al.~\cite[Theorem 2]{Barp} give a characterization of Bochner separation on Radon spaces with tightness and uniform integrability in the convergence criterion. Steinwart and Ziegel~\cite[Section 2]{SZ} describe the maximal domain of a kernel mean by scalar integrability in the reproducing kernel Hilbert space (RKHS). Here the domain and the extra statistic for convergence have explicit formulas in $R$. No assumption of local compactness or of separability of $S$ is needed.
+
+\section{The eroded lattice construction}\label{sec:construction}
+
+A finite-grid module $X$ is a functor from the product order on $\R^d$ to finite-dimensional $k$-vector spaces, pulled back from a finite product of chains by the grid cell indices. We write $u+t=u+t\one$ and $X[t](u)=X(u+t)$. An $h$-interleaving consists of natural transformations $X\to Y[h]$ and $Y\to X[h]$ whose two composites after shifts are the structure maps at delay $2h$. The infimum of such $h\ge0$ is $\del(X,Y)$~\cite{Lesnick}. Composing interleavings adds delays. Bounded support gives finite distance to zero. On a common finite grid with positive minimum cut gap $\gamma$, delay $h<\gamma/2$ identifies both modules at the lower corners of all bounded cells. Indeed the shift by $2h$ stays in each such cell, so the two returns force inverse maps there under the cell identifications. Naturality identifies all maps between corners. The outer cells carry zero. This proves separation, after inserting extra exterior cuts if needed.
+
+For $t>0$ define the image diagram and its rank by
+\[
+ E_t X(u)=\im\bigl(X(u-t)\longrightarrow X(u+t)\bigr),\qquad
+ r_X(u,t)=\dim E_t X(u).
+\]
+The maps come from shifting both endpoints. On $2^j\le t<2^{j+1}$, $j\in\Z$, put
+\[
+ s(t)=2d\,2^j,\qquad \rho(t)=2t+s(t),\qquad
+ w(t)=\min\{1,2^{-(d+2)j}\}.
+\]
+In particular $d\cdot t\le s(t)\le 2d\cdot t$. For $\theta=(t,z)$ with $z\in[0,s(t))^d$, let $L_\theta(X)$ be the isomorphism class of
+\[
+   u\longmapsto E_tX(z+s(t)u),\qquad u\in\Z^d,
+\]
+including all comparable arrows and fixing the indices. The sample space $\Th$ has measure $\dd\theta=\dd z\dd t$. Write $\Iset$ for the set of isomorphism classes of finite-support diagrams on $\Z^d$ with finite-dimensional fibres and $\Zz$ for its zero label. With the standard unit vectors in $\ell^2(\Iset)$, define in $\HH=L^2(\Th,\dd\theta,\ell^2(\Iset))$
+\[
+ \Phi(X)(\theta)=\frac{e_{L_\theta(X)}-e_{\Zz}}{\sqrt2},
+ \qquad \Psi(X)(\theta)=\sqrt{w(t)}\,\Phi(X)(\theta).
+\]
+For fixed $X$, each dyadic shell uses a bounded set of lattice indices. Finitely many endpoint comparisons on a shell determine all maps in the chosen grid model, giving measurable labels with countable range over the union of shells. Also $t>R(X)$ forces the zero label by the return through zero. Thus the displayed maps are strongly measurable and square integrable, including over uncountable $k$.
+
+For $v=w$ or $1$, write $\Phi_v=\sqrt v\,\Phi$, $K_v(x,y)=\langle\Phi_v(x),\Phi_v(y)\rangle$ and $H_v(x,y)=\|\Phi_v(x)-\Phi_v(y)\|^2$. Use $\D_w=\D$, $\D_1=\Du$ for the corresponding distances of laws. Define the functions
+\begin{align}
+ A_v(r)&=\int_{\rho(t)<r}v(t)s(t)^d\dd t,&
+ V_v(r)&=\int_0^r v(t)s(t)^d\dd t,\label{eq:gauge}\\
+ G_v(r)&=\int_0^\infty v(t)\ell_r(t)^d\dd t,&
+ \ell_r(t)&=\min\{s(t),2(r-t)_+\}.\label{eq:cube}
+\end{align}
+All are continuous for finite $r\ge0$, by dominated convergence and the absence of positive-measure level sets of $\rho$. Summing the two geometric series gives
+\[
+ B=V_w(\infty)=(2d)^d\left(2+\frac1{2^{d+1}-1}\right).
+\]
+The norm of $\Psi$ is bounded by $\sqrt B$. We will use
+\begin{align}
+ c_d r^q\le A_1(r),\qquad c_d\min(1,r)^q\le A_w(r),
+ \qquad c_d=\frac{d^d}{q(2d+2)^q},\label{eq:constant}\\
+ A_v(2r)\le G_v(r)\le V_v(r)\le V_1(r)\le C_d r^q,
+ \qquad C_d=(2d)^d/q.\label{eq:comparison}
+\end{align}
+For the first two bounds integrate $(d\cdot t)^d$ up to $r/(2d+2)$ or $\min(1,r)/(2d+2)$. For the next bound note that $\rho(t)<2r$ forces $\ell_r(t)=s(t)$.
+
+\begin{remark}[Exact dyadic gauge]\label{rem:gauge}
+For $r>0$ let $a$ be the largest power of two with $(2d+2)a\le r$, and write $x=r/a$, $u=1/(2^q-1)$. Summing the earlier shells and the active part of this one gives
+\[
+ A_1(r)=(2d)^d a^q\left(u+\min\{1,(x-2d-2)/2\}\right).
+\]
+It follows that $A_1(r)\ge c'_d r^q$ and $A_w(r)\ge c'_d\min(r,4d+4)^q$ with $c'_d=(2d)^d u/(2d+2)^q$. The ratio $A_1(r)/r^q$ has equal values at the endpoints of $[2d+2,4d+4]$ in $x$. Its derivative on $x<2d+4$ has sign $q(2d+2-2u)-d\cdot x$, nonnegative there since $qu\le1$. The rest of the ratio decreases. Finally the first shell of decreased weight begins at $\rho=4d+4$. The optimality of $c'_d$ for this gauge leaves open the best lower constant for the discrepancy itself.
+\end{remark}
+
+\begin{lemma}[Comparison and recovery]\label{lem:point}
+For finite grids, $H_v$ is the $v(t)\dd\theta$-measure of label disagreement. For every $h$-interleaving and every $a\ge0$,
+\begin{equation}\label{eq:tail}
+ \|\ind_{\{t\ge a\}}(\Phi(X)-\Phi(Y))\|^2
+ \le\int_a^{a+h}\bigl(\mass(E_tX)+\mass(E_tY)\bigr)\dd t ,
+ \qquad \mass(X)=\int_{\R^d}\dim X(u)\dd u .
+\end{equation}
+If $L_\theta(X)=L_\theta(Y)$, then $\del(X,Y)\le\rho(t)$. In particular $H_v(X,Y)\ge A_v(\del(X,Y))$.
+\end{lemma}
+
+\begin{proof}
+The vectors $e_i/\sqrt2$ have squared distance one for different labels. At a point $u$, $r_X(u,t)\ge r_Y(u,t+h)$ since the longer arrow of $Y$ factors through the shorter arrow of $X$, using the interleaving. The reverse inequality with $X,Y$ exchanged holds as well. If both gaps vanish, monotonicity of each rank in the radius makes the four ranks equal. The map $X(u+t)\to Y(u+t+h)$ then sends $E_tX(u)$ isomorphically onto $E_{t+h}Y(u)$ by containment of the latter image and equality of dimensions. The structure map from $Y(u+t)$ identifies $E_tY(u)$ with the same image. These identifications are natural wherever the equalities hold. Consequently a mismatch costs at least one unit in the sum of the two nonnegative integer gaps over all lattice points. Integrating in $z$ unfolds the lattice into $\R^d$ at the same spacing for both radii. Integration in $t\ge a$ telescopes the same-module rank drops, giving~\eqref{eq:tail}.
+
+For recovery set $D=2t+s(t)$ and round $u+t$ up coordinatewise to the first lattice point $a(u)$ above it, allowing equality. Then $u\le a(u)-t\le a(u)+t\le u+D$. A sampled isomorphism supplies a natural comparison
+\[
+ X(u)\longrightarrow E_tX(a(u))\ \simeq\ E_tY(a(u))
+                      \longrightarrow Y(u+D).
+\]
+Use the inverse for the return. The middle passage through $Y(u+D)$ is the sampled image arrow from $a(u)$ to $a(u+D)$ since $a(u)+t\le u+D\le a(u+D)-t$. Naturality cancels the isomorphisms, giving the $2D$ shift in $X$. The other return follows by exchange. Thus every phase disagrees at $\rho(t)<\del(X,Y)$.
+\end{proof}
+
+\begin{proposition}[Completion]\label{prop:completion}
+Both features extend continuously to $S$, homeomorphically onto closed images. The functions $H_v$ are metrics and retain the lower bound by $A_v(\del)$.
+\end{proposition}
+\begin{proof}
+On a $\del$-Cauchy sequence of finite grids and at fixed $a>0$, the masses $\mass(E_a X_i)$ are bounded. Indeed late terms admit an interleaving of delay below $a$ with a fixed term, whose mass then bounds the eroded masses by factorization. The part $t<a$ of a squared difference is at most $V_1(a)$. First choose $a$ small, then use~\eqref{eq:tail} and monotonicity at fixed $a$. Thus the images form Cauchy sequences. Interlacing gives well-defined extensions. For $x_i\to x$ in $S$, choose a finite-grid approximation to $x_i$ within $1/i$ in both $\del$ and unweighted feature norm. This proves continuity by the definition of the extension. The triangle inequality for each $H_v$ follows from the mismatch indicator and passage to limits. The lower bound passes to limits and forces preimages of Hilbert Cauchy sequences to be $\del$-Cauchy. Completeness of $S$ gives the claims.
+\end{proof}
+
+\begin{lemma}[One version on a separable set]\label{lem:joint}
+For each separable subspace $T\subset S$ there are a countable set of labels $\Iset_T$ and a jointly Borel map $(x,\theta)\mapsto L_\theta(x)$ into it, with a Borel set of successful pairs. Each fixed $x$ is successful for almost every $\theta$. The formula for $\Phi$ using these labels represents the extended feature of every $x$. At any fixed sample, the successful part of each fibre has diameter at most $\rho(t)$. Successful labels satisfy
+\begin{equation}\label{eq:radial}
+ t>R(x)\ \Longrightarrow\ L_\theta(x)=\Zz,\qquad
+ \rho(t)<2R(x)\ \Longrightarrow\ L_\theta(x)\ne\Zz .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose finite-grid inputs $Y_1,Y_2,\ldots$ whose closure contains $T$, by approximating a countable dense set. At stage $n$ choose the first $Y_i$ such that
+\[
+ \del(x,Y_i)+\|\Phi(x)-\Phi(Y_i)\|<2^{-n}.
+\]
+These Borel choices define countably valued maps $Y^{(n)}(x)$. The sample labels for all choices use only countably many coordinates. Declare success when they are eventually constant and assign the eventual label, using $\Zz$ on failure. These are joint Borel conditions. For each fixed $x$, the measures of the successive mismatch events are summable by the squared norm formula. Thus success holds almost everywhere. The pointwise limit represents the norm limit, for instance by passing to an almost everywhere convergent subsequence. If two successes give equal labels, apply Lemma~\ref{lem:point} to their late choices. Taking limits gives the fibre claim.
+
+For a finite grid $X$ and $r<R(X)$, some arrow $X(u)\to X(u+2r)$ is nonzero, since otherwise the zero comparisons give an $r$-interleaving with zero. Every centred arrow of radius $t<r$ with centre in $[u+t,u+2r-t]$ is then nonzero by factorization. This box contains a lattice point for every phase as soon as $2r-2t\ge s(t)$. Together with vanishing at $t>R(X)$ this proves~\eqref{eq:radial} on grids. The strict inequalities pass through the successful approximation.
+\end{proof}
+
+A Radon law is concentrated on a closed separable set by taking the closure of countably many compact sets of mass tending to one. Conversely on the complete metric space $S$ a Borel probability carried by a separable set is Radon, by regularity of laws on the Polish closure. In particular, any countable list of Radon laws has a common closed separable set of full measure. On such a set Lemma~\ref{lem:joint} and Fubini give almost every sample a successful set of full measure under each listed law. We never take an uncountable intersection of full-measure sets. Two choices of labels coincide almost surely in the product of any one law with sample measure, by uniqueness of representatives and Fubini. A prescribed individual sample need not work for every input.
+
+\section{Couplings and weak convergence}\label{sec:weak}
+
+For Radon laws $\mu,\nu$ choose a common separable support and write $P_\theta,Q_\theta$ for the probability mass functions of the labels. The bounded continuous feature has a Bochner mean $m_w(\mu)$. Set
+\[
+ \Delta_r(\mu,\nu)=\inf_{\pi\in\Pi(\mu,\nu)}\pi\{\del(x,y)>r\},\qquad
+ U_m(\mu)=\inf_{1\le |F|\le m}\int\min_{y\in F}H_w(x,y)\dd\mu(x).
+\]
+Here $\Pi$ denotes all couplings on the common closed separable support, and $F\subset S$ in the second infimum. We normalize total variation of discrete probabilities as half their $\ell^1$ difference.
+
+\begin{theorem}[One-sided control]\label{th:inversion}
+For $r>0$ and $m\ge1$ an integer, write
+\[
+ T_{\mu,r}(m)=\frac1{A_w(r)}\int_{\rho(t)<r}
+       \left(1-\sup_{|I|\le m}P_\theta(I)\right)w(t)\dd\theta
+\]
+with $I$ running over finite sets of labels. Then
+\begin{align}
+ \D^2(\mu,\nu)
+   &=\tfrac12\int_\Th w(t)\|P_\theta-Q_\theta\|_2^2\dd\theta ,
+   &\Delta_{\rho(t)}(\mu,\nu)&\le \TV(P_\theta,Q_\theta)
+           \quad\text{a.e.},\label{eq:coupling}\\
+ \Delta_r(\mu,\nu)&\le T_{\mu,r}(m)
+       +\sqrt{2m/A_w(r)}\,\D(\mu,\nu),
+   &T_{\mu,r}(m)&\le U_m(\mu)/A_w(r).\label{eq:inversion}
+\end{align}
+If the two label laws have support sizes at most $m,n$ almost everywhere on a measurable $E\subset\Th$, then
+\begin{equation}\label{eq:finite}
+ \D^2(\mu,\nu)\ge \tfrac12(1/m+1/n)
+   \int_E w(t)\Delta_{\rho(t)}(\mu,\nu)^2\dd\theta .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The baseline cancels on subtracting means. Testing against square-integrable vectors and applying Fubini in the common countable coordinates gives the first equality in~\eqref{eq:coupling}. For a good sample, assign mass $\min(P_\theta(i),Q_\theta(i))$ to the product of normalized restrictions to each label $i$ of positive common mass. Couple the residuals by their normalized product if nonzero. The first part is supported up to null sets on pairs of distance at most $\rho(t)$. This proves the inequality without a measurable choice of couplings in $\theta$.
+
+Total variation is the sum of the positive differences. On any $m$ labels that sum is at most $\sqrt m\|P_\theta-Q_\theta\|_2$. Its contribution elsewhere is at most the omitted $P_\theta$ mass. Taking the best labels, averaging on $\rho<r$ and applying Cauchy--Schwarz gives the first bound in~\eqref{eq:inversion}. The supremum is measurable by countability. For fixed centres $F$, enlarge the separable support by $F$ and select a nearest centre in $H_w$ with ordered tie breaking. A label missed by all centres disagrees with that selected centre. Integrate first over the samples, bound by the full mismatch measure and then infimize over $F$. This gives the second bound. Finally the positive and negative differences each have $\ell^1$ norm $\TV$, on at most $m,n$ labels respectively. Squaring and adding the two Cauchy--Schwarz bounds gives~\eqref{eq:finite}, where $\Delta_r$ is measurable in $r$ by monotonicity.
+\end{proof}
+
+\begin{corollary}[Weak topology]\label{cor:weak}
+The distance $\D$ metrizes the weak topology of Radon probabilities on $S$ and separates these probabilities.
+\end{corollary}
+\begin{proof}
+For fixed $\mu$, $U_m(\mu)\to0$. Use a finite feature net on a compact set of large mass, and $H_w\le B$ off it. For each $r>0$ first choose $m$ large and then $\D(\mu,\nu)$ small in~\eqref{eq:inversion}. This makes $\Delta_r$ arbitrarily small. Given $f\in C_b(S)$, choose a compact set of large $\mu$ mass. The oscillation $|f(x)-f(y)|$ is uniformly small when $x$ is in this compact set and $\del(x,y)$ is sufficiently small. Integrate under a coupling with small tail at this radius. This proves continuity of the test integrals, including for nets. Such functions determine probabilities, for instance by continuous approximation of closed-set indicators.
+
+Conversely, if $F$ is any bounded continuous Hilbert-valued feature, choose a finite-rank orthogonal projection $P$ with $\int\|(1-P)F\|\dd\mu$ small. A finite net on a compact core again suffices. The projected coordinates and residual norm are bounded continuous functions. Their integrals control the norm difference of the two means by the triangle inequality, so the mean is weakly continuous at $\mu$. Apply this to $\Psi$.
+\end{proof}
+
+\begin{proposition}[Approximation by bounded tests]\label{prop:univ}
+For compact $K\subset S$, $f\in C_b(S)$ and $\ve>0$, there is a function $g(x)=c+\langle h,\Psi(x)\rangle$ satisfying
+\[
+  \sup_S|g|\le\|f\|_\infty,\qquad \sup_K|f-g|<\ve .
+\]
+In particular the RKHS of $1+K_w$ is uniformly dense on each compact set.
+\end{proposition}
+
+\begin{proof}
+Normalize $\|f\|_\infty\le1$. Choose $r>0$ so that $f$ oscillates by less than $\ve/2$ between any two points at distance at most $r$ when at least one is in $K$. Choose finitely many centres $y_i\in K$ forming an $H_w$-net of radius strictly below $\ve A_w(r)/2$. At each sample with $\rho<r$ give the label of $y_i$ value $f(y_i)$, using the first such centre for ties and zero on all unused labels. This defines a vector $a_\theta$ in countably many coordinates with $\|a_\theta\|\le\sqrt{\#\{y_i\}}$. Average its value on the label of $x$ with probability measure $\ind_{\{\rho<r\}}w(t)\dd\theta/A_w(r)$. The resulting $g$ has the specified form with
+\[
+ h(\theta)=\frac{\sqrt{2w(t)}}{A_w(r)}\ind_{\{\rho<r\}}a_\theta
+\]
+and $c$ equal to the average assigned to the zero label. For each $x$ use a joint version including $x$ and the centres. The formula for $g$ is independent of that choice. Its absolute value is at most one. For $x\in K$, the probability of a missed label is below $\ve/2$ by comparison with a nearest centre. Any hit uses a centre within distance $r$ by Lemma~\ref{lem:joint}. This proves the estimate. Every continuous function on $K$ extends boundedly to $S$ by the Tietze extension theorem.
+\end{proof}
+
+\begin{corollary}[Arbitrary competitors at a Radon target]\label{cor:competitors}
+If $\mu$ is Radon, then weak convergence of arbitrary Borel laws to $\mu$ is equivalent to convergence of their bounded Pettis means to $m_w(\mu)$.
+\end{corollary}
+\begin{proof}
+The bounded Pettis means exist by Riesz representation of the scalar integrals. For weak convergence the finite projection argument in Corollary~\ref{cor:weak} works with these means, since a residual mean norm is bounded by the integral of the residual norm. For the converse choose $K$ with $\mu(S\setminus K)<\ve$. For $\|f\|_\infty\le1$ use the preceding approximation and write $u$ for the same average with all centre values replaced by one. Both $g$ and $u$ are affine tests of the mean. We have $0\le u\le1$, $u>1-\ve/2$ on $K$, and $|g-uf|\le\ve/2$ everywhere since any hit is close to a centre in $K$. Mean convergence makes the integrals of $1-u$ eventually less than $2\ve$. Comparing $f$ with $g$ in the two integrals proves the assertion.
+\end{proof}
+
+\section{The unweighted mean and its maximal domain}\label{sec:tail}
+
+A Hilbert-valued map is Pettis integrable if every scalar test by a Hilbert vector is integrable and on each Borel restriction the resulting integrals are represented by a Hilbert vector. Bochner integration requires strong measurability and integrability of the norm. The positive overlap of two observations determines the difference between these conditions here.
+
+\begin{lemma}[Overlap]\label{lem:overlap}
+For $x,y\in S$ and $a=\min(R(x),R(y))$,
+\begin{equation}\label{eq:overlap}
+ \tfrac12 A_v(2a)\le K_v(x,y)\le V_v(a),\qquad
+ G_v(R(x))\le H_v(x,0)=K_v(x,x)\le V_v(R(x)).
+\end{equation}
+In particular $K_1(x,y)\asymp_d a^q$, even for pairs with unrelated nonzero labels.
+\end{lemma}
+\begin{proof}
+At a fixed sample the unweighted inner product is zero if at least one label is zero. It is $1/2$ for distinct nonzero labels and $1$ for equal nonzero labels, by the shared zero baseline. Apply~\eqref{eq:radial} to the two inputs. For finite $X$ the box in the proof of Lemma~\ref{lem:joint} meets the lattice on a set of phases of volume $\ell_r(t)^d$ for $r<R(X)$ and $t<r$. Indeed on each coordinate axis reducing an interval modulo $s(t)$ gives length the smaller of its length and $s(t)$. Integrate, let $r\uparrow R(X)$ and pass by continuity to $S$. For the cube indicator $C_r=k_{[0,2r)^d}$ with identity maps on its support and $C_0=0$, $R(C_r)=r$ and the lower bound $G_v(r)$ is attained, also after arbitrary translations.
+\end{proof}
+
+\begin{theorem}[Exact integration domains]\label{th:domain}
+For every Borel probability $\mu$ on $S$, $\Phi$ is Pettis integrable if and only if $J(\mu)<\infty$. Its Pettis mean $m_1(\mu)$ is the norm limit of the means restricted to $t\le T$. Put
+\[
+ L_\mu(T)=\int_T^\infty t^d\mu\{R>t\}^{\,2}\dd t,\qquad \kappa=d+1 .
+\]
+Then
+\begin{equation}\label{eq:radial-tail}
+ \frac{d^d}{2\kappa^q}L_\mu(\kappa T)
+ \ \le\ \|\ind_{\{t>T\}}m_1(\mu)\|^2
+ \ \le\ (2d)^d L_\mu(T).
+\end{equation}
+The feature $\Psi$ is Pettis integrable for every Borel law. It is Bochner integrable exactly for Radon laws. The Bochner domain of $\Phi$ consists of the Radon laws with $\E R^p<\infty$.
+\end{theorem}
+
+\begin{proof}
+Write $F(t)=\mu\{R>t\}$. For each $x$,~\eqref{eq:radial} gives
+\[
+ |\langle h,\Phi(x)\rangle|
+ \le\int_{\{t\le R(x)\}}\|h(\theta)\|\dd\theta .
+\]
+There is no evaluation of a jointly measurable label map on all of $S$ in this estimate. The left side is continuous in $x$. On integrating the right side by Tonelli and applying Cauchy--Schwarz we obtain
+\[
+ \int|\langle h,\Phi(x)\rangle|\dd\mu(x)
+ \le \|h\|\left(\int_0^\infty s(t)^d F(t)^2\dd t\right)^{1/2}.
+\]
+The distinction between $\ge t$ and $>t$ affects at most countably many $t$. The bound is finite if $J<\infty$ and holds for every Borel restriction. Riesz representation gives the Pettis integrals. Applying the same bound to the tail projection gives the right side of~\eqref{eq:radial-tail}. For $\Psi$ boundedness suffices.
+
+Conversely take a test $h(\theta)=-g(t)e_{\Zz}$ supported in $T<t\le M$, $g\ge0$. By~\eqref{eq:radial}, the zero coordinate of $\Phi(x)$ equals $-1/\sqrt2$ wherever $R(x)>\kappa t$, up to a sample null set for that $x$, and is nonpositive everywhere else a.e. Thus if $m_1$ exists,
+\[
+ \|\ind_{\{t>T\}}m_1(\mu)\|\|h\|
+ \ge \langle h,m_1(\mu)\rangle
+ \ge \frac1{\sqrt2}\int_T^M g(t) F(\kappa t)s(t)^d\dd t .
+\]
+Use $g(t)=F(\kappa t)$ on this interval, let $M\uparrow\infty$ and use $s(t)\ge d\cdot t$. This proves the other inequality and necessity at $T=0$. The same proof applies to a bounded time truncation, with $M$ finite. Projections commute with Pettis means by testing. Their strong convergence gives the asserted norm limit. If $J=\infty$, the norms of the truncated means therefore tend to infinity.
+
+For either feature, strong measurability forces concentration on a separable range up to a null set. Proposition~\ref{prop:completion} pulls this back to a separable support, hence a Radon law. Conversely on such a support the continuous features are strongly measurable. Finally $\|\Phi(x)\|\asymp_d R(x)^p$ by Lemma~\ref{lem:overlap}. This proves the Bochner statements.
+\end{proof}
+
+On Radon laws with finite $J$, the unweighted identity
+\begin{equation}\label{eq:unweighted}
+ \Du^2(\mu,\nu)=\tfrac12\int_\Th\|P_\theta-Q_\theta\|_2^2\dd\theta
+\end{equation}
+follows from~\eqref{eq:coupling} applied on bounded time intervals with weight one and passage to the limit. Also
+\begin{equation}\label{eq:crossmean}
+ \iint K_1(x,y)\dd\mu(x)\dd\nu(y)=\langle m_1(\mu),m_1(\nu)\rangle .
+\end{equation}
+Indeed the kernel on the common Polish support is continuous and nonnegative. Integrate successively by the Pettis property. The cross integral is finite even when neither feature norm is integrable. The two metrics $H_v$ have strong negative type on Radon laws in their respective first-moment domains. For $\eta=\mu-\nu$, expand the squared norm to obtain $-\frac12\iint H_v\dd\eta\dd\eta=\D_v^2$, which is strictly positive for distinct laws by Corollary~\ref{cor:weak} and $\D\le\Du$. This is the usual energy identity~\cite[Proposition 29]{SG}. On the larger Pettis domain one should use~\eqref{eq:crossmean} directly to avoid subtracting infinite distance moments.
+
+\begin{theorem}[Tail topology]\label{th:topology}
+For laws in $\Pfin(S)$, including nets of such laws,
+\[
+ \Du(\mu_i,\mu)\longrightarrow0
+ \quad\Longleftrightarrow\quad
+ \mu_i\Rightarrow\mu\ \text{and}\ J(\mu_i)\longrightarrow J(\mu).
+\]
+\end{theorem}
+\begin{proof}
+Multiplication by $\sqrt w$ is a contraction carrying $m_1$ to $m_w$. Thus unweighted mean convergence implies weak convergence. It also makes the tails $\|\ind_{\{t>T\}}m_1(\mu_i)\|$ arbitrarily small eventually by taking $T$ large. The lower bound in~\eqref{eq:radial-tail} transfers this to $L_{\mu_i}(\kappa T)$. For fixed $M$, the integral $q\int_0^M t^dF(t)^2\dd t$ is weakly continuous. It is the expectation of the continuous function $\min(u,v)^q$ on two independent radii clipped to $[0,M]$. Approximate that function uniformly by sums of products of continuous functions of the two coordinates. The tail control then proves convergence of $J$.
+
+Conversely, subtraction of the bounded integrals from $J$ gives small tails $L_{\mu_i}(T)$ eventually. Use the upper estimate in~\eqref{eq:radial-tail}. The bounded continuous features $\ind_{\{t\le T\}}\Phi$ have norm-convergent means at fixed $T$ by the projection argument of Corollary~\ref{cor:weak}. This proves the reverse implication.
+\end{proof}
+
+\begin{corollary}[An equivalent four-point statistic]\label{cor:self}
+Take four independent draws and put $Z_i=\Phi(X_i)$, $Z_5=Z_1$. Define the Hilbert self distance covariance in the cyclic convention of~\cite[Definition 2.2]{J} by
+\[
+ V(\mu)=\tfrac14\E\left[\left(\sum_{i=1}^4(-1)^{i-1}\|Z_i-Z_{i+1}\|\right)^2\right].
+\]
+For Radon laws, $V(\mu)<\infty$ if and only if $J(\mu)<\infty$. On that domain, $\Du$ convergence of a sequence is equivalent to weak convergence together with convergence of $V$.
+\end{corollary}
+\begin{proof}
+Write $g_{ij}=\|Z_i\|+\|Z_j\|-\|Z_i-Z_j\|$. Since $K_1\ge0$, the distance is at most $\sqrt{\|Z_i\|^2+\|Z_j\|^2}$. Thus
+\[
+ (2-\sqrt2)\min(\|Z_i\|,\|Z_j\|)\le g_{ij}\le 2\min(\|Z_i\|,\|Z_j\|).
+\]
+The cyclic sum equals $-g_{12}+g_{23}-g_{34}+g_{41}$. Hence $J<\infty$ implies $V<\infty$ by~\eqref{eq:overlap}. Conversely restrict the third and fourth observations to a bounded lifetime core of positive probability. The last three terms are bounded there, so finiteness of $V$ forces square integrability of $g_{12}$ by independence. Under weak convergence, choose this core with probability uniformly positive. The same comparisons show uniform integrability of the squared cyclic sums is equivalent to uniform integrability of $\min(R(X_1),R(X_2))^q$. Indeed for large $g_{12}$ on the core, the absolute cyclic sum is at least $g_{12}/2$. Weak convergence of finite products and continuity identify these two uniform integrability conditions with convergence of $V$ and $J$ respectively. Now apply Theorem~\ref{th:topology}. The companion note~\cite{Distance} investigates the general distance covariance questions.
+\end{proof}
+
+\begin{example}[Three distinct requirements]\label{ex:tails}
+Put masses $c\,2^{-pj}/j$ on $C_{2^j}$ for $j\ge1$, with $c>0$ small and residual mass at zero. The $p$th moment is infinite but
+\[
+ J=c^2\sum_{i,j\ge1}\frac{2^{-p|i-j|}}{ij}<\infty
+\]
+by summing at fixed difference. Putting mass $2^{-pj}/n$ at each $C_{2^j}$, $1\le j\le n$, and the remainder at zero gives $p$th moment one and $J=O_d(1/n)$. These laws converge to $\pnt0$ in $\Du$ while their $p$-Wasserstein distances to it are one. In the other direction $p$-Wasserstein convergence implies weak convergence and uniform integrability of $R^p$ along a sequence, by couplings with $\del(X_n,X)\to0$ in $L^p$. Clipping the feature continuously at large radius and using $\|\Phi\|\lesssim_d R^p$ then gives $\Du$ convergence. Finally, a single mass $2^{-pn}$ at $C_{2^n}$ with remainder at zero converges weakly to $\pnt0$ with $J=1$.
+\end{example}
+
+\begin{remark}[Changing the tail exponent]\label{rem:exponents}
+One can replace the unweighted measure by $v_\alpha(t)\dd\theta$, where $v_\alpha(t)=2^{(\alpha-q)j}$ on shell $j$ and $\alpha>0$. Then $v_\alpha(t)s(t)^d\asymp_{d,\alpha}t^{\alpha-1}$. On bounded lifetime sets continuity follows by cutting off a small initial interval, of squared cost $O_{d,\alpha}(a^\alpha)$ at radius $a$, and using bounded weights on the remaining compact interval. The proofs of Lemma~\ref{lem:overlap} and Theorem~\ref{th:domain} give exponent $\alpha$ in $J$ and $\alpha/2$ in the Bochner condition. For weak control use the bounded weight $\min(v_\alpha,w)$ in Theorem~\ref{th:inversion} and Corollary~\ref{cor:weak}. It is positive at all scales and dominated by $v_\alpha$. This proves the same topology theorem with the changed exponent.
+\end{remark}
+
+\begin{remark}[A finite difference need not come from two finite means]\label{rem:relative}
+For any two Radon laws,~\eqref{eq:unweighted} with values in $[0,\infty]$ defines an extended squared discrepancy. Its square root is an extended metric by Minkowski's inequality on a common separable support and domination of $\D$. Its finite-distance component at $\pnt0$ is exactly $\Pfin(S)$ by Theorem~\ref{th:domain} and time truncation. For finite signed Radon measures, Pettis integration requires scalar integrability for the total variation measure. The same proof of Theorem~\ref{th:domain} applies to that positive finite measure.
+
+There can be finite distances in other components. Put weights proportional to $2^{-pj}$, $j\ge1$, on $C_{2^j}$ in one law and on their translations by $2^{-(d+2)j}\one$ in another. Both have $J=\infty$ by the diagonal terms. The laws are mutually singular, so the total variation of their difference also fails the criterion. Yet the norm of the difference of features for the $j$th pair is $O_d(2^{-j})$ by~\eqref{eq:tail} and the endpoint comparison in Proposition~\ref{prop:box} below. The series of weighted differences thus converges absolutely in Hilbert norm. Its bounded time projections equal the differences of truncated means, proving finite extended distance. The maximal domain here concerns individual Pettis means.
+\end{remark}
+
+\section{The full partial matching profile}\label{sec:profile}
+
+Given $x_1,\ldots,x_N$ and $y_1,\ldots,y_N$ in $S$, repetitions allowed, let $M(r)$ be the maximum number of disjoint pairs of indices with $\del(x_i,y_j)\le r$. Thus $b_\ell=\min\{r:M(r)\ge\ell\}$ and $b_N$ is the bottleneck radius. The threshold defect $N-M(r)$ is the analogue for two samples of modules of the bottleneck profile of D{\l}otko and Hellmer~\cite[Definition 3.1]{DH}, who work with points of persistence diagrams and diagonal partners. Here a whole module counts as one observation.
+
+\begin{theorem}[Matching profile]\label{th:profile}
+For the two equal-weight empirical laws $\mu,\nu$ and $v=w,1$,
+\begin{equation}\label{eq:profile}
+ \frac1{N^2}\sum_{\ell=1}^N A_v(b_\ell)
+ \ \le\ \D_v^2(\mu,\nu)
+ \ \le\ \frac1N\min_{\pi\in\mathfrak S_N}
+                   \sum_{i=1}^N H_v(x_i,y_{\pi(i)}).
+\end{equation}
+For finite grids the right side admits the further upper bound
+\[
+  b_N\int\mass(X)\dd(\mu+\nu)(X).
+\]
+For any prescribed $0\le a_1\le\cdots\le a_N$, one pair of samples of finite grids of fibre dimension at most one has $b_\ell=a_\ell$ for every $\ell$ and simultaneously satisfies
+\[
+ \D_v^2(\mu,\nu)=\frac1{N^2}\sum_i G_v(a_i),\qquad v=w,1 .
+\]
+Hence the lower bound is sharp up to constants depending only on $d$ for every profile.
+\end{theorem}
+
+\begin{proof}
+At almost every sample a maximum number of equal-label matches leaves $N\TV(P_\theta,Q_\theta)$ observations unmatched on each side. Every such match costs at most $\rho(t)$ in $\del$. The nonzero frequency differences are integer multiples of $1/N$. Therefore
+\[
+ \tfrac12\|P_\theta-Q_\theta\|_2^2
+ \ge \TV(P_\theta,Q_\theta)/N
+ \ge \frac{N-M(\rho(t))}{N^2}
+ =\frac1{N^2}\sum_{\ell=1}^N\ind_{\{b_\ell>\rho(t)\}} .
+\]
+Integrate using~\eqref{eq:coupling} or~\eqref{eq:unweighted}. Convexity of the squared norm gives the upper bound under every permutation. For finite grids use a bottleneck permutation and~\eqref{eq:tail} with $a=0$, passing to the infimum in the delay.
+
+For sharpness take zero samples if $a_N=0$. Otherwise choose a length $L>4a_N$ divisible by the largest dyadic spacing $s(t)$ for $0<t<a_N$, in the sense of an integer multiple. Every smaller active spacing divides $L$. Place the $2N$ cubes $C_{a_i}$, one copy on each side for each $i$, at distinct translates by integer multiples of $L$ on the first axis. All cross distances are $\max(a_i,a_j)$. The zero comparison gives the upper bound. A shorter delay would require a nonzero return at the lower corner of the longer cube, with the other module absent at the intermediate grade. Thus $M(r)=\#\{i:a_i\le r\}$, also with repeated zeros.
+
+Each pair with the same $i$ is active at exactly the same phases. Distinct active cubes have distinct labels since the lattice indices are fixed and their supports are disjoint. The zero coordinates cancel and each active pair contributes $1/N^2$ to the squared difference at that sample. Integrating gives the formula with $G_v$. Finally $G_1(a)\le 2^d a^q/q$ by integrating the eroded volume and $G_w(a)\le\min(B,G_1(a))$. Compare with~\eqref{eq:constant}.
+\end{proof}
+
+Keeping only $b_N$ loses a factor $N$ in the bound when all radii coincide. Rational weights, including unequal empirical sample sizes, can be expanded to any common denominator. A separate inequality applies directly to arbitrary real weights.
+
+\begin{proposition}[Atomic weights]\label{prop:weights}
+For two laws in the domain of $\D_v$ suppose $\mu-\nu=\sum_{i=1}^m c_i\pnt{x_i}$ with distinct points. For $r\ge0$ set
+\[
+ Q(r)=\min_{\mathcal A}\ \tfrac12\sum_{D\in\mathcal A}
+             \left(\sum_{i\in D} c_i\right)^2 ,
+\]
+where $\mathcal A$ ranges over partitions of the index set into blocks of $\del$-diameter at most $r$. Then
+\[
+ \D_v^2(\mu,\nu)\ \ge\ \int_0^\infty v(t)s(t)^d Q(\rho(t))\dd t .
+\]
+For the separated pair construction in Theorem~\ref{th:profile}, assign any common weights $\lambda_i\ge0$ of sum one to the corresponding observations on each side. Then
+\[
+ Q(r)=\sum_{i:a_i>r}\lambda_i^2,\qquad
+ \D_v^2=\sum_i\lambda_i^2G_v(a_i).
+\]
+\end{proposition}
+\begin{proof}
+The label partition is admissible at radius $\rho(t)$ and its objective is the squared discrepancy at that sample. There are finitely many partitions, so $Q$ is a measurable step function. In the construction each nonzero-weight point of radius above $r$ must be isolated, and all remaining points can be placed in one balanced block. The orthogonality calculation is unchanged apart from the coefficients.
+\end{proof}
+
+If one allows repeated points as separate signed indices in the minimum, equal weights $1/N$ give exactly $(N-M(r))/N^2$. Indeed, matching within each block and using integer imbalances gives the lower bound as in Theorem~\ref{th:profile}. A maximum matching with singleton leftovers attains it. Aggregating equal points can increase this bound because they must share a label.
+
+\begin{proposition}[An improved scale on sums of boxes]\label{prop:box}
+On the closure of finite sums of bounded half-open box indicators, one may replace $\rho(t)$ by
+\[
+ \rho_{\Box}(t)=\max\{s(t),t+s(t)/2\}
+\]
+in the recovery and matching bounds, including inside $A_v$. This applies to the full space $S$ when $d=1$.
+\end{proposition}
+\begin{proof}
+A sampled summand is zero or a lattice box indicator. Equal sampled diagrams have equal multisets of nonempty boxes. Indeed the rank between comparable lattice points counts boxes containing both. On a common finite rectangle, descending induction on inclusion recovers the multiplicity of each box from the count containing its two opposite corners. Pair equal surviving boxes. Their original lower endpoints on each axis differ by at most $s(t)$ because the first sampled coordinate agrees after erosion. The upper endpoints satisfy the same bound using the last sampled coordinate. For a matched pair the identity on simultaneous support at shift $s(t)$, extended by zero, gives interleaving maps. To check naturality, if an earlier source point is present and a later shifted target point is present, endpoint closeness forces both intermediate points to be present. For a return with both endpoints in the same box the intervening shifted point is in the partner by the same inequalities. An invisible box has some side of length at most $2t+s(t)$ and can be interleaved with zero at delay $t+s(t)/2$. Combine the comparisons after enlarging to the larger delay. Take the approximations in Lemma~\ref{lem:joint} from finite sums of boxes for the closure assertion. For $d=1$ use the interval decomposition of a finite chain, or~\cite[Theorem 3.1]{Lesnick} followed by restriction to the grid.
+\end{proof}
+
+\section{Exact optimization at a prescribed lifetime law}\label{sec:lifetime}
+
+The preceding bounds use the degree of agreement possible between two samples. With one law fixed at $\pnt0$, all surviving labels share a common baseline. This forces an additional term even if the labels are otherwise distinct.
+
+\begin{theorem}[Fixed lifetime distribution]\label{th:radial}
+Let $\eta$ be a probability on $[0,\infty)$, with finite $J$ in the unweighted case, where $J$ is computed directly from $\eta$. Write
+\[
+ h_\eta(t)=\int\left(\frac{\ell_a(t)}{s(t)}\right)^d\dd\eta(a).
+\]
+For either weight, the infimum over Radon laws with $R_\#\mu=\eta$ is
+\begin{equation}\label{eq:inf}
+ \inf_{\mu}\D_v^2(\mu,\pnt0)
+    = \tfrac12\int_0^\infty v(t)s(t)^d h_\eta(t)^2\dd t .
+\end{equation}
+The same value holds if all observations are required to be translates of single cubes, allowing the zero module. For $\eta\ne\pnt0$ no Radon law attains the infimum.
+\end{theorem}
+
+\begin{proof}
+Put $u(t,z)=1-P_\theta(\Zz)$. The pointwise squared norm of the mean before the weight is
+\begin{equation}\label{eq:two}
+ \tfrac12\left(u(t,z)^2+\sum_{i\ne\Zz}P_\theta(i)^2\right).
+\end{equation}
+For each $x$, the phase volume of nonzero labels at time $t$ is at least $\ell_{R(x)}(t)^d$ for almost every $t$. On grids this is the box argument in Lemma~\ref{lem:overlap}. For the extension use the approximations from Lemma~\ref{lem:joint}. At almost every $t$, eventual equality holds at almost every phase, so dominated convergence in $z$ proves the claim. Integrate in $x$ to see that the phase average of $u$ is at least $h_\eta(t)$ almost everywhere. Jensen's inequality for the first term in~\eqref{eq:two} gives the lower bound. If $\eta$ has positive mass away from zero the integral is positive. Wherever $u>0$ the second term is strictly positive by countability. Thus equality is impossible.
+
+For the other direction, given $a>0$ let $b(a)$ be the largest spacing used for $t<a$. This is a Borel function of $a$. Conditional on $a\sim\eta$ choose a translation vector uniform on $[0,M b(a))^d$, $M$ a positive integer, and translate $C_a$. Use $0$ at $a=0$. These are Radon laws since the cube map is continuous in the endpoints by the box comparison, including at zero radius. The actual labels in these parameters are jointly measurable by the endpoint comparisons on the lattice. They coincide in the product measure with the version of Lemma~\ref{lem:joint} by Fubini.
+
+For fixed $t<a$, the translation modulo $s(t)$ is uniform, so the conditional probability of a nonzero label at every fixed phase is $(\ell_a(t)/s(t))^d$. Conditional on that residue, the integer shifts are uniform on a product of $(M b(a)/s(t))^d$ possibilities. When the label is active their indexed supports are all different, since a nonempty finite subset of $\Z^d$ has no nonzero translation period. Thus $u=h_\eta$ and each nonzero label has probability at most $h_\eta/M^d$. The sum of squares in~\eqref{eq:two} is at most $h_\eta^2/M^d$. Let $M\to\infty$. The right side of~\eqref{eq:inf} is finite since $h_\eta(t)\le\eta((t,\infty))$.
+\end{proof}
+
+\begin{theorem}[Fixed finite lifetime list]\label{th:list}
+Fix $N$ lifetimes $a_i\ge0$ and weights $\lambda_i\ge0$ summing to one. Let $b$ be a dyadic lattice spacing at least as large as every spacing with $t<1+\max_i a_i$. Put $\mathbb T_b^d=(\R/b\Z)^d$. For $c_i\in\mathbb T_b^d$ let $I_i(t,z)$ indicate that the lattice hits the half-open cube centred at $c_i$ of side $2(a_i-t)_+$, interpreted as empty when $a_i\le t$. The choice of lift is immaterial. Then
+\begin{align}
+ &\min_{x_i\in S,\ R(x_i)=a_i}
+       \D_v^2\left(\sum_i\lambda_i\pnt{x_i},\pnt0\right)\notag\\
+ &\hspace{12mm}=\tfrac12\sum_i\lambda_i^2G_v(a_i)
+      +\tfrac12\min_{c_1,\ldots,c_N\in\mathbb T_b^d}
+           \int_\Th v(t)\left(\sum_i\lambda_i I_i(t,z)\right)^2\dd\theta .
+ \label{eq:finite-radial}
+\end{align}
+A minimizing list can always be made of disjoint translates of single cubes and zeros.
+\end{theorem}
+
+\begin{proof}
+For any finite list let $J_i(\theta)$ indicate activity of the $i$th label. In~\eqref{eq:two} one has $u=\sum_i\lambda_i J_i$ and the sum of squares of nonzero label masses is at least $\sum_i\lambda_i^2 J_i$. On a finite grid choose $0<r_i<a_i$ and an arrow of length $2r_i$ with nonzero image as in Lemma~\ref{lem:joint}. Its midpoint furnishes a centre with $J_i\ge I_i$ for the smaller radius $r_i$. Use the zero indicator at $a_i=0$. This gives a lower bound by the right side of~\eqref{eq:finite-radial} evaluated at the smaller radii.
+
+The objective on the right is continuous in radii and torus centres near the prescribed list. For convergent centres choose convergent lifts locally. For each $t$ outside the finitely many limiting lifetimes, the indicator converges except on phase boundaries of measure zero. Domination on a bounded time interval suffices. Compactness of the product torus gives a minimum and continuity of its value in the radii, by taking subsequences of minimizers. Let $r_i\uparrow a_i$, then approximate any list in $S$ by finite grids with converging radii. The same $b$ works for all late approximations. Conversely lift minimizing centres to obtain pairwise disjoint cubes, using large separate multiples of $b$ on the first axis. Their active labels are distinct and their phase indicators are exactly $I_i$, so both inequalities become equalities.
+\end{proof}
+
+For example, at equal weights write $u_N(t)=\sum_i(\ell_{a_i}(t)/s(t))^d$ and $\{x\}=x-\lfloor x\rfloor$. Since the hit count is integer with phase mean $u_N$, the minimum in~\eqref{eq:finite-radial}, including its first term, is at least
+\begin{equation}\label{eq:integer}
+ \frac1{2N^2}\int_0^\infty v(t)s(t)^d
+    \bigl(u_N^2+u_N+\{u_N\}(1-\{u_N\})\bigr)\dd t .
+\end{equation}
+This follows by averaging $(Z-\lfloor u_N\rfloor)(Z-\lfloor u_N\rfloor-1)\ge0$ for the hit count $Z$. Independent uniform torus centres give an upper bound with the last term replaced by $\sum_i p_i(1-p_i)\le u_N$, where $p_i=(\ell_{a_i}/s)^d$. In dimension one with equal lifetimes and odd $N$,~\eqref{eq:integer} is exact. Take centres $ib/N$ modulo $b$. Reduction to any active spacing preserves equal spacing of these $N$ points, since $b/s(t)$ is a power of two and hence coprime to $N$. An arc of fixed length thus covers either the floor or the ceiling of its mean number of centres. For a fixed positive common lifetime the bound is of order one as $N$ grows, while the general lower bound in~\eqref{eq:profile} is of order $1/N$.
+
+\begin{corollary}[Sharp overlap for two observations]\label{cor:two}
+For $R(x)=a$ and $R(y)=a'$, the minimum of $K_v(x,y)$ is
+\[
+ \tfrac12\int_0^\infty v(t)\bigl(\ell_a(t)+\ell_{a'}(t)-s(t)\bigr)_+^d\dd t .
+\]
+The same pair of separated cubes attains it for both weights.
+\end{corollary}
+
+\begin{proof}
+The box argument in Theorem~\ref{th:list} applies to the product of two activity indicators, whose half integral is a lower bound on $K_v$. On a circle of circumference $s$, two arcs of lengths $\ell,\ell'$ overlap in length at least $(\ell+\ell'-s)_+$. The phase boxes are products of such arcs. The preceding continuity argument extends the bound to $S$.
+
+To attain it, suppose both lifetimes are positive and choose a dyadic spacing $s_0$ such that
+\[
+ 1/2+1/d\le x_0=(a+a')/s_0 < 1+2/d .
+\]
+Set $D=s_0\max(1/2,x_0-2/d)$ and separate the two centres by $D$ on each axis modulo a sufficiently large common spacing. For disjoint supports add a large integer multiple of that common spacing along the first axis. At any scale with a full or empty arc the minimal overlap is automatic. Otherwise the sum of the two half-lengths is $H=a+a'-2t$. On a circle of circumference $s$, minimal overlap holds if the circular distance of the centres is at least $\min(H,s-H)$. For $H\le s/2$ this makes the arcs disjoint up to endpoints. For $H\ge s/2$ it does the same for the complements.
+
+If $s\le s_0/2$, then $t<s/d$ and $H/s>2x_0-2/d\ge1$, so two partial arcs are impossible. For $s=s_0$ either the separation is $s_0/2$ or $s_0/2<D<H$, in which case the circular separation is $s_0-D>s_0-H$. For $s\ge2s_0$, one has $t\ge s/(2d)$, hence $H\le(x_0-2/d)s_0\le D$. Now $D<s_0\le s/2$, as needed. Thus the phase intersections attain their lower bounds at every time. Disjoint supports make every simultaneous pair of active labels different, giving the factor $1/2$. A zero lifetime gives the formula immediately.
+\end{proof}
+
+\section{What one deletion achieves}\label{sec:sampling}
+
+Let $X_i$ be independent with common Radon law $\mu$. Work on the Polish support of $\mu$ and write
+\[
+ Z_i=\Phi(X_i),\qquad D_i=\|Z_i\|^2,\qquad K_{ij}=K_1(X_i,X_j).
+\]
+The distinction between diagonal and off-diagonal terms is important. The kernel ensures
+\begin{equation}\label{eq:min}
+ 0\le \min(D_i,D_j)\le C K_{ij}
+\end{equation}
+for a dimension constant $C$, by~\eqref{eq:overlap}. We use this inequality for a pair selected \emph{after} looking at the data.
+
+\begin{theorem}[Residual maximum]\label{th:trim}
+Suppose $J(\mu)<\infty$ and put $m=m_1(\mu)$. Almost surely, for every sequence of retained subsets $I_n\subset\{1,\ldots,n\}$ with $k_n=|I_n|=n-o(n)$,
+\begin{equation}\label{eq:max}
+ \left\|\frac1{k_n}\sum_{i\in I_n} Z_i-m\right\|^2
+       = \frac{\max_{i\in I_n}D_i}{k_n^2}+o(1).
+\end{equation}
+In particular, deleting one observation maximizing $D_i$ gives convergence almost surely and in mean square. The same holds for deleting one observation of largest lifetime. For the untrimmed empirical mean the following conclusions hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item It converges in probability on the full domain $\Pfin(S)$.
+\item It converges almost surely exactly when $\E R^p<\infty$. Otherwise the norm error has almost sure lower limit zero and upper limit infinity.
+\item It converges in mean square exactly when $\E R^q<\infty$. Otherwise its expected squared error is infinite for every sample size.
+\end{enumerate}
+If $J(\mu)=\infty$, the norm of every such retained mean tends to infinity almost surely.
+\end{theorem}
+
+\begin{proof}
+Under $J<\infty$,~\eqref{eq:crossmean} gives $\E K_{12}=\E\langle Z_1,m\rangle=\|m\|^2<\infty$. The scalar strong law and the integrable order-two $U$-statistic strong law~\cite[Theorem 3.1]{Janson} yield
+\[
+ \frac1n\sum_{i\le n}\langle Z_i,m\rangle\to\|m\|^2,\qquad
+ \frac1{n^2}\sum_{1\le i\ne j\le n}K_{ij}\to\|m\|^2
+ \quad\text{almost surely}.
+\]
+Here the sum is over ordered pairs. The cited normalization averages over $i<j$, which is equivalent for this symmetric integrable kernel. Work on the common probability-one event including the same laws for the absolute tails above every positive integer $M$. The sum of $K_{ij}$ over \emph{any} $o(n^2)$ off-diagonal entries, divided by $n^2$, tends to zero. The terms at most $M$ contribute at most $M\,o(n^2)/n^2$ and the rest have upper limit bounded by $\E[K_{12}\ind_{\{K_{12}>M\}}]$, which tends to zero. The analogous scalar statement holds for any $o(n)$ of the first summands. These deterministic estimates on the chosen event allow all the retained subsets at once.
+
+The two convergences therefore hold after restriction and replacement of $n$ by $k_n$. For $j_*$ maximizing $D_j$ over the retained set,
+\[
+ \sum_{i\in I_n\setminus\{j_*\}} D_i
+       \le C\sum_{i\in I_n\setminus\{j_*\}}K_{ij_*}=o(n^2)
+\]
+by~\eqref{eq:min}. Expanding the squared norm proves~\eqref{eq:max}. If instead $j_*$ maximizes $D_j$ over the full sample and is removed, this bound applies to the entire remaining diagonal. If it maximizes lifetime the same inequality holds with a dimension constant by the radial bounds in~\eqref{eq:overlap}. Both removals therefore give almost sure convergence. Ties may be broken by index.
+
+For mean square convergence after either removal, take expectations in the preceding estimates. The expected sum of any at most $2n$ selected off-diagonal entries divided by $n^2$ is bounded by
+\[
+ 2M/n+\E[K_{12}\ind_{\{K_{12}>M\}}].
+\]
+The removed scalar term divided by $n$ has expected absolute value tending to zero by the same truncation argument. Hence the expected retained diagonal divided by $(n-1)^2$ tends to zero, while the expected off-diagonal and linear averages both tend to $\|m\|^2$. The expectation of the expanded squared error tends to zero.
+
+For the full sample put $U=R^p$. Then $J=\int_0^\infty 2u\,\PP(U>u)^2\dd u$. Integrating over $[z/2,z]$ shows $z\PP(U>z)\to0$. Since $\|Z_i\|\asymp_d R(X_i)^p$, a union bound gives $\max_{i\le n}\|Z_i\|/n\to0$ in probability. This and~\eqref{eq:max} imply (i). If $\E U<\infty$, summability of $\PP(\|Z_n\|>\ve n)$ for each $\ve>0$ and Borel--Cantelli give the same convergence almost surely. If $\E U=\infty$, the series diverges for each fixed positive threshold multiplier. Independence gives $\limsup_n\|Z_n\|/n=\infty$ almost surely. Apply~\eqref{eq:max} and use a subsequence from (i) for the lower limit. For (iii) the finite-variance case has squared risk $(\E D_1-\|m\|^2)/n$. If $\E D_1=\infty$, the diagonal has infinite expectation and all other terms are integrable.
+
+Finally if $J=\infty$, the averages after projection to $t\le T$ converge in norm for each positive integer $T$, simultaneously almost surely. For these bounded features the preceding finite-$J$ argument for the off-diagonal and scalar sums applies, and boundedness alone controls the whole diagonal. Removing $o(n)$ terms preserves the projected limits. By the proof of Theorem~\ref{th:domain}, the norms of these limits tend to infinity with $T$. Every full norm dominates every projected norm.
+\end{proof}
+
+The reasoning for one deletion uses only integrability of the pair kernel and~\eqref{eq:min}, once a Pettis mean exists. This is different from controlling a scalar trimmed sum of nonnegative norms, as in classical work on trimming~\cite{KM}. The rank-one example in Example~\ref{ex:tails} with infinite $p$th moment shows that zero deletions do not suffice on the whole domain. Two independent samples may each be trimmed once to estimate their unweighted MMD consistently, even when both laws have infinite first feature moment.
+
+\section{Limits of laws and of the Borel extension}\label{sec:limits}
+
+\subsection{When a Cauchy sequence represents a probability}
+
+Consider a $\D_v$-Cauchy sequence $\mu_n$ of Radon laws in the corresponding domain. The union of countably many separable supports lies in a closed Polish subspace $T\subset S$. By~\eqref{eq:coupling} and~\eqref{eq:unweighted}, the label laws $P_{n,\theta}$ converge in $L^2(\Th,v(t)\dd\theta,\ell^2(\Iset_T))$ \emph{after subtraction} of $e_{\Zz}$. Write the limit as $p_\theta-e_{\Zz}$. The subtraction matters on infinite sample measure. Passing to an almost everywhere convergent subsequence shows that $p_\theta$ is a subprobability vector by nonnegativity and Fatou.
+
+\begin{proposition}[Loss of label mass]\label{prop:loss}
+The following conditions are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The sequence converges in its law metric.
+\item $\sum_i p_\theta(i)=1$ for almost every sample.
+\item For every $r>0$, the essential supremum of $\sum_i p_\theta(i)$ on $\{\rho(t)<r\}$ equals one.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+If a law limit exists, include its support and its countably many labels in the joint construction. Fubini and uniqueness of the $L^2$ limit imply (ii), which implies (iii). For the reverse, take the subsequence above with pointwise convergence outside a null set, restricting also to samples good for every law in the sequence. Given $\ve>0$, take such a sample with $\rho(t)<\ve$ and $\sum_i p_\theta(i)>1-\ve$. Some finite label set has limiting mass exceeding $1-\ve$. Pointwise convergence on this finite set gives total variation less than $2\ve$ between every two sufficiently late label laws of the subsequence. The coupling in Theorem~\ref{th:inversion} makes the subsequence Cauchy in probability under suitable pairwise couplings.
+
+More explicitly, take a further subsequence with successive couplings for which $\PP(\del(X_j,X_{j+1})>2^{-j})\le 2^{1-j}$. These couplings can be placed on one probability space by successive sampling from the transition probabilities on the common Polish support. In the displayed construction of Theorem~\ref{th:inversion} these transitions just choose the normalized same-label restriction with probability equal to the matched fraction in that fibre, and the normalized residual otherwise. By Borel--Cantelli and completeness of $T$, $X_j$ converges almost surely to a $T$-valued limit. Its Radon law $\mu$ is a weak subsequential limit by bounded convergence. For $v=w$ apply Corollary~\ref{cor:weak} and the Cauchy property. For $v=1$, the Hilbert limit agrees on $t\le M$ with the bounded truncated mean of $\mu$ for every integer $M$. The norms of these truncations are bounded, so Theorem~\ref{th:domain} gives $J(\mu)<\infty$. Their agreement on all truncations identifies the limit.
+\end{proof}
+
+\begin{example}[An incomplete law metric]\label{ex:incomplete}
+Fix $a>0$ and set $Z_i=C_a^{\oplus i}$ for $i=1,2,\ldots$. For $i\ne j$ the distance is $a$, since a shorter return at the lower corner of the higher-rank cube cannot pass through the smaller fibre. On the active phases all labels are distinct. Elsewhere they are all zero. Uniform laws on $Z_1,\ldots,Z_N$ have Cauchy means for both weights. On the active phases the limiting label vector has every coordinate zero, violating Proposition~\ref{prop:loss}. Also the uniform laws on the first $N$ odd and first $N$ even indices have $\D_v^2=G_v(a)/N$, whereas every cross distance equals $a$. This rules out uniform inverse control of transport even on one common support box.
+\end{example}
+
+\begin{proposition}[An obstruction for any continuous Hilbert feature]\label{prop:complete}
+On $S$, no continuous Hilbert feature gives a complete mean distance on a domain of Radon laws containing all empirical laws if convergence in that distance implies weak convergence.
+\end{proposition}
+\begin{proof}
+A continuous feature is bounded on some ball around $0$. Put the preceding $Z_i$ in that ball by choosing $a$ sufficiently small. A subsequence of their bounded images converges weakly in its closed separable Hilbert span, by a diagonal argument on orthonormal coordinates. Subtract the limit and choose a further subsequence with absolute inner products of the $j$th vector against every earlier vector below $2^{-j}$. Its arithmetic means tend to zero in norm by expanding the square. The corresponding empirical laws are Cauchy in mean distance. A weak Radon limit would be concentrated on the closed separated set of chosen points, by testing the bounded distance to it. Every individual point has limiting mass zero there, by a continuous tent function of radius $a/2$. This is impossible.
+\end{proof}
+
+\subsection{Exactly when arbitrary Borel laws are separated}
+
+We state the set-theoretic condition explicitly. We make no assumption about whether a particular uncountable field satisfies it. The distinction concerns countably additive measures defined on \emph{all} subsets of a set, a stronger requirement than specifying a measure on a smaller $\sigma$-algebra.
+
+\begin{theorem}[The field boundary]\label{th:borel}
+For $d=1$ every Borel probability on $S$ is Radon. For $d\ge2$ the following statements are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item There is no countably additive probability on the power set of $k$ giving each singleton mass zero.
+\item Every Borel law on $S$ is Radon.
+\item The bounded Pettis mean separates all Borel laws on $S$.
+\item The unweighted Pettis mean separates all Borel laws with finite $J$.
+\end{enumerate}
+If (i) fails, two mutually singular Borel laws of bounded lifetime have equal means for both features. Their modules can be supported in one box with fibre dimensions at most two.
+\end{theorem}
+
+\begin{proof}
+When $d=1$, finite sums of intervals with rational endpoints are dense by decomposition and endpoint perturbation, so $S$ is Polish. For $d\ge2$ the set $\Iset$ has cardinality at most $\max(\aleph_0,|k|)$ by finite matrix descriptions. Given a Borel law $\mu$, let $P_A$ be the orthogonal projection to labels in $A\subset\Iset$ at all samples and define
+\[
+ \tau(A)=\int\|P_A\Psi(x)\|^2\dd\mu(x).
+\]
+Each integrand is continuous. Orthogonality and monotone convergence give a finite measure on the power set of $\Iset$. At most countably many coordinates have positive singleton mass. Any positive remainder after removing these would yield a probability as excluded in (i), by normalization and injection into $k$ when $k$ is uncountable. For countable $k$ no remainder is possible. Thus the image is almost surely in the $L^2$ subspace with countably many labels, which is separable since the phase domain is a Borel subset of Euclidean space with Lebesgue measure. The homeomorphism of Proposition~\ref{prop:completion} gives (ii). The results already proved give both (iii) and (iv) from (ii).
+
+Suppose (i) fails. Take disjoint subsets $A_1,A_2\subset k\setminus\{0,1\}$ each of cardinality $|k|$. Transport the given power-set probability to each. We construct modules $X_\alpha$ for $\alpha\in A_1\cup A_2$ on the unit grid of $[0,6)^d$. In the poset of cell indices let the four minimal supported indices be
+\[
+  u_i=(i,5-i,0,\ldots,0),\qquad 1\le i\le4 .
+\]
+At them put respectively the lines in $k^2$ spanned by
+\[
+ e_1,\qquad e_2,\qquad e_1+e_2,\qquad e_1+\alpha e_2 .
+\]
+At every strictly larger index in the box put $k^2$. Use inclusions for supported maps and zero elsewhere. This is a functor since the support is order convex. At the common top index an isomorphism must send the four ordered lines to their counterparts. The first three force a scalar, so the fourth forces equality of parameters. The grid gap gives separation at least $1/2$ in $\del$. The two pushforwards are thus mutually singular, since each subset of this separated family is closed. Every compact set meets the family in finitely many points, so both laws are non-Radon.
+
+At fixed $\theta$, the active vertices and their types are independent of $\alpha$. A type is the full plane or one of the four lines, read from the lower endpoint of the eroding arrow, provided the upper endpoint remains in the box. The sampled maps are inclusions. If at most three different lines occur, the label is independent of $\alpha$, since any two ordered lists of up to three distinct lines in a plane are linearly equivalent. For three, choose bases in the first two lines and rescale them using a vector in the third. If all four occur, take the coordinatewise join of four corresponding lattice sites. Its upper endpoint is still in the box and its lower endpoint dominates the four lower endpoints. Its type is the plane, so the ordered four lines at this join determine $\alpha$ injectively.
+
+The possible patterns of finite indexed support and vertex types form a countable set. Within each pattern in the injective case, a given nonzero label occurs for at most one $\alpha$. Every $h\in\HH$ uses at most countably many label coordinates up to null sets, by approximation with simple functions and countable support of individual $\ell^2$ vectors. Hence outside a countable exceptional set of $\alpha$, the scalar value $\langle h,\Phi_v(X_\alpha)\rangle$ is constant. In the injective patterns only the shared zero baseline then contributes. Both power-set laws give those exceptional sets zero mass. Their Pettis means agree for both weights, contradicting (iii) and (iv). This proves the equivalences.
+\end{proof}
+
+Even over $k=\R$ one cannot infer global separability from the regularity of individual laws. The separated family in the proof shows that $S$ is nonseparable whenever $k$ is uncountable and $d\ge2$, independently of condition (i). The same family also shows a deterministic failure of the ordinary rank invariant. All ranks on comparable pairs are independent of $\alpha$, but the laws concentrated at two distinct members have positive MMD by~\eqref{eq:profile}.
+
+\section{Finite-dimensional compression of empirical laws}\label{sec:dimension}
+
+The next obstruction concerns the mean distance on probability laws. Its underlying observations can belong to a single one-dimensional interval of the interleaving space, even with $d=1$. We use one external geometric input and state it precisely.
+
+\begin{theorem}[OpenAI~\cite{OAI}, Theorem 1]\label{th:upstream}
+There is a single subset $A$ of real $\ell^2$ of intrinsic doubling constant at most $76800$ which has no bi-Lipschitz embedding into $\R^j$ for any positive finite $j$ at any finite distortion.
+\end{theorem}
+
+Here doubling with constant $\Lambda$ means each open ball of radius $r$ can be covered by $\Lambda$ open balls of radius $r/2$ centred in the set. Distortion $D$ allows any scale $a>0$, with distances between $a$ and $Da$ times their original values. The finite witness and cluster arguments below follow the strategy of~\cite[Section 7]{OAI}. The additional step is to place the witnesses inside actual empirical probability simplices while keeping a single accumulation point.
+
+\begin{theorem}[Doubling empirical laws]\label{th:empirical-doubling}
+Let $X$ be an infinite set and $F$ a Hilbert feature whose mean separates all finitely supported probabilities on $X$. With the metric of its means, the empirical laws on $X$ contain a countable compact doubling subspace of upper box dimension zero admitting no finite-distortion bi-Lipschitz embedding into any finite-dimensional normed space. It can have any specified point mass as its sole accumulation point. The doubling bound is universal.
+
+For both $\D$ and $\Du$ the \emph{same} example can be chosen among empirical laws on the rank-one cubes $C^\circ_a=k_{[1/2-a,\,1/2+a)^d}$ for rational $a\in[1/4,1/2]$. All these inputs are supported in the unit box, and the ground distance on this parameter interval is exactly $|a-a'|$.
+\end{theorem}
+
+\begin{proof}
+For each $j\ge1$ there is a finite $E_j\subset A$ with no embedding into $\R^j$ of distortion at most $j$. Otherwise, normalize finite embeddings to lower scale one with a fixed base point $o$ sent to zero, adding $o$ to the finite tests. In the compact product of the closed Euclidean balls of radii $j\|x-o\|$ for $x\in A$, the closed distance constraints would have the finite intersection property. The resulting simultaneous embedding contradicts Theorem~\ref{th:upstream}.
+
+The images of finitely many distinct points of $X$ are affinely independent. A nonzero affine dependence would equate two distinct probability means by splitting the coefficients into positive and negative parts and normalizing. Hence a finite-dimensional span of $E_j$ can be placed by a scaled affine isometry in the relative interior of the image simplex on sufficiently many points of $X$. Use a small ball about its barycentre. Each point can be perturbed to rational barycentric coordinates so slightly that the finite distances change by factors between $3/4$ and $5/4$. This gives a finite cluster of empirical laws with distortion below two.
+
+Fix a point mass $o'$ on $X$. Mix each cluster with a fixed point mass distinct from $o'$ by the same positive rational mixing fraction within that cluster, choosing the weight on the cluster small. Its distances to $o'$ then lie in $[0.99s_j,1.01s_j]$ for a common $s_j>0$ and its diameter is at most $0.01s_j$. All within-cluster distances have been multiplied by the same constant. Mixing further with $o'$ by rational fractions shrinks these scales arbitrarily while preserving the ratios and empirical nature. Choose them successively with
+\[
+ s_{j+1}<s_j/16,\qquad
+ s_j<\left(2+\sum_{i=1}^j|E_i|\right)^{-j}.
+\]
+Write $B_j$ for the resulting clusters. Their union with $o'$ is countable and compact. For $2s_{j+1}\le r<2s_j$ one ball around $o'$ covers the tail beyond $j$, and the earlier clusters use at most $\sum_{i\le j}|E_i|$ balls. The ratio of the logarithm of the covering number to $\log(1/r)$ tends to zero by the choice of $s_j$.
+
+Set $\Lambda=76800$. In a ball of radius $r$ in the union, all clusters of scale $\le r/4$ are covered by one ball of radius $r/2$ at $o'$. If two larger scales meet the given ball, the larger is below $3r$ by the reverse triangle inequality and the scale ratio. Thus at most two larger clusters need consideration. For each, pull back the intersection to $E_j$ and centre an ambient $A$-ball at a preimage of one point of the intersection. Its radius may be taken to be $2r/a_j$, with $a_j$ the lower scale of the cluster placement. After five halvings, replace each centre meeting the pulled-back intersection by a point of that intersection. The resulting cover maps into at most $\Lambda^5$ balls of radius less than $r/2$, using the upper scale $2a_j$. This gives a universal bound. Any embedding into Euclidean dimension $k$ of distortion $D$ would embed $E_j$ in $\R^j$ with distortion at most $2D$ for any $j\ge k$, a contradiction for $j>2D$. Equivalence of norms gives the result for finite-dimensional normed targets.
+
+Finally the cube family has $\del(C^\circ_a,C^\circ_{a'})\ge |a-a'|$ by the lifetime difference and $\del(C^\circ_a,C^\circ_{a'})\le|a-a'|$ by the box comparison. The weights coincide on every active time. Corollary~\ref{cor:weak} gives separation of all finitely supported laws, so the preceding construction applies.
+\end{proof}
+
+The theorem allows sample sizes to grow. It supplies neither a fixed-size obstruction nor a lower bound on the number of observations required for prescribed target dimension and distortion. We use the mathematical statement of Theorem~\ref{th:upstream}, matching \texttt{OAI.DoublingHilbert.main}. The placement in empirical laws and the preceding probability results are mathematical proofs here, without a Lean verification claim.
+
+\begin{thebibliography}{99}
+\bibitem{Barp}
+A.~Barp, C.-J.~Simon-Gabriel, M.~Girolami and L.~Mackey.
+\href{https://arxiv.org/pdf/2209.12835v5}{Targeted separation and convergence with kernel discrepancies}.
+arXiv:2209.12835v5, Theorem~2.
+
+\bibitem{DG}
+A.~Davies and Z.~Ghahramani.
+\href{https://arxiv.org/pdf/1402.4293v1}{The random forest kernel and other kernels for big data from random partitions}.
+arXiv:1402.4293v1, Section~3.
+
+\bibitem{DH}
+P.~D{\l}otko and N.~Hellmer.
+\href{https://arxiv.org/pdf/2106.02538v3}{Bottleneck profiles and discrete Prokhorov metrics for persistence diagrams}.
+arXiv:2106.02538v3, Definition~3.1.
+
+\bibitem{GL}
+C.~Giusti and D.~Lee.
+\href{https://arxiv.org/pdf/2108.02727v2}{Signatures, Lipschitz-free spaces, and paths of persistence diagrams}.
+arXiv:2108.02727v2, Sections~5--6.
+
+\bibitem{J}
+S.~Janson.
+\href{https://alea.impa.br/articles/v18/18-50.pdf}{On distance covariance in metric and Hilbert spaces}.
+\emph{ALEA, Lat. Am. J. Probab. Math. Stat.} 18 (2021), 1353--1393.
+
+\bibitem{Janson}
+S.~Janson.
+\href{https://arxiv.org/pdf/1804.05509v1}{Renewal theory for asymmetric $U$-statistics}.
+arXiv:1804.05509v1, Theorem~3.1, following W.~Hoeffding's strong law.
+
+\bibitem{KM}
+H.~Kesten and R.~A.~Maller.
+\href{https://doi.org/10.1112/plms/s3-71.2.441}{The effect of trimming on the strong law of large numbers}.
+\emph{Proc. London Math. Soc.} (3) 71 (1995), 441--480.
+
+\bibitem{Lesnick}
+M.~Lesnick.
+\href{https://arxiv.org/pdf/1106.5305v4}{The theory of the interleaving distance on multidimensional persistence modules}.
+arXiv:1106.5305v4, Sections~2--3.
+
+\bibitem{OAI}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/A-doubling-Hilbert-subset-with-no-finite-dimensional-bi-Lipschitz-embedding-September-25-2026/main.pdf}{A doubling Hilbert subset with no finite-dimensional bi-Lipschitz embedding}.
+25 September 2026, Theorem~1, p.~2 and Section~7, pp.~10--12.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Geometry/DoublingHilbert/Main.lean}{Companion Lean theorem}.
+
+\bibitem{PTG}
+Persistent Tensor Geometry III.
+\emph{A computable Hilbert embedding of multiparameter persistence}.
+Internal draft, 29 December 2026, Sections~1--3 and 6--7.
+
+\bibitem{Audit}
+Persistent Tensor Geometry III.
+\emph{Independent audit of the Hilbert kernel and its statistical consequences}.
+Internal review, 29 December 2026, Sections~2 and 4--6.
+
+\bibitem{Distance}
+Persistent Tensor Geometry III.
+\emph{Tail criteria for distance covariance}.
+Internal companion draft, 29 December 2026.
+
+\bibitem{SG}
+D.~Sejdinovic, B.~Sriperumbudur, A.~Gretton and K.~Fukumizu.
+\href{https://arxiv.org/pdf/1207.6076v3}{Equivalence of distance-based and RKHS-based statistics in hypothesis testing}.
+arXiv:1207.6076v3, Proposition~29.
+
+\bibitem{SGB}
+C.-J.~Simon-Gabriel, A.~Barp, B.~Sch\"olkopf and L.~Mackey.
+\href{https://www.jmlr.org/papers/v24/21-0599.html}{Metrizing weak convergence with maximum mean discrepancies}.
+\emph{J. Mach. Learn. Res.} 24 (2023), no.~184, 1--20.
+
+\bibitem{SZ}
+I.~Steinwart and J.~F.~Ziegel.
+\href{https://arxiv.org/pdf/1712.05279v1}{Strictly proper kernel scores and characteristic kernels on compact spaces}.
+arXiv:1712.05279v1, Section~2.
+\end{thebibliography}
+\end{document}

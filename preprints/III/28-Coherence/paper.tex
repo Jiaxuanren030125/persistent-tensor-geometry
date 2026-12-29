@@ -1,0 +1,809 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Local tests for coherent persistent comparisons}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad PERSISTENCE AND EXPANSION \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Local tests for coherent persistent comparisons\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Iso}{\operatorname{Iso}}
+\newcommand{\lk}{\operatorname{lk}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cbe}{\operatorname{cbe}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tg}{\mathcal{T}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Diff}{\mathcal{D}}
+\newcommand{\del}{\delta}
+\newcommand{\code}{\mathcal{B}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Cost}{\mathsf{D}}
+
+\begin{abstract}
+Suppose comparisons on edges identify the persistent images visible at the later of the two endpoint delays. Can they be obtained from one choice of coordinates at each vertex? On a bounded-degree family of complexes we give a triangle test with linear soundness, uniform in the number of bars and delays. For binary barcodes the exact obstruction is a repeated surviving interval of multiplicity at least the order of $2$ modulo a prime attached to the complex. In the obstructed case even every ball of logarithmic radius can admit coordinates while a positive fraction of edges must change globally. A second sparse test checks independently reported comparisons at many delays and yields a polynomial-time constant-factor repair for explicit barcodes. Its additional condition for general finite-grid models is that all automorphisms after delaying the model lift to the initial model. We also give an exact cycle formula with a sharp interleaving stability bound, a higher-degree result for varying coefficients, and answers with weight qualifications to three questions of First and Kaufman.
+\end{abstract}
+
+\section{The question}
+
+At time $x$ a class visible for another $t$ units of time is represented in
+\[
+                 (P_t M)_x=\im\big(M_x\longrightarrow M_{x+t}\big).
+\]
+Maps in this diagram are induced from the target. We use persistence modules over a field, initially finite direct sums of half-open intervals $[b,c)$, $b<c<\infty$. In several parameters all shifts are diagonal. Finite-grid modules in this paper have finite-dimensional fibres, bounded support and a finite rectangular grid of left-closed right-open cells on which the modules are constant with identity maps. There are canonical identifications $P_aP_b=P_{a+b}$, also on maps. This convention agrees with the centred erosion of Bjerkevik~\cite[Definition 3.2 and Remark 3.3]{Bjerkevik} after a change of indexing, namely $P_tM=(\operatorname{Er}_{t/2}M)[t/2]$.
+
+A finite graph has a module $M_v$ and a delay $r_v\ge0$ at each vertex. Write $r_\sigma=\max_{v\in\sigma}r_v$ on every nonempty face. An oriented edge $uv$ reports an isomorphism
+\begin{equation}\label{eq:edges}
+     x_{uv}\colon P_{r_{uv}}M_u\longrightarrow P_{r_{uv}}M_v,
+     \qquad x_{vu}=x_{uv}^{-1}.
+\end{equation}
+For $b\ge a$ write $f|_b=P_{b-a}f$ for a comparison given at delay $a$. The triangle $uvw$ passes when, after restricting to $b=r_{uvw}$,
+\[
+                         x_{vw}|_b\,x_{uv}|_b=x_{uw}|_b .
+\]
+Every triangle condition involves three full maps. Our locality statements count observations, with no bound on the bit size of a map.
+
+Let $s=\min r_v$. A common model is a module $C$ with $P_{r_v-s}C\simeq P_{r_v}M_v$ for every $v$. A frame is a choice of such isomorphisms
+\[
+      g_v\colon P_{r_v-s}C\longrightarrow P_{r_v}M_v .
+\]
+Its predictions are $\widehat g_{uv}=(g_v|_{r_{uv}})(g_u|_{r_{uv}})^{-1}$. We call the data coherent if $x=\widehat g$. Changes of coordinates at the vertices preserve this question. The minimum total weight of incorrectly predicted edges is denoted by $\Cost(x)$. On our complexes a common model follows from the existence of the reported isomorphisms, and it is determined up to isomorphism by any vertex of minimum delay.
+
+Here is the one-delay conclusion of Corollary~\ref{cor:table}. The construction in Section~\ref{sec:space} has a fixed odd prime $q$ and chambers of fixed size. At least three vertices per chamber must have delay $s$. Write $\beta(x)$ for the failed triangle weight. For finite binary barcodes there is a constant $C_1$ such that
+\begin{equation}\label{eq:summary}
+       \beta(x)/3\ \le\ \Cost(x)\ \le\ C_1\beta(x)
+\end{equation}
+for all reports on the given modules precisely in the unobstructed range
+\[
+          \max_I \operatorname{mult}_C(I)<\operatorname{ord}_q(2)
+\]
+where the maximum is zero for the zero module. The order is multiplicative. Above this threshold there are locally exact reports far from all predictions. In Section~\ref{sec:scales} the same threshold controls the test of a single frame against an entire table of reports at later delays. For example, over $\F_2$ arbitrarily many \emph{distinct} bars are allowed even when many off-diagonal changes of basis are possible.
+
+\subsection*{Relation to earlier tests}
+Graph synchronization with a fixed group is equivalent to trivial holonomy~\cite[Corollary 2.1]{GBM}. Cycle-based estimation under per-edge corruption hypotheses is studied in~\cite{LS}. Dinur and Meshulam~\cite[Theorem 4]{DM} relate near coverings to distance from cocycles. Exact cocycles may still give nontrivial covers. Agreement tests compare local functions on overlaps~\cite[Theorem I.6]{DK}. In the small soundness regime a decoded object can itself live on a cover~\cite[Theorem 1.3]{DD}. We seek actual vertex frames downstairs in the high acceptance regime. The metric charges an entire edge when two isomorphisms differ, in contrast to a normalized count of moved letters within a permutation.
+
+For sheaves, First and Kaufman~\cite[Theorem 8.1]{FKposet} derive cosystolic expansion from local hypotheses, and Russold~\cite{Russold} studies persistence of sheaf cohomology. Our edge groups may change, need not commute and can lose information at different delays. In the additive version the local maps can even have different kernels on different faces. The proofs use a common subcomplex plus the links of its complement. We give the comparisons with specific questions on quotient sheaves in Sections~\ref{sec:questions} and~\ref{sec:q84}.
+
+\section{An exact obstruction and its stability}\label{sec:stability}
+
+For this section use any finite simple graph with positive edge weights summing to one and a common model. The graph need not have triangles. After an additional delay $h\ge0$ apply $P_h$ to all reports and frames and allow fresh frames at the new delays, with model $P_h C$. Write $\Cost_x(h)$ for the optimum. It is nonincreasing.
+
+\begin{lemma}[Lifting frames on the line]\label{lem:lift}
+For a finite barcode $B$, the map $\Aut B\to\Aut(P_h B)$ is onto. If two barcodes are isomorphic, the same holds for their set of isomorphisms. Over a finite field of size $Q$, the order of $\Aut B$ equals
+\[
+                   Q^a\prod_{I}\big|\GL_{m_I}(\F_Q)\big|,
+\]
+where $m_I$ is the multiplicity and $a$ is the sum of $m_I m_J$ over ordered pairs of distinct interval types with $\Hom(I,J)\ne0$.
+\end{lemma}
+\begin{proof}
+For $I=[b,c)$ and $J=[b',c')$, a map $I\to J$ has one free scalar exactly when $b'\le b<c'\le c$. Otherwise it is zero, by naturality at the birth and death endpoints. Ordering the types by their endpoint pairs makes endomorphisms block triangular, with unconstrained diagonal blocks. Invertibility is equivalent to invertibility of those blocks, since the strictly triangular part is a nilpotent ideal. This is the familiar stabilizer description, compare~\cite[Theorem 3.4]{JNT}.
+
+Applying $P_h$ keeps $[b,c-h)$ when $c-b>h$. Distinct surviving types stay distinct. Every allowed entry between surviving types lifts with the same scalar, since $b'\le b<c'-h\le c-h$ implies the original inequalities. Put identities on discarded diagonal blocks and zeros in the remaining unspecified positions. The assertion about isomorphisms follows by translating by one initial isomorphism.
+\end{proof}
+
+For a simple cycle $Z$, restrict all its reports to $b_Z=\max_{v\in Z}r_v$ and compose around the cycle, with one chosen starting point and orientation. This gives an automorphism $H_Z$ of $P_{b_Z}M_v$. Define the module
+\[
+                     L_Z=\im(H_Z-1).
+\]
+Changing the start conjugates the holonomy. Reversal replaces $H_Z-1$ by $-H_Z^{-1}(H_Z-1)$. Thus $L_Z$ is well defined up to isomorphism. Let $\ell_Z$ be the longest bar length of $L_Z$, zero for the zero module. Equivalently it is the first $h$ such that $P_hL_Z=0$. This is also the first $h$ for which $P_hH_Z=1$, since the image of $P_h(H_Z-1)$ is $P_hL_Z$ inside the target, by naturality.
+
+\begin{theorem}[Cycle formula]\label{thm:cycles}
+On finite barcodes,
+\[
+   \Cost_x(h)=\min\{\wt(E')\mid E'\text{ meets every simple cycle }Z
+                                  \text{ with }\ell_Z>h\}.
+\]
+For a prescribed set of retained edges it suffices to check the fundamental cycles of a minimum spanning forest for the edge lengths $r_e$ on that set.
+\end{theorem}
+\begin{proof}
+Predictions telescope at the maximum delay on a cycle, proving necessity. For sufficiency, absorb $h$ into the delays, and process retained edges in order of increasing $r_e$. Maintain frames on each current component matching all processed edges. The initial choices on singletons exist by the common model hypothesis.
+
+On merging two components at delay $b$, equality on the new edge can be enforced by a common right change of frame on one component, first computed in $\Aut(P_{b-s} C)$. Lemma~\ref{lem:lift} lifts that change to $\Aut C$, hence to all vertices in that component. Earlier predictions are unchanged. For an edge within a component, the previous forest path has delays at most $b$. Its predictions telescope at $b$ and the fundamental cycle test gives the desired edge equality. This proves the formula and the asserted verification rule.
+\end{proof}
+
+\begin{theorem}[Stability of the entire error profile]\label{thm:stability}
+Consider two systems $x,x'$ of finite barcodes with the same graph and delays, each admitting a common model. Suppose the vertex modules are $\epsilon$-interleaved by maps $f_v,g_v$ and, off a set of edges of weight $\gamma$, both families intertwine the reports. For instance
+\[
+             (P_{r_e} f_v)x_{uv}=x'_{uv}[\epsilon](P_{r_e} f_u)
+             \qquad(e=uv),
+\]
+and the reverse square holds for $g$. Then
+\[
+        \Cost_{x'}(h+2\epsilon)\le \Cost_x(h)+\gamma,
+        \qquad
+        \Cost_x(h+2\epsilon)\le \Cost_{x'}(h)+\gamma.
+\]
+The horizontal factor two is sharp even when $\gamma=0$.
+\end{theorem}
+\begin{proof}
+On a cycle avoiding exceptional edges the two vertex comparisons at its base point intertwine the holonomies after applying $P_{b_Z}$. They therefore restrict to an $\epsilon$-interleaving of the two image modules $L_Z,L'_Z$, since their returns restrict to the structure arrows. If the $h$-shift on $L_Z$ is zero, the $(h+2\epsilon)$-shift on $L'_Z$ factors through it and is zero as well. Delete the exceptional edges and an optimal hitting set for $x$ and apply Theorem~\ref{thm:cycles}. Reverse the roles to finish.
+
+On a cycle take two copies of $[0,T)$ at every vertex, all delays zero, and identity comparisons except for a swap on one edge. The error stays at the minimum edge weight for $h<T$. Comparison with the zero system by zero maps is an intertwining $T/2$-interleaving. Any smaller horizontal factor fails at $h=0$.
+\end{proof}
+
+Taking a weighted minimum of the delay and the repair cost, for instance $\inf_{h\ge0}(h+c\Cost_x(h))$ with $c>0$, gives a scalar changing by at most $2\epsilon+c\gamma$. Merely controlling the barcodes at the vertices cannot imply this estimate. Replacing the swap by an identity costs zero at every vertex.
+
+\subsection*{What the reports realize}
+An isomorphism $\phi\colon P_tM\to P_tN$ gives an actual $t$-interleaving. Factor the structure map as $M\xrightarrow{p_M}P_tM\xrightarrow{i_M} M[t]$ and use $i_N\phi p_M$ and $i_M\phi^{-1}p_N$. The middle product $p_N[t]i_N$ is exactly the $t$-shift in $P_tN$, so naturality gives the two returns. Arbitrary interleavings need not be given this way. Our triangle test takes place \emph{on the images}. Composing two delayed maps on the original modules would instead advance the time twice.
+
+Over a prime field every finite barcode and every one of the resulting shifted maps has a simultaneous realization on fixed vertex filtrations in positive-degree homology. For each bar attach a sphere of the chosen dimension at birth to a common base point and fill it by a ball at death. A matrix entry from $[b,c)$ to $[b',c')[t]$ can be nonzero only if $b'\le b+t<c'\le c+t$. Map the birth sphere by a pinch and integer degrees lifting the prescribed scalars to those target spheres. At source death the selected spheres are filled, so extend over the attached ball. This realizes each edge map on the same filtrations, with identities and returns on homology. We impose no simultaneous homotopy relations on the chosen space maps.
+
+
+\section{The test complexes and the coefficient obstruction}\label{sec:space}
+
+Fix $d\ge3$, $n=2d$ and $N=n+1$. Choose a sufficiently large fixed odd prime $q$ satisfying the bounds in the cited theorems below. It is independent of the modules. We use the full $n$-complexes $T_m$ in~\cite[(2.2)]{OAI177}, $m\ge2$, and their chamber weights
+\[
+     w_i(\sigma)=\frac{\#\{\text{chambers containing }\sigma\}}
+                             {\binom N{i+1}\#\{\text{chambers}\}} .
+\]
+Thus a uniformly sampled chamber followed by a uniformly sampled $i$-face gives $w_i$. Further uniform face sampling gives the corresponding lower weight. Subcomplex weights below are restrictions, without renormalization.
+
+Here are the construction and the exact external inputs. Set $R=\F_q[t]$ and take $U\le \SL_N(R)$ to be the inverse image of the upper unitriangular group at $t=0$. Put
+\[
+ \Gamma_a(m)=\ker\big(\SL_a(R)\longrightarrow\SL_a(R/(t^m))\big),
+ \qquad G_m=U/\Gamma_N(m).
+\]
+On the directed cycle of $N$ coordinates use the generators $I+E_{i,i+1}$ for $1\le i<N$ and $I+tE_{N,1}$ for the closing edge $0$. Let $H_i$ be generated by all but generator $i$. The vertices of $T_m$ are tagged left cosets of the images of $H_i$ in $G_m$. A face has a common representative. Write $L$ for the corresponding complex before reduction. In particular each chamber has all $N$ types.
+
+\begin{itemize}
+\item By~\cite[Lemma 3.1, Corollary 3.3, (4.2) and Section 5]{OAI177}, the generators generate $U$, reduction preserves the local groups and their intersections, and $T_m$ is an $n$-classical Kac--Moody--Steinberg complex of affine type $\widetilde A_n$. Each vertex belongs to $M=q^{\binom N2}$ chambers, panels belong to $q$ chambers, and $|T_m(0)|=N|G_m|/M$ tends to infinity. The maps $L\to T_m$ and $T_{m+1}\to T_m$ are regular covers. Indeed the neighbors and all incident faces of a fixed coset are described by representatives in its translate of $H_i$. Injectivity and intersection preservation identify the stars bijectively, and the kernels act freely and transitively on each fibre.
+\item There is a uniform positive bound on the binary degree-zero coboundary expansion of $T_m$. This follows from~\cite[Theorem 1.1 and (5.5)]{OAI177} on the $d$-skeleton, losing at most a factor $M$ on transferring to chamber weights. The theorem there gives binary expansion in all degrees below $d$. It does not assert the group statement below.
+\item By Oppenheim and Valentiner-Branth~\cite[Theorem 5.1 and Corollary 5.2]{OVBN}, for $q$ sufficiently large in terms of $n$, the proper links of dimension at least two have trivial first cohomology with arbitrary group coefficients. On $T_m$ the failed triangle weight controls distance to \emph{cocycles} uniformly for every group. The all-group conclusion used here is Corollary 5.2. Their Corollary 5.3 uses irreducible polynomial quotients and cannot be invoked for $t^m$.
+\item By the same authors~\cite[Theorems 1.1 and 1.2]{OVBA}, proper links have coboundary expansion below their dimensions for finitely generated abelian groups. The $(n-1)$-skeleton has uniform cosystolic expansion for these coefficients. This supplies both distance to cocycles and a lower bound on the weight of any nontrivial cocycle in each degree below $n-1$. Its weights agree with those of $T_m$ because panels have equal chamber counts. We only use degrees $<d$. We may take $q>2^{2n-1}$ and large enough for all local-to-global inputs.
+\end{itemize}
+
+A group-valued edge cochain has inverses on reversal, with composition in path order. The coboundaries are $x_{uv}=g_v g_u^{-1}$ and the cocycles pass every triangle. For abelian coefficients in higher degrees use the alternating simplicial differential. We write $\|\delta x\|$ for the failure weight in either case. All norms are weighted supports, so one nonzero vector costs the same as one nonzero scalar.
+
+\begin{theorem}[Constant coefficients on the power quotients]\label{thm:coeff}
+Fix $1\le i<d$. Let $A$ be any finite group for $i=1$, and a finite abelian group for $i>1$. There are constants $\epsilon,\mu>0$ independent of $m,A$ such that the following dichotomy holds.
+\begin{enumerate}
+\item If $q\nmid |A|$, the distance of an $i$-cochain to coboundaries is at most $\|\delta x\|/\epsilon$, where in degree one the numerator is the failed triangle weight.
+\item If $q\mid |A|$, there exists a cocycle at distance at least $\mu$ from every coboundary.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+We give the coefficient argument in detail. It is useful also for identifying what a short local test can miss.
+
+\emph{Connectivity upstairs.} In the codistance filtration of~\cite[Section 3.3]{OAI177}, starting at $L$ and ending at a contractible affine building, the attachments are
+\[
+               (F*O,\partial F*O)
+\]
+for a nonempty face $F$ with $a$ vertices and a join $O$ of spherical type $A$ opposition complexes of total dimension $n-a$. When $a=N$ the attaching locus is the boundary of the simplex. In the other cases $O$ has zero reduced integral homology below its dimension. This follows from the integral cone functions in~\cite[Definition 2.3 and Corollary 6.10]{OVBA}, the rank-one case of a nonempty set, and the augmented join formula. The relative chain identification (3.8) of~\cite{OAI177} works with integral signs by placing $F$ first. Relative homology thus vanishes below $n$. Consequently $\widetilde H_j(L,\Z)=0$ for $j<n-1$.
+
+The attaching loci are also simply connected. For $a=1$ the opposition complex is the type $A_n$ chamber opposition complex, isomorphic to a vertex link here. Indeed deleting one edge from the cycle orders the remaining simple roots in a path. The resulting unitriangular group acts simply transitively on flags opposite the base flag, with partial-flag stabilizers generated by the remaining simple roots, as in the link description of~\cite[Section 5 and Appendix A.1]{OVBN}. The all-group first cohomology assertion on links implies simple connectivity, by taking the fundamental group as coefficients in the holonomy description. For $a=2$ the locus is the suspension of a connected complex. For $a\ge3$ it is an iterated suspension of a nonempty complex or a sphere of dimension at least two. Thus van Kampen preserves the fundamental group at every attachment. Distinct simultaneous blocks meet in the old complex, and any null homotopy of a finite loop can be taken in a finite subcomplex of this locally finite building. It follows that $L$ is simply connected. By Hurewicz it is $(n-2)$-connected. In particular
+\[
+                         \pi_1(T_m)\simeq\Gamma_N(m).
+\]
+
+\emph{Prime-to-$q$ vanishing in degree one.} Bass, Milnor and Serre~\cite[Corollary 4.3(b)]{BMS} give that $\Gamma_N(m)$ is the relative elementary subgroup. Here $N\ge3$ and $\F_q[t]$ is the ring of functions regular away from the place at infinity, of arithmetic type with a noncomplex omitted place. The normal generators in $\SL_N(R)$ are $I+b E_{uv}$ with $b\in t^m R$, $u\ne v$. Their nonidentity conjugates have order $q$, since the characteristic is $q$. Thus every homomorphism $\Gamma_N(m)\to A$ is trivial when $q\nmid |A|$. The edge holonomy description gives the required vanishing. This implements the kernel criterion suggested in~\cite[Remark 3.9]{OVBN} for this particular tower.
+
+\emph{Higher degrees.} We record why the argument of~\cite[Section 4]{OAI177} works over $D=\Z[1/q]$. This step uses the integral input before the reduction modulo two in that paper. The powers $t^mR$ are pro Tor-unital by~\cite[Theorem 0.3]{Morrow}. Their nonunital stable ranges are at most two and their relative general linear groups are $\Gamma_a(m)$ by the calculation in~\cite[proof of Lemma 4.3, p.~9]{OAI177}. Hence Iwasa~\cite[Theorems 1.3 and 5.13]{Iwasa} gives pro-isomorphisms on integral $H_j$ under $a\to a+1$ for $a\ge 2j+1$. Tensor the integral cokernel systems with $D$, thereby inverting $q$. They remain pro-zero by flatness. The transition maps towards smaller $m$ are onto over $D$ by transfer, since congruence layer indices are powers of $q$. The same holds for the cokernels. A pro-zero system with surjective transitions is zero at every level.
+
+For $j<d$, $N-2\ge 2j+1$, so $H_j(\Gamma_N(m),D)$ is generated from any $N-2$ coordinates by two such surjections and coordinate permutations. Each elementary conjugation centralizes one such subgroup and therefore acts trivially on homology. Elementary matrices generate $\SL_N(R)$. The stabilizers in the action of $U$ on $L$ are finite $q$-groups. Their orders are units in $D$, making the chain modules projective over $D[U]$ by averaging. The augmented chains are exact through degree $n-2$ and the orbit complex is a simplex with one face per type set. Taking coinvariants in this partial resolution gives $H_j(U,D)=0$ for $1\le j<d$. Since $G_m$ is a finite $q$-group, taking its coinvariants is exact. The trivial conjugation action just proved gives
+\[
+  H_j(T_m,D)\simeq H_j(\Gamma_N(m),D)
+     \simeq H_j(\Gamma_N(m),D)_{G_m}\simeq H_j(U,D)=0
+     \qquad (1\le j<d).
+\]
+The first identification uses the free action upstairs. For abelian $A$ of order prime to $q$, the universal coefficient sequence over the principal ideal domain $D$ now gives $H^i(T_m,A)=0$. Together with the cited bounds to cocycles this proves the first assertion.
+
+\emph{Obstructions.} For $j=1,\ldots,i$ take the additive character on $\Gamma_N(m)$ given by the $1,j+1$ entry of $B$ in
+\[
+                     I+t^m B \pmod {t^{m+1}} .
+\]
+Multiplication adds these coefficients. The characters are dual to the commuting matrices $I+t^m E_{1,j+1}$. For abelian $A$ choose an element of order $q$ and map the cup product of the $i$ characters over $\F_q$ into $A$ by sending $1$ to that element. The resulting class is nonzero. In fact the commuting elements give a map of an $i$-torus into $T_m$ carrying its standard loops to those elements. Build on the one-skeleton, fill the commutators, then use $\pi_j(L)=0$ for $2\le j\le i-1$ to extend over higher cells. Evaluation on the torus fundamental class gives the chosen element up to sign. The uniform lower bound now follows from the cited abelian cosystole bound, also after subtracting any coboundary.
+
+For a general group in degree one use the first character followed by an embedding $\F_q^+\to A$, available by Cauchy's theorem. The cocycle becomes a coboundary on $T_{m+1}$, since the character vanishes on $\Gamma_N(m+1)$. A uniform distance bound follows from the covering argument in Lemma~\ref{lem:cover} below, with all vertices retained. That argument uses only degree-zero expansion.
+\end{proof}
+
+The classification concerns this tower. A different prime may be chosen for a prescribed finite group. The existence of an obstruction for one tower imposes no such obstruction on every bounded-degree family.
+
+
+\section{Variable coefficients on faces}\label{sec:mask}
+
+Choose a set $W$ of vertices, called anchors, with at least $i+2$ anchors in each chamber. Write $Y=T_m[W]$ for the induced complex. No type is required to lie entirely in $W$.
+
+We use the following simple counting bound. Write
+\[
+      B=2^N M,\qquad K=(1+NB^2)^2 .
+\]
+A nonempty face meets at most $NB$ nonempty faces, and any two nonempty face weights have ratio at most $B$, even across dimensions. Thus the weight of any collection reached from a set of faces by at most two steps of intersecting faces is at most $K$ times the original weight. This also holds upstairs at level $m+1$.
+
+\begin{lemma}[Restriction to anchors]\label{lem:restrict}
+For any nonempty face $S$ of nonanchors the induced link $\lk(S)[W]$ is nonempty and has vanishing reduced cohomology through degree $i$ with all finitely generated abelian coefficients. It is simply connected. Both assertions remain true if any of the other nonanchors are restored.
+
+If $q\nmid |A|$ in Theorem~\ref{thm:coeff}, an $i$-cochain on $Y$ is within $A_0\|\delta x\|$ of a coboundary, where $A_0=K^N/\epsilon$ after reducing $\epsilon$ also to a binary degree-zero bound. For arbitrary labels on $W$ some constant label differs on vertex weight at most $2A_0$ times the weight of unequal anchor edges.
+\end{lemma}
+\begin{proof}
+Each full link in question has dimension at least $i+1$, since its chambers contain at least $i+2$ anchors. Full links have the conclusions by the two link theorems and the all-group argument above. For a restricted link, induct downwards on $|S|$, starting with maximal nonanchor faces. Restoring a deleted vertex $v$ attaches the cone on a restricted link of $S\cup\{v\}$. That link is nonempty, connected and simply connected by induction. The number of components and their fundamental groups are unchanged. The relative cohomology of this attachment in degree $j$ is the reduced cohomology of the attaching link in degree $j-1$. Hence restriction is an isomorphism through degree $i$. This proves the induction, including partial restorations. Applying the same argument starting with $S=\varnothing$ shows that $Y$ is connected and restriction from $T_m$ preserves cohomology through degree $i$ and the fundamental group.
+
+To control errors, restore the missing vertices one type at a time. No face contains two vertices of the current type. For each restored $v$ look at its link in the previous vertices. If the existing cochain is closed on that link, extend it across the cone without any new failure. In the abelian case use an $(i-1)$-primitive on the link as values on faces containing $v$, orienting $v$ first. In the group case take vertex frames on the link and join them to an arbitrary frame at $v$. If a link fails, extend arbitrarily. Every new failure is within two steps of an old failure, through the joined face $\tau\cup\{v\}$, where $\tau$ is an old failed face in the link. The joined face meets the old one along the old face and the new one at least at the restored vertex. Therefore the failed weight grows by at most $K$ per type. Apply Theorem~\ref{thm:coeff} and restrict the result. For binary degree zero, use the same extension by a constant on each good link and the degree-zero inequality. In either argument a zero link cochain can be extended by zero.
+
+For general vertex labels apply the binary bound to each label indicator. Unless some label has at least half the total vertex weight of $W$, the sum of the smaller sides of these cuts is the total vertex weight. Otherwise the cut of a largest label already accounts for all exceptions. Each unequal edge is counted twice in the sum.
+\end{proof}
+
+\begin{lemma}[Covering obstruction]\label{lem:cover}
+Suppose $W$ has at least three anchors per chamber, and use $i=1$ for the degree-zero estimate. On $Y$ the cocycle of the first character in Theorem~\ref{thm:coeff}, followed by an embedding into $A$, has distance at least
+\[
+                         \frac{3(1-1/q)}{2 N A_0}
+\]
+from all vertex predictions.
+\end{lemma}
+\begin{proof}
+Lift $W$ and the cocycle to $T_{m+1}$. The lifted cocycle is of the form $h_{\tilde v}h_{\tilde u}^{-1}$, where $h$ is obtained by transport from a base vertex. On each fibre the values are uniform on a translate of the image of the order-$q$ character. Indeed deck transformations are represented by $\Gamma_N(m)/\Gamma_N(m+1)$, and concatenating a base loop multiplies the transport on the right by its holonomy. The character is onto by the elementary generator above.
+
+For any putative frames $g_v$ on $W$, the labels $h_{\tilde v}^{-1}g_v$ still take $q$ equally frequent values on each fibre. The mass of the lifted anchors is at least $3/N$, so every constant misses weight at least $3(1-1/q)/N$. Unequal label edges are exactly lifts of the prediction errors. Chamber weights push forward under the cover, and the last assertion of Lemma~\ref{lem:restrict} gives the claim. Only the binary degree-zero part of that lemma is used.
+\end{proof}
+
+\subsection{A family of coefficient systems}
+
+For each face $S$ consisting of nonanchors, including $\varnothing$, choose a finite group $A_S$ and for inclusions choose composable homomorphisms, with identity maps on equal sets. The coefficient at $\sigma$ is
+\[
+                            A_{\sigma\setminus W}.
+\]
+Thus adding an anchor induces the identity. All other homomorphisms are arbitrary. In degrees $i>1$ assume abelian groups and use the alternating coboundary, sending each value to the receiving coefficient before adding it. In degree one use the triangle product and vertex predictions, again sending each factor to the receiving group. In the abelian case this is a cellular sheaf. For example, for finite-dimensional finite-grid models over a finite field, letting the anchor delay be $s$, we may use
+\[
+                 A_{\sigma\setminus W}=
+                 \Hom(P_{r_\sigma}M,P_{r_\sigma}N)
+\]
+with maps induced by further $P$ and with $r_\varnothing=s$. A large collection of different vector spaces can occur in this one system.
+
+\begin{theorem}[Repair with varying coefficients]\label{thm:variable}
+Let $1\le i<d$ and keep the $i+2$ anchor condition. If $q\nmid |A_\varnothing|$ then
+\[
+     \frac{\|\delta x\|}{i+2}
+     \ \le\ \dist(x,\code^i)\ \le\ C_i\|\delta x\|,
+       \qquad C_i=\sum_{j=0}^{i+1} b_j,\quad
+       b_0=A_0,\quad b_j=K(1+b_{j-1}).
+\]
+Here $\code^i$ is the set of coboundaries. There are no order restrictions on the other groups. If $q\mid |A_\varnothing|$, there is a cocycle a uniformly positive distance from $\code^i$ for \emph{each} such system.
+\end{theorem}
+\begin{proof}
+The lower bound is the union bound on the $i+2$ facets of a sampled $(i+1)$-face. In the abelian case first find a potential $y$ on the anchor complex by Lemma~\ref{lem:restrict} and extend it provisionally by zero. Put $z=x-\delta y$. At step $j=1,\dots,i+1$ process each nonanchor set $S$ of size $j$. On $L_S=\lk(S)[W]$ form the augmented $(i-j)$-cochain
+\[
+                        z_S(\eta)=z(S\cup\eta)
+\]
+in the single group $A_S$, with $S$ ordered first. Its differential is, up to sign, the restriction of $\delta x$ with nonanchor set $S$ minus the terms of $z$ on faces missing one member of $S$. This follows by expanding $\delta z=\delta x$.
+
+If $z_S$ is closed and $j\le i$, Lemma~\ref{lem:restrict} gives a primitive on $L_S$, including a primitive in augmented degree $-1$ when the degree-zero cocycle is constant. Add it to $y$ on faces with nonanchor part $S$, with sign $(-1)^j$. This kills $z_S$ and changes no earlier set or other set of size $j$. For $j=i+1$ a closed augmented $(-1)$-cochain is already zero since $L_S$ is nonempty. On a failed link make no change. An outstanding error on $S\cup\eta$ can then be charged to a failed face of $\delta x$ containing $S$, or to an earlier residual on a facet of that face with $j-1$ nonanchors. In the latter case the charging path uses the face itself as intermediate step. Hence the weight in stratum $j$ is at most $K(1+b_{j-1})\|\delta x\|$.
+
+For noncommuting groups in degree one, first choose anchor frames. At each other vertex $v$ use a single anchor neighbor to determine its frame in $A_{\{v\}}$. On the connected anchor link of $v$ all such choices agree provided the anchor edges there were correctly predicted and all associated triangles passed. Any remaining error on edges of this kind is within two steps of an anchor error or a failed triangle. For an edge with neither endpoint anchored, use a common anchor in a chamber and its triangle. The same recurrence applies, since the predictions themselves pass all triangles.
+
+For necessity take the obstructing constant cocycle from Theorem~\ref{thm:coeff} and push it to each face by the homomorphism from $A_\varnothing$. Its restriction to $Y$ is unchanged. Lemma~\ref{lem:cover} proves the lower bound in degree one. In the abelian case a residual cocycle on $Y$ after subtracting a coboundary extends to a cocycle on $T_m$ with weight at most $K^N$ times that on $Y$, by the same type-by-type extension using zero on zero links. Indeed every new nonzero face meets a restored vertex whose link contained a nonzero old face. The extended class is nonzero by the restriction isomorphism. The constant-coefficient cosystole bound gives distance at least $\mu/K^N$ on $Y$.
+\end{proof}
+
+\begin{corollary}[One table of comparisons]\label{cor:table}
+Suppose $W=\{v:r_v=s\}$ meets every chamber at least three times and the reports are as in~\eqref{eq:edges}. A common model exists. For arbitrary finite-grid modules over a finite field the exact criterion for~\eqref{eq:summary} on all reports is
+\[
+                           q\nmid |\Aut(C)|.
+\]
+For binary barcodes it is precisely the multiplicity condition in the introduction.
+\end{corollary}
+\begin{proof}
+The anchor graph is connected by Lemma~\ref{lem:restrict}, and every other vertex has an anchor neighbor. Transport from any anchor gives the reference isomorphisms required for a common model, without requiring path independence. Use them to write the reports in the groups $\Aut(P_{r_\sigma-s}C)$ and apply Theorem~\ref{thm:variable}. Lemma~\ref{lem:lift} and the formula
+$|\GL_m(\F_2)|=2^{\binom m2}\prod_{j=1}^m(2^j-1)$
+give the last assertion.
+\end{proof}
+
+\begin{proposition}[Missing and invalid observations]\label{prop:outliers}
+Retain at least three anchors per chamber. Allow absent reports or maps that are not isomorphisms, rejecting each triangle with such an edge. Let $\beta$ be the rejection weight. Take the modal isomorphism type $C$ of $P_s M_a$ on anchors, using $w_0$. If $q\nmid|\Aut C|$, a set of vertices of weight at most $J\beta$, $J=2A_0+K(1+2A_0)$, may be dropped so that on the remaining graph frames with model $C$ miss edge weight at most
+\[
+                 \big[1+C_1(1+3(1+2J))\big]\beta .
+\]
+Conversely any such deletion and repair has total vertex plus edge cost at least $\beta/3$.
+\end{proposition}
+\begin{proof}
+Invalid edge weight is at most $\beta$ by sampling a facet of a random triangle. By the label bound of Lemma~\ref{lem:restrict}, nonmodal anchors cost at most $2A_0\beta$. Drop them. Among the nonanchors drop every vertex with no valid comparison to a surviving anchor. Each latter deletion is charged to an invalid edge or a dropped neighboring anchor. This proves the vertex bound. Temporarily replace dropped modules by a modal anchor module and replace incident and invalid reports by any valid identifications, which now exist. Changed edge weight is at most $(1+2J)\beta$ by endpoint sampling. New rejection is at most $\beta+3(1+2J)\beta$. Apply Corollary~\ref{cor:table}, restrict and include originally invalid retained edges in the cost. In reverse a failed triangle meets a dropped vertex or a missed retained edge, giving the stated factor three.
+\end{proof}
+
+
+\subsection{What local data can miss}
+
+\begin{proposition}[Exact on all small balls]\label{prop:balls}
+In the obstructed case of Corollary~\ref{cor:table} the reports may be chosen coherent on every induced graph ball of radius $R$ with $2R+1<m$. Their global error is bounded below independently of $m$. With $q$ identical binary intervals $[0,T)$ and zero initial delays, the example can be realized by isometries of a single Euclidean point cloud on $4q$ points. The obstruction lasts exactly until additional delay $T$.
+\end{proposition}
+\begin{proof}
+Use the character cocycle before applying the face homomorphisms. Any edge of a path in $L$ starting at a vertex $uH_a$ can be followed by changing the representative from $u$ to $uh$ with $h\in H_a$. Every entry of $h$ has polynomial degree at most one by~\cite[Lemma 3.1]{OAI177}. Translate a lifted loop of length $l$ to start at $H_a$. Its final representative is a product of $l$ such matrices whose reduction belongs to the image of $H_a$. For $l<m$ the product is itself in $H_a$, since its entries and the entries of a matching representative have degree $<m$. Hence the lift closes. Fundamental loops from a breadth-first tree in a radius-$R$ ball have length at most $2R+1$. The constant cocycle therefore has frames there, which project to frames at the vertex delays. The global bound is Lemma~\ref{lem:cover}. Since $|G_m|\le q^{N^2m}$, the guaranteed radii grow at least logarithmically in the vertex count for fixed $q,N$.
+
+For the point cloud use the cyclic permutation of the $q$ copies as the element of order $q$. Let $a=T/(\sqrt2-1)$. Take $q$ centres forming a regular simplex of side $2a$ and at each centre place a square of side $a$ in its own two-plane. The planes are mutually orthogonal and orthogonal to the centre space, so dimension $3q-1$ suffices. The distances within a square are $a,\sqrt2 a$, and between different squares the distance is $\sqrt5 a$. Form the Vietoris--Rips complex at threshold $a+x$, taking edges at equality. Its first homology consists of the $q$ stated bars. Indeed the squares first appear as four-cycles, then each fills to a simplex, and the cross edges all arrive together to form one simplex. The cyclic permutation is an isometry, with corresponding corners matched. The edge labels thus compose exactly around every triangle even as point maps. Until the bars vanish the representation is unchanged. From $T$ on all first-homology stalks vanish.
+\end{proof}
+
+For uniform zero delays this example and the identity system have identical vertex barcodes, ranks of individual comparisons, and isomorphism types of the restrictions to all the stated balls. They also have identical pairwise interleaving distances between vertex modules. No statistic of those data alone recovers the global error. An interleaving of the entire system with a coherent one, intertwining all reports, must cost at least $T/2$ by Theorem~\ref{thm:stability}. Comparison to the zero system attains this. Thus the obstruction persists in a metric on the observations themselves.
+
+\begin{example}[Two anchors do not suffice]\label{ex:two}
+Keep just two types at delay zero and put all others at delay four. Use
+$[0,3)\oplus[1,4)$ over $\F_2$ everywhere. Its automorphism group at zero is of order two, from the unique allowed off-diagonal entry. At four the persistent image is zero. Any labels on the two-type graph pass every triangle. This graph is regular bipartite of degree $\Delta\ge q$, since a vertex coset has $[H_i:H_i\cap H_j]$ neighbors of the second type and this index is at least $q$. All its edges have equal weight.
+
+In fact a fixed fraction of these edges may have to change. For $E$ edges there are at most $2^{2E/\Delta}$ predictions. A Hamming ball of radius $E/8$ contains at most $2^{H_2(1/8)E}$ binary words, where $H_2$ is binary entropy, by the binomial estimate. As $2/q+H_2(1/8)<1$ for $q\ge5$, some word misses every prediction on at least $E/8$ positions. These edges have total ambient weight $1/\binom N2$. This failure occurs with a group of order prime to $q$.
+\end{example}
+
+\section{One frame at many delays}\label{sec:scales}
+
+For a valid table of isomorphisms at every scale, suppose each spatial edge reports independently at extra delays
+$0=h_1\le\cdots\le h_L$. Write $x^j_e$ for the isomorphism on $P_{r_e+h_j}$. The target consists of all tables $\widehat g_e|_{r_e+h_j}$ from one initial frame. Distances on entries use $w_1$ times the uniform measure on indices. Define
+\[
+       \beta=\frac1L\sum_j \beta(x^j),\qquad
+       \gamma=\Pr_{e,\,ab\in E(H_L)}
+       \{P_{h_b-h_a}x^a_e\ne x^b_e\}, \qquad a<b .
+\]
+Here $H_L$ is a simple graph of degree at most six on the indices, constructed below, with the uniform edge measure. For $L=1$ put $\gamma=0$.
+
+\begin{theorem}[Sparse simultaneous test]\label{thm:sparse}
+On the complexes of Section~\ref{sec:space} with three anchors per chamber, let the modules be finite barcodes over a finite field and suppose $q\nmid|\Aut C|$. There are constants $C_2,C_3$ depending only on the fixed construction such that the minimum table error $\Diff$ satisfies
+\[
+                  (\beta+\gamma)/15\le \Diff
+                   \le C_2\beta+C_3\gamma.
+\]
+Each test reads at most three entries, and each entry is used in only a bounded number of tests. The units charged are entire maps, with equality and restriction of those maps available. The constructive version is Theorem~\ref{thm:constructive}. If the table consists of the actual restrictions of one set of edge reports, a single frame can achieve error at each delay at most a constant times the optimal error for that delay alone. In this latter statement the prime-to-$q$ hypothesis is unnecessary.
+\end{theorem}
+
+The proof has two separate parts. The first aligns independently optimal frames without paying for the number of delays. The second repairs a progression of reports without using all pairs of delays.
+
+\begin{lemma}[Comparing predictions]\label{lem:gauge}
+At any fixed extra delay, if two frames predict different maps on edge weight $u$, a common right change of the second frame makes it agree with the first on all but vertex weight $Ju$.
+\end{lemma}
+\begin{proof}
+On the anchors the labels $g_a^{-1}g'_a$ agree along every edge where the predictions coincide. Lemma~\ref{lem:restrict} gives a constant label off weight $2A_0 u$. Right multiply the second frame by the inverse of this constant and its images at the other vertices. Every delayed vertex is now correct if one neighboring anchor is correct and its incident prediction agrees. The same counting as in Proposition~\ref{prop:outliers} gives $J$.
+\end{proof}
+
+\begin{lemma}[Simultaneous approximation]\label{lem:sim}
+Let $y^j=P_{h_j}y^1$ on all edges. Write $d_j=\Cost_{y^1}(h_j)$. For a single initial frame the predicted error at every $j$ can be bounded by $F d_j$, with $F=2(1+6J)$.
+\end{lemma}
+\begin{proof}
+The $d_j$ are nonincreasing. Select index one, then select the first later index where the optimum is strictly less than half the current selected value. Repeat until no such index exists. Take optimal frames at these selected indices. Starting from the last selected index, align consecutive optimal frames. For selected $a<b$ consecutive in this list, the restriction of the earlier optimum and the later optimum disagree in predictions on weight at most $d_a+d_b$. Lemma~\ref{lem:gauge} aligns them except at vertex weight $J(d_a+d_b)$. Lift the common right multiplier to the earlier model by Lemma~\ref{lem:lift}. This affects no predictions and the alignment can proceed backwards.
+
+Now make the aligned frames literally compatible, again backwards. At each vertex where the earlier frame does not restrict to the already corrected next frame, lift that next isomorphism to the earlier delay. Such a lift exists since the earlier frame supplies one reference isomorphism. The total vertex weight changed at selected $a$ is at most the sum of the subsequent alignment errors, including the step from $a$. This is at most $3Jd_a$ by the geometric decrease. The corrected prediction at $a$ now misses at most $(1+6J)d_a$ by endpoint sampling. Between selected indices the restriction from the previous one does not increase its error and the optimum drops by at most a factor two. The corrected initial frame therefore works at every index.
+\end{proof}
+
+\begin{lemma}[A two-query test for a sequence of surjections]\label{lem:vertical}
+There are deterministic graphs $H_L$ on $1,\ldots,L$ of maximum degree six and a constant $V$ with the following property. For any sequence of nonempty sets and surjections
+$S_1\to S_2\to\cdots\to S_L$ and labels $z_i\in S_i$, the minimum fraction of labels to change to a progression from $S_1$ is at most $V$ times the fraction of edges $a<b$ whose labels fail to agree under the composite map.
+\end{lemma}
+\begin{proof}
+Use blocks $[2^j,2^{j+1}-1]$, truncating the last as necessary. Join each $i>1$ to $\lfloor i/2\rfloor$. Within every full block of size at least $n_0$ use a simple cubic graph from~\cite[Theorem 1.1]{OAI178}. That theorem supplies deterministic polynomial bit time for the full adjacency list at every sufficiently large even size, with absolute nonconstant eigenvalues strictly below $2\sqrt2$. Fix a corresponding threshold $n_0\ge2$. We do not require a local neighbor algorithm. Only an upper spectral gap is needed here.
+
+Set $a=2/(3-2\sqrt2)$. In an internal graph a subset of at most half the vertices has at least its size divided by $a$ edges leaving it. This is the Rayleigh bound on its centred indicator. If $b$ internal edges fail and the block size is $s> 2ab$, the graph after deleting failures has a component larger than half and at most $ab$ vertices outside it. Otherwise summing the cut inequalities over all components would give $s\le2ab$, and the last bound follows by applying the cut inequality to the complement of the large component.
+
+Let $B'$ be the total number of failed edges. If it is zero the parent edges suffice. Otherwise let $s_0$ be the least power of two at least $(n_0+4a+4)B'$. The indices below the end of the block of size $s_0$, including that block, cost less than $2s_0$. If it is not full there is nothing left to prove. From that block on every full block has the stated large component. The labels on a component agree at the last index of their block, because every edge equality persists upon moving forward. Lift the common value from the first such large component to $S_1$ by surjectivity.
+
+In each later block all indices having a good parent edge and a parent in the preceding large component agree with this lift at their \emph{own} index. Indeed projecting from the parent to the end of its block and then on to the child gives the same result. At most $2ab_{\rm prev}$ indices have a parent outside that component, where $b_{\rm prev}$ is its block's internal failure count. In every full later block at least one agreeing index belongs to the new large component, since at most $(3a+1)B'$ indices can be excluded by both complements and broken parent edges together. Agreement at the end of that block follows, proving the induction. A last partial block only needs its parent edges.
+
+The total number of exceptions is at most
+\[
+           2s_0+(2a+1)B'\le
+                  [4(n_0+4a+4)+2a+1]B' .
+\]
+There are at most $3L$ edges, so three times the displayed bracket suffices for $V$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sparse}]
+For each spatial edge take the sequence of sets of isomorphisms at the stated delays. These transitions are surjective by Lemma~\ref{lem:lift}. Lemma~\ref{lem:vertical} supplies a progression $y$ differing from the table in average weight at most $V\gamma$. Hence its average triangle error is at most $\beta+3V\gamma$. The common model at level $j$ is $P_{h_j}C$, with automorphism group a quotient of $\Aut C$. Corollary~\ref{cor:table} applies at each level, and Lemma~\ref{lem:sim} then gives the upper bound with
+\[
+             C_2=F C_1,\qquad C_3=V(1+3F C_1).
+\]
+For a table differing from one frame on weight $\Diff$, we have $\beta\le3\Diff$. Every failed temporal test meets a wrong entry and for $L\ge2$ there are at least $L-1$ temporal edges with degree at most six, so $\gamma\le 12\Diff$. Spatial incidence is bounded by the chamber degree and temporal incidence by construction.
+\end{proof}
+
+\subsection{An exact criterion beyond the line}
+
+We work over a finite field with finite-grid modules. Coordinates in a rectangle are ordered componentwise. Say that $C$ satisfies the lifting condition if
+\begin{equation}\label{eq:lift-condition}
+            \Aut C\longrightarrow\Aut(P_b C)
+            \quad\text{is onto for every } b\ge0 .
+\end{equation}
+
+\begin{corollary}\label{cor:equiv}
+For a fixed finite-grid model $C$, Theorem~\ref{thm:sparse} holds uniformly over all tables with this common model, including repetitions of delay indices, if and only if $q\nmid|\Aut C|$ and~\eqref{eq:lift-condition} holds. The cycle and stability theorems hold for models satisfying~\eqref{eq:lift-condition}, independently of $q$, using for $\ell_Z$ the first time $P_h L_Z=0$. In particular all these positive assertions apply to finite sums of bounded half-open axis-parallel rectangle modules with the indicated order condition where required.
+\end{corollary}
+\begin{proof}
+Surjectivity from delay zero implies surjectivity between any two later automorphism groups by factoring the homomorphism. Each vertex and edge object is isomorphic to such an image of $C$. The same property for their sets of isomorphisms follows by fixing one isomorphism at the earlier grade. This supplies exactly the lifts in both proofs and keeps the later group orders prime to $q$ if the initial order is prime to $q$. In the cycle proof the first vanishing time exists since a nonzero shift at some grade stays nonzero upon a sufficiently small increase at its target, by right continuity and finiteness of the grid. Vanishing persists by composition, and bounded support gives eventual vanishing.
+
+For necessity, a one-level table already tests the order condition by Corollary~\ref{cor:table}. If an automorphism at $b>0$ is outside the image in~\eqref{eq:lift-condition}, use $M_v=C$, all initial delays zero and a first table of identities. At every subsequent index use delay $b$ and the same predictions from frames equal to this automorphism on one side of a cut and the identity on the other. One can choose the cut of weight at least $1/2$. Only temporal checks incident to the first index can fail, of total fraction at most $6/(L-1)$. Yet on every later cut edge every initial prediction is wrong, because it lies in the image subgroup. This precludes any uniform bound.
+
+For rectangles the proof of Lemma~\ref{lem:lift} works componentwise. The inequalities $b'\le b<c'\le c$ must hold in every coordinate, with strict middle inequalities. Indeed the value at the minimal point $b$ determines the whole map. A target extending beyond the source in any coordinate forces this value to vanish by naturality in that coordinate. Conversely the endpoint inequalities give a scalar map on the overlap. Lexicographic ordering of the endpoint tuples gives triangular blocks. Erosion subtracts the same delay from all upper endpoints of surviving boxes, so every allowed entry still lifts. Over a prime field the sphere construction works on this grid as well. Attach a filling ball on the upset of grades above the birth where at least one upper bound has been reached. The endpoint inequalities ensure that every target sphere used in the map is filled there after the shift.
+\end{proof}
+
+\begin{example}[Two necessary distinctions]\label{ex:limits}
+Using only consecutive delay checks cannot give a bound independent of $L$. Use two identical long bars, with all times in a range where the group $\GL_2(\F_2)$ is unchanged. Use identity predictions up to the middle of the table, then predictions obtained by swapping the two bars on one side of a vertex cut of edge weight at least $1/2$. Such a cut exists by random signs. Every spatial test passes and only one transition can fail. For even $L$ any initial frame misses at least a quarter of all entries.
+
+For general multiparameter modules even the bounded-degree temporal construction can fail. In two parameters let $D$ be the interval module over $\F_2$ on
+\[
+    ([2,5)\times[0,3))\ \cup\ ([0,3)\times[2,5)).
+\]
+This is order convex and connected. The support of $P_1 D$ consists of two incomparable components $[2,4)\times[0,2)$ and $[0,2)\times[2,4)$. They stay nonempty and separate through extra delay $3/2$ from the original. For $D^{\oplus2}$ the restriction on automorphisms from delay zero to one is the diagonal map
+$\GL_2(\F_2)\to\GL_2(\F_2)^2$. Indeed endomorphism matrices are constant on each connected component. Use this module everywhere with $r_v=0$, first report identities at zero, and take the other $L-1$ delays in $[1,3/2]$. At those delays use frames swapping the copies on one component only on one side of the same cut. All triangles pass, and a bounded-degree temporal graph with at least $L-1$ edges sees failures on at most $O(1/L)$ of its checks. Every initial prediction stays diagonal and misses weight at least $(L-1)/(2L)$. The obstruction is failure of lifting. Already on a path with delays $0,1,0$, an identity and a nondiagonal comparison at one have no common frames despite the absence of cycles.
+\end{example}
+
+
+\section{Finding a frame without listing the group}\label{sec:algorithm}
+
+The correction by improving stars and the principle that a nonzero locally minimal defect is heavy are due to Dikstein and Dinur~\cite[Algorithm 3.3 and Lemma 3.9]{DDexp}. We give an elementary degree-one argument to specify the objective, the stopping rule and how to handle groups of unbounded order. The construction parameters are fixed, with $q$ sufficiently large.
+
+\begin{lemma}[Local improvement on the full complex]\label{lem:improve}
+On a finite pure complex of dimension at least three with chamber weights, let $\zeta>0$ be a common lower bound for first coboundary expansion on vertex links, uniform over groups, as in~\cite[Theorem 5.1]{OVBN}. If the whole graph and all vertex and edge links have sufficiently small upper nonconstant eigenvalue bound $\lambda>0$ in terms of $\zeta$, then a group edge assignment locally minimizing failed triangle weight under arbitrary changes on one vertex star has either no failed triangle or failed weight at least $\delta_*>0$ depending only on $\zeta$.
+\end{lemma}
+\begin{proof}
+Use ordered samples of distinct vertices from a uniform chamber. Conditional on some vertices the rest are sampled in their link. Write $F$ for the failed triples, $p$ for their probability and $p_v,p_{uv}$ for the probabilities conditional on one or two vertices. Set $D_0=\E p_v^2$ and $D_1=\E p_{uv}^2$.
+
+For any of these graphs let $P$ denote the normalized adjacency. For nonnegative functions put $Q(f)=(\E f)^2+\lambda \E f^2$. Then
+\begin{equation}\label{eq:mix}
+       \|Pf\|_2^2\le2Q(f),\qquad
+       \langle f,Pg\rangle\le2\sqrt{Q(f)Q(g)} .
+\end{equation}
+Indeed the positive spectral contribution to $\langle f,Pf\rangle$ is at most $Q(f)$. It dominates the absolute negative contribution because the inner product is nonnegative. For the squared norm use $\theta^2\le|\theta|$ on the spectrum. For the second inequality apply the upper spectral bound to $cf+g/c$, drop the two nonnegative diagonal terms on the left, and optimize over $c>0$.
+
+Use $1\le l\le3$ in the full complex and $1\le l\le2$ inside a vertex link, so the required spectral estimate holds on every further conditioning link used here. A useful consequence for $0\le f\le1$ on vertices and $0\le g\le1$ on ordered $l$-tuples is
+\begin{equation}\label{eq:mixed}
+ \E f(v)g(u_1,\ldots,u_l)
+ \ \le\ 2\sqrt{\big(2^{l-1}(\E f)^2+(2^l-1)\lambda\E f\big)
+                                  (1+\lambda)\E g}.
+\end{equation}
+Here all $l+1$ vertices are distinct in the chamber sample. Condition on the first $l-1$ of the $u$'s and apply the second inequality of~\eqref{eq:mix} in their link, followed by Cauchy--Schwarz over the conditioning. If $A_j$ is the second moment of the conditional mean of $f(v)$ given $j$ other vertices, then $A_0=(\E f)^2$ and $A_{j+1}\le2A_j+2\lambda\E f$ by the first inequality in that link. Adding $\lambda\E f$ at $j=l-1$ gives the first factor, and $g^2\le g$ gives the second.
+
+At $v$ the choices of the spokes are exactly candidate frames for the edge labels on its link. Local minimality gives $\zeta p_v\le\Pr(abc\in F\mid v)$. Multiply by $p_v$, average, and apply~\eqref{eq:mixed} with $l=3$. This yields
+\[
+                 \zeta D_0\le2\sqrt{(4p^2+7\lambda p)(1+\lambda)p}.
+\]
+At $uv$ the current label is a most frequent proposal from a path through a third vertex. In the link of $uv$ the probability that two adjacent proposals disagree is at least $(1-\lambda)p_{uv}$. Indeed if their marginal masses are $a_j$, the upper spectral bound on each indicator gives at least $(1-\lambda)(1-\sum_j a_j^2)$, and $\max_j a_j=1-p_{uv}$. Disagreement through $c,d$ forces failure of $ucd$ or $vcd$. Multiply by $p_{uv}$ and average. Conditional on $u$, apply~\eqref{eq:mixed} with $l=2$ to $p_{uv}$ and the indicator of $ucd\in F$, both with mean $p_u$. Cauchy--Schwarz then gives
+\[
+                 (1-\lambda)D_1\le
+                       4\sqrt{(2D_0+3\lambda p)(1+\lambda)p}.
+\]
+Finally any failed triangle in a tetrahedron forces another failed triangle there, since the other three identities imply the fourth. The upper spectral bound on each edge link gives
+\[
+        p\le3\Pr(uvc,uvd\in F)\le 3(D_1+\lambda p).
+\]
+If $p>0$ these inequalities, divided by $p$, preclude $p+\lambda\to0$. Explicitly, for $\lambda\le1/2$ and $z=p+\lambda$,
+\[
+       D_0/p\le 8\sqrt z/\zeta,\qquad
+       D_1/p\le 8\sqrt{(16\sqrt z/\zeta+3z)\cdot 2}.
+\]
+Choose $z_*>0$ below $1/2$ so that three times the last right side at $z_*$ plus $3z_*$ is below one. Then $\lambda\le z_*/2$ implies $p\ge z_*/2$ whenever positive.
+\end{proof}
+
+\begin{theorem}[Constructive repair]\label{thm:constructive}
+For fixed construction parameters and fixed finite field, on the prime-to-$q$ side of Theorem~\ref{thm:sparse} a polynomial-time algorithm finds a frame with table error at most a constant times the optimum. For a progression of actual restrictions it approximates every individual optimum simultaneously. Inputs consist of chamber and test lists, explicit barcodes with rational endpoints, rational delays and comparison matrices. The same holds for given rectangle decompositions in a fixed number of parameters.
+\end{theorem}
+\begin{proof}
+The spectral hypothesis in Lemma~\ref{lem:improve} holds for large enough $q$ by~\cite[Theorem 4.3]{GPVB}, or by the calculation in Theorem~\ref{thm:q84}, whose spectral part works over any finite field with the whole simple root groups. In the prime field these are generated by the displayed generators. Increase $q$ once before fixing the admissible coefficient class.
+
+At one delay, compute reference identifications by paths on the anchors and then by a single incident anchor edge elsewhere. Restore the missing types as in Lemma~\ref{lem:restrict}, integrating closed link assignments along trees and using identities on failed links. On the resulting full complex keep making strictly improving vertex-star changes. To optimize a star, enumerate subsets of link edges to be satisfied. Each subset is feasible exactly when transport on its spanning forest satisfies the additional edges. This takes a bounded number of group operations because the links have bounded size. No enumeration of the group is needed.
+
+If $c$ is the chamber count, each improvement saves at least $1/(\binom N3 c)$ by integrality of triangle incidence. Each operation alters edge weight at most $2^N M^2/c$. Thus both the number of updates and the total weight changed are controlled, the latter by a constant times the initial failed weight. At termination integrate an exact cocycle along a spanning tree, justified by Theorem~\ref{thm:coeff}. If failures remain, use identity frames instead. The initial failed weight was then at least $\delta_*$ by Lemma~\ref{lem:improve}. Restrict back to the anchors and propagate frames using the one-anchor choices of Theorem~\ref{thm:variable}. In all cases the single-delay prediction error is at most $C'\beta$ for a fixed constant $C'$.
+
+For the table first implement Lemma~\ref{lem:vertical} on each edge using connected components and the lifts of Lemma~\ref{lem:lift}. Equivalently one can try the propagated value from each block component, lift it arbitrarily, include the first reported label, and retain the best of these polynomially many candidates. For the corrected progression use Lemma~\ref{lem:sim} with the computable triangle weights in place of the optima for selecting the indices. These weights are nonincreasing under restriction. Use the single-delay algorithm at selected indices and the modal anchor change in Lemma~\ref{lem:gauge}. The same geometric sum bounds the error at every level by $F C'$ times its triangle weight, hence by $3F C'$ times its optimum. The proof of Theorem~\ref{thm:sparse} now gives the table guarantee.
+
+All operations on the maps use evaluation on the common endpoint grid, matrix products, equality, inversion and triangular lifts. Grid size is polynomial in the explicit data for fixed parameter dimension, and the shifts and comparisons require only polynomially many bits. The constants include exhaustive searches over bounded links.
+\end{proof}
+
+\section{When do quotient observations suffice on a graph?}\label{sec:questions}
+
+We now consider a different local observation rule in which a vertex forgets an additive subgroup of possible values. This tests the limits of replacing the preceding complex by a graph with a good spectrum. We address the wording of First and Kaufman~\cite[Questions 8.1 and 8.2]{FK} in arXiv version 3. A qualification about the weights is essential.
+
+Let $X$ be a finite simple graph without isolated vertices, with positive edge weights summing to one. Write
+\[
+ \nu(v)=\tfrac12\sum_{e\ni v}w(e),\qquad
+ t_*=\max_{e\ni v}\frac{w(e)}{\nu(v)},\qquad
+ (Pf)(v)=\sum_{u\sim v}\frac{w(uv)}{2\nu(v)} f(u).
+\]
+Assume $P$ has spectrum in $[-\lambda,\lambda]$ off the constants. For an abelian group $R$ choose subgroups $R_v,R_e\le R$. The vertex data are cosets $f_v+R_v$. An edge is good when
+\[
+                  f_u-f_v\in R_u+R_v+R_{uv}.
+\]
+The global predictions are the cosets of one element of $R$. For an assignment let $\rho$ be the failed edge weight and $d_0$ its distance in $\nu$ to the predictions. The infimum of $\rho/d_0$ over $d_0>0$ is $\cbe_0$ of the augmented quotient sheaf $R_X/\G$ of~\cite[Section 6]{FK}, where $\G(\sigma)=\sum_{\varnothing\ne\tau\subseteq\sigma}R_\tau$. A family of subgroups is linearly disjoint if the addition homomorphism from its external direct sum is injective.
+
+These are persistent observations as well. For finite-dimensional $R$ over a field, take all the indicated subgroups to be vector subspaces over that field. Fix a long interval $I$ and a module $I\otimes R$. At $\sigma$ use the quotient $I\otimes(R/\G(\sigma))$ with its natural maps. The cosets are precisely the maps from $I$ to the resulting vertex modules. Matching compositions at an edge is the stated test, and a global prediction comes from one map to $I\otimes R$. Over a prime field the sphere construction realizes the arrows of this diagram on homology.
+
+\begin{theorem}[Logarithmic independence is enough]\label{thm:graph}
+Put $n_X=|V(X)|$ and $m_*=4(\lceil\log_2 n_X\rceil+1)$. If every subfamily of at most $m_*$ of the vertex and edge subgroups is linearly disjoint, then
+\begin{equation}\label{eq:sharpgraph}
+  \cbe_0\ \ge\
+   \min\left\{\tfrac12,\ 2(1-\lambda)(\tfrac14-\lambda-t_*)-t_*\right\}.
+\end{equation}
+In particular any fixed sufficiently small $\lambda,t_*$ give a uniform bound. Under disjointness of the whole family the stronger estimate
+\[
+                         \cbe_0\ge 1-2\lambda-2t_*
+\]
+holds. For nontrivial $R$ the latter hypothesis implies $\cbe_0\to1$ whenever $\lambda,t_*\to0$.
+\end{theorem}
+
+\begin{proof}
+Let $S_c=\{v\mid c\in f_v+R_v\}$ and $\alpha=\max_{c\in R}\nu(S_c)$, so $d_0=1-\alpha$. The maximum exists because there are only finitely many vertex subsets. The cosets at two distinct vertices intersect in at most one element by pairwise disjointness. Form a collection of blocks as follows.
+\begin{itemize}
+\item For each $c$ with $|S_c|\ge2$ use the entire set $S_c$ as a block, including all good edges within it.
+\item For each remaining good edge $e=uv$ make a block $\{u,v\}$ of its own. Call these special. The decomposition of $f_u-f_v$ in $R_u+R_v+R_e$ has a nonzero $R_e$ term.
+\end{itemize}
+Every good edge is assigned exactly once, and any two blocks meet in at most one vertex.
+
+Consider a simple cycle in the bipartite incidence graph of blocks and vertices, with $k$ distinct blocks and $k$ distinct vertices. In each ordinary block $S_c$, write the difference between its two cycle vertices' representatives by inserting the common value $c$. In each special block use its three subgroup terms. Summing around the cycle gives a dependence among at most $2k$ subgroups. If $2k\le m_*$, every special term has to vanish, which rules out special blocks. At each vertex the two inserted values must then be equal. This contradicts distinctness of the ordinary blocks. Thus there is no such short incidence cycle. Under full disjointness the incidence graph is a forest.
+
+We claim that one can exempt one vertex in each block in such a way that each vertex is nonexempt in at most $D_*$ blocks, where $D_*=2$ under the logarithmic hypothesis and $D_*=1$ under full disjointness. For $U\subseteq V(X)$ form a graph on $U$ by replacing every block meeting $U$ in at least two vertices by any tree spanning that intersection. This gives exactly
+\[
+                         \sum_B (|B\cap U|-1)_+
+\]
+edges without repetitions. A cycle of length $l$ in this graph implies an incidence cycle with at most $l$ blocks. Indeed if the incidence graph on the used vertices and blocks were a forest, replacing each block star by a tree on its neighbors would preserve acyclicity. This follows by counting edges and components or by successive leaf removal. The graph on $U$ therefore has girth $>m_*/2$. If it had more than $2|U|$ edges, iteratively removing vertices of degree at most two would leave a nonempty subgraph of minimum degree three. A breadth-first search through radius $\lceil\log_2 n_X\rceil+1$ has no repeated new vertices at these levels by the girth bound, forcing more than $n_X$ vertices. For full disjointness the graph on $U$ is itself a forest. Thus in either case the displayed sum is at most $D_*|U|$.
+
+This proves the claim by integral flow. Give each block a demand $|B|-1$, each incidence capacity one, and each vertex capacity $D_*$. In the network with arcs from the source to the blocks and from the vertices to the sink, fixing the set $U$ of vertices on the source side and minimizing the cut over block positions yields exactly the displayed inequalities as the condition for satisfying all demands.
+
+Write $U_B$ for the nonexempt vertices in block $B$. The weight of good edges assigned to $B$ having both endpoints in $U_B$ is at most
+\[
+   \langle \one_{U_B},P\one_{U_B}\rangle_\nu
+       \le (\nu(U_B)+\lambda)\nu(U_B).
+\]
+For ordinary blocks $\nu(U_B)\le\alpha$, and for special blocks $U_B$ is a singleton with no internal edges. The weight to the exempt vertex is at most $t_*\nu(U_B)$. Consequently
+\begin{equation}\label{eq:graphbounds}
+                         1-\rho\le D_*(\alpha+\lambda+t_*).
+\end{equation}
+Choose a maximizing $S_c$. Any vertex outside it has at most one good neighbor in it. Otherwise, if the two good edges were in the same block, that block would meet $S_c$ twice. If in different blocks they would give a six-cycle in the incidence graph. When $S_c$ is a singleton the assertion is automatic. The cut of $S_c$ has edge weight at least $2(1-\lambda)\alpha(1-\alpha)$ by the centred indicator bound, and at most $t_*(1-\alpha)$ of it is good. Hence
+\begin{equation}\label{eq:cutbound}
+             \rho\ge [2(1-\lambda)\alpha-t_*](1-\alpha).
+\end{equation}
+For $D_*=2$, either $\rho\ge1/2$ or~\eqref{eq:graphbounds} gives $\alpha\ge1/4-\lambda-t_*$. This proves~\eqref{eq:sharpgraph}. For $D_*=1$ use~\eqref{eq:graphbounds} when $\alpha\le1/2$ and~\eqref{eq:cutbound} otherwise.
+
+For the matching limit, take independent equiprobable representatives $0,c$ with $c\ne0$. Their expected failed weight is at most $1/2$. Write $b=\max_v\nu(v)\le t_*/2$ by summing $w(uv)\le t_*\nu(u)$ over neighbors of $v$. The expected absolute imbalance of either binary class from weight $1/2$ is at most $\sqrt b/2$ by variance. A global element other than $0,c$ can agree on at most one vertex in each class by disjointness. Either $0$ or $c$ agrees on at most its own class and one additional vertex. Thus $\E d_0\ge1/2-\sqrt b/2-2b$. Taking the ratio of expectations gives the required upper limit on the infimum.
+\end{proof}
+
+\begin{corollary}[Scope and sharpness for Questions 8.1 and 8.2]\label{cor:questions}
+Without a bound on $t_*$ both proposed conclusions fail even for fully disjoint vertex subgroups with all edge subgroups zero. When $\lambda$ and $t_*$ are sufficiently small, logarithmic disjointness suffices, and the logarithmic order cannot be replaced by $o(\log n_X)$ in general, even for vertex subgroups alone on regular graphs. On regular graphs with their usual weights the answer to the limiting Question 8.1 is affirmative.
+\end{corollary}
+\begin{proof}
+Give each edge of a clique on $n$ vertices raw weight one. Add a leaf of edge weight one at $v$, then normalize. The symmetric normalized adjacency differs from the normalized clique matrix direct summed with zero by operator norm at most
+\[
+      \frac1{\sqrt n}+
+      \sqrt{n-1}\left|\frac1{\sqrt{n(n-1)}}-\frac1{n-1}\right|.
+\]
+Only the row and column at $v$ change, so the two summands bound the norms of the two star matrices. By the eigenvalue perturbation bound, $\lambda\to0$. But $t_*=2$. Set $R=\F_2$, $R_v=R$ and all other subgroups zero. Label the leaf by one and all clique vertices by zero. This passes every edge and admits no global element. Equivalently use the endomorphisms of $P_{r_\sigma}[0,1)$ with $r_v=1$ and all other delays zero. This addresses the weight hypothesis exactly as stated in~\cite[Section 8]{FK}. The lower bound in their Theorem 6.1 contains the incidence weight ratio. The same counterexample works under the bipartite convention by attaching a leaf to $K_{n,n}$ instead. The row change has norm at most $1/\sqrt{n+1}+\sqrt n\,|1/\sqrt{n(n+1)}-1/n|$, and the two old eigenvalues $1,-1$ are precisely the two part eigenvalues. Conversely, the positive bounds above only use the upper nonconstant eigenvalue, so they also apply to multipartite graphs under the stated small-$t_*$ hypothesis.
+
+For the logarithmic lower bound take simple connected nonbipartite graphs of arbitrarily large fixed degree with small normalized absolute nonconstant spectrum and girth $\Omega(\log n_X)$. One may use the Lubotzky--Phillips--Sarnak graphs as in~\cite[Theorem 3.1]{AN}. Fix a sufficiently large prime $p\equiv1\bmod4$ and take primes $l>2\sqrt p$ with $l\equiv1\bmod 4p$. Dirichlet's theorem gives infinitely many and quadratic reciprocity makes $p$ a square modulo $l$. The degree is $p+1$, the absolute spectral bound is $2\sqrt p/(p+1)$, and the cited girth bound is at least $\tfrac12\log_p n_X$.
+
+Let $R=\F_2^{E(X)}$ with edge basis $e_a$. At $v$ take $R_v$ to be the even-sum subspace on the incident edges, with every $R_a=0$ on edges. Give $v$ the coset of any incident basis vector. Each edge passes since its own basis vector belongs to both endpoint cosets. No global element belongs to all the cosets, since it would be supported on every vertex star and would have odd sum there. For a set of fewer vertices than the girth, a dependence among its subgroups would be supported on edges internal to the induced forest. The two endpoint contributions on each edge would agree and the chosen edges would have even degree at every vertex. A forest has no nonempty such set. This gives the claimed independence. The example in~\cite[Example 8.3]{FK} instead uses edge subgroups.
+
+Finally, for a regular graph of degree $k$, $t_*=2/k$ and
+$1/k\le 1/n_X+\lambda^2$ by the trace of $P^2$. Along a sequence with $\lambda\to0$ the size also tends to infinity since $\operatorname{tr}P=0$. The limit now follows from Theorem~\ref{thm:graph}.
+\end{proof}
+
+In particular, at every sufficiently large even size the graphs from~\cite[Theorem 1.1]{OAI178} of any sufficiently large fixed degree give deterministic supports for~\eqref{eq:sharpgraph}. This use of their spectral theorem makes no girth assertion.
+
+
+\section{Local spectra do not replace the coefficient hypothesis}\label{sec:q84}
+
+First and Kaufman~\cite[Question 8.4]{FK} ask whether sufficiently small two-sided spectra in all links, including the whole complex, together with fully disjoint subgroups force coboundary expansion of their quotient in every degree below the dimension. In the partite version the spectrum is measured off the span of the part indicators. We give a negative answer to both versions with the fixed coefficient group $\F_2$. The underlying issue is familiar. Kaufman, Kazhdan and Lubotzky~\cite[Proposition 3.5]{KKL} already construct Ramanujan complexes with nonzero binary first cohomology. Our construction checks the two graph conventions directly and keeps the obstruction after deleting a vertex through an explicitly nonconstant quotient. We spell out the change of characteristic because the prime in Section~\ref{sec:space} was odd.
+
+\begin{theorem}\label{thm:q84}
+For each $\lambda>0$ there are arbitrarily large weighted pure two-complexes for which the graph of the complex and every vertex link have all nonconstant normalized eigenvalues in $[-\lambda,\lambda]$, yet a linearly disjoint vertex family gives $\cbe_1=0$. There are also such examples with the partite spectral convention in fixed dimension two with three parts. In both cases the quotient can be the endomorphism sheaf of the persistent images of a single binary bar. The degrees can be bounded independently of the size for each fixed $\lambda$.
+\end{theorem}
+\begin{proof}
+We adapt the simple-root construction of~\cite{OAI177} and the local spectral method of Grave de Peralta and Valentiner-Branth~\cite[Theorem 4.3]{GPVB}. The following direct calculation verifies the hypotheses needed here without invoking the characteristic or dimension restrictions of any coboundary expansion theorem.
+
+Use $N\ge3$ types and a power $Q$ of two. In $\SL_N(\F_Q[t])$ take the subgroup generated by the \emph{whole} simple root groups $I+aE_{j,j+1}$ and $I+atE_{N,1}$ for $a\in\F_Q$. Denote its image modulo $t^m$ by $G_m^*$ and form the coset complex $T_m^*$ using the subgroups omitting one root group. For a proper subset $J$ of the cycle edges, the generated group is a product of path unitriangular groups. Indeed cut the cycle at a missing edge and order the coordinates along it. The allowed off-diagonal entries have coefficients in $\F_Q$ on a directed path in $J$ avoiding the closing edge, in $t\F_Q$ on one crossing it, and vanish otherwise. The commutator of successive elementary matrices gives the longer path entry, and elimination gives the entire group. Reduction for $m\ge2$ is injective on these groups and preserves their intersections, by the entry description. Thus the covers and chamber counts used earlier persist with $Q$ in place of $q$. In particular $T_{m+1}^*\to T_m^*$ is regular.
+
+All elementary matrices with an off-diagonal entry in $t\F_Q$ belong to the generated group. For $i>j$ use the directed path from $i$ to $j$. For $1<i<j$ commute through coordinate one. For $i=1,j<N$ commute through $N$, and for $(1,N)$ commute through coordinate two using the already obtained entry at $(1,2)$. Commuting through a third coordinate then gives all $t^a\F_Q$ entries for every integer $a\ge1$. These matrices show both growth of $|G_m^*|$ and surjectivity of the $(1,2)$ entry on the additive kernel of $G_{m+1}^*\to G_m^*$ at level $t^m$. Composing this entry with any nonzero binary linear functional on $\F_Q$ gives a two-element quotient of the deck group. The complexes are connected by generation, so the resulting cocycle on $T_m^*$ is nontrivial. Equivalently, lifting paths to the connected covering gives a surjective monodromy onto the deck group before applying this functional.
+
+We bound the local spectra with chamber weights. A link with $r$ remaining types is the coset geometry on those roots with one omitted at a time, by the intersection identities. This description includes the full graph when $r=N$. For $r\ge2$ it is connected since each generating root group lies in one of the subgroups. For $r=2$ nonconsecutive roots give a complete bipartite graph. Consecutive roots give the two simple roots in the three-by-three unitriangular group. Writing an element as $(x,y,z)$ with product
+\[
+          (x,y,z)(x',y',z')=(x+x',y+y',z+z'+xy')
+\]
+identifies the two cosets with $(y,z)$ and $(x,b=z-xy)$. Thus incidence means $z=xy+b$. If $B'$ is the incidence matrix, then
+\[
+           B'(B')^{\mathsf T}=Q I+(J_Q-I_Q)\otimes J_Q
+\]
+with $J_Q$ all ones. Distinct points of the same first coordinate have no common line, and different first coordinates give one. The second singular value of $B'/Q$ is $1/\sqrt Q$.
+
+For larger $r$ let $\theta$ be the largest nonconstant eigenvalue of a link graph and take a normalized mean-zero eigenfunction $f$. Sample an ordered triple $(v,u,w)$ of distinct vertices in a uniform chamber of that link. If all its vertex links have upper nonconstant eigenvalue at most $\eta<1$, conditional expectation given $v$ yields
+\[
+      \theta=\E[f(u)f(w)]
+          \le \eta\,\E[f(u)^2]+(1-\eta)\E[(Pf)(v)^2]
+          =\eta+(1-\eta)\theta^2 .
+\]
+Here $P$ is the local normalized adjacency. Since $\theta<1$, this implies $\theta\le\eta/(1-\eta)$. Iteration gives the bound $\eta_r=1/(\sqrt Q-(r-2))$ for sufficiently large $Q$.
+
+On the space of part-constant functions the eigenvalues are $1$ and $-1/(r-1)$. On its orthogonal complement the lower bound is $-(r-1)\eta_r$. To see this, multiply the values on each part by the corresponding unit vector of a regular simplex with pairwise inner products $-1/(r-1)$. Each scalar coordinate still has mean zero. Summing the upper spectral inequalities for these coordinates gives the lower bound, as every edge joins distinct parts.
+
+For the partite assertion take $N=3$ and large $Q$. For the ordinary assertion first take $N$ so large that $1/(N-2)<\lambda$, then choose $Q$ with $(N-1)\eta_N<\lambda$. Retain the two-skeleton with the \emph{inherited} weights, as allowed in~\cite[Example 2.2(iii)]{FK}. Its graph and vertex-link graph laws are exactly the chamber marginals just calculated. Passing to the two-skeleton preserves the nonzero first cohomology, since the edge and triangle operators are unchanged.
+
+Finally fix a vertex $v$ and use $R_v=\F_2$, all other subgroups zero. They are linearly disjoint. The quotient is the constant binary cochain system on the induced deletion of $v$, extended by zero on faces containing $v$. Restriction is injective on first cohomology. Indeed if a cocycle were a coboundary away from $v$, subtract that coboundary extended using zero at $v$. The residual on the incident edges must be constant by the triangle equations and connectedness of the vertex link. Changing the potential at $v$ eliminates it. Thus the quotient has a cocycle of positive distance to coboundaries and zero test error. This is exactly the sheaf $\End(P_{r_\sigma}I)$ over $\F_2$ for $I=[0,1)$ with delay one at $v$ and zero elsewhere.
+\end{proof}
+
+For a version in which \emph{every} nonempty face subgroup is nonzero and together they generate the ambient group, take a separate binary coordinate for each nonempty face and use its coordinate line for that face's subgroup. The quotient splits as a direct sum of coordinate sheaves. The summand for a fixed vertex is just the preceding counterexample. Thus the obstruction survives this strengthening, with growing coefficient dimension.
+
+\subsection{A quantitative replacement for the spectral hypothesis}
+
+There is a way to isolate the missing input in Question 8.4. Away from the top two cochain degrees, expansion for the quotient and the ambient constant sheaf control each other if the relevant links expand. Even the disjointness assumption can be made local.
+
+Let $X$ be a finite pure $D$-complex with any probability distribution of full support on chambers. Use the induced face and link weights. Fix $0\le k\le D-2$ and an abelian group $R$ with subgroups $R_S$ at the nonempty faces. Assume that for every face $T$ of at most $k+3$ vertices the family $(R_S)_{\varnothing\ne S\subseteq T}$ is linearly disjoint. Write $Q=R_X/\G$ with $\G(T)=\sum_{\varnothing\ne S\subseteq T}R_S$. We use augmented cochains, with $\G(\varnothing)=0$. For a cochain $f$ write $d_{\mathcal F}(f)$ for its distance to coboundaries in its own degree with coefficients $\mathcal F$.
+
+\begin{theorem}[Transfer for quotient observations]\label{thm:transfer}
+Suppose that for $j=k,k+1$, for every nonempty $S$ of size $s\le j+1$, the link of $S$ with coefficients $R_S$ has coboundary expansion at least $\eta>0$ in degree $j-s$. In degree $-1$ use the augmentation bound one. Take $\eta\le1$ and set
+\[
+                       L_j=(2^{j+2}-1)/\eta.
+\]
+If $\cbe_k(X,R)\ge\epsilon>0$, then
+\[
+                        \cbe_k(X,Q)\ge
+                   \frac{\epsilon}{1+(k+3)L_{k+1}} .
+\]
+Conversely every constant-coefficient $k$-cochain $f$ with quotient $\bar f$ satisfies
+\[
+        d_R(f)\le (1+(k+2)L_k)d_Q(\bar f)+L_k\|\delta f\|.
+\]
+In particular a nontrivial constant-coefficient cocycle remains nontrivial, with controlled distance, in the quotient.
+\end{theorem}
+\begin{proof}
+First for $z\in C^j(X,\G)$ we have
+\begin{equation}\label{eq:split}
+                    d_\G(z)\le L_j\|\delta z\| .
+\end{equation}
+Indeed the unique expansion in face summands at each $T$ identifies the part indexed by $S$ with a degree $j-s$ cochain on $\lk(S)$ with coefficients $R_S$. The corresponding differential is the link differential up to sign by placing $S$ first. Faces missing a member of $S$ cannot contribute to that component. The disjointness through $k+3$ vertices guarantees this also at receiving faces. For a link face $U$ of size $j+1-s$ the weights satisfy
+\[
+           w_j(S\cup U)=
+             \binom{j+1}s\,w_{s-1}(S)\,w^{\lk(S)}_{j-s}(U)
+\]
+by conditioning first on the occurrence of $S$ in the chamber. The binomial factor can only increase at the next degree. Thus a link correction costs at most $1/\eta$ times its component's failed weight in ambient units. A failed $(j+1)$-face is counted in at most $2^{j+2}-1$ components, giving~\eqref{eq:split}.
+
+For $x\in C^k(X,Q)$ lift it arbitrarily to $f$ over $R$. On faces where $\delta x=0$ put $z=\delta f$ in $\G$, and elsewhere put $z=0$. Then
+\[
+            \|\delta f-z\|=\|\delta x\|,
+            \qquad \|\delta z\|\le(k+3)\|\delta x\|.
+\]
+Apply~\eqref{eq:split} to find a $\G$-cochain $b$ with
+$\|z-\delta b\|\le L_{k+1}(k+3)\|\delta x\|$. The improved lift $f-b$ has differential of weight at most $(1+(k+3)L_{k+1})\|\delta x\|$. Apply ambient expansion and project.
+
+For the converse subtract a lifted quotient coboundary from $f$, obtaining $f'$ with $\|\bar f'\|=d_Q(\bar f)$. Set $z=f'$ on faces where $\bar f'=0$, zero elsewhere. This time $\|\delta z\|\le\|\delta f\|+(k+2)d_Q(\bar f)$. Approximate $z$ by a $\G$-coboundary using~\eqref{eq:split} and use $\|f'-z\|=d_Q(\bar f)$.
+\end{proof}
+
+On $T_m$ with $1\le k<d$, the required link bounds hold uniformly for finite abelian coefficients by~\cite[Theorem 1.1]{OVBA}, since $k+1-s<n-s=\dim\lk(S)$. The prime-to-$q$ criterion in Theorem~\ref{thm:coeff} therefore holds for \emph{every} facewise disjoint quotient in this range. For $q\mid |R|$ a nontrivial cocycle stays uniformly far from coboundaries. The converse inequality also explains why a locally excellent spectrum does not suffice. In the last degree $k=D-1$ the forward implication can fail even on a single $D$-simplex with full disjointness. Put the only nonzero subgroup $R$ on the entire simplex. The last testing group disappears while the preceding coboundaries are unchanged.
+
+\section{Limits of the conclusions}
+
+The estimates concern the edit cost of comparisons, which depends on joint maps. Edge reports are isomorphisms of persistent images, with the stated extension for invalid reports at one delay. The local-to-global result for full delay tables uses the lifting property of barcodes. Its failure in Example~\ref{ex:limits} occurs already for two parameters. The polynomial approximation guarantee in Theorem~\ref{thm:constructive} uses explicit decompositions and valid reports. Exact minimization and efficient recovery for arbitrary multiparameter presentations remain outside that guarantee. The constants from the bounded-degree complexes can be large.
+
+The comparison with~\cite[Problem 1.3]{CL} concerns a family whose binary existence theorem in dimensions at least three is the upstream result~\cite{OAI177}. The scope note for the accompanying Lean work covers the binary existence statement. We use additional facts about the particular tower from the written paper. The variable-coefficient, stability and quotient-sheaf arguments here are paper proofs. No formal verification of them or priority claim is made.
+
+
+\subsection*{Finite checks}
+
+The companion \texttt{verify.py} uses exact arithmetic and no external packages. The counts below report finite checks, with no sampling claim for the asymptotic constructions.
+\begin{center}
+\small
+\begin{tabular}{@{}p{.39\linewidth}p{.56\linewidth}@{}}
+\toprule
+Calculation & Outcome\\
+\midrule
+Cycle hitting versus frame minimization &
+All $7{,}776$ reports on a five-edge graph with $\mathrm S_3$ and all $512$ reports on a four-vertex complete graph with a binary two-coordinate group losing one coordinate agree.\\[3pt]
+Degree two on a simplex &
+With four anchors on a six-vertex simplex and different projections at the other two vertices, the middle dimension is $40$ and the adjacent ranks are $22$ and $18$.\\[3pt]
+The $N=3$, $Q=2$, $m=2$ quotient &
+All $2{,}048$ triangle checks pass. Transport on the $3{,}072$ edges fails to integrate on the $768$ vertices, including after the deletion of one specified vertex.\\[3pt]
+Rips isometry example with five squares &
+At squared distances in units of $a^2$ equal to $0,1,2,5$ the binary first Betti numbers are $0,5,0,0$. The cyclic isometry permutes the five square cycles.\\[3pt]
+Temporal tests on fifteen indices &
+Across $32{,}768$ binary words the largest ratio of mistakes to failed edges is $7/8$. For $262{,}144$ words with one coordinate loss the largest ratio is one.\\[3pt]
+Vertex-star improvement &
+On a tetrahedron, all $216$ group assignments after fixing an identity tree for $\mathrm S_3$ reach zero defect in at most two updates.\\[3pt]
+Quotient on the complete graph on eight vertices &
+Over $\F_2^2$ the vertex $0$ forgets one coordinate and the edge $\{1,2\}$ forgets the other. The minimum ratio among $16{,}384$ normalized assignments is $36/35$.\\[3pt]
+Facewise disjoint quotient &
+On the boundary of the four-dimensional cross polytope, antipodal vertices forget the same coordinate in $\F_2^4$. Reduced cohomology dimensions through degree two are $0,0,4$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the small quotient check, enumerate the simple-root image modulo $t^2$, retaining one word lift modulo $t^3$ per element. Compare each lifted chamber with the incident vertex representatives in the cover and take the $(1,2)$ coefficient of the discrepancy at $t^2$. The sums from pairs of vertices agree across all chambers of an edge. These tests check the obstruction mechanism at a small field, outside the large-field expansion guarantee. The finite temporal graphs use a four-clique and a cube within two of the blocks. They do not execute the general Ramanujan construction.
+\clearpage
+
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{AN} N. Alon and R. Nenadov.
+\href{https://www.math.tau.ac.il/~nogaa/PDFS/indunivsodar1.pdf}{Optimal induced universal graphs for bounded-degree graphs}. Theorem 3.1, a formulation of the high-girth Ramanujan construction.
+
+\bibitem{BMS} H. Bass, J. Milnor and J.-P. Serre.
+\href{https://www.numdam.org/item/PMIHES_1967__33__59_0/}{Solution of the congruence subgroup problem for $\SL_n$ ($n\ge3$) and $\mathrm{Sp}_{2n}$ ($n\ge2$)}.
+Publications Mathématiques de l'IHÉS \textbf{33} (1967), 59--137.
+
+\bibitem{Bjerkevik} H. B. Bjerkevik.
+\href{https://arxiv.org/abs/2305.15550v3}{Stabilizing decomposition of multiparameter persistence modules}. arXiv 2305.15550v3.
+
+\bibitem{CL} M. Chapman and A. Lubotzky.
+\href{https://arxiv.org/abs/2311.06706v3}{Stability of homomorphisms, coverings and cocycles II. Examples, applications and open problems}. arXiv 2311.06706v3.
+
+\bibitem{DD} Y. Dikstein and I. Dinur.
+\href{https://arxiv.org/abs/2308.09582v2}{Agreement theorems for high dimensional expanders in the low acceptance regime. The role of covers}. arXiv 2308.09582v2.
+
+\bibitem{DDexp} Y. Dikstein and I. Dinur.
+\href{https://arxiv.org/abs/2304.01608v3}{Coboundary and cosystolic expansion without dependence on dimension or degree}. arXiv 2304.01608v3.
+
+\bibitem{DK} I. Dinur and T. Kaufman.
+\href{https://ieee-focs.org/FOCS-2017-Papers/3464a974.pdf}{High dimensional expanders imply agreement expanders}. FOCS 2017.
+
+\bibitem{DM} I. Dinur and R. Meshulam.
+\href{https://arxiv.org/abs/1909.08507v1}{Near coverings and cosystolic expansion. An example of topological property testing}. arXiv 1909.08507v1.
+
+\bibitem{FK} U. A. First and T. Kaufman.
+\href{https://arxiv.org/abs/2208.01776v3}{The Cheeger inequality and coboundary expansion. Beyond constant coefficients}. arXiv 2208.01776v3, 27 April 2025.
+
+\bibitem{FKposet} U. A. First and T. Kaufman.
+\href{https://arxiv.org/abs/2403.19388v3}{Cosystolic expansion of sheaves on posets with applications to good 2-query locally testable codes and lifted codes}. arXiv 2403.19388v3.
+
+\bibitem{GBM} T. Gao, J. Brodzki and S. Mukherjee.
+\href{https://arxiv.org/abs/1610.09051v3}{The geometry of synchronization problems and learning group actions}. arXiv 1610.09051v3.
+
+\bibitem{GPVB} L. Grave de Peralta and I. Valentiner-Branth.
+\href{https://arxiv.org/abs/2401.05197v3}{High-dimensional expanders from Kac--Moody--Steinberg groups}. arXiv 2401.05197v3.
+
+\bibitem{Iwasa} R. Iwasa.
+\href{https://doi.org/10.4310/HHA.2020.v22.n1.a20}{Homology pro stability for Tor-unital pro rings}.
+Homology, Homotopy and Applications \textbf{22} (2020), 343--374.
+
+\bibitem{JNT} E. Jacquard, V. Nanda and U. Tillmann.
+\href{https://arxiv.org/abs/2111.03700v2}{The space of barcode bases for persistence modules}. arXiv 2111.03700v2.
+
+\bibitem{KKL} T. Kaufman, D. Kazhdan and A. Lubotzky.
+\href{https://arxiv.org/abs/1409.1397v1}{Isoperimetric inequalities for Ramanujan complexes and topological expanders}. arXiv 1409.1397v1.
+
+\bibitem{LS} G. Lerman and Y. Shi.
+\href{https://arxiv.org/abs/1912.11347v3}{Robust group synchronization via cycle-edge message passing}. arXiv 1912.11347v3.
+
+\bibitem{Morrow} M. Morrow.
+\href{https://arxiv.org/abs/1404.4179v2}{Pro unitality and pro excision in algebraic K-theory and cyclic homology}. arXiv 1404.4179v2.
+
+\bibitem{OAI177} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Bounded-degree-coboundary-expanders-in-every-dimension-September-24-2026/paper.pdf}{Bounded-degree coboundary expanders in every dimension}. 24 September 2026, revision \texttt{0364b3e0}.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/177.md}{Accompanying formalization scope}.
+
+\bibitem{OAI178} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Deterministic-nonbipartite-Ramanujan-graphs-in-every-fixed-degree-September-23-2026/paper.pdf}{Deterministic nonbipartite Ramanujan graphs in every fixed degree}. 23 September 2026, revision \texttt{0364b3e0}.
+
+\bibitem{OVBA} I. Oppenheim and I. Valentiner-Branth.
+\href{https://arxiv.org/abs/2504.05823v2}{New cosystolic high-dimensional expanders from KMS groups}. arXiv 2504.05823v2.
+
+\bibitem{OVBN} I. Oppenheim and I. Valentiner-Branth.
+\href{https://arxiv.org/abs/2510.18351v1}{Non-Abelian expansion of congruence KMS complexes}. arXiv 2510.18351v1.
+
+\bibitem{Russold} F. Russold.
+\href{https://arxiv.org/abs/2204.13446v1}{Persistent sheaf cohomology}. arXiv 2204.13446v1.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,179 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Explicit algebraic placements for tensor measurements}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R1}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\hsp}{\mathcal H}
+\newcommand{\Ccuts}{\mathcal C}
+\newcommand{\Sp}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf k}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\Alg}{\overline{\mathbb Q}}
+\newcommand{\rank}{\operatorname{rank}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad EXPLICIT PLACEMENTS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries One explicit tetrahedron for tensor measurements\par}
+\vspace{9pt}
+\noindent{\small AI-assisted working draft for independent review. No claim of publication or priority.}
+\vspace{9pt}\hrule
+\begin{abstract}
+At the origin and the three axis points of lengths $1,\sqrt2,\sqrt5$, a single normalized Euclidean tensor value recovers every finite direct sum of labeled four-site graph tensors, including all edge sizes and all multiplicities. For abelian codes it recovers precisely a weighted distribution of projective cut-rank vectors. The same four anchors work for graphs on any number of sites after an explicit algebraic choice of interior points. We give a second, collinear construction for joint distributions of arithmetic probes. These results use the Schanuel bound as a stated external input. They refine the generic and dimension-optimal reconstruction theorem of the companion note. An exact real value is an information-theoretic measurement and may require high precision.
+\end{abstract}
+
+\section{Inputs, geometry and a transcendence criterion}
+For a nonconstant placement $P=(p_i)$ in Euclidean space, put
+\[
+ W(P)=\sqrt{2\pi}\,\E\max_i\langle g,p_i\rangle,\qquad
+      g\sim N(0,I).
+\]
+The input from \cite[Theorem 1.1]{ETG} is the ordinary spectral point normalized by $H=W\log_2 F_P$. It is additive on block sums separated at every leg, multiplicative on tensor products, and takes the value $q^{d_{ij}/W}$ on a shared $q$-label at $i,j$ a distance $d_{ij}$ apart. These rules determine $F_P$ on every sum considered in the graph case. For codes we additionally invoke \cite[Theorem A.1]{ATG}. For the explicit choice of placement we use the following theorem in exactly its finite form.
+
+\paragraph{External input S \cite[Theorem 1.1]{Schanuel}.}
+If $z_1,\ldots,z_n$ are linearly independent over $\QQ$ in $\CC$, then
+\[
+         \mathrm{trdeg}_{\QQ}\QQ(z_1,\ldots,z_n,e^{z_1},\ldots,e^{z_n})\ge n .
+\]
+At the pinned release the Lean declaration is
+\texttt{OAI.NumberTheory.Transcendence.schanuel}. The solution calls \texttt{Schanuel.Conjecture.holds}. See the \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/Transcendence/Schanuel.lean}{solution declaration}, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/Transcendence/Schanuel/Proof.lean}{assembly file} and \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/Schanuel.json}{comparison specification}. This is citation of an upstream formalization. We have not replayed its dependency closure. The transfer proofs below are mathematical proofs in this note. The generic inverse theorem of \cite{Rec} requires no input S.
+
+\begin{lemma}\label{lem:transfer}
+Let $w$ be a list of $\QQ$-linearly independent logarithms of nonzero algebraic numbers, allowing arbitrary branches. Suppose $z_1,\ldots,z_s$ are algebraic over $\Alg(w)$ and the concatenation $(w,z)$ is linearly independent over $\QQ$. Under S the numbers $e^{z_i}$ are algebraically independent over $\Alg(w)$.
+\end{lemma}
+\begin{proof}
+The entries of $w$ are algebraically independent by S since their exponentials are algebraic. For the full list the transcendence degree must grow by at least $s$. The new entries $z_i$ are algebraic over the old field up to algebraic extension, so all $s$ new exponentials are required. The same argument works after dividing all $z_i$ by any common positive integer.
+\end{proof}
+
+\section{Four anchors}
+Write $p_1=0$, $p_2=(1,0,0)$, $p_3=(0,\sqrt2,0)$, $p_4=(0,0,\sqrt5)$. The six lengths in order $12,13,14,23,24,34$ are
+\begin{equation}\label{eq:six}
+                     1,\sqrt2,\sqrt5,\sqrt3,\sqrt6,\sqrt7 .
+\end{equation}
+They are independent over $\QQ$: the square classes are distinct, hence their square roots belong to distinct characters of the Galois group of the multiquadratic extension. This argument uses independence of the roots as vectors, not independence of the six square classes as group generators.
+
+For a tetrahedron with lengths $d_e$ and exterior dihedral angles $\theta_e$ one has
+\begin{equation}\label{eq:width}
+                     W=\frac{1}{2\pi}\sum_e d_e\theta_e.
+\end{equation}
+Indeed the cones where a given vertex maximizes the Gaussian linear functional partition the ambient three-space. Integrate the negative gradient of the Gaussian density against that vertex on each cone, using truncation and then Gaussian decay. The contributions along a common face of two cones combine with coefficient the length of the corresponding edge. The integral of the density on this face is $1/\sqrt{2\pi}$ times the fraction $\theta_e/(2\pi)$ of the plane occupied by the face. Multiplying by the width normalization gives \eqref{eq:width}.
+
+At the three edges through the origin the angles are $\pi/2$. At the remaining edges the cosines are $-\sqrt{2/17},-\sqrt{5/17},-\sqrt{10/17}$ respectively, by the outward normal proportional to $(1,1/\sqrt2,1/\sqrt5)$ of the slanted face. In particular $2\cos(2\theta_{23})=-26/17$ is rational and not an integer. Therefore $e^{\mathrm i\theta_{23}}$ is not a root of unity: otherwise this rational would be an algebraic integer. All $e^{\mathrm i\theta_e}$ are algebraic.
+
+\begin{theorem}\label{thm:variables}
+Use these anchors and optionally further points strictly inside with all pairwise lengths algebraic and linearly independent over $\QQ$. Under S the real numbers
+\[
+               \left\{\,p^{d_e/W}:\ e\text{ any labeled pair},\
+                                       p\text{ a rational prime}\,\right\}
+\]
+are algebraically independent over $\Alg$. This also holds with the exponents divided by any fixed positive integer.
+\end{theorem}
+\begin{proof}
+Use a finite list of primes. Among $\mathrm i\pi$ and the six imaginary angle logarithms choose a rational basis starting with $w_0=\mathrm i\pi$. Add all real $\log p$ in the list. This gives a rationally independent list $w$ of logarithms of algebraic numbers, since the real logarithms are independent by unique factorization and the other entries are purely imaginary. By S they are algebraically independent over $\Alg$.
+
+Write $\Lambda=\sum_{e\ \mathrm{anchor}}d_e\,\mathrm i\theta_e=2w_0W$. This is an algebraic-coefficient linear form in the angle variables, with a nonzero coefficient beyond $w_0$. Indeed some angle is irrational relative to $\pi$, and a nonzero rational column of its basis expansion cannot cancel against the independent lengths in \eqref{eq:six}. Interior points do not change the convex hull or $W$.
+
+Set $z_{e,p}=2w_0 d_e\log p/\Lambda$. A rational dependence between these numbers and $w$ would yield the polynomial identity
+\[
+        \Lambda\,L(w)+2w_0\sum_p\left(\sum_e c_{e,p}d_e\right)\log p=0
+\]
+where $L$ is rational linear and $c_{e,p}\in\QQ$. Viewed in the polynomial ring on the independent variables, $\Lambda$ is a linear factor coprime to $w_0$. It cannot divide a nonzero linear form involving only the prime logarithms. Thus the latter form vanishes, and length independence forces all $c_{e,p}=0$. Then $L=0$. Apply Lemma~\ref{lem:transfer} to the $z_{e,p}$, which are rational functions of $w$ over algebraic coefficients. This proves the assertion for every finite subfamily.
+\end{proof}
+
+\begin{corollary}\label{cor:graphs}
+At this one placement the spectral value of a finite direct sum of graph tensors determines its labeled multiset of edge dimensions, over every tensor field.
+\end{corollary}
+\begin{proof}
+For an edge dimension $q_e$ write $v_p(q_e)$ for its prime exponents. A block has value $\prod_{e,p}(p^{d_e/W})^{v_p(q_e)}$. Distinct blocks are distinct monomials by unique factorization. An equality of sums forces equality coefficient by coefficient by Theorem~\ref{thm:variables}. This recovers repetitions and the simple block. The empty sum has value zero.
+\end{proof}
+
+\begin{corollary}\label{cor:codes}
+On exactly four legs, this single value recovers the entire weighted projective cut-rank measure of a sum of finite abelian coset-code tensors.
+\end{corollary}
+\begin{proof}
+There are seven nontrivial unordered cuts. A rational basis for functions on them consists of the constant vector and the six pair-separation indicators. Indeed the even split functions form a basis by expanding the all-equal indicator on sign vectors, and the only other even set is the full set \cite[Section 3]{Rec}. For each prime, expand the valuations of a block's seven cut ranks in this basis. The Gaussian average of a pair-separation indicator is $d_e/W$, and the average of the constant is one. Thus the formula of \cite[Theorem A.1]{ATG} expresses this value as an algebraic coefficient times a monomial in the numbers of Theorem~\ref{thm:variables}, with rational, possibly negative exponents. Clear a common denominator and multiply by a common monomial. Independence identifies precisely the groups with the same nonconstant exponents and the sum of coefficients within each group.
+
+Two blocks have the same nonconstant exponents exactly when their cut vectors differ by an overall positive factor. Fixing a cut $C_0$, the common basis expansion turns the coefficient sum in each group into $\sum r_{C_0}$ by multiplying by the same known factor. This is exactly the mass at $r/r_{C_0}$ in the inverse theorem. We do not recover a code presentation or separate proportional blocks with the same total mass.
+\end{proof}
+\section{Additional sites and effective decoding}
+For $m>4$ put $E=\binom m2$, $B=2^E+1$, $N=3(m-4)$, and $\tau=2^{-1/B^N}$. In the coordinate units $1,\sqrt2,\sqrt5$ of the three axes, use the next $N$ coordinates in groups of three,
+\[
+                    x_j=\tau^{B^j}/8,\qquad 0\le j<N .
+\]
+All added points are strictly interior, since the sum of their three scaled coordinates is less than $3/8$.
+
+\begin{lemma}
+The pairwise distances of this explicit placement are linearly independent over $\QQ$.
+\end{lemma}
+\begin{proof}
+First treat the $N$ coordinates as indeterminates. Squared lengths $Q_e$ lie in $\QQ[x_0,\ldots,x_{N-1}]$. For a nonconstant pair they are translates or linear pullbacks of $u^2+2v^2+5w^2$ by coordinate differences. Each is irreducible, since after an invertible affine change of variables its quadratic part has rank three and a product of two affine linear factors has quadratic rank at most two. No two are associates, by their variable sets or their different anchor centers. The constant lengths from \eqref{eq:six} have distinct square classes of squares $1,2,5,3,6,7$. Unique factorization shows that all $Q_e$ have different square classes in the rational function field. Their square roots are linearly independent over that field, by the distinct-character argument.
+
+If a nontrivial rational relation were to hold after substitution, form the product
+\[
+         P=\prod_{\sigma\in\{-1,1\}^{E}}
+                       \left(\sum_e a_e\sigma_e\sqrt{Q_e}\right),
+              \qquad a_e\in\QQ .
+\]
+This is a nonzero rational polynomial: no factor is zero before specialization, and the formal product contains only even powers of every radical. Its total degree is at most $2^E$. Replacing $x_j$ by $t^{B^j}/8$ takes different monomials to different degrees by base-$B$ expansion, giving a nonzero polynomial of degree at most $B^N-1$. But $\tau$ has degree $B^N$ over $\QQ$ by Eisenstein on the reciprocal. This contradicts the proposed relation.
+\end{proof}
+
+\paragraph{Decoding.}
+One can recover the finite multiset from a requested-precision oracle for the exact value. An initial upper bound $M\ge1$ on that value bounds the number of nonzero blocks and, for graphs, each $q_e$ by $M^{W/d_e}$. Use any larger certified integer bounds. For the four-site code case, every cut has positive projection weight by affine independence. Compute those weights by inverting the rational split basis with the six known lengths and width. Each $r_C\le M^{1/\omega_C}$. Enumerate the finitely many integer candidates, grouping the cut vectors by the stated rational normalization in the code case. The independence proof works even for fictitious positive rank vectors with the same seven labels. Approximate candidate values and the observation by converging rational intervals until one multiset or one measure remains. This terminates, but the degree used for additional sites is very large. The result supplies no efficient uniform precision bound. The script \texttt{checks/tetrahedron.py} checks a bounded four-site case by rigorous integer intervals independently of S.
+
+\paragraph{Persistence consequence.}
+Choose the placement once and use it in every mixed-product window of the graph-block model in \cite[Sections 4--5]{Rec}. The separating family there may now be replaced by \emph{one specified spectral point per window}. In the two-arm threshold case the scalar as a function of one grade per arm, with its marginals, determines every marked occurrence and the exact matching cost after inversion. The placement stays fixed under perturbations of filtration grades. Direct erosion of this scalar still has the sharp losses in that note. No isometry for unrestricted algebra diagrams follows.
+
+\section{A collinear arithmetic measurement}
+The following variant handles simultaneous image sizes on modules over finite rings. Fix a list of bilinear maps $B_j:X\times Y_j\to Z_j$ with common first input and set $r_j(x)=|\im B_j(x,-)|$. Choose nonnegative integers $a_j$ and put
+\[
+   \theta_j = 2^{-j/(h+1)},\quad 1\le j\le h,\qquad
+   M=\frac{1}{|X|}\sum_{x\in X}\prod_{j=1}^h r_j(x)^{\theta_j-a_j}.
+\]
+\begin{theorem}
+Under S, this one number determines the joint distribution of the positive integer vector $(r_1(x),\ldots,r_h(x))$. If each $a_j$ bounds the generator dimensions of all submodules of $Y_j$ at every local factor, $-\log M$ is monotone under a common left substitution, independent right substitutions and output postcompositions within this class. The statement uses a common bound in comparisons.
+\end{theorem}
+\begin{proof}
+For each finite set of primes take $w$ to be their real logarithms. The entries of $w$ are algebraically independent by S. The list $1,\theta_1,\ldots,\theta_h$ is rationally independent since $2^{1/(h+1)}$ has degree $h+1$. Thus the products $\theta_j\log p$ together with $w$ are linearly independent over $\QQ$. Lemma~\ref{lem:transfer} gives algebraic independence of all $p^{\theta_j}$. Distinct size vectors have distinct monomials in these variables, with rational coefficients equal to their probabilities times $\prod_j r_j^{-a_j}$. The moments argument in \cite[Section 5]{Joint} gives the monotonicity, since each exponent $a_j-\theta_j$ is at least the respective generator bound minus one. A zero module can be treated with $a_j\ge1$, or the constant factor $r_j=1$ can be removed.
+\end{proof}
+
+The same number has an explicit placed tensor interpretation. At sites $0,\theta_j$ place a wire of dimension $r_j(x)$, realized by the matrix of the graph of $B_j(x,-)$. Add a trivial site at one. For each $x$ take the product of the wires with $\prod_j|\ker B_j(x,-)|^{a_j}$ repetitions, using independent registers within a block and separate blocks at every site. Divide its normalized value by $|X|\prod_j|Y_j|^{a_j}$. The result is exactly $M$. The common $x$ is essential. Using an independent $x_j$ per wire would give only the product of marginal moments.
+
+In particular a finite list of the joint tests for diagrams in \cite{Joint} can be bundled using disjoint left input coordinates within one larger $X$. The result recovers each first moment and hence the finite data in that list. On a fixed finite grid with a fixed finite signature and a known bound on the finite modules, one can use all character-table tests of the size given there. A single collinear value then determines the diagram. The number of sites and the size of the associated tensor may grow extremely rapidly. For a bounded family ordinary polynomial interpolation also suffices with multiple samples, without S. The point of the arithmetic input is to prescribe a single algebraic configuration in advance.
+
+\begin{thebibliography}{9}\small
+\bibitem{ETG} OpenAI, \href{https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Euclidean geometry in the asymptotic spectrum of tensors}, Theorem 1.1.
+\bibitem{ATG} OpenAI, \href{https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Arithmetic-tensor-geometry-December-11-2026}{Arithmetic tensor geometry}, Appendix A.
+\bibitem{Schanuel} OpenAI, \href{https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Schanuels-conjecture-December-11-2026}{Schanuel's conjecture}, Theorem 1.1, p.~1. See also \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/382.md}{the family 382 formalization scope}.
+\bibitem{Rec} \emph{What Euclidean tensor prices recover in multiparameter persistence}, R1 companion research draft.
+\bibitem{Joint} \emph{Reconstructing persistent operations over finite rings}, R1 companion research draft.
+\end{thebibliography}
+\end{document}

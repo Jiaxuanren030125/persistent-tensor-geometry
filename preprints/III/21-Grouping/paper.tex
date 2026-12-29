@@ -1,0 +1,732 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Sharp grouping budgets for sparse Euclidean tensor measurements}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad EUCLIDEAN TENSOR GEOMETRY \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Sharp grouping budgets for sparse\\[2pt]Euclidean tensor measurements\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Dcuts}{\mathcal D}
+\newcommand{\Hsets}{\mathcal H}
+\newcommand{\mcal}{\mathcal M}
+
+\begin{abstract}
+A sensor places $m$ labelled legs of a tensor at Euclidean points and reads one normalized spectral value. How many labels must it move away from a common point? Put $k=1+\lfloor\log_2 s\rfloor$ for $s\ge2$ distinct block types allowed, and take $m\ge4k$. For graph blocks the exact budget is $2k$. In the plane adaptive recovery uses order $m^2$ queries and fixed recovery order $m^{2k}$ at fixed $s$. For abelian codes with known common singleton rank the budget is $m-\lceil m/2^k\rceil$ in the worst case. Dimension $k$ suffices and is necessary when all $2^k$ patterns fit. In fixed sufficient dimension the two query counts have exponential rates $1$ and $k$ in base two. Polynomial alphabet size at fixed sparsity suffices for the lower bounds. The upper bound also recovers general projective rank data. A local inverse on a chamber of hyperplane dichotomies gives finite absolute precision independent of multiplicity. We realize the obstructions by cup products, including examples at half the central lifetime with identical ranks on every cut.
+\end{abstract}
+
+\section{The question and the bounds}
+A placement $P=(P_1,\ldots,P_m)$ in $\R^D$ has at least two distinct points. Its \emph{budget} is $m$ minus the largest number of labels at one point. The point and its labels may change from query to query. Other coincidences are allowed. For nonempty $S\subseteq[m]$, set
+\[
+ W_S=\sqrt{2\pi}\,\E\max_{i\in S} g\cdot P_i,\qquad
+ W=W_{[m]},\qquad g\sim N(0,I_D).
+\]
+Write $\Ccuts$ for the nontrivial unordered cuts of $[m]$. Let $N_C$ be $\sqrt{2\pi}/2$ times the expected length of thresholds $a\in\R$ for which $\{i:g\cdot P_i>a\}$ and its complement give $C$. Put $\omega_C=N_C/W$. For the indicator $s_S(C)$ that $C$ splits $S$, Gaussian symmetry gives
+\begin{equation}\label{eq:cuts}
+ W_S=\sum_C s_S(C)N_C,\qquad
+ \sum_C\omega_C=1,\qquad W_{\{i,j\}}=\|P_i-P_j\|.
+\end{equation}
+A cut is \emph{visible} if $\omega_C>0$. This is equivalent to strict separation by an affine hyperplane, since strict inequalities persist on a neighborhood. Labels at a common point cannot be separated.
+
+We measure finite direct sums of blocks over a field $K$. Each summand has a separate local block on every labelled leg. Empty sums read zero. The two problems are as follows.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item A graph colour $d=(d_{ij})_{i<j}$ specifies a tensor product of independent wires $\sum_{a=1}^{d_{ij}}e_a\otimes e_a$ on the pairs, with $1\le d_{ij}\le R$. Recover the multiset of colours from
+\[
+ F_P=\sum_{\text{blocks}}\prod_{i<j}d_{ij}^{W_{\{i,j\}}/W}.
+\]
+\item A code block has coefficient one on a coset $C'$ of a subgroup of a product of finite abelian groups and zero elsewhere. Its cut rank is
+\[
+ r_{A\mid A^c}=\frac{|\pi_A C'|\,|\pi_{A^c} C'|}{|C'|}\le R,\qquad
+ F_P=\sum_{\text{blocks}}\exp\Big(\sum_{C\in\Ccuts}\omega_C\ln r_C\Big).
+\]
+For fixed $C_0$ recover the measure
+\begin{equation}\label{eq:projective}
+ \nu=\sum_{\text{blocks}}r_{C_0}\,\delta_{(r_C/r_{C_0})_C}.
+\end{equation}
+If all singleton cuts of every block have a common known rank $q$, choose $C_0$ a singleton to recover the full histogram of cut vectors. In general a common diagonal label of size $u$ scales every cut rank by $u$ and gives the same readings as $u$ copies. Thus the projective convention is essential.
+\end{enumerate}
+For graphs the second formula also applies with $r_C=\prod_{e\text{ crossing }C}d_e$. These functions and the model of absolute accuracy follow \cite{R1,R2}. The tensor interpretation uses the ordinary compatible spectral system on a whole Euclidean flat over $K$ in \cite[Theorems 1.1 and 5.3]{ETG} and \cite[Appendix A, Theorem A.1]{ATG}. On the occupied point set the price is $W\log_2 F_P$ for a nonzero tensor. Upon grouping, project away the unused mixed local blocks and restore them by inclusion. The Gaussian formula applies separately to each code summand before using additivity. The rank formula follows over every field because nonzero row supports of a code flattening are equal or disjoint cosets. Our inversion proofs also apply directly to the displayed functions. We use the paper statements as inputs and make no claim of formal verification here.
+
+The integer bounds satisfy $R\ge2$, $B\ge s\ge2$. At most $B$ blocks occur, with at most $s$ distinct colours or atoms of $\nu$. Each calibrated query returns a scalar with absolute error at most $2^{-p}$. The errors may depend on previous queries. We count scalar observations per selected sum. Integer range bits, position uncertainty and evaluating the oracle are separate. Designs are deterministic unless specified, and fixed designs choose all queries before receiving any replies. Throughout set
+\[
+ k=1+\lfloor\log_2 s\rfloor,\qquad m\ge4k,\qquad
+ L=\lceil m/2^k\rceil,\qquad h=\lfloor m/2\rfloor.
+\]
+
+\begin{theorem}[Graph blocks]\label{thm:graphs}
+The least budget for uniform recovery is $2k$. At that budget the sharp adaptive and fixed query counts are respectively
+\[
+                 \Theta_s(m^2)\qquad\text{and}\qquad \Theta_s(m^{2k}).
+\]
+The lower bounds hold with exact readings in arbitrary dimension. The upper bounds use rational planar placements and $p=O_s(m\log(2R))$ independent of $B$. A line suffices for $s=2$. For $s\ge3$ and $R\ge3$ a line can fail even without a budget restriction.
+\end{theorem}
+
+\begin{theorem}[Code blocks]\label{thm:codes}
+Budget $m-L$ and dimension $k$ suffice for \eqref{eq:projective}, with rational placements and $p=O_s(\log(2R))$ independent of $B$. The adaptive and fixed query counts are at most $O_s(2^m)$ and $O_s(2^{km})$. The upper bounds hold for arbitrary positive integer cut vectors in the indicated model.
+
+Take $R\ge q^h$ for a prime $q>\bin{m-1}{h-1}$, or for any prime $q>m^{(k+2)^3}$ when $m\ge2^{k+1}$. Even on linear codes with singleton ranks $q$, smaller budgets fail in every dimension. If $m\ge2^k$, smaller dimensions fail at any budget. In each fixed dimension $D\ge k$, for fixed $s$ as $m$ grows in this large-alphabet regime, the optimal counts at budget $m-L$ satisfy
+\[
+ \log_2 Q_{\rm ad}=m+O_{s,D}(\log m),\qquad
+ \log_2 Q_{\rm fix}=km+O_{s,D}(\log m).
+\]
+These lower bounds allow exact scalar answers.
+\end{theorem}
+
+In both theorems the decoders take polynomial bit time for fixed $s$ in $m$, $\log(2RB)$, the number of supplied readings and their bit lengths, for rational answers. The exponential code bound allows listing all cut coordinates. The results specify uniform growth rates. They offer no small numerical constant for the precision. Section~\ref{sec:trade} gives the graph bounds for all larger budgets and relates code queries to geometric covering numbers when precision can depend on arity. In Section~\ref{sec:persistence} we separate the ability to recover rank data from the ability to identify a persistent algebra.
+
+\section{Which cuts can be read together?}\label{sec:geometry}
+A collection of coincident labels is now one site. Write $t$ for the number of sites, and $d$ for the ambient dimension with $1\le d\le t-1$. A generic configuration has every sublist of at most $d+1$ points affinely independent. Work near such a configuration, on a small open ball where the visible cuts $\Dcuts$ stay fixed. The local result below is useful when $t$ exceeds $d+1$.
+
+
+\begin{theorem}[Local inversion]\label{thm:local}
+On every such ball, the readings of finite sums with positive integer cut vectors determine the projective measure restricted to $\Dcuts$, using any $C_0\in\Dcuts$ as reference. For a fixed rational ball and at most $s$ atoms, ranks at most $U\ge2$ and multiplicity at most $B$, a fixed bounded number of rational queries suffice with $O(\log(2U))$ fractional bits independent of $B$. The constants may depend on the ball, $t,d,s$. The bit costs are polynomial in $\log(2UB)$ and the answer lengths for these fixed data.
+\end{theorem}
+
+The unrestricted full-simplex inverse of \cite{R1} has no missing cuts. Here the point configuration can occupy an arbitrary chamber of affine hyperplane dichotomies. We first prove independence of an explicit set of widths in that chamber. We then find a continuation which changes one of them alone. Section~\ref{sec:precision} supplies the quantitative conclusion.
+
+\subsection{Counting and changing coordinates}
+The number of visible cuts is
+\begin{equation}\label{eq:cover}
+                 M(t,d)=\sum_{j=1}^d\bin{t-1}{j}.
+\end{equation}
+Indeed the signed tests $(g,a)\mapsto g\cdot P_i-a$ are a central hyperplane arrangement in dimension $d+1$, in general position. Adding a hyperplane increases the number of regions by the number of regions induced on it. Starting with two regions for one hyperplane or in dimension one yields $2\sum_{j=0}^d\bin{t-1}{j}$, as in Cover's theorem \cite{Cover}. Divide by two and drop the constant pattern. Strict separations persist and this count stays constant nearby. Perturbation also proves the upper bound at arbitrary configurations. In dimension one the visible cuts are the consecutive gaps in the ordered list. Their normalized weights range over an open subset of a simplex.
+
+For $d\ge2$ choose a distinguished label $a_*$ and use the following subsets $\mathcal J$ of $[t]$.
+\begin{itemize}
+\item For even $d$ take the nonempty even subsets of size at most $d$.
+\item For odd $d$ take the nonempty even subsets of size at most $d-1$ and all $(d+1)$-sets containing $a_*$.
+\end{itemize}
+By Pascal's identity $|\mathcal J|=M(t,d)$. Call the largest size the top size. For signs $x_i=\pm1$ of a cut, including constant patterns, we have
+\[
+ s_S=1-2^{1-|S|}\sum_{\substack{A\subseteq S\\|A|\ {\rm even}}}\prod_{i\in A}x_i .
+\]
+On the set of all cuts of any finite list the nonempty even splits form a rational basis. Their highest monomials prove independence and the counts agree. This change of variables is related to the split identities for diversities \cite{BT}.
+
+An affinely independent list has real analytic width. Subtract one projected point and integrate the maximum of zero and the other coordinates against a Gaussian density with positive definite Gram covariance. Locally the density extends holomorphically to a complex neighborhood and is dominated by $C\exp(-c\|x\|^2)$ there. For all lists of size at most $d$, the domain of simultaneous affine independence is connected. Dependence of a $j$-list has codimension $d-j+2\ge2$, by the matrix rank strata after subtracting one vertex. Two segments through a generic intermediate point avoid these sets, since the cones of rays from each endpoint through them have lower dimension. Consequently the widths indexed by nonempty even sets of size at most $d$ are linearly independent on every open ball of generic configurations. A local identity would continue to the entire domain and by continuity to the two-point collapses. These test all the split functions.
+
+\subsection{A crossing with an arbitrary Radon partition}
+We need a continuation slightly more general than a vertex crossing the interior of a facet. Let $H$ have size $e+1$, where $e\ge3$ is odd, and work in $\R^e$. For a cut $C$ of $H$ let $N_C^H$ denote its unnormalized threshold weight on this sublist. Expanding the indicator of $C$ on signs gives
+\begin{equation}\label{eq:Q}
+ N_C^H=\alpha_C(W_H-Q_C),\qquad
+ \alpha_C=-\prod_{i\in H}c_i\in\{1,-1\}.
+\end{equation}
+Here $(c_i)$ are its signs and $Q_C$ is a rational linear combination of proper even widths in $H$. Indeed the coefficient on the full sign monomial is $2^{1-|H|}\prod_i c_i$ for the indicator and $-2^{1-|H|}$ for $s_H$. Distinct cuts have distinct $Q_C$ as linear forms, since their indicators are independent.
+
+\begin{lemma}[Reflection]\label{lem:radon}
+Suppose that $H$ crosses a simple affine dependence transversely, with every proper sublist independent. The signs of the unique affine relation at the crossing give a cut $C$. Across the crossing the analytically continued width is $2Q_C-W_H$, with geometric widths on the far side.
+\end{lemma}
+
+\begin{proof}
+Choose an analytic orthonormal frame. Write the first $e$ vertices as $(y_i,0)$ and the last as $(y_*,u)$, so $u$ is signed height. On a neighborhood the projected vertices have a unique relation $\sum\lambda_i y_i=0$, $\sum\lambda_i=0$, $\lambda_*=1$ with fixed signs $c_i=\sgn\lambda_i$. An oriented threshold with Gaussian vector $(v,w)$ and threshold $z$ must satisfy
+\[
+          c_i(y_i\cdot v+\ind_{i=*}uw-z)>0 .
+\]
+Multiplying the expressions in parentheses by $\lambda_i$ and adding gives $uw>0$. Scale $(v,z)$ by $uw$, writing $(v,z)=uw(b,\tau)$. The new domain is the interior of the simplex
+\[
+       \lambda_i(y_i\cdot b+\ind_{i=*}-\tau)>0\qquad(i\in H).
+\]
+The left sides sum to one and give an affine isomorphism to the standard simplex, since the first $e$ vertices span their hyperplane. Using the Jacobian $|uw|^e$, integrating over the allowed half-line of $w$, and including both orientations gives
+\[
+ N_C^H=c_e |u|^e
+ \int_{\text{simplex}}(1+u^2\|b\|^2)^{-(e+1)/2}\,db\,d\tau
+\]
+for a positive constant $c_e$. The integral is analytic by the affine simplex coordinates. The odd power changes sign on continuation. All proper widths are analytic, giving the assertion by \eqref{eq:Q}.
+\end{proof}
+
+\begin{lemma}[One varying width]\label{lem:period}
+For every generic ball, the widths $(W_S)_{S\in\mathcal J}$ are independent analytic functions there. For $d\ge3$ and any top set $H\in\mathcal J$ there is a loop of continuation taking
+\[
+                  W_H\longmapsto W_H+\Delta_H
+\]
+and fixing the other widths in this list. Here $\Delta_H$ is a nonzero linear form in smaller even widths, invariant on further circuits. For even $d$ the identity can be continued on the slice keeping $H$ in a fixed $(d-1)$-flat.
+\end{lemma}
+
+\begin{proof}
+We give the loop first for odd $d$. Write $A=H\setminus\{a_*\}$, so $|A|=d$. Start the local construction at a limiting arrangement where $A$ spans a $(d-2)$-flat $V$ with all its proper subsets independent. Choose $a_*$ off $V$ and all other points generically. Every other top set in our list omits at least one member of $A$, and has full affine rank even at the limit. All smaller listed subsets are independent there.
+
+Move one vertex of $A$ on a small circle about its limiting position in the normal two-plane to $V$. There are exactly two simple crossings for $H$, when the radial vector is parallel or antiparallel to the normal projection of $a_*$ relative to $V$. The coefficients on $A$ in the affine relation have fixed nonzero signs near their limiting values if the moving coefficient is fixed at one. The coefficient on $a_*$ has opposite signs at the crossings, by taking the normal components. Thus the two Radon cuts $C,C'$ differ. Lemma~\ref{lem:radon} gives an increment $2(Q_C-Q_{C'})$ up to sign, a nonzero linear form in the smaller widths, with every other listed width returning unchanged.
+
+To reach this circle from the original ball choose a generic piecewise linear path to a generic starting point on it, then return by the reverse path. All sublists of size at most $d$ can stay independent. The remaining top determinants may vanish, only transversely and one at a time. Indeed, off the lower rank strata, each such determinant has nonzero gradient in every one of its vertices, so two distinct determinant hypersurfaces meet in codimension two, by using their exclusive vertices. Generic segments avoid these intersections and are transverse to the smooth hypersurfaces. For the latter assertion one can apply Sard's theorem to radial projection from a segment endpoint. The segments meet each determinant only finitely often. By Lemma~\ref{lem:radon} transport along this path acts on each top coordinate by a sign and the addition of a linear form in smaller widths. Conjugating the circle by the path thus preserves the single increment up to sign. Its nonvanishing as a germ follows from the independence of the smaller widths already proved. Applying this loop to a purported linear relation forces the coefficient of $W_H$ to vanish. Doing so for every top set proves independence.
+
+For even $d\ge4$ independence was proved above. Put $H$ in a fixed $(d-1)$-flat and choose any $a_*\in H$ for this construction only. Perform the same circle there in dimension $e=d-1$ with $A=H\setminus\{a_*\}$. Choose the exterior points generically off that flat. A different listed subset containing all of $A$ can only be $A$ or $A$ with one exterior point. It stays independent on the positive-radius circle, even though it may degenerate at its center. The remaining subsets stay independent by genericity at the center.
+
+For precision about the slice, use a rigid motion to put the starting $H$ in the fixed flat. Join the initial and circle configurations of $H$ by a path of independent frames in that flat, choosing the same orientation at the two ends. The ordered simplex frames of either orientation are connected by the corresponding component of the real general linear group. Exterior labels can vary freely along the path. Relative to an independent $H$, each forbidden dependence of a list of size at most $d$ containing exterior labels has codimension at least two in those labels. This follows by quotienting out the independent sublist in $H$, or by the usual rank strata for an entirely exterior list. A generic path in the slice avoids them. On the slice Lemma~\ref{lem:radon} therefore gives just the asserted increment. Independence on a neighborhood in the slice is unchanged, because a nearby full configuration can be rigidly moved continuously into the slice using the affine frame of $H$.
+\end{proof}
+
+
+\subsection{From widths to exponentials}
+By \eqref{eq:cuts}, \eqref{eq:cover} and Lemma~\ref{lem:period}, the square matrix $(s_S(C))_{S\in\mathcal J,C\in\Dcuts}$ is invertible for $d\ge2$. Thus every $N_C$ and $W$ on this neighborhood is a fixed rational linear combination of these widths. Moreover $W$ has a nonzero coefficient at a top set $H$. To see this, fix a supporting facet of the convex hull. Exactly $d$ generic vertices lie on it. Perturbing the affine test slightly realizes every choice of signs on those vertices with the others all negative. The constant function one on nontrivial cuts, extended by zero on constant signs, restricts to the indicator of a nonempty subset of the facet vertices. It has multilinear degree $d$ there, whereas all lower splits have degree less than $d$. This proves the assertion.
+
+Take $C_0\in\Dcuts$, let $w(P)=(\omega_C)_{C\ne C_0,\ C\in\Dcuts}$ and write $z(P)=w(P)-w(P_0)$ for a fixed generic center $P_0$. We will use a strengthened independence statement.
+
+\begin{proposition}[Confluent independence]\label{prop:columns}
+For distinct real vectors $u_i$ of the dimension of $w$, the identity
+\begin{equation}\label{eq:confluent}
+        \sum_i (a_i+v_i\cdot z(P))\exp(u_i\cdot z(P))=0
+\end{equation}
+on a neighborhood forces every $a_i$ and $v_i$ to vanish.
+\end{proposition}
+
+\begin{proof}
+For $d=1$, the weights vary on an open simplex. Restrict to a generic line there and use independence of ordinary exponentials with distinct real exponents and polynomial coefficients, proved by taking the largest exponent first at $+\infty$. The case of a single cut has just the constant column.
+
+For $d=2$ the weights are algebraic functions of the coordinates by the pair basis. They have no affine relation since the $N_C$ are independent. Suppose some coefficient in \eqref{eq:confluent} is nonzero as a germ. Restrict to an affine line on which it stays nonzero and all pairwise exponent differences are nonconstant. This is possible by choosing a point where all the relevant gradients are nonzero and a direction outside their finitely many orthogonals. On this line, exponentials of algebraic functions with nonconstant differences are independent over the field of algebraic germs. Indeed, divide a shortest relation by one term to leave a constant one. Differentiation gives a shorter relation unless each remaining term $b\exp(f)$ is constant. A nonconstant algebraic $f$ cannot have algebraic exponential. The line parameter is itself algebraic over $\mathbb C(f)$, so such an exponential would make $\exp(x)$ algebraic over $\mathbb C(x)$ on an open set. Clearing denominators and using entire continuation and growth on the real axis gives a contradiction.
+
+For $d\ge3$, replace the pivot width $W_H$ above by $W$ in the basis. Then
+\[
+                 z(P)=z_*+\frac{Y(P)}{W(P)}
+\]
+where the components of $Y$ are an invertible linear combination of the remaining widths. Invertibility follows by passing from the basis $(N_C)_C$ to $W$ and all $N_C$ except $N_{C_0}$. Lemma~\ref{lem:period} fixes $Y$ and adds a nonzero germ $\Delta$ to $W$. Choose a starting configuration near $P_0$ where $\Delta\ne0$ and every nonzero vector in the finite list $u_i-u_j$ ($i\ne j$), $v_i$ has nonzero pairing with $Y$. The independent analytic functions permit these simultaneous choices. For the even-dimensional slice use the rigid motion in the lemma, which leaves $z$ unchanged.
+
+Reverse the loop if needed so that $\Delta>0$ at this start. Continue the identity along each finite number of circuits. The continued denominator may have zeros en route. On each analytic path segment its germ is nontrivial, and isolated zeros can be bypassed in a small complex neighborhood where the continued widths are holomorphic. One chooses generic segment endpoints with nonzero denominators, or detours locally in the configuration coordinates. In detail all continued denominators are signed pivot terms with nonzero coefficient plus lower and other basis terms. They are nontrivial germs by independence on generic open sets, also on the specified slice. A chain of overlapping holomorphic neighborhoods along the path thus suffices, since the complement of a proper analytic zero set in a complex ball is path connected. This continues the identity without assigning the exponential a value at a pole.
+
+At return number $n$ one has $z=z_*+xY$ with $x=(W+n\Delta)^{-1}$. Substitution in \eqref{eq:confluent} gives an entire exponential polynomial in $x$ vanishing on a sequence tending to zero. Its distinct real exponents $u_i\cdot Y$ force every affine coefficient to vanish. The choice of $Y$ gives $v_i=0$, then $a_i=0$.
+\end{proof}
+
+For a visible cut vector use the frequency $u_C=\ln(r_C/r_{C_0})$ for $C\ne C_0$. Its mass in \eqref{eq:projective} is multiplied by $\exp(u\cdot w(P_0))$ to give its centered amplitude. Proposition~\ref{prop:columns} with $v_i=0$ proves exact inversion in Theorem~\ref{thm:local}. The additional columns control near collisions in continuous fitting.
+
+\section{A finite precision proof on one chamber}\label{sec:precision}
+We give the details to specify uniformity in the number of blocks. The fitting strategy is adapted from \cite{R2}. A finite generation argument replaces the need for an explicit order bound on this chamber. All dimensions and $s$ in this section are fixed. Use a rational $P_0$ inside the ball of Theorem~\ref{thm:local}. The one-cut problem just requires rounding its integer total.
+
+\subsection{A finite jet of uniform order}
+Write $E_u(P)=\exp(u\cdot z(P))$. Distinct dictionary frequencies differ by at least $\delta=U^{-2}$ in maximum norm, by comparing two unequal integer cross products at most $U^2$. Each lies in $[-\ell,\ell]^r$ where $r=|\Dcuts|-1$ and $\ell=\lceil\log_2 U\rceil$. A sum of at most $s$ frequencies with centered amplitudes in $[1,BU]$ and within-list separation $\delta$ is our continuous fitting model. It contains the true sums because each uncentered block value is between $1$ and $U$ everywhere.
+
+Given two such sums, pair frequencies from opposite lists at distance less than $\delta/4$. These pairs are disjoint. Leave a singleton column $E_u$ at every unpaired frequency and use two columns for a pair,
+\begin{equation}\label{eq:pair}
+           E_u,\qquad
+ D_{u,b,v}=
+ \begin{cases}
+ (E_{u+bv}-E_u)/b & b>0,\\
+ (v\cdot z)E_u & b=0 ,
+ \end{cases}
+ \qquad 0\le b\le\delta/4,\quad \|v\|_\infty=1.
+\end{equation}
+Use any such $v$ for coincident frequencies. Denote by $\Xi$ the maximum modulus of the coefficients of the difference in these columns. It includes all unpaired amplitudes and, on a pair with amplitudes $A,A'$ in that order, $|A-A'|$ and $A'b$.
+
+\begin{lemma}\label{lem:finitejet}
+For a sufficiently large fixed integer $J$ and some $c>0$, the maximum absolute Taylor coefficient through total degree $J$ at $P_0$ of any such difference is at least $U^{-c}\Xi$.
+\end{lemma}
+\begin{proof}
+For each pattern of at most $2s$ columns permit arbitrary parameters as in \eqref{eq:pair}, with endpoints of different groups at distance at least $\delta/4$ and all endpoints in the box. Include arbitrary linear coefficients of maximum modulus one. At fixed Taylor order every coefficient of the resulting function is a polynomial in the parameters. This uses $z(P_0)=0$ and polynomial division by $b$, with the indicated value at zero. By the Hilbert basis theorem the ideal generated by all these polynomials is generated by a finite subset of them. Hence vanishing through some finite order implies vanishing of every coefficient, uniformly over the parameters. Analyticity and Proposition~\ref{prop:columns} exclude that possibility, using an invertible column change for each positive $b$. Take the maximum order over the finitely many patterns.
+
+For a quantitative bound enlarge the endpoint box to $[-U,U]^r$. On each compact parameter set the maximum through this order has positive minimum. As a function of real $U\ge2$ this minimum is semialgebraic by real quantifier elimination. It is bounded below by a power of $U^{-1}$. Indeed a graph given by finitely many polynomial signs with no interior lies in the zero set of the product of the nonzero boundary polynomials. Remove any power of the value variable from this product. At large $U$, the nonzero constant coefficient in that variable is bounded below by a positive constant, and all the others are polynomially bounded. This gives the assertion for positive values at most one. Bounded ranges of $U$ are handled together by compactness, ignoring empty parameter sets. Rescale by $\Xi$.
+\end{proof}
+
+\subsection{Effective selection and sampling}
+The constants can be located without knowing an order in advance. We describe the numerical access used in this argument. The split matrix on a fixed ball is rational and can be inverted once. Feasible cuts are found by strict linear inequalities, rescaled to margin one. At rational points, each needed width with an independent vertex list has a positive definite rational covariance as in Section~\ref{sec:geometry}. On a sufficiently small closed rational box about $P_0$ the smallest eigenvalues have certified positive lower bounds, and a pair distance bounds $W$ below. These bounds follow for instance by shrinking until the determinant and trace bounds suffice. Thus derivatives of any fixed order of the Gaussian density are bounded by an explicit polynomial in $\|x\|$ times $C\exp(-c\|x\|^2)$. Differentiate the determinant and inverse covariance to obtain such bounds. Integrating these estimates also bounds the derivatives of all weights by the quotient rule.
+
+Width values and any fixed jets can be computed to $n$ bits in polynomial time in $n$ and the rational input length. For clarity, truncate the Gaussian integrals to a cube of integer radius $O(\sqrt{n+1})$ using the above tail bounds. On the cube the exponent is $O(n+1)$, so an exponential series of sufficiently large degree $O(n+1)$ gives the requested integrated accuracy by the factorial remainder, including fixed polynomial factors from differentiation. Divide the cube according to which coordinate or zero is maximal. For a positive maximal coordinate integrate it from zero to the radius and the others from the negative radius to that coordinate. This integrates each polynomial term exactly in fixed dimension. The normalizing radical and powers of $\pi$ can be computed to the required bits by bisection and a geometrically convergent arctangent series. The tail bound, series remainder and these enclosures allow explicit error control. In dimension one only rational normalized gaps are needed.
+
+For each integer $j=1,2,\ldots$ test the jet bound with order $j$ and lower threshold $2U^{-j}$ on the normalized compact parameters of the lemma. Use rational polynomial approximations with uniform error at most $U^{-j}/4$ on the enlarged box, obtained by multiplying coefficient errors by monomial bounds. Test that no admissible point has all approximated coefficients smaller than the threshold. This uses the fixed-variable real decision theorem \cite[Theorem A.2]{Ren}. A successful test certifies the true bound $U^{-j}$. Lemma~\ref{lem:finitejet} ensures success after a bounded number of trials, since each later order includes the earlier jet. Every trial up to this fixed bound costs polynomial time in $\log(2U)$.
+
+Let $J$ be the successful order and $p_*$ the number of scalar placement coordinates. Sample at $P_0+\lambda x$ for $x$ in the grid $\{0,1/J,\ldots,1\}^{p_*}$. Tensor product interpolation gives a computable $c_0>0$ bounding the maximum on the grid below by $c_0$ times the coefficient maximum for polynomials of total degree at most $J$. With $0<\lambda\le1$ the maximum of the Taylor polynomial is therefore at least $c_0\lambda^J U^{-J}\Xi$. The error is at most $C U^{c_1}\lambda^{J+1}\Xi$ on the grid, using the derivative bounds, $\|u\|_\infty\le\ell$, and
+\[
+                   D_{u,b,v}=\int_0^1(v\cdot z)E_{u+\theta bv}\,d\theta.
+\]
+The actual box of logarithmic size is important in this estimate. Choose a dyadic step inside the chamber at most $c_0 U^{-J-c_1}/(2C)$ and comparable to this bound up to a fixed factor. We have a certified rational $\chi\ge U^{-O(1)}$ such that
+\begin{equation}\label{eq:stable}
+       \max_{\rm grid}|F-F'|\ \ge\ \chi\Xi .
+\end{equation}
+All steps and sites have $O(\log(2U))$ bits, with fixed chamber constants.
+
+\subsection{Fitting and rounding}
+Put $V=2^{2\ell}$ and $\tau=(100VU^3)^{-1}$. Use absolute errors at most $\eta=\min(1/16,\chi\tau/16)$. At the grid points approximate the continuous model by rational polynomials with uniform error at most $\eta$, using the weight algorithm and truncating the exponential series. The absolute input to each exponential is at most $2\ell$, and the sum of amplitudes is at most $sBU$. The mean value theorem and the factorial tail give polynomial degree and bit costs in $\log(2UB)$.
+
+Search the closed model boxes for zero through $s$ atoms, requiring polynomial residuals at most $2\eta$ from the supplied readings, and imposing within-list separation. Real decision in fixed dimension suffices. A true fit exists, and any feasible fit differs from the true function by at most $4\eta$ at the sites. By \eqref{eq:stable}, $\Xi\le\tau/4$, so there are no unpaired atoms. In particular
+\[
+                 |A-A'|\le\tau/4,\qquad A'\|u-u'\|_\infty\le\tau/4 .
+\]
+The numbers $\exp(u_C)$ and $A\exp(-u\cdot w(P_0))$ each change by at most $V\tau/2$, since $\sum w_C\le1$ and $A'\ge1$. Bisect feasibility boxes to coordinate widths below $\tau/(100(1+BU))$ and evaluate these last expressions to absolute error $1/(100U^2)$. This leaves total errors below $1/(4U^2)$. Recover the rational ratios of denominator at most $U$ by continued fractions and round each integer mass. This finishes Theorem~\ref{thm:local}. The working precision can grow with $\log B$ even though the required absolute oracle error is independent of $B$.
+
+
+\begin{corollary}[Complete data at a given budget]\label{cor:complete}
+Fix $1\le b\le m-1$ and $D\ge1$. To compare all readings at budget at most $b$, take each set of $m-b$ labels as one site and leave the remaining $b$ labels separate. For every generic chamber of those sites in dimension $\min(D,b)$ compare the projective measures restricted to its visible cuts. Equality in all these finite comparisons is equivalent to equality of the full family of permitted readings.
+\end{corollary}
+\begin{proof}
+A permitted configuration can be moved isometrically into this dimension since it has at most $b+1$ sites. Preserve $m-b$ coincident labels and perturb the rest generically. On a chamber the equivalence is Theorem~\ref{thm:local} and the reading formula. There are only finitely many possible visible sets. Equality extends to every limiting nonconstant placement by continuity of the threshold weights, quantified just below.
+\end{proof}
+
+\begin{remark}[Calibration]
+For grouped sites put $\varepsilon_*=\sum_i\|P_i'-P_i\|$. For two nonconstant placements one has
+\[
+  \sum_C|N_C'-N_C|\le2\varepsilon_*,\qquad
+  \|\omega'-\omega\|_1\le 4\varepsilon_*/W.
+\]
+Indeed at a fixed Gaussian direction a change of threshold pattern is confined to the union of intervals swept by individual projected coordinates. A changed indicator vector has norm at most two, and $\E|g\cdot v|=\sqrt{2/\pi}\|v\|$. Normalizing uses $|W'-W|\le\sum|N_C'-N_C|$. Thus for rank bound $U$ the induced absolute error is at most
+\[
+                 BU\big(\exp(4\varepsilon_*\ln U/W)-1\big).
+\]
+One may charge this against the readout tolerance, keeping grouped labels together. Absolute precision independent of $B$ for calibrated sites gives no such assurance for physical position errors.
+\end{remark}
+
+\section{Graph blocks and sparse marginal reconstruction}\label{sec:graph}
+The following elementary step separates the combinatorics of joint observations from the geometry. The logarithmic size reflects the familiar parity examples for trades \cite{Trades} and the use of short identifying coordinate lists in population recovery \cite{WY}. We use exact weighted marginals, with arbitrary coordinate alphabets.
+
+\begin{lemma}[Extending prefixes]\label{lem:prefix}
+Let a table have at most $s$ distinct rows, with positive weights and $n$ coordinates. Access to all weighted marginals on at most $k$ coordinates determines the table. At most $s$ adaptive marginal requests per coordinate suffice.
+\end{lemma}
+\begin{proof}
+Maintain the known distinct prefixes and their masses. At the next coordinate remove prefixes one at a time. Among those remaining, choose a coordinate splitting the present set and follow a smallest nonempty class until one prefix is isolated. Each split at least halves the number of distinct prefixes, so at most $k-1$ tests are needed. Read those positions jointly with the new coordinate. Subtract the now known extensions of the prefixes already removed at this stage. Restriction to the isolating pattern gives exactly the extensions of the selected prefix. Remove it and start afresh on the remaining prefixes. The first coordinate uses just its univariate marginal, also detecting the empty table. No splitting is based on mass.
+\end{proof}
+
+\subsection{A planar decoder at small support}
+To read the marginal on up to $k$ edge coordinates, keep their endpoints and pad to $2k$ labels. Place all remaining labels at one site. This gives $t=2k+1$ sites. Each edge between retained labels is unchanged, a retained label $i$ has a wire to the common site of size $\prod_{j\text{ at common site}}d_{ij}$, and internal wires there are nonzero local vectors. These vectors may be discarded and restored. Thus the new table has at most $s$ colours with edge sizes at most $R^m$ and cut ranks at most $U=R^{m\bin t2}$. Coincident colours have added counts.
+
+Consider a generic planar configuration with hull cycle $C$ on some of the $t$ sites. Its width is half the boundary length. This follows by projecting the convex polygon onto a line, on which the total variation around the boundary is twice the range, and taking Gaussian expectations. Write $c_C$ for the edge indicator vector of the cycle. The projective data in Theorem~\ref{thm:local} merge two colours $d,d'$ precisely when
+\begin{equation}\label{eq:hull}
+                   \ln d-\ln d'\in\R c_C .
+\end{equation}
+Indeed, proportional rank lists on the visible cuts give a constant log ratio of the two block values on the ball. Multiplication by $W$ and independence of the pair lengths give \eqref{eq:hull}. Conversely a multiple of the hull perimeter gives a constant, hence proportional ranks by independence of the visible $N_C$.
+
+Choose all labelled triangles and Hamilton cycles as hulls, with the other points strictly inside and in generic position. Rational configurations and balls follow by perturbation, or by rational enumeration and determinant tests. There are more than $\bin{2s}{2}$ such hulls. For $k=2$ there are $10+12=22>15$. For $k\ge3$ already $(2k)!/2>2^{2k+1}>\bin{2s}{2}$ by induction. A pair of distinct colours can merge on at most one of these hulls. On the union of the supports of any two candidate tables, one hull thus has no collision. Equality of its projective measures forces equality of counts at every colour in that union.
+
+The decoder can avoid enumerating all colours up to $R^m$. Select two different hulls. Each pair of measured atoms, one from each, gives log-ratio equations for the edge logarithms. The two homogeneous kernels are different lines by \eqref{eq:hull}, hence the joint linear system has full column rank. Invert a full rank minor over the rationals. Exponentiating gives products of rational powers of the measured ratios. Clear the fixed denominators, take exact integer roots when possible, and retain only valid integer colours. This constant-size list contains every true colour, even when atoms merged in both views. Enumerate supports of size at most $s$ in it and solve the linear mass equations for the counts on all hulls. For each such support at least one hull separates its colours, so the counts are unique if feasible. The preceding union argument gives uniqueness across supports.
+
+Project back to the requested edges. Theorem~\ref{thm:local} gives $O_s(1)$ scalar queries per marginal with $p=O_s(m\log(2R))$. Lemma~\ref{lem:prefix} gives $O_s(m^2)$ adaptive queries. A fixed design can take all $\bin m{2k}$ retained sets, which cover every marginal needed.
+
+\subsection{The line at sparsity two}\label{sec:line}
+For $s=2$ we have $t=5$. Use generic line configurations in every order. Every singleton or pair cut occurs, and any two compatible cuts occur together, where compatibility means that some side of one is disjoint from some side of the other. Place those two disjoint sides at opposite ends. In particular each singleton is compatible with all cuts, and two disjoint pairs are compatible. Theorem~\ref{thm:local} reads their projective information, with the same order of precision. Denote the measured total at cut $A$ by $M_A$. For a nonempty sum of two colours with counts $n_1,n_2$, set
+\[
+ p_A=\frac{n_1r_A^1}{M_A},\qquad
+ M_A=n_1r_A^1+n_2r_A^2.
+\]
+The joint two-cut data for compatible $A,B$ tell whether $p_A=p_B$ and, if they differ, give the two values up to simultaneous complementation. Indeed, unequal fractions mean distinct ratios $r_B^j/r_A^j$, and the two masses and ratios determine both weighted contributions.
+
+If no compatible pair differs, every fraction is constant because singletons are universal. Proportional singleton and pair ranks force identical graph colours for $t>3$. More explicitly, if $M_A=n r_A$ for a single colour then
+\begin{equation}\label{eq:single}
+ T_{ij}=\frac{M_i M_j}{M_{ij}}=n d_{ij}^2,\qquad
+           \prod_{j\ne i}T_{ij}=n^{t-3}M_i^2 .
+\end{equation}
+These formulas also give uniqueness for a positive real scalar $n$. If a compatible pair differs, the unordered fractions at all singleton and pair cuts follow by comparison through a singleton. Any singleton with fraction other than $1/2$ aligns all orientations up to one simultaneous swap.
+
+It remains to treat the case where all singleton fractions are $1/2$. Write
+\[
+         \lambda_{ij}=\ln\frac{p_{ij}}{1-p_{ij}}
+           =\theta-2\ln\frac{d_{ij}^1}{d_{ij}^2},
+                \qquad \theta=\ln(n_2/n_1).
+\]
+The row sums of $\lambda$ are $(t-3)\theta$, since each singleton ratio is $\exp(\theta)$. We know the absolute values of the entries and the relative signs on any two disjoint nonzero edges. Two possible sign assignments split the support into the edges $E$ where they agree and $F$ where they differ. No edge of $E$ is disjoint from an edge of $F$. Both restricted weighted graphs have constant row sums by adding and subtracting the two assignments.
+
+Suppose both parts are nonempty and take $ij\in F$. Every edge of $E$ touches $i$ or $j$, and $ij$ is absent in $E$. If its common weighted degree is $a$, then $2a=(t-2)a$, so $a=0$. Each nonzero neighbor outside $\{i,j\}$ therefore meets both vertices with opposite weights, and there must be at least two such neighbors $x,y$. To meet all four of these edges an edge of $F$ must be $ij$ or $xy$. The fifth vertex is isolated, forcing the common degree of $F$ to vanish, impossible on a nonempty matching. This proves uniqueness up to a swap. To implement the decoder enumerate the bounded sign choices using rational fractions and check \eqref{eq:single} separately on each proposed weighted part. This avoids numerical decisions on logarithms.
+
+For the opposite assertion, on four vertices assign the three dimensions $1,2,3$ to the three perfect matchings in all even permutations on one side and odd permutations on the other. Give all remaining edges size one. On these four vertices the singleton ranks are constant and a $2+2$ cut depends only on the dimension of its internal matching. A line sees at most one such cut on the four vertices. Its readings agree on the two sums by pairing equal internal dimensions, at every placement. This is the cyclic matching construction of \cite{Houlberg} adapted to the line and these heights.
+
+\subsection{Budget and query lower bounds}
+A bit on four labels chooses one of two opposite-edge matchings of a four-cycle. Its matching edges have dimension two, the others one. Either choice gives the same product at each vertex. If at most one vertex leaves a specified common site the grouped block is unchanged up to local basis permutations and local factors. More generally, if no edge of this cycle has both endpoints outside the common site, the bit is invisible. Each outside vertex has the same product to the site in both choices, and internal local factors have the same total dimension. These statements persist when different bits use edge-disjoint cycles.
+
+Use $k$ vertex-disjoint cycles. Compare the lists of all even and all odd bit strings. Each has $2^{k-1}\le s$ blocks and the lists have disjoint supports. If fewer than $2k$ labels leave a common site, one cycle has at most one outside vertex. Flipping that bit pairs the lists at this placement. Thus even the individual grouped tensor isomorphism classes cannot recover the original histogram below budget.
+
+For fixed designs at budget $2k$, count ordered injections of $4k$ distinct cycle positions into $[m]$. There are $\Theta_s(m^{4k})$. Choose any witnessing common site for a query. Detection requires at least two exterior vertices on each cycle, leaving only $O_s(m^{2k})$ injections it can detect. This proves the fixed lower bound.
+
+For an adaptive design take a single colour. Split $4\lfloor m/4\rfloor$ vertices into two sides each partitioned into pairs. Each left pair and right pair support one bipartite four-cycle. The $\lfloor m/4\rfloor^2$ cycles are edge-disjoint. Run the algorithm on the all-zero assignment. A query has at most $\bin{2k}{2}$ edges with both endpoints outside, and therefore tests at most that many bits. An untouched bit can be flipped while preserving the complete transcript including the choices of later queries. This proves the adaptive lower bound and completes Theorem~\ref{thm:graphs}.
+
+
+\section{Code blocks}\label{sec:code}
+\subsection{Reading unrelated cuts}
+Choose at most $k$ cuts. Orient them arbitrarily. Group labels by their binary membership patterns, so a largest group has size at least $L$. Keep it at one point. If the singleton rank is a known common $q$, isolate one label outside this group as a singleton site, unless already isolated. There is an outside label for every nontrivial request. Use at most $2^k+1$ sites. If the number $t$ of sites is at most $k+1$, affinely independent sites in dimension $t-1$ display every cut. Otherwise place the sites generically in $\R^k$, with signs of the first coordinates prescribed by the patterns. The desired cuts are visible by the coordinate hyperplanes. A designated singleton can also be made visible by placing it far out in its open orthant while all other points stay bounded. These are open conditions admitting rational choices.
+
+Theorem~\ref{thm:local} reads the projected measure on all visible cuts, normalized by that singleton. Dividing masses by $q$ and multiplying ratios by $q$ gives the requested joint counts. Every visible cut is a cut of the original labels and has rank at most $R$. There are only boundedly many pattern families and chart choices at fixed $s$, independent of cell sizes. The number of cut coordinates is $2^{m-1}-1$. Apply Lemma~\ref{lem:prefix} for the adaptive upper bound or precompute all marginals through order $k$ for the fixed one.
+
+\begin{proposition}[Changing the reference]\label{prop:reference}
+The same budget, dimension, precision and asymptotic query bounds recover \eqref{eq:projective} when singleton ranks are arbitrary.
+\end{proposition}
+\begin{proof}
+Use the singleton $1$ as reference. Reweighting a projected measure from singleton $1$ to $j$ multiplies each mass by $r_j/r_1$ and divides every ratio by this same number, then adds coincident atoms. We use $r_j$ here for the cut isolating $j$. Read the singleton ratios first. A request involving at least one singleton among its at most $k$ cuts has at most $k-1$ other cuts. Remove the tested singleton label and label $1$ before choosing a largest pattern class for the other cuts. Its size is at least
+\[
+                  \left\lceil\frac{m-2}{2^{k-1}}\right\rceil\ge L .
+\]
+Restore the two removed labels at individual sites. This preserves all requested cuts and allows normalization at $1$. During the initial singleton stage every request has this form.
+
+Thereafter extend prefixes as in Lemma~\ref{lem:prefix}. When some singleton ratio varies among the remaining prefixes, use such a position for the first isolating split. This still halves the number retained, and the request can use reference $1$. Otherwise all remaining prefixes have the same known singleton ratios. For the requested cuts keep a largest pattern class and select a deterministic singleton $j$ outside it as above. Convert the already processed extensions at this step to reference $j$ and subtract them from the measured marginal. All their singleton ratios are known. On the remainder the common ratio $r_j/r_1$ is known, so undo this change of reference before extracting the selected extensions. This treats the case of a unique largest cell containing label $1$, which a fixed reference alone might force one to split.
+
+A fixed design stores both versions when applicable. For requests involving a singleton one can take a deterministic first such label. The number of versions per request stays bounded. Finally convert to any desired reference using the recovered full vectors of ratios. All computations on decoded rational ratios and masses can use common denominators of polynomial bit length for fixed $s$.
+\end{proof}
+
+\subsection{Independent switches on prescribed cuts}
+We give a scalar linear construction over one field. Its support conditions are a special case of transversal matroid representations \cite{Piff,Bonin}. We include the argument to track the field size and all non-designated ranks.
+
+\begin{lemma}[Balanced patterns]\label{lem:patterns}
+There are $h$-subsets $H_1,\ldots,H_k$ of $[m]$ defining distinct unordered cuts, whose binary pattern classes have sizes $\lfloor m/2^k\rfloor$ or $L$, with
+\begin{equation}\label{eq:intersect}
+       \left|\bigcap_{i\in I}H_i\right|\le h-|I|
+                  \qquad(2\le |I|\le k).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use $\lfloor m/2^k\rfloor$ copies of each binary pattern. From the remaining capacity take distinct complementary pairs of patterns, and one extra zero pattern if $m$ is odd. In the odd case avoid the pair containing zero in this last selection, which is possible since the remainder is at most $2^k-1$. Each bit is one exactly $h$ times.
+
+Ensure there is a separate complementary pair $(e_i,\one-e_i)$ for each unit vector $e_i$. When $k=2$ the two pairs coincide as sets of patterns, and the full copies already supply both because $m\ge8$. For $k\ge3$ these pairs are distinct. If there are no full copies, include them in the remainder, which is large enough since $h\ge2k$. Among these $k$ distinguished pairs, at most $k-|I|$ contribute a common one when $|I|\ge2$. Every other pair contributes at most one, proving \eqref{eq:intersect}. Any two bit positions differ on some pattern, and agree on some other pattern, using a third unit vector for $k\ge3$ or the full pattern list for $k=2$.
+\end{proof}
+
+\begin{lemma}[Linear codes with prescribed deficient cuts]\label{lem:hall}
+Let $q>\bin{m-1}{h-1}$ be prime. For every $T\subseteq[k]$ there exists a rank-$h$ matrix $G_T$ over $\F_q$ with $m$ columns such that exactly the $H_i$ for $i\in T$ are dependent among the $h$-subsets. Every $(h-1)$-subset is independent and every $(h+1)$-subset spans. For the row code, writing $A_i=H_i\mid H_i^c$ for the selected cuts, the logarithmic cut ranks are
+\begin{equation}\label{eq:defects}
+ \log_q r_{A\mid A^c}(T)
+   =\min(|A|,|A^c|)
+       -\ind_{\{A\mid A^c=A_i\text{ for some }i\in T\}} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Force row $i$ to vanish on columns in $H_i$ for $i\in T$. Fill every other position with a separate indeterminate. For an allowed $h$-subset of columns the bipartite graph of its free positions satisfies Hall's condition. A nonempty subcollection missing $a$ rows in common has size at most $h-a$ if $a\ge2$, by \eqref{eq:intersect}. For $a=1$ a violation would be a whole forbidden $H_i$. For $a=0$ there is no restriction. The matching supplies a determinant monomial unique to its permutation. The product of the allowed maximal minors is therefore nonzero, of degree at most $\bin{m-1}{h-1}$ in each indeterminate. Since each degree is below $q$, successively applying univariate interpolation gives a nonvanishing assignment over $\F_q$.
+
+Two forbidden sets cannot meet in $h-1$ positions. Each $(h-1)$-subset thus has an allowed extension and each $(h+1)$-subset contains an allowed $h$-subset. This proves the rank assertions, including rank exactly $h-1$ on each forbidden set. If $\rho$ is column rank, projection of the row code gives $q^{\rho(A)}$ words. The cut exponent is $\rho(A)+\rho(A^c)-h$. The designated cuts are distinct up to complementation, giving \eqref{eq:defects}.
+\end{proof}
+
+In particular the coefficient field $K$ of the tensor can be arbitrary and need not coincide with the alphabet field $\F_q$. The empty $T$ and the variant with any one prescribed $h$-subset as its only deficiency also follow directly from this proof.
+
+\subsection{A polynomial alphabet at fixed sparsity}\label{sec:field}
+The preceding field bound for the scalar codes is exponential in $m$. We record an alternative for the balanced examples when $m$ is sufficiently large at fixed $k$. The key additional property is the availability of two labels private to each designated set.
+
+\begin{proposition}[Prescribing the exceptional minors]\label{prop:polynomial}
+Suppose $H_1,\ldots,H_k$ have size $h$ and each $H_i$ contains a pair $E_i$ disjoint from every $H_j$ with $j\ne i$. Over every prime field of order
+\[
+                             q>m^{(k+2)^3}
+\]
+one can prescribe exactly the dependent $h$-sets $H_i$, $i\in T$, for any $T\subseteq[k]$, while retaining independence below size $h$ and spanning above size $h$. At fixed $k$ a matrix can be found in deterministic polynomial time in $m$ and $\log q$.
+\end{proposition}
+
+\begin{proof}
+Relabel the requested sets as $H_1,\ldots,H_t$, with $t\le k$. For $t=0$ use a Vandermonde matrix. For $t\ge1$ define distinct integers
+\[
+          c_j=j+(m^2+1)\sum_{i=1}^t (m+1)^{i-1}\ind_{\{j\in H_i\}} .
+\]
+On any $h$-set $S$, the sum of $c_j$ determines all $|S\cap H_i|$. Indeed the sum of ordinary indices is less than $m^2+1$ and no base-$(m+1)$ digit carries. In particular the sum for $H_i$ is unique among all $h$-sets.
+
+Introduce independent indeterminates $Y_1,\ldots,Y_t$. Put $X_j=c_j+Y_i$ on $E_i$ and $X_j=c_j$ elsewhere. Write $h_r(X_S)$ for the complete homogeneous symmetric polynomial defined by
+\[
+      \prod_{j\in S}(1-X_j z)^{-1}=\sum_{r\ge0}h_r(X_S)z^r,
+      \qquad v_S=(h_0(X_S),\ldots,h_t(X_S)).
+\]
+For every allowed $S$ the polynomial
+\[
+               P_S=\det(v_{H_1},\ldots,v_{H_t},v_S)
+\]
+with these vectors as rows is nonzero over the integers. For $t=1$ set $Y_1=0$ and use uniqueness of the sum. Suppose $t\ge2$. Each designated row $i$ has no other variable and its entry in column $r$ has leading term $(r+1)Y_i^r$. In particular any $u$ designated rows restricted to columns $0,\ldots,u-1$ have nonzero determinant. The products of leading terms of maximum total degree have distinct monomials.
+
+If $S$ contains no private label, expand in the last row. The highest total degree comes from using column zero there and is nonzero by the same leading term argument on the other columns. Otherwise fix $i$ with $S\cap E_i\ne\varnothing$. Only row $i$ and the last row involve $Y_i$. If $S$ meets $E_i$ once, the last row has leading coefficients one. The coefficient of $Y_i^{2t-1}$ comes from using columns $t,t-1$ in these two rows. The leading two-row determinant is $(t+1)-t=1$ up to sign, times the nonzero remaining minor. If $E_i\subset S$, subtract row $i$ from the last row. For $r\ge1$ the difference in column $r$ has degree at most $r-1$ in $Y_i$ with coefficient at degree $r-1$ equal to
+\[
+        r\left(\sum_{j\in S\setminus E_i}X_j-
+                         \sum_{j\in H_i\setminus E_i}X_j\right)=r\Delta_i .
+\]
+Terms using only the two private letters cancel, and exactly one other letter gives this coefficient. The constant term of $\Delta_i$ is nonzero by the sum property. Now the coefficient of $Y_i^{2t-2}$ comes from the same columns and gives the factor $((t+1)(t-1)-t^2)\Delta_i=-\Delta_i$ up to sign. This proves the assertion.
+
+We must avoid all the allowed zeros simultaneously. Although there are exponentially many subsets, few distinct polynomials arise. Set $J=k(k+1)/2$. We have $c_j\le m^{2k+3}$ and the sum of absolute coefficients of $h_r(X_S)$ is at most $m^{(2k+5)r}$ by the defining monomials. Therefore $P_S$ has degree at most $J$ and coefficient norm at most $m^{k+1+(2k+5)J}$. Its reduction modulo $q$ is nonzero. The row $v_S$ is determined by membership of the $2t$ private labels and the ordinary power sums of orders $1,\ldots,t$ of the remaining selected constants, by Newton's identities. There are at most
+\[
+           2^{2k}\prod_{r=1}^k(1+m^{1+(2k+3)r})
+                              \le m^{4k+(2k+3)J}
+\]
+such descriptions. Multiply one $P_S$ per allowed description and all differences $X_i-X_j$ for $i<j$. This is a nonzero polynomial modulo $q$ of total degree at most $Jm^{4k+(2k+3)J}+m^2<q$. Interpolation gives a specialization with all factors nonzero.
+
+Write $x_j$ for the specialized values. There is a linear form $v\mapsto\sum_{r=0}^t b_r v_r$ given by appending $v$ to the designated rows in the determinant. Use the evaluations at $x_j$ of
+\[
+                1,x,\ldots,x^{h-2},\qquad
+                  f(x)=\sum_{r=0}^t b_r x^{h-1+r}
+\]
+as the rows of the generator. On an $h$-set its determinant divided by the Vandermonde determinant is $\sum_r b_r h_r(x_S)$, by the generalized Vandermonde identity \cite[Proposition 3.1]{ZW}. Indeed Lagrange interpolation of the last row gives the top coefficient of the degree-below-$h$ interpolant. On $x^{h-1+r}$ these coefficients have generating function $\prod_{j\in S}(1-x_j z)^{-1}$ by partial fractions, also at a zero node by the polynomial identity. This proves exactly the requested dependencies. The first $h-1$ rows ensure independence below size $h$. No two requested $h$-sets share $h-1$ elements because of their private pairs, so every larger set spans.
+
+Finally all descriptions above can be enumerated by dynamic programming over labels, recording the selected size, private membership, remaining power sums and one witness subset per state. The first power sum including the private constants identifies the designated cases. With fixed $k$ the state count and polynomial degrees are polynomial in $m$. A grid of side one plus the total degree bound in $t$ variables suffices to find the specialization by testing representatives. Arithmetic is polynomial in $\log q$ per field operation.
+\end{proof}
+
+When $m\ge2^{k+1}$ the cells of pattern $e_i$ in Lemma~\ref{lem:patterns} provide the private pairs. Thus the polynomial field condition can replace the binomial condition in Theorem~\ref{thm:codes} in that range. For a single deficiency on a side of size $u$ with $2\le u\le h$, even $q>m^2$ suffices. Assign nodes $1,\ldots,m$ with the desired side at the smallest $u$ nodes. Use $1,x,\ldots,x^{u-2}$ and $x^u-cx^{u-1}$ with $c=1+\cdots+u$. The last determinant quotient is the node sum minus $c$, zero exactly on the desired side with no modular wraparound. This also gives the individual switches used below.
+
+
+\subsection{Lower bounds}
+Compare the sums over even and odd $|T|$. Each contains $2^{k-1}$ distinct rank vectors and all their singleton ranks equal $q$. If a placement misses even one designated cut $A_i$, toggling membership of $i$ pairs the blocks with equal values at that placement, by \eqref{eq:defects}. Thus a distinguishing query must display all $k$ cuts at once. The converse holds for these examples as well. Their signed difference factors as
+\[
+             F_P(\varnothing)\prod_{i=1}^k(1-q^{-\omega_{A_i}}),
+\]
+where $F_P(\varnothing)$ denotes the value of the single code with no deficiencies. Every coincident set must therefore lie inside one pattern cell, proving the budget lower bound. If all $2^k$ patterns occur, $k$ separating hyperplanes must realize all these signs. In dimension $D<k$ the number of regions is at most $\sum_{j=0}^D\bin{k}{j}<2^k$, by the affine arrangement recurrence. This proves the dimension lower bound.
+
+For adaptive query counts compare the no-deficiency code to each possible single-deficiency code. The exact transcript on the former must visit a placement displaying each unordered cut with a side of size $h$. A placement in dimension $D$ displays at most $M(m,D)$ cuts by \eqref{eq:cover}, so
+\begin{equation}\label{eq:codead}
+             Q_{\rm ad}\ge\frac{\bin m h}{2 M(m,D)} .
+\end{equation}
+Use $\bin{m-1}{j}=0$ for $j>m-1$. For fixed designs permute all labels in Lemma~\ref{lem:patterns}. If $n_\alpha$ are its pattern counts there are $m!/\prod_\alpha n_\alpha!$ ordered oriented systems. Each placement covers at most $(2M(m,D))^k$ of them, considering the possible cuts and orientations. Consequently
+\begin{equation}\label{eq:codefix}
+            Q_{\rm fix}\ge
+       \frac{m!}{\prod_\alpha n_\alpha!}\,(2M(m,D))^{-k}.
+\end{equation}
+The balanced multinomial is maximal, hence at least $2^{km}/(m+1)^{2^k}$. Equations \eqref{eq:codead} and \eqref{eq:codefix} give the asserted exponential rates for fixed $D$. At budget $m-L$ there is also a dimension-free fixed lower bound $\bin m L/2^k$. Fix $L$ labels from one largest site of a query. Under a uniform random relabelling of the patterns these labels must be exactly one of the at most $2^k$ largest cells for that query to detect the parity pair. A union bound proves the claim. This concludes Theorem~\ref{thm:codes}.
+
+\begin{remark}[Randomized queries]
+The counting lower bounds for both models also hold up to a factor $1-2\epsilon$ for worst-case capped query counts and per-input error probability at most $\epsilon<1/2$. Couple the two exact-oracle runs on each compared pair by the same random tape. With probability at least $1-2\epsilon$ both outputs are correct, forcing a distinguishing query. For the adaptive arguments count those queries on the common baseline run and sum the resulting hit probabilities. For the fixed arguments average the covering counts over the random tape.
+\end{remark}
+
+
+\section{Varying the budget and the dimension}\label{sec:trade}
+The preceding logarithmic precision bounds have constants depending only on $s$. In this section allow precision $O_{m,s}(\log(2R))$ and dictionary search, still independently of multiplicity. This permits large groups of separately placed sites in one observation. The following two points explain how the query counts change.
+
+\begin{lemma}[Few readings in a fixed chamber]\label{lem:short}
+For fixed $t,d,s$ and a fixed generic ball, the projective information of Theorem~\ref{thm:local} can be read at $2s$ rational placements with $O_{t,d,s}(\log(2U))$ fractional bits, allowing the constant also to depend on the ball. No polynomial search time is asserted here.
+\end{lemma}
+\begin{proof}
+Fix $n\le2s$ distinct dictionary frequencies. Lemma~\ref{lem:finitejet}, using singleton columns only, bounds below the smallest singular value of their Taylor coefficient matrix through a fixed order $J$ by $U^{-O(1)}$. Some $n$-row minor therefore has modulus at least $U^{-O(1)}$ by Cauchy--Binet. In the determinant of the evaluation matrix at $n$ separate points near $P_0$, this minor is a Taylor coefficient of total degree at most $nJ$, because each row uses its own variables. Evaluate at $P_0+\lambda x_i$ with $x_i$ in the unit cube. Through degree $nJ$ the maximum coefficient is at least $\lambda^{nJ}U^{-O(1)}$, while the remainder is bounded by $U^{O(1)}\lambda^{nJ+1}$, as in Section~\ref{sec:precision}.
+
+For polynomials of fixed positive degree bound $b$ in $a$ variables, normalized to coefficient maximum one, the part of the unit cube where the absolute value is at most $\eta\in(0,1)$ has volume $O_{a,b}(\eta^{1/(ab)})$. In one variable choose $b+1$ points in that part mutually separated by its measure divided by $4(b+1)$, using the union bound on excluded intervals. Lagrange interpolation bounds each coefficient by a constant times $\eta$ divided by the $b$th power of the measure. In higher dimension take a coefficient polynomial in the last variable expansion containing a unit coefficient. Exclude the base points where this coefficient polynomial is at most $\eta^{(a-1)/a}$ in modulus, and apply the one-dimensional estimate on the remaining fibers. Induction proves the bound.
+
+There are at most $U^{O(1)}$ frequency lists, with the arity fixed. Apply the estimate to all normalized Taylor determinants using the first $n$ of $2s$ independently chosen points. Take $\eta=U^{-C}$ with $C$ sufficiently large, and then $\lambda=U^{-C'}$ small enough to make each remainder less than half the corresponding lower bound times $\eta$. A union bound gives simultaneous determinant lower bounds $U^{-O(1)}$, persisting at nearby rational points. The matrix entries are at most $U^{O(1)}$, so their inverses on each such list have the same polynomial bound. A nonzero integer mass difference has a centered coefficient of magnitude at least $U^{-1}$. Hence the sampled data have a polynomial separation independent of $B$. Finite search and rational enclosures suffice to select and decode these sites.
+\end{proof}
+
+For example, with dictionary search the planar graph upper bounds at minimum budget are at most
+\[
+       2s\left(\bin{2s}2+1\right)
+           \begin{cases}
+                     s\bin m2 & \text{adaptive},\\
+                     \bin m{2k} & \text{fixed}.
+           \end{cases}
+\]
+Use just $\bin{2s}2+1$ hulls per retained set in Section~\ref{sec:graph}. For the known-singleton code problem each ordinary marginal request costs at most $2s$ scalar readings. In these two examples the site counts per placement stay bounded in terms of $s$ and the precisions of Theorems~\ref{thm:graphs} and \ref{thm:codes} still suffice.
+
+\begin{lemma}[Joining projections]\label{lem:merge}
+Given a family of $N$ known projections of the same weighted table, with union covering every coordinate, one can recover the table with $O_s(N)$ further adaptive requests for marginals of order at most $k$.
+\end{lemma}
+\begin{proof}
+Merge two projected tables at a time. On each side at most $s-1$ coordinates distinguish all its rows. Indeed, while two rows coincide on the selected positions, add one position splitting them, increasing the number of classes. On the union of the two distinguishing lists recover the joint table by Lemma~\ref{lem:prefix}, with $O_s(1)$ calls. Each projected row on either side can now be expanded uniquely. This gives the projection on the union of the original coordinate sets, with its weights. Iterate. If all positions are constant, the known common total suffices.
+\end{proof}
+
+\begin{corollary}[All larger graph budgets]\label{cor:graphall}
+For $2k\le b\le m-1$ the optimal counts in the plane with budget $b$ are
+\[
+                 \Theta_s((m/b)^2)\quad\text{adaptive},\qquad
+                 \Theta_s((m/b)^{2k})\quad\text{fixed}.
+\]
+\end{corollary}
+\begin{proof}
+The lower proofs in Section~\ref{sec:graph} now allow $\bin b2$ tested bits and $O_s(b^{2k}m^{2k})$ detected injections per query. Conversely, keeping $b$ labels separate gives their entire internal edge projection. Use any $\bin{2s}{2}+1$ distinct hull cycles on $b+1$ sites, possible by the previous count, and Lemma~\ref{lem:short} on each. A family of $O_s((m/b)^v)$ such retained sets covers every $v$ labels for $v=2$ or $2k$. Partition into groups of size at most $\lfloor b/v\rfloor$, filling all but the last group, take unions of at most $v$ groups, and pad. The case $v=2k$ gives all required marginals in advance. The case $v=2$ covers all individual edges, so Lemma~\ref{lem:merge} finishes with the stated adaptive count.
+\end{proof}
+
+For code blocks let $a=m-b$ with $1\le a\le L$ and $D\ge k$. A placement must keep some $a$ labels together. Call a cut \emph{internal} here if both sides have at least two labels, since singleton ranks are assumed known. Let $C_j(m,D,a)$ be the smallest number of permitted placements such that every collection of at most $j$ internal cuts is simultaneously visible in at least one of them. Only $j=1,k$ will be used. The sign construction in Section~\ref{sec:code} ensures finiteness.
+
+\begin{theorem}[Geometric covering numbers]\label{thm:covers}
+For abelian code blocks with common known singleton rank the adaptive and fixed query counts are $O_s(C_1)$ and $O_s(C_k)$, respectively. These are sharp up to factors depending only on $s$ if one allows alphabets $(\F_p)^{h-1}$ with $p>m^2$ prime, singleton rank $q=p^{h-1}$ and $R\ge q^h$.
+\end{theorem}
+\begin{proof}
+Preserve $a$ coincident labels of each covering placement and generically perturb the others, retaining all strict separations. One may use dimension $\min(D,m-a)$ by an isometry of the affine span before perturbing. At least one exterior singleton is a vertex of the new hull. Lemma~\ref{lem:short} with that reference reads the full projection on its visible cuts. A $k$-cover supplies all the needed marginals. A one-cover supplies a family to join by Lemma~\ref{lem:merge}, with each auxiliary request handled by Section~\ref{sec:code}. The family of chambers needed for fixed $m$ is finite, and rational representatives can be selected by strict polynomial tests.
+
+For the lower bounds, an individual internal cut with smaller side of size $u$, $2\le u\le h$, admits a rank-$u$ row code with just that side deficient, or one with no deficiency. The single-set construction in Section~\ref{sec:field} suffices. These two choices have singleton rank $p$ and differ only on the designated cut. For an adaptive baseline take the product of no-deficiency codes, one for each $u=2,\ldots,h$, with registers grouped on each letter. Changing one factor can affect any prescribed internal cut alone. Thus the baseline transcript must be a one-cover. For fixed designs and any $j\le k$ distinct internal cuts, use one factor per cut, of its appropriate rank, and pad with unchanged factors to $h-1$. This is possible since $h-1\ge k$. Independent choices of deficiency in those $j$ factors give a parity pair, differing only at placements displaying all the prescribed cuts. Each list has $2^{j-1}\le s$ entries. These products are additive codes, linear over $\F_p$ on vector alphabets. Their singleton and height bounds follow by multiplication. This proves the fixed lower bound.
+\end{proof}
+
+\begin{corollary}[Enough dimension to separate every exterior label]\label{cor:largeD}
+At minimum code budget $b=m-L$, take $D\ge m-L$ and even the scalar linear class of Theorem~\ref{thm:codes} with known $q$ in its large-alphabet range. Write $\alpha=2^{-k}$ and $\mathcal H(x)=-x\log_2 x-(1-x)\log_2(1-x)$. Then
+\[
+ \begin{aligned}
+       Q_{\rm fix}&=\Theta_s\left(\bin m L\right),\\
+       \log_2 Q_{\rm ad}
+          &=m\left(\mathcal H(\alpha)-\tfrac12\mathcal H(2\alpha)\right)
+                 +O_s(\log m).
+ \end{aligned}
+\]
+\end{corollary}
+\begin{proof}
+Any $L$-set may be the common site with all remaining labels separately placed as the other vertices of a simplex. All cuts constant on the common set are visible. Taking all $L$-sets suffices for a $k$-cover, and the dimension-free fixed lower bound of Section~\ref{sec:code} applies. For one cut a random uniform $L$-set lies wholly on one side with probability at least
+\[
+                  \gamma=\frac{\bin h L+\bin{m-h}L}{\bin m L}
+\]
+by discrete convexity of the binomial coefficient. A union bound over all cuts gives a one-cover with $O(m/\gamma)$ sets. Conversely a query can see at most fraction $\gamma$ of the balanced cuts, by symmetry. The scalar single-deficiency comparison forces at least $1/\gamma$ adaptive queries. Stirling's estimate finishes the proof.
+\end{proof}
+
+
+\section{Realization, stability and a classification obstruction}\label{sec:persistence}
+We spell out how much of this inverse problem is intrinsic to a finite bifiltration. We use the two-arm model of \cite[Sections 4--5]{R1}. A \emph{template} specifies an integral tensor table with the last leg as output, together with one fixed based space realization used on every occurrence. Graph colours use their wire bases. For positive code results require full local rank and scalar centroid over the coefficient field, and a fixed template per cut vector with known singleton rank. The negative examples below use their own integral tables.
+
+\subsection{Intrinsic summands}
+For $T\in\bigotimes_i E_i$ its centroid consists of tuples of endomorphisms with $A_i$ acting in slot $i$ giving the same tensor for all $i$. Full local rank means that every single-leg flattening has rank $\dim E_i$. Then the action on $T$ determines each $A_i$. For a graph block, regroup the factors by edges. The image of action at $i$ allows an arbitrary vector on the incident pairs of registers and leaves each nonincident edge on its wire line, by using matrix units. Their intersection over $i$ is the original line, since every edge misses a vertex. Full rank follows from the singleton cut formula.
+
+\begin{lemma}[Code rigidity]\label{lem:centroid}
+A word tensor with minimum Hamming distance at least three and surjective projection on every pair of alphabets has full local rank and scalar centroid over every field. This applies to the codes of Lemma~\ref{lem:hall}.
+\end{lemma}
+\begin{proof}
+Rows of each one-leg flattening have nonempty disjoint supports. Each off-diagonal matrix coefficient in a leg creates a word at distance one from a unique original word. It can only come from that leg and that coefficient. Centroid equality with any other leg forces it to vanish. On a codeword the remaining diagonal entries agree across all legs. Pair surjectivity forces every diagonal entry to be the same scalar. For Lemma~\ref{lem:hall} every pair of columns is independent. At most $h$ coordinates of a nonzero word can vanish since every $h+1$ columns span, so the distance is at least $m-h\ge3$.
+\end{proof}
+
+In a direct sum, a component changing just one block label in one leg creates a pattern unavailable from action at another leg, since $m\ge3$. Full local rank kills that component. The centroid is therefore the split algebra $K^n$ on $n$ occurrences. Its primitive idempotents are the simultaneous block projections, transported by any independent-leg isomorphism. Thus any such isomorphism permutes occurrences preserving every individual cut rank. For graphs,
+\[
+                    d_{ij}^2=\frac{r_i r_j}{r_{ij}}
+\]
+recovers the colour. For the specified code templates the preserved cut vector identifies the template.
+
+\subsection{Finite spaces and the distance}
+Set $e_i=2^i$ for inputs $1\le i<m$, $N=\sum_{i<m}e_i$, and let $n_i$ be the local dimensions including output $n_m$. Put $P_i=\bigvee^{n_i}S^{e_i}$ and let $F$ be the fat wedge in $P=\prod_{i<m}P_i$. It omits just the top product cells. The following standard construction from \cite{R1} works with every integral table here. For each output coordinate form in $\pi_N(P,F)$ the sum of the characteristic classes of the top product cells weighted by the table entries. Attach one $N$-cell to $F$ along the boundary of each such representative. The representatives extend the identity on $F$ to a map $Y\to P$. They induce the prescribed top cellular homology coefficients by the relative Hurewicz map. Since $\dim F\le N-2$, the top relative groups agree with the absolute ones. Pulling back products gives precisely the table in degree $N$ and the usual free proper subproducts below it. This remains true over every field. Projection gives based maps $Y\to P_i$. Wedge the $Y$'s for the occurrences. The positive cohomology is their direct sum and the degrees isolate the individual inputs by binary expansion.
+
+Fix $H>0$ and marks $(u_b,v_b)\in[0,H]^2$. Use reversed parameter $x=-t$ for physical filtration time $t$ and put $Q=\{x:x_1,x_2\le H\}$. Outside $Q$ take the basepoint. Inside $Q$ take the following spaces per block and wedge them.
+\begin{itemize}
+\item For two positive coordinates use the central space $Y$.
+\item On arm $j=1,2$ only $x_j$ is positive. Use the mapping cylinder of $Y\to P_j$ if $x_j$ exceeds the corresponding mark, and its cone otherwise.
+\item For $x\le0$ use the cone on the union of both arm cones glued along the same copy of $Y$.
+\end{itemize}
+These are inclusions in physical time with finitely many finite CW models, using cellular maps. In reversed cohomology the active arm supplies just its $e_j$-degree summand in positive degrees and maps by inclusion into the center. The terminal and exterior regions have zero positive cohomology.
+
+Write $D_{\rm match}$ for the minimum, over template-preserving bijections of occurrences, of the maximum sup distance of marks. Use infinity if no bijection exists and zero for two empty lists. Write $d_{\rm alg}$ for graded algebra interleaving distance of reversed cohomology, $d_{\rm hc}$ for interleaving in the homotopy category of spaces and $d_{\rm HI}$ for homotopy interleaving distance allowing objectwise weakly equivalent replacements.
+
+\begin{theorem}[Marked recovery]\label{thm:marks}
+For the graph and specified code templates,
+\begin{equation}\label{eq:distance}
+             d_{\rm alg}=d_{\rm hc}=d_{\rm HI}
+                        =\min\{H/2,D_{\rm match}\}.
+\end{equation}
+The placements in Theorems~\ref{thm:graphs} and \ref{thm:codes} recover these distances from mixed prefix windows on known finite mark grids. If underlying marks move coherently by at most $\xi$ per list and are then represented by midpoints of bins of width at most $\Delta$, the resulting capped distance has error at most $2\xi+\Delta$.
+\end{theorem}
+\begin{proof}
+An algebra interleaving of shift $\epsilon<H/2$ gives inverse central isomorphisms at $x_*=(H-\epsilon)\one$. Indeed $x_*-\epsilon\one,x_*,x_*+\epsilon\one$ are central with identity arrows. The top product and the centroid projections force a single permutation of the blocks. Input dual projections transport the corresponding primal summands by inverse duality. Naturality against the arrows to $x_*$ sends each active input subspace at $x\le x_*$ into its matched subspace at $x+\epsilon\one$, and conversely with the inverse. If $u_b+\epsilon<u'_{b'}$, take $x=(a,-\epsilon)$ with $u_b<a\le u'_{b'}-\epsilon$. This contradicts the inclusion on the first arm. Exchanging the lists and using the second arm gives the lower bound.
+
+Conversely a matching of cost at most $\epsilon$ identifies the ambient terminal models by a permutation. Under this identification all physical inclusions from $x$ to $x-\epsilon\one$ into the other diagram hold in both directions. In particular an inactive arm cone cannot have to enter a bare cylinder, by the mark inequality. Thus there is a strict interleaving for this matching. Independently collapse the contractible terminal region to the basepoint in each diagram, a natural objectwise weak equivalence. Every physical transition of length $H$ in the replacements is constant through the basepoint. The constant maps give an $H/2$ interleaving. Applying localization and cohomology gives $d_{\rm alg}\le d_{\rm hc}\le d_{\rm HI}$, proving \eqref{eq:distance}.
+
+For the recovered data, transport the first input from $(a,0)$ and the second from $(0,b)$ to $H\one$, taking the other inputs there. Use the center itself for an ignored threshold, written $\infty$. For $a,b\in(0,H]$ the selected top product is the sum on
+\[
+                         u<a,\qquad v<b
+\]
+up to zero padding. Reading one coordinate at $\infty$ drops its inequality. Zero thresholds give empty prefixes. These are the mixed-grade products of the type studied in \cite{Cayley}. Decode each prefix separately before applying rectangular differences. Thresholds just above grid marks below $H$, with $\infty$ for the last bin, recover the full marked histogram. For general bins the same convention assigns a boundary mark to the bin on its right, with a final bin including $H$. Coherent displacement and midpoint rounding give a within-list matching of cost at most $\xi+\Delta/2$ in each list. Composing with an optimal cross matching both ways proves the error bound, including truncation. A template mismatch persists under mark perturbation.
+\end{proof}
+
+For the thresholded operation there is also the usual one-way comparison under interleaving. Map each input of an outer window forward by the interleaving and then to an inner input at least $\epsilon$ later. Map the inner output back by the reverse transformation and forward to the outer output at least $\epsilon$ later. Naturality and the interleaving equations give a restriction of the inner tensor to the outer one. Thus each fixed grouped reading of the outer window is bounded above by that of the inner window of the other diagram, in both directions. The distance recovery in Theorem~\ref{thm:marks} uses inversion first. Independent temporal jitter on separate queries need not give consistent prefixes.
+
+\subsection{What the obstructions preserve}
+Give every occurrence the same marks in the parity constructions. Every mixed prefix selects all or none. For code blocks the two lists in Section~\ref{sec:code} have disjoint cut vectors, so the central algebras cannot be isomorphic. The same holds for the graph colour lists in Section~\ref{sec:graph}. Thus for each obstruction the distance is $H/2$ although the indicated insufficient measurements agree at every prefix. Recovering this distance from the readings alone is impossible there, as comparison to a second copy of the first list would give zero.
+
+The code example survives a stronger comparison. Every single cut of the ungrouped top tensor has equal rank on both sides, including every such prefix window. Indeed \eqref{eq:defects} depends on at most one bit per cut, and $k\ge2$. Even the multisets of individual ranks agree separately at each cut. Under the evident identifications of the degreewise vector spaces, all transported positive cup-product images also agree. Proper products are the same free subproducts, and the full product surjects onto each selected output block by full local rank. Products of homogeneous positive degrees with overlapping input subsets vanish by the product model and naturality from $P$. The same description applies to images obtained by partitioning a product into subproducts. The paired information in the full multilinear tables remains different.
+
+\subsection{Why a code template assumption matters}
+\begin{proposition}\label{prop:ame}
+In characteristic zero there are scalar-centroid linear code blocks with a common known singleton rank, identical cut vectors, and inequivalent labelled tensors. With identical marks they give distance $H/2$ even though all placements at all budgets agree.
+\end{proposition}
+\begin{proof}
+Let $p\ge5$ be prime, and take the four-letter words
+\[
+                   (x,y,x+y,x+\lambda y),\qquad x,y\in\F_p
+\]
+for $\lambda=2$ and $\lambda=-1$. Each pair projection is bijective. Hence each singleton rank is $p$, each pair rank is $p^2$, and the minimum distance is three. Lemma~\ref{lem:centroid} applies.
+
+Here is a labelled invariant, using a permutation contraction as in the study of maximally entangled states \cite{Rather}. Invert the flattening on the first two against the last two legs to obtain a dual tensor. Under local changes of bases it transforms contragrediently on every leg. For these word tensors it has the identical table in the dual bases because the flattening is a permutation. Contract four copies with four dual copies, indexed cyclically by $j\in\Z/4$. Dual copy $j$ reads its four letters from primal copies $j,j+2,j+1,j-1$, in that order. The contraction is invariant and counts solutions of
+\[
+ \begin{aligned}
+        x_j+y_{j+2}&=x_{j+1}+y_{j+1},\\
+        x_j+\lambda y_{j+2}&=x_{j-1}+\lambda y_{j-1}.
+ \end{aligned}
+\]
+Over a splitting field of $\F_p$ the cyclic shift has the four distinct fourth roots of unity as eigenvalues. The constant mode contributes two dimensions. On a mode $z\ne1$ the first equation gives $x=zy$ and the second reduces to
+\[
+                 (z-1)(1+\lambda(z+1+z^{-1}))y=0 .
+\]
+The mode $-1$ gives no freedom, and the other two give one dimension each precisely at $\lambda=-1$. Matrix rank is unchanged on scalar extension. The contraction values are $p^2$ and $p^4$, distinct in characteristic zero.
+
+For the stated range $m\ge8$, choose $p>m$ and take a product on disjoint labels with the same length $m-4$ code of evaluations of affine polynomials at distinct elements of $\F_p$. Its minimum distance is $m-5$ and all pair projections are onto. The product still satisfies Lemma~\ref{lem:centroid}. Local equivalence would force equivalence on the first four legs up to a scalar, by the simple tensor factorization across the two groups. Such a scalar can be absorbed in one local map. Apply the realization above. The central isomorphism required for shifts below $H/2$ is impossible, and the collapse upper bound still applies.
+\end{proof}
+
+
+\section{Finite checks}\label{sec:check}
+Let $m=8$ and $s=2$. In the graph example keep one pair from the first matching of each cycle together at a second point and all remaining vertices at the first. The two cut totals are $1+16$ and $4+4$. The gap is nine at the threshold budget four.
+
+For codes take $q=101$ and enumerate the four patterns in the order $00,10,01,11$, twice. For example, one generator with both prescribed deficiencies is
+\[
+\begin{pmatrix}
+ 41&0&14&0&32&0&53&0\\
+ 82&74&0&0&98&23&0&0\\
+ 47&56&63&88&39&49&35&8\\
+ 58&5&14&32&34&49&95&24
+\end{pmatrix}.
+\]
+Its only dependent four-column sets are $\{2,4,6,8\}$ and $\{3,4,7,8\}$. Place each pattern at the corresponding corner of the unit square. The four corner cuts have weight $(2-\sqrt2)/4$ each, the two axis cuts have weight $(\sqrt2-1)/2$ each and the diagonal partition is invisible. These values follow from \eqref{eq:cuts} on adjacent and opposite vertices and $W=2$. The no-deficiency code has exponent $2\sqrt2$ in base $q$, since a corner holds two labels. The scalar gap at budget six is therefore
+\[
+                       q^{2\sqrt2}\big(1-q^{-(\sqrt2-1)/2}\big)^2.
+\]
+
+The accompanying standard-library check enumerates all $4\,140$ set partitions into sites, including the trivial partition solely for counting. It compares the two parity lists of vectors on all cuts respecting the partition. A differing list can be detected by a sufficiently high-dimensional simplex and Theorem~\ref{thm:local}. A particular placement with this partition may still miss the difference.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Budget &0&1&2&3&4&5&6&7\\
+\midrule
+Site partitions &1&8&56&280&1015&2016&763&1\\
+Different graph lists &0&0&0&0&232&912&512&1\\
+Different code lists &0&0&0&0&0&0&15&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+There is a second test of Proposition~\ref{prop:polynomial} on $m=16$, $k=3$ at the smaller prime $4099<\bin{15}7$. Enumerate the eight binary patterns in increasing order with bit one least significant, twice. For the first $t$ deficiencies use the shifts $Y_i$ and final-row coefficients $b_0,\ldots,b_t$ below.
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+$t$ & Shifts & Coefficients modulo $4099$\\
+\midrule
+0 & Empty & $1$\\
+1 & $1811$ & $2448,1$\\
+2 & $1128,6$ & $2357,1163,1911$\\
+3 & $3962,2774,3415$ & $318,3100,2921,3311$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use $E_i$ equal to the two labels of pattern $e_i$. Direct elimination checks $4\bin{16}8=51\,480$ maximal minors. Permuting the bits transports the matrices to every prescribed selection. These finite checks test the combinatorial reductions. They do not certify analytic continuation or the size of a sufficient jet.
+
+\section{Scope and nearby questions}
+The inverse in \cite{R1} concerns unrestricted placement dimension at arbitrary sparsity, and its parity argument limits the number of input grades. The finite precision designs of \cite{R2} keep arity fixed. Here geometry and sparsity interact through the visible cut sets. In particular the planar conclusion for graphs with $m\ge4k$ is compatible with failures for much larger supports on a fixed number of vertices.
+
+Several ingredients have direct precedents. The logarithmic marginal argument is related to trades and partial identification \cite{Trades,WY}. The lower bounds by covering configurations use elementary counting of the sort used for covering designs \cite{Coverings}. The first construction of simultaneous rank defects uses ordinary transversal representations. Proposition~\ref{prop:polynomial} instead arranges a prescribed exception set on selected evaluation nodes. The decision problem for arbitrary given nodes and polynomials in \cite[Problem 4.1]{ZW} has different quantifiers. Prior proper-grouping examples \cite{Houlberg} also distinguish tensors beyond cut ranks. The questions on finite conversion rates and minimal local dimensions in \cite[Appendix A.5]{Houlberg} concern another optimization. The bounded-marginal factorization question of \cite[Section 6]{Diao} concerns pure-state tensor factors. Here the marginals are of a classical table of summand ranks. We also do not characterize which diversities are spectral, a question posed in \cite[Section 7]{BTnew}.
+
+The sharp code lower bounds use growing alphabets and heights. They leave open the budget for restricted heights. The code query counts leave polynomial factors undetermined in fixed dimension. The bit algorithms use fixed-dimensional real decision and have no claimed practical constants. Numerical perturbations of the placements, unlabeled permutations of the legs and access to dense tensor entries all change the observation model.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{ETG} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}{Euclidean geometry in the asymptotic spectrum of tensors}, 24 November 2026, Theorems 1.1 and 5.3, pp.~2 and 25.
+\bibitem{ATG} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{Arithmetic tensor geometry}, PDF dated 9 December 2026 in the 11 December release, Appendix A, pp.~92--96.
+\bibitem{R1} Persistent Tensor Geometry, \emph{What Euclidean tensor prices recover in multiparameter persistence}, internal research draft R1, Recovery, Sections 2--5.
+\bibitem{R2} Persistent Tensor Geometry, \emph{Finite precision and sharp query counts for Euclidean tensor measurements}, internal research draft R2, Precision, Sections 1, 3--7.
+\bibitem{Cayley} W. Bi, J. Li, J. Liu and J. Wu, \href{https://arxiv.org/abs/2205.10796v4}{On the Cayley-persistence algebra}, Section 4.
+\bibitem{Bonin} J. E. Bonin, J. P. S. Kung and A. de Mier, \href{https://arxiv.org/abs/1009.3435}{Characterizations of transversal and fundamental transversal matroids}, Theorem 1.1.
+\bibitem{BT} D. Bryant and P. F. Tupper, \href{https://arxiv.org/abs/1312.5408}{Diversities and the geometry of hypergraphs}, Propositions 9--11.
+\bibitem{BTnew} D. Bryant and P. Tupper, \href{https://arxiv.org/abs/2612.34058}{Euclidean tensor geometry and diversity theory}, preprint, 2026.
+\bibitem{Ren} V. Chonev, J. Ouaknine and J. Worrell, \href{https://www.cs.ox.ac.uk/james.worrell/SODA15B.pdf}{The polyhedron-hitting problem}, Appendix A.4, Theorem A.2, for Renegar's fixed-variable decision bound.
+\bibitem{Cover} T. M. Cover, \href{https://www-isl.stanford.edu/people/cover/papers/paper2.pdf}{Geometrical and statistical properties of systems of linear inequalities with applications in pattern recognition}, IEEE Transactions on Electronic Computers, 1965, Theorem 1.
+\bibitem{Diao} Z. Diao, \href{https://hexagonmath.org/pdf/2612.01744v1}{The tensor spectrum of stabilizer states and the failure of cancellation}, preprint 2612.01744v1, Section 6.
+\bibitem{Trades} E. Ghorbani, S. Kamali, G. B. Khosrovshahi and D. S. Krotov, \href{https://arxiv.org/abs/1810.02296}{On the volumes and affine types of trades}, Lemma 4.
+\bibitem{Coverings} D. M. Gordon, G. Kuperberg, O. Patashnik and J. H. Spencer, \href{https://arxiv.org/abs/math/9511224}{Asymptotically optimal covering designs}, 1995 preprint.
+\bibitem{Houlberg} A. Houlberg, \href{https://aixiv.online/pdf/2612.06590}{Four-party tensors indistinguishable under every proper grouping have limiting asymptotic conversion rate $13/14$}, aiXiv 2612.06590, version 1.1.0, 2026.
+\bibitem{Piff} M. J. Piff and D. J. A. Welsh, \href{https://doi.org/10.1112/jlms/s2-2.2.284}{On the vector representation of matroids}, Journal of the London Mathematical Society, 1970.
+\bibitem{Rather} S. A. Rather, N. Ramadas, V. Kodiyalam and A. Lakshminarayan, \href{https://doi.org/10.1103/PhysRevA.108.032412}{Absolutely maximally entangled state equivalence and the construction of infinite quantum solutions to the problem of 36 officers of Euler}, Physical Review A 108 (2023), 032412.
+\bibitem{WY} A. Wigderson and A. Yehudayoff, \href{https://doi.org/10.1007/s10994-015-5489-9}{Population recovery and partial identification}, Machine Learning 102 (2016), 29--56.
+\bibitem{ZW} J. Zhang and D. Wan, \href{https://arxiv.org/abs/2007.11162}{Rational points on complete symmetric hypersurfaces over finite fields}, Proposition 3.1.
+\end{thebibliography}
+\end{document}

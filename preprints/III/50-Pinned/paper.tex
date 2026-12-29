@@ -1,0 +1,863 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Sharp size bounds for degree-Rips persistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad GEOMETRIC COMPRESSION \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Sharp size bounds for degree-Rips persistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\newcommand{\DR}{\mathrm{DR}}
+\newcommand{\size}{\mathsf{s}}
+\newcommand{\gen}{\mathsf{g}}
+\newcommand{\pal}{\mathsf{r}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\degx}{\operatorname{deg}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\oai}[2]{\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/#1-September-23-2026/paper.pdf}{\emph{#2}}}
+\begin{abstract}
+For $n$ points in a space of bounded doubling dimension the worst-case presentation size of degree-Rips $H_0$ is $\Theta(n\log n)$. With multiplicative error $1+\epsilon$ in scale and additive error $a$ in degree the sharp order is
+$n(1+\log(\min\{n,1/\epsilon\})/(1+a))$.
+The upper bound uses a graph with one birth per vertex and edge. The lower bound allows any interleaved module and already holds on a line. The second and higher pointwise tensor powers have order $n^p$.
+In contrast, planar degree-Rips $H_1$ admits examples requiring order $n^p(1+n/(1+a))$ generators after taking the $p$th power, even with a positive scale tolerance of order $n^{-3}$. A matching upper bound holds for presentation size.
+For chains we derive a uniform asymptotic formula from a theorem on pinned distances. Minimizing the number of shared scales can at most double the necessary generator count. Reversing the optimization can force quadratically many scales when a linear list suffices. Both effects occur on the line for every tensor power. Separate optimization of planar upset summands costs a sharp factor of two for a one-coordinate shift. A final application gives an exact eleven-message threshold for a finite family of ordinary Rips modules.
+\end{abstract}
+
+\section{The question}
+How much of the cost of writing a degree-Rips bifiltration survives the passage to homology, to a tensor power or to an approximation? We count homogeneous generators and relations. All lower bounds allow arbitrary mixing of generators over a field $\kw$. No claim about the cost of retaining the original point cloud, running time or bit complexity is intended.
+
+Let $X$ be a finite metric space of size $n\ge 2$. At $(r,s)\in[0,\infty)\times\R$, put an edge between distinct points at distance at most $r$, retain vertices of degree at least
+$k(s)=\max(0,\ceil{-s})$ in this full graph and take the flag complex of the induced graph. This defines $\DR_X$ with inclusion maps for the product order. Write $H_i=H_i(\DR_X;\kw)$ for ordinary, unreduced homology and $C_i$ for its oriented simplicial chain modules. All tensor powers are pointwise over $\kw$. A grade $(r,-k)$ is also called row $k$ at scale $r$.
+
+Take $b=1+\epsilon$, $0\le\epsilon\le1$, $a\ge0$, and set
+\[
+ T(r,s)=(br,s+a),\qquad h=\floor{2a},\quad L=h+1,\qquad
+ m_\epsilon=\min(n,1/\epsilon)
+\]
+with $1/0=\infty$. A $T$-interleaving consists of natural maps $M\to N T$, $N\to M T$ whose two composites after shifting are the structure maps to $T^2$. A homogeneous generator is a vector in one fibre, with all its forward images available. Let $\gen_T(M)$ be the minimum number of generators in a module $T$-interleaved with $M$. Let $\size_T(M)$ be the minimum total number of generators and relations of a free presentation of such a module. A free summand is supported on a principal closed upset. We count the two ranks, and distinguish sparsity of the relation matrix when relevant. In particular $\gen_T\le\size_T$. We use actual interleavings throughout.
+
+\begin{theorem}[Components]\label{th:zero}
+For spaces with doubling constant at most $D$, with $D$ fixed and at least $4$, both
+$\sup_X\gen_T(H_0)$ and $\sup_X\size_T(H_0)$ have order
+\begin{equation}\label{eq:zero}
+ n\left(1+\frac{\log m_\epsilon}{L}\right).
+\end{equation}
+A graph bifiltration of this size, with each vertex and edge born at one grade, attains the upper bound on $H_0$. The lower bound holds for subsets of the real line.
+For every such $X$ and fixed $p\ge2$,
+\[
+ n^p\le\gen_T(H_0^{\otimes p})\le\size_T(H_0^{\otimes p})
+ \le O_{D,p}(n^p).
+\]
+\end{theorem}
+Here doubling constant $D$ means that a ball is covered by at most $D$ balls of half its radius. The upper bounds apply for every fixed $D$. The same sharp worst-case orders hold in each fixed Euclidean dimension at least one.
+
+\begin{theorem}[Loops]\label{th:one}
+Fix $d\ge2$, $p\ge1$. For sufficiently large $n$ and $0\le\epsilon\le c_d$ with a suitable $c_d>0$,
+\begin{align}
+ \sup_{X\subset\R^d,\ \card X=n}\gen_T(H_1^{\otimes p})
+ &\ \gtrsim_{d,p}\ 
+ n^p\left(1+\frac{\min(n,\epsilon^{-(d-1)/(d+1)})}{L}\right),\label{eq:one}\\
+ \sup_{X\subset\R^d,\ \card X=n}\size_T(H_1^{\otimes p})
+ &\ \lesssim_{d,p}\ n^p(1+n/L).\notag
+\end{align}
+In particular the order is sharp for $\epsilon\le n^{-1-2/(d-1)}$, including exact scale. The two estimates need not agree for larger $\epsilon$.
+\end{theorem}
+
+For example, in the plane at exact scale and degree a single row of $H_1$ has only $O(n)$ births over its entire history, yet there can be $\Omega(n^2)$ generators in the bifiltration. On a line all $H_1$ groups vanish. Indeed at any fixed grade the neighbours to the right of the leftmost remaining vertex form a clique, so successive vertex deletions create no first homology on reversing the order.
+
+\subsection{Comparisons and dependencies}
+Alonso and Kerber \cite[Section 2 and Theorems 12--13]{AK} describe the staircase of each simplex and obtain linear total size for a sparse approximation at fixed positive scale error in bounded doubling dimension. Their conventions use radius $r/2$ and order $k+1$. Chubet, Raghvendra and Sheehy \cite{CRS} also treat sparse degree-Rips filtrations, counting distinct simplices. Theorem~\ref{th:zero} gives a dependence on both errors down to zero for the component functor. Its graph need only realize components. McCabe's lower bounds \cite{McCabe} use general metric spaces and include obstructions on one Rips slice. Our examples for Theorem~\ref{th:one} accumulate the obstructions over many rows in fixed Euclidean dimension. Goff's single-scale estimates and two-clique calculation \cite[Theorem 3.2 and Lemma 3.3]{Goff} are antecedents of the loop argument.
+
+The two theorems above are proved independently of the distance conjectures. Sections~\ref{sec:add}--\ref{sec:pal} treat chains and the possibility of mixing generators. The uniform chain bound uses \cite[Theorem 1.1]{Pin} as an input. For readers interested in compression, Section~\ref{sec:joint} gives sharp tradeoffs between the number of generators and the number of different scales they occupy. Theorem~\ref{th:palette-sharp} determines the worst number of scales for vertex tensor powers over arbitrary metrics, with matching examples on the line. Section~\ref{sec:code} changes the cost model to a finite alphabet and separates the compact covering theorem \cite{Borsuk} from its finite consequence.
+
+\section{Interleavings and elementary presentations}\label{sec:prelim}
+
+\begin{lemma}[Reduction to a submodule]\label{lem:image}
+For an order automorphism $T$ with $x\le T x$,
+$\gen_T(M)$ is the minimum number of generators of a submodule $W\subset M$ satisfying
+\begin{equation}\label{eq:image}
+ \im(M_x\longrightarrow M_{T^2x})\subset W_{T^2x}\qquad\text{for all }x.
+\end{equation}
+The same holds for counting distinct generator scales when $T(r,s)=(br,s+a)$.
+\end{lemma}
+\begin{proof}
+From $N\to M T$ take the image after precomposition with $T^{-1}$. The generators map onto generators of the image and the other interleaving map gives \eqref{eq:image}. Conversely take $N=W T$, map $M_x$ into $W_{T^2x}$ by \eqref{eq:image}, and use inclusion $W_{Tx}\subset M_{Tx}$. Both composites are the required structure maps. Precomposition rescales all generator radii by one common factor.
+\end{proof}
+
+The submodule in the lemma is allowed to be smaller than $M$ at the same grade. We will call the vectors in \eqref{eq:image} required vectors. For pure translations the optimization in the lemma is precisely the shift-dimension problem with the \emph{twofold} shift \cite[Section 3]{CCS}.
+
+\begin{lemma}[Sampling]\label{lem:sampling}
+Write $q(r)=r$ or, when $b>1$, round $r>0$ down to a power of $b$ and put $q(0)=0$. For $M$ equal to any of our degree-Rips modules or powers, the module
+\[
+ N(r,s)=M\left(q(r),-L\floor{k(s-a)/L}\right)
+\]
+is $T$-interleaved with $M$. Its rows sample $k=0,L,2L,\ldots<n$ and extend constantly between changes.
+\end{lemma}
+\begin{proof}
+We have $q(r)\le br$, $q(br)\ge r$ and
+$k(s+a)\le L\floor{k(s-a)/L}$, since $k(s-a)\ge k(s+a)+h$ when $s+a<0$. Also $L\floor{k(s)/L}\le k(s)$. Thus inclusions from the original diagram induce both maps and their composites. The convention for $s\ge0$ simply repeats row zero.
+\end{proof}
+
+\begin{lemma}[Gluing rows]\label{lem:rows}
+Suppose a module is constant in the second coordinate on each of finitely many successive left-closed slabs, zero below them and constant in that coordinate on the final infinite slab. Let $B_j$ count the generators needed on the $j$th horizontal row. Suppose each row is constant on finitely many successive left-closed intervals of scales. A presentation has size at most $3\sum_j B_j$. For its $p$th pointwise tensor power the same bound holds with $B_j^p$.
+\end{lemma}
+\begin{proof}
+Present each row by its $B_j$ generators. The kernel of the map from the resulting free module is an increasing family of subspaces in $\kw^{B_j}$, hence has a basis of generators of size at most $B_j$ by extending a basis at each jump. Place generators and relations at the lower boundary of the associated slab. Across each successive boundary identify every previous row generator with an expression for its image in the next row at the same scale. At a fixed grade these identifications eliminate the old generators in order. Old relations hold in the new row by naturality, giving its prescribed quotient. A tuple of row generators is available at the maximum of their scales and the resulting tensors span, giving the last assertion.
+\end{proof}
+
+\begin{lemma}[Counting required vectors]\label{lem:count}
+Let $W$ satisfy \eqref{eq:image}. Suppose some required vectors $v_i$ at grades $z_i$ map at a common upper grade $z$ to vectors having coordinates $e_i$ under a linear map $M_z\to\kw^I$. Let $J$ be a set of generator grades. Suppose each generator outside $J$ usable at $z_i$ maps at $z$ to a vector with zero coordinates $j$ whenever $j\ge i$ in a chosen ordering. At least $\card I$ generators have grades in $J$.
+\end{lemma}
+\begin{proof}
+Express each $v_i$ using the generators. Retain just the terms in $J$ and pass to the indicated coordinates. The resulting vectors are triangular with unit diagonal.
+\end{proof}
+
+For a generator at $(r',s')$ write $\ell=\ceil{-s'}$ without truncation at zero. At the return grade of a row $k$ its use requires $\ell\ge k-h$. Whenever a test also forces $\ell\le k$, the resulting windows $[k-h,k]$ are disjoint for rows spaced by $L$. This elementary observation will let us add lower bounds without any assumptions on a competing decomposition.
+
+\section{A graph for all components}\label{sec:components}
+We prove Theorem~\ref{th:zero}. We will use two hierarchies. A deterministic one constructs the graph. A separate random partition proves its size bound. In a $D$-doubling space a set with pairwise distances greater than $t$ in a ball of radius $Ct$ has bounded cardinality depending only on $D,C$, by iterating the doubling property. All constants in this section may depend on $D$.
+
+\subsection{A counting lemma for local changes}
+Call $R=2^j$ the size of the scale interval $[R,2R)$. Only finitely many such intervals will be used.
+
+\begin{lemma}[Enclosing a ball]\label{lem:pad}
+For any finite range of levels there is a random sequence of nested partitions whose level $i$ cells have diameter at most $2^i$. For some fixed positive integer $A=A(D)$, each prescribed $B(z,10R)$ is contained in a single level $j+A$ cell with probability at least $1/2$, provided the levels extend that far.
+\end{lemma}
+\begin{proof}
+Start above the diameter of $X$. At level $i$, take a maximal $2^i/4$-separated set in $X$ in a fixed order, with strict separation. Assign each point to the first centre whose ball of radius $U_i$ contains it, with $U_i$ uniform on $[2^i/4,2^i/2]$. Intersect this partition with the coarser ones. For $i\ge j+A$ and $A$ sufficiently large, only boundedly many centres can lie within $2^i/2+10R$ of $z$. A cut of the ball requires a centre at distance within $10R$ of $U_i$ from $z$. The probability is $O_D(R/2^i)$. Sum the geometric series over $i\ge j+A$ and choose $A$ large enough.
+\end{proof}
+
+Fix $B=A+7$. For a level $j+A$ cell $P$ let its children for this argument be the nonempty descendants $B$ levels below. Write $m(P)=\card P$, $H(P)$ for the size of a largest child and $S(P)=m(P)-H(P)$. Children have diameter at most $R/128$.
+
+\begin{lemma}[Mass bounds]\label{lem:mass}
+Over all the levels used and for every $K\ge1$,
+\[
+ \#\{P:S(P)>0\}=O_D(n),\qquad
+ \sum_P\min(K,S(P))=O_D\bigl(n(1+\log\min(n,K))\bigr).
+\]
+For each $1\le k<n$ there are $O_D(n/(k+1))$ cells with
+\begin{equation}\label{eq:usefulcell}
+ m(P)>k,\qquad H(P)\le k\ \text{ or }\ S(P)>k .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Split levels into $B$ residue classes, each giving a forest, and add roots and singleton leaves if needed. There are at most $n-1$ branching nodes in each tree on at most $n$ singleton leaves, and the total per forest is at most $n$.
+For the sum, designate one largest child at each node. Charge $\min(K,m(Q))$ to every other child $Q$. These charges dominate $\min(K,S(P))$. Divide each charge equally among the points of $Q$. Along any path, sizes at successive charged children drop by a factor at least two. Above $K$ the charges per point form a reverse geometric sum of size at most two. At and below $K$ there are at most $1+\log_2\min(n,K)$ charges.
+For \eqref{eq:usefulcell} keep just nodes of size at least $k+1$. Their leaves are disjoint, so there are at most $n/(k+1)$ leaves and at most that many branching nodes. A qualifying node with one retained child discards at least $k+1$ points in other children. All such discarded sets are disjoint.
+\end{proof}
+
+\subsection{Constructing the graph}
+First apply Lemma~\ref{lem:sampling}, with downward scale rounding for $\epsilon>0$. Thus the event radius of each pair is its distance rounded \emph{up} to a power of $b$, or its exact distance if $\epsilon=0$. At an event $r>0$ the current graph on $X$ has all edges of true length at most $r$. A newly present edge has length in $(r/2,r]$, since $b\le2$. There are $O(1/\epsilon)$ distinct event radii in each $[R,2R)$ if $\epsilon>0$.
+
+\subsubsection{Removing intermediate degree changes}
+A small cluster can see a large nearby cluster one point at a time. Counting every such degree change would lose the desired bound. The next rule removes changes that have no effect on components.
+
+Write $d_r(x)$ for the full degree. For $r\in[R,2R)$ and each $x$ choose a largest-cardinality ball $Q_x=B(y,R/8)$ over centres $y\in B(x,5R/2)$. Write
+\[
+ H_x=\card{Q_x},\qquad S_x=\card{B(x,6R)\setminus Q_x}.
+\]
+The choices may depend on $R$. Put
+\[
+ d'_r(x)=
+ \begin{cases}
+ d_r(x),& d_r(x)\ge H_x-1,\\
+ \min(d_r(x),S_x-1),& d_r(x)<H_x-1 ,
+ \end{cases}
+ \qquad
+ d^*_r(x)=\max_{t\le r} d'_t(x),
+\]
+where $t$ ranges over event radii and zero, and $d'_0(x)=0$. In the second case $x\notin Q_x$, so $S_x\ge1$.
+
+\begin{lemma}\label{lem:remove}
+At all event radii, keeping vertices with $d^*_r(x)\ge k$ instead of $d_r(x)\ge k$ and all induced edges gives a subdiagram with the same components, naturally in both parameters.
+\end{lemma}
+\begin{proof}
+Fix the event and $k$. Call $x$ active if $d_r(x)\ge k$ and retained if $d^*_r(x)\ge k$. A missing active $x$ has $S_x\le k$ and $k\le d_r(x)<H_x-1$. Its closed $r$-ball, containing at least $k+1$ points, meets $Q_x$. This last set is a clique of active vertices. In fact it is retained. If $y\in Q_x$ were missing, we would have $H_y>d_r(y)+1\ge H_x$. If $Q_y$ meets $Q_x$, every point of $Q_y$ is within $R/2$ of $y$, impossible. If they are disjoint, $Q_y\subset B(y,3R)\subset B(x,6R)$, since $y\in Q_x\subset B(x,3R)$. This gives $H_y\le S_x\le k$, also impossible.
+
+Map each missing active $x$ to any vertex of $Q_x$ within $r$ and fix retained vertices. For an active edge from such an $x$ to $w$, the chosen image of $w$ is retained, lies within $2r$ of $x$ and has at least $k+1$ points in its closed $r$-ball. That ball lies in $B(x,6R)$ and hence meets $Q_x$. Both chosen images are connected through the retained clique. This proves bijectivity on components, also for the unchanged grade $r=0$. Naturality follows from the inclusions, since $d'_r(x)\le d^*_r(x)\le d_r(x)$ and $d^*_r$ is nondecreasing.
+\end{proof}
+
+\subsubsection{Retaining only changes of cell capacities}
+Use nested partitions $\mathcal A_j$ with diameter at most $R/4$ and centres separated by more than $R/16$. To construct them, begin below the first event with singleton cells and the points as centres. Move up one level at a time, keep a maximal subset of the old centres with the stated separation and attach each discarded centre with its cell to a retained centre within $R/16$. Retained centres keep their own cells. A geometric sum bounds cell radii by $R/8$. Cells at the current level are cliques. Use $\mathcal A_j$ for every event in $[R,2R)$, skipping intermediate levels without events in the output.
+
+Write $u_r(x)=\floor{d^*_r(x)/L}$. At $r$ put a capacity on each cell and each pair of distinct cells,
+\[
+ u_r(C)=\max_{x\in C}u_r(x),\qquad
+ u_r(C,C')=\max_{\substack{x\in C,\ y\in C'\\ d(x,y)\le r}}
+                     \min\{u_r(x),u_r(y)\},
+\]
+using $-1$ for an empty maximum in the second formula. At sampled degree $k=tL$ retain cells and pairs of capacity at least $t$. The resulting graph has exactly the components of $\DR_X(r,-k)$, by the preceding lemma and the fact that the retained part of every cell is a clique. Under an increase of scale send a cell to its parent, and under a decrease of degree keep its label. On components these maps commute with projection from the retained graph.
+
+We turn these maps into inclusions of a graph with one grade per vertex and edge. A capacity $u\ge0$ at scale $r$ means the birth grade
+\[
+ (r,a-h-Lu),
+\]
+as follows directly from the formula in Lemma~\ref{lem:sampling}. Start at scale zero with one vertex of capacity zero for each point. At each positive event do the following.
+\begin{enumerate}
+\item For each new cell compare its capacity with the maximum among its constituent previous cells. In case of equality retain a previous representative attaining the maximum. In case of strict increase introduce a new representative at the new capacity. Join each other previous representative to the chosen one by an edge at its previous capacity and the current scale.
+\item For each pair of distinct new cells compare its capacity with the maximum among pairs of constituent previous cells, using $-1$ for absence. If the capacity has increased, join its representatives by an edge at the new capacity and current scale.
+\end{enumerate}
+All edge grades dominate both endpoint grades. Multiple edges can be replaced by paths of length two, each with a fresh middle vertex born at the edge grade. This changes size by at most a constant factor.
+
+To verify the construction, fix a sampled degree. At each event all old active representatives for a cell become connected to the current representative. A required pair connection either has just been inserted or is inherited from a previous active pair. Conversely every active old edge maps into a single component of the current cell graph, and every new edge also does. This proves component bijectivity by induction and gives naturality, since each old representative moves to its parent component and every inclusion lowering degree keeps its active vertices. The verification works before subdivision and the same component bijections hold after it.
+
+\subsection{Counting the changes}
+The edges in step 1 cost at most $n$ plus the number of strict cell increases, by telescoping the number of cells. It suffices to count strict increases in the two steps. For either type of increase fix a centre $z$ of an involved cell, using a fixed order for pairs. At a given level and event only boundedly many pairs per centre are possible by packing. All vertices in the involved cells and all their $6R$-balls are in $B(z,10R)$, since $r<2R$ and each cell has diameter at most $R/4$.
+
+Use Lemma~\ref{lem:pad} to charge each increase to a level $j+A$ cell $P$ enclosing $B(z,10R)$ whenever such a cell exists. The success probability is at least $1/2$. For a fixed $P$ there are only $O_D(1)$ centres $z$ in it by packing.
+
+\begin{lemma}\label{lem:bands}
+For every charged increase, $S(P)>0$. For each $x$ in its involved cells,
+\[
+ d^*_r(x)\ \in\ [0,S(P)-1]\ \cup\ [H(P)-1,m(P)-1].
+\]
+\end{lemma}
+\begin{proof}
+Abbreviate the three masses by $S,H,m$ and choose a largest child $Q$ of $P$. All the relevant $6R$-balls lie in $P$. Thus the upper endpoint $m-1$ is automatic and we need only consider $H>S$.
+
+If $d(x,Q)\le R/4$, all of $Q$ lies within $r$ of $x$. The choice of $Q_x$ gives $H_x\ge H$ by using a point of $Q$ as centre. Hence $Q_x$ meets $Q$, since $H>S$. It too lies within $r$ of $x$, by the diameter bounds $R/4$ and $R/128$. Consequently $d^*_r(x)=d_r(x)\ge H-1$.
+
+If $d(x,Q)>R/4$, consider \emph{any} earlier or current event $t\le r$ at which $d'_t(x)\ge S$. Then $B(x,t)$ meets $Q$, since its size is at least $S+1$. In particular $t>R/4$, so its own dyadic scale $R'$ satisfies $R'\ge R/4$. Choosing a point of $Q\cap B(x,t)$ as centre shows that the ball selected for $x$ at level $R'$ has size at least $H$, since $R'/8\ge R/128$. Its outside count in $B(x,6R')$ is at most $S$. The second branch of the rule would give $d'_t(x)\le S-1$. Therefore $d'_t(x)\ge H-1$. This proves the two bands even after taking the running maximum.
+
+Finally suppose $S=0$. Then $P$ has diameter at most $R/128$. Before the event $r$, each involved vertex already had all $m-1$ neighbours from $P$. Indeed the last incident distance within $P$ is rounded up by at most two. At its event the selected ball about a nearby centre was contained in $P$ and had size at most $m$, so the first branch already gave $m-1$. For $m=1$ use the initial value. All pairs between the involved cells were likewise present earlier. Taking maxima over constituent cells and pairs leaves no strict increase.
+\end{proof}
+
+At each level a fixed pair of cells or a fixed cell contributes distinct increasing capacities. Each new capacity equals $\floor{d^*_r(x)/L}$ for some involved $x$. Lemma~\ref{lem:bands} gives $O(1+S(P)/L)$ possible values for each of the boundedly many cells and pairs charged to $P$. There are also $O(1/\epsilon)$ event radii at that level for $\epsilon>0$. The number of charges is therefore at most
+\[
+ O_D\left(\sum_{P:S(P)>0}\left(1+\frac{\min(S(P),L/\epsilon)}{L}\right)\right).
+\]
+For $\epsilon=0$ take the minimum to be $S(P)$. Lemma~\ref{lem:mass} and $\log L/L=O(1)$ give \eqref{eq:zero} as an upper bound. The same estimate holds for the deterministic total number of increases, since its half is at most the expected number of charges. This completes the graph construction. Linearizing its components uses one generator per vertex and one difference relation per edge.
+
+\subsection{Tensor powers and the matching example}
+
+\begin{lemma}\label{lem:rowzero}
+In a doubling metric space, row $k$ of $H_0$ has $O_D(n/(k+1))$ births.
+\end{lemma}
+\begin{proof}
+The case $k=0$ is immediate. At each positive radius where a component first appears without any preceding component mapping into it, choose a vertex in that component. For fixed $k$ any two chosen points are at distance greater than the larger of their birth radii. Indeed the earlier point stays active and otherwise belongs to the later component. Ties give the same separation. Thus at radii in $[R,2R)$, only boundedly many representatives can lie in the same level $j+A$ cell.
+
+As in Lemma~\ref{lem:pad}, charge a representative $x$ to a cell $P$ enclosing $B(x,10R)$ with probability at least $1/2$. Its closed birth ball contains at least $k+1$ points, so $m(P)>k$. If $H(P)>k$, all points in a largest child were already active before the birth, since the child has diameter at most $R/128$. The birth ball must miss them, which forces $S(P)>k$. Apply \eqref{eq:usefulcell} and take expectations. The number of representatives equals the row generator count, because inclusions map component basis vectors to component basis vectors.
+\end{proof}
+
+For $p\ge2$ Lemma~\ref{lem:rows} now gives an exact presentation of size $O_{D,p}(n^p)$ by summing $(k+1)^{-p}$. At $(0,0)$ the return map has rank $n^p$, forcing as many generators for every approximation. In fact all the row relations here may be chosen as differences of two generators, by tracking component tuples.
+
+For $p=1$, consider the first $n$ nonnegative integers with base-four digits in $\{0,1\}$. They contain no three-term arithmetic progression of distinct points, by comparing digits without carries. Each pin therefore sees all other points at distinct integer distances. For a positive integer row $k$ choose the least power of two $u>k$. Aligned full blocks of $u$ points have diameter $D_u=(u^2-1)/3$ and distance at least $u^2-D_u$ from all outside points, including any final partial block.
+
+Use $1\le k\le K=\floor{\min(n/4,1/(16\sqrt\epsilon))}$, omitting the second constraint for $\epsilon=0$. Then $u\le2k$ and $(b^2-1)D_u<1$. In each block the earliest activation at degree $k$ occurs at a radius $r_0\le D_u$. At $b^2r_0$ no vertex in the block has degree $k+1$, by integrality and strict increase of each pin's successive distances. At the common scale $b^2D_u$ the full blocks are still isolated. Project components at that scale and second coordinate $-k+2a$ to their full block labels, ignoring the remaining points. Each chosen activation supplies one required vector. A generator of $W$ from Lemma~\ref{lem:image} at $\ell>k$ usable for that vector misses its block at scale $b^2r_0$ and all blocks whose activation is later or simultaneous. Order by $r_0$ and apply Lemma~\ref{lem:count}. This forces $\floor{n/u}\gtrsim n/(k+1)$ generators with $\ell\in[k-h,k]$.
+
+Take the multiples of $L$ in $[1,K]$ and include the separate $n$ generators forced at scale zero and row zero, with $\ell\in[-h,0]$. Summing gives
+\[
+ \Omega\left(n+\frac nL\log(1+K/L)\right)
+ =\Omega\left(n+\frac nL\log m_\epsilon\right).
+\]
+Indeed $\log m_\epsilon\le 2\log(1+K)+O(1)$ and $1+K\le L(1+K/L)$. This proves Theorem~\ref{th:zero}.
+
+\begin{corollary}[Exact counts on complete blocks]\label{cor:cantor}
+For the same example with $n=2^l$, let $u(k)$ denote the least power of two strictly greater than $k$, including $u(0)=1$. If $(b^2-1)D_n<1$ then
+\[
+ \gen_T(H_0^{\otimes p})=\sum_{\substack{0\le k<n\\ L\mid k}}(n/u(k))^p.
+\]
+At zero error this equals $n^p(1+\frac12\sum_{j=1}^l 2^{j(1-p)})$.
+\end{corollary}
+\begin{proof}
+At row $k>0$ take $u=u(k)$ and split every block of size $u$ into its two halves. The gap between halves exceeds their common diameter. Since $k\ge u/2$, a qualifying point needs at least one neighbour across this gap. The first activation in the left half occurs at its rightmost point, which minimizes the distance to each point of the other half. By reflection the two inner endpoints activate simultaneously and are adjacent. All subsequent activations attach to these endpoints, and all blocks have the same first radius. Thus row $k$ has only one birth event with $n/u$ components, and the power has $(n/u)^p$ generators. Row zero is immediate. Lemma~\ref{lem:sampling} gives the upper bound. In each selected row the preceding return argument works through the common activation radius for all ordered block tuples. For $k=n-1$ simply use the absence of a stricter row. This gives the matching lower bound on disjoint windows.
+\end{proof}
+
+\section{Many independent loops at many degrees}\label{sec:loops}
+We prove Theorem~\ref{th:one}.
+
+\begin{lemma}[Horizontal births]\label{lem:one}
+In $\R^d$ give each point any nonnegative activation radius. At radius $r$, take the flag complex of the active points joined at distance at most $r$. Its first persistent homology has at most $O_d(n)$ generators.
+\end{lemma}
+\begin{proof}
+Cover the unit sphere by finitely many sets of angular diameter strictly less than $\pi/3$, and assign each direction to one of them. Refine equal-time events as follows. First insert the new edges among the old active points one at a time, including all newly completed cliques at each insertion. Then add newly active points one at a time with all incident simplices on the currently available vertices. Refinement cannot decrease the total number of generators, since restricting a principal free generator to the original chain yields at most one.
+
+At a vertex insertion the link has boundedly many components. Indeed a representative per component gives an $r$-separated subset of the radius-$r$ ball, with strict separation. Attaching the cone adds at most the reduced zeroth Betti number of the link to the cokernel on first homology, by the Mayer--Vietoris sequence. An empty link contributes zero. This is the link argument in \cite[Section 3]{Goff}.
+
+An inserted edge $xy$ can create at most one new loop and creates none if its endpoints already have a common neighbour, by replacing the edge through a triangle. For a fixed $x$, at most one insertion capable of creating a loop has direction in each of our sets. Indeed, if $xz$ was an earlier such edge, then $0<d(x,z)\le d(x,y)=r$ and the angle condition gives $d(z,y)<r$. Since $z,y$ are old active points this last edge is already present. This proves the bound even with distance ties.
+\end{proof}
+
+Use Lemma~\ref{lem:sampling} with exact scale and then Lemmas~\ref{lem:one} and~\ref{lem:rows} to obtain the claimed upper bound. It concerns presentation ranks. The vertical relations for $H_1$ may have many terms.
+
+\subsection{A construction in a thin range of scales}
+Let $t\ge2$ be an integer, $m=t^{d-1}$ and
+\[
+ \lambda=(10^5 d^2t^2m)^{-1},\qquad R_*=1+2m\lambda.
+\]
+Index $m$ unit vectors $v_i$ by the grid $u_i\in\{1,\ldots,t\}^{d-1}/(50dt)$, using
+\[
+ v_i=\frac{(1-\|u_i\|^2,\,2u_i)}{1+\|u_i\|^2}.
+\]
+Use the following four sets of $m$ points each, with $1\le j\le m$ and $e_1,e_2$ the first two standard vectors,
+\[
+ A_i=v_i,\qquad B_i=2v_i,\qquad
+ C_j=-j\lambda e_1,\qquad
+ D_j=\tfrac52 e_1+\frac{j}{100m}e_2.
+\]
+Up to scale $R_*$ the only edges between $A\cup C$ and $B\cup D$ are the matching $A_iB_i$, each of length one. In fact
+\[
+ \|v_i-v_l\|=\frac{2\|u_i-u_l\|}{\sqrt{(1+\|u_i\|^2)(1+\|u_l\|^2)}}
+ \ge (50dt)^{-1}\qquad (i\ne l),
+\]
+and $\|A_i-B_l\|^2=1+2\|v_i-v_l\|^2>R_*^2$. The first coordinate bounds separate the other cross pairs. At scale one both $A$ and $B\cup D$ are cliques, as $\|v_i-e_1\|\le2\|u_i\|<1/20$. Each $B_i$ has degree $2m$ throughout $[1,R_*]$.
+
+Write
+\[
+ r_{i,j}=\|v_i+j\lambda e_1\|,\qquad 0\le j\le m.
+\]
+At $r_{i,j}$ point $A_i$ has degree exactly $m+j$. The increments in $j$ are at least $0.9\lambda$, since the derivative of $\|v_i+s e_1\|$ in this range is at least $0.9$. For $\epsilon\le\lambda/10$ and $0\le j<m$ we have
+\begin{equation}\label{eq:radial}
+ b^2r_{i,j}<r_{i,j+1}\le1+m\lambda<R_* .
+\end{equation}
+Choose a base index $i_0$ minimizing the first coordinate of $v_i$, hence minimizing $r_{i,j}$ simultaneously for all $j$.
+
+At row $k=m+j$ the four-cycle on the two matching edges of $i_0$ and $i\ne i_0$ is present at $r_{i,j}$. Orient it so the coefficient on the oriented edge $A_iB_i$ is one. No triangle contains a matching edge before $R_*$ or at $R_*$. The coefficients on the nonbase matching edges therefore descend to homology and detect these cycles separately, even when the active $C$ and $D$ points change. This also works in characteristic two.
+
+Take $g=\floor{n/(4m)}$ translated copies separated by distances greater than $10$, putting any leftover points far apart and far from these copies. Suppose $4m\le n$. There are $g(m-1)$ labelled nonbase cycles. For any ordered $p$-tuple $\nu$ of these cycles take its tensor at the maximum $r_\nu$ of their indicated activation radii in row $k$. Transport the required vectors to the common grade $(R_*,-k+2a)$ and apply the tensor product of the coefficient maps. Their images are the standard vectors indexed by $\nu$.
+
+A generator with $\ell>k$ usable at $(b^2 r_\nu,-k+2a)$ has zero coordinate on every tuple $\nu'$ with $r_{\nu'}\ge r_\nu$. In fact the latest factor of $\nu'$ needs an $A_i$ still absent at degree $k+1$ at $b^2r_\nu$, by \eqref{eq:radial}. At earlier scales a missing edge coefficient is interpreted as zero. Lemma~\ref{lem:count} in order of increasing $r_\nu$ forces at least $(g(m-1))^p$ generators in $[k-h,k]$. Selecting $j=0,L,2L,\ldots<m$ gives the lower bound
+\begin{equation}\label{eq:radial-count}
+ \bigl(g(m-1)\bigr)^p\ceil{m/L}.
+\end{equation}
+Take the largest $t$ satisfying $4t^{d-1}\le n$ and $\epsilon\le(10^6 d^2 t^{d+1})^{-1}$. For $n$ large enough and $\epsilon$ small enough in terms of $d$ this gives $t\ge2$, $g(m-1)\gtrsim n$ and $m\asymp_d\min(n,\epsilon^{-(d-1)/(d+1)})$. This proves \eqref{eq:one}.
+
+\subsection{What happens at fixed positive scale error}
+For comparison, at fixed $\epsilon>0$ the bound of Alonso and Kerber \cite[Theorems 12--13]{AK}, taken as an external input, implies $\size_T(H_1^{\otimes p})=O_{D,\epsilon,p}(n^p)$ in doubling metrics. Here is the algebra needed to pass from a linear count of corners to this statement. On a finite product grid every simplex staircase with $w$ corners has a presentation by $w$ generators and $w-1$ independent relations, identifying consecutive generators at pairwise joins. At each grade the present corners form a consecutive interval, proving exactness by the path relations. Thus each of the first three chain modules has a presentation
+$0\to R_i\to F_i\to C_i\to0$ with free ranks $O_{D,\epsilon}(n)$.
+
+Lift the first boundary to $F_1\to F_0$ and take the kernel $K$ of $F_1\oplus R_0\to F_0$ with the second summand entering by negative inclusion. This kernel is free with rank at most that of its domain. Indeed its two immediately preceding subspaces at any grade intersect in the diagonal predecessor, using the same fact for the domain and injectivity of the target maps. Extending a basis of the sum of the preceding subspaces at each grade gives a free basis by induction. Projection identifies $K$ with the vectors in $F_1$ mapping to cycles. Factoring by $R_1$ and a lift of the second boundary on $F_2$ gives first homology. The presentation thus has both ranks linear. Extend the grid by constant slabs and use right exactness of tensor product over a field, imposing the original relations in each factor, to obtain the bound. The homology interleaving induces one for tensor powers, and permitting additional degree shift preserves it. The argument leaves open the optimal dependence on vanishing $\epsilon$ between the regimes above.
+
+\section{When can mixing generators help?}\label{sec:add}
+The shift-dimension of one planar interval is efficiently computable \cite[Section 3.5]{CCS}. Corbet \cite{Corbet} asks how well the sum of separate shift-dimensions approximates the true one. General intervals with deaths can have unbounded loss \cite[Section 3.3]{CCS}. The following gives a bounded loss for finite sums of planar upset modules.
+
+Write a grade as $(t,-c)$ with $c$ called capacity. For a finite sum of nonempty finitely generated upsets, embed every fibre as a coordinate subspace of a common vector space with basis $e_i$. Coordinate $i$ exists at $(t,-c)$ exactly when $c\le f_i(t)$ for a nondecreasing step function with finitely many jumps, starting at $-\infty$. Let $\sigma_{u,v}$ be the minimum number of generators of a submodule containing the images after translation by $(u,v)$, with $u,v\ge0$. Let $A_{u,v}$ be the sum of the minima for the individual coordinates. Both quantities refer to a single shift, which may be the round trip in Lemma~\ref{lem:image}.
+
+\begin{theorem}[Separate optimization]\label{th:add}
+For every such sum,
+\[
+ \sigma_{u,v}\le A_{u,v}\le
+ \begin{cases}
+ 2\sigma_{u,v},& uv=0,\\
+ 6\sigma_{u,v},& uv>0.
+ \end{cases}
+\]
+The factor two for a shift along one axis is best possible over all such sums. The construction of a separate solution takes linear time in the total length of the ordered corner lists. The estimate for positive $u,v$ is an upper bound only.
+\end{theorem}
+\begin{proof}
+For one coordinate take the first uncovered corner at time $t$, of capacity $c=f_i(t)$. Put a generator at time $t+u$ of capacity $f_i(t+u)$. This lies in the upset, serves the request and has the highest capacity of any generator usable for that request. Every later request served by such a generator is served by our choice. Iterate. The selected requests have times increasing by more than $u$ and capacities increasing by more than $v$. No generator can cover two selected requests for that coordinate. This proves optimality and the claimed cost by two monotone scans.
+
+First take $u=0<v$. Group selected requests by $jv\le c<(j+1)v$. Within a group the coordinates are distinct. In an arbitrary mixed solution retain only generators with capacities in
+$[(j-1)v,(j+1)v)$. Lower capacities cannot serve a request of this group. A discarded higher-capacity generator usable at time $t$ vanishes on all group coordinates with selected times at least $t$, since their capacities at $t$ are less than $(j+1)v$. The triangular argument of Lemma~\ref{lem:count}, applied in the common vector space, forces at least the group size in the retained strip. Each generator belongs to two strips. Interchanging axes handles $v=0<u$, and at zero shift ordinary generator counts are additive by taking the quotient by all incoming images at each grade.
+
+Suppose now that $u,v>0$. For selected requests with $f_i(t+u)\le c+v$ the same proof applies with strip $[(j-1)v,(j+2)v)$, using selected times $t+u$ for the triangular order. This costs a factor of three. For all remaining selected requests use instead the required vector from time $t+u$ of capacity $f_i(t+u)$. It is required by time $t+2u$ at capacity $f_i(t+u)-v>c$. Group by $ju\le t<(j+1)u$, again with distinct coordinates. Retain only generators with times in $[ju,(j+3)u)$. Any earlier generator usable at the new request has capacity greater than $c$ and vanishes on every group coordinate with original selected capacity at most $c$, because it precedes all group times. Order by decreasing $c$ and use triangularity again. This costs at most three more copies of the mixed solution.
+\end{proof}
+
+\begin{example}[Sharpness]\label{ex:path}
+Take $m\ge2$ coordinates and shift $(0,m)$. At integer times $0,\ldots,m-1$ introduce $e_{t+1}$ at capacity $t$, and if $t>0$ increase the capacity of $e_t$ to $t$. At time $m$ raise each $e_i$ to capacity $m+i$. Capacities remain fixed between the indicated events. The initial and final requests of each coordinate require two generators separately, so $A_{0,m}=2m$. A mixed solution uses
+\[
+ (0,0,e_1),\qquad (j,j,e_j+e_{j+1})\quad(1\le j<m),
+ \qquad (m,2m,e_m),
+\]
+where triples give time, capacity and vector. Before the last event all requested capacities are at most zero, and successive prefix spans suffice. At the last event $e_i$ is needed at capacity $i$, and the suffix starting at $i$ suffices by backward elimination. Fewer than $m$ vectors cannot span the terminal space. Exactly $m$ would be a basis with a unique expansion of $e_i$, which cannot meet both its initial and final requests since no vector with nonzero $i$-coordinate can serve both. Thus $\sigma_{0,m}=m+1$.
+\end{example}
+
+\begin{example}[Mixing on an actual line cloud]\label{ex:mixline}
+Take $X=\{0,1,2,3,4,6,7\}$ and the two vertex coordinates $e=e_1$, $f=e_4$ in $C_0$. Their capacities at integer radii $0$ through $6$ are
+\[
+ (0,2,3,4,4,5,6),\qquad (0,1,3,5,6,6,6).
+\]
+For the single degree shift $1$ the separate costs are four and three. The following six triples suffice together,
+\[
+ (0,0,e),\ (0,0,f),\ (1,2,e),\ (2,3,e+f),\ (3,5,f),\ (5,5,e).
+\]
+At scale two use the mixed vector and $e$ to recover $f$ at capacity two. At scales three and four use the mixed vector and $f$ to recover $e$ at capacity three. The other requests follow directly. Adding separate optimal solutions on the remaining points proves strict savings on the full vertex module. We make no claim that the factor two is sharp on geometric inputs.
+\end{example}
+
+\section{Uniform bounds for chains}\label{sec:chains}
+The preceding estimate controls arbitrary mixing. With a geometric input one can do better in a range of errors, even on all oriented simplices.
+
+Fix positive integers $q,p$ and let $P=qp$. Write
+$M=C_{q-1}^{\otimes p}$ and fix one orientation for each $q$-point simplex. Each basis label $u=(\sigma_1,\ldots,\sigma_p)$ is an ordered tuple of $q$-subsets. Let $S_u$ be their union and $\delta_u=\max_j\diam\sigma_j$. For a pin $x\in X$, $r_x(k)$ is the $k$th neighbour distance, counted with multiplicity, with $r_x(0)=0$. Write
+\[
+ R_u(k)=\max\left(\delta_u,\max_{x\in S_u}r_x(k)\right),\qquad
+ k_u=\min_{x\in S_u}d_{\delta_u}(x),\qquad
+ V(X)=\sum_u(n-k_u).
+\]
+Thus $R_u(k)$ is the first activation in row $k$, constant at $\delta_u$ for $0\le k\le k_u$. Put $R_u(k)=+\infty$ for $k\ge n$.
+These are the upper envelopes of simplex staircases \cite[Section 2]{AK}. At zero error the generator count is $\sum_u\card{\{R_u(k):0\le k<n\}}$. Indeed each coordinate needs one generator per minimal corner, as witnessed by the quotient at that corner by the sum of incoming images from strictly smaller grades.
+
+\begin{proposition}[A finite estimate]\label{prop:chain}
+For every metric, every integer $w\ge1$ and every $T$ as above,
+\begin{equation}\label{eq:chain}
+ \frac{\sum_u\#\{0\le k<n:R_u(k+w)>b^2R_u(k)\}}{L+w-1}
+ \le \gen_T(M)
+ \le \sum_u\left(1+\floor{\frac{n-1-k_u}{L}}\right).
+\end{equation}
+The upper bound can be implemented with at most one relation per generator.
+\end{proposition}
+\begin{proof}
+For the upper bound put a generator in the submodule of Lemma~\ref{lem:image} at every $(R_u(k),-k)$ for $k=k_u,k_u+L,k_u+2L,\ldots<n$. The first covers the initial plateau and each covers requests up to $h$ rows stricter. Use the consecutive-corner relations for each resulting staircase.
+
+For the lower bound select a residue class modulo $L+w-1$ capturing at least the average number of good pairs $(u,k)$ in the numerator. At fixed $k$ order its good labels by $R_u(k)$. A generator usable at the return of label $u$ with $\ell\ge k+w$ has zero component on every good $u'$ of at least that radius, because
+$R_{u'}(k+w)>b^2R_{u'}(k)\ge b^2 R_u(k)$. The required vectors map to distinct coordinate vectors at a common upper grade. Lemma~\ref{lem:count} counts them inside $\ell\in[k-h,k+w-1]$. These integer windows are disjoint on the selected rows.
+\end{proof}
+
+\begin{theorem}[Two scales of behaviour on a line]\label{th:line}
+For fixed $q,p$ and $n\ge q$ the worst case of each of $\gen_T(C_{q-1}^{\otimes p})$ and $\size_T(C_{q-1}^{\otimes p})$ over $n$-point metrics has order
+$n^{pq}(1+n/L)$. Line clouds suffice for this worst case throughout $1\le b\le2$. In contrast, on $\{1,\ldots,n\}$ both costs for the vertex power have order
+\begin{equation}\label{eq:lattice}
+             n^p\left(1+\frac{\log(1+\epsilon n/L)}{\epsilon}\right)
+\end{equation}
+with the quotient interpreted as $n/L$ at $\epsilon=0$.
+\end{theorem}
+\begin{proof}
+For the worst case the upper bound is Proposition~\ref{prop:chain}. Take $X=\{8^i:0\le i<n\}$. For each row $k$ every label entirely in the first $k+1$ points has threshold at most $8^k$. At row $k+1$ the threshold is at least $7\cdot8^k$ or infinite, because each of its pins needs at least one further point. Thus Proposition~\ref{prop:chain} with $w=1$ gives a lower bound $\sum_{k=0}^{n-1}\binom{k+1}q^p/L$. The final fibre also forces $\binom nq^p$ generators by its return rank.
+
+For the integer line, $k/2\le R_u(k)\le k$, and for $k+w<n$ each maximum profile increases by at least $\floor{w/2}$, since any one positive distance occurs at most twice at a pin. Set $w(k)=2(\floor{3\epsilon k}+1)$. Then
+$R_u(k+w(k))>b^2 R_u(k)$ for every label. The triangular count in Proposition~\ref{prop:chain} applies at any selected row with this width. Start at $k_0=0$ and set $k_{i+1}=k_i+h+w(k_i)$ to keep the windows disjoint. The recurrence
+$k_{i+1}\le(1+6\epsilon)k_i+L+1$ implies that the first index reaching $n$ is at least
+$\log(1+6\epsilon n/(L+1))/\log(1+6\epsilon)$ for $\epsilon>0$, and at least $n/(L+1)$ at zero. Each selected row costs $n^p$ generators.
+
+If $\epsilon n\le L$ the degree-only upper bound suffices. Otherwise cover the ranks up to $L/\epsilon$ in blocks of $L$ as in Proposition~\ref{prop:chain}. For the remaining ranks, the thresholds lie in $[L/(2\epsilon),n]$. Hit their intervals $[R_u(k),b^2 R_u(k)]$ with a geometric grid of ratio $b^2$, using one generator per coordinate per selected scale at the strictest available rank. The number per coordinate, including the first blocks, is $O((1+\log(\epsilon n/L))/\epsilon)$. The consecutive-corner relations again suffice.
+\end{proof}
+
+For a planar cloud let $F_n(\alpha)$ be the supremum over all $n$-point planar sets of the fraction of ordered distinct pairs $(x,y)$ for which at least $n^\alpha$ points in $X\setminus\{x\}$ have distance $d(x,y)$ from $x$, counting $y$ itself. The input \cite[Theorem 1.1]{Pin} is $F_n(\alpha)\to0$ for each fixed $\alpha>0$, without a specified rate.
+
+\begin{theorem}[Planar chain complexity]\label{th:chain}
+Assume $X\subset\R^2$ and every two distinct positive distances $r<r'$ of $X$ satisfy $b^2r<r'$. Uniformly in $X$ for fixed $p,q$ and any $\alpha>0$,
+\[
+ V(X)\asymp_{p,q} n^{P+1},\qquad
+ \gen_T(M)\ge
+ \frac{V(X)-P n^{P+1}F_n(\alpha)}{L+\ceil{n^\alpha}-1}.
+\]
+For every fixed $\eta>0$, if $L\ge n^\eta$ and $L=o(n)$, then
+\[
+                \gen_T(M)=(1+o(1))\,V(X)/L.
+\]
+In particular $V(X)=n^{p+1}$ for vertex chains, while at zero error every $q$ gives order $n^{P+1-o(1)}$ in the exponent.
+\end{theorem}
+\begin{proof}
+Take $w=\ceil{n^\alpha}$. For each $u$ count the rows $k_u\le k<n$. Row $k_u$ passes the strict test by the distance gap or by the infinite convention. At a failing $k>k_u$ a pin attaining $R_u(k)$ has a constant distance throughout ranks $k,\ldots,k+w$, by monotonicity and the gap condition. Summing the number of possible bad ranks over a single pin in each of the $P$ positions and then over all other entries costs at most
+$P n^{P-1}n(n-1)F_n(\alpha)$. Here orient the $q$-subsets in a fixed order, and enlarge to arbitrary ordered lists for the upper estimate on failures. Apply Proposition~\ref{prop:chain}.
+
+For the volume estimate the upper bound is immediate. The case $q=1$ is explicit. Suppose $q\ge2$. Almost all $(P+1)$-subsets have all distances distinct. To see this, the total number of ordered isosceles triples is at most
+$n^2 n^{1/2}+n^3 F_n(1/2)=o(n^3)$ by splitting the first pair by its fibre size. At any one distance the number of ordered pairs is at most $n^{3/2}+n^2F_n(1/2)=o(n^2)$. Hence pairs of disjoint equally long edges number $o(n^4)$. A union bound on the fixed number of positions proves the assertion.
+
+For any $P$-subset $S$, choose one ordered partition into $p$ subsets of size $q$. For that label,
+\[
+ n-1-k_u\ \ge\ \frac1P
+ \#\{y\notin S:\max_{x\in S}d(x,y)>\diam S\}.
+\]
+Indeed the left side is the largest among the numbers of points farther than $\delta_u$ from pins in $S$, and $\delta_u\le\diam S$. Summing over $S$, every $(P+1)$-subset with unique longest pair contributes twice on the right before division by $P$, by deleting either endpoint. This proves the lower bound on $V(X)$. Finally take $\alpha=\eta/2$ in the lower estimate and use the upper bound $V(X)/L+O(n^P)$.
+\end{proof}
+
+\begin{remark}[Additive precision and limits]
+For the ordinary diagonal additive shift $\tau$ on $\R^2$, extending chains by zero at negative scale, the same argument works with $a=\tau$ and $b^2r$ replaced by $r+2\tau$. Require all successive gaps, including from zero, to exceed $2\tau$. If also $2\tau<1$, every original corner is forced by Proposition~\ref{prop:chain} with $w=1$, including all ties counted once. This is a fine-scale result. A uniform positive additive error without normalization allows rescaling the entire cloud into an arbitrarily small ball. For $q=1$, a single generator per tuple at scale zero of a suitable approximation then suffices.
+\end{remark}
+
+
+\begin{corollary}[Exact formula in the absence of ties]\label{cor:noties}
+Under the distance gap assumption, if every pin sees $n-1$ distinct positive distances, then
+\[
+              \gen_T(C_0^{\otimes p})=n^p\ceil{n/L}.
+\]
+\end{corollary}
+\begin{proof}
+Every maximum profile is strictly increasing. In the proof of Proposition~\ref{prop:chain} take $w=1$ and the rows $0,L,2L,\ldots<n$, all good for every label. This matches the upper bound.
+\end{proof}
+
+The loss at exact scale cannot in general be replaced by a universal positive constant multiplying $n^{p+1}$. For a square grid of $n=t^2$ points the number of distinct positive distances is $O(n/\sqrt{\log n})$ by the classical grid example recalled in \cite[Section 1.1]{Pin}. Every maximum profile takes values in this same list together with zero.
+
+\section{How many scales must a presentation store?}\label{sec:pal}
+Let $\pal_T(M)$ minimize the number of distinct first coordinates used by a finite generating set of any $T$-interleaved module. This measures a shared list of scales. It ignores the number of generators at each scale. It can behave quite differently from $\gen_T$.
+
+\begin{theorem}[Simultaneous scale selection]\label{th:pal}
+For all $p\ge1$ the value $\pal_T(C_0^{\otimes p})$ is independent of $p$ and equals the maximum number of pairwise disjoint closed intervals in the family
+\[
+ \left[r_x\bigl(\max(0,k-h)\bigr),\ b^2 r_x(k)\right],
+                  \qquad x\in X,\quad 0\le k<n.
+\]
+In particular, for arbitrary metric spaces
+\begin{equation}\label{eq:palgap}
+ 1+\sum_{i=0}^{n-1}\floor{i/L}
+ \ \le\ \sup_{\card X=n}\pal_T(C_0^{\otimes p})
+ \ \le\ 1+\floor{\binom n2/L}\qquad (b=1).
+\end{equation}
+The lower bound already holds on a line. Thus for $L=o(n)$ the sharp worst case is $(1+o(1))n^2/(2L)$.
+\end{theorem}
+\begin{proof}
+For a label $u$ and row $k$ in Lemma~\ref{lem:image}, at least one generator with nonzero $u$-coordinate must have scale in the analogous interval using $R_u$. Conversely, at any chosen hitting scale $z$ for this interval place $e_u$ in the submodule at $(z,-\max(0,k-h))$. It serves the request. Do this for all labels and rows. The single-pin intervals occur via the constant tuples. Each tuple interval contains the single-pin interval for a pin attaining its left endpoint. This proves invariance under powers. The minimum size of a hitting set equals the maximum disjoint family size by selecting the least remaining right endpoint and deleting all intervals containing it, repeatedly.
+
+The zero interval is forced. The remaining intervals avoiding zero each account for at least $L$ unordered edges, by the successive neighbour ranks between the endpoints. Disjoint intervals cannot reuse an edge. For the other direction take the points $2^0,\ldots,2^{n-1}$. At $2^i$ the distances to predecessors are all distinct in $[2^{i-1},2^i)$ and precede every distance to successors. Consecutive disjoint blocks of $L$ ranks give the sum in \eqref{eq:palgap}.
+\end{proof}
+
+\begin{proposition}[Exact unrestricted maximum at $b=1$]\label{prop:stars}
+The maximum of $\pal_T(C_0^{\otimes p})$ over $n$-point metrics is one plus
+\[
+ \begin{cases}
+ \floor{\binom n2/L},& n\ge2L,\\
+ \max(0,2n-2L-1),& n<2L .
+ \end{cases}
+\]
+This value is attained by Euclidean clouds in dimension $n-1$.
+\end{proposition}
+\begin{proof}
+Every positive interval in a disjoint family from Theorem~\ref{th:pal} gives a star with $L$ edges about a common pin. The stars are edge-disjoint, and their maximum count is the displayed expression by the star packing theorem \cite[Lemmas 2.1--2.3]{Stars}. Conversely assign one distinct positive distance to all edges of each star of a maximum packing, with unused edges given a further value. Use only values sufficiently close to one. These distances are Euclidean. With point $n$ at the origin the candidate Gram matrix for the other vectors has entries
+$(d_{in}^2+d_{jn}^2-d_{ij}^2)/2$. At equidistance it is $(I+\one\one^{\mathsf T})/2$, so it stays positive definite for a small perturbation. Every star supplies a singleton interval at its centre. Add the forced zero scale.
+\end{proof}
+
+\begin{corollary}[Lower envelopes]\label{cor:pal}
+Suppose again that $b^2r<r'$ for successive positive distances. Write $z=\pal_T(C_0^{\otimes p})$.
+\begin{enumerate}
+\item At $h=0$, $z$ equals one plus the number of positive distances. For fixed $d\ge3$ its minimum over $n$-point subsets of $\R^d$ at $b=1$ has order $n^{2/d}$, using \cite[Theorem 1.1]{Higher}.
+\item In the plane, with the absolute constants $C>0$, $1\le\beta<4/3$ of \cite[Theorem 1.1]{Unit}, for all fixed $\alpha>0$,
+\[
+ z\ge \frac{n-1}{h+2Cn^{\beta-1}},\qquad
+ z\ge \frac{(n-1)(1-F_n(\alpha))}{h+n^\alpha}.
+\]
+For $n^\eta\le L=o(n)$ and fixed $\eta>0$, the minimum in the plane at exact scale is $(1+o(1))n/L$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+By interval greedy selection the hitting scales may be taken among $b^2r_x(k)$. Replacing them by $r_x(k)$ gives a hitting set for exact scale under the gap hypothesis, and the converse for the minimum follows by inclusion. The first claim follows from the singleton intervals and the stated higher-dimensional theorem. For the upper example take $n$ points of a lattice cube of side $\ceil{n^{1/d}}$, whose squared distances are integers of order at most $n^{2/d}$.
+
+Between successive hits, or after the last, any pin has at most $h$ neighbour ranks in the open gap, since $L$ such consecutive ranks would give a missed interval. There are at most $z$ gaps after zero. Each positive hit accounts for at most $2Cn^\beta$ ordered pairs by rescaling to unit distance. Hence
+$n(n-1)\le z(nh+2Cn^\beta)$. Alternatively discard the ordered pairs in large fibres as in Theorem~\ref{th:chain}. Every pin has fewer than $n^\alpha$ remaining ranks per positive hit, proving the second estimate. For the matching upper bound use a regular $n$-gon, whose pins have identical profiles. All requests are hit by one scale per successive block of $L$ rows, using the first scale in the block. Take $\alpha=\eta/2$.
+\end{proof}
+
+\begin{example}[Equal generator counts at every degree tolerance]\label{ex:behrend}
+For each sufficiently large $n$ there are two line clouds with the same $\gen_T(C_0^{\otimes p})$ for \emph{every} $p,a$ at $b=1$, but with a ratio of shared scale counts at least $n^{1-o(1)}$ whenever $L=o(n)$.
+
+Use the powers of two above and a progression-free subset of $[0,N)$ of size $n$, with $N=n^{1+o(1)}$. For completeness, the sphere construction of Behrend \cite{Behrend} gives this directly. Take $l=\ceil{\sqrt{\log_2 n}}$, $B=2^{l+3}$ and $l$ digits in $\{0,\ldots,B-1\}$ in base $2B$. Some level of the sum of squared digits has at least $B^l/(lB^2)\ge n$ members for large $n$. Addition has no carries, and distinct vectors of a fixed Euclidean norm cannot have their midpoint on the same sphere. Take $N=(2B)^l$. Neither cloud has a tie at any pin, hence Corollary~\ref{cor:noties} applies to both. For the second cloud every interval avoiding zero contains $L$ distinct integers, so the multiples of $L$ in $[0,N)$ suffice. Compare with \eqref{eq:palgap} and its first example.
+\end{example}
+
+\subsection{Minimizing scales and generators simultaneously}\label{sec:joint}
+For an integer budget $B$ write $\gen_{T,B}$ for the same minimum as $\gen_T$ with the extra condition that generators use at most $B$ distinct first coordinates. In Lemma~\ref{lem:image} this budget is unchanged, since the first coordinates are all rescaled by $b$.
+
+\begin{theorem}[A sharp simultaneous bound]\label{th:joint}
+Suppose $M$ has finite-dimensional fibres, injective maps and a finite product grid of left-closed constant slabs. If a finite prescribed list of generator scales is feasible for a $T$-interleaving, an approximation using only that list can be achieved with at most $2\gen_T(M)$ generators. In particular
+\[
+          \gen_{T,\pal_T(M)}(M)\le 2\gen_T(M).
+\]
+The factor two is sharp for every fixed $p\ge1$ on $C_0^{\otimes p}$ of finite line clouds at $b=\sqrt{2}$ and $a=0$.
+\end{theorem}
+\begin{proof}[Proof of the upper bound]
+All fibres are subspaces of one vector space, using a common upper slab. Work in Lemma~\ref{lem:image}, with the list rescaled to $t_1<\cdots<t_m$ there, and put $t_{m+1}=\infty$. Feasibility implies that for $t_i\le r<t_{i+1}$ every required vector at $(r,s)$ lies in $M(t_i,s)$. Before the first scale all requests vanish. The empty list is immediate.
+
+Fix an optimal unrestricted solution with $g=\gen_T(M)$ generators. First delay every generator to the next listed scale at or above its own, leaving its second coordinate unchanged. Ignore a delayed generator if no such scale exists. For the gap $[t_i,t_{i+1})$ let $A(s)$ and $B(s)$ be the spans of original generators with second coordinate at most $s$ and first coordinate strictly below $t_i$ and $t_{i+1}$ respectively. We have $A(s)\subset M(t_i,s)$, and the delayed generators already supply $A(s)$. In the vertical direction consider the submodule
+\[
+ \big(B(s)\cap M(t_i,s)\big)/A(s)\ \subseteq\ B(s)/A(s).
+\]
+The latter has at most $g_i$ generators, where $g_i$ counts original generators in this gap. The submodule also has at most $g_i$ generators. Indeed take its preimage in the vertical free module on those generators. This is an increasing family of subspaces inside $\kw^{g_i}$ on finitely many left-closed slabs, so one can extend bases successively. Lift their images to $M$ at scale $t_i$ at the respective vertical grades. Together with $A(s)$ these new vectors supply the intersection, hence every request in the gap by unrestricted optimality and list feasibility. The total count is at most $g+\sum_i g_i\le2g$.
+\end{proof}
+
+\begin{proposition}[An exact tradeoff on the line]\label{prop:jointline}
+Take $s_j=1000^j$, $X_0=\{0\}$ and
+\[
+ X_j=X_{j-1}\cup\{-0.9s_j,\,s_j,\,1.7s_j\},
+ \qquad n_j=\card{X_j}=3j+1.
+\]
+Let $M=C_0^{\otimes p}$ for $X_d$ and $T(r,s)=(\sqrt2 r,s)$. Then $\pal_T(M)=2d+1$. For budget $B\ge2d+1$, put $t=\min(d,B-2d-1)$. We have
+\begin{align}
+ \gen_{T,B}(M)&=n_d^p+2\sum_{j=1}^d n_j^p-\sum_{j=d-t+1}^d n_{j-1}^p,\label{eq:trade}\\
+ \gen_T(M)&=n_d^p+\sum_{j=1}^d(2n_j^p-n_{j-1}^p).\notag
+\end{align}
+Consequently the ratio at the minimum feasible scale count tends to two as $d\to\infty$ at each fixed $p$.
+\end{proposition}
+\begin{proof}
+Work throughout in the submodule formulation. At level $j$ divide radii by $s_j$ and call points of $X_{j-1}$ old and the three new points recent. Old coordinates on the line have absolute value at most $0.0017$. The distances between recent points are $0.7$, $1.9$ and $2.6$. Distances from an old point to the recent ones lie within $0.002$ of $0.9,1,1.7$ respectively. Larger levels contribute only larger distances. Each level thus needs scales within its own interval $[0.7,5.2]$ in these units. The levels have disjoint intervals after restoring units. Scale zero is forced and costs $n_d^p$ generators by evaluating at $(0,0)$. The intervals $[0.7,1.4]$ and $[2.6,5.2]$ both occur in Theorem~\ref{th:pal}, and the two scales $1.4,2.6$ hit all the level's requests. This proves the scale count.
+
+For labels $u\in X_j^p$ made only of old points the ranks at this level are $n_{j-1},\ldots,n_j-1$. Their maximum profile stays in $[0.898,1.702]$. For each label containing a recent point the level covers ranks $1,\ldots,n_j-1$, with values in $[0.7,2.6]$. This accounts for all positive ranks of every label as $j$ varies. A listed scale $z$ serves every level rank with $R_u(k)\le z\le 2R_u(k)$ using one generator of that coordinate at the strictest such row. Thus two scales suffice with two generators per label. Adding scale $1.75$ allows one generator per old label, since $1.702<1.75<2(0.898)$.
+
+For the matching lower bound, ask for each of the $n_j^p$ labels at its first rank of the level. Its first threshold is at most $0.902$ even for a label containing a recent point, so at most scale $1.804$ is available on return. Generators below $0.7$ have zero projection onto all these labels at the old labels' first rank $n_{j-1}$. At rank one they have zero projection onto the labels containing a recent point. Ordering all old labels first in Lemma~\ref{lem:count} forces $n_j^p$ generators in $[0.7,1.804]$.
+
+At the final rank $n_j-1$, every label containing a recent point needs at least $1.9$ and every old label needs at least $1.698$. Projection on the first set forces $n_j^p-n_{j-1}^p$ additional generators in $[1.9,5.2]$. If exactly two scales are used at this level, one must be at most $1.4$ and the other at least $2.6$, so all $n_j^p$ labels need the latter scale. These lower bounds allow arbitrary mixed generators. Each additional scale can therefore save at most $n_{j-1}^p$ at level $j$, a saving attained with the third choice above. Buying the $t$ largest savings gives \eqref{eq:trade}. The sum of the $n_j^p$ has order $d^{p+1}$, and $\sum_{j=1}^d(n_j^p-n_{j-1}^p)=n_d^p-1$, proving sharpness in Theorem~\ref{th:joint}.
+\end{proof}
+
+\begin{theorem}[Reversing the optimization]\label{th:reverse}
+For each fixed $p\ge1$ there are arbitrarily large $n$-point line clouds with $\pal_T(C_0^{\otimes p})=\Theta_p(n)$ such that \emph{every} generator-minimizing approximation uses $\Omega_p(n^2)$ distinct generator scales. Again $T(r,s)=(\sqrt2r,s)$. For comparison, an optimum can always be realized using at most $1+\binom n2$ scales. For $p=1$ the worst factor of increase over the minimum scale count is therefore at least linear, and is at most $n$.
+\end{theorem}
+\begin{proof}
+We count first coordinates in Lemma~\ref{lem:image}. In a generator-minimizing solution no generator maps to zero under that reduction, since otherwise fewer would suffice. For the general upper bounds, move each submodule generator back in scale to the first availability of its whole support at the same degree. This only enlarges the generated submodule inside $M$, and the new scales are zero or interpoint distances. For $p=1$ a feasible scale list also gives at most one generator per pin per scale, using the strictest available row. Thus $\gen_T\le n\pal_T$, bounding the number of distinct scales of a generator-minimizing set too.
+
+For the example fix an integer $d\ge1$, let $m=100pd$, set $s_j=1000^j$ and use
+\[
+ Y=\{x_i=4^{i-m}:1\le i\le m\},\qquad
+ X_0=Y,\quad X_j=X_{j-1}\cup\{-s_j,-2s_j\},\quad 1\le j\le d.
+\]
+Put $n_j=m+2j$, $n=n_d$. All distances newly introduced at level $j$ lie in $[0.99,2.01]s_j$. Two scales $1.5s_j,2.1s_j$ hit the corresponding intervals. Within $Y$ a scale $x_i$ suffices for all differences with larger endpoint $x_i$, while the successive gaps of $Y$ have ratio four. Theorem~\ref{th:pal} therefore gives the asserted linear scale count.
+
+Let $g_Y$ be the unrestricted generator minimum for the vertex power on $Y$. The grade region of scales below $0.99s_1$ already costs at least $g_Y$ for the larger cloud. Indeed all $Y$-corner requests return by scale two and project to the corresponding requests on $Y^p$, with the same admissibility of every such projected generator in that region. Conversely the optimal submodule on $Y$ embeds on these coordinates in the larger diagram, since degrees can only increase. Pay $n^p-m^p$ additional generators at scale zero for the other tuples.
+
+At level $j$ set $k=n_{j-1}$. For a core tuple $u\in Y^p$ write $x_i$ for its largest entry. Its two new activation radii are $s_j+x_i$ at rank $k$ and $2s_j+x_i$ at rank $k+1$. A single generator at the latter corner covers both requests. Each of the $n_j^p-m^p$ other labels in $X_j^p$ needs at most two generators for requests of this level, by the two scales above. For a label first present at level $j$, every positive rank up to $n_j-1$ has radius in this level, and for an older label only the two new ranks do. Thus
+\begin{equation}\label{eq:reverse-upper}
+ \gen_T\le g_Y+n^p-m^p+dm^p+2\sum_{j=1}^d(n_j^p-m^p).
+\end{equation}
+
+Within the disjoint scale ranges $[0.99,4.02]s_j$, consider the intervals
+\[
+ I_{j,i}=[2s_j+x_i,\,2s_j+2x_i].
+\]
+These too are pairwise disjoint, since $x_{i+1}=4x_i$. Call an interval missed if no generator scale of the chosen optimal submodule lies in it. The $m^p$ core tuples at rank $k+1$ force $m^p$ generators of capacity at least $k+1$ in this level by projecting to their coordinates. If $I_{j,i}$ is missed, the request at rank $k$ for a core tuple of largest entry $x_i$ cannot be supplied on its coordinate by a generator of capacity at least $k+1$. More precisely, before its deadline $2s_j+2x_i$, every such generator is supported, among core coordinates, only on tuples with strictly smaller largest entry. This follows from their rank $k+1$ activation radii. Lower scales from earlier levels cannot support any core coordinate at rank $k$. By Lemma~\ref{lem:count} in increasing order of largest entry, there must be at least
+\[
+                  \sum_{i:\,I_{j,i}\ {\rm missed}} (i^p-(i-1)^p)
+\]
+additional generators in this level with capacity in $[k,k+1)$. Arbitrary real capacities are allowed.
+
+Subtracting $g_Y+dm^p$ in \eqref{eq:reverse-upper}, the total missed weight over all levels is at most
+$(1+2d)(n^p-m^p)<0.07dm^p$ since $(n/m)^p\le e^{0.02}$. The total weight is $dm^p$ and each interval has weight at most $pm^{p-1}$. Thus at least $0.93dm/p=\Omega_p(n^2)$ distinct scales must be used. The reduction in Lemma~\ref{lem:image} can only reduce their count, so the conclusion holds for every competing optimum.
+\end{proof}
+
+\subsection{Sharp worst-case scale count at positive relative error}
+The dependence on the geometric precision is more delicate than the exact interval formula suggests. Even on the line, $n$ points can support many well-separated length scales. A bound linear in $n$ with an arbitrary precision-dependent constant obscures the transition.
+
+\begin{theorem}[Shared scales at arbitrary precision]\label{th:palette-sharp}
+For $0<\epsilon\le1$ put $U=1/\epsilon$ and $\lambda=1+\log U$. For any $p\ge1$ the supremum of $\pal_T(C_0^{\otimes p})$ over $n$-point metrics, and its supremum over $n$-point subsets of the line, both have order
+\begin{equation}\label{eq:palette}
+ \begin{cases}
+ n\left(1+\min\{n/L,\sqrt{U\lambda/L}\}\right),& L\le n/2,\\[2pt]
+ 1+\max(0,n-L),& L>n/2.
+ \end{cases}
+\end{equation}
+The constants are absolute. The first case includes $\epsilon=0$ by taking $U\lambda=\infty$.
+\end{theorem}
+
+For $L=1$ this says that the maximum size of a list of positive distances with successive ratios greater than $(1+\epsilon)^2$ is
+$\Theta(\min\{n^2,n\sqrt{\epsilon^{-1}\log(2/\epsilon)}\})$.
+One can view this as an extremal metric statement in its own right. It concerns a selected list. Requiring separation for \emph{every} pair of distances between distinct pairs of points is a stronger problem \cite{OP}.
+
+\begin{proof}[Proof of the upper bound]
+Work with a disjoint family as in Theorem~\ref{th:pal}, setting aside the one interval at zero. Each surviving interval $[a',b^2c]$ witnesses $L$ distinct edges incident to one centre with lengths between $a'$ and $c$. Edges cannot be reused. If $L>n/2$ the centres are distinct. For $z$ centres there are at most $zn-z(z+1)/2$ edges incident to them, so $zL\le zn-z(z+1)/2$. This gives the second case. In the first case $O(n^2/L)$ is already known. Assume $\epsilon>0$.
+
+Group intervals by $R=2^j\le c<2R$. Each group contains $O(U)$ intervals because the successive values of $c$ have ratios greater than $b^2$. Take a minimum spanning tree of $X$ with edge lengths $l_e$. The path in this tree between any two points uses no edge longer than their distance, by exchanging an edge on the path. Thus each nonempty group has
+$\sum_{l_e\le 2R} l_e\ge R$. In particular there are $O(n)$ nonempty groups, using the bound
+\begin{equation}\label{eq:mst}
+ \sum_{R=2^j}\frac{1}{R}\sum_{l_e\le 2^{1-v}R}l_e
+ \ \le\ 4(n-1)2^{-v}\qquad (v\ge0)
+\end{equation}
+at $v=0$. This inequality follows by summing the geometric tail for each edge. At most one interval in a group has $a'<R/2$. Discard these $O(n)$ exceptions, so every witness edge in the remaining family has length at least $R/2$.
+
+Set $K=\max(2,L,\sqrt{LU\lambda})$ and $v=\ceil{\log_2(64KU)}$. Discard levels where $\sum_{l_e\le 2^{1-v}R} l_e>R/(8U)$. By \eqref{eq:mst} this costs $O(nU/K)$ intervals. At level $j$ use the partition into tree components on edges $l_e\le2R$, including uncharged intervening levels so that these partitions are nested. At any surviving level the cells $v$ levels below have diameter at most $R/(8U)$. The $L$ edges of each interval belong to one cell $P$ at its level. Call the cell large if $\card P\ge K$.
+
+The intervals in small cells use $O(nK)$ distinct edges altogether, by summing squared sizes of the disjoint maximal small cells. In the tree of large cells there are $O(n/K)$ leaves and branching nodes, by disjointness of the leaves. Remove these nodes and their first $v$ ancestors from consideration as charged cells, at a cost of $O(nvU/K)$ intervals. The hierarchy may be continued down to singletons and up to one root. Every remaining large charged cell $P$ has a unique large descendant $Q$ at depth $v$, with a unique large child at each step. The sum of $\card{P\setminus Q}$ over these $P$ is at most $vn$, since a point leaves the large subtree at most once and that exit belongs to at most $v$ such paths. We may therefore discard the cases $\card{P\setminus Q}\ge K$ at the same cost.
+
+For the remaining cells order the points by a traversal of the hierarchy that keeps each cell consecutive and visits a unique large child last whenever one exists. Then $P\setminus Q$ is a consecutive block of fewer than $K$ points. Intervals whose $L$ edges all avoid $Q$ thus use a total of $O(nK)$ edges, since their endpoints differ by less than $K$ positions in one common order.
+
+Any other interval has an edge from some $x\in P\setminus Q$ to $y\in Q$, because no witness edge fits inside $Q$. Charge the interval to $x$. A second charge to $x$ is impossible. Indeed take the two cells containing $x$ with the larger-scale cell $P$ first. The lower-scale cell is on the unique large path to $Q$, since otherwise it is small or lies inside $Q$ and misses $x$. Its deep descendant therefore lies inside $Q$ too. The two chosen lengths from $x$ differ by at most $R/(8U)$. But any two lengths from different disjoint intervals differ by a factor greater than $b^2$, and the one at the larger level is at least $R/2$. This forces absolute difference at least
+$(1-b^{-2})R/2>R/(8U)$, a contradiction.
+
+Combining the counts gives $O(n+nK/L+nvU/K)$. For $L\le U\lambda$ this is $O(n(1+\sqrt{U\lambda/L}))$. For $L>U\lambda$ it is $O(n)$, since $U(1+\log(UL))/L$ is bounded there. Taking also the edge bound gives \eqref{eq:palette}.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound]
+The powers $8^i$, $0\le i<n$, give one disjoint positive interval per $i\ge L$ by taking the $L$ distances from $8^i$ to any consecutive block of predecessors in its list. Indeed these lie in $[(7/8)8^i,8^i)$ and $b^2\le4$. This gives the second case and the linear term. The case $\epsilon=0$ follows from \eqref{eq:palgap}. It remains to obtain the square-root term and the quadratic cutoff in the first case.
+
+Write $Z=\min(n/L,\sqrt{U\lambda/L})$. We may assume $U$ and $Z$ are sufficiently large, since otherwise the linear bound suffices. Choose an absolute small constant $\gamma>0$ and let $m=\floor{\gamma Z}$. In one copy place $L$ distinct points in each of $[i,i+1/(100U)]$, $0\le i<m$. We will add $mL$ other points. For each
+\[
+ R=16m\cdot4^j\le U/256,\quad j\ge0,
+\]
+use candidate positions
+\[
+ x=R+2mu+(64R/U)w,\qquad
+ 0\le u<R/(4m),\quad 0\le w<U/(128R),\quad u,w\in\Z .
+\]
+There are at least $U/(512m)$ choices per $R$ and $\Omega(\lambda)$ different $R$, since $m\le\sqrt{U\lambda}$. This yields at least $mL$ choices by $m^2L\le\gamma^2U\lambda$ and a small enough $\gamma$. Take any $mL$.
+
+For each chosen $x$ and each $i$, the $L$ distances to the indicated small block lie in $[x-i-1/(100U),x-i]$. Thus there are $L$ consecutive ranks in that interval, even if additional points are present. After multiplying the upper endpoint by $b^2$ the interval lies in
+\[
+                [x-i-1/(100U),\,x-i+6R/U].
+\]
+All these enlarged intervals are disjoint. At fixed $R$, distinct integer parts $R+2mu-i$ differ by at least one and fractional offsets span less than $1/2$. For the same integer part the offsets are separated by $64R/U$. Across successive levels the distances lie in disjoint ranges $[R-m,2R]$. We obtain $m^2L$ disjoint witnesses from $2mL$ points. Repeat in $\floor{n/(2mL)}$ translated copies, dilating each successive copy enough to separate its witness ranges from all previous ones. Extra points do not invalidate the consecutive-rank argument. The result has $\Omega(nm)$ disjoint intervals as required.
+\end{proof}
+
+\begin{proposition}[Separating almost all distances on the line]\label{prop:near}
+For every $0<\delta<1$ and all sufficiently large $n$, there is an $n$-point line cloud with at least $(1-\delta)\binom n2$ pair distances having successive ratios greater than $(1+c\delta\log(n)/n^2)^2$ for an absolute $c>0$.
+\end{proposition}
+\begin{proof}
+Take $n$ independent points with density $1/(x\log R)$ on $[1,R]$, $R=\sqrt n$. A distance has density at $0<t<R-1$ bounded by
+\[
+ \frac2{(\log R)^2}\int_1^\infty\frac{dx}{x(x+t)}
+ =\frac{2\log(1+t)}{t(\log R)^2}\le\frac2{t\log R}.
+\]
+For $b=1+\epsilon$, $\epsilon=c\delta\log(n)/n^2$, two disjoint edges therefore have probability at most $8\log b/\log R$ of a ratio in $[b^{-2},b^2]$, by conditioning on the first. For edges sharing a vertex, condition on the first edge including its endpoints. The remaining distance has conditional density at most $2/\log R$ and the forbidden interval has length at most $6\epsilon R$. Over all choices the expected number of conflicting edge pairs is $O(c\delta n^2)+O(c\delta n^{3/2})$. Choose $c$ sufficiently small and delete one \emph{edge} per conflict in a realization with at most $\delta\binom n2$ conflicts. The points are distinct almost surely.
+\end{proof}
+
+Ophir and Pinchasi \cite{OP} prove the optimal order $(\log n)/n^2$ for the closest ratio gap when all pairs of a general metric are kept. Their question about beating constant multiples of $1/n^2$ for \emph{all} pairs on the real line is stronger than Proposition~\ref{prop:near}. The proposition concerns the relaxation in which a small fraction of the pairs may be omitted.
+
+\section{A finite alphabet for rank-one data}\label{sec:code}
+Here we consider a distinct question about compression. The input is a lossless tensor observation of an ordinary one-parameter Rips module. What if the encoder may send only one of finitely many messages? We use \emph{additive} interleaving distance on the line and the same closed edge convention as before.
+
+\begin{theorem}[Eleven messages]\label{th:messages}
+There is a finite family of rational point clouds on the line such that, for each fixed $p\ge1$, the modules $H_0(\mathrm{Rips})^{\otimes p}$ have a lossless observation by real rank-one orthogonal projectors in dimension four. The optimal worst-case error of a deterministic encoder with any nonempty alphabet of size at most ten is $1/2$, even allowing arbitrary persistence modules as decoder outputs. Eleven messages suffice for error strictly below $0.499$. All the upper bounds can use outputs from the same kind of line-cloud construction.
+\end{theorem}
+
+We give the proof in steps. Let $\mathcal P$ be the compact set of real rank-one orthogonal projectors $P=uu^{\mathsf T}$, $\|u\|=1$ in $\R^4$, with
+\[
+ \rho(P,Q)=\|P-Q\|_F/\sqrt 2=\sqrt{1-\operatorname{tr}(PQ)}.
+\]
+The external theorem \cite[Theorem 1.1]{Borsuk} states that no ten subsets of $\mathcal P$ of diameter strictly below one cover it. No regularity is imposed on the subsets.
+
+\subsection{From a compact obstruction to finite data}
+Let $\eta=1/32$. Take a finite $\eta$-net $Y\subset\mathcal P$ with rational entries. For example, rescale a largest absolute coordinate of $u$ to one, round the other three to the nearest multiples of $1/28$ in $[-1,1]$ and project onto this rational direction. The distance from $u$ to the resulting line is at most $\sqrt3/56<\eta$, which is the desired bound on $\rho$. Include also the projectors onto $e_i$ and $e_i+e_j$ for $i<j$.
+
+For any ten-colouring of $Y$, extend it by nearest neighbours to $\mathcal P$. One class has diameter one, so its closure contains two orthogonal lines by compactness and the projector identity \cite[Lemma 2.1]{Borsuk}. Passing to subsequences with constant nearest neighbours gives same-colour $P,Q\in Y$ within $\eta$ of those respective projectors. For unit representatives $p,q$ and the first limiting unit vector $u$, the projection of $p$ perpendicular to $u$ has length at most $\eta$, and $|\langle q,u\rangle|\le\eta$ since $q$ is within $\eta$ of a line perpendicular to $u$. Thus
+\[
+                 \operatorname{tr}(PQ)\le4\eta^2=1/256.
+\]
+
+For $P\in Y$ take the list of heights consisting of the ten unmodified readings against the indicated coordinate and sum directions, followed by one reading for each $V\in Y$ of the form
+\[
+ H_V(P)=\frac{\max\{0,\operatorname{tr}(PV)-1/256\}}{1-1/256}.
+\]
+All heights lie in $[0,1]$. For the same-colour pair the coordinate $V=P$ now gives \emph{exactly} one and zero. Clipping is essential to this assertion. In fact, for a finite set of projectors a generic orthogonal coordinate change avoids all zero coordinates. Orient each line with positive first coordinate and colour by the remaining three signs. Within any one of eight classes there are no orthogonal pairs, so their $\rho$-diameters are strictly below one. This standard observation is also discussed in \cite{Finite}. The example makes no claim of a finite Euclidean Borsuk counterexample in dimension nine.
+
+\subsection{An isometry using line gaps}
+For a list $z=(z_1,\ldots,z_m)\in[0,1]^m$ place $m+1$ points starting at zero with successive gaps $g_j=4j+z_j$. Write $M_z$ for the $p$th tensor power of ordinary Rips $H_0$ on this cloud. The number of connected components at $r\ge0$ is one plus the number of gaps strictly greater than $r$. The elementary differences of consecutive vertices give the finite bar basis, since only the differences across closed gaps have become zero in the quotient. One endpoint supplies the infinite bar. Thus the death coordinates are $g_j$ and infinity, all births zero, and taking the tensor power replaces each tuple of deaths by their minimum.
+For all such lists,
+\[
+                   d_I(M_z,M_{z'})=\|z-z'\|_\infty .
+\]
+Match corresponding bars and tensor the interleaving for the upper bound. For the lower bound suppose one gap has larger value $g$ in the source and smaller value $g'$ in the target. If a proposed shift $\delta<g-g'$ is used, take $r=g'-\delta$. At $r$ and $r+2\delta$ the source dimensions agree and its structure map is an isomorphism. At the intermediate scale $g'$ the target has strictly smaller dimension, also after taking the power. The separated gap ranges and $g'\ge4$ justify the comparison.
+
+The dimension function alone, taking the positive $p$th root, retrieves all the heights. The ten initial readings recover the symmetric tensor $P$ by polarization, since the sum-direction reading is $(P_{ii}+P_{jj})/2+P_{ij}$. Conversely $P$ specifies all the cloud gaps. This is a chosen observation on a designed family. It counts alphabet size after observation, independently of the number of real measurements. The same-colour pair gives error at least $1/2$ by the triangle inequality, and one output with all heights $1/2$ attains that error. Without clipping, eight messages already give a strict improvement for the finite family by the sign partition and coordinatewise midpoint decoding.
+
+\subsection{A checkable eleven-cell upper bound}
+We use an integer rounding of the eleven directions found in the public verification of Erd\H{o}s problem 505 \cite{Eleven}. For reproducibility the exact test is included here. The rows of $V$ are
+\[
+ \begin{pmatrix}
+ -12&-19&-21&95\\
+ 84&-3&35&-41\\
+ -64&-36&11&-67\\
+ 37&-76&-38&38\\
+ -49&-69&40&35\\
+ -95&15&26&1\\
+ -52&39&-60&-47\\
+ 12&10&-95&28\\
+ 49&65&58&5\\
+ 22&-85&25&-41\\
+ 26&-30&-63&-66
+ \end{pmatrix}.
+\]
+The first four rows are independent. For the polytope $\|Vx\|_\infty\le1$ the maximum squared norm is
+$M=98267665/548681817624$, and the largest squared row norm is $A=10053$.
+Here is the full finite prescription for the first number. For each of the $\binom{11}4$ row choices $U$ of nonzero determinant $d$ and each $s\in\{1\}\times\{-1,1\}^3$, form $y_j$ as the determinant of $U$ with column $j$ replaced by $s$. Keep $\sum_j y_j^2/d^2$ if $\|Vy\|_\infty\le |d|$. There are 42 retained choices counted with multiplicity and the largest gives the displayed fraction. This enumerates the vertices up to sign, including possible repetitions, and convexity places a maximum there. The calculation uses integer arithmetic in the accompanying \texttt{verify.py}.
+
+Every unit vector has a squared inner product of at least $1/(MA)>111/200$ with some normalized row. Indeed divide the vector by the maximum absolute unnormalized reading and apply the bound on $M$. Use this row as the message. For two representatives in the same cell, orient both toward the row. Their mutual inner product is at least $2(111/200)-1=11/100$ by splitting off the common row direction. The unmodified height differences are at most $\|P-Q\|_{\op}=\rho(P,Q)$, by the two nonzero eigenvalues of the projector difference when $P\ne Q$. Clipping increases this bound by at most $256/255$. Decode by the midpoint of the range in each coordinate of the cell, using arbitrary values for an empty cell. Its worst error is at most
+\[
+              \frac{128}{255}\sqrt{1-(11/100)^2}<0.499.
+\]
+This finishes Theorem~\ref{th:messages}. The rank-one tensor parametrization does not imply that a low-dimensional real-valued measurement has a small message alphabet.
+
+\section{Verification and boundaries}
+All results are research claims for independent review. The component and loop theorems, the separate-optimization estimate and the tradeoffs in Section~\ref{sec:joint} have self-contained proofs. The large-$n$ planar chain estimates, the two metric incidence consequences and the finite coding lower bound use the explicitly identified upstream statements. The solution declarations at the cited commit include \texttt{OAI.BorsukNine.main\_theorem}, \texttt{OAI.WeakPinned.main} and \texttt{OAI.PlanarUnitDistances.main}. The separate development \cite{Xu} states the two-sided global bound in dimensions $d\ge3$. We have inspected these declarations without replaying the proofs. None of the transfers here has been formalized.
+
+The use of \cite{Unit} is confined to one inequality in Corollary~\ref{cor:pal}. A reported issue \cite{OS} concerns extending a genericity assertion on p.~46 to arbitrary coefficient fields. The argument here uses only its main theorem. The application over $K_0$ on p.~47 checks genericity separately by the transcendence-degree count (8.12).
+
+The companion checks exercise small instances and compute the integer certificate of Section~\ref{sec:code}. They do not prove any asymptotic statement. In particular, the worst-case loop bound does not force loops on every cloud, and the uniform chain bound imposes no lower bound on arbitrary homology-preserving replacements.
+
+\begin{thebibliography}{99}
+\small\raggedright\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+
+\bibitem{AK} \'{A}. J. Alonso and M. Kerber.
+\href{https://arxiv.org/abs/2612.35389v1}{\emph{Compressed and Approximate Degree-Rips Bifiltrations}}.
+arXiv 2612.35389v1, 2026.
+
+\bibitem{Behrend} F. A. Behrend.
+\href{https://doi.org/10.1073/pnas.32.12.331}{\emph{On sets of integers which contain no three terms in arithmetical progression}}.
+Proc. Natl. Acad. Sci. USA 32 (1946), 331--332.
+
+\bibitem{CCS} W. Chach\'olski, R. Corbet and A.-L. Sattelberger.
+\href{https://doi.org/10.1007/s41468-024-00169-6}{\emph{The shift-dimension of multipersistence modules}}.
+J. Appl. Comput. Topol. 8 (2024), 643--667. See also \href{https://arxiv.org/abs/2112.06509}{arXiv 2112.06509}.
+
+\bibitem{CRS} O. Chubet, S. Raghvendra and D. R. Sheehy.
+\href{https://arxiv.org/abs/2612.27430v1}{\emph{Combinatorial Sparsification of Vietoris-Rips Filtrations}}.
+arXiv 2612.27430v1, 2026.
+
+\bibitem{Corbet} R. Corbet.
+\href{https://psht-seminar.github.io/program.html}{\emph{A computational perspective on noise systems and stable rank}}.
+Persistence, Sheaves, and Homotopy Theory Online Seminar, 14 March 2023, abstract.
+
+\bibitem{Eleven} Erd\H{o}s Problem a Day.
+\href{https://erdosproblemaday.com/day/505-openai-borsuk-fails-in-dimension-nine-refereed}{\emph{Problem 505, verification and eleven-cell certificate}}, 20 October 2026.
+\href{https://github.com/pw/erdosproblemaday-verification/blob/main/505/borsuk-nine-refereed/cover/seatW_best_K11_s11_vp.json}{Numerical directions}, rounded here to hundredths and checked anew.
+
+\bibitem{Finite} G. Dam\'asdi.
+Comment on G. Kalai, \href{https://gilkalai.wordpress.com/2026/10/21/progress-on-borsuks-problem-and-answer-to-tyi-60/}{\emph{Progress on Borsuk's Problem and Answer to TYI 60}}, 21 October 2026.
+
+\bibitem{Goff} M. Goff.
+\href{https://doi.org/10.1007/s00454-010-9274-z}{\emph{Extremal Betti numbers of Vietoris--Rips complexes}}.
+Discrete Comput. Geom. 46 (2011), 132--155. Numbering as in \href{https://arxiv.org/abs/0910.0040}{arXiv 0910.0040}.
+
+\bibitem{McCabe} K. McCabe.
+\href{https://arxiv.org/abs/2607.06524v2}{\emph{Lower Bounds for Approximating the Vietoris-Rips Filtration}}.
+Preprint, arXiv 2607.06524v2, 2026.
+
+\bibitem{OP} A. Ophir and R. Pinchasi.
+\href{https://doi.org/10.1016/j.dam.2014.05.010}{\emph{Nearly equal distances in metric spaces}}.
+Discrete Appl. Math. 174 (2014), 122--127. See also Problem A of the 2012 manuscript.
+
+\bibitem{Stars} D. Roberts.
+\href{https://etd.auburn.edu/handle/10415/3193}{\emph{Stars and Hyperstars}}.
+Ph.D. dissertation, Auburn University, 2012, Chapter 2.
+
+\bibitem{Borsuk} OpenAI.
+\oai{A-nine-dimensional-counterexample-to-Borsuks-covering-assertion}{A nine-dimensional counterexample to Borsuk's covering assertion}. 23 September 2026, Theorem 1.1.
+
+\bibitem{Higher} OpenAI.
+\oai{The-higher-dimensional-Erdos-distinct-distances-conjecture}{The higher-dimensional Erd\H{o}s distinct-distances conjecture}. 23 September 2026, Theorem 1.1.
+
+\bibitem{Pin} OpenAI.
+\oai{The-weak-pinned-planar-distance-theorem}{The weak pinned planar distance theorem}. 23 September 2026, Theorem 1.1.
+
+\bibitem{Unit} OpenAI.
+\oai{A-power-saving-for-planar-unit-distances}{A power saving for planar unit distances}. 23 September 2026, Theorem 1.1.
+
+\bibitem{OS} OSVerify.
+\href{https://osverify.github.io/cases/planar-unit-distances.html}{\emph{A power saving for planar unit distances}}, Issue 01 and proposed correction for Section 8.2.
+
+\bibitem{Xu} Y. Xu.
+\href{https://github.com/cadamcat/distinct-distances-lean4/blob/1a5c79b9834ff8f4563ef94fa8046261aa8fddaf/DistinctDistances/Main.lean}{\emph{The higher-dimensional Erd\H{o}s distinct-distances bound, in Lean 4}}, 2026, declaration \texttt{DistinctDistances.jsp\_000900}.
+
+\end{thebibliography}
+\end{document}

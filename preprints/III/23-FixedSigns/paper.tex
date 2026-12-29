@@ -1,0 +1,896 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Signed rank measurements for multipersistence with erasures and noisy prefixes}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad SIGNED RANK MEASUREMENTS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Signed rank measurements for multipersistence\\with erasures and noisy prefixes\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\grid}{\mathcal{G}}
+\newcommand{\err}{\mathcal{E}}
+
+\begin{abstract}
+Let $D$ be the number of comparable pairs on a finite product of $d$ chains of length $n$. For sums of at most $s$ distinct box types with arbitrary multiplicities, the optimal number of fixed signed sums of ranks is of order $s\log(1+D)/\log(1+s)$ at a constant absolute noise radius. Even products of $2d$ endpoint signs attain this order. Uniform inverse Lipschitz control of rank tables costs order $s\log(eD/s)$. We give a sharp erasure profile for each number of sign factors and an exact formula for a typical fixed design. The proof handles dense rank differences by conditioning on a basis of rows with small integer values. A clipping argument gives the supremal Bernoulli erasure ratio $1/2$ in the strong restricted isometry question of Lu. We determine the first two terms of the relative separation near failure in a growing-dimension regime. For finite box sums the volume of rank disagreement controls the bottleneck distance to power $2d$ with sharp constant one. We also bound the sum of matching costs to power $2d$ by the integrated absolute rank difference. On thin staircase modules with noisy prefix observations, the worst fraction of ambiguous corners decreases polynomially for successive cyclic shifts and exponentially for arbitrary fixed signs, up to the unavoidable ambiguity in a single block.
+\end{abstract}
+
+\section{Which signed observations suffice?}
+
+Fix a field and write $[n]=\{1,\ldots,n\}$. On the coordinatewise ordered grid $[n]^d$ let
+\[
+ \grid=\{(x,y):x\le y\},\qquad D=|\grid|=\left(\frac{n(n+1)}2\right)^d,
+ \qquad R_M(x,y)=\rk M(x\le y).
+\]
+Throughout the box results $n\ge4$, $d\ge1$ is fixed, and $1\le s\le D$. A box module has one copy of the field on a closed grid box $[a,b]$, identity maps inside and zero elsewhere. Allow arbitrary finite multiplicities of at most $s$ distinct boxes, including the empty sum.
+
+A mask is a function $\grid\to\{-1,1\}$. One reading is the sum of all ranks weighted by one mask. It can be implemented by subtracting the ranks of two block diagonal maps. We charge one scalar for that result and make no claim that building those two maps is cheap. For $N$ masks let $A$ be their $N\times D$ matrix, without rescaling. The following factorizations specify which signs may be coupled.
+\[
+\begin{array}{lll}
+\toprule
+ \text{mask} & \text{number of factors }r & \text{one sign function on each of}\\
+\midrule
+ \text{unrestricted}&1&\grid\\
+ \text{intervals}&d& (x_j,y_j)\text{ with }x_j\le y_j\\
+ \text{endpoints}&2d& x_1,\ldots,x_d,y_1,\ldots,y_d\\
+\bottomrule
+\end{array}
+\]
+More generally, partition the $2d$ scalar coordinates into $r$ nonempty groups. Let $U_j$ be the projection of $\grid$ on group $j$ and $U=\prod_{j=1}^r U_j$. Extend rank tables by zero off $\grid$. A row is any product of $r$ signs, one from each group. With $u\in U$ its evaluation on an array $z$ is
+\begin{equation}\label{eq:eval}
+ F_i(z)=\sum_{u\in U}z_u\prod_{j=1}^r \xi_{ij}(u_j),\qquad 1\le i\le N .
+\end{equation}
+Rows need not be all combinations of a list of masks on each group. In the random construction all $\xi_{ij}(a)$ are independent uniform signs. Once selected they are held fixed for every input and error.
+
+\paragraph{Error convention.}
+Up to $e$ rows may be erased with positions known and up to $b$ further rows replaced arbitrarily with positions unknown. On the other rows the Euclidean norm of the additive error is at most $\eta\sqrt N$. In particular, normalizing every reading by $\sqrt N$ gives a total Euclidean budget $\eta$. The denominator always uses the original $N$. Write $t=\min(N,e+2b)$ and $\alpha=t/N$. Define the separation
+\begin{equation}\label{eq:sep}
+ \Delta_t^2=\min_{\substack{M\not\simeq M'\\ |I|\ge N-t}}
+ \frac1N\big\|(A(R_M-R_{M'}))_I\big\|_2^2 .
+\end{equation}
+All squared values before division by $N$ are nonnegative integers, so a minimum exists.
+
+\begin{theorem}[Fixed signs and the cost of stability]\label{thm:main}
+Put
+\[
+ \rho=\frac{s\log(1+D)}{\log(1+s)},\qquad
+ \lambda=s\log(eD/s),\qquad
+ H_r(\mu,\alpha)=\min\{1-\alpha,\ 4^r(\mu-\alpha)_+\}.
+\]
+Here $e$ in a logarithm is Euler's number. For every fixed $0<\varepsilon<2^{-r}$ the following hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item With $O_{d,\varepsilon}(\rho)$ rows, one fixed design gives
+$\Delta_t^2\ge H_r(2^{-r}-\varepsilon,\alpha)$ simultaneously for all $t$. Even exact noiseless identification by unrestricted deterministic adaptive sign masks requires $\Omega(\rho)$ rows.
+\item For $s\ge6^d$, every design has $\Delta_t^2\le H_r(2^{-r},\alpha)$. One can attain that entire upper curve exactly with $O_d(D\rho)$ rows. The same conclusions hold with the smaller sufficient thresholds $s\ge 2$, $s\ge 2^d$ and $s\ge(6^d+2^d)/2$ in the three displayed groupings respectively. When $s\ge2^r4^d$, attaining the maximum number of correctable erasures up to integer rounding requires $\Omega_d(D)$ rows.
+\item With $O_{d,\varepsilon}(\lambda)$ rows, one can guarantee for every rank difference $z$ and every $I$ as in~\eqref{eq:sep} that
+\[
+ N^{-1}\|(Az)_I\|_2^2
+ \ \ge\ 16^{-r}(2^{-r}-\varepsilon-\alpha)_+\,\|z\|_2^2 .
+\]
+Any fixed positive lower factor with $t=0$ requires $\Omega_d(\lambda)$ rows even with unrestricted signs, with the constant also depending on that factor.
+\end{enumerate}
+All designs admit deterministic finite search. At fixed $d,s$, both the row selection for (i) and decoding can be performed in polynomial bit time, as made precise in Theorem~\ref{thm:det}.
+\end{theorem}
+
+For example, on a square grid the supremum of admissible fractions $(e+2b)/N$ at positive separation is $1/2$ for unrestricted signs, $1/4$ for interval signs and $1/16$ for endpoint signs in the range of (ii). For endpoint signs the two branches of the exact curve meet at $1/17$. The guaranteed noise radius is one half of the square root of the curve, with a strict inequality. For $s$ of order $\sqrt D$, the two row counts differ by a factor of order $\log D$.
+
+\paragraph{Related work.}
+Rank inversion on rectangle sums is classical~\cite[Theorem 8]{BLO}, as is encoding an arbitrary rank invariant by signed rectangles~\cite{BOO}. The order $\rho$ has important antecedents in additive detection. Bshouty and Mazzawi~\cite[Theorem 1 and Lemma 9]{BM} use a split by the number of active slices to find sparse weighted hypergraphs. Their binary matrices recover sparse vectors of arbitrary weights~\cite{BM2}. Dai and Milenkovic~\cite{DM} study distances for sparse bounded integer combinations. Here sparsity is in a different basis from the measured signs. The rank array can be dense even for one box. The proof below works in unions of dictionary spans, allows unbounded multiplicities and gives a simultaneous Euclidean profile. The model also differs from the placements and scalar spectral values in the internal study~\cite{PTG}. The relative result is motivated by Lu's strong restricted isometry problem~\cite[Section 4]{Lu}. Deleting rows of frames and controlling the surviving empirical second moment have precedents in Gaussian frames~\cite{Wang} and the small-ball method~\cite[Section 2]{Mend}. We use the familiar symmetrization and contraction argument and isolate the dependence on the erasure fraction. Sections~\ref{sec:cyclic} and~\ref{sec:prefix} treat two additional restrictions using the two external theorems~\cite{Flat,Stein}.
+
+\section{Rank differences and indistinguishability}
+
+\begin{lemma}[Integer coordinates]\label{lem:zeta}
+The linear map $Z$ from box multiplicities $m$ to the rank table is invertible over $\Z$. Each column of $Z^{-1}$ has at most $4^d$ nonzero entries, all signs. Each integer rank array with support at most $k$ occurs as a difference of two rank tables of sums with at most $4^d k$ types apiece.
+\end{lemma}
+\begin{proof}
+One has
+\[
+ R_M(x,y)=\sum_{a\le x,\ b\ge y}m(a,b).
+\]
+Apply a backward difference in each birth variable and a forward difference, value minus next value, in each death variable. All exterior values are zero. For a comparable pair the shifted pairs remain comparable whenever inside the grid. The $2^{2d}$ terms give the inverse. Each input entry occurs in at most $2^{2d}$ output positions. Apply this inverse to the proposed difference and split its positive and negative parts. In particular rank tables determine these box sums up to isomorphism.
+\end{proof}
+
+\begin{lemma}[Adversarial radius]\label{lem:radius}
+Recovery for all allowed inputs with error at most $\eta$ is possible precisely when $2\eta<\Delta_t$.
+\end{lemma}
+\begin{proof}
+Two feasible explanations have at least $N-e-2b$ common noncorrupt rows. The triangle inequality on those rows gives the necessary separation for uniqueness. Conversely choose a minimizing pair in~\eqref{eq:sep} and omit exactly $t$ rows, enlarging the omitted set if needed. Erase up to $e$ of these and split the remaining omitted rows into two sets of size at most $b$. On each set report the true values of one explanation and allow the other to declare corruption. On the common rows report the midpoint. This gives a common transcript at $\Delta_t/2$.
+\end{proof}
+
+\begin{definition}[Pairs of coordinates]\label{def:pairs}
+In each $U_j$ choose different positions $a_j,c_j$ so that the Cartesian product of the pairs lies in $\grid$. Such choices exist by taking early births in $\{1,2\}$ and late deaths in $\{n-1,n\}$. For $\theta_j=\pm1$ form
+\[
+ w=\bigotimes_{j=1}^r(e_{a_j}+\theta_j e_{c_j}).
+\]
+Let $\mu(A)$ be the minimum over these choices and signs of $|\supp(Aw)|/N$. Let $\mu_s(A)$ be the minimum of $2^{-r}$ and the fractions obtained from $w$ that occur as allowed rank differences. This restriction is decidable by the signs of $Z^{-1}w$.
+\end{definition}
+
+For a fixed set of pairs each row is nonzero on exactly one of the $2^r$ arrays, with absolute value $2^r$. Thus $\mu(A)\le \lfloor N/2^r\rfloor/N$ and $\mu(A)\le\mu_s(A)$. When $s\ge2^r4^d$ all products are allowed by Lemma~\ref{lem:zeta}, hence $\mu_s(A)=\mu(A)$. For the upper bound it suffices to have one choice of pairs for which all orientations occur as rank differences.
+
+\begin{lemma}[Sufficient sparsity thresholds]\label{lem:pairs}
+Such a choice exists at $s\ge 6^d$ for every grouping, and under the three smaller bounds in Theorem~\ref{thm:main}(ii) for their respective groupings. In each case
+\begin{equation}\label{eq:upper}
+ \Delta_t^2\le H_r(\mu_s(A),\alpha).
+\end{equation}
+\end{lemma}
+\begin{proof}
+In every group choose the two positions taking each birth coordinate to $1,2$ and each death coordinate to $2,3$, respectively. All products are comparable and their inverse differences have support on boxes inside $[3]^d$, of which there are $6^d$. For unrestricted or interval masks use pairs of diagonal positions instead. The product is then supported on $2^r$ singletons.
+
+For endpoint masks use the first construction. In one parameter the inverse of
+$(e_1+\sigma e_2)\otimes(e_2+\tau e_3)$
+on $i\le j$ is $u_i v_j$ with $u=(1,\sigma-1,-\sigma)$ and $v=(-1,1-\tau,\tau)$. For the four choices $(+,+),(+,-),(-,+),(-,-)$ the numbers of positive and negative entries are $(1,2),(2,2),(2,2),(2,4)$. Tensoring across $d$ parameters gives at most $6^d$ total entries and an absolute difference of counts at most $2^d$, since both totals and signed counts multiply. Each sign therefore needs at most $(6^d+2^d)/2$ types.
+
+In all these cases the minimum over the $2^r$ feasible orientations is at most $2^{-r}$ by counting rows. Hence $\mu_s(A)$ is attained by an allowed product. Use that product with as many nonzero rows deleted as possible, and separately compare a single singleton to zero. These two tests give~\eqref{eq:upper}.
+\end{proof}
+
+The next section proves equality for an entire class of designs.
+
+\begin{remark}
+Without the box promise even all signed measurements can fail. On a square take dimensions $0,1,1,2$ in order from bottom to top. Send the middle spaces into equal lines in one module and independent lines in another. Their ranks agree, while the sums of incoming images have different dimensions. Conversely, among box sums with $s\ge4^d$, every fixed list of individual ranks must include all $D$ entries by Lemma~\ref{lem:zeta} applied to a missing coordinate.
+\end{remark}
+
+\section{Small integer readings on many rows}\label{sec:small}
+
+The proof uses a dichotomy between arrays which involve many positions on at least one axis and those living on a bounded set of positions per axis. For a tensor $x$ on a product of $h$ sets, a position on axis $j$ is active if the slice there is nonzero. The random variable $F(x)$ denotes one product-sign evaluation on these $h$ axes, as in~\eqref{eq:eval}.
+
+\begin{lemma}[The minimum support event]\label{lem:extreme}
+For $h\ge1$ and $x\ne0$ real,
+$\Prb(F(x)\ne0)\ge 2^{-h}$. Equality holds exactly for nonzero scalar multiples of products of signed pairs in Definition~\ref{def:pairs}, with the full product as the ambient set.
+\end{lemma}
+\begin{proof}
+For $m$ nonzero coefficients of a linear form in independent signs, any atom has probability at most
+\[
+ 2^{-m}\binom{m}{\lfloor m/2\rfloor}\le C/\sqrt m .
+\]
+Indeed, absorb coefficient signs, then the subsets giving a fixed sum form an antichain. A uniformly permuted maximal chain meets that antichain at most once, proving the binomial bound. The last estimate follows from Stirling's bounds. For $m\ge3$ the probability is at most $3/8$. Thus a zero atom of size $1/2$ requires two equal absolute coefficients.
+
+Condition on all but one axis. Each active slice has a nonzero evaluation on at least $2^{-(h-1)}$ of the sign patterns by induction. On the union of these events the conditional probability of nonvanishing is at least $1/2$. Equality requires every active slice event to coincide with the union and attain its minimum probability. It also requires precisely two active slices and equality of the absolute values on that event. By induction both slices are products of signed pairs up to scaling. Their nonvanishing events are products of equations of the form $\xi(a)\xi(c)=\theta$. Two such events coincide only when the unordered pair and sign coincide on each axis, by varying individual signs. The slices therefore agree up to a sign. Conversely the indicated products attain equality.
+\end{proof}
+
+\begin{lemma}[Divisibility of small arrays]\label{lem:parity}
+Let $x$ be a nonzero integer tensor of order $r$ with at least one odd entry. For some $0\le h\le r$ every $F(x)$ is divisible by $2^h$ and the probability that $F(x)/2^h$ is odd is at least $2^{-h}$. When $h=0$ every reading is odd.
+\end{lemma}
+\begin{proof}
+Substitute $\xi=1-2b$ with independent uniform bits. This gives a multilinear polynomial with integer coefficients, each coefficient of degree $j$ divisible by $2^j$. Some degree-$r$ coefficient is $2^r$ times an odd number. Take $h$ to be the minimum power-of-two valuation of its nonzero coefficients. After division by $2^h$ and reduction modulo two we have a nonzero multilinear polynomial of degree at most $h$. Fix all variables outside a highest-degree monomial. Its coefficient stays one. At least one assignment to the remaining variables gives one, by uniqueness of multilinear representation on the Boolean cube, or by summing the values modulo two. This proves the bound.
+\end{proof}
+
+\begin{theorem}[A finite formula]\label{thm:profile}
+For a sufficiently large constant $C_d$ suppose that
+\[
+ N\ge C_d\left(\frac{s}{\log(1+s)}+\varepsilon^{-2}\right)\log(1+D),
+ \qquad 0<\varepsilon<2^{-r}.
+\]
+With probability at least $1-(1+D)^{-3}$ the random product-sign design has $\mu(A)\ge2^{-r}-\varepsilon$ and, simultaneously for all $t$,
+\[
+ \Delta_t^2\ge H_r(\mu_s(A),t/N).
+\]
+This is equality under the sufficient thresholds in Lemma~\ref{lem:pairs}.
+\end{theorem}
+
+\begin{proof}
+Let $k=\min(2s,D)$. All rank differences lie in the union of spans of $k$ columns of $Z$ padded by zero on $U\setminus\grid$. Put $Q=|U|\le n^{2d}\le D^2$. On any subset of the axes we also use the dictionary obtained by fixing all other positions in those columns. A slice of a vector in one span thus belongs to the corresponding span of slices. No assumption of sparse rank entries is made.
+
+Choose a small constant $\nu>0$ depending only on $r$, with $\nu<2^{-r-3}$. For $1\le h<r$ we may and do require
+\begin{equation}\label{eq:slack}
+ 4^h(2^{-h}-\nu-\alpha)
+ \ \ge\ H_r(2^{-r},\alpha)
+ \qquad(0\le\alpha\le2^{-r}).
+\end{equation}
+Indeed at $\nu=0$ the smallest slack is at $\alpha=1/(2^r+1)$ and equals $(2^h-1)(2^r-2^h)/(2^r+1)>0$. Fix a sufficiently large integer $L=L(r)$ as specified below.
+
+\paragraph{Few active positions.}
+For every subset of axes and every choice of at most $L$ active positions on each, require that the empirical frequency of every event on the corresponding signs differ from its population probability by at most
+\[
+ \nu'=\min(\nu,2^{-rL-1}).
+\]
+There are at most $C_{r,L}(1+Q)^{rL}$ such tests since each event concerns at most $rL$ bits. Hoeffding's inequality and a union bound suffice at $N\ge C_r\log(1+D)$. In particular, every nonzero array on $h$ such axes has empirical nonvanishing frequency at least $2^{-h}-\nu$ by Lemma~\ref{lem:extreme}. Unless it is an equality case of that lemma, its frequency is at least $2^{-h}$, since the population probabilities are multiples of $2^{-rL}$. Separately, the events in Definition~\ref{def:pairs} number at most $2^r Q^2$ and have probability $2^{-r}$. They give the stated bound on $\mu(A)$ using $N\ge C_r\varepsilon^{-2}\log(1+D)$.
+
+\paragraph{Many active positions.}
+We show by induction over $h$ that on any set of $h$ axes, every nonzero integer array $x$ in one of the sliced spans has at least $(2^{-h}-\nu)N$ nonzero readings. For $h=0$ each is the same nonzero scalar. The preceding argument covers small active sets. If some axis $j$ has $m>L$ active positions, we will in fact have
+\begin{equation}\label{eq:rich}
+ \#\{i:|F_i(x)|\ge 2^r\}\ \ge\ 2^{-h}N.
+\end{equation}
+Here and until the end of the induction $F_i$ uses only the $h$ axes in question.
+
+Condition on the signs of the $h-1$ other axes for which the previous assertion on those axes holds. This conditions on no sign of axis $j$. Write $F_i(x)=\langle \xi_{ij},y_i(x)\rangle$, where each component of $y_i$ evaluates one slice. Set $\tau=2^{-r-3}$. The sum of $|\supp y_i(x)|$ over rows is at least $(2^{1-h}-\nu)mN$ by induction. At least $(2^{1-h}-\nu-\tau)N$ rows therefore have $|\supp y_i(x)|\ge\tau m$. If~\eqref{eq:rich} fails, at least $(2^{-h}-\nu-\tau)N$ rows have both this support size and $|F_i(x)|<2^r$.
+
+\paragraph{A basis selected among all small readings.}
+First assume $m\ge k^{1/(2r)}$. Fix one sliced span $W$, of dimension at most $k$. Although the coefficients of $x$ are unbounded, we can count the possible obstructions as follows. If some $x\in W\cap\Z^{U'}$ violates~\eqref{eq:rich}, where $U'$ is the product of the retained axes, take a set $B$ of at most $k$ rows spanning the restrictions to $W$ of \emph{all} rows with $|F_i(x)|<2^r$. Choose this basis among those rows. For the union bound, enumerate $B$ and the integer values on $B$, each of absolute value less than $2^r$. Expose the remaining signs on these basis rows only. For this record select a representative $x'$ in $W$ with integer entries, the prescribed values and at least $\max(L,k^{1/(2r)})$ active positions on $j$, if one exists. Use a fixed enumeration independent of the unexposed signs.
+
+Every originally small reading remains small on the representative because its restriction belongs to the chosen span. The rows with large support may change. Nevertheless $x'$ still violates~\eqref{eq:rich}, so applying the support count anew gives at least $(2^{-h}-\nu-\tau)N-|B|$ large-support, small-value rows off $B$. This is why the basis used all small readings.
+
+For a fixed record the supports for $x'$ are determined before the other signs of axis $j$ are exposed. On a row of support size at least $\tau m'$ for $m'$ active positions of $x'$, the antichain bound in Lemma~\ref{lem:extreme} shows that
+\[
+ \Prb\big(|F_i(x')|<2^r\big)\le C_r/\sqrt{m'}.
+\]
+The components of $y_i(x')$ are integers, so we sum only over the fewer than $2^{r+1}$ possible values. The unexposed rows are independent. For $k\le\tau N$ a union bound for the basis, recorded values and exceptional rows costs at most
+\[
+ 4^N\, 2^{(r+1)k}
+ \left(\frac{C_r}{\sqrt{\max(L,k^{1/(2r)})}}\right)^{\tau N}.
+\]
+Taking $L$ sufficiently large bounds this by $\exp(-c_r N\log(1+k))$, using $\max(L,k^{1/(2r)})\ge L^{1/2}k^{1/(4r)}$. There are at most $2^r r Q\binom Dk$ choices of axes, positions and spans. The claimed size of $N$ absorbs this cost.
+
+\paragraph{Intermediate supports.}
+It remains to cover arrays whose largest number of active positions is strictly between $L$ and $k^{1/(2r)}$. Their support size is at most $\sqrt{k}$. Use the same basis argument with $W$ the coordinate span of the support, and require just $m'\ge L$ of the representative. Every needed slice still has support at most $\sqrt k$. Formally, at every induction level we include all coordinate spans of size at most $\lfloor\sqrt k\rfloor$ in the family under consideration. For such spans the preceding argument with $m'\ge L$ covers \emph{all} large active sets at a cost $\exp(-c_r N)$ per span. There are at most $C_r(1+Q)^{1+\sqrt k}$ choices. This is affordable since $\log(1+k)\le\sqrt k$. This also justifies the use of the inductive assertion for the representatives in these coordinate spans.
+
+These estimates apply to each choice of the last axis conditioned only on success on the other axes. A union bound over the finitely many induction steps, with $C_d$ increased, makes total failure probability at most $(1+D)^{-3}$. This completes the induction.
+
+\paragraph{Euclidean separation.}
+Take an integer rank difference. If any axis has more than $L$ active positions, the induction gives~\eqref{eq:rich} with $h=r$, hence squared separation at least $4^r(2^{-r}-\alpha)_+$. Otherwise divide out any common power of two, which can only decrease the separation, and use Lemma~\ref{lem:parity}. For $h=0$ all readings have magnitude at least one. For $0<h<r$, the empirical parity event has frequency at least $2^{-h}-\nu$ and~\eqref{eq:slack} applies. If $h=r$, all nonzero readings have magnitude at least $2^r$. Their frequency is at least $2^{-r}$ except for multiples of signed pair products, where it is at least $\mu_s(A)$. Indeed the support must lie in $\grid$ because the array was padded by zero, and if an integer multiple of such a product is realizable then so is the product itself. Scaling does not increase the numbers of positive and negative entries of its inverse. This proves the desired bound. Equation~\eqref{eq:upper} gives equality in the stated range.
+\end{proof}
+
+\section{Balancing pairs, query lower bounds and decoding}\label{sec:counts}
+
+\begin{proposition}[Exact balance]\label{prop:balance}
+Under the thresholds in Lemma~\ref{lem:pairs}, a design with $\Delta_t^2=H_r(2^{-r},t/N)$ simultaneously for all $t$ exists with $N=O_d(D\rho)$.
+\end{proposition}
+\begin{proof}
+On group $j$ take $|U_j|$ columns of a Walsh matrix of order $p_j$, the least power of two at least $|U_j|$. Its entries are signs $(-1)^{a\cdot c}$ indexed by binary vectors, so distinct columns agree on exactly half the rows. For each tuple of Walsh rows multiply each mask of a base design by these signs in the respective groups. Concatenate all resulting designs. Each base row is thereby repeated with every combination of multipliers. On the product of any $r$ pairs each of the $2^r$ sign relations now occurs equally often.
+
+There are $P=\prod p_j\le 2^r n^{2d}\le 2^{r+d}D$ tuples. For a random base design with $O_d(\rho)$ rows, each fixed multiplied design has the distribution in the proof of Theorem~\ref{thm:profile}. By a union bound the construction can ensure all the good events there simultaneously, increasing the constant to absorb $P$. In each component design every difference other than a scalar multiple of a signed pair product has the lower bound $H_r(2^{-r},\alpha)$ by the proof. More precisely, the same alternative applies in every component, determined by the active sets and the valuation of the input. The frequency bound for that alternative therefore holds for the concatenation. For pair products use exact balance. Now apply~\eqref{eq:upper}.
+\end{proof}
+
+\begin{proposition}[Cost of approaching the last erasure]\label{prop:welch}
+Suppose $s\ge2^r4^d$ and $\mu(A)\ge2^{-r}-\gamma$. Then for $K=\lfloor n/2\rfloor^{2d}$,
+\[
+ N\ge\frac{K}{1+(K-1)4^r\gamma^2}.
+\]
+If the design identifies all inputs without noise after any $\lfloor N/2^r\rfloor-1$ erasures, with $\lfloor N/2^r\rfloor\ge1$, then $N=\Omega_d(D)$.
+\end{proposition}
+\begin{proof}
+Use the $K$ rank coordinates with early births and late deaths, each ranging over disjoint halves of a chain. They form a product in every grouping. Any two different such columns can be included in a product of pairs, completing a repeated position by any other position in its group. Each cell of the $2^r$ relations has mass at least $2^{-r}-\gamma$. The pointwise product of the two columns is a nontrivial sign character of the relations. Its mean in absolute value is at most $2^r\gamma$ by subtracting the common mass. The Gram matrix of the $K$ columns divided by $\sqrt N$ has trace $K$, rank at most $N$ and squared Frobenius norm at most $K+K(K-1)4^r\gamma^2$. Cauchy--Schwarz on its eigenvalues gives the bound.
+
+For the asserted erasures, each cell contains at least $\lfloor N/2^r\rfloor$ rows, so use $\gamma=1/N$. As $n$ increases, $N$ tends to infinity since the $n^d$ different singleton boxes must have distinct sign columns. The inequality $K\le N+4^r(K-1)/N$ now gives the conclusion, since $K=\Omega_d(D)$.
+\end{proof}
+
+\begin{proposition}[Number of absolute measurements]\label{prop:lower}
+Even without noise or erasures, deterministic sign queries identifying all allowed modules, possibly chosen adaptively, require $N=\Omega(\rho)$.
+\end{proposition}
+\begin{proof}
+First fix any $s$ types with multiplicities in $\{0,\ldots,B\}$. Each reading is an integer of magnitude at most $sDB$, so a depth-$N$ decision tree has at most $(2sDB+1)^N$ transcripts. Comparing with $(B+1)^s$ and letting $B$ tend to infinity gives $N\ge s$. For $s\ge D^{1/4}$ this already suffices. For smaller $s$, choose $s$ distinct singletons of multiplicity one among $n^d\ge\sqrt D$. Each sign reading has at most $s+1$ possible values, so
+\[
+ (s+1)^N\ge\binom{n^d}{s}\ge(n^d/s)^s\ge D^{s/4}.
+\]
+\end{proof}
+
+\subsection{Deterministic construction and decoding}
+
+The optimal row counts in Theorem~\ref{thm:main} admit finite exhaustive search. A direct construction at a larger count gives a useful algorithm when $s$ is small.
+
+\begin{theorem}[A polynomial algorithm at fixed sparsity]\label{thm:det}
+For rational $0<\varepsilon<2^{-r}$ there is a deterministic construction of
+$O_d(\varepsilon^{-2}s\log(eD/s))$ rows with
+$\Delta_t^2\ge H_r(2^{-r}-\varepsilon,t/N)$ simultaneously for all $t$. Its bit cost is polynomial in $D,\varepsilon^{-1}$ and the bit length of $\varepsilon$ at fixed $d,s$. For \emph{any} design with $2\eta<\Delta_t$, decoding promised rational data takes polynomial bit time in $D,N$ and the reading length at fixed $s$.
+\end{theorem}
+\begin{proof}
+Enumerate all coefficient vectors modulo $2^{r+1}$ supported on at most $k=\min(2s,D)$ box types with at least one odd coefficient. There are $M\le\binom Dk 2^{(r+1)k}$ of these. For each, form the rank array modulo $2^{r+1}$. It has some odd entry by the integral inverse of $Z$. As in Lemma~\ref{lem:parity}, extract the largest power $2^h$ dividing the coefficients of the reading polynomial and reduce the quotient modulo two to obtain a nonzero multilinear polynomial $P$ of degree at most $h$. The polynomial is independent of the chosen integer lifts. Evaluations equal to one certify magnitude at least $2^h$ for the reading of every lift. The case $h=0$ needs no tests.
+
+For every other $P$ require $b_P=\lceil(2^{-h}-\varepsilon)N\rceil$ successful rows. Independent trials with success probability $p_P=2^{-h}$ have failure probability at most $\exp(-2\varepsilon^2N)$, by Hoeffding's inequality. Take, for example, $N=\lceil\varepsilon^{-2}\lceil\log_2(2M)\rceil\rceil$. We next implement this bound without sampling.
+
+For a partially assigned row restrict each Boolean polynomial to its unassigned variables, obtaining $Q$. Give a zero polynomial weight zero and every other polynomial weight $w(Q)=2^{-\deg Q}$. The mean weight after either assignment to one bit is at least the current weight. Indeed if both restrictions survive neither degree increases. If one vanishes then the other has degree at most $\deg Q-1$, by factoring off that bit or its complement. At a completed row the weight is the actual success indicator.
+
+For each $P$ keep the probability of fewer than $b_P$ total successes in the following auxiliary experiment. Use the actual completed rows, a Bernoulli trial of parameter $w(Q)$ for the current row and independent trials of parameter $p_P$ for untouched rows. This probability is affine and decreasing in the current parameter. Choose each bit to minimize the sum over $P$ of these probabilities. Its value never increases, including when an untouched row is started, since $w(P)\ge p_P$. Initially the sum is less than one. At termination it is exactly the integer count of failed tests. All binomial tails use rational arithmetic with polynomial bit lengths. The reading polynomial expands into at most $2^rD$ terms before collection, and restrictions do not increase this number.
+
+For a true nonzero difference, divide out common powers of two in the multiplicities and reduce modulo $2^{r+1}$. The tests apply. The case $h=0$ gives $1-\alpha$ and $h=r$ gives the second branch of the claimed lower bound. If $0<h<r$ and $\alpha+\varepsilon\le2^{-r}$ then $4^h(2^{-h}-\varepsilon-\alpha)\ge2^{h-1}\ge1$. This proves the separation and the construction cost.
+
+For decoding, enumerate each set of $j\le s$ box types. On every $j$ nonerased rows giving an invertible minor of $AZ$ on this support, solve the square system using the received readings. The true support has such a minor among uncorrupted rows. Otherwise an integer dependence there would split into two admissible multiplicity vectors contradicting $\Delta_t>0$. As entries have magnitude at most $D$, the absolute row sums of the inverse minor are at most $j! D^{j-1}$ by cofactors. Thus the true coefficient vector lies within $\eta\sqrt N\, j!D^{j-1}$ in maximum norm of at least one computed center. Enumerate nonnegative integers in these intervals, using $\eta<1/2$ to enlarge the radius to an integer bound independent of the center. For each candidate, including zero, omit the $b$ largest squared residuals on nonerased rows. Return a minimizer of the remaining sum. No numerical comparison with the noise radius is needed. Lemma~\ref{lem:radius} gives uniqueness on promised data and the enumeration has polynomial size at fixed $s$.
+\end{proof}
+
+\begin{example}[A deterministic $4$ by $4$ design]
+On a square grid of side four use one unrestricted sign function per reading. Allow one box type of arbitrary multiplicity. There are $100$ possible types and $100$ rank coordinates. The program \texttt{construct.py} enumerates the primitive residues of differences of two types modulo four. Omitting the automatic odd case and merging identical tests leaves $3729$ affine Boolean polynomials. At $N=44$,
+\[
+ 3729\sum_{j=0}^{10}\binom{44}j <2^{44}.
+\]
+The proof therefore gives at least $11$ successes for each test using exact binomial tails. With two erasures and two unknown corruptions the squared separation is at least $1-4\cdot 6/44=5/11$. In particular $\eta=1/4$ is safe. The program constructs the masks, checks the residue counts directly and tests $300$ transcripts, including multiplicity $10^{80}+123$. This example makes no optimality claim for $44$.
+\end{example}
+
+\paragraph{Search at the smaller count.}
+At a positive target in Theorem~\ref{thm:main}(i) one can enumerate designs, first requiring independence of any $\min(2s,D)$ columns of $AZ$ on every set of $N-t$ rows. The support proof in Theorem~\ref{thm:profile} gives this stronger property using the bound on $\mu(A)$ for all products since nontrivial kernels on rational spans contain integer relations. The same reasoning applies to exact balance. Use nonsingular minors as above, now centered at zero, to bound the coefficients of every difference shorter than the target. Enumerate them and check whether each sign uses at most $s$ types. Zero target bounds require no test. Increase $N$ until success, using rational slack if needed. We claim no polynomial construction cost for the smaller count when $s$ grows.
+
+\section{Relative stability and the Bernoulli erasure question}\label{sec:relative}
+
+In this section $X$ is the random row of~\eqref{eq:eval} as a vector, so $F(z)=\langle X,z\rangle$. Distinct coordinates of $X$ are uncorrelated and $\E XX^\top=I$, even when the entries within a row are dependent. For $u>0$ define $\phi_u(a)=\min(a^2,u)$.
+
+\begin{lemma}[Clipping]\label{lem:clip}
+For every unit vector $z$ on the product, $\E\phi_{16^{-r}}(F(z))\ge 16^{-r}2^{-r}$.
+\end{lemma}
+\begin{proof}
+For a scalar Rademacher sum $Y=\sum a_i\xi_i$ of variance one, $\Prb(|Y|\ge1/4)\ge1/2$. In fact, condition on all but one sign if some $|a_i|\ge1/4$. Otherwise for $|t|\le2\pi$ its characteristic function has modulus at most $e^{-t^2/2}$ since $|\cos v|\le e^{-v^2/2}$ for $|v|\le\pi/2$. Therefore
+\[
+ \frac8{\pi^2}\Prb(|Y|\le1/4)
+ \ \le\ \E\left(\frac{\sin\pi Y}{\pi Y}\right)^2
+ =\int_{-1}^1(1-|v|)\E e^{2\pi \mathrm{i}vY}\,dv
+ \ \le\ \frac{1}{\sqrt{2\pi}} .
+\]
+The right side is strictly below $4/\pi^2$. The fraction at zero is interpreted by continuity. The stronger threshold $1/\sqrt7$ is known~\cite[Theorem 1.1]{HP}. We use the elementary estimate to keep the proof independent.
+
+Write $a=1/16$. For a single contraction with values in any Euclidean space and input tensor $z$, the expected squared norm clipped at $a\|z\|^2$ is at least $a\|z\|^2/2$. To see this, take the weighted average of the scalar inequalities for the output coordinates normalized by their individual standard deviations. Use the squared deviations divided by $\|z\|^2$ as weights and concavity of $v\mapsto\min(v,a)$ for $v\ge0$. With any clipping level $u$ the same lower bound becomes $\min(u,a\|z\|^2)/2$, by monotonicity for higher levels and proportional scaling for lower ones. Condition successively on all but the last remaining contraction. At each step extract $a/2$ and replace the threshold by $u/a$. This gives the assertion.
+\end{proof}
+
+\begin{lemma}[Uniform empirical lower bound]\label{lem:uniform}
+Let a family of $J$ subspaces have dimensions at most $k$. For $u>0$ fixed and $0<\zeta<1$, with probability at least $1-\zeta$ the following holds on all their unit vectors,
+\[
+ N^{-1}\sum_i\phi_u(F_i(z))
+ \ \ge\ \E\phi_u(F(z))-4\sqrt{uk/N}
+      -u\sqrt{\log(J/\zeta)/(2N)}.
+\]
+\end{lemma}
+\begin{proof}
+For each subspace $V$ take the supremum of the deficit over its unit ball. Replace the expectation in that deficit by an independent sample and take the supremum inside the new expectation. Swap each pair of samples independently with probability $1/2$. Splitting the difference gives the expected supremum bound
+\[
+ \frac2N\,\E\sup_{z\in V,\ \|z\|\le1}\sum_i \epsilon_i\phi_u(F_i(z))
+ \le\frac{4\sqrt u}{N}\,\E\left\|\sum_i\epsilon_i P_V X_i\right\|_2
+ \le 4\sqrt{uk/N},
+\]
+where $P_V$ denotes orthogonal projection and the extra signs are independent. For the first inequality, replacing a Lipschitz function in one signed term by its Lipschitz constant times the argument can only increase the expected supremum. Average over that sign first. The two suprema combine into a supremum over a pair of vectors, with the difference of function values bounded by the Lipschitz constant times the absolute difference of arguments. Interchanging the pair removes the absolute value. Iterate with constant $2\sqrt u$. The final inequality follows by squaring and using isotropy. Changing one row changes the deficit supremum by at most $u/N$. Apply the bounded differences inequality and a union bound over $V$.
+\end{proof}
+
+For rank differences use $k=\min(2s,D)$ and $J=\binom Dk$. Thus $k+\log J=O(\lambda)$. The two lemmas at $u=16^{-r}$ give, for $N\ge C_r\varepsilon^{-2}(\lambda+\log(1/\zeta))$, an empirical lower bound $16^{-r}(2^{-r}-\varepsilon)$. Erasing $t$ rows costs at most $16^{-r}\alpha$. Homogeneity gives Theorem~\ref{thm:main}(iii). The stronger property on these subspaces has a finite certificate for rational target constants, by testing the positive semidefiniteness of finitely many differences of Gram matrices. If two explanations fit a transcript with budget $\eta$, their rank distance is at most
+\[
+ \frac{2\cdot 4^r\eta}{\sqrt{2^{-r}-\varepsilon-\alpha}}
+ \qquad (\alpha<2^{-r}-\varepsilon).
+\]
+The Euclidean error on multiplicities is at most a further $4^d$ times this bound by the difference operators of Lemma~\ref{lem:zeta}. This does not assert interleaving stability from perturbing the filtration.
+
+\begin{proposition}[Cost of a relative lower bound]\label{prop:relative}
+If $\|Az\|_2/\sqrt N\ge c\|z\|_2$ for all allowed rank differences, $c>0$, then $N\ge c'_d(c)\lambda$.
+\end{proposition}
+\begin{proof}
+Put $k=\lfloor s/(32\cdot4^d)\rfloor$. For $k=0$ the $n^d$ normalized singleton columns have norm one and mutual distances at least $c\sqrt2$. Packing balls of half this radius in their Euclidean space gives $N=\Omega_c(\log D)$, sufficient in this case.
+
+Otherwise take a family of $k$-subsets of $\grid$ with pairwise symmetric differences at least $k/2$. Greedy selection supplies at least
+\[
+ \binom Dk\left(2^k(4eD/k)^{k/4}\right)^{-1}
+ \ \ge\ \exp(c_0 k\log(eD/k))
+\]
+sets for an absolute $c_0>0$, since $D/k\ge128$. Indeed the discarded choices change at most $\lfloor k/4\rfloor$ positions, and $\sum_{j\le k/4}\binom Dj\le(4eD/k)^{k/4}$. For each chosen support select a vector of signs there with normalized image of norm at most $\sqrt k$, possible by averaging squared norms of independent sign choices. Every pairwise difference is an allowed rank difference by Lemma~\ref{lem:zeta}. The images are therefore separated by $c\sqrt{k/2}$. The same volume comparison gives the claim.
+\end{proof}
+
+\begin{corollary}[Lu's question in the fixed-fraction regime]\label{cor:lu}
+For $2\le k\le q$, let $B$ be an $N\times q$ independent uniform sign matrix. Fix $0\le\beta<1/2$ and put $\delta=1/2-\beta$. There are absolute constants $C,c>0$ such that for $N\ge C\delta^{-2} k\log(eq/k)$, with probability at least $1-2\exp(-c\delta^2 N)$,
+\[
+ \frac{\delta}{32}\|z\|^2
+ \ \le\ N^{-1}\|(Bz)_I\|^2
+ \ \le\ \frac32\|z\|^2
+\]
+for every real $k$-sparse $z$ and every $I$ with $|I^c|\le\beta N$. The upper factor can be taken to be $1+\delta$. Replacing the denominator $N$ by $|I|$ preserves the lower bound and gives upper factor $(1+\delta)/(1/2+\delta)<2$. At $\beta=1/2$ no such positive lower factor is possible for any sign matrix. Thus the supremum asked for in~\cite[Definition 1.3, Theorem 3.6 and Section 4]{Lu} is $1/2$, with levels allowed to depend on the fixed erasure fraction.
+\end{corollary}
+\begin{proof}
+Use the preceding two lemmas for $r=1$, $\varepsilon=\delta/2$ and the $\binom qk$ coordinate subspaces. For the upper bound no deletion need be considered. On a fixed unit vector the one-row sum $Y$ satisfies $\E e^{vY}\le e^{v^2/2}$ by the product of hyperbolic cosines. Averaging this inequality at $v=\sqrt{2t}\,g$ for a standard Gaussian $g$ gives $\E e^{tY^2}\le(1-2t)^{-1/2}$ for $0<t<1/2$. Also $\E e^{-tY^2}\le1-t+3t^2/2$, since $\E Y^4\le3$ by expansion. Thus $\log\E e^{t(Y^2-1)}\le C_0 t^2$ for $|t|\le1/4$. Exponential Markov with $|t|$ a small absolute multiple of $\delta$ bounds the probability of empirical mean square deviating from one by more than $\delta/2$ by $2\exp(-c_1\delta^2 N)$. A $1/4$-net of each unit sphere has at most $9^k$ elements by volume comparison. For the normalized Gram matrix minus the identity on one support, say $G$, the net maximum of $|v^\top Gv|$ bounds its operator norm up to factor two. Indeed replacing a maximizing unit vector by a net point costs at most $\|G\|_{\op}/2$. A union bound over supports proves the stated estimates. Finally one of $e_1+e_2$ and $e_1-e_2$ vanishes on at least half the rows.
+\end{proof}
+
+This answers the threshold question in the stated preprint formulation. Neither priority nor an optimal dependence of the row count on $\delta$ follows. The lower factor cannot stay fixed as $\beta$ approaches $1/2$.
+
+
+\section{The relative constant close to failure}\label{sec:critical}
+
+The threshold has a sharper quantitative form. In this section put
+\[
+ p=2^{-r},\quad a=p^{-1/2},\quad \beta=p-\delta,\quad
+ L=\log(1/\delta),\quad H=(2L/r)^{r/2},\qquad
+ \Theta_r(\delta)=a^2\delta-\frac{a^2}{1-p}\delta^2 H^2 ,
+\]
+using natural logarithms. Define the squared relative separation of a nonzero real input $x$ by
+\[
+ \theta_A(x)=\min_{|I^c|\le\beta N}
+ \frac{\|(Ax)_I\|_2^2}{N\|x\|_2^2}.
+\]
+The first term of $\Theta_r$ comes from a single signed pair product. A small perturbation on disjoint coordinates gives the second term.
+
+\begin{theorem}[Second-order estimate]\label{thm:critical}
+For all sufficiently small $\delta>0$ depending on $r$ the following hold, with constants depending only on $r$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Using all equally weighted product-sign rows gives, on every nonzero real input $x$,
+\[
+ \theta_A(x)\ge \Theta_r(\delta)-C_r\delta^2 L^{r-1}.
+\]
+On all nonzero box rank differences the same lower estimate holds for random rows with probability at least $1-\zeta$ when
+$N\ge C_r\delta^{-4}(\lambda+\log(1/(\zeta\delta)))$.
+\item Put $m=\lceil1/\delta\rceil$. Suppose that the coordinate set contains a product with $m+2$ positions in each group and $N\ge1/\delta$. For \emph{every} product-sign design some real $x\ne0$ on at most $2^r+m^r$ positions of this product satisfies
+\[
+ \theta_A(x)\le \Theta_r(\delta)+C_r\delta^2 L^{r-1}\log L+a^2/N .
+\]
+The same upper bound holds for the infimum on nonzero rank differences if $s\ge4^d(2^r+m^r)$.
+\end{enumerate}
+\end{theorem}
+
+Thus the first two terms agree when the support and dimension meet (ii) and $N^{-1}=o(\delta^2 L^r)$ with sufficiently many rows for (i). For $r=1$ they are $2\delta-8\delta^2\log(1/\delta)$. For ordinary $k$-sparse signals replace $\lambda$ in (i) by $k\log(eq/k)$ on $q$ coordinates and require $k\ge m+2$ for (ii). The upper norm bound in Corollary~\ref{cor:lu} applies in that case. For $r>1$ the random lower estimate alone carries no simultaneous upper norm assertion. The complete product design is isotropic.
+
+\begin{lemma}[Stability of the smallest support]\label{lem:stable}
+Let $x_n$ be real unit tensors of fixed order $r$ on possibly varying finite products. If
+\[
+ \Prb\{|F(x_n)|>\epsilon_n\}\le 2^{-r}+o(1),\qquad \epsilon_n\to0^+,
+\]
+then $x_n$ approaches the set of unit multiples of signed pair products in Euclidean norm.
+\end{lemma}
+\begin{proof}
+For $r=1$ sort the absolute coefficients decreasingly, pad by zeros and pass to a pointwise convergent subsequence with limit $(b_j)_{j\ge1}$. The sums converge in distribution to
+\[
+ \sum_{j\ge1} b_j\xi_j+\left(1-\sum b_j^2\right)^{1/2}g
+\]
+with independent signs and standard normal $g$. Indeed the infinite series converges in mean square. For fixed frequency $t$, after the first $m$ factors in the characteristic function, the expansion $\log\cos u=-u^2/2+O(u^4)$ gives tail error $O_t(1/m)$ in the logarithm since each remaining coefficient is at most $1/\sqrt{m+1}$. First pass to the limit on the first $m$ terms, then let $m$ grow. The characteristic function continuity theorem gives the assertion.
+
+By applying weak convergence to fixed closed intervals about zero and shrinking them, the limit has an atom of mass at least $1/2$ at zero. Thus the normal part vanishes. Three nonzero coefficients would bound every atom by $3/8$ by conditioning on all others. Exactly two equal absolute coefficients are necessary. They exhaust the squared norm, proving the claim by the subsequence criterion.
+
+For the induction, contract all but the first axis to obtain a random vector $Y$. Conditional on this vector the one-axis bound of Lemma~\ref{lem:clip} gives
+\[
+ \Prb(E)\le 2^{1-r}+o(1),\qquad E=\{\|Y\|>4\epsilon_n\}.
+\]
+Write the nonzero first-axis slices as $\sigma_j z_j$ with $\sigma_j>0$ and $\|z_j\|=1$. Then
+\[
+ \sum_j\sigma_j^2\,\E[\one_{E^c}|F(z_j)|^2]\le16\epsilon_n^2,\qquad
+ \sum_j\sigma_j^2=1.
+\]
+Discard slices with conditional contribution $\E[\one_{E^c}|F(z_j)|^2]>\epsilon_n$. Their total weight tends to zero. For each remaining slice, Markov's inequality outside $E$ at threshold $\epsilon_n^{1/4}$ permits the inductive hypothesis. The resulting error tends uniformly to zero, since otherwise a sequence of offending slices would contradict the hypothesis.
+
+By isotropy, each approximating unit product has vanishing mean square outside $E$, uniformly. Its support event has mass $2^{1-r}$ and differs from $E$ by probability $o(1)$. Distinct such events intersect in at most half their mass. Indeed on an axis where the prescribed pair relations differ they are either disjoint or independent. Thus all these events coincide for large $n$, and the product tensors agree up to a global sign by Lemma~\ref{lem:extreme}. Consequently $x_n$ is $o(1)$ from $v_n\otimes w_n$ for a unit vector $v_n$ and a unit signed pair product $w_n$ of order $r-1$. Absorb the individual signs in $v_n$ and renormalize after discarding the negligible slices. Isotropy again transfers the small-value hypothesis to this tensor with another threshold tending to zero, by Markov's inequality. Independence and the fixed nonzero magnitude of $F(w_n)$ now give the one-axis hypothesis for $v_n$, completing the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:critical}]
+For a unit $x$ let
+\[
+ G(x)=\sup_{0\le u\le a^2}
+       \big(\E\phi_u(F(x))-(p-\delta)u\big).
+\]
+This is a lower bound for retained energy in the full product design. It suffices to treat $G(x)\le a^2\delta$. In this case $u=\sqrt\delta$ gives
+$\Prb(|F(x)|>\delta^{1/4})\le p+O_r(\sqrt\delta)$.
+By Lemma~\ref{lem:stable}, uniformly as $\delta$ tends to zero,
+\[
+ x=\sqrt{1-\sigma^2}\,w+b,\qquad w\text{ a unit signed pair product},\quad
+ b\perp w,\qquad \|b\|=\sigma=o(1).
+\]
+Write $E=\{F(w)\ne0\}$ and $B=F(b)$. The event $E$ has probability $p$. On it the magnitude of $F(w)$ is $a$. On each axis distinguish the two positions of $w$. Write $b=b_0+b_1$ where $b_0$ is supported on entries avoiding the distinguished positions on \emph{every} axis and $b_1$ is the remainder. Set $\tau=\|b_0\|$ and $\gamma=\|b_1\|$, so $\sigma^2=\tau^2+\gamma^2$. Then
+\begin{equation}\label{eq:off}
+ \E[\one_{E^c} B^2]\ge(1-p)\tau^2+\gamma^2/2,\qquad
+ \|B\|_{2j}\le ((2j-1)!!)^{r/(2j)}\sigma \quad(j\ge1\text{ integral}).
+\end{equation}
+Indeed the one-axis matrix $\E[\one_{\{\xi(i)=\pm\xi(k)\}}\xi\xi^\top]$ has eigenvalue one on the corresponding unit pair, zero on the opposite pair and $1/2$ on the other coordinates. Its tensor product over the axes has eigenvalue $p$ on the subspace of $b_0$, eigenvalue one on $w$, and operator norm at most $1/2$ on $w^\perp$. The two subspaces carrying $b_0,b_1$ are invariant. For the moment estimate expand on one axis. Only even multiplicities contribute. Counting all $(2j-1)!!$ pairings gives an upper bound by this number times the $j$th power of the variance. Iterate by conditioning and using the triangle inequality in $L^j$ for the sum of coefficient squares.
+
+\paragraph{Clipping close to the active amplitude.}
+First, $\sigma^2=O_r(\delta)$ follows by using the fixed level $u_0=a^2/4$ in $G$. On $E$ the clipped value falls below $u_0$ only when $|B|\ge a/4$ for small $\sigma$, costing $O_r(\sigma^4)$ by~\eqref{eq:off}. Off $E$ the clipping costs at most $\E B^4/u_0=O_r(\sigma^4)$. Thus $G\ge\delta u_0+\sigma^2/2-O_r(\sigma^4)$.
+
+Let $j=\lceil L/r\rceil$. Under conditioning on $E$ the two signs of each distinguished pair become one independent sign up to a fixed multiplier. The other signs keep their independent laws. Each tensor entry involving a distinguished position on at least one axis contributes to a sum of lower orders once all distinguished signs are fixed. More precisely, split $b_1$ by the nonempty set of distinguished axes and the choice of their positions. Each of these at most $3^r$ parts has conditional $L^{2j}$ norm at most $(2j)^{(r-1)/2}$ times its Euclidean norm by the same pairing estimate. Consequently
+\[
+ y=e^{L/(2j)}\|B\|_{L^{2j}(\cdot\mid E)}
+ \ \le\ H(1+O_r(1/L))\tau+C_r L^{(r-1)/2}\gamma ,
+\]
+since Stirling's formula gives $((2j-1)!!)^{1/(2j)}=(2j/e)^{1/2}(1+O(1/j))$. Integration of the power tail above $y$ gives
+\[
+ \E[(|B|-y)_+\mid E]\le \delta y/(2j-1),
+\]
+also true when $y=0$.
+
+Now $y=o(1)$. Take $u=(a\sqrt{1-\sigma^2}-y)^2\ge u_0$. On $E$, the deficit below the clip level is at most $2a(|B|-y)_+$. Using~\eqref{eq:off} off $E$, we have
+\begin{align*}
+ G&\ge \delta u+(1-p)\tau^2+\gamma^2/2-O_r(\sigma^4+\delta y/L)\\
+  &\ge a^2\delta-2a\delta H(1+O_r(1/L))\tau
+        -C_r\delta L^{(r-1)/2}\gamma\\
+  &\hspace{2em}+(1-p)\tau^2+\gamma^2/2-O_r(\delta^2).
+\end{align*}
+Completing both squares proves (i) for the complete design. For the random version apply Lemma~\ref{lem:uniform} at levels spaced by $\delta^2$ in $[0,a^2]$ and use a union bound. Both empirical and population clipped means are $1$-Lipschitz in the level. The additional loss is $O_r(\delta^2)$.
+
+\paragraph{The obstruction for an arbitrary fixed design.}
+Restrict to the indicated product. Let $p'\le p$ be the smallest fraction of active rows over normalized signed pair products there. For an attaining $w$,
+$\theta_A(w)\le a^2(p'-\beta+1/N)_+$. This proves (ii) if $p-p'\ge 2\delta^2H^2/(1-p)$. Otherwise every cell of every pair selection has mass at least $p-O_r(\delta^2L^r)$. As in Proposition~\ref{prop:welch}, every two columns on any one axis have empirical inner product, divided by $N$, at most $C_r\delta^2 L^r$ in absolute value. The remaining axes can be completed by arbitrary pairs on the product.
+
+For the attaining $w$ write $E$ now for its active rows. On each axis use the $m$ positions outside the pair, indexed locally by $h$. Take mutually independent standard normal variables $g_{jh}$ and their product tensor $v=\bigotimes_{j=1}^r(g_{jh}/\sqrt m)_{h=1}^m$, supported off all pairs. Thus
+\[
+ F_i(v)=\prod_{j=1}^r Y_{ij},\qquad
+ Y_{ij}=m^{-1/2}\sum_h \xi_{ij}(h)g_{jh}.
+\]
+The $Y_{ij}$ are standard normal and independent across $j$. On a given axis the row correlations satisfy
+\begin{equation}\label{eq:corr}
+ \rho_j(i,i')=\frac1m\sum_h\xi_{ij}(h)\xi_{i'j}(h),\qquad
+ \frac1{N^2}\sum_{i,i'}\rho_j(i,i')^2
+ \le\frac1m+O_r(\delta^4 L^{2r})=O_r(\delta).
+\end{equation}
+Indeed expand the square and use the column bound on all distinct $h,h'$.
+
+It follows that, with probability tending to one as $\delta$ decreases,
+\[
+ \|v\|^2=1+O_r(1/L),\qquad
+ \frac1N\sum_{i\notin E}F_i(v)^2=1-p+O_r(1/L).
+\]
+For the first assertion the variance is $(1+2/m)^r-1$. For the second the mean is $1-p'$ and the covariance of two squared evaluations is $\prod_j(1+2\rho_j(i,i')^2)-1$, bounded by $C_r\sum_j\rho_j(i,i')^2$. Apply~\eqref{eq:corr} and Chebyshev's inequality.
+
+\paragraph{Many rows with the required sign and size.}
+Put $u=\sqrt{2(L-(8+r)\log L)/r}$. For an active row require each $Y_{ij}$ to lie in $[u,u+1/u]$, reflecting the first interval when necessary to make the product oppose $F_i(w)$. The probability $\pi$ of this event is the same on every active row. Integrating the Gaussian density on each interval gives
+\[
+ \pi\asymp_r u^{-r}e^{-ru^2/2}\asymp_r\delta L^{8+r/2}.
+\]
+With probability tending to one at least $p'\pi N/2$ active rows satisfy it. Indeed the fraction of ordered row pairs with any $|\rho_j|> L^{-2}$ is $O_r(\delta L^4)$ by~\eqref{eq:corr}. On such pairs the joint probability is at most $\pi$. On the others it is at most $(1+O_r(1/L))\pi^2$, since for $|x|,|y|\le u+1/u$ the bivariate normal density divided by the product density is
+\[
+ (1-\rho^2)^{-1/2}
+ \exp\left(\frac{2\rho xy-\rho^2(x^2+y^2)}{2(1-\rho^2)}\right)
+ \le 1+O_r(1/L)
+ \quad (|\rho|\le L^{-2}).
+\]
+Multiply across the independent axes. The variance of the fraction of successful active rows among all rows is $O_r(\pi^2/L+\pi\delta L^4)=o(\pi^2)$, proving the claim.
+
+Fix a realization satisfying all three conclusions and normalize $v$ to length one. On the successful rows $|F_i(v)|=H(1+O_r(\log L/L))$ with the required sign. There are more than $\delta N+1$ of them. Erase $\lfloor\beta N\rfloor$ active rows leaving at most $\delta N+1$ active, all successful. If there are fewer active rows, erase all of them. For
+\[
+ \tau=\frac{a\delta H}{1-p},\qquad x=\sqrt{1-\tau^2}\,w+\tau v,
+\]
+the retained energy divided by $N$ is at most
+\begin{align*}
+ &(1-p+O_r(1/L))\tau^2+
+  (\delta+1/N)\big(a-\tau H(1-O_r(\log L/L))\big)^2\\
+ &\hspace{2em}\le\Theta_r(\delta)+O_r(\delta^2L^{r-1}\log L)+a^2/N .
+\end{align*}
+The amplitude after subtraction stays positive for small $\delta$. Finally approximate on this support by rational vectors, clear denominators and apply Lemma~\ref{lem:zeta}. Homogeneity gives the infimum bound for actual modules.
+\end{proof}
+
+\section{From measured errors to interleavings and transport}\label{sec:geometry}
+
+Consider finite multisets $P,Q$ of bounded boxes $[a,b)=\prod_{j=1}^d[a_j,b_j)$ in $\R^d$ with $a_j<b_j$, and write $M_P,M_Q$ for the corresponding direct sums. Use
+\[
+ m=2d,\quad z=(a,-b),\qquad
+ \Omega=\{(x,-y)\in\R^m:x_j<y_j\text{ for all }j\}.
+\]
+For matching, charge $\|z-z'\|_\infty$ per pair and $\dist_\infty(z,\Omega^c)=\tfrac12\min_j(b_j-a_j)$ per unpaired box. Let $d_\square$ minimize the largest charge and $W_m^\square$ minimize their $\ell^m$ norm, over partial matchings with multiplicities. Write $f(x,-y)=R_{M_P}(x,y)-R_{M_Q}(x,y)$ on $\Omega$ and $V=|\{f\ne0\}|$ for Lebesgue measure. Rank functions with integral norms have been studied for forward stability~\cite{RankNorm}. Here we bound matching costs in the inverse direction.
+
+\begin{theorem}[An inverse bound for rank functions]\label{thm:rankvolume}
+There is a constant $C_d$ depending only on dimension such that
+\[
+ d_I(M_P,M_Q)\le d_\square(P,Q)\le V^{1/m},\qquad
+ W_m^\square(P,Q)^m\le C_d\int_\Omega |f|.
+\]
+The constant one in the bottleneck bound is sharp, even for $d_I$ in place of $d_\square$. Consequently $C_d\ge 2^{m-1}$ is necessary in the second bound.
+\end{theorem}
+
+\begin{proof}[Proof of the first bound and sharpness]
+An $h$-interleaving uses natural maps to each other's shifts by $h\one$, whose two composites are the structure maps of shift $2h\one$. For matched boxes with endpoints within $h$ use the identity where the shifted target remains present, zero elsewhere. The shifted target is born no later than the source and exits no later, which proves naturality. Where a source survives $2h$, the other box is present at the intervening grade. For unmatched boxes with a side at most $2h$ the return map is zero. Taking direct sums proves the first inequality.
+
+Take $h^m>V$ and translate the lattice $h\Z^m$ uniformly in $[0,h)^m$. The expected number of sampled disagreements is $V/h^m<1$ by integration over the fundamental cell. Choose a translation with none, avoiding all endpoint ties. Importantly, the phases of the birth and negative-death coordinates are independent. On $\Omega$ away from ties, $f(w)$ counts the signed difference of endpoints $z\le w$. Round each $z$ up to the lattice in all coordinates. For lattice $w\in\Omega$ the rounded counts below $w$ agree, since rounding preserves the comparison to $w$. The set $\Omega$ is a down-set. Finite backward differences in all $m$ coordinates therefore give identical multiplicities at every rounded point in $\Omega$. Pair there. The original endpoints differ by at most $h$. A rounded point outside $\Omega$ represents a box with some side at most $2h$ and may be discarded. Let $h$ decrease to $V^{1/m}$.
+
+For $u>0$ and $B>3u$, take all choices of birth in $\{0,u\}$ and death in $\{B,B+u\}$ on each axis. Split the $2^m$ boxes by parity of the number of changes from the longest box. Their signed rank difference is, almost everywhere, the indicator of
+\[
+ \{(x,-y):x\in[0,u)^d,\ y\in[B,B+u)^d\}.
+\]
+This follows by multiplying the one-coordinate differences. No shift $\delta<u$ interleaves the sums. The arrow from zero to $(B+u-\epsilon)\one$ is nonzero on the side containing the longest box. For $0<\epsilon<u-\delta$ it would factor through the opposite arrow from $\delta\one$ to $(B+u-\epsilon-\delta)\one$, which is zero. This factorization follows by naturality and the return identity. Also every matched pair costs at least $u$ and every unmatched box costs at least $u$. Flipping one fixed endpoint gives a full matching at cost $u$ per pair. Thus $d_I=d_\square=u$, $V=u^m$, and $W_m^\square{}^m=2^{m-1}u^m$.
+\end{proof}
+
+For the summed cost it is important to avoid counting the same volume at every grid scale. We give a smooth construction for the matching dual. We use the maximum norm for distances in the next lemma.
+
+\begin{lemma}[Smooth separation of two sets of constraints]\label{lem:whitney}
+Let $\Omega\subsetneq\R^m$ be open. Suppose bounded scalar data $a_p,b_q$ on compact subsets $P,Q$ of $\Omega$ satisfy, for some real $t>1$,
+\[
+ a_p-b_q\le\|p-q\|_\infty^t,\qquad
+ a_p\le\dist(p,\Omega^c)^t,\qquad
+ -b_q\le\dist(q,\Omega^c)^t .
+\]
+Assume either that $P,Q$ are disjoint or that the first inequality has a uniform strictly positive slack. Put $k=\lceil t\rceil-1$ and $\gamma=t-k$. There exists $F\in C_c^\infty(\Omega)$ with
+\[
+ F(p)\ge a_p,\quad F(q)\le b_q,\qquad
+ [D^k F]_{C^{0,\gamma}(\R^m)}\le C_{m,t}.
+\]
+Here the zero extension is used. The indicated seminorm is the largest $\gamma$-Hölder seminorm of a partial derivative of order $k$. The supremum norm of $F$ need not exceed the largest absolute datum.
+\end{lemma}
+\begin{proof}
+Include $\Omega^c$ on both sides with value zero. All cross inequalities hold on the enlarged sets. Define
+\[
+ r(x)=\inf_{p,q}\max\big\{\|x-p\|_\infty,\|x-q\|_\infty,
+                                      |a_p-b_q|^{1/t}\big\}.
+\]
+This is $1$-Lipschitz, at most the distance to the exterior, and strictly positive in $\Omega$. For the last assertion, a sequence witnessing zero at an interior point would approach that point on both sides with vanishing value gap, violating either hypothesis.
+
+For $x\in\Omega$ choose a constant $c_x$ satisfying all the inequalities
+\begin{align*}
+ c_x&\ge a_p-4^t(\|x-p\|_\infty-r(x)/8)_+^t,\\
+ c_x&\le b_q+4^t(\|x-q\|_\infty-r(x)/8)_+^t .
+\end{align*}
+Indeed if $a_p>b_q$ and $h=\max(\|x-p\|_\infty,\|x-q\|_\infty)$ then $r(x)\le2h$ and $a_p-b_q\le(2h)^t$. The larger distance term alone absorbs this gap. Thus all lower endpoints lie below all upper endpoints. Choose the feasible value closest to zero. This gives the claimed absolute bound. The constants vanish in a sufficiently thin collar of the exterior, since the original compact sets have positive distance from it and each original distance term then absorbs the corresponding positive lower or negative upper datum. Explicitly, at distance $s$ from the exterior the adjusted distance to $p$ is at least $\dist(p,\Omega^c)-9s/8$, and similarly for $q$. The constants also vanish far from the origin since $r(x)\le\|x-y_0\|_\infty$ for a fixed exterior point $y_0$.
+
+Choose a maximal disjoint family of open cubes of radii $r_i/64$ about points $x_i$ with $r_i=r(x_i)$. The cubes of radii $r_i/16$ cover $\Omega$ by maximality and the Lipschitz property. Those of radii $r_i/8$ have bounded overlap by volume comparison, since intersecting ones have comparable radii. The cover is locally finite inside $\Omega$. Translate and rescale a fixed smooth bump equal to one on the cube of radius $1/16$ and supported inside the cube of radius $1/8$. Divide by the sum to obtain a partition of unity $\psi_i$ whose derivatives of order $j\le k+1$ are bounded by $C_{m,t} r_i^{-j}$. This follows by differentiation, using comparable radii and a denominator at least one.
+
+Set $F=\sum_i c_{x_i}\psi_i$. Only finitely many nonzero constants occur by the collar and far-field observations. On the support of each bump the required pointwise constraints hold for its constant. At any $x$ choose a pair realizing the defining maximum for $r(x)$ within a factor two. All contributing centers are within $r(x)$ of $x$. Their constants lie in a common interval
+\[
+ [a_p-4^t(3r(x))^t,\ b_q+4^t(3r(x))^t]
+\]
+of length $O_t(r(x)^t)$. Subtract a fixed such constant when differentiating the partition at $x$. This gives $|D^jF(x)|\le C_{m,t} r(x)^{t-j}$ for $1\le j\le k+1$. If two points have distance less than half the larger local radius, the segment stays in $\Omega$ with comparable radii and the order-$(k+1)$ estimate gives the desired Hölder bound. For larger separations use the order-$k$ estimate at the two points, taking zero derivatives outside.
+\end{proof}
+
+\begin{proof}[Proof of the summed bound in Theorem~\ref{thm:rankvolume}]
+Cancel common endpoints with multiplicities by matching them at cost zero. This leaves $f$ unchanged and can only increase the optimal cost of the remaining problem. For the remaining point sets in $\Omega$, finite linear programming duality identifies $W_m^\square{}^m$ with the supremum of
+$\sum_{p\in P} a_p-\sum_{q\in Q} b_q$
+subject to the inequalities in Lemma~\ref{lem:whitney} at $t=m$. Indeed use a nonnegative variable for each possible pair and each unpaired endpoint with the incident sum required to equal one. Integrality follows by total unimodularity of the bipartite incidence matrix with single columns appended. Repeated points can use identical dual values by averaging permutations. Apply the lemma to obtain a smooth test with bounded derivatives of order $m$, in particular $|\partial_1\cdots\partial_m F|\le C_m$. Writing $\xi$ for the signed counting measure of endpoints, $f(w)=\xi\{z:z\le w\}$ almost everywhere in $\Omega$. By integrating successively in each variable,
+\[
+ \sum_P a_p-\sum_Q b_q\le \int F\,d\xi
+ =(-1)^m\int_\Omega f(w)\,\partial_1\cdots\partial_m F(w)\,dw
+ \le C_m\int_\Omega |f|.
+\]
+The support of $F$ avoids the boundary. This proves the claim.
+\end{proof}
+
+\begin{corollary}[Summable countable box sums]
+Theorem~\ref{thm:rankvolume} also holds, with infima over matchings, for countable box sums with pointwise finite dimensions and integrable rank functions.
+\end{corollary}
+\begin{proof}
+Each box of side lengths $l_j$ contributes $2^{-d}\prod_j l_j^2$ to the integral of its rank function. This dominates its unpaired cost to power $2d$. Truncation to finite sublists therefore has vanishing total cost to this power on the omitted boxes. The finite rank differences $f_n$ converge to $f$ in $L^1$ by summability. The disagreement volumes converge too, since the indicators of nonzero values differ by at most $|f-f_n|$. Use the finite matchings and leave both tails unmatched. The direct sum interleavings still give the first inequality.
+\end{proof}
+
+\begin{corollary}[Measured errors on the original grid]\label{cor:grid}
+Realize the grid boxes as unit-cell half-open boxes by increasing each death endpoint by one. If a design has relative lower factor $c^2>0$ after $t=e+2b$ deletions, two admissible explanations of an observation satisfy
+\[
+ d_I\le d_\square\le(2\eta/c)^{1/d},
+ \qquad W_{2d}^\square\le C_d^{1/(2d)}(2\eta/c)^{1/d}.
+\]
+\end{corollary}
+\begin{proof}
+Each comparable grid pair accounts for a region of volume at most one. Since ranks are integers, $V\le\int|f|\le\|R_M-R_{M'}\|_2^2$. Apply Theorem~\ref{thm:rankvolume} and the relative lower bound on the common inliers. The parity example with integral endpoints also attains the grid bottleneck bound in terms of the rank norm.
+\end{proof}
+
+The two matching estimates also apply to signed box descriptions by moving the negative terms to the opposite side. In that setting the estimated interleaving is between the resulting box sums. It need not control the original modules in the absence of the box promise.
+
+\begin{corollary}[Smooth tests for ordinary transport]\label{cor:transport}
+Let $\mu,\nu$ be probability measures of finite $t$th moment on $\R^m$, $t>1$. With $k,\gamma$ as in Lemma~\ref{lem:whitney} define
+\[
+ Z_t^c(\mu,\nu)=\sup\left\{\int F\,d(\mu-\nu):
+     F\in C_c^\infty(\R^m),\quad [D^kF]_{C^{0,\gamma}}\le1\right\}.
+\]
+Then $W_t(\mu,\nu)^t\le C_{m,t}Z_t^c(\mu,\nu)$ for Euclidean ground distance. The right side may be infinite.
+\end{corollary}
+\begin{proof}
+Use the bounded continuous potential formulation of Kantorovich duality~\cite[Theorem 5.10]{Villani} for the nonnegative continuous cost $\|x-y\|_\infty^t$. Take any such pair $a,b$ with $a(x)-b(y)$ bounded above by the cost and both potentials bounded in absolute value by $M$. Restrict to the closed cube of radius $R$ and replace the data by $a-\epsilon,b+\epsilon$. On the open cube of radius $2R$ the boundary constraints hold for $R^t>M+\epsilon$. Apply the lemma with uniform slack. The resulting test has norm at most $M+\epsilon$ in supremum norm, and its integral difference dominates the dual objective up to
+\[
+ 2\epsilon+(2M+\epsilon)(\mu+\nu)(\{\|x\|_\infty>R\}).
+\]
+Let $R$ tend to infinity and then $\epsilon$ to zero. Take the supremum over the dual pair and compare Euclidean and maximum norms.
+\end{proof}
+
+This comparison is of Zolotarev type. Rio~\cite[Theorem 3.1]{Rio} treats arbitrary real orders above one on the line with the usual ideal distance. For order two Bo{\l}botowski and Bouchitt\'e~\cite[Theorem 3.1]{BB} give the sharp Euclidean comparison with the usual second-order distance. The argument here gives dimension-dependent constants and includes arbitrary real orders above one. We make no claim of priority or optimality of these constants.
+
+\section{One cyclic mask and no missing rows}\label{sec:cyclic}
+
+Take $s=D$, and charge all outputs. The integer radius in this section is attained without the additional rows used for erasure protection.
+
+\begin{theorem}[Shared cyclic signs]\label{thm:cyclic}
+Use one of the three groupings in Section 1, with common group size $q$ equal to $D$, $n(n+1)/2$ or $n$, respectively. For fixed $d$ and all sufficiently large $n$, a single length-$q$ sign vector, shifted independently on the $r$ axes, suffices for exact recovery from $N=q^r$ readings under error $\eta<1/2$. The radius and the count $D$ in the first two cases are optimal among sign designs without erasures. For rational readings, decoding after choosing the mask takes polynomial bit time in the explicit input size.
+\end{theorem}
+\begin{proof}
+Order each group and write $H_{ij}=\sigma_{i-j\bmod q}$, $0\le i,j<q$. The external input~\cite[Theorem 1]{Flat} gives, for any fixed $0<\epsilon<1$, at every sufficiently large $q$ a separately chosen real sign polynomial $\sum_{j=0}^{q-1}\sigma_j z^j$ whose modulus lies between $(1-\epsilon)\sqrt q$ and $(1+\epsilon)\sqrt q$ throughout the unit circle. On the Fourier basis the eigenvalues of $H$ are its values at the $q$th roots of unity, up to ordering. Use $\epsilon=1/(16r)$. Then the normalized matrix $S=H^{\otimes r}/\sqrt N$ has unit columns and
+\[
+ \smin(S)\ge(1-\epsilon)^r>1/\sqrt2 .
+\]
+This acts on padded coordinates when necessary. Every nonzero integer difference of Euclidean norm below $\sqrt2$ is a signed unit vector with image norm one. All other integer differences have image norm larger than one. A singleton versus zero attains one. This proves the optimal radius by Lemma~\ref{lem:radius}.
+
+For raw readings $Y$, invert $H^{\otimes r}$ and round coordinatewise with any fixed tie convention. Before rounding the Euclidean error is below $1/\sqrt2$. Two wrong coordinates would cost at least $1/2$ in squared error. Any one mistake is by a single unit. Test the rounded vector and all single unit corrections against the strict residual threshold $N/4$ in squared norm. There is exactly one successful integer vector. Remove padding and apply Lemma~\ref{lem:zeta}. These operations have polynomial bit complexity by rational linear algebra, for example by determinant bounds on the inverse. The mask can be found by finite enumeration using the rational test $S^\top S>I/2$, with no efficiency claim for that search.
+
+Finally any sign design with fewer than $D$ rows has an integer kernel on the multiplicity coordinates. Even real coefficients cannot give a uniform positive noise radius with fewer rows. Multiplicities in $\{0,\ldots,H_0\}^D$ would give $(H_0+1)^D$ separated points in a ball of radius $O(H_0)$ as $H_0\to\infty$, contradicting volume comparison.
+\end{proof}
+
+\paragraph{Controls.}
+Direct ranks and orthogonal transforms, including normalized Walsh matrices at powers of two or a unitary Fourier transform with complex readings, preserve integer separation one under the same column normalization. Partial random circulant designs are well studied for sparse signals~\cite{RRT}. Here the rank array can be arbitrary, all shifts are read and the same real binary mask serves every axis. Mere invertibility is insufficient. For $q>2$ a mask with one negative sign is invertible, yet the two columns for singletons different on all axes have normalized distance $\sqrt{2-2(1-4/q)^r}$ tending to zero. With endpoints in two parameters the full design uses $n^4$ rows. A square $D$-row design cannot tolerate the loss of even one arbitrary reading with a uniform radius at unbounded multiplicity.
+
+\section{Prefix measurements on indecomposable staircases}\label{sec:prefix}
+
+We now change the observation rule. Isometric staircase cubes for both interleaving and matching distances occur in Majhi, Mitra and Virk~\cite[Theorem 5.8]{MMV}. We fix the heights, truncate the supports and use the horizontal strips as individual readouts. The prefix norm charges the largest vector error at one step. Neither the preceding Euclidean normalization nor an erasure allowance is implicit here.
+
+\begin{lemma}[An explicit family]\label{lem:stairs}
+For $a\in[0,1]^n$ take the union of the upper quadrants with corners
+\[
+ (3i+a_i,\,3(n-i)),\qquad 1\le i\le n ,
+\]
+intersected with $[0,3(n+1))\times[0,3n)$. Let $M_a$ have one-dimensional fibers there, internal identity maps and zeros elsewhere on the real plane with coordinatewise order. These modules are thin and indecomposable. For the interleaving distance with equal shifts on both coordinates,
+\[
+ d_I(M_a,M_b)=\|a-b\|_\infty,\qquad
+ \|\dim M_a-\dim M_b\|_{L^1(\R^2)}=3\|a-b\|_1 .
+\]
+\end{lemma}
+\begin{proof}
+Each support is order convex and contains the coordinatewise maximum of any two of its points. Thus every endomorphism is a scalar. At height in $[3(n-i),3(n-i+1))$ the horizontal section starts at $3i+a_i$, proving the integral formula. A shift of $\|a-b\|_\infty$ in both coordinates carries each generator above its partner. Use identity maps until leaving the common upper bounds and zero thereafter. Upward closure below the bounds gives naturality and the two composites equal the double-shift structure maps. For any smaller shift $\delta$, orient a maximizing discrepancy so $a_i+\delta<b_i$. After shifting, that source corner misses the other support by the strip formula, while surviving the double shift in its own module. This contradicts the required composite.
+\end{proof}
+
+Restrict now to binary $a$. Each bit is the complement of a diagonal rank at the corresponding unshifted corner. For any comparable pair the arrow rank is the source membership times the indicator that the target stays inside the bounding rectangle. Hence every linear combination of sampled ranks separates additively over the horizontal strips. The strip formula also allows arbitrary local processing of the ranks within one strip.
+
+Choose $m$-dimensional readings $v_i(0),v_i(1)$ with $\|v_i(1)-v_i(0)\|_2\le B$, $B>0$. Observe
+\[
+ Y_k=\frac1n\sum_{i=1}^k v_i(a_i)+E_k,\qquad
+ \max_k\|E_k\|_2\le\eta,\qquad
+ T=\frac{2n\eta}{B},\qquad w_i=\frac{v_i(1)-v_i(0)}{B}.
+\]
+The denominator is $n$ at every step. For a fixed design the largest Hamming distance between two inputs admitting a common transcript is
+\begin{equation}\label{eq:amb}
+ A(w,T)=\max\left\{\#\supp h:
+ h\in\{0,\pm1\}^n,\quad
+ \max_{k\le n}\left\|\sum_{i\le k} h_i w_i\right\|_2\le T\right\}.
+\end{equation}
+Every such $h$ is a bit difference and the midpoint transcript works. Conversely two feasible inputs give this inequality by subtraction. Consequently the optimal worst-case Hamming error of a deterministic decoder lies between $A(w,T)/2$ and $A(w,T)$, using any feasible input for the upper bound. Lemma~\ref{lem:stairs} converts this to error of the dimension functions.
+
+\begin{proposition}[Complete ambiguity and feedback]\label{prop:complement}
+With unit $w_i$ exact recovery holds for $T<1$ by the first differing prefix. For $T\ge1$ every fixed design admits a one-bit ambiguity. The minimax interleaving error, with arbitrary module outputs and design choice, is then $1/2$. If
+\[
+ T\ge\min\{\sqrt n,C\sqrt m\}
+\]
+for an absolute $C$, every design admits indistinguishable complements, even if at each step the two possible readings are chosen deterministically from the previous transcript. For $m\le n$, the first $m$ coordinate vectors force $T\ge\sqrt m$ for any complementary ambiguity.
+\end{proposition}
+\begin{proof}
+For the first assertions use~\eqref{eq:amb}, the triangle inequality and the module with all coordinates $1/2$. For deterministic feedback, generate the transcript recursively by reporting at each step the cumulative sum of the averages $(v_i(0)+v_i(1))/2$ divided by $n$. This fixes all the $w_i$ in advance of the next argument. The external prescribed-order signing theorem~\cite[Theorem 1.1]{Stein} gives one choice of signs $h_i$ with every signed prefix of norm at most $C\sqrt m$. This is the assertion posed in~\cite[Conjecture 6.3]{Prefix}. Alternatively choose signs greedily so each increment has nonpositive inner product with the current sum, giving the bound $\sqrt n$. The two complementary words prescribed by the better signing each realize the generated transcript with the allowed errors. No online signing theorem is used. The orthogonal example follows by Pythagoras.
+\end{proof}
+
+\section{How many corners can be hidden?}\label{sec:corners}
+
+Require $w_i\in\{\pm1/\sqrt m\}^m$. Let $A_*(n,m,T)$ minimize~\eqref{eq:amb} over all such fixed choices. Let $A_{\rm cyc}$ impose that $w_i$ arise by successive cyclic shifts of one sign vector, so they repeat after $m$ steps.
+
+\begin{theorem}[Errors below complete ambiguity]\label{thm:prefix}
+There are positive absolute constants $c,C$ such that for $T\ge1$
+\begin{align*}
+ c\min\{n,T^2+n e^{-C m/T^2}\}
+ &\le A_*(n,m,T)\le C\min\{n,T^2+n e^{-c m/T^2}\},\\
+ A_{\rm cyc}(n,m,T)&\asymp\min\{n,T^2+nT^2/m\}.
+\end{align*}
+The lower bound in the cyclic case holds for every period-$m$ sequence of unit-ball vectors. The lower bound for $A_*$ holds for arbitrary fixed unit-ball vectors when $T\ge6$.
+\end{theorem}
+
+\begin{proof}
+The greedy signing in Proposition~\ref{prop:complement} can always hide $\min(n,\lfloor T^2\rfloor)$ positions.
+
+\paragraph{Cyclic masks.}
+For the periodic lower bound take two successive periods. In the first one greedily sign
+$k=\min(m,\max(1,\lfloor T^2/4\rfloor))$ positions and use zero elsewhere. In the second take the opposite signs in the same slots. During the second period the sums are suffixes of the first signed sequence, bounded by $2\sqrt k$ or by one if $k=1$. Each double period returns to zero. Repetition and the greedy bound give the claimed order. For the upper bound use~\cite[Theorem 1]{Flat} at length $m$ with $\epsilon=1/2$. In each period the normalized matrix of columns has least singular value at least $1/2$. Differences of prefix sums at period endpoints have norm at most $2T$. Thus at most $16T^2$ positions change in each period, including a final partial period by padding. The finitely many smaller lengths are absorbed in the absolute constant.
+
+\paragraph{Arbitrary sign masks, upper bound.}
+Let $k=\lceil8T^2\rceil$. For $m\ge128k$ choose a period of length $L=\lfloor k\exp(m/(100k))\rfloor$ with independent uniform sign columns. For a fixed signed sum of $k$ distinct slots, the squared norm is $k$ times the average of $m$ independent copies of $W=(\sum_{i=1}^k\xi_i)^2/k$, where $\E W=1$ and $\E W^2\le3$. Since $e^{-x}\le1-x+x^2/2$ for $x\ge0$, exponential Markov with parameter $1/6$ bounds the probability of average at most $1/2$ by $e^{-m/24}$. There are at most $(2eL/k)^k$ sums. Their union bound is below one, so a period exists with every such norm above $2T$. Repeat it. Within any period the first $k$ disagreements would contradict the difference of two prefix bounds. This gives $A\le(k-1)\lceil n/L\rceil$. For smaller $m$ the trivial bound $n$ suffices after changing constants.
+
+\paragraph{Arbitrary sign masks, lower bound.}
+For $1\le T<6$ there are only $2^{m-1}$ sign columns up to orientation. In each block of $2^{m-1}+1$ positions a repeated direction hides two changes with zero final sum. Together with the greedy lower bound this suffices in this range.
+
+For $T\ge6$ put $k=\lfloor T^2/36\rfloor$, $q=\lceil 2^{10+10m/k}\rceil$ and use full blocks of length $kq$. In each block split the slots into $k$ successive groups of length $q$. A path selects one slot per group. Give the slots a common orientation by independently multiplying their vectors by random signs. For a fixed path the squared norm at the end has expectation at most $k$. The probability of ever exceeding $2\sqrt k$ in norm is at most $1/4$, since conditional on the first crossing the expected final squared norm is at least the squared norm there. By averaging, in each block one fixed choice of orientations leaves at least $3q^k/4$ paths whose partial sums have norms at most $2\sqrt k$.
+
+Concatenate these paths, retaining a large family with all endpoints at each block boundary in a common ball of radius $\sqrt k$. Starting at zero, if this holds at the previous boundary then all extensions end in a ball of radius $3\sqrt k$. A maximal $\sqrt k$-separated set gives a cover by at most $7^m$ balls of radius $\sqrt k$ by volume comparison. Keep the most populated ball. After $b=\lfloor n/(kq)\rfloor$ blocks there are at least
+\[
+ \left(\frac{3q^k}{4\cdot7^m}\right)^b
+\]
+distinct histories. If $b\ge1$, this exceeds $2^{bk}q^{bk/2}$, an upper bound on a Hamming ball of radius $bk/2$ among the $bk$ choices of slots. Two retained histories therefore differ in more than $bk/2$ groups. Subtract their oriented slot indicators. The common orientation makes every coefficient zero or a sign. They differ on more than $bk$ positions. At each prefix the difference is bounded by $2\sqrt k$ from the previous endpoints plus $4\sqrt k$ within the block. This is at most $T$. Set all unused coefficients to zero.
+
+When $n\ge kq$ we have $bk\ge n/(2q)$. Otherwise $n/q\le k$ and the greedy bound suffices. Since $k\ge T^2/72$, this proves the exponential lower bound.
+\end{proof}
+
+The exponential estimates match in order in the exponent. They do not identify the exponent's constant. For a target fraction $\gamma$ of errors with $T^2/n$ sufficiently smaller than $\gamma$ and $\gamma$ small, the necessary and sufficient channel orders are $T^2\log(1/\gamma)$ for arbitrary fixed signs and $T^2/\gamma$ for successive cyclic shifts. Readings still arrive at every prefix. Rescaling both filtration coordinates to a fixed unit box divides the interleaving gap by $3(n+1)$ and the area gap by its square.
+
+
+\paragraph{External proof status.}
+Both OpenAI preprints below are pinned to repository revision
+\texttt{0364b3e06d1c3b91010358658966a9ae79491f15}. The scope notes and Lean statements there distinguish the two cases. The Steinitz main theorem includes the prescribed-order signed-prefix bound in its first conjunct. For Littlewood polynomials the released maximum-modulus and finite-exponent statements do not give the uniform lower bound used in Sections~\ref{sec:cyclic} and~\ref{sec:corners}. We use the two-sided theorem of the October paper as a paper dependency. Neither the upstream builds nor the new proofs have been formally checked here. Sections 1--\ref{sec:geometry} use neither preprint.
+
+\begin{thebibliography}{99}
+
+\bibitem{Prefix}
+N. Bansal, H. Jiang, R. Meka, S. Singla and M. Sinha.
+\emph{Prefix discrepancy, smoothed analysis, and combinatorial vector balancing}.
+ITCS 2022. Numbering in \href{https://arxiv.org/pdf/2111.07049}{arXiv:2111.07049v1}.
+
+\bibitem{BLO}
+M. B. Botnan, V. Lebovici and S. Oudot.
+\emph{On rectangle-decomposable 2-parameter persistence modules}.
+SoCG 2020. Numbering in \href{https://arxiv.org/pdf/2002.08894v4}{arXiv:2002.08894v4}.
+
+\bibitem{BOO}
+M. B. Botnan, S. Oppermann and S. Oudot.
+\emph{Signed barcodes for multi-parameter persistence via rank decompositions}.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2022.19}{SoCG 2022, LIPIcs 224, article 19}.
+
+\bibitem{BM}
+N. H. Bshouty and H. Mazzawi.
+\emph{Optimal query complexity for reconstructing hypergraphs}.
+\href{https://arxiv.org/pdf/1001.0405}{arXiv:1001.0405v1}, 2010.
+
+\bibitem{BM2}
+N. H. Bshouty and H. Mazzawi.
+\emph{On parity check $(0,1)$-matrix over $\mathbb Z_p$}.
+\href{https://doi.org/10.1137/120881129}{SIAM Journal on Discrete Mathematics 29 (2015), 631--657}.
+See also \href{https://eccc.weizmann.ac.il/report/2011/124/}{ECCC TR11-124}.
+
+\bibitem{DM}
+W. Dai and O. Milenkovic.
+\emph{Weighted superimposed codes and constrained integer compressed sensing}.
+\href{https://arxiv.org/pdf/0806.2682}{arXiv:0806.2682v1}, 2008.
+
+\bibitem{HP}
+L. Hollom and J. Portier.
+\emph{Tight lower bounds for anti-concentration of Rademacher sums and Tomaszewski's counterpart problem}.
+\href{https://arxiv.org/pdf/2306.07811}{arXiv:2306.07811v1}, 2023.
+
+\bibitem{Lu}
+R. Lu.
+\emph{On the strong restricted isometry property of Bernoulli random matrices}.
+Journal of Approximation Theory 245 (2019), 1--22.
+Question and numbering in \href{https://arxiv.org/pdf/1702.01096v2}{arXiv:1702.01096v2}, pp.~3, 16 and 18.
+
+\bibitem{Mend}
+S. Mendelson.
+\emph{Extending the scope of the small-ball method}.
+\href{https://arxiv.org/pdf/1709.00843}{arXiv:1709.00843v2}, 2020.
+
+\bibitem{RRT}
+H. Rauhut, J. Romberg and J. A. Tropp.
+\emph{Restricted isometries for partial random circulant matrices}.
+\href{https://arxiv.org/pdf/1010.1847}{arXiv:1010.1847v1}, 2010.
+
+\bibitem{Wang}
+Y. Wang. \emph{Random matrices and erasure robust frames}.
+\href{https://arxiv.org/pdf/1403.5969}{arXiv:1403.5969v1}, 2014.
+
+\bibitem{RankNorm}
+Q. Wang, I. Garc\'ia-Redondo, P. Faug\`ere, G. Henselman-Petrusek and A. Monod.
+\emph{Stability for inference with persistent homology rank functions}.
+\href{https://doi.org/10.1111/cgf.15142}{Computer Graphics Forum 43 (2024), e15142}.
+
+\bibitem{Rio}
+E. Rio. \emph{Upper bounds for minimal distances in the central limit theorem}.
+\href{https://doi.org/10.1214/08-AIHP187}{Annales de l'Institut Henri Poincar\'e, Probabilit\'es et Statistiques 45 (2009), 802--817}.
+
+\bibitem{BB}
+K. Bo{\l}botowski and G. Bouchitt\'e.
+\emph{Sharp inequalities between Zolotarev and Wasserstein distances in $\mathrm{P}_2(\R^d)$}.
+\href{https://arxiv.org/pdf/2511.00232v1}{arXiv:2511.00232v1}, 2025.
+
+\bibitem{Villani}
+C. Villani. \emph{Optimal transport, old and new}.
+Springer, Grundlehren der mathematischen Wissenschaften 338, 2009.
+\href{https://doi.org/10.1007/978-3-540-71050-9}{Chapter 5}.
+
+\bibitem{MMV}
+S. Majhi, A. Mitra and \v Z. Virk.
+\emph{Coarse embeddings beyond doubling. Persistence diagrams and multiparameter modules}.
+\href{https://arxiv.org/pdf/2611.12866v2}{arXiv:2611.12866v2}, 2026.
+
+\bibitem{Stein}
+OpenAI. \emph{The Euclidean Steinitz--Bergstr\"om theorem}.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-Euclidean-Steinitz-Bergstrom-theorem-September-24-2026/The-Euclidean-Steinitz-Bergstrom-theorem-September-24-2026.pdf}{24 September 2026, Theorem 1.1, p.~2}.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/097.md}{Formalization scope, family 097}.
+
+\bibitem{Flat}
+OpenAI. \emph{Ultraflat real Littlewood polynomials}.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/ultraflat-real-littlewood-polynomials.pdf}{5 October 2026, Theorem 1, p.~1}.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/076.md}{Formalization scope, family 076}.
+
+\bibitem{PTG}
+\emph{Finite precision and sharp query counts for Euclidean tensor measurements}.
+Persistent Tensor Geometry II, internal draft 22, 29 December 2026.
+
+\end{thebibliography}
+\end{document}

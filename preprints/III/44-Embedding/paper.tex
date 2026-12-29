@@ -1,0 +1,836 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Finite-dimensional embeddings of persistence modules}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad METRIC EMBEDDINGS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Finite-dimensional embeddings of\\persistence modules\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+\newcommand{\di}{d_{\mathrm I}}
+\newcommand{\dm}{d_{\mathrm M}}
+\newcommand{\db}{d_{\mathrm B}}
+\newcommand{\gclass}{\mathcal G}
+\newcommand{\rankt}{\mathsf R}
+\newcommand{\gap}{\gamma}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\sparse}{\Sigma}
+\newcommand{\cuts}{\nu}
+\newcommand{\la}{\lambda}
+\newcommand{\ave}{\operatorname{av}}
+\newcommand{\LS}{\mathcal L}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\Sph}{\mathbb S}
+
+\begin{abstract}
+For modules on rectangular grids with at most $m$ cuts in total, we show that a family admits a finite-dimensional bi-Lipschitz embedding exactly when it is doubling. The result holds separately for interleaving distance and for the metric quotient of continuous matching distance, in every number of parameters. The whole finite-distance component embeds with bounded distortion in Hilbert space, with no bound on fibre dimensions. The proof gives sparse coordinates and a sharp weighted test of rank tables.
+
+For thin modules in any number of parameters, matching distance equals the sup distance of first uniform landscapes. On the plane it controls interleaving within the optimal factor three. In higher dimensions a block rank test for transport around cycles restores this estimate over every field.
+
+The cut bound matters even for thin, indecomposable modules. Using a theorem of OpenAI, we construct a compact doubling family isometric to a Hilbert subset which admits no finite-dimensional bi-Lipschitz embedding. All modules arise from uniformly bi-Lipschitz polygonal embeddings of the same circle. The interleaving distance equals the sup distance on one trace of the first landscape. For any prescribed vanishing relative lower bound, a suitable family attains it with a single weighted average of this trace. A cyclic version lives on a disk. For one-generator modules in at least two parameters the optimal comparison factor is three, dropping to two for a common birth.
+\end{abstract}
+
+\section{The question}
+
+When can a finite list of stable real measurements also control reconstruction error linearly? We allow an arbitrary nonlinear encoder. A finite tensor with real entries is one such list after choosing coordinates. A map into a normed space has distortion at most $D$ if for some $a>0$ its output distances lie between $a d$ and $Da d$. A metric space is $\Lambda$-doubling if every open ball can be covered by at most $\Lambda$ open balls of half its radius with centres in the space.
+
+Fix a field and $p\ge1$. A grid on $\R^p$ consists of finite sets of cuts on the individual axes. Its cells are products of consecutive intervals, closed at finite left endpoints and open at finite right endpoints. Include the unbounded intervals. A grid module is the pullback of a diagram of finite-dimensional vector spaces on the product of the ordered cell indices. We work up to isomorphism. Let $\gclass_m$ consist of modules admitting a grid with at most $m$ cuts, summed over all axes. Cuts can vary with the module. For example, $n$ generators and $s$ relations in a finite graded presentation give at most $p(n+s)$ cuts.
+
+Use the coordinate order and diagonal shifts. Write $\di$ for the infimal $\eps\ge0$ for which natural transformations in both directions with delay $\eps\one$ have composites equal to the structure maps with delay $2\eps\one$. Write
+\[
+  \dm(M,N)=\sup_{L}\db(M\circ L,N\circ L),\qquad
+  L(t)=b+tv,\quad \min_i v_i=1,\quad v_i\ge1.
+\]
+Here $\db$ compares the finite barcodes with multiplicity. Matched endpoints cost the maximum absolute change, infinite endpoints must agree, and unmatched bars cost half their length. For embedding questions use the zero-distance quotient and one finite-distance component for the metric in question. When comparing different distances we retain the underlying modules. By one-parameter stability and isometry \cite[Theorems 3.3--3.4]{Lesnick}, $\dm\le\di$. Indeed an interleaving restricts to such a line by composing its maps with the additional structure maps from delay $\eps\one$ to delay $\eps v$.
+
+For an arbitrary set $I$, let $\sparse_k(I)$ consist of real vectors on $I$ having at most $k$ nonzero coordinates, with the sup metric.
+\begin{theorem}[A bound on the number of cuts]\label{thm:positive}
+For either metric, every finite-distance component of $\gclass_m$ embeds bi-Lipschitzly into $\sparse_k(I)$ for some $I$, with distortion at most $(C(m+1))^{C m}$ for an absolute constant $C$. One can take
+\[
+             k=O((m+1)^3)\quad\text{for }\di,\qquad
+             k=O((m+1)^6)\quad\text{for }\dm.
+\]
+In particular the component embeds bi-Lipschitzly in $\ell_q(I)$ for each $1\le q\le\infty$, including Hilbert space. A subfamily embeds bi-Lipschitzly into some finite-dimensional real normed space if and only if it is doubling. Dimension and distortion in this last assertion can be bounded in terms of $m$ and the doubling constant alone.
+\end{theorem}
+The sparse bound counts nonzero entries, leaving their indices unrestricted. The coordinate set may be countable for $\dm$, while $\di$ may force a nonseparable target. Proposition~\ref{prop:cost} also gives lower bounds in $m$.
+
+\begin{theorem}[An obstruction with one accumulation point]\label{thm:negative}
+Let $\psi:(0,1]\to(0,1]$ be nondecreasing with limit zero at zero. There is a countable compact doubling family $\mathcal K\subset\bigcup_m\gclass_m$ in two parameters with the following properties.
+\begin{enumerate}[label=(\alph*)]
+\item All its members are thin indecomposable intervals, supported in $[-1,1]^2$ and equal to the constant rank-one module on $[0,1)^2$. They are the reduced degree-zero sublevel modules of uniformly bi-Lipschitz piecewise linear embeddings of a fixed circle into the plane. Every fixed positive degree also admits a simultaneous realization on a fixed sphere.
+\item On $\mathcal K$ the distances $\di$ and $\dm$ equal the sup distance between the realizing functions and the sup distance on one vertical trace of the first uniform landscape. This common metric $d$ has upper box dimension zero. It is isometric to a Hilbert subset, but has no finite-dimensional bi-Lipschitz embedding.
+\item For a probability density $w$ on $[0,3/4]$, the scalar $E(M)$ obtained by averaging that trace against $w$ satisfies, for distinct $M,N$,
+\[
+       d(M,N)\psi(d(M,N))\le |E(M)-E(N)|\le d(M,N).
+\]
+\item For arbitrarily large $n$ there are blocks of $2n-1$ members on which exact deterministic identification requires $n$ chain queries, even with adaptation. Each query returns the entire restriction to a chain in $\R^2$. On a known block $n$ fixed diagonal queries suffice.
+\item An isometric version with the same scalar and query conclusions consists of cyclic modules with one fixed generator grade. It is realized on a fixed disk in reduced degree zero and on a fixed ball in each positive degree.
+\end{enumerate}
+\end{theorem}
+
+Parts (b) and (c) give an endpoint statement. For each prescribed loss we build a family. A uniform positive relative lower bound fails there for every finite list of Lipschitz outputs, even if all the modules can be recovered exactly from one real number. The integral in (c) uses a continuum of rank observations. Even with Hilbert targets of unrestricted dimension, Proposition~\ref{prop:linear} proves a sharp $n^{-1/2}$ lower Lipschitz constant for ambient linear contractions on each block and an obstruction to differentiability at the limit.
+
+\paragraph{Related results.}
+Majhi, Mitra and Virk \cite[Theorem 5.8 and Corollary 5.9]{MMV1} give isometric sup cubes of staircases for both metrics and derive coarse obstructions for large classes with one bar per slice. Their companion paper \cite[Sections 5 and 9]{MMV2} computes asymptotic and Assouad--Nagata dimensions for bounded presentations, using induction on grade coordinates. We adapt their grid argument below. They also study single-generator modules \cite[Lemma 4.1 and Proposition 7.2]{MMV2}. Theorems~\ref{thm:land}--\ref{thm:transport} compare matching, landscapes and interleavings for thin modules. Theorem~\ref{thm:three} extends the one-generator estimate to order-convex indicators, tracks both boundaries and gives equality examples. Our positive conclusion concerns bi-Lipschitz control at every scale. For matching distance the rank values here have unbounded multiplicity, so counting a finite set of possible rank tables would fail. We instead estimate the cost of a disagreement in each entry.
+
+For one-parameter diagrams, Carri\`ere and Bauer \cite[Theorem 4.4]{CB} rule out finite-dimensional embeddings on large bounded-cardinality classes. Bate and Garc\'ia Pulido \cite[Theorem 1.1]{BGP} give Hilbert embeddings for bounded numbers of points with a partial transportation metric. Our metric extension argument is related to the local embedding method of Seo \cite{Seo}. We prove the forms needed here, including for finite non-uniformly-perfect sets. For general doubling spaces Fukano \cite[Corollary 1.3]{Fukano} obtains Euclidean embeddings with logarithmic loss. Our scalar result uses a chosen family and allows an arbitrarily slow loss. The external obstruction in Theorem~\ref{thm:negative} is stated precisely in Section~\ref{sec:compact}.
+
+\section{Coordinates and the cost of changing a rank}\label{sec:grids}
+
+A cut is essential if some arrow across that cut between neighbouring cells in its axis direction fails to be an isomorphism. A nonessential cut can be dropped. Indeed, restriction to one of the two layers and repetition of that layer gives an isomorphic diagram by the invertible arrows and commutativity. Equivalently, the essential cuts in direction $i$ are the values $t$ for which there is a $z$ with $z_i=t$ and $M(z-\delta e_i\le z)$ noninvertible for every sufficiently small $\delta>0$. Thus the reduced grid is intrinsic, and one may test essentiality with dimensions and ranks alone. Write $\cuts(M)$ for its total number of cuts, $\mu(M)$ for their sorted coordinates listed axis by axis, and $\gap(M)$ for the smallest gap along any one axis, with minimum of the empty set equal to infinity. The \emph{shape} records the number on each axis.
+
+For equal shapes write $\Delta=\|\mu(M)-\mu(N)\|_\infty$. Keeping the cell diagram and moving the cuts by at most $\Delta$ costs at most $\Delta$ in $\di$. The index of a cell at $z$ is no greater than the new index at $z+\Delta\one$, and conversely, so the structure maps give the transformations and their composites. This includes merging two consecutive cuts, by skipping the interval of length zero. In particular the distance to $\gclass_{m-1}$ for a module with $m$ cuts and finite gap is at most $\gap(M)$.
+
+\begin{lemma}[Pinning the grid]\label{lem:pin}
+Let $M,N\in\gclass_m$ and $\dm(M,N)<\eps$. If $\gap(M)>8(m+1)\eps$, every essential cut of $M$ has an essential cut of $N$ on the same axis within $\eps$. If $\cuts(M)=m$, the shapes agree and $\Delta<\eps$.
+On a common grid of gap $g$, $\di(M,N)<g/2$ forces isomorphic cell diagrams.
+\end{lemma}
+\begin{proof}
+This is the slope-one test of \cite[Lemma 9.2]{MMV2} with independent choices on the other axes, and the common-grid argument of \cite[Lemma 5.1]{MMV2}. Let $t$ be essential along axis $i$. In each other coordinate choose an interior point of the witnessing interval at distance greater than $2\eps$ from all cuts of either module. The forbidden part has length at most $4\eps+4m\eps$ in that interval, less than its length. The resulting diagonal through the cut exhibits a noninvertible transition at time zero, with no other change of $M$ within $2\eps$ on either side. Thus a bar has an endpoint there and length greater than $2\eps$. A matching at cost below $\eps$ forces an endpoint for $N$ within $\eps$, necessarily due to axis $i$. Disjoint windows and the total count prove the second assertion. This also shows that the reduced grid passes to the zero-distance quotient.
+
+For the last assertion, choose an interleaving of delay $\eta<g/2$. Pick one representative per axis interval leaving room for a forward shift of $2\eta$, and take products. At these representatives the forward interleaving map, identified back along the invertible shift of the target, is a natural isomorphism. Its inverse is the similarly identified backward map by naturality and the return identities.
+\end{proof}
+
+For comparable cells $P\le Q$ of a grid $G$ let $\rankt_M(P,Q)$ be the rank of the associated diagram arrow. Define the weight
+\begin{equation}\label{eq:weight}
+ w_G(P,Q)=\sup_L\min\{|L^{-1}P|,|L^{-1}Q|\}
+\end{equation}
+using interval lengths and the lines defining $\dm$. A missing interval has length zero. For tables $R,S$ define the extended ultrametric
+\[
+   u_G(R,S)=\max\{w_G(P,Q): R(P,Q)\ne S(P,Q)\},
+\]
+with empty maximum zero. The strong triangle inequality follows entry by entry. All weights are positive, as also follows from the next formula.
+
+\begin{lemma}[A closed formula for the weights]\label{lem:weights}
+Write the coordinate intervals of $P,Q$ with endpoints $a_i,b_i$ and $c_i,d_i$ respectively. Let
+\begin{align*}
+ W_i&=\min\{b_i-a_i,d_i-c_i\}, & G_i&=(c_i-b_i)_+, & D_i&=d_i-a_i,\\
+ W&=\min_i W_i, & H&=\max_i G_i/W_i, & D&=\min_i D_i.
+\end{align*}
+For identical coordinate intervals put $G_i=0$. Allow infinite widths and spans, with a finite gap divided by infinite width equal to zero. Then
+\[
+ w_G(P,P)=W,\qquad
+ w_G(P,Q)=\min\{W,D/(2+H)\}\quad(P\ne Q).
+\]
+For a total of $m$ cuts these weights take $O((m+1)^4)$ distinct values. Between grids of the same shape whose finite consecutive gaps change by factors in $[1/2,2]$, every corresponding weight changes by a factor in $[1/8,8]$, with infinities preserved.
+\end{lemma}
+\begin{proof}
+The same-cell case follows using the diagonal. In distinct cells, suppose a line spends at least time $s>0$ in each, allowing a decrease of $s$ to use interior segments. Write the start times as $0,\kappa s$ after translation, with $\kappa\ge1$. In coordinate $i$ each segment uses width $l_i=sv_i\ge s$. Its first starting position must lie in the intersection of intervals with endpoints
+\[
+ [a_i,b_i-l_i]\quad\text{and}\quad[c_i-\kappa l_i,d_i-(\kappa+1)l_i].
+\]
+With closed ends this is equivalent to
+\[
+ l_i\le W_i,\qquad (\kappa+1)l_i\le D_i,\qquad
+ (\kappa-1)l_i\ge G_i.
+\]
+Hence $\kappa\ge1+H$ and $s$ is bounded above as claimed.
+
+Conversely take $s$ below the asserted value and choose $\kappa>1+H$ sufficiently close to $1+H$ so $s< D/(\kappa+1)$. In every coordinate we have
+\[
+ \max\{s,G_i/(\kappa-1)\}<\min\{W_i,D_i/(\kappa+1)\}.
+\]
+The only extra comparison here follows, when $G_i>0$, from $D_i\ge 2W_i+G_i$ and $\kappa-1>G_i/W_i$, with infinite spans immediate. Choose $l_i$ strictly between the bounds and interior starting positions. The resulting direction has all coordinates at least one. Dividing by its minimum coordinate can only lengthen the two time intervals. This proves the formula, also for infinite suprema.
+
+Each extremum is realized on one axis. On axes having cuts there are at most $\sum_{i:m_i>0}(m_i+1)^2\le4m^2$ ordered pairs of intervals, where $m_i$ counts cuts. A cut-free axis contributes only fixed infinite widths and zero ratio. The number of choices for the minimizing span and maximizing ratio gives the claimed count. Widths, gaps and spans are sums of consecutive lengths whenever finite. Each positive ratio therefore changes by at most a factor four, proving the comparison.
+\end{proof}
+
+\begin{theorem}[A sharp rank test on a common grid]\label{thm:rank}
+If $G$ is any common grid for $M,N$ with $m$ cuts, and $u=u_G(\rankt_M,\rankt_N)$, then
+\begin{equation}\label{eq:rankcompare}
+                    u/2\le \dm(M,N)\le \max\{1,m-1\}\,u .
+\end{equation}
+Both constants for $m\ge2$ are sharp already in one parameter.
+\end{theorem}
+\begin{proof}
+If $\dm<\eps$ and $w_G(P,Q)>2\eps$, take a line spending more than $2\eps$ in both cells. Choose a time in each interval more than $\eps$ from either end, using the same time for identical cells. Every bar meeting a chosen time spans that whole cell interval and must be matched. Membership at those times is preserved in either direction by a matching of cost below $\eps$, as the bar endpoints lie at cell boundaries or infinity. Hence the two ranks agree.
+
+For the upper bound assume $u<\infty$ and fix a line. Its cell intervals have at most $m$ finite transition times. Retain one point from each interval of length greater than $u$. Both unbounded ends are retained, possibly in one interval. For every pair of retained points the two ranks agree, by~\eqref{eq:weight}. The restricted barcodes are identical. Indeed the number of bars with any prescribed first and last retained point is obtained by two finite differences of the ranks, counting multiplicity. Lift a matching of these restricted bars to their originals. Starts of paired bars lie between the same two successive retained intervals, or at $-\infty$, and the analogous assertion holds for ends. All intervening discarded intervals together have length at most $\max\{0,m-1\}u$, since the unbounded intervals survive. Unseen bars also lie in those discarded intervals. This proves the upper bound, including $u=0$.
+
+For sharpness use cuts $0,1,\ldots,m-1$. The barcodes consisting of a single infinite bar starting at $0$ or at $m-1$ have $u=1$ and distance $m-1$. A single extra bar $[0,1)$ against zero has $u=1$ and distance $1/2$. In either example one can add to both barcodes all adjacent unit bars to make every cut essential. The first cost is still forced by the infinite bars. In the second, the lower bound and the evident matching still agree.
+\end{proof}
+
+In particular the matching quotient on grid modules is precisely equality of the rank invariant. For an arbitrary pair, one can apply the test on the union grid. For example, let $P=[0,1)^2$ and $Q=[T,T+1)\times[0,1)$ for $T>2$, cells of a common grid with minimum gap one. Then $W=D=1$, $H=T-1$ and $w_G(P,Q)=1/(T+1)$. The bound on cuts alone does not prevent very small weights.
+
+\section{Uniformly sparse coordinates}\label{sec:sparse}
+
+We first give the extension and gluing argument. All constants are recorded to distinguish sparsity from target dimension.
+
+\begin{lemma}[Gluing by distance to a subset]\label{lem:glue}
+In a metric space $X$ let $A\ne\varnothing$ be closed and $r(x)=\dist(x,A)$. Suppose $A$ has an embedding in $\sparse_k(I)$ with lower constant one and upper constant $D\ge1$. Cover $X\setminus A$ by sets $E_\alpha$ with scales $a_\alpha>0$ such that $a_\alpha\le r<2a_\alpha$ on $E_\alpha$. Fix $0<b\le1/4$. Suppose
+\[
+ U_\alpha=\{x:\dist(x,E_\alpha)<b a_\alpha\}
+\]
+have multiplicity at most $H$, and each admits a chart $f_\alpha$ with at most $s$ nonzero coordinates per point, norm at most $a_\alpha$, and sup distances between $d/L$ and $Ld$ for $L\ge1$. Then $X$ admits an embedding with at most $k+H(1+s)$ nonzero coordinates per point, lower constant one and upper constant at most
+\[
+                     48(D+L)(1+bL)/b .
+\]
+\end{lemma}
+\begin{proof}
+Extend each coordinate of the given map $u$ on $A$ by
+\[
+        v_i(x)=\inf_{z\in A}\{u_i(z)+D d(x,z)\}.
+\]
+The infimum is finite by the Lipschitz inequality, the extension is $D$-Lipschitz, and at fixed $x$ its coordinates are bounded by comparison with one $z\in A$. Apply soft thresholding
+\[
+        F_i(x)=\operatorname{sgn}(v_i(x))\bigl(|v_i(x)|-D r(x)\bigr)_+ .
+\]
+This is a $2D$-Lipschitz extension in sup norm. Any $k+1$ nonzero coordinates at $x$ would persist in $u(z)$ for the same $k+1$ indices when $d(x,z)$ is sufficiently close to $r(x)$, a contradiction. Choosing near-minimizers in $A$ for both points and then taking a limit gives
+\begin{equation}\label{eq:far}
+ \|F(x)-F(y)\|_\infty\ge d(x,y)-(1+2D)(r(x)+r(y)).
+\end{equation}
+
+Write $a=a_\alpha$, $B_\alpha(x)=(ba-\dist(x,E_\alpha))_+$ and, on $U_\alpha$, put
+\[
+   G_\alpha(x)=\big(B_\alpha(x),B_\alpha(x)f_\alpha(x)/a\big).
+\]
+Use zero off $U_\alpha$. Each such map has Lipschitz constant at most $1+bL$, including across the boundary because the norm is $B_\alpha$. Use disjoint coordinate sets for all these maps and for $F$.
+
+Let $R=\max(r(x),r(y))$. If $d(x,y)\ge12DR$, inequality~\eqref{eq:far} supplies at least half the distance. Otherwise take $r(x)=R$ and $x\in E_\alpha$. If $y\notin U_\alpha$, the first coordinate gives $ba\ge bR/2>bd(x,y)/(24D)$. If $y\in U_\alpha$, then
+\[
+ b\|f_\alpha(x)-f_\alpha(y)\|_\infty
+           \le 2\|G_\alpha(x)-G_\alpha(y)\|_\infty
+\]
+by subtracting the products and using $\|f_\alpha(y)\|_\infty\le a$. Taking $2F$ together with $24(D+L)G_\alpha/b$ for all $\alpha$ proves the bounds.
+\end{proof}
+
+\begin{lemma}[Local charts]\label{lem:chart}
+Let $X$ be a finite-distance component of $\gclass_m$, $m\ge1$, and set $A=X\cap\gclass_{m-1}$. If $A$ is empty, $X$ embeds isometrically into $\ell_\infty^m$. Otherwise $A$ is closed in $X$, and the hypotheses on the cover in Lemma~\ref{lem:glue} hold with
+\[
+ b=\frac{1}{1024(m+1)^2},\qquad
+ H=3(m+1),\qquad L=32(m+1).
+\]
+One may take $s=m$ for $\di$ and $s=O((m+1)^4)$ for $\dm$.
+\end{lemma}
+\begin{proof}
+If $A$ is empty, merging shows every gap is infinite. Lemma~\ref{lem:pin} at arbitrary finite distances gives common shape and $\Delta\le d$, where $d$ is the chosen metric. Moving the cuts to a common grid costs at most $\Delta$. On that grid any two diagrams at finite $\di$ are isomorphic by the same lemma. For $\dm$ all weights are infinite by Lemma~\ref{lem:weights}, so finite distance implies equal tables. This proves the isometry. In the remaining case every point outside $A$ has positive distance to $A$ by Lemma~\ref{lem:pin}, and
+\[
+              0<r(x)=\dist(x,A)\le\gap(x).
+\]
+
+\paragraph{Choice of coordinate neighbourhoods.}
+For dyadic $a=2^j$, $j\in\Z$, group points with $a\le r<2a$ by shape. Put $h=a/(256(m+1))$. For $t\in\R^m$ and $v\in\Z^m$ write
+\[
+    H_v(t)=\left[1-\max_i(t_i-v_i)_+-\max_i(v_i-t_i)_+\right]_+ .
+\]
+These $2$-Lipschitz functions in sup norm sum to one and at most $m+1$ are positive. To see this, write $t_i=\lfloor t_i\rfloor+\theta_i$. All positive terms choose the floor or the next integer in each coordinate. Their weights are the gaps between successive sorted fractional parts with $0,1$ adjoined. The indices choosing the next integer are precisely those above the corresponding gap. This also handles ties. Assign $x$ to a maximizing $v$ at $t=\mu(x)/h$, breaking ties once and for all. The assigned weight is at least $1/(m+1)$.
+
+For each nonempty group specified by $a$, shape and $v$, fix a reference grid $G$ from that group. Split the group further as follows.
+\begin{itemize}
+\item For $\di$, split by isomorphism type of the cell diagram.
+\item For $\dm$, split by the equivalence $u_G(\rankt_x,\rankt_y)\le a$, using the tables on the ordered cells. This is an equivalence by the ultrametric inequality.
+\end{itemize}
+The resulting sets are the $E_\alpha$.
+
+\paragraph{Control after enlargement.}
+If $x\in E_\alpha$ and $d(x,y)<ba$, Lemma~\ref{lem:pin} gives the same shape and $\Delta\le d(x,y)$ by letting $\eps$ decrease to the distance. Thus $\gap(y)\ge(1-2b)a$ and $H_v(\mu(y)/h)>0$ since $2ba/h=1/(2(m+1))$. All cuts of $y$ differ from those of the reference grid by at most $2h$. Corresponding finite gaps are within factors $1/2,2$. Distinct points of $U_\alpha$ have coordinate discrepancies at most $2h$ from each other, because the same hat is positive. For any such pair $\Delta\le d$ still holds. Otherwise choose $d<\eps<\Delta\le2h$ and apply Lemma~\ref{lem:pin}, since $8(m+1)\cdot2h<(1-2b)a$.
+
+For $\di$, moving $y$ to the grid of $x$ costs at most $d(x,y)$, and $2ba<a/2$, so the cell diagram is the same by Lemma~\ref{lem:pin}. For $\dm$, the same move and~\eqref{eq:rankcompare} give
+\begin{equation}\label{eq:cluster}
+  u_G(\rankt_x,\rankt_y)\le 8 u_{G_x}(\rankt_x,\rankt_y)
+               \le16(d(x,y)+\Delta)\le32d(x,y)<a ,
+\end{equation}
+where $G_x$ denotes the grid of $x$. Both enlarged neighbourhoods therefore preserve their respective group label. Given $y$ in an enlarged neighbourhood, its value of $r$ lies between $(1-b)a$ and $(2+b)a$, allowing at most three dyadic scales. Its shape is known, there are at most $m+1$ positive hats, and within each there is only one possible group label. This proves the multiplicity bound.
+
+\paragraph{Coordinates in each neighbourhood.}
+Use the $m$ coordinates $\mu(y)-\mu(G)$, of norm at most $2h$. For $\di$ these are isometric by the common diagram and the cut movement bound. For $\dm$ take, for each distinct finite weight $0<t\le a$ of $G$, a separate coordinate set indexed by possible lists of ranks at exactly that weight. Give the coordinate for the current list the value $t$, and all other coordinates zero. Infinite weights and those above $a$ have common ranks throughout the neighbourhood. The resulting sup distance for $y,z$ is
+\[
+                 \max\{\Delta,u_G(\rankt_y,\rankt_z)\}.
+\]
+Indeed a disagreement at weight $t$ activates two different labels. The first three inequalities of~\eqref{eq:cluster} hold for any pair in the neighbourhood. Conversely, by moving $z$ to the grid of $y$ and using~\eqref{eq:rankcompare},
+\[
+      d(y,z)\le\Delta+8\max\{1,m-1\}u_G(\rankt_y,\rankt_z).
+\]
+The asserted constants and sparsity follow from Lemma~\ref{lem:weights}.
+\end{proof}
+
+\begin{proof}[Proof of the sparse assertions in Theorem~\ref{thm:positive}]
+At $m=0$ each finite-distance component is a singleton. At the induction step the lower subset $A$, when nonempty, belongs to one finite-distance component of $\gclass_{m-1}$. Apply Lemmas~\ref{lem:chart} and~\ref{lem:glue}. At step $m$ we add $O((m+1)^2)$ or $O((m+1)^5)$ coordinates per point respectively. The upper Lipschitz constant after normalization grows by a factor at most $C_0(m+1)^3$ for an absolute $C_0$. Summing and multiplying give the claims. A difference of two $k$-sparse vectors has at most $2k$ nonzero entries, so its $\ell_q$ norm lies between its sup norm and $(2k)^{1/q}$ times that norm for $q<\infty$.
+\end{proof}
+
+\section{When finitely many coordinates suffice}\label{sec:finite}
+
+The previous proof attached coordinate labels to charts. Even a doubling set could use infinitely many labels. The next argument avoids assuming that deleting a smallest entry preserves doubling.
+
+\begin{theorem}[Doubling subsets of sparse vectors]\label{thm:finite}
+Let a $\Lambda$-doubling space $Z$ embed with distortion $D_0\ge1$ into $\sparse_k(I)$, $k\ge1$. It embeds into $\ell_\infty^N$ with distortion at most $D_0 C^k$, where
+\[
+                N\le(C\Lambda)^{C(k+\log(2D_0))}
+\]
+for an absolute $C$.
+\end{theorem}
+\begin{proof}
+Use the packing function $P(t)$, the supremal cardinality of sets in a closed ball of radius $R>0$ with pairwise distances greater than $R/t$, for $t\ge1$. For $Z$ it is bounded by $\Lambda^{\lceil\log_2(4t)\rceil}$ by covering an open ball of radius $2R$. Passing to subsets preserves this upper bound, and applying a map of distortion $B$ replaces $t$ by $Bt$.
+
+Work with a nonempty finite subset $X$ of the image. We construct coordinates by induction on the support bound, writing $k$ for the current bound. The case of zero support is a singleton. If $x$ has exactly $k$ entries, let $\delta(x)$ be the smallest absolute value and $p(x)$ the vector obtained by deleting such an entry. Otherwise set $\delta(x)=0$ and $p(x)=x$. Visit the points in nondecreasing order of $\delta$. Keep $p(x)$ as an anchor if no earlier anchor is within $4\delta(x)$ of it. The resulting set $A\subset\sparse_{k-1}(I)$ satisfies
+\begin{equation}\label{eq:anchor}
+    \delta(x)\le r(x)=\dist(x,A)\le 5\delta(x).
+\end{equation}
+For distinct selected anchors $p(x),p(y)$ their distance is greater than $4\max\{\delta(x),\delta(y)\}$. The distance between the original points is consequently between half and three halves the anchor distance. Thus the packing function of $A$ is bounded by $P_X(3t)$. This step lets induction apply even when $X$ misses all the lower-support vectors.
+
+Suppose $A$ has coordinates with distances between $d$ and $Dd$, $D\ge1$. Extend them to $X\cup A$ as in the infimum formula in Lemma~\ref{lem:glue}, without thresholding. The extension $V$ has upper constant $D$. For $R=\max(r(x),r(y))$ its distances are at least $d(x,y)-2(1+D)R$. Put $T=4(1+D)$. Include the coordinates $2V$ and $100T r$. They supply the lower bound $d(x,y)$ if $d(x,y)\ge TR$ or, for a remaining pair, if the smaller radius is at most $R/2$.
+
+For each dyadic $a$, choose a maximal subset of $\{x\in X:a\le r(x)<2a\}$ at pairwise distances greater than $a/80$. For such a centre $z$ put
+\[
+ B_z(x)=(a/20-d(x,z))_+,\quad
+ G_z(x)=\bigl(B_z(x), B_z(x)(x-z)|_{\supp z}/a\bigr).
+\]
+Use one fixed ordering of the $k$ entries for each centre. On the positive set of the bump, every $x$ has exactly the support of $z$, since $\delta(z)\ge a/5$ by~\eqref{eq:anchor}. Each $G_z$ has norm $B_z$ and is $2$-Lipschitz.
+
+Join distinct centres of respective scales $a,a'$ if their ratio lies in $[1/8,8]$ and their distance is at most $(2T+2)\max\{a,a'\}$. At each of at most seven scales the neighbours are separated by more than $a/640$ and lie within $8(2T+2)a$. Greedy colouring therefore needs at most $1+7P_X(20000(T+1))$ colours. Within each colour take the sum of the $G_z$ in the same $k+1$ output coordinates. Positive supports of bumps of the same colour are disjoint, since at a common point $r$ would lie in $[19a/20,41a/20]$ for both scales and the centres would be adjacent. Each sum is $2$-Lipschitz, since across two distinct supports both bump heights are bounded by the input distance.
+
+For a remaining pair take $r(x)=R$, $r(y)>R/2$, $d(x,y)<TR$. Choose $z$ at the scale of $x$ with $d(x,z)\le a/80$. Then $B_z(x)\ge3a/80$. Any centre active at $y$ has scale between $10R/41$ and $20R/19$. Its distance from $z$ is at most $a/80+TR+a'/20$, so if it has the colour of $z$ it must equal $z$. If that colour is inactive at $y$, the difference is at least $3a/80>3d(x,y)/(160T)$. Otherwise subtraction of the two products as in Lemma~\ref{lem:glue} gives a difference of at least $3d(x,y)/160$, using the common support. Multiply all colour sums by $100T$.
+
+The new upper constant is at most $200T\le1600D$, with lower constant one. Through at most $k$ steps, $T\le8\cdot1600^k$ and the packing bounds cost at most a factor $3^k$ in the argument of the initial packing function. Beginning with the image of $Z$, that function is bounded by $\Lambda^{\lceil\log_2(4D_0t)\rceil}$. Summing the stated coordinate counts over the steps proves the bound for finite sets, after enlarging $C$.
+
+To pass to all of $Z$, pad to the common finite dimension, normalize the lower constant to one, and send a base point to zero. Every other value is confined to the compact ball of radius $D_0 C^k$ times its distance from the base point. The closed pairwise constraints in the product of these balls have the finite intersection property by the finite result. Compactness gives a simultaneous map.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:positive}]
+Apply Theorem~\ref{thm:finite} to the sparse maps. In the opposite direction, a subset of a finite-dimensional normed space is doubling by packing disjoint balls and comparing volumes. A bi-Lipschitz change preserves a uniform packing bound and hence doubling by a maximal separated set. Equivalence of finite-dimensional norms also permits Euclidean targets.
+\end{proof}
+
+\begin{example}[Why doubling is needed]
+On the one-parameter grid with cuts $0,1$, take $j$ copies of $[0,1)$ for every positive integer $j$. Distinct members have distance $1/2$ for either metric since an extra copy must go to the diagonal. The family is an infinite equilateral space. Uniform sparsity of the coordinates is compatible with infinitely many choices of their labels.
+\end{example}
+
+\begin{proposition}[Countability and necessary dependence on $m$]\label{prop:cost}
+In Theorem~\ref{thm:positive} the coordinate set may be countable for $\dm$ over every field and for $\di$ over every countable field. In general $\di$ can require a nonseparable target. For each $m\ge1$ and either metric, some component already requires $k\ge m$ in a sparse embedding and distortion at least $\sqrt m$ in a Hilbert embedding.
+\end{proposition}
+\begin{proof}
+Rationally moving a finite grid gives arbitrarily close points by the cut movement bound. There are countably many rational grids. On each, the rank tables have integer entries and so form a countable set. For $\di$ over a countable field the same holds for the finite matrices after bases are chosen. Thus these spaces are separable within each component. The union of the supports of the images of a countable dense subset is countable and contains all active coordinates by continuity.
+
+For contrast take four births $(i,3-i)$, $0\le i\le3$. At each grade take the span of the eligible vectors in the ordered list
+\[
+                  e_1,\quad e_2,\quad e_1+e_2,\quad e_1+\alpha e_2,
+        \qquad \alpha\notin\{0,1\}.
+\]
+Use inclusion maps below the top $x,y<5$ and zero on exit. These are bounded modules on one grid of ten cuts, with identical ordinary ranks. An isomorphism at $(3,3)$ must respect the four ordered lines. The first three force a scalar, and the fourth distinguishes $\alpha$. Distinct modules are separated by at least $1/2$ by Lemma~\ref{lem:pin}, yet all are at finite distance to zero. Over an uncountable field this excludes a separable target. This is the familiar four-line obstruction, compare \cite[Proposition 3.1 and Remark 5.4]{MMV2}.
+
+In one parameter use the $m$ infinite bars with births $4i+t_i$ for $t\in[0,1]^m$. One can ignore extra parameters, since the diagonal restriction recovers the same barcodes. Matching in order costs $\|t-t'\|_\infty$, and a mismatch costs at least three. Thus the cube is isometric for either metric. Its image in $\sparse_k(I)$ uses countably many coordinates as above. It lies in a countable union of coordinate subspaces of dimension at most $k$. By Baire's theorem some relative open part of the cube maps into one such subspace. Packing points of mesh $\eta$ in a smaller cube then requires $k\ge m$, by comparison of $\eta^{-m}$ and $O(\eta^{-k})$.
+
+For a Hilbert embedding of the cube with bounds $1,D$, smooth by convolution on the inner cube $[1/4,3/4]^m$ with a probability mollifier of sup radius $\eta<1/4$. The resulting $f_\eta$ has upper constant $D$ and uniform error at most $D\eta$. Averaging its squared directional derivative over all sign vectors gives
+\[
+               \sum_i\|\partial_i f_\eta\|^2\le D^2.
+\]
+On each coordinate segment across the inner cube the two images differ by at least $1/2-2D\eta$. For small $\eta$, integration and Cauchy--Schwarz therefore give a mean squared derivative at least $(1-4D\eta)^2$ in that direction. Average over parallel segments, sum the inequalities and let $\eta$ tend to zero. This gives $D\ge\sqrt m$.
+\end{proof}
+
+\section{What the first landscape sees in a thin module}\label{sec:thin}
+
+A module is thin if each fibre has dimension at most one. In this section we allow arbitrary thin modules on $\R^p$, without a grid. Use the same matching convention, with interval decompositions of pointwise finite-dimensional line restrictions \cite[Section 3]{Lesnick}. Write $d_\Delta$ for the supremal bottleneck distance on lines of direction $\one$ alone. Suppress $\one$ in shifts, write $M[x,y]$ for the structure map and set
+\[
+   L_M(z)=\sup\{t\ge0:M[z-t,z+t]\ne0\},\qquad
+   C_h(M)=\{z:L_M(z)>h\}.
+\]
+Write $s(M,N)=\|L_M-L_N\|_\infty$. Here $L_M$ is the first uniform landscape of Vipond \cite[Lemma 21]{Vipond}, with empty supremum zero and equal infinite values at distance zero. It is $1$-Lipschitz in space wherever finite, by nesting boxes. An infinite value forces all structure maps to be nonzero by factorization. Fang, Mio and Needham \cite[Theorems 4.16--4.17]{FMN} identify the uniform landscape distance with erosion tested on cubes, and compare this with testing all rectangles. For thin inputs one can go from cubes to arbitrary rectangles and control the actual interleaving, as follows.
+
+\begin{lemma}[Propagation]\label{lem:propagate}
+If $L_M$ is positive throughout the segment from $x$ to $y$, $x\le y$, then $M[x,y]\ne0$. For $a>s(M,N)$,
+\begin{equation}\label{eq:erosion}
+          M[x-a,y+a]\ne0 \quad\Longrightarrow\quad N[x,y]\ne0
+          \qquad(x\le y),
+\end{equation}
+and conversely with $M,N$ exchanged.
+\end{lemma}
+\begin{proof}
+Every point of the segment has a box neighbourhood on which all comparable arrows are nonzero by factorization. A finite subdivision gives a chain of nonzero arrows. Since the intervening spaces are one-dimensional their composite is nonzero. For~\eqref{eq:erosion}, factor through the diagonal box of radius $a$ about each point of $[x,y]$. Thus $L_M\ge a$ there, so $L_N>0$ throughout.
+\end{proof}
+
+\begin{theorem}[Equality of observables]\label{thm:land}
+For thin modules write $Z_M=\{x:L_M(x)=0\}$. With sup norm Hausdorff distance on closed sets, equal empty sets at distance zero and only one empty set at infinite distance,
+\begin{align*}
+ s(M,N)&=d_\Delta(M,N)=\dm(M,N)=d_H(Z_M,Z_N)\\
+       &=\inf\{a\ge0:\text{\eqref{eq:erosion} holds in both directions}\}.
+\end{align*}
+\end{theorem}
+\begin{proof}
+The distance to $Z_M$ is exactly $L_M$. One inequality is spatial Lipschitz continuity. For the reverse, any closed sup ball of smaller radius than this distance has positive landscape throughout, so the arrow between opposite corners is nonzero by Lemma~\ref{lem:propagate}. This includes infinite distance. The Hausdorff equality follows by comparing distance functions and evaluating on the two sets.
+
+The last infimum equals $s$ by Lemma~\ref{lem:propagate} and by taking concentric diagonal boxes in the reverse implication. Indeed a nonzero arrow over a radius $t>a$ forces a nonzero arrow over radius $t-a$ in the other module.
+
+First consider a one-parameter thin barcode. Distinct bars are disjoint, so its landscape is the tent of each bar on its interior and zero elsewhere. A matching of cost at most $c$ compares the two landscapes within $c$ by shrinking about each centre. Conversely choose $\eps$ greater than their sup discrepancy. For any bar $I$ longer than $2\eps$, its open core, obtained by removing a margin $\eps$ at each finite end, has landscape greater than $\eps$. The core lies in one open bar interior in the other barcode, since it is connected and the interiors are disjoint. Call the bar $J$. Its endpoints are within $\eps$ of the corresponding endpoints of $I$. Containment of the core gives one side. If $J$ extended more than $\eps$ beyond a finite endpoint of $I$, its tent would exceed $\eps$ at that endpoint, where the original landscape is zero. An infinite end persists by containment. Two long bars cannot choose the same partner, since an endpoint between their cores would then have tent height greater than $\eps$ in that partner. When both partners are long the choices are mutual by the endpoint bounds. Making these choices from both sides gives a matching after dropping the remaining short bars. This proves the one-parameter equality, also with arbitrary endpoint decorations by taking the infimum.
+
+Applying it to diagonal lines gives $s=d_\Delta$. On any normalized line $z+tv$ a nonzero arrow of $M$ with centre $z$ and parameter radius $t>a>s$ factors through the box from $z-(t-a)v-a\one$ to $z+(t-a)v+a\one$, since $v_i\ge1$. By~\eqref{eq:erosion} the other slice has radius at least $t-a$ there. Symmetry and the one-parameter equality give $\dm\le s$.
+\end{proof}
+
+For $h>s(M,N)$ consider the following test on $C_h(M)$. Choose isomorphisms $\theta_z:M(z)\to N(z)$ for all $z$ there, requiring
+\begin{equation}\label{eq:transport}
+        N[x,y]\theta_x=\theta_y M[x,y]
+ \qquad \text{if }x\le y,\quad [x,y]\subseteq C_h(M).
+\end{equation}
+The tested arrows on both sides are isomorphisms by Lemma~\ref{lem:propagate}. The test asks for simultaneous choices, equivalently agreement of scalar products around every finite loop of tested arrows, with inverse factors on reversed steps. Indeed propagate one nonzero choice along paths in each component. Let $e(M,N)$ be the infimum of $h>s(M,N)$ for which this test succeeds on both $C_h(M)$ and $C_h(N)$, with independent choices allowed. An empty feasible set gives infinity.
+
+\begin{theorem}[Inverse bound for thin modules]\label{thm:transport}
+The function $e$ is an extended pseudometric, and
+\begin{equation}\label{eq:thin}
+                 \dm(M,N)\le e(M,N)\le\di(M,N)\le 3e(M,N).
+\end{equation}
+If each module admits bases making all nonzero arrows identities then $e=\dm$. This includes all thin bipersistence modules over every field and all thin modules over $\F_2$ in every parameter dimension. The factor three is optimal already for bounded planar intervals.
+\end{theorem}
+\begin{proof}
+The tests persist with increasing $h$. For $h>e(M,N)$ and $k>e(N,P)$ we have $C_{h+k}(M)\subset C_h(M)\cap C_k(N)$. Compose identifications there, and do the same beginning with $P$ for the other direction. This proves the triangle inequality, with symmetry and the zero diagonal immediate.
+
+Theorem~\ref{thm:land} gives the first inequality. For an interleaving of delay $\eta<h$ with backward map $g$, at each $z\in C_h(M)$ the composite
+\[
+ M(z-\eta)\longrightarrow N(z)\xrightarrow{g_z}M(z+\eta)
+\]
+is nonzero. Hence $g_z$ is invertible and $\theta_z=g_z^{-1}M[z,z+\eta]$ satisfies~\eqref{eq:transport} by naturality. The analogous argument for $N$ proves $e\le\di$.
+
+For the upper bound choose $a>h>e(M,N)$ and use just the identifications on $C_h(M)$. Define $f_x:M(x)\to N(x+3a)$ to be zero unless
+\[
+           M[x,x+2a]\ne0,\qquad N[x+a,x+3a]\ne0.
+\]
+When both hold set $f_x=N[x+a,x+3a]\theta_{x+a}M[x,x+a]$. Define $g_x:N(x)\to M(x+3a)$ to be zero unless
+\[
+           N[x,x+2a]\ne0,\qquad M[x+a,x+3a]\ne0.
+\]
+When both hold set $g_x=M[x+2a,x+3a]\theta_{x+2a}^{-1}N[x,x+2a]$. All invoked $\theta$'s are defined since their $M$ margins are at least $a$.
+
+For $x\le y$, either route of the naturality square for $f$ is nonzero exactly when
+\begin{equation}\label{eq:routes}
+              M[x,y+2a]\ne0,\qquad N[x+a,y+3a]\ne0 .
+\end{equation}
+Indeed a nonzero route through $f_y$ gives the first long arrow by composition. Erode it using~\eqref{eq:erosion} to get $N[x+a,y+a]\ne0$, then compose with $N[y+a,y+3a]$. A nonzero route through $f_x$ gives the second long arrow. Erode it and prepend $M[x,x+2a]$ to get the first. Conversely both routes are nonzero under~\eqref{eq:routes} by factorization and thinness. In that case $[x+a,y+a]\subset C_h(M)$ and~\eqref{eq:transport} makes the routes equal. For $g$ the nonvanishing argument exchanges $M,N$, and the comparison uses $[x+2a,y+2a]\subset C_h(M)$.
+
+For the return starting at $M(x)$ both factors are nonzero if $M[x,x+6a]\ne0$, by eroding to $N[x+a,x+5a]$. Conversely, two nonzero factors give this latter arrow by composition. Erode it to $M[x+2a,x+4a]$ and concatenate with the outer arrows in $M$. When nonzero, the two identifications cancel by~\eqref{eq:transport} on $[x+a,x+5a]$. For the return starting at $N(x)$ exchange the nonvanishing conditions and cancel on $[x+2a,x+4a]\subset C_h(M)$ using $M[x+a,x+5a]\ne0$. Thus the comparisons form a $3a$-interleaving. Let $a$ decrease to $e(M,N)$.
+
+In bases with identity nonzero arrows, choose the identity on both tested sets. Over $\F_2$ such bases are automatic. In the plane every finite loop of nonzero arrows lies on the finite grid of the endpoints' coordinates. Its restriction decomposes into thin indecomposables, each an interval by Asashiba et al.~\cite[Theorem 4.4]{ABENY} for an equioriented commutative grid. At most one summand is present at each vertex, so the loop product is one. Propagation gives bases on the original module. The sharp examples follow in Theorem~\ref{thm:three}.
+\end{proof}
+
+\begin{example}[Failure without the cycle test]\label{ex:cycle}
+Use the six-cell example of \cite[Section 4.2]{ABENY}. In $[0,2)^3$ with unit cells retain just the cells with lower vertices of Hamming weight one or two. Put a line on each, zero elsewhere, and identities on all six covering arrows except for one scalar $\alpha\ne0$. Every choice gives the same ranks. Changing $\alpha$ changes the product around the six-cycle. When the field has more than two elements take two different choices. Then $\dm=0$ but $e=\di=1/2$. Indeed for $h<1/2$ the segments joining the centres of adjacent active cells lie in $C_h$ and detect the product. All double shifts by one vanish, giving the upper bound at delay $1/2$. Extra parameters may be ignored. Thus for all thin modules the inverse estimate from the first landscape alone holds exactly in dimensions at most two or over $\F_2$.
+\end{example}
+
+\begin{proposition}[A rank implementation]\label{prop:rankinc}
+On a finite graph of tested arrows with vertex set $V$ and $c$ connected components, form the linear map
+\[
+ \bigoplus_{x\in V}\Hom(M(x),N(x))
+ \longrightarrow
+ \bigoplus_{x\to y}\Hom(M(x),N(y)),
+ \qquad
+ (\theta_x)\longmapsto
+ \big(N[x,y]\theta_x-\theta_y M[x,y]\big)_{x\to y}.
+\]
+The compatibility test succeeds precisely when the rank is $|V|-c$. Equivalently one can compare single-module block ranks on just the fundamental cycles of a spanning forest, with a single scalar parameter per cycle.
+\end{proposition}
+\begin{proof}
+On a tree a choice at one vertex propagates uniquely, and a nonzero choice stays nonzero. Adding the other edges either preserves this one-dimensional kernel or kills it. The required rank counts exactly one surviving dimension per component.
+
+For the separate measurements, on a simple cycle with $k$ vertices take the direct sum of the vertex spaces of $M$ as source and one copy of the head space for each directed edge as target. Use row $M[x,y]v_x-v_y$ at every edge $x\to y$ except one marked edge, whose row is $M[x,y]v_x-\alpha v_y$. Traverse the cycle starting along that edge in its forward direction. The rank is $k-1$ at exactly the scalar $\alpha$ equal to the product of transports around the cycle, and $k$ otherwise, by solving along the remaining path. Equality of these rank functions for $M$ and $N$ is precisely equality of their products. Forest propagation reduces consistency to the fundamental cycles. This construction compares block ranks assembled from arrows and identities, with shared vertex variables. Individual arrow ranks cannot see a nontrivial product.
+\end{proof}
+
+\begin{remark}[Finite evaluation]
+On a finite grid the test of~\eqref{eq:transport} uses finitely many scalar ratios. Split each axis at its joint cuts $c$ and at $c\pm h$, using singletons and open intervals. On a product cell the condition $L_M(z)>h$ is constant, tested with endpoints $z\pm(h+\eps)\one$ for sufficiently small positive $\eps$. Within a retained cell all choices must agree in its fixed bases since any two points have a common upper bound in that cell. For ordered pairs of retained cells test the arrow exactly when all product cells between them are retained. This is equivalent to testing inclusion of an order box, since each intermediate cell intersects such a box. Propagation on a spanning forest and checking the remaining edges decide consistency.
+
+For the infimum one can scan the open intervals of $h>0$ between changes in the order of $c,c\pm h$ on each axis, including the final unbounded interval. On each such interval the two scalar tests and the two inequalities~\eqref{eq:erosion} with $a=h$ are constant as predicates, by the same subdivision. By Theorem~\ref{thm:land}, the latter two tests hold for $h>s$ and fail for $h<s$. Endpoint behaviour does not change the infimum by monotonicity. With $n$ joint cuts this takes $(n+2)^{O(p)}$ elementary comparisons and field operations on explicit grids, using the $O((n+1)^2)$ candidate breakpoints from cut differences and half differences.
+\end{remark}
+
+\section{Thin intervals from one circle}\label{sec:circle}
+
+Let $P$ be a finite antichain in $[-1/8,0]\times[0,1/2]$ containing the origin. Write $U_P$ for its upward closure and $M_P$ for the indicator module of
+\[
+                U_P\cap\{(x,y): x<1,\ y<1\}.
+\]
+Internal structure maps are identities. The support is order convex, and the coordinatewise maximum of any two support points is still in it. Hence every endomorphism is one scalar and the nonzero module is indecomposable. It is thin, has a finite grid, and contains the common square $[0,1)^2$.
+
+For any module let $\LS_M(y)=L_M((0,y))$ be the first uniform landscape at $(0,y)$, for $0\le y\le3/4$, using the convention of \cite[Lemma 21 and Theorem 30]{Vipond}. Thus it is the supremum of $s\ge0$ for which the arrow from $(-s,y-s)$ to $(s,y+s)$ has nonzero rank, with empty supremum zero. One may cap the value at $1/8$ for an everywhere finite observable. Neither the cap nor endpoint conventions change the following formulas on our class.
+\begin{proposition}[Exact landscape trace]\label{prop:trace}
+Put
+\[
+  c_Q(z)=\min_{q\in Q}\max\{0,q_1-z_1,q_2-z_2\},
+ \qquad D(P,Q)=\max\{\max_{z\in P} c_Q(z),\max_{q\in Q} c_P(q)\}.
+\]
+Then
+\begin{align}
+ \LS_{M_P}(y)&=\max_{z\in P}\min\{-z_1,y-z_2\},\label{eq:trace}\\
+ \di(M_P,M_Q)&=\dm(M_P,M_Q)=\|\LS_{M_P}-\LS_{M_Q}\|_\infty=D(P,Q).
+ \label{eq:equal}
+\end{align}
+\end{proposition}
+\begin{proof}
+The origin gives a nonnegative term in~\eqref{eq:trace}. Any possible $s$ is at most $1/8$, so the top causes no loss. The lower endpoint condition gives the formula. On each diagonal slice a bar containing the centre with margin $s$ must, at matching cost $\eta<s$, be paired with a bar containing it with margin at least $s-\eta$. Thus the trace distance is at most $\dm$. This argument also proves stability of the capped trace on arbitrary grid modules.
+
+For $z\in P$ use $y=z_2-z_1\in[0,5/8]$. The first trace there is at least $-z_1$. If $c_Q(z)>0$, the second equals $-z_1-c_Q(z)$ by~\eqref{eq:trace}. Symmetry gives the lower bound $D(P,Q)$. Conversely the shift $D(P,Q)\one$ sends each full upset into the other. Use identities from the source support when the shifted point is below the common top, and zero otherwise. Upward closure below that top and irreversible exit give naturality and the return identities. This proves~\eqref{eq:equal}.
+\end{proof}
+
+\begin{proposition}[Uniform polygonal realizations]\label{prop:realization}
+There is a fixed circle with length metric $d_S$ and for each $P$ a piecewise linear embedding $F_P$ into $(\R^2,\|\cdot\|_\infty)$ with
+\[
+ \tfrac16 d_S(u,v)\le\|F_P(u)-F_P(v)\|_\infty\le 2d_S(u,v).
+\]
+Its reduced degree-zero sublevel module is $M_P$. The sup distance of every pair of functions, the Hausdorff distance of their images and the distance optimized over homeomorphisms of the source are all $D(P,Q)$. For any fixed $h\ge1$ the ordinary degree-$h$ modules have simultaneous realizations on $\Sph^{h+1}$ preserving the sup distances.
+\end{proposition}
+\begin{proof}
+Use fixed sides from $(-1,-1)$ to $(-1,1)$ and $(1,-1)$, each of parameter length two and unit speed. Join their outer endpoints by the arc with parameter $t\in[-1,1]$ given by
+\begin{equation}\label{eq:arc}
+ \phi_P(t)=\min_{z\in P}\max\{z_1-t,z_2+t\},\quad
+ s_P(t)=\min\{\phi_P(t),1-|t|\},\quad
+ F_P(t)=(t+s_P(t),-t+s_P(t)).
+\end{equation}
+The first coordinate is nondecreasing and the second nonincreasing, since $s_P$ is $1$-Lipschitz. Where the cap is active the arc lies on $y=1$ or $x=1$. Elsewhere it traces the entering boundary of $U_P$ along diagonal lines, and contains every $z\in P$. The endpoints are as prescribed. This gives a simple polygon. The arc is $2$-Lipschitz and its inverse on the arc is $(x-y)/2$. Two fixed sides are controlled through their common vertex, with inverse constant two. Between the arc and the left side, if the arc point has $x\ge-1/2$ the distance is at least $1/2$, while the circle has diameter three. If $x<-1/2$, then $y=1$ and the path through the upper left vertex has length $(x+1)/2$ plus the vertical discrepancy. The bottom side follows in the same way using $y<-1/2$. These bounds prove the stated inequalities.
+
+Intersect this polygon with a lower orthant. The fixed sides contribute an empty or connected part containing the lower left vertex whenever nonempty. The moving arc contributes an interval or the empty set by monotonicity. Below both tops the interval is disjoint from the fixed part and occurs exactly on $U_P$, since each generator lies on it and every uncapped point dominates a generator. Whenever the interval occurs the fixed vertex is present. At or beyond either top any nonempty interval reaches an endpoint and joins the fixed part. The difference of the two component classes gives a natural basis exactly on the claimed support.
+
+The shifts of the full upsets imply $|\phi_P-\phi_Q|\le D(P,Q)$. Capping preserves the bound, so the sup distance is at most $D(P,Q)$. A generator witnessing a positive directed cost has at least that sup-norm distance from the other uncapped arc. Capped points have distance at least $1/2$ and the two fixed sides at least $7/8$, whereas $D(P,Q)\le1/8$. Thus Hausdorff distance supplies the reverse bound, even after reparametrization.
+
+For positive degrees suspend the circle $h$ times. At each step give both cone vertices value $(-1,-1)$ and extend linearly on cone segments. Nonempty sublevels are unions of two contractible parts meeting in the preceding sublevel, possibly empty. Indeed the parts contract along the cone segments and are polyhedra. Reduced Mayer--Vietoris shifts the reduced homology by one in the desired degrees, naturally in the grade. If the intersection is empty all positive groups vanish and reduced degree zero of the empty intersection is zero. Sup distances are preserved on the equator and cannot increase elsewhere. Sublevel stability gives the same lower bound for any homeomorphic reparametrization.
+\end{proof}
+
+\section{Order-convex supports and a single generator}\label{sec:cyclic}
+
+The obstruction will also hold with a common generator grade. We first give a sharper landscape bound that takes account of the lower and upper boundaries. Write $d_H$ for Hausdorff distance in the sup norm, including infinite distances. It ignores closure. Use $d_H(\varnothing,\varnothing)=0$ and infinite distance from the empty set to a nonempty set.
+
+\begin{theorem}[Sharp comparison for order-convex indicators]\label{thm:three}
+Let $M,N$ be indicators of nonempty order-convex sets $U,V\subseteq\R^p$. Put
+\[
+  b=d_H(\uparrow U,\uparrow V),\qquad c=d_H(\downarrow U,\downarrow V),\qquad
+  s=\dm(M,N).
+\]
+Then
+\begin{align}
+ s &= d_H(\R^p\setminus U,\R^p\setminus V), \label{eq:complement}\\
+ s &\le\di(M,N)\le\min\{\max\{b,c\},\,2s+\min\{b,c,s\}\}. \label{eq:three}
+\end{align}
+For every $\beta\in[0,1]$ and $p\ge2$, bounded supports with a single generator each attain $s=1$, $b=\beta$ and $\di=2+\beta$. With unbounded supports one relation per module suffices.
+\end{theorem}
+\begin{proof}
+For an order-convex indicator, having a nonzero arrow between opposite corners is equivalent to containing the order box. Thus $L_M$ is distance to the complement of $U$, and likewise for $N$. The sup discrepancy of distance functions is the Hausdorff distance by the triangle inequality and evaluation on the two sets. Now apply Theorem~\ref{thm:land}.
+
+Theorem~\ref{thm:transport} gives $\di\le3s$. We prove the other upper bounds using identity maps wherever the source and shifted target are both present, zero otherwise. Recall $U=(\uparrow U)\cap(\downarrow U)$ and similarly for $V$. At delay $\delta>\max\{b,c\}$, if $x\le y$, $x\in U$ and $y+\delta\in V$, then $x+\delta\in\uparrow V$ and $y\in\downarrow U$ by the two Hausdorff bounds. Hence $x+\delta\in V$ and $y\in U$. This proves naturality, since absence of either outer endpoint makes both routes zero. If $x,x+2\delta\in U$, the same bounds place $x+\delta$ in both closures under order for $V$, giving the return. Apply symmetry.
+
+For $a>s$, $b'>b$ put $\delta=2a+b'$. Given the same outer endpoints, $x+b',y+b'\in\uparrow V$, so $x+\delta,y+b'\in V$. Eroding the nonzero arrow in $N$ from $y+b'$ to $y+\delta$ by~\eqref{eq:erosion} gives $y+b'+a\in U$. Together with $x\in U$ this forces $y\in U$. For the return, $x,x+2\delta\in U$ gives $x+\delta\in V$ by erosion. Symmetry and taking infima prove $\di\le2s+b$. Reflect both sets through the origin and dualize the vector spaces to obtain $\di\le2s+c$. Reflection with duality preserves interleavings and the landscape discrepancy.
+
+For a finite point $a$ write $H(a,D)$ for the indicator of $(\uparrow a)\setminus D$, where $D$ is a finitely generated closed upset inside $\uparrow a$ omitting $a$. These are precisely nonzero modules with one generator and finitely many homogeneous relations. Here $b$ is the sup distance between generator grades. Majhi, Mitra and Virk \cite[Proposition 7.2]{MMV2} give the planar factor-three upper bound for these modules.
+
+For sharpness start in the plane with
+\[
+    M=H\big((\beta,0),\uparrow(2+\beta,8)\big),\qquad
+    N=H\big((0,0),\uparrow(0,8)\big).
+\]
+For bounded support intersect both supports with $\{x<8,\ y<12\}$. In higher dimensions take the product of each support with $[0,8)^{p-2}$, or with $[0,\infty)^{p-2}$ in the one-relation version. The part of $V$ outside $U$ has $0\le x<\beta$, so $L_N\le1$ there. The part of $U$ outside $V$ has $y\ge8$ and $\beta\le x<2+\beta$, so $L_M\le1$ there. At $(1+\beta,9,4,\ldots,4)$ the latter value is one, giving $s=1$ by~\eqref{eq:complement}.
+
+At delay $\eta<2+\beta$ the return at the origin in $N$ forces a nonzero map to $M(\eta\one)$, impossible for $\eta<\beta$. Otherwise that target class survives to $(0,8,0,\ldots,0)+\eta\one$, where the source at the unshifted grade has died. Naturality gives a contradiction. This proves equality in~\eqref{eq:three}, including factor two at a common birth and factor three without that condition.
+\end{proof}
+
+\begin{proposition}[A cyclic realization on a disk]\label{prop:disk}
+For the antichains of Section~\ref{sec:circle}, let $N_P$ be the indicator of
+\[
+   \{z\ge(-1,-1):\ z_1<-p_1,\ z_2<-p_2\text{ for some }p\in P\}.
+\]
+Each $N_P$ is cyclic, thin and indecomposable with fixed birth $(-1,-1)$ and common square $[-1,0)^2$. The distances $\di$, $\dm$, $d_\Delta$ and the sup distance of the first landscape traces at $(0,-y)$, $0\le y\le3/4$, all equal $D(P,Q)$. These modules have simultaneous piecewise linear reduced degree-zero realizations on a fixed disk preserving the sup distances, and ordinary degree-$h$ realizations on a fixed $(h+2)$-ball for each $h\ge1$.
+\end{proposition}
+\begin{proof}
+The support is a finite union of half-open rectangles with one common lower vertex, so it is a grid ideal inside its birth upset. At $(0,-y)$ the first landscape equals~\eqref{eq:trace}, since the inequalities on the upper endpoint become $s<-p_1$ and $s<y-p_2$ and the lower endpoint stays in the birth upset for $0\le s\le1/8$. Thus the trace and diagonal lines give the lower bound.
+
+Use only the moving arc $F_P(t)$ of~\eqref{eq:arc}. On the square $[-1,1]^2$ with variables $(t,u)$ let
+\[
+           G_P(t,u)=\max\{(-1,-1),-F_P(t)-2|u|\one\}
+\]
+coordinatewise. These maps are uniformly Lipschitz and piecewise linear, and their sup discrepancy is at most $D(P,Q)$. For a grade $z\ge(-1,-1)$ the upper and lower halves of the sublevel retract vertically to their respective outer edges. They meet if and only if $F_P(t)\ge-z$ for some $t$. To check this condition, first replace $-z$ by its coordinatewise maximum $w$ with $(-1,-1)$, which lies in $[-1,1]^2$. No arc point strictly dominates a generator in both coordinates, by the entry formula and its cap. Conversely if $w$ strictly dominates no generator, take $t=(w_1-w_2)/2$. Both $\phi_P(t)$ and $1-|t|$ are at least $(w_1+w_2)/2$, so $F_P(t)\ge w$. Clamping from below has no effect on strict domination of a generator.
+
+It follows that the two components remain separate exactly on the stated support. Their difference gives the natural generator. Sublevel inclusions in both directions at the sup discrepancy give the upper bound for $\di$, hence all equalities. Suspension as in Proposition~\ref{prop:realization} now starts with a disk and yields balls.
+\end{proof}
+
+\section{A compact family and exact query bounds}\label{sec:compact}
+
+\subsection{The finite Hilbert sets}
+
+We use exactly the following upstream statement.
+
+\begin{theorem}[OpenAI {\cite[Theorem 1, p.~2]{OAI}}]\label{thm:external}
+There is a subset $S$ of real $\ell_2$, with intrinsic doubling constant at most $76800$, that has no bi-Lipschitz embedding in any $\R^j$, $j\ge1$, with Euclidean norm and finite distortion.
+\end{theorem}
+
+The source also gives a compact Banach-space construction in Corollary~6. We use the finite-witness step of its proof on p.~11 directly. For each $j\ge1$ choose a finite subset $X_j\subset S$ admitting no embedding into $\R^j$ of distortion at most $2j$. Otherwise normalizing the lower constant and translating a base point gives compact balls for the individual images. The finite intersection argument in Theorem~\ref{thm:finite} would embed all of $S$. Translate and scale each $X_j$ so that it contains zero and has diameter one. Let $N_j=|X_j|$. Necessarily $N_j\ge j+2$, by the affine span bound for Euclidean sets.
+
+One can even search for these finite witnesses without an a priori size bound. In the specific $S$ of \cite[Section 2]{OAI} take the enumerated recurring pairs given there, rational base points and the allowed finite displacement tuples. This subset is dense because the nonzero labels impose finitely many open strip conditions. Use the preceding compactness argument on this dense set, extending any hypothetical map by continuity. For any finite candidate before normalization all squared distances are rational. Normalize the lower constant to one and the first image to zero. Bound the remaining coordinates by a rational upper bound for $2j$ times the diameter. Subdivide this compact box into increasingly fine closed rational boxes. Reject a box if for some pair the range of the squared image distance misses the permitted closed interval. These ranges use only minima and maxima of squared coordinate differences. If the constraints are infeasible, sufficiently fine subdivision rejects every box, by compactness and continuity. Dovetail the tests over finite candidates. This is an existence algorithm with no practical size estimate.
+
+\begin{lemma}[Spherical finite blocks]\label{lem:sphere}
+For every $j$ put $n=N_j+2$. There is a finite $B_j\subset[0,1]^n$ with sup distance, isometric to points of norm $1/\sqrt2$ in a real Hilbert space, with the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item It has doubling constant at most $76800^3$ and admits no embedding into Euclidean $\R^j$ of distortion at most $j$.
+\item It contains $0$ and each $2^{-i}e_i$ for $1\le i\le n$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $X_j=\{x_1,\ldots,x_{N_j}\}$. Choose small $t_x>0$ and replace $x$ by
+\[
+     v(x)=\left(\frac{x}{8}, t_xe_x, \sqrt{\frac12-\frac{\|x\|^2}{64}-t_x^2}\right)
+\]
+with a different orthogonal coordinate $e_x$ for each $x$. Let $\rho$ be the resulting Hilbert distance. Choose the $t_x$ so that
+\[
+        \frac{\|x-x'\|}{8}\le \rho(x,x')\le\frac{\|x-x'\|}{4}.
+\]
+At zero perturbation the upper estimate is strict for distinct pairs by rationalizing the square root difference and using $\|x\|\le1$. Finiteness gives this estimate on a small open cube of perturbations. The lower estimate follows by projection. We can also require all distances of distinct unordered pairs to be different and to avoid $2^{-i}$ for $1\le i\le n$. Each excluded equality is closed with empty interior, since increasing $t_x$ strictly increases distances incident to $x$ and fixes the others. In comparing distinct pairs take $x$ in just one pair. Represent $x$ by the point
+\[
+       (1,1,\rho(x,x_1),\ldots,\rho(x,x_{N_j})) .
+\]
+The triangle inequality and the coordinate corresponding to $x$ give exactly $\rho$ in sup norm. Any distortion-$j$ embedding of these points would contradict the choice of $X_j$.
+
+Adjoin the points in (ii). Represent them in a Hilbert summand orthogonal to the first set by
+\[
+       u_0=\one_{[0,1/2]}\oplus 0,\qquad
+       u_i=\one_{[0,(1-4^{-i})/2]}\oplus 2^{-i}e_i/\sqrt2
+               \quad (1\le i\le n)
+\]
+in $L^2[0,1]\oplus\R^n$. They all have norm $1/\sqrt2$, and their distances are the maximum of the two distinct radii, using radius zero at index zero. Cross distances are exactly one in both realizations, since at least one of the two initial entries equal to one is compared with zero.
+
+The adjoined family is $2$-doubling by splitting off the largest radius present in a nonsingleton ball. The first family is $76800^3$-doubling. Pull a radius-$R$ ball back to radius $8R$ in the scaled copy of $S$, halve three times, and recenter each ball meeting the finite subset there. Pushing the resulting diameter bound through the upper factor $1/4$ gives intrinsic radius below $R/2$. A ball meeting both families has radius greater than one and both diameters are at most $1/2$.
+\end{proof}
+
+\begin{remark}
+The spherical lift matters for an exact Hilbert realization. If a Euclidean block contains three distinct collinear points, no new point can be equidistant from all three, by strict convexity of squared distance along that line. Placing the unchanged block at one distance from a common limit could therefore fail. Cross distances $r_j-r_k$ for $j<k$ would also fail. Equality in the triangle through any fixed point of the smaller block would force every point of the larger block to have the same Hilbert image.
+\end{remark}
+
+\subsection{Separating the scales}
+
+Let $Y_j=1/2-2^{-j-2}$. We will choose positive radii $r_j$ subject to
+\begin{equation}\label{eq:radii}
+                 r_j\le 2^{-j-7},\qquad r_{j+1}\le r_j/8.
+\end{equation}
+For even $j$ take $\widehat B_j=B_j$, and for odd $j$ repeat $\widehat B_j=B_1$. Denote the corresponding number of coordinates by $n_j$. Repetition keeps one finite pattern at arbitrarily small scales for Proposition~\ref{prop:linear}. For $a\in\widehat B_j$, abbreviate $r=r_j$, $Y=Y_j$, $n=n_j$ and put $\la_j=r/(4(n+1))$, writing $\la=\la_j$. Use the antichain
+\begin{equation}\label{eq:corner}
+   (0,0),\quad (-r,Y),\quad
+   (s_i+\la a_i,y_i),\qquad
+   s_i=-r+3\la i,\quad y_i=Y-3\la i,\quad 1\le i\le n.
+\end{equation}
+Write $y_0=Y$, $M_{j,a}$ for its module and $M_*$ for the module of the origin alone. All points lie in the required rectangle and successive horizontal gaps are at least $2\la$ before the origin. The final gap to the origin is positive. Put
+\[
+                  \mathcal K=\{M_*\}\cup\{M_{j,a}:j\ge1,\ a\in\widehat B_j\}.
+\]
+
+\begin{lemma}[The block metric]\label{lem:blocks}
+With $d$ as in~\eqref{eq:equal}, the complete list of distances is
+\begin{align}
+ d(M_{j,a},M_{j,a'})&=\la_j\|a-a'\|_\infty, \label{eq:block}\\
+ d(M_{j,a},M_*)&=r_j,\qquad
+ d(M_{j,a},M_{k,a'})=r_j\quad(j<k). \label{eq:cross}
+\end{align}
+The intervals
+\[
+     J_{j,i}=[y_i-s_i,y_i-s_i+\la_j]\subset[Y_j-r_j,Y_j+2r_j]
+\]
+are pairwise disjoint, also across blocks. On $J_{j,i}$ the trace of $M_{j,a}$ is the constant $-s_i-\la_j a_i$. For a module of block $k\ne j$ its trace there is $r_k$ if $k<j$ and zero if $k>j$. On $J_*=[5/8,3/4]$ the trace of every member of block $j$ equals $r_j$.
+\end{lemma}
+\begin{proof}
+On $J_{j,i}$ the term for corner $i$ in~\eqref{eq:trace} attains $-s_i-\la a_i$. Earlier terms are lower by the vertical spacing, since $y-y_{i-1}\le-s_i-2\la$, and later ones by the horizontal spacing. This supplies the lower bound in~\eqref{eq:block}. Moving corresponding generators by at most that amount supplies the upper bound. The left endpoints of successive windows in a block differ by $6\la$.
+
+For the cross assertions the entire trace lies in $[0,r_j]$, vanishes below $Y_j-r_j$, and equals $r_j$ from $Y_j+r_j$ upwards by the fixed generator $(-r_j,Y_j)$. The spacing $Y_{j+1}-Y_j=2^{-j-3}\ge16r_j$ and~\eqref{eq:radii} give all claimed separations. In particular at $Y_j+r_j$ the trace of any later block is zero. Apply~\eqref{eq:equal}.
+\end{proof}
+
+\begin{proposition}[An exact Hilbert realization]\label{prop:hilbert}
+The family $\mathcal K$ is compact and $76800^3$-doubling. It embeds isometrically into Hilbert space and admits no bi-Lipschitz embedding into any finite-dimensional normed space.
+\end{proposition}
+\begin{proof}
+Each block is finite and tends to $M_*$ by~\eqref{eq:cross}. For doubling, a ball contained in one block has the asserted bound by Lemma~\ref{lem:sphere}. If a ball of radius $R$ meets several blocks, counting $M_*$ as a block, let $r_j$ be the largest scale present. Then $R>r_j$. The tail after $j$ lies within $r_j/8$ of $M_*$ and block $j$ has diameter $\la_j<r_j/2$. Two half-radius balls suffice.
+
+Let $u_{j,a}$ be the vectors of Lemma~\ref{lem:sphere}, with $\|u_{j,a}\|^2=1/2$. Give each $j$ its own orthogonal summand and an additional perpendicular unit vector $e_j$. In the direct sum of $L^2[0,1]$ with all these summands send $M_*$ to zero and $M_{j,a}$ to
+\begin{equation}\label{eq:hilbert}
+   \one_{[0,r_j^2/2]}\ \oplus\
+    \left(\la_j u_{j,a}+\sqrt{(r_j^2-\la_j^2)/2}\, e_j\right).
+\end{equation}
+Within a block this preserves~\eqref{eq:block}. For $j<k$, squared distance is
+\[
+      (r_j^2-r_k^2)/2+r_j^2/2+r_k^2/2=r_j^2 .
+\]
+Norms are $r_j$, proving exact isometry.
+
+Any finite-dimensional embedding, by a linear change of norm, would give a Euclidean embedding into $\R^l$ of some finite distortion $D$. Restrict to an even block with $j\ge\max\{l,D\}$ and include $\R^l$ in $\R^j$. This contradicts Lemma~\ref{lem:sphere}.
+\end{proof}
+
+\subsection{A scalar inverse and a query lower bound}
+
+\begin{proposition}[Prescribed loss in a positive linear functional]\label{prop:scalar}
+The radii can be chosen to give upper box dimension zero and the scalar guarantee in Theorem~\ref{thm:negative}(c). For measurement error bounded by $\eta$, any nearest scalar value in the family gives a reconstruction at distance $t$ with $t\psi(t)\le2\eta$ if $t>0$.
+\end{proposition}
+\begin{proof}
+For each block choose positive weights $\theta_{j,i}$ summing to one so that $a\mapsto\sum_i\theta_{j,i}a_i$ is injective on $\widehat B_j$. For instance normalize $(1,q,\ldots,q^{n-1})$ for a rational $q\in[1/4,1/3]$ avoiding the finitely many roots of the nonzero difference polynomials. Let $c_j$ be the smallest absolute difference of these sums on distinct members of $\widehat B_j$. This is positive before any radii have been chosen. Let $P_j=1+\sum_{k=1}^j |\widehat B_k|$. In addition to~\eqref{eq:radii}, require
+\begin{equation}\label{eq:psi}
+        r_j\le P_j^{-j},\qquad \psi(r_j)\le\min\{1/4,2^{-j-1}c_j\}.
+\end{equation}
+The limit assumption permits these choices. For $r_{j+1}<t\le r_j$ a cover by radius-$t$ balls needs at most $P_j$ centres. Hence $\log N(t)/\log(1/t)\le1/j$ for the minimal covering number $N(t)$.
+
+Writing $\ave_J$ for normalized Lebesgue integration, use
+\[
+  E(M)=\frac12\ave_{J_*}\LS_M+
+            \sum_{j\ge1}2^{-j-1}\sum_i\theta_{j,i}\ave_{J_{j,i}}\LS_M .
+\]
+This is integration against an explicit nonnegative density of total mass one. It is $1$-Lipschitz by~\eqref{eq:equal}. Within block $j$ all other summands cancel by Lemma~\ref{lem:blocks}, so the difference is at least $2^{-j-1}\la_j c_j\ge d\psi(d)$ by~\eqref{eq:psi}. Between block $j$ and any later block the scalar lies in $[r_j/2,r_j]$ for the first input and $[0,r_j/8]$ for the second. This also covers $M_*$. Compactness gives a nearest scalar value, and the triangle inequality gives the noise bound.
+\end{proof}
+
+On these thin modules the trace itself equals the integral over $0\le s\le1/8$ of the ordinary arrow rank from $(-s,y-s)$ to $(s,y+s)$. Thus the scalar is also a positive average in $y$ of integrals of arrow ranks. Exact inversion first identifies the unique scale by the disjoint intervals $[r_j/2,r_j]$, with zero reserved for $M_*$. Inside the block the finite lookup value is explicitly
+\[
+       \sum_i\theta_{j,i} a_i
+       =\frac{r_j-\sum_i\theta_{j,i}s_i-2^{j+1}(E(M)-r_j/2)}{\la_j}.
+\]
+Indeed later windows have common trace $r_j$ and earlier windows have zero trace. The table of these sums is injective.
+
+For instance set $\psi(t)=1/(1+\log(1/t))$. The resulting \emph{same} scalar inverse is H\"older of every order $0<\alpha<1$, since $t^{1-1/\alpha}/(1+\log(1/t))$ has positive infimum on $(0,1]$. There is no Lipschitz inverse even after replacing this encoder by any finite list of Lipschitz outputs.
+
+\begin{proposition}[Exact adaptive cost]\label{prop:queries}
+On a known block $j$ of size $2n-1$, $n=n_j$ full chain restrictions are necessary and sufficient for deterministic exact identification. Any randomized scheme using at most $q$ restrictions and succeeding with probability at least $1-\delta$ for each input satisfies
+\[
+                       q+1\ge(1-\delta)(n+1).
+\]
+For $1\le q\le n$ the optimal worst-case success probability is exactly $(q+1)/(n+1)$. The same bounds hold for reconstruction at distance strictly less than $\la_j 2^{-n}/2$.
+\end{proposition}
+\begin{proof}
+For the upper bound query the diagonal line through $(0,y)$ for one $y\in J_{j,i}$ at each site. Its barcode gives $\LS_M(y)$ and therefore $a_i$ by Lemma~\ref{lem:blocks}.
+
+For the lower bound use the $n+1$ inputs at $0$ and $2^{-i}e_i$ from Lemma~\ref{lem:sphere}. Relative to the zero vector, input $i$ changes the support exactly on
+\[
+       [s_i,s_i+\la_j2^{-i})\times[y_i,y_{i-1}).
+\]
+Indeed the leftmost eligible generator in this height interval is generator $i$. Points in different such rectangles are pairwise incomparable across rectangles, so a chain meets at most one. Missing the rectangle preserves every restricted space and map. Along the transcript for the zero vector, $q$ queries can therefore separate at most $q$ alternatives from that input, even with adaptation. The remaining alternatives and zero share one transcript. Their pairwise distances are at least $\la_j2^{-n}$. Thus any deterministic rule succeeds on at most $q+1$ of the $n+1$ inputs under either criterion. Average over its random bits and the uniform input to prove the stated randomized bound.
+
+For attainment choose $q$ indices uniformly without replacement and read their coordinates as above. Set $p=(q+1)/(n+1)$. On observations consistent with a special input $0$ or $2^{-i}e_i$, output the detected nonzero input if present. On all zeros output zero with probability $p$ and otherwise guess uniformly among the unqueried special nonzero inputs. If $q=n$ take the certain answer. The success probability is $p$ on zero and $q/n+(1-p)/n=p$ on each other special input.
+
+On observations inconsistent with these inputs, use any queried distance coordinate, of index greater than two, to recover the original point of $X_j$ or $X_1$ from its known list of distances. All entries of such a list are distinct by the perturbation in Lemma~\ref{lem:sphere}. If only the two initial coordinates were sampled, guess any point in that part of the block. For a distance-vector input and $q=1$ we succeed whenever a nonzero distance coordinate is sampled. This has probability $(n-3)/n\ge 2/(n+1)$ since $n\ge5$. For $q\ge2$ a sampled marker or a nonzero distance always rules out all special inputs. There is a distance coordinate unless $q=2$ and exactly the two markers were selected. At $q=2$ the success probability is thus at least $1-1/\binom n2\ge3/(n+1)$, and for $q\ge3$ it is one.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:negative}]
+Use the radii of Proposition~\ref{prop:scalar}. Propositions~\ref{prop:trace}, \ref{prop:realization}, \ref{prop:hilbert} and~\ref{prop:queries} give all remaining assertions. The only accumulation point is $M_*$ by the finite blocks and~\eqref{eq:cross}. For (e) replace each $M_P$ by $N_P$ of Proposition~\ref{prop:disk}, with the trace at $(0,-y)$. In the query proof the changed rectangles become $[-s_i-\la_j2^{-i},-s_i)\times[-y_{i-1},-y_i)$, still mutually incomparable across rectangles. The same trace and scalar therefore work, with the same lower bound.
+\end{proof}
+
+\subsection{A sharp obstruction for linear measurements}
+
+Index the inputs by $M=M_P$. Consider its full first uniform landscape, as a bounded function on $\R^2$, its trace in Proposition~\ref{prop:trace}, the circle map $F_P$, or the disk map $G_P$. Use the sup norm throughout. The two landscape options also work with $N_P$ and its reflected trace.
+
+\begin{proposition}[Linear and differentiable encoders]\label{prop:linear}
+Let $f(M)$ be one of these four inputs with its ambient sup norm. In a block of $n$ coordinates,
+\begin{equation}\label{eq:linear}
+    \sup_{\|T\|\le1}\ \min_{M\ne N}
+       \frac{\|T f(M)-T f(N)\|_2}{d(M,N)}
+             =\frac1{\sqrt n}
+\end{equation}
+for bounded linear maps $T$ to any real Hilbert space of dimension at least $n$. The norm bound is on the ambient function space. On the entire family no map into any Hilbert space that is Fr\'echet differentiable at $f(M_*)$ on an ambient neighbourhood can have a positive lower Lipschitz bound.
+\end{proposition}
+\begin{proof}
+All four inputs are isometric on the family. For the full landscape this follows from the same diagonal stability proof and its trace. Let $M^{(0)}$ and $M^{(i)}$ correspond to the special inputs $0$ and $2^{-i}e_i$ in this block. The difference
+\[
+   g_i=\frac{f(M^{(0)})-f(M^{(i)})}{\la_j2^{-i}}
+\]
+has norm one. These differences have disjoint supports. Indeed, a diagonal with offset $y$ in the convention $(t,y+t)$ can meet the changed rectangle at site $i$ only for
+\[
+              y\in[y_i-s_i-\la_j,\ y_i-s_i+3\la_j].
+\]
+These strips are disjoint within and across blocks by the spacing in Lemma~\ref{lem:blocks}. For the reflected modules reflect the offsets as well. A landscape comparison on a diagonal uses just its restriction. The moving arc samples the entry point on a diagonal of offset $-2t$ before capping, so its differences have the same separation. The disk maps use only the corresponding arc coordinate. In all these cases the sup norm of any signed sum of the $g_i$ is one.
+
+Averaging the squared norm of the image of this sum over independent signs gives $\sum_i\|Tg_i\|_2^2\le1$. This proves the upper bound. For the reverse, evaluate the trace at one point of each $J_{j,i}$, dividing the output vector by $\sqrt n$. On the circle one may instead take the first coordinate of $F_P$ at $t=-y/2$ for each such point $y$. This equals $-\LS_{M_P}(y)$ by the entry formula, with inactive cap. On the disk use the first coordinate at the central section, since $G_P(t,0)=-F_P(t)$. The resulting linear contraction controls the sup distance by~\eqref{eq:block} and Lemma~\ref{lem:blocks}.
+
+Finally take only the first special pair in each odd block, with the fixed number $n_1$ of coordinates. The normalized differences $g^{(j)}$ again have disjoint supports. If $T$ is the derivative at the limit, applying the signed-sum inequality to arbitrarily many such differences gives $\|Tg^{(j)}\|_2\to0$. Each input is at distance $r_j$ from the limit and the pair is separated by $r_j/(8(n_1+1))$. The two Fr\'echet remainders are $o(r_j)$, so the output separation divided by the pair distance tends to zero.
+\end{proof}
+
+The ambient norm assumption in~\eqref{eq:linear} is essential to this calculation. A general nonlinear Hilbert embedding of the sample can attain distortion one by~\eqref{eq:hilbert}. The derivative obstruction exploits the position of the sample in its given function space.
+
+\section{Scope and dependencies}
+
+Every neighbourhood of $M_*$ contains entire even blocks, requiring Euclidean dimension greater than $j$ at distortion $j$. An $N$-point sample, $N\ge2$, fits isometrically in dimension $N-1$ by~\eqref{eq:hilbert} and affine span. Applying Johnson--Lindenstrauss \cite[Theorem 2.1]{DG} in that span permits squared-distance factors $1\pm\eps$, $0<\eps<1$, in $\lceil4\ln N/(\eps^2/2-\eps^3/3)\rceil$ dimensions. We give no efficient lower rate in $N$ or uniform finite precision guarantee.
+
+One-parameter thin indecomposables are single bars \cite[Theorem 3.1]{Lesnick}. On finite grids these have at most two cuts, so Theorem~\ref{thm:positive} makes two parameters minimal here. The polygonal realizations allow varying subdivisions. A fixed finite subdivision with maps affine on each simplex would realize the sup distances in finitely many vertex coordinates. Our positive embeddings give no efficient algorithm for comparing arbitrary cell diagrams.
+
+The cited input is Theorem~\ref{thm:external}. We inspected \texttt{OAI.DoublingHilbert.main} and its comparator specification at the pinned revision. They use real sequence $\ell_2$, intrinsic open-ball doubling bound $76800$ and all positive finite Euclidean dimensions with arbitrary positive scale and finite distortion. We did not replay the upstream Lean library or formalize the transfers. The positive theorem, rank and landscape comparisons, realizations and finite query argument are independent of the nonembedding theorem.
+
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{2pt}
+
+\bibitem{ABENY} H. Asashiba, M. Buchet, E. G. Escolar, K. Nakashima and M. Yoshiwaki.
+\emph{On interval decomposability of 2D persistence modules}.
+\href{https://arxiv.org/abs/1812.05261v2}{arXiv 1812.05261v2}, 2021.
+
+\bibitem{BGP} D. Bate and A. L. Garc\'ia Pulido.
+\emph{Bi-Lipschitz embeddings of the space of unordered $m$-tuples with a partial transportation metric}.
+\href{https://arxiv.org/abs/2212.01280v3}{arXiv 2212.01280v3}, 2024.
+
+\bibitem{CB} M. Carri\`ere and U. Bauer.
+\emph{On the metric distortion of embedding persistence diagrams into separable Hilbert spaces}.
+\href{https://arxiv.org/abs/1806.06924}{arXiv 1806.06924}.
+Also in \emph{SoCG 2019}, LIPIcs 129, article 21.
+
+\bibitem{DG} S. Dasgupta and A. Gupta.
+\emph{An elementary proof of a theorem of Johnson and Lindenstrauss}.
+\href{https://doi.org/10.1002/rsa.10073}{Random Structures \& Algorithms} 22 (2003), 60--65.
+
+\bibitem{FMN} P. Fang, W. Mio and T. Needham.
+\emph{Landscape intervals. A geometric framework for multiparameter persistence landscapes}.
+\href{https://arxiv.org/abs/2610.42090v1}{arXiv 2610.42090v1}, 2026.
+
+\bibitem{Fukano} R. Fukano.
+\emph{Almost homogeneity characterizes almost bi-Lipschitz Euclidean embeddability}.
+\href{https://arxiv.org/abs/2610.40601v1}{arXiv 2610.40601v1}, 2026.
+
+\bibitem{Lesnick} M. Lesnick.
+\emph{The theory of the interleaving distance on multidimensional persistence modules}.
+\emph{Foundations of Computational Mathematics} 15 (2015), 613--650.
+\href{https://arxiv.org/abs/1106.5305}{arXiv 1106.5305}.
+
+\bibitem{MMV1} S. Majhi, A. Mitra and \v Z. Virk.
+\emph{Coarse embeddings beyond doubling. Persistence diagrams and multiparameter modules}.
+\href{https://arxiv.org/abs/2611.12866v2}{arXiv 2611.12866v2}, 2026.
+
+\bibitem{MMV2} S. Majhi, A. Mitra and \v Z. Virk.
+\emph{Asymptotic dimension of persistence modules of bounded presentation}.
+\href{https://arxiv.org/abs/2611.16965v2}{arXiv 2611.16965v2}, 2026.
+
+\bibitem{OAI} OpenAI.
+\emph{A doubling Hilbert subset with no finite-dimensional bi-Lipschitz embedding}.
+OpenAI Math Release, 25 September 2026.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/A-doubling-Hilbert-subset-with-no-finite-dimensional-bi-Lipschitz-embedding-September-25-2026/main.pdf}{Manuscript},
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Geometry/DoublingHilbert/Main.lean}{Lean declaration} and
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/DoublingHilbert.lean}{comparator statement}
+at revision \texttt{0364b3e06d1c3b91010358658966a9ae79491f15}.
+
+\bibitem{Seo} J. Seo.
+\emph{A characterization of bi-Lipschitz embeddable metric spaces in terms of local bi-Lipschitz embeddability}.
+\emph{Mathematical Research Letters} 18 (2011), 1179--1202.
+\href{https://arxiv.org/abs/1105.2529}{arXiv 1105.2529}.
+
+\bibitem{Vipond} O. Vipond.
+\emph{Multiparameter persistence landscapes}.
+\href{https://www.jmlr.org/papers/v21/19-054.html}{Journal of Machine Learning Research} 21 (2020), 1--38.
+\end{thebibliography}
+
+\end{document}

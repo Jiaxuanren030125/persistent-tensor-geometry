@@ -1,0 +1,401 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Rank tests without repeated vertex spaces}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad RANK TESTS AND STABILITY \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Rank tests without repeated vertex spaces\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\mass}{\mathsf m}
+\begin{abstract}
+We consider the rank of a scalar block matrix of structure maps using each vertex space at most once on each side of the map. For an interval decomposition, spanning trees suffice to reconstruct every multiplicity. For sums of thin modules, generic such tests recover each connected pattern of nonzero arrows. We recover joint cycle ratios on cacti over the original field. Column functionals and finite-field counts recover arbitrary thin sums over the ground field when it has more than two elements. One indeterminate suffices in the binary case. We give a signed formula for a specified orbit and an exact exponential query bound on a star. The argument uses mixed differences of matching numbers and of specialized ranks. As an application, on thin sums in arbitrary parameter dimension the normalized stabilization cost dominates $d_I^{d+1}/(2(d+1))$.
+\end{abstract}
+
+\section{The restriction on the tests}
+Let $P$ be a finite poset, $k$ any field and $X$ a finite-dimensional $P$-diagram. Our data are the ranks of maps
+\[
+ \Psi_c(X):\bigoplus_{v\in A}X_v\longrightarrow\bigoplus_{w\in B}X_w,\qquad
+ (\Psi_c(X))_{wv}=c_{wv}X[v,w]\quad(v\le w)
+\]
+with all other entries zero. Both $A,B$ are subsets of $P$, without repetitions. They may overlap. We call these width-one tests, following the multiplicity convention of \cite{inverse}. The coefficients may lie in a rational function field over $k$, with the same scalar extension on all spaces. All ranks are integers. The observations are additive on direct sums and invariant under isomorphism. Arbitrary finite test matrices for representations may use repeated copies. Examples of existing rank formulas for interval replacement or multiplicity are \cite[Theorem~5.30]{agl} and \cite[Theorem~3.27]{al}. We impose the restriction separately on the two ends of each matrix.
+
+For an interval, a nonempty order-convex subset connected in the comparability graph, write $k_I$ for its indicator. A thin representation has dimension at most one at each vertex. Take the bipartite graph with a column and a row copy of each occupied vertex, one diagonal edge for its identity, and one edge from the column at $v$ to the row at $w$ for each nonzero cover arrow $v\to w$. Call it the pattern of the summand. An indecomposable thin summand has connected pattern. Conversely connectedness suffices, since endomorphism scalars must agree on every edge. A cactus is a connected graph for which each edge belongs to at most one simple cycle.
+
+\begin{theorem}\label{thm:recover}
+The collection of width-one tests has the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item On sums of interval indicators it determines all multiplicities. Coefficients zero and one suffice. Apart from the singleton dimension tests $A=B=\{p\}$, $c_{pp}=1$, the two sides can be required to be disjoint.
+\item On sums of thin modules it determines the multiplicity of every connected nonzero pattern, ignoring scalar values. This gives isomorphism over $\mathbb F_2$ and whenever the nonzero scalars can all be normalized to one.
+\item If every indecomposable pattern of the two thin sums is a cactus, the tests determine isomorphism over every field, using coefficients from the original field, with no restriction on the number of cycles.
+\end{enumerate}
+\end{theorem}
+
+Part (i) extracts the familiar number of intervals covering a connected probe. Generalized ranks and their inversions have already been used to count such multiplicities \cite{km,boo}. Here the point is to replace a count by individual matrix tests with controlled input and output multiplicity. Section~7 shows why the number of distinct tests required need not be polynomial.
+
+\section{Trees on connected sets}
+Fix a connected $S\subseteq P$ of size $n\ge2$. The comparable pairs from its nonmaximal elements to its maximal elements form a connected bipartite graph. Indeed any pair $v<w$ can be joined through a maximal element above $w$. Choose a spanning tree $T$ there. For $U\subseteq S$, let $r_U(X)$ be the test on the edges of $T[U]$, with coefficient one. Then
+\[
+ r_U(k_I)=\nu(T[U\cap I]),
+\]
+where $\nu$ denotes maximum matching size. A nonzero minor requires a matching. Conversely the submatrix on the two ends of a maximum matching has a unique determinant term, since two perfect matchings would give a cycle in a forest.
+
+\begin{lemma}
+For a tree on $S$,
+\[
+ \sum_{U\subseteq S}(-1)^{n-|U|}\nu(T[U])=(-1)^{n-2}.
+\]
+\end{lemma}
+\begin{proof}
+The two-vertex assertion is immediate. Take a leaf $v$ with neighbor $w$ and pair subsets differing by $v$. The difference is zero if $w$ is absent. On $D\subseteq S\setminus\{v,w\}$ it equals
+\[
+ 1+\nu(T[D])-\nu(T[D\cup\{w\}]).
+\]
+A maximum matching can use the leaf edge whenever both ends are present, by exchanging the edge at $w$ if necessary. For $n>2$ the constant one disappears upon summation, leaving the negative of the same mixed difference for $T-v$.
+\end{proof}
+
+A summand missing a point of $S$ contributes zero to the alternating sum by toggling that point. Thus
+\[
+ \sum_{I\supseteq S}m_I(X)=(-1)^{n-2}
+             \sum_{U\subseteq S}(-1)^{n-|U|}r_U(X).
+\]
+For singleton $S$ use its dimension. Taking $S$ to run through intervals in decreasing cardinality recovers the whole list. This proves part (i).
+
+\section{Connected edge patterns}
+For a bipartite graph $G=(R\sqcup C,E)$ and edge set $F\subseteq E$ write $\nu(F)$ for the matching number with only those edges. The next identity supplies the required nonvanishing. We include both arguments for the sign and the positivity.
+
+\begin{lemma}\label{lem:edge}
+If $G$ is connected with $m=|E|>0$, then
+\[
+ \sum_{F\subseteq E}(-1)^{m-|F|}\nu(F)
+ =(-1)^{m-1}\sum_{W\subseteq R\sqcup C}(-1)^{|W|}\nu(G[W]),
+ \qquad \sum_W(-1)^{|W|}\nu(G[W])>0.
+\]
+\end{lemma}
+\begin{proof}
+Use the additive polyhedral Euler characteristic $\chi_c$ in which a relatively open $j$-polytope has value $(-1)^j$. Cutting an open cell by a hyperplane preserves this rule by the two new cells and their common lower-dimensional cut. Common refinement gives inclusion--exclusion. A nonempty closed polytope has value one, as is seen by triangulating the boundary and coning to an interior point.
+
+Fix $s>0$. On $x_e\ge0$ with $\sum_e x_e=s$ impose $\sum_{e\ni v}x_e\le1$ for all vertices. The closed region on the face with edges outside $F$ zero is nonempty precisely for $s\le\nu(F)$. One direction scales a matching, the other sums constraints over a minimum vertex cover. We use the bipartite matching and cover equality, obtained by following alternating paths from unmatched rows in a maximum matching and taking the unreached rows and reached columns. No unmatched column is reached, and each matched edge contributes exactly one cover vertex. Inclusion--exclusion over missing edges gives
+\[
+ \sum_F(-1)^{m-|F|}{\bf1}_{s\le\nu(F)}
+ =\chi_c\{x_e>0,\ \textstyle\sum_e x_e=s,\ \sum_{e\ni v}x_e\le1\ \forall v\}.
+\]
+Instead exclude the violated vertex inequalities on the open simplex. Requiring strict violation at every vertex of $W$ gives a relatively open set of dimension $m-1$ if nonempty. This occurs precisely when $s>|W|-\nu(G[W])$. A maximum independent set in $G[W]$ has this cardinality, and the incident edge sets at its vertices are disjoint. Conversely take a maximum matching in $G[W]$ and one incident edge in $G$ for each unmatched vertex of $W$. Giving these edges unit weight with multiplicity covers $W$ at weight $|W|-\nu(G[W])$. Distribute any positive excess over every edge, which also works for $W=\varnothing$. Thus the right side is
+\[
+ (-1)^{m-1}\sum_W(-1)^{|W|}{\bf1}_{s>|W|-\nu(G[W])}.
+\]
+Integrating from zero to $|R|+|C|$ gives the equality, since constant and linear terms in $|W|$ cancel.
+
+For the sign use the matrix $[I_R\mid A]$, where $A$ has independent indeterminates on the edges and zeros elsewhere. The rank of columns in $S\subseteq R\sqcup C$ is
+\[
+ r(S)=|S\cap R|+\nu\big(G[(R\setminus S)\cup(S\cap C)]\big)
+\]
+by elimination and distinct matching monomials. Thus the vertex sum is the classical matroid beta invariant \cite{crapo} $(-1)^{|R|}\sum_S(-1)^{|S|}r(S)$. Here is the short positivity proof for completeness.
+
+For any finite list of vectors of rank $r$ the expression $(-1)^r\sum_S(-1)^{|S|}r(S)$ is nonnegative. A single nonzero vector gives one and a zero vector in the list gives zero. A vector independent of the rest gives zero for a list of at least two, by pairing subsets. Otherwise split the sum according to the presence of a chosen vector. The result is the sum of the expressions for deletion and for projection modulo the vector, since their total ranks are $r$ and $r-1$. This proves nonnegativity by induction, with the empty list giving zero.
+
+For a matrix of the displayed form with connected nonzero pattern each column is nonzero and no column is independent of the others. For two vertices one has two parallel columns and value one. Otherwise take a leaf of a spanning tree. Delete it if it is an extra column and project modulo it if it is an identity column, which drops the corresponding row. The remaining tree connects the smaller pattern. That branch is positive by induction and the other nonnegative. This proves the claimed strict sign.
+\end{proof}
+
+Take the doubled graph with all identities and cover arrows allowed, and choose any connected nonempty edge set $E$, ignoring isolated copies. Give its edges independent indeterminates. For a thin summand of pattern $D$, each rank test using just $F\subseteq E$ has value $\nu(F\cap D)$, regardless of the nonzero arrow scalars. Its full mixed difference over $F$ vanishes if even one edge of $E$ is missing. Otherwise it equals the nonzero integer of Lemma~\ref{lem:edge}. Divide the mixed difference of observed integer ranks by that integer to count summands containing $E$. Descending by the number of edges proves part (ii). No division in $k$ has been used.
+\section{Joint scalar data on a cactus}
+For the classification of thin representations by support and scalar data see \cite[Theorems~5.14 and 6.4]{ik}. The equivalence relation on a connected thin pattern is multiplication of the nonzero entries by row and column factors, with inverse factors at the two copies of each identity. To see this, treat both identity and arrow entries as matrix entries. Two arrays are in the same row and column orbit exactly when their nonzero entries can be made identical by such factors. Equality of their identity entries forces the inverse relation and hence precisely an isomorphism at the original vertices. Cover arrows determine all structure maps.
+
+On a connected graph one can normalize entries on a spanning tree to one by successive scalings. For a cactus, the remaining entries are determined by one alternating product ratio per cycle. In fact deleting one edge from each cycle leaves a spanning tree. Fix an orientation of the alternating classes on each cycle. The ratios are then defined without a basis choice. We show how to test a \emph{joint} specification of all of them. Knowing just the separate multisets of ratios would not suffice to pair values on different cycles.
+
+For nonzero weights $z_e$ on the edges of a connected graph $G$ set
+\[
+ \Phi_G(z)=\sum_{F\subseteq E}(-1)^{|E|-|F|}
+                   \rk A(F,z),
+\]
+where $A(F,z)$ is the weighted bipartite matrix with edges outside $F$ zero. A test uses weight equal to the product of a chosen scalar and the unknown nonzero entry.
+
+\begin{lemma}[Gluing at a vertex]\label{lem:cactus}
+Suppose two edge-disjoint connected graphs $G_1,G_2$ meet in a single vertex $v$ and each has an edge. For arbitrary nonzero weights,
+\[
+ \Phi_{G_1\cup G_2}=-\Phi_{G_1}\Phi_{G_2}.
+\]
+For a finite bipartite cactus with at least one edge and $b$ bridge blocks, choose one distinguished edge in each cycle $C$ and tune it to a desired alternating product ratio $\lambda_C$. Write $\rho_C$ for the actual ratio. There are positive integers $b_C$ depending only on the unweighted cycles such that
+\[
+ \Phi_G=(-1)^{b+1}\prod_C\left(b_C+{\bf1}_{\rho_C=\lambda_C}\right).
+\]
+\end{lemma}
+\begin{proof}
+Suppose $v$ is a row vertex, transposing otherwise. For the two selected edge subsets let $r_i$ be the two ranks and $\eta_i$ the drop in rank on deleting the common row. The two column spaces intersect precisely in the common axis when both contain it and otherwise intersect trivially. Containment is equivalent to $\eta_i=1$. Thus the rank of the joined matrix is
+\[
+ r_1+r_2-\eta_1\eta_2 .
+\]
+The full mixed difference kills each $r_i$ since the other edge set is nonempty. It factors on the product, and the deleted-row part of each $\eta_i$ cancels by toggling one incident edge. This gives the gluing identity.
+
+A single edge has $\Phi=1$. For a cycle every proper edge subset is a forest, with rank its matching number for all nonzero weights. The full determinant has two monomials, one per alternating edge set. It vanishes for one particular nonzero alternating product ratio, and at that ratio rank drops by one since a path minor of codimension one is nonzero. Multiplying the distinguished entry by a suitable coefficient in $k^\times$ moves the exceptional ratio to any prescribed $\lambda_C$, in every characteristic. By Lemma~\ref{lem:edge}, the mixed difference for a generic even cycle is the negative of a positive integer $b_C$. The full edge set has positive sign in the difference, so the specialized value is $-b_C-{\bf1}_{\rho_C=\lambda_C}$.
+
+The blocks of a cactus are bridges and simple cycles. They can be joined successively at single vertices. Indeed a route returning through different blocks would put an edge on a second simple cycle. If there are $q$ cycles the gluing sign is $(-1)^{b+q-1}$, and their individual factors contribute $(-1)^q$. The claimed sign follows.
+\end{proof}
+
+To compare two sums, proceed in decreasing order of pattern size. On a fixed candidate pattern summands missing one of its edges give zero, by toggling that edge. Contributions of strict superpatterns can be subtracted because their types and multiplicities have already been determined. For each cycle let $U_C$ be a finite nonempty set containing all ratios occurring on this pattern in either input. Test targets in $\prod_C U_C$, assigning multiplicity zero to unrealized tuples. Up to the common sign, the linear transformation of the joint multiplicities is
+\[
+ \bigotimes_C (I+b_C J),
+\]
+with $J$ the all-ones matrix of size $|U_C|$. It is invertible over the rationals since $1+b_C|U_C|>0$ for each factor. This uses the integer values of ranks, even over a field of positive characteristic. For a tree the empty product is one. This proves part (iii) with coefficients in $k$ itself. In the case of an infinite field the argument proves separation and gives no bound on the search for unknown ratios.
+
+\section{Separation for all thin sums}
+A column argument handles arbitrary patterns over infinite fields. The finite-field proof uses a counting identity. The cactus formula remains useful because it gives explicit probes in terms of the individual cycles even over the two-element field.
+
+\begin{theorem}\label{thm:allthin}
+Width-one tests using only identities and cover arrows determine all finite sums of thin modules up to isomorphism. Ground-field coefficients suffice if $|k|>2$. For $k=\mathbb F_2$ either the rational function field $\mathbb F_2(t)$ or the four-element field suffices.
+\end{theorem}
+
+Fix a connected nonempty bipartite pattern $E\subseteq R\times C$, ignoring isolated vertices. Let $h$ be a candidate array nonzero on each edge and let $a$ be any array, allowing zero entries. For $y\in k^E$ put
+\[
+ A_a(y)_{ij}=a_{ij}y_{ij}\quad(ij\in E)
+\]
+and use zero entries elsewhere. Pad missing vertices by zero rows and columns. Write $h\sim a$ for equivalence by nonzero row and column scalings on this graph. For full patterns with all occupied diagonal edges this is isomorphism of summands by Section~4.
+
+\begin{proof}[Proof over an infinite field]
+For a column $j$ write $N_j$ for its incident rows and $h_j$ for its vector of entries there. Indicators of distinct linear subspaces of $k^{N_j}$ are linearly independent over $\mathbb Q$. In a nontrivial finite relation select a maximal subspace with nonzero coefficient. It contains a point outside the other participating subspaces because a finite union of proper subspaces cannot cover a vector space over an infinite field. Thus on their span there is a well-defined rational linear functional
+\[
+ L_j({\bf1}_U)={\bf1}_{U\subseteq h_j^\perp}.
+\]
+It kills constants because $h_j\ne0$.
+
+Start with $|R|-\rk A_a(y)=\dim\ker A_a(y)^{\mathsf T}$. Fix the other columns. Let $W\subseteq k^R$ be the common solution space for their equations, possibly with additional fixed constraints from earlier steps. Write $\pi_j$ for projection onto $N_j$ and $B_j$ for the diagonal matrix of entries of $a$ on that set. As a function of $y_j$ the dimension with the current column imposed is
+\[
+ \dim W-1+{\bf1}_{(B_j\pi_jW)^\perp}(y_j).
+\]
+This holds even when the equation vanishes on $W$. Applying $L_j$ gives $\mathbf1_{h_j\in B_j\pi_jW}$. If any edge in this column is missing the result vanishes identically. Otherwise put $\lambda_j=B_j^{-1}h_j$ and
+\[
+ H_j^1=\{x:\pi_jx\in k\lambda_j\},\qquad H_j^0=\{x:\pi_jx=0\}.
+\]
+The result is exactly $\dim(W\cap H_j^1)-\dim(W\cap H_j^0)$ by the dimension formula for projection.
+
+Each successive functional therefore acts on a signed sum of expressions of the same kind, pointwise in all remaining columns. It preserves any linear relation among the observed functions. Missing an edge kills the term at its corresponding step. If every edge is present the result after the final step is
+\[
+ \sum_{S\subseteq C}(-1)^{|C|-|S|}
+ \dim\left(\bigcap_{j\in S}H_j^1\ \cap\
+                \bigcap_{j\notin S}H_j^0\right).
+\]
+If one $H_j^0$ occurs, zeros propagate to all rows by connectedness and the nonzero coordinates of each $\lambda_j$. That intersection is zero. In the all-one term a nonzero solution has all coordinates nonzero and is determined up to common scaling. Such a solution exists precisely when $h_{ij}=x_i a_{ij}u_j$ on all edges with nonzero row and column factors. Thus the calculation returns $\mathbf1_{h\sim a}$.
+
+Apply the functionals to a supposed rank relation between two sums. The added constants disappear at the first step. Choose a type with nonzero coefficient and inclusion-maximal pattern among those with nonzero coefficients. Taking this pattern and its array as target isolates the selected coefficient, a contradiction. For $k=\mathbb F_2$ use the proof over $k(t)$. A scaling equivalence there between two base-field arrays descends by the spanning-tree normalization.
+\end{proof}
+
+\begin{proof}[Proof over a finite field with $q>2$ elements]
+Put $\ell_h(y)=\sum_{ij\in E}h_{ij}y_{ij}$ and $w_h(y)={\bf1}_{\ell_h(y)=0}-{\bf1}_{\ell_h(y)=1}$ with integer values. We claim
+\begin{equation}\label{eq:thintransform}
+ \sum_{y\in k^E} w_h(y)\big(|C|-\rk A_a(y)\big)
+ \equiv {\bf1}_{h\sim a}\pmod{q-1},
+\end{equation}
+where $\sim$ means equivalence under nonzero row and column scalings on this edge set.
+
+A vector space of dimension $s$ contains $1+q+\cdots+q^{s-1}\equiv s\bmod(q-1)$ lines, with zero lines when $s=0$. Replace nullity by this count and sum first over lines $[x]$ in $k^C$. For a fixed line one sums $w_h$ on the subspace of $y$ with $A_a(y)x=0$. If $\ell_h$ is nonzero on that subspace its zero and one fibres have equal size. Otherwise the sum is a power of $q$, hence one modulo $q-1$.
+
+The second case holds exactly when $\ell_h$ factors through the linear map $y\mapsto A_a(y)x$. Equivalently there are scalars $u_i$ with
+\[
+ h_{ij}=u_i a_{ij}x_j\quad(ij\in E).
+\]
+Every displayed factor must be nonzero. If such a factorization exists, connectedness makes the line $[x]$ unique, since the ratio between two choices of $x_j$ propagates through shared row neighbors. Conversely a row and column equivalence gives that line. This proves~\eqref{eq:thintransform}. In the transform the constant term vanishes because $\ell_h$ is a nonzero linear form. Missing vertices in a thin summand can be padded by zero rows and columns without affecting the transformed ranks.
+
+Now suppose two sums have equal test ranks. Subtract their multiplicities for each isomorphism type of connected thin summand. If the resulting integer list is nonzero, divide it by its common divisor to get a primitive relation among the single-summand rank functions. For $q>2$ fix a prime divisor of $q-1$ and choose a type with coefficient nonzero modulo that prime and with maximal edge pattern among such types. Use its array as $h$ and test only its edges. Types missing an edge give zero in the congruence. Strict superpatterns have coefficients divisible by the chosen prime. Among types with that very pattern the row and column condition singles out the specified type, since every diagonal edge is included. The integer relation gives a contradiction upon applying~\eqref{eq:thintransform}. Thus for $q>2$ ordinary ground-field tests already separate.
+\end{proof}
+
+\begin{remark}
+We use a primitive relation among integer rank functions. A single list of residues modulo $q-1$ alone would not recover arbitrarily large multiplicities. The infinite-field proof uses a functional on finite linear combinations of indicators. It gives separation without a polynomial bound on the search for probes.
+\end{remark}
+
+\begin{corollary}\label{cor:extension}
+It suffices to test over any extension field with more than two elements, while recovering the isomorphism type over the original field.
+\end{corollary}
+\begin{proof}
+Over the extension the theorem identifies the multiplicities of the connected patterns with their scaling data. Decomposing a thin summand into connected components is unchanged by extension. To check scaling equivalence on an original array, fix one row factor to one and propagate all others along a spanning tree. Only original nonzero field values and their inverses are used, so a solution over the extension descends. Assembling the summands gives an isomorphism over the original field.
+\end{proof}
+
+The companion formal development uses scalar coordinates at the occupied vertices of each thin diagram. The finite-field counting argument and the infinite-field selector are separate constructions. The statements \texttt{rank\_complete\_gt\_two} and \texttt{rank\_complete\_extension} in the namespace \texttt{TensorTDA.Thin.Diagram} combine them. The restriction on the number of vertex copies in the defining matrix is part of the model. The subsequent query count and mass estimates are separate arguments.
+
+\section{A signed rank formula for one prescribed orbit}
+The proof by column functionals shows separation but leaves the functional implicit. We now give an explicit bound for a fixed target. Allow a finite connected bipartite multigraph $G=(R\sqcup C,E)$ with $v$ vertices and at least one edge. This convention is used only in the induction. Given edge arrays $a,y$ write
+\[
+ M_G(a,y)_{ij}=\sum_{e:i(e)=i,\ j(e)=j} a_e y_e.
+\]
+For a target $h\in(k^\times)^E$ let $D_{G,h}(a)$ be the indicator that $a_e=\rho_{i(e)}\gamma_{j(e)}h_e$ for some nonzero row and column factors on every edge. Any missing edge gives zero.
+
+\begin{theorem}\label{thm:formula}
+There is a list of at most $2^{v-1}$ coefficient arrays $y_l$ over a rational function field over $k$ and signs $\epsilon_l\in\{-1,1\}$ such that
+\[
+ \sum_l\epsilon_l=0,\qquad
+ \sum_l\epsilon_l\rk M_G(a,y_l)=D_{G,h}(a)
+ \quad\text{for every }a\in k^E.
+\]
+The coefficients are chosen from the target and the graph alone. On a simple pattern these are width-one tests on the original vertices. On a sum of thin modules the expression counts those summands whose restriction to the specified edges agrees with the target up to scaling.
+\end{theorem}
+
+\begin{proof}
+We use the linear case of Rado's theorem \cite{rado}. Independent generic choices of one vector from each of $r$ subspaces are independent if every subfamily indexed by $J$ spans dimension at least $|J|$. To see this, first exhibit independent choices. If a nonempty proper subfamily attains equality, choose representatives there by induction and pass to the quotient by their span. The conditions in the quotient follow by adjoining the tight subfamily. Otherwise choose any nonzero vector in the last space and quotient by its line. The strict inequalities for proper nonempty subfamilies absorb the dimension loss. The cases of zero and one space start the induction. A nonzero determinant minor of the resulting choices gives a nonzero polynomial for the generic choices, also when the subspaces are parametrized by surjective linear maps.
+
+Transpose so $|R|\le |C|$. Choose an inclusion-minimal nonempty $A\subseteq R$ having at least $m=|A|$ columns with their entire neighborhoods in $A$. The full row set qualifies. Take exactly $m$ such columns $L$, and let $H$ be their edge set. Then $N(L)=A$ and each nonempty proper $J\subset L$ has $|N(J)|\ge|J|+1$. Indeed, if $N(J)$ is proper in $A$ this follows from minimality, and otherwise it follows from $|J|<m$. Thus the graph on $A,L$ is connected, since otherwise summing over its components gives too many rows.
+
+Fix arbitrary exterior coefficients $y'$ on the remaining edges. For each column of $L$ take either free generic coefficients or independent generic coefficients on the hyperplane $\sum_{e:j(e)=j} h_e y_e=0$. Use fresh variables over the field of the exterior coefficients. Let $r_S(y')$ be the matrix rank for the second choice precisely on $S\subseteq L$ and form
+\[
+ \Delta(y')=\sum_{S\subseteq L}(-1)^{m-|S|}r_S(y').
+\]
+If $a_e=0$ on any internal edge, solve the hyperplane constraint for that coefficient, which is invisible in the matrix. Toggling its column gives the same generic rank and hence zero difference, even with all exterior columns fixed.
+
+Suppose all entries on $H$ are nonzero. On its neighboring rows a free column spans the full coordinate space as the coefficients vary. A constrained column ranges over either the full space or a hyperplane with all normal entries nonzero. In fact the map from edge coefficients to entries is surjective. Its kernel is contained in the tuning hyperplane precisely when the ratios $h_e/a_e$ agree on each parallel class. In this case those ratios give the hyperplane normal. Otherwise a kernel vector can adjust the constraint with no change of the column.
+
+Within the row neighbors of any sublist, the annihilator of the sum of the column spaces has dimension at most one per connected component. Restrictions of an annihilator are proportional to the corresponding normals or zero at a free column. A zero coordinate propagates throughout a component and one specified coordinate determines all the others. For every proper nonempty sublist, each component has at least one more row than columns. This proves the dimension condition of Rado's theorem on every proper sublist. On the whole list the only possible loss is when every column is tuned and there is a common nonzero annihilator $u$. This requires exactly
+\[
+ u_{i(e)}a_e=\gamma_{j(e)}h_e\quad(e\in H)
+\]
+for nonzero factors. Hence $\Delta$ vanishes unless the internal arrays are equivalent. When they are equivalent, all choices except the fully constrained one generically span $k^A$ after extension. The exceptional choice spans precisely $\ker u^{\mathsf T}$ there, by independence of any $m-1$ columns.
+
+If $H=E$ the answer is $-\Delta$. Otherwise contract $A$ to one row $*$ and delete $L$ and its edges. The remaining multigraph $G'$ is connected and $*$ has an incident edge. In the aligned case write $a'_e=u_{i(e)}a_e$ for remaining edges previously incident to $A$ and $a'_e=a_e$ on the others. Form $a''$ by zeroing the new row of $a'$. Quotienting by the internal span in the two cases gives
+\[
+ \Delta(y')=-1+\rk M_{G'}(a',y')-\rk M_{G'}(a'',y').
+\]
+Use the inductive signed formula on $G'$ and target $h'=h|_{E\setminus H}$. Its signs sum to zero, removing the constant. The last rank term contributes zero since $a''$ misses an edge. The remaining term gives $D_{G',h'}(a')$. Under the internal equivalence this is exactly $D_{G,h}(a)$. Indeed for a global factorization the values $u_i\rho_i$ are constant on $A$ by connectedness. Conversely, from a factorization on the contracted graph take $\rho_i=\rho_*/u_i$ on $A$ and divide the internal column factors by $\rho_*$. These are factors over $k$.
+
+Each step introduces $2^m$ terms with zero sign sum and removes $2m-1\ge m$ vertices, counting the final step as leaving one vertex. This gives the stated bound. If desired, use one variable by substituting successive powers with exponents in a sufficiently large radix. There are finitely many variables and a uniform degree bound in each variable on all minors of all tests. Distinct monomials then remain distinct, for every input array.
+\end{proof}
+
+\section{How many tests can be necessary?}
+The preceding bound is for checking a prescribed pattern and its scalar data. Without a target, a fixed height-two poset with two initial and two terminal vertices already has infinitely many thin types over an infinite field. Give three of the four arrows scalar one and the last a nonzero parameter. All four vertex spaces have dimension one. A bounded-depth adaptive scheme with integer rank answers has only finitely many answer transcripts, so it cannot identify the parameter on this entire family.
+
+There is a different limitation over every field, even with no scalar parameters. Consider the poset with $r\ge2$ incomparable sources below one sink $o$. Let $I_S$ be the interval supported on $S\cup\{o\}$, for $S\subseteq[r]$, with all nonzero maps identities. The input is an arbitrary finite sum $X=\bigoplus_S k_{I_S}^{m_S}$. Give all vertex dimensions and all individual arrow ranks for free. In the following statement the only further access to the input is through width-one rank tests.
+
+\begin{theorem}\label{thm:star}
+The optimal worst-case deterministic query count for the single integer $m_{[r]}$ is
+\[
+                       2^r-r-1.
+\]
+For randomized adaptive procedures returning this multiplicity exactly with probability at least $1-\epsilon$ on every input, $0\le\epsilon<1$, the infimum of the worst-case expected number of queries is $(1-\epsilon)(2^r-r-1)$. These statements permit arbitrary scalar extensions.
+\end{theorem}
+
+\begin{proof}
+Write
+\[
+ f_Y(X)=\sum_S m_S{\bf1}_{S\cap Y\ne\varnothing}.
+\]
+The row of maps from $Y$ to $o$ has rank $f_Y$. Inclusion--exclusion gives $m_{[r]}=\sum_{\varnothing\ne Y\subseteq[r]}(-1)^{|Y|-1}f_Y$. The singleton values are known. This gives the deterministic upper bound, and choosing the full procedure with probability $1-\epsilon$ gives the randomized upper bound.
+
+Every width-one test supplies at most one of the unknown numbers $f_Y$. To see this on a summand, pivot on each nonzero source identity, leaving the corresponding dimension as its contribution. There is then at most the sink row left. A pivot on its identity gives the known sink dimension. Otherwise its rank on this summand is one exactly when some remaining source with nonzero coefficient occurs in $S$. Summing over summands proves the assertion, including when some identity or arrow coefficients vanish.
+
+For any fixed $Y$ of size at least two, define
+\[
+ d_S=\begin{cases}(-1)^{|S\cap Y|}&[r]\setminus Y\subseteq S,\\
+                   0&\text{otherwise}.\end{cases}
+\]
+The sum of all $d_S$ is zero. Their sum over sets disjoint from $Z$ is one for $Z=Y$ and zero otherwise, by summing over arbitrary subsets of $Y\setminus Z$ when $Z\subseteq Y$. Consequently changing the multiplicity list by $d$ leaves every $f_Z$ except $f_Y$ unchanged and changes $m_{[r]}$ by one in absolute value. Vertex dimensions and individual ranks are unchanged. On the input with every multiplicity one the modification is feasible. A deterministic procedure missing any such $Y$ thus fails on one of the two inputs.
+
+For the randomized bound, start with every multiplicity $B\ge1$ and compare the $2B+1$ inputs obtained by adding $t d$, $-B\le t\le B$. Their correct answers are all distinct. Couple the random tapes. The event of ever querying $f_Y$ has the same probability $p_Y$ throughout, and on its complement every transcript and output is the same. Average success on these inputs is at most $p_Y+(1-p_Y)/(2B+1)$. It is at least $1-\epsilon$. On the common base input the expected number of queries is at least $\sum_Y p_Y$ over the nonsingleton $Y$. Letting $B$ tend to infinity proves the lower bound.
+\end{proof}
+
+Thus an exponential number of rank probes can be required even though one differing test always certifies separation of two specified nonisomorphic inputs. The proof is a query lower bound for the stated model. It imposes no running-time bound on algorithms given presentation matrices.
+
+\section{From one detected rank to a uniform cost}
+Use bounded-support finite-grid modules on $\R^d$, with left-closed right-open cells, finite-dimensional fibres and the diagonal shift. Write $\mass(X)=\int\dim X(p)\,dp$ and $jX=X^{\oplus j}$. Use the normalization of \cite{inverse},
+\[
+ \overline D(M,N)=\inf_{j\ge1}\liminf_{e\downarrow0}
+  \frac{e}{j}\inf\{\mass(Z):jM\oplus Z\simeq_e jN\oplus Z\}.
+\]
+Here $\simeq_e$ means an interleaving and auxiliaries have the same finiteness conditions. Write $E_tX(p)=\im(X[p-t,p+t])$, with all shifts diagonal. Given a positive measurable spacing $g(t)$ take the lattice $z+g(t)\Z^d$ and define
+\[
+ H_g=\int_0^\infty\int_{[0,g(t))^d}
+  {\bf1}\{E_tM|_{z+g(t)\Z^d}\not\cong E_tN|_{z+g(t)\Z^d}\}\,dz\,dt.
+\]
+Each pair of restrictions has finite support. It is enough to compare within a finite box containing that support. The functions are measurable by partitioning the variables according to grid cells of the finitely many endpoints in each such box and taking countable unions.
+
+\begin{theorem}\label{thm:cost}
+If almost every mismatching pair of sampled images admits a distinguishing width-one test, then $H_g\le\overline D(M,N)$. If this property holds for every spacing, then
+\[
+ \overline D(M,N)\ \ge\ \frac{d_I(M,N)^{d+1}}{2(d+1)} .
+\]
+Both conclusions hold over any field for sums of interval indicators and more generally for sums of arbitrary thin modules.
+\end{theorem}
+\begin{proof}
+For fixed $t,z$ choose one distinguishing rank test with vertex set in the lattice. No measurable choice is needed. Denote its rank on $E_s X$ at these same spatial points by $R_s(X)$. Write $r_s(X,p)=\dim E_s X(p)$. Represent the rank matrix using the maps $X[v-s,w+s]$ on the original spaces, where $v,w$ now denote the lattice points. The input maps onto the image spaces and the output inclusions are injective, so this does not change the rank.
+
+Increasing $s$ from $t$ to $t+e$ first restricts the input images and then projects the output images by forward transport. At a point $p$ the intermediate space is $\im X[p-t-e,p+t]$. The dimension losses in the two steps add to $r_t(X,p)-r_{t+e}(X,p)$. Since the test uses each input and each output at most once, even when both are used we obtain
+\[
+ 0\le R_t(X)-R_{t+e}(X)\le \sum_p \big(r_t(X,p)-r_{t+e}(X,p)\big).
+\]
+For interleaved $X,Y$ the longer-window matrix of $X$ factors through the shorter one of $Y$ by applying the crossings at the lifted input and output endpoints. Naturality supplies the same crossing in every block of a column or row. Thus $R_{t+e}(X)\le R_t(Y)$, also after extending scalars.
+
+Take $X=jM\oplus Z$, $Y=jN\oplus Z$ and use the larger shorter-window rank on the left, interchanging the sides if necessary. The rank difference there is at least $j$ on a detected mismatch by additivity. Writing $\Delta r=r_t-r_{t+e}$, the mismatch indicator is therefore at most
+\[
+ \sum_{p\in z+g(t)\Z^d}
+  \left(\Delta r(M,p)+\Delta r(N,p)+j^{-1}\Delta r(Z,p)\right).
+\]
+The same inequality holds on matching samples by nonnegativity. Unfold the fundamental cube at each $t$ and integrate in $t$. The integral of a rank drop is the integral of the rank over $0\le t<e$, at most $e$ times the corresponding mass. This gives $H_g\le e(\mass(M)+\mass(N)+\mass(Z)/j)$. Infima and the lower limit give the first claim.
+
+The erosion $E_tX$ is $t$-interleaved with $X$ by the surjection onto an image and its inclusion. Isomorphic restrictions to a lattice of spacing $g$ imply a $g$-interleaving by coordinatewise rounding up to a lattice point, using the isomorphism there and transporting to the shifted endpoint. The two return equations follow from naturality on the lattice. For $0<u<d_I(M,N)$ choose $g(t)=u-2t$ for $0<t<u/2$ and one elsewhere. Every sample in this range must differ, since otherwise $d_I\le 2t+g(t)=u$. Integration gives $H_g\ge u^{d+1}/(2(d+1))$. Let $u$ increase to the distance.
+
+An eroded interval indicator is the indicator on the intersection of the two endpoint translates. Restriction to the lattice preserves order convexity, and any disconnected pieces split into intervals. Thinness is preserved by images and restrictions. In dimension two, every indecomposable thin module on a finite product of chains is an interval by \cite[Theorem~4.4]{thinplane}. Apply Theorems~\ref{thm:recover} and~\ref{thm:allthin} to finish. In the latter case the rank inequalities are used after extending every term of the comparison by the same field extension. The original dimensions, masses and delay are unchanged.
+\end{proof}
+
+\begin{remark}
+For $d=1$ compare one bar of length $2a$ with zero. Use as auxiliary the erosion chain with lengths $(2a-2le)_+$, $l\ge1$, centered at the same midpoint. Matching consecutive bars costs at most $e$, with the last short bar deletable. Its scaled mass tends to $a^2$, whereas the lower estimate above is $a^2/4$. This computation alone does not show sharpness of the interleaving coefficient. For the first inequality, the same pair has $H_g=a^2$ when $g>2a$ is constant, since the mismatch volume at time $t$ is exactly $(2a-2t)_+$. Thus the coefficient one in the comparison with $H_g$ cannot be reduced.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{km} W.~Kim and F.~M\'emoli.
+Generalized persistence diagrams for persistence modules over posets.
+\href{https://arxiv.org/abs/1810.11517}{Preprint}.
+\bibitem{boo} M.~B.~Botnan, S.~Oppermann and S.~Oudot.
+Signed barcodes for multi-parameter persistence via rank decompositions and rank-exact resolutions.
+\href{https://arxiv.org/abs/2107.06800}{Preprint}.
+\bibitem{inverse} Persistent Tensor Geometry III.
+A direct inverse bound for normalized stabilization. Companion article \texttt{DirectInverse}, Section~5.
+\bibitem{ik} M.~C.~Iovanov and G.~D.~Koffi.
+Incidence algebras and thin representation theory.
+\href{https://arxiv.org/abs/1702.03356}{Preprint}.
+\bibitem{agl} H.~Asashiba, E.~Gauthier and E.~Liu.
+Interval replacements of persistence modules.
+\href{https://arxiv.org/pdf/2403.08308v5}{Version 5}.
+\bibitem{al} H.~Asashiba and E.~Liu.
+Interval multiplicities of persistence modules.
+\href{https://arxiv.org/pdf/2411.11594v6}{Version 6}.
+\bibitem{crapo} H.~H.~Crapo. A higher invariant for matroids.
+\emph{Journal of Combinatorial Theory} 2 (1967), 406--417.
+\bibitem{thinplane} H.~Asashiba, M.~Buchet, E.~G.~Escolar, K.~Nakashima and M.~Yoshiwaki.
+On interval decomposability of 2D persistence modules.
+\href{https://arxiv.org/pdf/1812.05261v2}{Version 2}.
+\bibitem{rado} R.~Rado. A theorem on independence relations.
+\href{https://doi.org/10.1093/qmath/os-13.1.83}{Quarterly Journal of Mathematics}, os-13 (1942), 83--89.
+\end{thebibliography}
+\end{document}

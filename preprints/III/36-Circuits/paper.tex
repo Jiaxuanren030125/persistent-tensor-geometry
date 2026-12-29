@@ -1,0 +1,588 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Circuit complexity of survival in bipersistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\newcommand{\NN}{\mathbb N}
+\newcommand{\bF}{\mathbb F_2}
+\newcommand{\vf}{\mathsf{VF}}
+\newcommand{\vbp}{\mathsf{VBP}}
+\newcommand{\vp}{\mathsf{VP}}
+\newcommand{\vnp}{\mathsf{VNP}}
+\newcommand{\hc}{\operatorname{HC}}
+\newcommand{\per}{\operatorname{Per}}
+\newcommand{\cut}{\operatorname{Cut}}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\ssu}{\mathcal S}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\mi}{\mathcal D^{\min}}
+\newcommand{\biglb}[1]{\exp\!\left(\Omega\!\left(\frac{\log^2 #1}{(\log\log #1)^2}\right)\right)}
+\DeclareMathOperator{\wt}{wt}
+\DeclareMathOperator{\girth}{girth}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad ARITHMETIC COMPLEXITY \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Circuit complexity of survival in bipersistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\begin{abstract}
+For each class at the origin of a binary persistence module, record the maximal support grades where the class vanishes. We study the generating polynomial of these sets and its lowest homogeneous part. On reduced degree-zero homology of a single three-layer lattice with four different bifiltrations, both polynomials realize all three strict steps from formulas through branching programs and circuits to VNP. The four modules have identical generalized ranks and bigraded Betti numbers. With $m$ maximal grades they agree up to isomorphism on every restriction meeting at most $m^{1-\varepsilon}$ of them, for any fixed $\varepsilon>0$ chosen before construction.
+
+The reduction represents local consistency by maximum cuts and uses marked positions on subdivided paths to remove multiplicities in every characteristic. It gives a projection from the lowest homogeneous part to a graph state sum. Consequences include a border lower bound for the balanced component of the finite-field cut enumerator and an exact matrix multiplication tensor on three groups of observations. A second construction realizes all four complexity levels by changing just the grouping on one module. The arithmetic lower bounds use the November 2026 results specified below.
+\end{abstract}
+
+\section{The question}
+
+A class can survive along one path in a filtration and die along another. What does it cost to record all the joint outcomes, even when the fate of any \emph{specified} class takes only matrix-vector products to compute?
+
+Let $M$ be a finitely supported module of finite-dimensional $\bF$-spaces on $\NN^2$, with origin $o=(0,0)$. Assume $M_o\ne0$. Let $A$ be the maximal elements of its support and $m=|A|$. For $x\in M_o$ put
+\[
+ D(x)=\{a\in A:M[o,a]x=0\},\qquad
+ \tau(M)=\min_{x\in M_o}|D(x)|.
+\]
+The absence of a class at $a$ means that its image there vanishes. Write $U_S=\prod_{a\in S}U_a$ and use the same convention for other variable lists.
+
+\begin{definition}\label{def:profile}
+The two-state polynomial, its vanishing polynomial and its survival polynomial are
+\[
+ \pp_M(U,V)=\sum_{x\in M_o}U_{D(x)}V_{A\setminus D(x)},\qquad
+ \dd_M(U)=\pp_M(U,\one),\qquad
+ \ssu_M(V)=\pp_M(\one,V).
+\]
+Define $\mi_M=[\dd_M]_{\tau(M)}$, using homogeneous degree. These sums count classes over the integers, including zero. The degree $\tau(M)$ is chosen before reducing coefficients to a field $F$.
+\end{definition}
+
+The variables are indexed by grades. There is no basis, prescribed generator, graph or labelling of classes in this definition. An isomorphism transports the summation bijectively. Over $\bF$ each nonzero vector specifies one line, so the sum over nonzero vectors also counts cyclic submodules generated by a line at the origin, with their terminal supports. One may drop the zero class by subtracting one known monomial. In the main theorem it never minimizes $|D(x)|$.
+
+We write $\vf,\vbp,\vp,\vnp$ for the polynomial-size formula, algebraic branching program, arithmetic circuit and Boolean-sum classes over $F$. We use formal polynomials, including over finite fields. Quantitative terminology is specified in Section~\ref{sec:transfer}.
+
+\begin{theorem}[One lattice, four arithmetic complexities]\label{thm:main}
+Fix $0<\varepsilon<1$. For every sufficiently large odd $n$ there are four explicit modules $M^0_n,M^1_n,M^2_n,M^3_n$, with common $m=n^{O_\varepsilon(1)}\ge n$ and common $\tau$. They have the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item They are reduced $H_0$ of vertex sublevel bifiltrations on the same rectangular box of integer lattice points in three horizontal layers, with edges at Euclidean distance one. The four vertex grade histograms agree. The persistent homology modules in every positive degree are isomorphic.
+\item Each reduced module is absolutely indecomposable. All its structure maps are surjective and each $M_a$ for $a\in A$ has dimension one. All four have the same generalized ranks on \emph{all} connected subposets and the same bigraded Betti numbers. Their restrictions to any subposet containing at most $m^{1-\varepsilon}$ members of $A$ are isomorphic. In particular this holds on any union of at most that many chains.
+\item For each of $\mi,\dd,\ssu,\pp$ independently, the following bounds hold over every arithmetic field $F$. Lower bounds hold in the degree-component border model, with the degree convention below.
+\end{enumerate}
+\[
+\begin{array}{ccl}
+\toprule
+\text{Family}&\text{Upper class}& \text{Lower bound}\\
+\midrule
+0 & \vf & \text{---}\\
+1 & \vbp & n^{\Omega(\log\log n)}\ \text{formula size}\\
+2 & \vp & n^{\Omega(\sqrt{\log\log n})}\ \text{branching program size}\\
+3 & \vnp & \biglb{n}\ \text{circuit size}\\
+\bottomrule
+\end{array}
+\]
+For $\dd$ and $\ssu$ the lower bounds already hold for the components of degrees $\tau$ and $m-\tau$, respectively. For $\pp$ use its degree $m$. The family $\mi_{M^3_n}$ is VNP-complete under polynomial projections. In the last row the threshold can depend on the characteristic.
+\end{theorem}
+
+For the usual indexing by all positive integers use $n=2j+1$. The theorem compares polynomial families, allowing the computation for each module to be chosen separately. No cost of finding the module or its presentation is charged. Numerical evaluation on $\bF$ of the full polynomials $\pp,\dd,\ssu$ takes polynomial time for every example in the theorem. Section~\ref{sec:numerical} treats positivity and integer evaluation of the extremal component separately. Its integer counting hardness alone implies no corresponding lower bound for evaluation modulo two.
+
+\paragraph{Related work.}
+Brodzki, Burfitt and Pirashvili study realizability and indecomposables in degree zero \cite{BBP}. Luo, Morozov and Scoccola give efficient algorithms for Betti tables and presentations in this setting \cite{LMS}. Clause, Kim and M\'emoli ask how restricting generalized rank affects discrimination \cite[Question 3]{CKM}. Our comparison keeps even the unrestricted connected-subposet ranks fixed. Multiranks in the sense used by Chindris, Kang and Kline \cite{CKK} are different. Here all one-source multiranks determine the module, as shown in Proposition~\ref{prop:classification}. This is a restricted positive case related to their Conjecture 12.
+
+On our examples $\ssu$ is an undirected cut generating polynomial with the empty cut included. Related counting and arithmetic questions arise in the work of B\"urgisser \cite{Burg}, de Rugy-Altherre \cite{Rugy} and Mahajan and Saurabh \cite{MS}. Recent work by Pei \cite{Pei} gives projection results for other spin polynomials, including planar Ising models with site fields in characteristic zero. Our comparison concerns the cost of one persistence invariant inside a class fixed by several other invariants. The graphs encoding the cuts need not be planar.
+
+\section{A binary module on an antidiagonal}\label{sec:graphic}
+
+Let $m\ge2$, $V=\bF^D$ and
+\[
+ A=\{(i,m-1-i):0\le i<m\}.
+\]
+Given distinct nonzero forms $f_a\in V^*$, define $M(f)_p$ to be $V$ for $|p|_1<m-1$, $\bF$ at $p=a\in A$, and zero above. Use identities inside the lower region and the maps $f_a$ into the antidiagonal. This is a commuting diagram.
+
+\begin{proposition}[What is determined by ranks]\label{prop:classification}
+For fixed $D$, the labelled integers
+\[
+ r(S)=\rk\left(V\longrightarrow\bigoplus_{a\in S}\bF\right),
+ \qquad S\subseteq A,
+\]
+classify these modules up to isomorphism. So does $\dd$ over the integers. Whenever the forms span $V^*$, $\dd$ over \emph{any} arithmetic field also suffices, and each coefficient is zero or one.
+\end{proposition}
+\begin{proof}
+Here $D$ is fixed or supplied by the dimension at $o$. Choose a labelled basis among the rows using the ranks. A nonbasis row uses the basis row $i$ precisely when replacing $i$ by that row preserves the rank of the basis. Every nonzero coefficient in a binary expansion is one. This recovers the form list up to a common change of coordinates on $V$.
+
+The sum of coefficients on monomials divisible by $U_S$ is $2^{D-r(S)}$. When $D$ is unknown, take $S=\varnothing$ first. For spanning forms the binary output words are all distinct, so every coefficient can even be read back as a zero or one after any change of arithmetic field.
+\end{proof}
+
+The ranks above are multiranks with disjoint slices $\{o\},S$ for nonempty $S$. For the ordinary $H_0$ linearizations of Section~\ref{sec:lattice}, these ranks increase by exactly one, from the split constant line. Thus the same test with dimensions classifies those linearizations in this class. Take a finite grid containing the reduced support and a collar on which the reduced module vanishes. The increase by one refers only to a nonempty terminal set. They should be distinguished from the generalized rank on a connected subposet $I$, namely the rank of the canonical map $\lim_I M\to\operatorname{colim}_I M$ through any point of $I$.
+
+\begin{lemma}\label{lem:blind}
+For fixed $D,m$ all generalized ranks and bigraded Betti numbers of $M(f)$ are independent of the distinct nonzero forms. Two such modules restrict isomorphically to any subposet whose terminal forms are independent in both lists.
+\end{lemma}
+\begin{proof}
+A zero space in $I$ forces generalized rank zero. Otherwise an all-interior $I$ has rank $D$. With just one terminal $a$ the rank is one, since a preimage of a given terminal scalar can be used throughout the interior and $f_a$ defines a cocone with identity at $a$. This also covers a singleton terminal. In a connected $I$ with several terminals, follow a comparability path between successive distinct terminals $a,b$ through interior points. All interior maps on the path are identities. In the colimit, the images of $f_a(v)$ and $f_b(v)$ agree for every $v$. Since $f_a(\ker f_b)=\bF$, the map out of $a$ to the colimit vanishes.
+
+For Betti numbers take the free $\bF[s,t]$-module on $V$ in degree $o$ surjecting onto $M(f)$. Its kernel first acquires the hyperplanes $\ker f_a$ at $A$. At each mixed grade of total degree $m$ the two preceding hyperplanes already span $V$. At the two axis grades of that degree one generator is missing. No new generator is needed later. Hence, writing $h_j=\sum_{i=0}^j s^it^{j-i}$ and $B_i$ for the generating polynomial of the $i$th Betti numbers, we get
+\[
+ B_0=D,\qquad B_1=(D-1)h_{m-1}+s^m+t^m,\qquad
+ B_2=(D-2)st h_{m-2}+st h_{m-1}.
+\]
+Indeed $B_2$ follows from the alternating Hilbert series identity and the two-variable syzygy theorem. Equivalently, every Betti number is calculated on a unit square by the Koszul complex, and such a square contains at most two terminals.
+
+Finally, two labelled independent sublists of the same length are related by a change of basis. Use it throughout the interior, with identities on the restricted terminals.
+\end{proof}
+
+\subsection{Cut spaces}
+
+For a connected simple graph $\Gamma$ with $m$ edges take
+\[
+ V=\bF^{V(\Gamma)}/\langle\one\rangle,\qquad
+ f_{uv}(x)=x_u+x_v .
+\]
+Identify the edges in a fixed order with $A$. We write $M_\Gamma$ for $M(f)$. Each $x$ is a cut, represented uniquely by a binary assignment with any one root set to zero. The trivial assignment is allowed. A terminal survives exactly when the edge crosses the cut. In particular $\tau$ is $m$ minus the maximum cut size. This description explains why no factor of two occurs, even over an arithmetic field of characteristic two.
+
+\begin{lemma}\label{lem:graph}
+The forms span, and a subset is independent if and only if its graph is a forest. If the edges form a single equivalence class under the relation generated by lying on a common simple cycle, then $M_\Gamma$ has only scalar endomorphisms after every field extension of $\bF$.
+\end{lemma}
+\begin{proof}
+The common kernel consists of constant assignments modulo constants. A cycle gives a sum-zero relation and a leaf removes one coefficient from any relation on a forest. These arguments persist under scalar extension. An endomorphism on the interior is one common map $T$. On each terminal it is a scalar $\lambda_e$, so $f_eT=\lambda_e f_e$. The unique dependence up to scale on any cycle forces all its $\lambda_e$ equal. Spanning now forces $T$ to be scalar.
+\end{proof}
+
+In particular all our cut modules with the cycle property are absolutely indecomposable. If $\girth(\Gamma)>k$, the restrictions meeting at most $k$ terminals carry only the independent form configuration. This assertion concerns the existence of an isomorphism on each restriction separately.
+
+\begin{example}[Six terminals]\label{ex:six}
+On five vertices compare the cycle $0,1,2,3,4,0$ with chord $13$ to $K_{2,3}$. Both graphs have six edges and yield absolutely indecomposable modules of origin dimension four. All generalized ranks, Betti numbers and restrictions to two terminals agree. In the first graph the triangle $1,2,3,1$ forces a failure. Crossing the entire square $0,1,3,4,0$ leaves exactly one of $12,23$ uncut, with either choice possible. A lone failure at $13$ cannot occur since the five-cycle would still have to cross throughout. Thus $\mi=U_{12}+U_{23}$. In the bipartite graph all edges can cross, uniquely up to complement, giving $\mi=1$.
+\end{example}
+
+\section{One Euclidean point cloud}\label{sec:lattice}
+
+\begin{proposition}\label{prop:lattice}
+For fixed $D,m$, every $M(f)$ above occurs as reduced $H_0$ over $\bF$ on the same three-layer lattice with a vertex grade in $\NN^2$ at each site. The multiset of grades, the numbers of components and the persistent $H_j$ for $j>0$ are independent of $f$.
+\end{proposition}
+\begin{proof}
+Take $D+1$ base points indexed $0,\ldots,D$. Think of $e_i$ in reduced homology as point $i$ minus point $0$. At terminal $a$ we want the two components given by the bits
+\[
+ b_{a0}=0,\qquad b_{ai}=f_a(e_i)\quad(1\le i\le D).
+\]
+Both parts are nonempty. At each of the $m+1$ grades of total degree $m$ we want all base points joined.
+
+Take all integer sites in
+\[
+ [0,2D]\times[0,2(R-1)]\times[0,2],\qquad R=2m+(m+1),
+\]
+with edges at distance one. Include a site at grade $p$ if its assigned grade is at most $p$ coordinatewise. Include all edges between included sites.
+\begin{enumerate}
+\item At height zero, assign grade $o$ to the vertical lines $x=2i$ for the base points.
+\item At height two, use the horizontal lines $y=2j$ for $0\le j<R$. Assign two lines to each terminal $a$, one for each bit, with grade $a$. Assign one line to each grade of total degree $m$, with that grade.
+\item At height one, the site $(2i,2j,1)$ gets the grade of line $j$ if the line is universal, meaning its grade has total degree $m$, or if its bit equals $b_{ai}$ for its terminal $a$.
+\item Give every remaining site grade $(m,m)$.
+\end{enumerate}
+Before $(m,m)$ the only communication between the two layers is by the designated vertical edges through isolated middle sites. Each active upper line touches a base line through such a site. At a terminal there are exactly two components, inducing the desired row on reduced homology. At total degree at least $m$ a universal line has appeared. At and above $(m,m)$ the entire lattice is connected. This proves the reduced module assertion. The number of posts at each terminal is $D+1$, independently of its partition. Thus the vertex counts by grade agree. Edge counts agree too, since every active post contributes two edges before the whole lattice appears.
+
+The graph is triangle-free, so it is also its own Vietoris--Rips complex at threshold one with the closed-distance convention. Its $H_1$ at a grade $p$ is the cycle space $W_p$ inside the final edge space. Its dimension follows from the edge, vertex and component counts. Moreover $W_p\cap W_q=W_{p\wedge q}$ by the vertex filtration. This identity implies that $H_1$ is a direct sum of free summands. At each grade choose a complement to the sum of its two predecessor spaces, using zero off the quadrant. By induction their previously chosen bases overlap exactly in the basis of the common predecessor, so adjoining the complement basis gives a basis at the current grade. Thus the multiplicities depend only on the dimensions. Higher homology vanishes.
+\end{proof}
+
+Unreduced $H_0$ adds the same constant line, split by any fixed base point. The indecomposability assertion concerns the reduced modules.
+
+\section{Encoding arbitrary local tables by maximal survival}\label{sec:gadget}
+
+Let $G$ be a finite connected loopless multigraph with at least two vertices. Fix $k\ge1$, put $Q=2^k$, and read the alphabet $[Q]$ as binary strings of length $k$. Define
+\begin{equation}\label{eq:state}
+ Z_{G,Q}(X)=\sum_{\alpha\in[Q]^{E(G)}}
+                 \prod_{v\in V(G)} X_{v,\alpha|_{E(v)}} .
+\end{equation}
+Parallel edges get independent labels. Here $E(v)$ lists incidences at $v$ in fixed order. We construct an unweighted simple graph $\Gamma$ for which \eqref{eq:state} is a projection of $\mi_{M_\Gamma}$. The variables of $\mi$ are just the terminal grades of its persistence module.
+
+\subsection{The local score}
+
+For every edge of $G$ use $k$ bits, called $x_s$ for the bit positions $s$. Write $I_v$ for the $r_v=k\deg_G(v)$ positions incident at $v$ and $x_v$ for the restricted word. For each $b\in\{0,1\}^{I_v}$ introduce one more bit $y_{vb}$. The following score is integer-valued, even though the bits will index vectors in a binary space.
+\begin{equation}\label{eq:score}
+ H(x,y)=\sum_{v,b} y_{vb}\bigl(1-2d_{\rm Ham}(x_v,b)\bigr).
+\end{equation}
+For a fixed $x$, exactly one coefficient per vertex is positive, and all others are negative. Consequently the maximum is $d=|V(G)|$ and the unique optimizing $y$ at that $x$ satisfies
+\begin{equation}\label{eq:active}
+ y_{vb}=\one_{\{b=x_v\}} .
+\end{equation}
+For bits write $\oplus$ for exclusive or. The identity
+\[
+ 2y(x\oplus b)=y+(-1)^b x-(-1)^b(y\oplus x)
+\]
+gives the following expression in cut indicators.
+\begin{equation}\label{eq:cutscore}
+ H(x,y)=\sum_{v,b}\left((1-r_v)y_{vb}
+          +\sum_{s\in I_v}(-1)^{b_s}(y_{vb}\oplus x_s)\right).
+\end{equation}
+Indeed each unary $x_s$ contribution cancels in pairs when summing over the full word list at a vertex.
+
+\subsection{Replacing signs by paths}
+
+Use vertices for the $x_s,y_{vb}$ and a root of bit zero. Connect the specified endpoints with paths of length at least two. Each path gets its own new interior vertices. Make the following choices.
+\begin{itemize}
+\item From the root to each $y_{vb}$ use $r_v$ even paths and one odd path. Designate the first even path.
+\item From $y_{vb}$ to $x_s$ for $s\in I_v$ use one path, odd for $b_s=0$ and even for $b_s=1$.
+\end{itemize}
+These paths form $\Gamma$. The words, parity choices and paths specify the construction only. The observable uses the induced persistence module. Let $p$ be the number of paths, $a$ the number of odd paths, $m$ the total number of edges, and $u$ the number of original vertices other than the root. Direct counting gives
+\begin{align}
+ p&=\sum_v (2r_v+1)2^{r_v},&
+ a&=\sum_v(1+r_v/2)2^{r_v}, \label{eq:counts}\\
+ u&=k|E(G)|+\sum_v 2^{r_v},&
+ |V(\Gamma)|-1&=m-(p-u).\nonumber
+\end{align}
+
+\begin{lemma}\label{lem:extrema}
+The terminal minimum $\tau(M_\Gamma)$ is $a-d$. The maximum cuts are obtained precisely by choosing $x$ freely, using \eqref{eq:active}, and maximizing the crossings of each path for its prescribed endpoint bits. These cuts have one uncut edge on every path with incompatible parity and none on all other paths. The position of the uncut edge is free, independently on every incompatible path.
+\end{lemma}
+\begin{proof}
+A path of length $\ell$ with endpoint difference $\delta$ has $\ell-1+\delta$ possible crossings at best if it is odd, and $\ell-\delta$ if even. Crossing every edge is possible precisely when $\ell\equiv\delta\bmod 2$. Otherwise one edge must fail, and prescribing it determines the entire interior assignment. Adding these maxima gives $m-a+H(x,y)$ by \eqref{eq:cutscore}. Since interiors are private, all path maxima can be achieved simultaneously.
+\end{proof}
+
+\begin{proposition}[Substitution and coefficient extraction]\label{prop:proj}
+With $A_\Gamma=[\ssu_{M_\Gamma}]_{m-\tau}$, we have
+\[
+ Z_{G,Q}\ \text{a variable-and-constant projection of }\ \mi_{M_\Gamma}.
+\]
+It is also a coefficient of a substitution into $A_\Gamma$ using just one new scalar indeterminate. Each projection counts every edge labelling once over the integers.
+\end{proposition}
+\begin{proof}
+Fix an orientation of each path and call all but its last edge the prefix. In $\mi$ set every prefix variable to zero. For each $v,b$ put $X_{v,b}$ on the last edge of its designated even path. Give every other last edge value one. On each incompatible path the uncut edge now has to be the last one. Every compatible path has no uncut edge. There is exactly one extension per $x$, and the designated even path has a failure precisely when $y_{vb}=1$. This gives \eqref{eq:state}.
+
+In $A_\Gamma$ put a common $z$ on every prefix edge and extract $[z^{m-p}]$. This forces every prefix to cross. Put $X_{v,b}$ on the last edge of the \emph{odd} root path for $y_{vb}$ and put one on all other last edges. That edge crosses precisely when $y_{vb}=1$.
+\end{proof}
+
+Simply treating every unobserved edge as having weight one would incur multiplicities. With endpoints that agree on a length-three path, each of the three possible positions of the failure contributes. Summing them with weight one gives zero in characteristic three. Both operations above avoid such losses.
+
+\begin{lemma}\label{lem:cycles}
+The graph $\Gamma$ is simple, it has a single cycle equivalence class as in Lemma~\ref{lem:graph}, and if all path lengths are at least $s\ge2$, its girth is at least $2s$.
+\end{lemma}
+\begin{proof}
+Private interiors ensure simplicity and force each cycle to traverse at least two whole paths. For each $y$ its parallel paths to the root belong to one cycle class. Each $x_s$ has at least two distinct $y$ neighbours before subdivision. The route from the root through one such $y$ to $x_s$ and back through another $y$ is a simple cycle. This puts all paths incident at $x_s$ and the corresponding root paths in one class. The incidence graph on the $x$ and $y$ vertices is connected, since all words at a vertex see all its bits and the endpoint words on each edge see common bits. This proves the assertion.
+\end{proof}
+
+\subsection{Full polynomials and upper bounds}\label{sec:upper}
+
+\begin{lemma}\label{lem:upper}
+Each of $\pp,\dd,\ssu,\mi$ for the graph above is a substitution into $Z_{G,Q}$ of local polynomials computable by formulas of size polynomial in $m$. In particular a polynomial upper bound for \eqref{eq:state} in any of the three exact models transfers with polynomial overhead.
+\end{lemma}
+\begin{proof}
+A path edge $e$ has transfer matrix
+\[
+ \begin{pmatrix}U_e&V_e\\V_e&U_e\end{pmatrix}.
+\]
+For fixed endpoint bits, the corresponding entry of the product along a path sums its interior assignments. Balanced multiplication of two-by-two matrices gives a formula of size $O(\ell^2)$ per entry for length $\ell$, by padding to a power of two and using four half-length entries recursively.
+
+For fixed incident word $x_v$, multiply the path contributions incident at each $y_{vb}$, sum over its two values, and multiply these sums over $b$. This is the new local entry at $(v,x_v)$. The only remaining sums are over shared edge words, exactly as in \eqref{eq:state}. Specializing a list of weights gives $\dd$ or $\ssu$. For $\mi$ use \eqref{eq:active} instead of summing over $y$, and use the factor $1$ for compatible paths and $\sum_{e\text{ on path}}U_e$ for incompatible paths. Lemma~\ref{lem:extrema} verifies the result.
+
+Formula and circuit substitutions are direct. In a branching program, replace each affine edge label after substitution by its own formula, converted by series and parallel composition into a branching program. The number of local entries is bounded by $m$. The Boolean-sum upper bound also transfers when the sizes are polynomial in the family index, since these substitutions involve no witness bits and have polynomial degree.
+\end{proof}
+
+\section{Matching the ambient invariants}\label{sec:padding}
+
+We need the same number $m$ of edges, dimension $D$ and extremal degree for several different core constructions. Arbitrary isolated vertices would destroy spanning and cause unwanted multiplicities. We use the following operation instead.
+
+\begin{lemma}[Padding]\label{lem:padding}
+Write $c=p-u=m-D$. Any fixed finite list of the preceding constructions with all $d$ of the same parity can be enlarged to share $m,D,\tau$, preserving both projections, Lemma~\ref{lem:upper} and the cycle property. For every fixed $0<\varepsilon<1$ one can arrange girth greater than $m^{1-\varepsilon}$ with polynomial total size in the original path counts.
+\end{lemma}
+\begin{proof}
+Choose one word vertex $y_*$ in each instance. Add a new bit vertex $w$, with $b\ge1$ even paths from the root and two paths of opposite parity to $y_*$. The latter two always incur exactly one failure at their joint optimum. The root paths force $w=0$ at any optimum. Thus $\tau$ increases by one and $c$ increases by $b+1$. The cycle through the root, $w$ and $y_*$ keeps the new paths in the old cycle class. Use fresh interior vertices as before. In both projections impose the same prefix rules and weight one on all new last edges. In the upper-bound formulas sum over the two choices of $w$ locally at $y_*$, or fix $w=0$ in the extremal calculation.
+
+Index the original instances by $i$. Put
+\[
+ T=1+\max_i\tau_i,\qquad \Delta_i=T-\tau_i,\qquad
+ C=\max_i(c_i+2\Delta_i).
+\]
+Add $\Delta_i$ such vertices, starting with $b=1$ for each. Increase the first $b$ by $C-c_i-2\Delta_i$. We now have $\tau=T$, $c=C$ and the new number of odd paths is $T+d_i$. Thus all required total edge counts have the same parity.
+
+Let $P$ be the largest new number of paths. Choose an integer $h>1/\varepsilon$ and $s=P^h$. Give every path length $s$ or $s+1$ of the prescribed parity, increasing $h$ for small $P$ if needed. Take the smallest common $m\ge(s+1)P$ of the required parity. Increase one length per instance by the even difference. Then $D=m-C$ and $m^{1-\varepsilon}<2s$ for large $P$ since $(h+1)(1-\varepsilon)<h$. For bounded $P\ge2$ increasing $h$ suffices. All lengths remain polynomial for fixed $\varepsilon$.
+\end{proof}
+
+For the padded graphs one can also match component sizes in Proposition~\ref{prop:lattice}. Take a degree-two interior vertex as root when representing each cut by coordinates, placing its incident edges first. This change of root leaves all edge differences unchanged. The first two terminal forms now use one coordinate each and all others use two. At each terminal the two component sizes agree across the constructions, because each component consists of one upper line, its base lines and one post per base line. The other grades already have matching component sizes.
+
+\section{Arithmetic transfer and the hierarchy}\label{sec:transfer}
+
+\subsection{Models and imported results}
+
+A circuit has binary $+,-,\times$ gates, with unbounded reuse and no intermediate degree bound. Size counts operation gates. Formulas use trees of occurrences. An algebraic branching program sums products of affine edge labels on source-to-sink paths in a directed acyclic graph, with vertices and edges counted. Allow free affine inputs also for formulas and circuits. A VNP family is a sum of a VP verifier over polynomially many Boolean bits, with polynomial bounds on arity and degree. The letter $F$ denotes the arithmetic field throughout, independent of the persistence field $\bF$.
+
+For a form of degree $D'$ we use the Zariski closure over $\overline F$ of the degree-$D'$ components of outputs of size at most $s$. This is degree-component border size at most $s$. Terms in other degrees are uncontrolled. For an inhomogeneous output, a lower bound on a specified component is understood in precisely this model. It also bounds exact computation of the whole output from below.
+
+\begin{lemma}[Extraction with size control]\label{lem:extract}
+Suppose a homogeneous target $f$ has degree-component border size $s$. Substitute affine forms in the variables of $f$, allow coefficients polynomial in one extra scalar $z$ of polynomially bounded degree, extract a specified coefficient in $z$ and take a specified homogeneous component of the result. With polynomially many variables and polynomial target degrees in $n$, the resulting form has degree-component border size at most $\operatorname{poly}(s+1,n)$ in the same model. A fixed number of these operations is allowed.
+\end{lemma}
+\begin{proof}
+First extract the target degree from the approximants, \emph{before} using constants. As in \cite[Lemma 2.1]{Paths}, for circuits one computes components through degree $D'$ at every gate by convolution using $O((s+1)(D'+1)^2)$ operations. For formulas and branching programs the output degree is at most $s+1$. Interpolation after uniform variable scaling, over the infinite field $\overline F$, gives a sum of $s+2$ scaled copies at cost $O((s+1)^2)$. A zero component requires no computation. Now the $z$-degree after substitution is at most $D'$ times the largest substitution degree in $z$. Another polynomial number of copies suffices for interpolation in $z$. Each copy uses affine inputs and we read the desired final degree. All transformations on the fixed input coefficient space are linear, and hence send a point in the closure into the closure of the transformed outputs. For exact circuits the extra coefficient can alternatively be computed by convolution over $F$.
+\end{proof}
+
+We use three results of OpenAI, all in the versions of 24 November 2026 listed in the bibliography.
+\begin{enumerate}
+\item By \cite[Theorem 1.1 and Section 2]{Paths}, with $n$ states the path on $n$ vertices requires border formula size $n^{\Omega(\log\log n)}$, and the complete binary tree on $\lfloor\log_2(2n)\rfloor$ levels requires border branching program size $n^{\Omega(\sqrt{\log\log n})}$. The $n$-by-$n$ grid has border circuit lower bound $n^{\Omega((\log n)^{1/12})}$. All hold in the degree-component model over every field. We strengthen the bound used for the grid by the next input.
+\item By \cite[Theorem 1.1]{HC}, the directed Hamiltonian cycle form $\hc_n$ has degree-component border circuit lower bound $\biglb{n}$ over every field of fixed characteristic, including zero. The implied constant is absolute and the threshold depends only on the characteristic. In this source variables and scalar inputs are free. Expanding affine inputs costs a polynomial factor, since the final variables number $n^2$. The source counts a directed tour once. The permanent bound there excludes characteristic two.
+\item For matrix multiplication we use \cite[Theorem 1.1 and Corollary 1.2]{MM} in Section~\ref{sec:tensor}. That source also treats formal division.
+\end{enumerate}
+No complexity conjecture is assumed in applying these results. The quantitative assertions depend on the cited manuscripts. We distinguish the formalization scope at the end.
+
+\subsection{A direct grid projection}
+
+\begin{lemma}\label{lem:grid}
+For $n\ge2$ and $Q\ge n$, both $\hc_n$ and $\per_n$ are variable-and-constant projections of $Z_{[n]\times[n],Q}$ on the square grid.
+\end{lemma}
+\begin{proof}
+Use zero for all table entries with labels outside $[n]$. At every vertex $(t,r)$ require all its horizontal labels to agree, and likewise its vertical labels. Each vertex sees at least one label of each kind. A surviving assignment carries one row value $i_t$ and one column value $j_r$. Require $i_t=j_r$ on the diagonal and $i_t\ne j_r$ off it. The surviving choices correspond bijectively to permutations $i_1,\dots,i_n$, with $j_t=i_t$.
+
+For the permanent give diagonal position $(t,t)$ the weight $X_{t,i_t}$ and all other valid entries weight one. For a directed tour impose the additional condition $i_1=1$, and use the weight $X_{i_t,j_r}$ at $r=t+1$ cyclically, with all other valid entries weighted one. The fixed starting vertex removes all cyclic repetitions. There is no division by $n$.
+\end{proof}
+
+In particular the grid itself obtains the stronger border bound from \cite{HC} by Lemma~\ref{lem:extract}. The permanent projection is useful for integer counting.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use, in order, a three-vertex path, an $n$-vertex path, the complete binary tree on $\lfloor\log_2(2n)\rfloor$ levels and the $n$-by-$n$ grid. Their orders are odd for odd $n$. Take $k=\lceil\log_2 n\rceil$, so $n\le Q<2n$. Maximum degree is at most four, hence the initial path counts in \eqref{eq:counts} are $O(n^6\log n)$. Lemmas~\ref{lem:cycles} and \ref{lem:padding} and the construction of Section~\ref{sec:lattice} give (i) and (ii) by Lemmas~\ref{lem:blind} and \ref{lem:graph}.
+
+The fixed path has a polynomial sum of monomials. A growing path uses a layered branching program remembering its current edge state, and the tree admits a polynomial circuit by computing one value per subtree and parent-edge label. For the grid, guessing the edge bits selects an entry in each table by a polynomial-size Boolean indicator calculation, also over finite fields. Lemma~\ref{lem:upper} transfers all four upper bounds.
+
+For $\mi$ and the top component of $\ssu$, Proposition~\ref{prop:proj} and Lemma~\ref{lem:extract} recover \eqref{eq:state}. Reducing the alphabet to $n$ just sets the other entries to zero. For $\pp$ first put $V=\one$ and take degree $\tau$ by Lemma~\ref{lem:extract}. The same lower bound already concerns degree $\tau$ in $\dd$. Apply the stated path and tree bounds, and for the grid apply Lemma~\ref{lem:grid} and the Hamiltonian cycle bound. In every case a factor polynomial in $n$ and a fixed power of the computational size only change constants in the exponents. The projections to $\hc_n$ from $\mi$ use only variables, zero and one. Directed Hamiltonian cycle is VNP-complete under polynomial projections over every field \cite[Section 1.1]{HC}. A tour of any smaller order can be obtained by the same grid construction with its alphabet and an upper-left subgrid, pinning all unused edges to one state and all valid unused tables to one. This also covers the restriction to odd family indices.
+\end{proof}
+
+\begin{corollary}[Graph classes]\label{cor:class}
+Let $\mathcal G$ be any bounded-degree class of connected loopless multigraphs of order $d\ge2$. For each $G\in\mathcal G$ and each $q\ge2$, take $Q=2^{\lceil\log_2 q\rceil}$ and the construction in Section~\ref{sec:gadget}, with even paths of length two and odd paths of length three. For any of the four observables there is a single polynomial size bound in $d+q$ for formulas exactly when $d$ is bounded, for branching programs exactly when cutwidth is bounded, and for circuits exactly when treewidth is bounded. The necessary conditions hold already for the specified border components.
+\end{corollary}
+\begin{proof}
+Bounded degree makes $m$ polynomial in $d+q$. The upper bounds transfer from \cite[Theorem 7.1]{Paths} by Lemma~\ref{lem:upper}. Conversely the projections and extraction above recover $Z_{G,q}$ for every $G,q$ with polynomial overhead. Apply the necessary directions of the same theorem, observing that the largest component has order $d$.
+\end{proof}
+
+\section{Formal size and numerical questions}\label{sec:numerical}
+
+\begin{proposition}\label{prop:eval}
+The following distinctions hold for the modules in Theorem~\ref{thm:main}.
+\begin{enumerate}[label=(\alph*)]
+\item A proposed full support or vanishing word can be checked in polynomial time. All numerical evaluations on $\bF$ of $\pp,\dd,\ssu$ take polynomial time. For nonnegative integer weights, deciding positivity of each of these three full polynomials takes polynomial time as well.
+\item On the grid family with zero-one weights, positivity of $\mi$ is NP-complete and its exact integer evaluation is $\#\mathsf P$-complete under polynomial-time Turing reductions. Here and in (c), use the explicit family with fixed padding exponent $h$, index $n$ in unary and weights listed in grade order. All graph choices and the ordering can be fixed lexicographically.
+\item For the same grid family, exact evaluation of $\dd$ or $\pp$ on binary-encoded nonnegative integer weights is $\#\mathsf P$-complete under polynomial-time Turing reductions.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+A full word gives linear equations on $x$. For a zero-one evaluation of $\pp$, either neither state is allowed at some terminal, or each terminal contributes a prescribed bit or no condition. The number of solutions is zero or a power of two, computed by elimination. Over $\bF$ use its parity. For positivity replace nonzero weights by ones. These procedures include the two specializations.
+
+For the lowest component, $T$ is explicitly known for the named family by Lemma~\ref{lem:padding}. One can guess $x$, check that it has $T$ failures, and check the allowed states. Proposition~\ref{prop:proj} and Lemma~\ref{lem:grid} specialize this count to the number of directed Hamiltonian cycles of an input graph, and separately to the permanent of a zero-one matrix. Use the NP-completeness of directed Hamiltonian cycle \cite{Karp} and the $\#\mathsf P$-completeness of the zero-one permanent \cite{Valiant}. As in the main proof, a smaller square can be used inside the next odd order.
+
+For the full integer evaluation choose the zero-one assignment $U$ giving the desired permanent in $\mi$. Set $B=2^{D+1}$. Every coefficient of $\dd(BU)$ considered as a polynomial in $B$ is at most $2^D$. Hence
+\[
+          \left\lfloor \dd(BU)/B^T\right\rfloor\bmod B
+           =\mi(U).
+\]
+The query weights and answer have polynomial bit length. Membership in $\#\mathsf P$ follows by guessing the class and, for each selected weight $w$, an integer in $[0,w)$ in a fixed-length binary representation. The argument applies also to $\pp$.
+\end{proof}
+
+Thus a small point-evaluation algorithm on the persistence field coexists with a large formal circuit over that very field. The extremal component has its own evaluation problem. The reductions do not establish decision hardness for computing an interleaving distance, or a lower bound on the time required for one class, one coefficient or one rank.
+
+\subsection{The balanced component of a cut enumerator}
+
+For a prime power $q$, put $r=q-1$. B\"urgisser's undirected cut enumerator \cite[Eq.~(28)]{Burg} is
+\[
+ \cut_N^q(Z)=
+ \sum_{\{A,B\}\text{ nontrivial bipartition of }[N]}
+ \ \prod_{i\in A,\ j\in B} Z_{\{i,j\}}^r.
+\]
+Each unordered bipartition occurs once. This is $\ssu_{M_{K_N}}(Z^r)-1$. Over $\F_q$ its value is $2^{c-1}-1$, reduced in the field, where $c$ is the number of components of the graph of zero-weight edges \cite[Lemma 6.2]{Burg}. In fact those edges simply require equal endpoint bits.
+
+\begin{theorem}\label{thm:cut}
+For fixed $q$, the homogeneous part of degree $r\lfloor N^2/4\rfloor$ of $\cut_N^q$ has degree-component border circuit size at least $\biglb{N}$ over $\F_q$ for all sufficiently large $N$. The conclusion also holds over any fixed field whose characteristic does not divide $r$.
+\end{theorem}
+\begin{proof}
+Let $\Gamma$ be the graph for an $n$-by-$n$ grid in Section~\ref{sec:gadget}, taking $k=\lceil\log_2 n\rceil$ and lengths two and three according to parity. The order of $\Gamma$ is $O(n^6\log n)$, so take $n=\lfloor N^{1/8}\rfloor$ for sufficiently large $N$. Pair $2P$ vertices of $K_N$ into $P=\lfloor N/2\rfloor$ pairs. Use one representative from each of $|V(\Gamma)|$ pairs as the vertices of $\Gamma$, including its root.
+
+Give each pair edge the common variable $z$. On each spare pair pin its representative to the root with a zero-weight edge. Pin the unpaired vertex, if present, to the root as well. Use the variables $W_e$ on the edges of $\Gamma$ and one elsewhere. Extract $[z^{rP}]$ from the balanced component in the statement. Every pair must split. All original assignments, including the trivial cut of $\Gamma$, extend uniquely up to complement and yield a balanced bipartition of $[N]$. Thus the result is $\ssu_{M_\Gamma}(W^r)$.
+
+Take its highest degree $r(m-\tau)$, impose the second substitution of Proposition~\ref{prop:proj} and extract the prefix coefficient at exponent $r(m-p)$. The result is $Z_{G,Q}(X^r)$. Lemma~\ref{lem:grid} yields $\hc_n(X^r)$. All steps so far have polynomial border overhead by Lemma~\ref{lem:extract}, taking the coefficient and its highest required degree in a single application.
+
+For completeness, removing the powers is a formal operation. Since $r$ is invertible, there is a polynomial $R(t)$ of degree at most $n$ with
+\[
+ R(0)=1,\qquad R(t)^r=1+t\pmod{t^{n+1}} .
+\]
+At degree $j$ its unknown coefficient enters the power with multiplier $r$, giving the recursion. From a degree-$rn$ vector $f$ form
+\[
+ f \longmapsto
+ \left([\,f(R(Y_{11}),\ldots,R(Y_{nn}))\,]_{\le n}\right)\Big|_{Y=X-\one}.
+\]
+This is a linear map on coefficient spaces. Applied to $\hc_n(X^r)$ it gives $\hc_n(X)$, since the intermediate polynomial through degree $n$ equals $\hc_n(\one+Y)$. To act on approximants, first extract degree $rn$, substitute the polynomials and compute all homogeneous parts through degree $n$ by convolution. Translation and reading degree $n$ have polynomial cost. This transfers the border bound of \cite[Theorem 1.1]{HC}, proving the result.
+\end{proof}
+
+B\"urgisser's Theorem 6.1 \cite{Burg} treats both exclusion from VP and a separate noncompleteness assertion under a discrete complexity hypothesis. Theorem~\ref{thm:cut} removes that hypothesis for the circuit lower bound by using \cite{HC}. It makes no assertion of hardness under finite-field evaluation-oracle reductions. Arbitrary high-degree polynomial coefficients are not determined by values on the finite field alone.
+
+\section{Three groups and a matrix product}\label{sec:tensor}
+
+Keep the construction before optional padding. Partition its terminal grades into blocks $B_v$ according to the word vertex $y_{vb}$ of the path containing that edge. For an arbitrary such partition define the tensor
+\[
+ \mathcal T\bigl((S_v)_v\bigr)=
+ \#\{x\in M_o:|D(x)|=\tau,\ D(x)\cap B_v=S_v\text{ for every }v\},
+ \qquad S_v\subseteq B_v .
+\]
+This is an array of coefficients of $\mi$, now with a partition specified as part of the observation. Let $\mathcal G_{G,Q}$ be the coefficient tensor of \eqref{eq:state}, indexed by local words. Its entries are one for agreement on every edge and zero otherwise. A local linear restriction applies a separate linear map to each tensor factor.
+
+\begin{proposition}\label{prop:tensor}
+Over every arithmetic field, $\mathcal T$ and $\mathcal G_{G,Q}$ are local linear restrictions of one another. In particular the rank across any bipartition of the blocks is $Q^b$ if $b$ edges cross it, counted with multiplicity.
+\end{proposition}
+\begin{proof}
+For each local word $w$ at $v$, let $L_v e_w$ be the sum of the basis vectors of all sets $S_v$ obtained using the prescribed values \eqref{eq:active} and optimal paths. An uncut set on a path determines the endpoint difference by the parity of the number of crossings. Thus the root paths recover all $y_{vb}$, hence the word. The supports of the columns of $L_v$ are disjoint. They are nonempty, each containing its canonical choice with every prefix crossing. Projection to these canonical coordinates gives a left inverse, with no division by the number of choices. Independence of the path interiors gives
+\[
+             \mathcal T=\left(\bigotimes_v L_v\right)\mathcal G_{G,Q}.
+\]
+This proves both restrictions. For the flattening of $\mathcal G_{G,Q}$, each crossing edge contributes an identity matrix of side $Q$, and internal edges contribute nonzero vectors on their respective sides. Tensor-product ranks multiply.
+\end{proof}
+
+\begin{corollary}\label{cor:mm}
+For $G$ a triangle the geometric border rank of $\mathcal T$ is at least $Q^{9/4}$ and its asymptotic rank is $Q^{9/4}$ over every field. Given weights on the canonical masks in the first two blocks and zero on their other masks, returning the weighted counts for all canonical masks of the third block requires at least $\lceil Q^{9/4}/2\rceil$ nonscalar multiplication or division gates in a formal rational circuit. The arithmetic exponent of this query is $9/4$.
+\end{corollary}
+\begin{proof}
+The three local word indices are $(i,j),(j,k),(k,i)$ with letters in $[Q]$. On canonical masks the incidence tensor is
+\[
+       \sum_{i,j,k}e_{ij}\otimes e_{jk}\otimes e_{ki}.
+\]
+Local restrictions preserve inequalities for rank, geometric border rank and ranks of all tensor powers. Proposition~\ref{prop:tensor} therefore transfers both rank conclusions of \cite[Corollary 1.2]{MM}. With independent input weights $X_{ij},Y_{jk}$ the output at $(k,i)$ is exactly $\sum_j X_{ij}Y_{jk}$. Apply \cite[Theorem 1.1 and Corollary 1.2]{MM}, where multiplication counts if both inputs are nonconstant and division counts if its divisor is nonconstant. The field identities are formal, and powers of two suffice for the exponent by padding to the next power.
+\end{proof}
+
+The last query has $2Q^2$ scalar inputs and $Q^2$ outputs. The full mask index sets can be exponentially larger. This corollary concerns a specified contraction on canonical masks, with the rank statement valid for the full tensor. It does not give a matrix multiplication lower bound for evaluating one scalar value of $\mi$.
+
+\subsection{The same module at all four levels}\label{sec:wheel}
+
+There is a smaller realization for the whole distribution if the observation may specify groups of grades. Given a partition $\mathcal B$ of $A$, put
+\[
+ \Phi_{M,\mathcal B}(Z)
+   =\sum_{x\in M_o}\prod_{B\in\mathcal B}Z_{B,(A\setminus D(x))\cap B}.
+\]
+This gives an independent variable to each pattern within a group. Singleton blocks give $\pp_M$ up to names. The partition is additional query data. Even a very simple module has many such queries.
+
+\begin{theorem}[A single wheel]\label{thm:wheel}
+There is one explicit sequence of absolutely indecomposable reduced $H_0$ modules $W_n$ with $O(n^2\log n)$ terminal grades and four partitions per module into groups of size $O(\log n)$. Their $\Phi$ polynomials satisfy the four rows of Theorem~\ref{thm:main}, with VNP-completeness under projections for the last row. The singleton partition gives the formula upper bound.
+
+For a wheel with only $6k$ terminals there is a partition into three blocks of size $2k$ whose \emph{entire} simultaneous survival tensor is, after local coordinate permutations, the matrix multiplication tensor of side $2^k$. This uses the fewest possible binary observations, even if local linear restrictions of the three groups are allowed.
+\end{theorem}
+\begin{proof}
+A wheel with $L\ge3$ rim vertices has a hub joined to every rim vertex. Use its cut module, with the hub bit zero and rim bits $b_1,\ldots,b_L$ in cyclic order. Fix the same terminal ordering for every query, pairing the spoke at $i$ with the next rim edge. The survival bits of pair $i$ are
+\[
+                         (b_i,\ b_i\oplus b_{i+1}).
+\]
+Hence that pair reveals the ordered pair $(b_i,b_{i+1})$ bijectively. The graph has the cycle property by its triangles. The singleton polynomial has a quadratic-size formula, since it is the trace of a cyclic product of two-by-two matrices. The $(s,t)$ entry of matrix $i$ multiplies the spoke weight for bit $s$ by the rim weight for bit $s\oplus t$.
+
+Let $H$ be a connected loopless Eulerian multigraph. Set $L=k|E(H)|$, require $L\ge3$ so the rim is a simple cycle, and follow an Euler tour $k$ times, interpreting each rim bit as the bit of the edge traversed at that step in that repetition. Assign terminal pair $i$ to the vertex visited between edge steps $i$ and $i+1$. This is a partition of the fixed ordered pairs into vertex groups. The incoming and outgoing bits seen at all visits to $v$ list every bit of every incident edge exactly once. This includes transitions from the last step of one repetition to the first of the next, which only permute bit positions at the starting vertex. Consequently the local survival pattern is a bijective encoding of the incident words. All global edge words are unrestricted. It follows that
+\[
+                    \Phi_{M_{\rm wheel},\mathcal B_H}=Z_{H,2^k}
+\]
+up to variable renaming. In particular take $H$ to be a triangle. Each of the three groups has $2k$ bits and sees precisely the two adjacent words. This gives the bounds of Corollary~\ref{cor:mm} for the unrestricted two-input contraction on these groups. Each one-group flattening has rank $2^{2k}$. A block of $b$ binary observations has at most $2^b$ rows before any local restrictions, so $b\ge 2k$ is necessary in each group.
+
+For the hierarchy set $e=2n(n-1)$. Use a path of $e$ edges, the complete binary tree of the main proof extended by a path from one leaf until it has $e$ edges, and the square grid of side $n$. Double every edge of each graph $G$ to obtain $H$. All three tours now give the very same wheel with $L=2ek$ rim vertices. Pairing the two labels on each doubled edge gives $Z_{H,2^k}=Z_{G,4^k}$ up to names. Choose $k=\lceil\log_4 n\rceil$. There are at most $8k$ bits per block. The path and tree upper bounds still apply. Pinning the surplus edge labels and the attached tail gives the path and tree lower bounds from the proof of Theorem~\ref{thm:main}. Lemma~\ref{lem:grid} applies to the grid, giving the circuit bound and completeness.
+\end{proof}
+
+Thus the grouped query can be expensive even when treating the exact same bits separately is inexpensive. This complements Theorem~\ref{thm:main}, which leaves the observable ungrouped and varies the persistence module itself.
+
+\section{Scope of the dependencies}
+
+The new results have not been formalized in Lean. All quantitative rates and the graph-class criterion here use the paper versions unless expressly attributed to a formal statement. The upstream scope note \cite{Scope} reports the exact strict inclusions, a superpolynomial degree-component border bound for the grid, an eventual superpolynomial \emph{exact} circuit bound for Hamiltonian cycle in each characteristic and the square exponent $9/4$ including invariance under division. We use the manuscripts for the stronger quantitative grid and Hamiltonian bounds and for the finite-size nonscalar gate bound. We have not replayed the upstream proofs.
+
+The exact circuit separation for $\mi$ uses only direct substitution into a hypothetical small circuit to compute $\hc_n$. For $\pp$, degree extraction by convolution works in the original field. Our finite tests check examples of the constructions, without certifying asymptotic claims.
+
+\begin{thebibliography}{99}
+\small\raggedright\setlength{\itemsep}{.24em}\setlength{\parskip}{0pt}
+\bibitem{BBP}
+J. Brodzki, M. Burfitt and M. Pirashvili.
+\emph{On the complexity of zero-dimensional multiparameter persistence}.
+\href{https://arxiv.org/abs/2008.11532}{arXiv 2008.11532}.
+
+\bibitem{Burg}
+P. B\"urgisser.
+\emph{On the structure of Valiant's complexity classes}.
+Discrete Mathematics and Theoretical Computer Science \textbf{3} (1999), Section 6.
+\href{https://doi.org/10.46298/dmtcs.260}{doi 10.46298/dmtcs.260}.
+
+\bibitem{CKK}
+C. Chindris, M. H. Kang and D. Kline.
+\emph{The Jordan type of a multiparameter persistence module}.
+\href{https://arxiv.org/abs/2510.22116}{arXiv 2510.22116}, Remark 11 and Conjecture 12.
+
+\bibitem{CKM}
+N. Clause, W. Kim and F. M\'emoli.
+\emph{The generalized rank invariant. M\"obius invertibility, discriminating power, and connection to other invariants}.
+\href{https://arxiv.org/abs/2207.11591v5}{arXiv 2207.11591v5}, pp.~3--4.
+
+\bibitem{Rugy}
+N. de Rugy-Altherre.
+\emph{A dichotomy theorem for homomorphism polynomials}.
+\href{https://arxiv.org/abs/1210.7641}{arXiv 1210.7641} (2012).
+
+\bibitem{Karp}
+R. M. Karp.
+\emph{Reducibility among combinatorial problems}.
+In R. E. Miller and J. W. Thatcher, eds., \emph{Complexity of Computer Computations}, 1972, pp.~85--103.
+\href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Publisher edition}.
+
+\bibitem{LMS}
+Y. Luo, D. Morozov and L. Scoccola.
+\emph{Computing Betti tables and minimal presentations of zero-dimensional persistent homology}.
+SoCG 2025, LIPIcs \textbf{332}, article 69.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2025.69}{doi 10.4230/LIPIcs.SoCG.2025.69}.
+
+\bibitem{MS}
+M. Mahajan and N. Saurabh.
+\emph{Some complete and intermediate polynomials in algebraic complexity theory}.
+\href{https://arxiv.org/abs/1603.04606}{arXiv 1603.04606} (2016).
+
+\bibitem{Paths}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026/paper.pdf}{\emph{Paths, trees and grids separate Valiant's hierarchy}}.
+24 November 2026, pp.~2, 4--5, 16, Theorems 1.1 and 7.1, Lemma 2.1.
+
+\bibitem{HC}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/paper.pdf}{\emph{Circuit lower bounds for Hamiltonian cycle and the permanent}}.
+24 November 2026, pp.~1--2, Theorem 1.1 and Section 1.1.
+
+\bibitem{MM}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf}{\emph{The matrix multiplication exponent is nine fourths}}.
+24 November 2026, pp.~1--2, 8--9, Theorem 1.1, Corollary 1.2 and Lemma 2.4.
+
+\bibitem{Scope}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/379.md}{\emph{Euclidean tensor geometry and its applications to complexity and combinatorics}}.
+Lean scope note for family 379. This and the three preceding references use revision \texttt{0364b3e06d1c3b91010358658966a9ae79491f15}.
+
+\bibitem{Pei}
+R. Pei.
+\href{https://peabrane.github.io/files/papers/planar-field-ising-and-3-and-4-state-potts-polynomials-and-the-third-replica-moment-of-the-2d-edwards-anderson-model-are-vnp-hard.html}{\emph{Planar field-Ising and 3- and 4-state Potts polynomials, and the third replica moment of the 2D Edwards--Anderson model, are VNP-hard}}.
+Research note, 2026.
+
+\bibitem{Valiant}
+L. G. Valiant.
+\emph{The complexity of computing the permanent}.
+Theoretical Computer Science \textbf{8} (1979), pp.~189--201.
+\href{https://doi.org/10.1016/0304-3975(79)90044-6}{doi 10.1016/0304-3975(79)90044-6}.
+\end{thebibliography}
+\end{document}
+

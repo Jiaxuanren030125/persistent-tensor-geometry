@@ -1,0 +1,538 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={From inverse matrices to short reciprocal matchings}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad STAIRCASE PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries From inverse matrices to\\short reciprocal matchings\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\di}{d_{\mathrm{I}}}
+\newcommand{\db}{d_{\mathrm{B}}}
+\newcommand{\fref}{f_{\mathrm{R}}}
+\newcommand{\Nm}{\mathcal{N}}
+\newcommand{\Dbar}{\overline{D}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\opair}[1]{\langle#1\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\mathfrak{c}}
+\newcommand{\coeff}{\mathbb{K}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\begin{abstract}
+Consider two rectangular matrices over a field whose product in one order is the identity. Orient each allowed entry from column to row. We prove that the smaller side injects into the larger by pairs at directed distance $O(\sqrt m\log(2m))$ in both directions, where $m$ counts distinct incoming and outgoing profiles on the smaller side. The multiplicities are unrestricted. A determinant expansion with exclusion of unselected crossings allows the two sides to have different sizes. A separate entropy argument bounds the entire neighbourhood of any set at a fixed radius. These results give matching guarantees for multiparameter persistence, including a localized estimate for benign intervals with deaths and a polynomial-time approximation for explicit staircases. We also identify the intrinsic interleaving distance on pointwise finite-dimensional sums of upsets, rectangles or intervals with minima, and use Ren's counterexamples to prescribe any ordered pair of finite ultrametrics as the ordinary and intrinsic distances on one family. The sharp rate remains unknown.
+\end{abstract}
+
+\section{Setting and results}
+Let $D$ be a directed bipartite graph with finite vertex classes $X,Y$, where $1\le |X|\le |Y|$. Over a field $\coeff$ suppose
+\begin{equation}\label{eq:split}
+ A:\coeff^X\longrightarrow\coeff^Y,\qquad
+ B:\coeff^Y\longrightarrow\coeff^X,\qquad BA=\Id_X.
+\end{equation}
+Assume $A_{yx}\ne0$ implies $x\to y$ and $B_{xy}\ne0$ implies $y\to x$ in $D$. An allowed entry can be zero. Write $d$ for directed path distance, including $+\infty$ for unreachable targets. For a positive odd integer $c$ put
+\[
+   \Nm_c(S)=\{y\in Y:\exists x\in S,\
+                d(x,y)\le c,\ d(y,x)\le c\},
+                      \qquad S\subseteq X.
+\]
+The two paths have the same pair of endpoints. A reciprocal matching at radius $c$ is an injection $\sigma:X\to Y$ satisfying $\sigma(x)\in\Nm_c(\{x\})$. If $|X|=|Y|$ this is a simple solution of the $c$-weakening of the constrained-invertibility problem of Bjerkevik~\cite[Definitions 6.6 and 6.9]{B}.
+
+A profile on $X$ records both the incoming and outgoing sets of neighbours in $Y$. Write $m(S)$ for the number of distinct profiles met by $S$ and $m=m(X)$. Any refinement of this partition can be used. Define
+\begin{align}
+ L_m&=1+\lfloor\log_2 m\rfloor,\qquad
+ b_m=\left\lceil\ln m+\sqrt{m(1+2L_m)\ln m}\right\rceil,\label{eq:constant}\\
+ \cost(m)&=\min\{2m-1,\ 4b_m+1\}.\notag
+\end{align}
+In particular $\cost(1)=1$. The function $\cost$ is nondecreasing and odd-valued.
+
+\begin{theorem}[Reciprocal matching]\label{thm:main}
+Under~\eqref{eq:split}, there is a reciprocal matching at radius $\cost(m)=O(\sqrt m\log(2m))$. More locally, for every nonempty $S\subseteq X$,
+\[
+                   |\Nm_{\cost(m(S))}(S)|\ge |S|.
+\]
+The paths for this latter conclusion may be required to use just $S\sqcup Y$. In the square case the matching bound can use the smaller profile count of the two sides.
+\end{theorem}
+
+A second estimate is useful when a prescribed radius is too small to force a full matching. If the proportions of the profiles within $S$ are $p_a$, let $H(S)=-\sum_a p_a\ln p_a$. All sums here use positive proportions only.
+
+\begin{theorem}[Neighbourhood at a prescribed radius]\label{thm:entropy}
+For every nonempty $S\subseteq X$ and every positive odd $c$, put $q=\lfloor\log_2(c+3)\rfloor-1$. Then
+\begin{equation}\label{eq:entropy}
+        |\Nm_c(S)|\ \ge\ |S|\exp(-H(S)/q)
+                    \ \ge\ |S|\,m(S)^{-1/q}.
+\end{equation}
+In particular $|\Nm_c(S)|\ge |S|^{1-1/q}$. There is a matching at radius $c$ of size at least $\lceil |X|m^{-1/q}\rceil$, with the remaining elements allowed to go unmatched.
+\end{theorem}
+
+\paragraph{Position relative to previous results.}
+Bjerkevik~\cite[Section 6]{B} related the uniform weakening problem to bottleneck and refinement stability. Ren~\cite[Theorem 1 and Corollary 1]{Ren} constructed square counterexamples over every field at every fixed odd radius. In particular the fraction of available neighbours of a large set can tend to zero. Our two bounds address the dependence on the number of distinct profiles and the exponent in this deficit. They are compatible with those examples. For $m$ distinct profiles, the elementary full-determinant bound is $2m-1$, as proved below. The sublinear estimate comes from conditioning on some determinant assignments while omitting the choices made in unrelated parts of the graph.
+
+For finite sums of upset indicators the result bounds both the bottleneck and common-refinement distances by $\cost(m)$ times the interleaving distance, with $m$ the smaller number of distinct supports. For general benign interval modules we give a bound in terms of the number of different long intervals. The proofs are linear algebra and directed graph arguments. No tensor-spectrum theorem, arithmetic conjecture or complexity assumption enters the main estimates.
+
+\section{Partial determinants for a rectangular inverse}
+Fix an ordering on each set. For $y\in Y$ let $b_y$ be column $y$ of $B$. A function $\sigma:X\to Y$ has weight
+\[
+        w(\sigma)=\det[\,b_{\sigma(x)}\,]_{x\in X}
+                                      \prod_{x\in X} A_{\sigma(x),x}.
+\]
+Only injections have nonzero weight. Multilinearity and~\eqref{eq:split} give $\sum_\sigma w(\sigma)=1$. These weights are elements of $\coeff$. They need not be positive. For a partial injection $P:I\to Y$ let $\mu(P)$ be the sum of the weights of all extensions.
+
+\begin{lemma}[A short witness for a prescribed arc]\label{lem:minor}
+If $\mu(P)\ne0$, every assigned forward arc is allowed, and $B_{I,P(I)}$ is invertible. In the graph obtained by identifying equal left profiles, each of the assigned forward arcs lies on a simple directed cycle whose forward arcs come from $P$ and whose reverse arcs come from $B$.
+\end{lemma}
+\begin{proof}
+Sum over all choices on columns outside $I$. At such a column $x$ the sum is $\sum_y A_{yx}b_y=e_x$. Expansion along these coordinate columns gives
+\[
+         \mu(P)=\pm\det B_{I,P(I)}\prod_{x\in I} A_{P(x),x}.
+\]
+A nonzero term in the minor gives a reverse matching of $P(I)$ to $I$. Together with $P$ it gives directed cycles on individual copies. Identify vertices of $X$ with the same profile and leave $Y$ unaltered, writing $\Dbar$ for this graph. For a selected forward edge, simplify its projected return walk by removing closed subwalks until it is a simple path. The selected edge closes a simple cycle. Every edge between a left profile and a right vertex is allowed for all copies of that profile. In particular the return can be lifted to the prescribed labelled endpoints, even if the simplified path used a different copy internally.
+\end{proof}
+
+For a full choice of nonzero weight every resulting simple cycle has at most $m$ forward arcs, giving radius $2m-1$. At later stages some choices will be explicitly excluded. The next observation deals with cancellations created by those exclusions.
+
+\begin{lemma}[Excluding unused crossings]\label{lem:exclude}
+Suppose we prescribe a partial injection $P$ and forbid a set $E$ of other forward arcs. If the total weight of the functions satisfying these requirements is nonzero, each prescribed arc lies on a simple cycle of $\Dbar$ whose forward arcs are drawn from $P\cup E$ and whose reverse arcs are allowed by $B$.
+\end{lemma}
+\begin{proof}
+By inclusion-exclusion the conditional sum equals
+\[
+              \sum_{F\subseteq E}{(-1)}^{|F|}\mu(P\cup F),
+\]
+setting a term to zero if the prescribed assignments conflict or repeat a target. At least one partial injection has nonzero mass in this expansion. Apply Lemma~\ref{lem:minor}. The identity is valid also in characteristic two.
+\end{proof}
+
+The exclusion is relevant in the rectangular problem. Even for a one-way cut the number of crossing assignments can change when the unused right vertices change. Recording just the selected list would allow further crossings. Lemma~\ref{lem:exclude} makes recording the entire list legitimate without charging unspecified internal arcs to the return length.
+
+\begin{example}
+Over $\F_2$ take
+\[
+         A^{\mathsf{T}}=\begin{pmatrix}1&1&0&0\\1&0&0&1\end{pmatrix},
+         \qquad
+         B=\begin{pmatrix}1&0&1&1\\1&1&0&0\end{pmatrix}.
+\]
+Then $BA=\Id$. Prescribing $x_2\to y_4$ alone has mass zero, since $B_{2,4}=0$. If one also excludes $x_1\to y_2$ the resulting mass is one. The excluded arc is needed for the return $y_4\to x_1\to y_2\to x_2$. This is why the bound in Lemma~\ref{lem:exclude} uses both sets of arcs.
+\end{example}
+
+\section{Ordered partitions}
+Use the two-step graph $H$ on the $m$ left profiles. An arc $a\to a'$ in $H$ means that $a\to y\to a'$ for some $y\in Y$. All distance bounds on its vertices are measured in the original $H$.
+
+We describe a recursive partition of $\Dbar$. At a node remove a set $Z$ of its left profiles. Partition all remaining vertices of that node into at most three ordered children so that every arc between distinct children points to a later one. The child graphs are induced on these vertices, even when some of the copies have already been matched. A terminal group must either be one-sided or satisfy the following property for a specified $R$: every left and right pair within it has distance at most $R$ in both directions in $\Dbar$. Empty children may be dropped.
+
+\begin{proposition}[Cost of a partition]\label{prop:tree}
+Suppose on every root-to-leaf path there are at most $L$ partition steps, and at most $K_0$ left profiles have been removed along that path in total. Then there is a reciprocal matching at radius at most
+\[
+             \max\{R,\ 2K_0(1+2L)-1\}.
+\]
+For binary partitions the second term can be replaced by $2K_0(1+L)-1$.
+\end{proposition}
+\begin{proof}
+At a node retain the prescriptions and exclusions made along its ancestor path. Their total weight is nonzero. Every remaining left copy of this node must be assigned inside the node by any nonzero-weight extension satisfying them. This holds initially by~\eqref{eq:split} and the full expansion.
+
+Choose mates for all remaining left copies of types in $Z$, preserving nonzero weight by partitioning the allowed extensions by those choices. Next partition again by the complete list of assignments crossing between distinct children. Choose a list with nonzero total weight. Prescribe the chosen arcs, and forbid all other forward arcs crossing between these children. This gives the two claimed invariants for each child separately. Keep the newly prescribed pairs in the output matching, remove their endpoints from the available copies and recurse on the children. At each terminal group a nonzero-weight extension ensures the number of available right vertices is at least the number of available left copies. Pair them arbitrarily there. The leaf condition gives the required costs, including the case of one-sided groups. Choices in distinct children use disjoint available vertices and do not need to coexist in one determinant term.
+
+For a prescribed arc, stop immediately after its node's two stages of choices. Expand only the partitions on the path just used, leaving all off-path siblings unexpanded. Remove the union $T$ of the separator types on this path. This gives an ordered list of at most $1+2L$ groups, obtained by replacing one list entry by at most three at each step. All arcs avoiding $T$ weakly increase the group index. Every prescribed or forbidden forward arc either leaves $T$ or strictly increases this index. For a crossing made by an ancestor the left endpoint may subsequently have entered $T$, which is covered by the first possibility.
+
+By Lemma~\ref{lem:exclude}, the prescribed arc lies on a simple cycle with only the specified kinds of forward arcs. Such a cycle must visit $T$. Between consecutive visits to $T$ it can have at most $2L$ strict increases, and each visit to $T$ accounts for one departing forward arc. The visits number at most $K_0$, since the cycle is simple in the profile graph. The total number of forward arcs is at most $K_0(1+2L)$. Omitting the selected arc gives its reverse path within the stated cost. If $T$ is empty the argument excludes any selection at this stage. Binary branching changes the list size to at most $1+L$.
+\end{proof}
+\begin{corollary}[A single separator]\label{cor:single}
+If deletion of $k$ left profiles leaves each strongly connected component of $H$ with diameter at most $D_0$ measured in the original $H$, then a reciprocal matching exists at radius
+\[
+       \max\{2D_0+1,\ 2k(1+\lceil\log_2(2m+1)\rceil)-1\}.
+\]
+\end{corollary}
+\begin{proof}
+Delete these profiles from $\Dbar$ and order its strongly connected components topologically. Merge consecutive runs of components consisting of right vertices only. There are at most $2m+1$ resulting groups. In a mixed component, any right vertex has an incoming and an outgoing neighbour within the component. Any two left vertices there lie in one component of the modified $H$, so each direction between a left and a right vertex costs at most $2D_0+1$ in the original graph. Use a balanced binary partition of the ordered list. Allow one separate initial step to delete the $k$ profiles, with a single child. This step creates no boundary. Thus there are at most $\lceil\log_2(2m+1)\rceil$ boundaries on any path in the proof of Proposition~\ref{prop:tree}.
+\end{proof}
+
+\subsection{A recursive separator with a smaller total cost}
+The useful feature of Proposition~\ref{prop:tree} is that only the sum of the separator sizes on a single path is charged. The separator needed for the whole graph can be larger.
+
+\begin{lemma}\label{lem:split}
+Fix an integer $b\ge1$. At any node containing $a>0$ left profiles, one can remove at most $a(m^{1/b}-1)$ left profiles and form at most three ordered children. Each child is either terminal at radius $4b+1$ or has at most $a/2$ left profiles.
+\end{lemma}
+\begin{proof}
+Call a strongly connected component large if it contains more than $a/2$ left profiles, keeping $a$ fixed for this node. There is at most one such component. As long as it exists and contains an ordered pair of left profiles at directed distance $>2b$ in the original $H$, restrict to its own two-step graph. That graph is strongly connected and still has this distance $>2b$. The out-ball of radius $b$ at the first endpoint and the in-ball of that radius at the second are disjoint. One has size at most $a/2$.
+
+Write $B_0\subseteq\cdots\subseteq B_b$ for these nested balls in the chosen direction. Since $|B_0|=1$ and $|B_b|\le m$, some $i<b$ has
+\[
+           |B_{i+1}\setminus B_i|\le(m^{1/b}-1)|B_i|.
+\]
+Delete the left profiles of this layer. The layer is nonempty by strong connectivity and the distance assumption. In the out-ball case no two-step edge exits $B_i$ to a surviving exterior profile inside the old component. In the in-ball case none enters $B_i$ from there. A directed path witnessing strong connectivity after deletion stays in the old component, and paths between left vertices project there to two-step walks. Consequently no new strongly connected component contains both a left profile in $B_i$ and a left profile outside $B_i$. No later large component at this node can meet $B_i$. The charged inner balls are therefore disjoint, proving the stated size bound after summation. The procedure terminates.
+
+Order the remaining strongly connected components topologically. A remaining large component forms a terminal group, using its prefix and suffix as at most two other children. The terminal assertion for a mixed component follows by the incoming and outgoing neighbour argument of Corollary~\ref{cor:single}. Its original two-step diameter is at most $2b$. Zero or one nonempty side causes no problem.
+
+If no large component remains, greedily merge consecutive components into maximal successive groups with at most $a/2$ left profiles each. Two successive groups together contain more than $a/2$ left profiles. Four groups would therefore contain more than $a$ by taking two disjoint such pairs. This gives at most three children and preserves the order of all arcs between them.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The full-determinant bound handles $m=1$. For $m\ge2$ set $b=b_m$ and apply Lemma~\ref{lem:split} recursively, stopping at one-sided groups or the designated terminal components. The number of splits on a path is at most $L_m$. Summing along a path where the sizes at least halve gives
+\[
+       K_0\le 2m(m^{1/b}-1)
+            \le \frac{2m\ln m}{b-\ln m}.
+\]
+Here $b>\ln m$ and $e^x-1\le x/(1-x)$ for $0\le x<1$. Consequently
+\[
+   K_0(1+2L_m)\le 2b,
+\]
+by $b(b-\ln m)\ge m(1+2L_m)\ln m$. Proposition~\ref{prop:tree} gives the bound $4b+1$, which we combine with $2m-1$.
+
+For $S\subseteq X$ restrict $A$ to the columns of $S$ and $B$ to its rows. Equation~\eqref{eq:split} persists, proving the local claim. When the matrices are square we also have $AB=\Id_Y$, so the argument may start on either side.
+\end{proof}
+
+\begin{remark}
+The original square argument can use only prescribed crossings. In a partition into ordered groups the sum of target group numbers minus the sum of source group numbers is fixed once the available vertices are known, and every crossing contributes positively. In a square residual bijection this prevents additional crossings. Lemma~\ref{lem:exclude} removes the need for this saturation. The halving threshold in Lemma~\ref{lem:split} also reduces the path budget compared with a $2/3$ threshold.
+\end{remark}
+
+\section{How large can a Hall deficit be?}
+The full matching bound says little at a small fixed radius. We next use the metric of the profile graph to control the size of a Hall obstruction even there. This part does not use the directed separator construction.
+
+\begin{proof}[Proof of Theorem~\ref{thm:entropy}]
+Restrict to $S\sqcup Y$, retaining multiplicities of the original left profiles. Use the directed graph with equal left profiles identified and right vertices kept separate. For two labels $u,v$ write
+\[
+               \rho(u,v)=\max\{d(u,v),d(v,u)\}
+\]
+in this graph, lifted to copies by giving identical left profiles distance zero. This satisfies the triangle inequality with infinite values allowed. Distances between opposite sides lift to the actual labelled graph, so $T=\Nm_c(S)$ in this restricted graph is a subset of the original neighbourhood.
+
+For a centre $x\in S$ put $S_r(x)=\{u\in S:\rho(u,x)\le r\}$, counted with multiplicities. If $2r+1\le c$, then
+\begin{equation}\label{eq:volume}
+         |S_r(x)|\le |\{y\in T:\rho(x,y)\le r+1\}|.
+\end{equation}
+Indeed let $U=S_r(x)$. Any two-step walk $u\to y\to v$ with $u,v\in U$ places $y$ in $T$, since $y$ can return to $u$ via the profile of $v$ within $1+2r$ steps. When $u,v$ are copies of one profile, the last edge already works with endpoint $u$. Thus with $J=\{y\in T:\rho(x,y)\le r+1\}$ we have
+\[
+                 B_{U,J}\,A_{J,U}=\Id_U.
+\]
+In fact both endpoints of the two-step walk are within radius $r$ of $x$, so $y$ belongs to $J$. All omitted products are zero entry by entry. Rank gives~\eqref{eq:volume}.
+
+Write $s=|S|$, $t=|T|$. For any admissible $r$ the triangle inequality now gives
+\begin{align}
+ \sum_{x\in S}\frac{|S_r(x)|}{|S_{2r+2}(x)|}
+ &\le \sum_{y\in T}\ \sum_{\substack{x\in S\\\rho(x,y)\le r+1}}
+                                 \frac{1}{|S_{2r+2}(x)|}
+ \ \le\ t.\label{eq:avg}
+\end{align}
+For a given $y$, the centres in its inner sum are all within $2r+2$ of one another. Hence each nonempty inner sum is at most one.
+
+Start with $r_0=0$ and set $r_{i+1}=2r_i+2$. Exactly the indices $0\le i<q$ have $2r_i+1=2^{i+2}-3\le c$. Apply the arithmetic-geometric mean inequality to~\eqref{eq:avg} at each of these radii and multiply. The ratios telescope to give
+\[
+   (t/s)^q\ \ge\
+         \left(\prod_{x\in S}\frac{|S_0(x)|}{|S_{r_q}(x)|}\right)^{1/s}
+     \ \ge\ \prod_a p_a^{p_a}.
+\]
+Taking logarithms and using $H(S)\le\ln m(S)$ proves~\eqref{eq:entropy}. In particular every left subset $S$ has deficiency $|S|-|\Nm_c(S)|\le |X|(1-m^{-1/q})$. Adding a common set of as many dummy right vertices as the largest positive deficiency and applying Hall's theorem yields the asserted partial matching.
+\end{proof}
+
+\begin{example}[Fixed radius and comparison with Ren]
+At $c=3$ we obtain $|\Nm_c(S)|\ge |S|^{1/2}$, at $c=11$ at least $|S|^{2/3}$ and at $c=27$ at least $|S|^{3/4}$. The $c=3$ bound also follows from the classical fooling-set rank argument. The matrix $P=B_{S,T}A_{T,S}$ has diagonal one and $P_{ij}P_{ji}=0$ for distinct indices. Indeed a nonzero off-diagonal entry needs a two-step path outside $T$ by~\eqref{eq:split}, and the opposite entry would provide a return. Thus $P\circ P^{\mathsf{T}}$ is the identity for the entrywise product, of rank at most $(\rk P)^2$ by the tensor product.
+
+In the other direction, Ren~\cite[Theorem 1]{Ren} constructs, for each fixed odd $c$, sets of size $s=b^h$ with
+\[
+     |\Nm_c(S)|=3\big((c+1)/2\big)(b-1)^h,\qquad b=2^{2c-1}.
+\]
+For each field, the infimum possible limiting exponent $\liminf\log|\Nm_c(S)|/\log s$ along solvable instances with $s\to\infty$ is consequently between
+\[
+             1-\frac1{\lfloor\log_2(c+3)\rfloor-1}
+                   \quad\text{and}\quad \log_b(b-1).
+\]
+The interval is generally wide. At $c=1$ both endpoints equal zero.
+\end{example}
+\subsection{Small relative deficits at growing radii}
+There is a different estimate which becomes stronger once $c$ grows. It uses a theorem on directed graph partitions as a separate input.
+
+\begin{proposition}\label{prop:cond}
+For $m_0=m(S)$ and odd $c\ge3$ one has
+\begin{equation}\label{eq:ldd}
+        \frac{|\Nm_c(S)|}{|S|}\ge
+             \exp\left(-\frac{C\ln(2m_0)\ln\ln(4m_0)}{c-1}\right)
+\end{equation}
+with an absolute constant $C$, using the separated directed decomposition theorem~\cite[Theorem 2.2]{HHWZ}. In particular the fraction tends to one when $c/(\ln(2m_0)\ln\ln(4m_0))\to\infty$.
+\end{proposition}
+\begin{proof}
+Use just the profiles in $S$ and their two-step directed graph $H$ with unit arc lengths. For a set of profiles $U$, suppose its induced subgraph has strongly connected components of weak diameter at most $(c-1)/2$ in $H$. Write $U'$ for the copies in $S$ of these profiles. Set $T=\Nm_c(S)$. The matrix
+\[
+                      B_{U',T}A_{T,U'}
+\]
+is block triangular in a topological order of these components and has identity diagonal blocks. Indeed a two-step walk joining left labels within one component must pass through $T$, by appending an original return of length at most $c-1$. The diagonal blocks are therefore exactly those of $BA$. A nonzero off-block entry requires an arc in $H[U]$. This proves $|T|\ge|U'|$.
+
+Apply~\cite[Theorem 2.2]{HHWZ} to $H$ with diameter $(c-1)/2$ and separation one. It gives a random ordered partial clustering in which no arc goes from a later cluster to an earlier one, the weak diameter of each cluster is at most the stated diameter, and each vertex is retained with probability at least the right side of~\eqref{eq:ldd} for an absolute constant. Take $U$ to be the retained profiles. Each component is in one cluster. Taking expectations, weighting each retained profile by its multiplicity, proves the assertion. Very small orders can also use Theorem~\ref{thm:main} at large $c$ and a larger constant at the finitely many remaining radii.
+\end{proof}
+
+An elementary substitute gives relative deficit $O(\log^2(2m_0)/c)$. Use successive ball cuts inside strongly connected components of $H$ as in Lemma~\ref{lem:split}, but measure the balls by \emph{multiplicity}. To keep a profile of large weight from affecting the logarithm, give each profile its weight in $S$ plus $|S|/m_0$. Thus the initial total weight is $2|S|$ and every profile weighs at least $|S|/m_0$. Set $b=\lfloor(c-1)/4\rfloor$. For $b\ge\ln(2m_0)$ the layer charged to a smaller ball has weight at most $2\ln(2m_0)/b$ times the ball's weight. Recurse separately in all new components until the diameter requirement holds. Every time a vertex is charged, the total weight of its next component is at most half as large, so it is charged at most $1+\log_2(2m_0)$ times. The first paragraph of the proof above applies to all surviving labels. For smaller $b$ the deficit bound holds by increasing its absolute constant.
+
+\section{Consequences for persistence}
+Use the coordinate order on $\R^p$ and shifts by $\eps\one$, where $\one$ is the all-ones vector. Write $U[\eps]=\{z:z+\eps\one\in U\}$, with the corresponding shift on modules and natural transformations. An $\eps$-interleaving means two natural maps to the opposite shifted modules, with both composites the structure shifts by $2\eps$. Its infimal delay is the interleaving distance $\di$. The bottleneck distance $\db$ is the infimum of the delays allowing a partial bijection of indecomposable summands, with paired summands interleaved at this delay and all unpaired summands interleaved with zero at this delay. For pointwise finite-dimensional modules the summands are taken with multiplicity~\cite[Theorem 2.2]{B}.
+
+\subsection{Upsets, refinement and computation}
+A nonempty upset $U$ contains every point above each of its points. Its indicator $\coeff_U$ is the field on $U$ and zero elsewhere, with internal maps the identity. A $t$-refinement replaces each indecomposable summand $M$ by a subquotient $M'/M''$, where $M'$ contains the images of the incoming $t$-shifts and $M''$ is contained in the kernels of the outgoing $t$-shifts. The infimum of delays giving isomorphic refinements is denoted by $\fref$.
+
+\begin{corollary}\label{cor:upset}
+Let $M,N$ be finite nonempty sums of nonempty upset indicators. Let $m$ be the smaller number of distinct supports on the two sides. Then
+\[
+             \di(M,N)\le \db(M,N)=\fref(M,N)
+                                 \le \cost(m)\,\di(M,N).
+\]
+If the supports are given by finite lists of rational generators with multiplicities in binary, $\db$ is computable deterministically in polynomial bit complexity.
+\end{corollary}
+\begin{proof}
+We recall the scale-by-scale correspondence of~\cite[Lemmas 6.3, 6.4, 6.8 and 6.11]{B}. A morphism $\coeff_U\to\coeff_V[\eps]$ is one scalar if $U\subseteq V[\eps]$, and is zero otherwise. Indeed use a common upper bound of any two grades bearing a nonzero fibre. In particular the summands are indecomposable. At a common grade high enough for all terms, any interleaving gives mutually inverse matrices. Consequently unequal summand counts force infinite distance and preclude any matching. Conversely, when the counts agree, the matrices extend to natural transformations exactly with the allowed entries
+\[
+               U_i\to V_j\ \Longleftrightarrow\ U_i\subseteq V_j[\eps],
+       \qquad  V_j\to U_i\ \Longleftrightarrow\ V_j\subseteq U_i[\eps].
+\]
+Their return identities hold everywhere because structure maps out of each active fibre into the common terminal space are injective. A directed walk of length $l$ gives containment at delay $l\eps$ by repeated translation. Identical supports have identical profiles. Theorem~\ref{thm:main} gives the matching bound at every feasible $\eps$, hence also for the infima. A matching always gives an interleaving by taking direct sums.
+
+Since the structure maps out of an active fibre are injective, every refinement of an indicator is an indicator $\coeff_W$ with
+\[
+                        U+\eps\one\subseteq W\subseteq U.
+\]
+This is again a nonempty indecomposable. Thus a common refinement necessarily pairs the original summands, with the same $W$ for each pair, by decomposition uniqueness. Conversely $W=U\cap V$ works for any pair satisfying both shifted containments. This is the existing refinement criterion, including repeated supports.
+
+For generator sets $G_U,G_V$ the least nonnegative delay of the first containment is
+\[
+       \max\left\{0,\ \max_{u\in G_U}\min_{v\in G_V}\max_{i\le p}(v_i-u_i)\right\}.
+\]
+Take the larger of the two thresholds for each pair, sort all these values and check the existence of a matching at each threshold. With binary multiplicities this is integral transportation with specified supplies and demands, decided by maximum flow on the support types. All rational arithmetic and integer capacities have polynomial bit length. The computation requires the support lists, with no decomposition algorithm for general module input assumed.
+\end{proof}
+
+For a finite positive $\di$, returning $\db$ is a one-sided approximation. A symmetric multiplicative estimate $\db/\sqrt{\cost(m)}$ has factor $\sqrt{\cost(m)}$. When desired one may replace $\cost(m)$ by a computable integer upper bound of the same order using $\lceil\log_2 m\rceil$ in place of $\ln m$ and rounding square roots upwards. The result at zero distance follows directly from the inequalities. Neither this bound nor the absence of a uniform matching factor decides hardness of approximation within every fixed factor on staircase sums. See~\cite{BBK} and~\cite[Theorem 6.13]{B} for the computation problem.
+
+\begin{corollary}[Changing or repeating coefficients]
+Suppose a square instance has an inverse pair over a unital associative ring $R$ with a unital homomorphism $R\to\operatorname{Mat}_b(\coeff)$ for some field $\coeff$ and finite $b\ge1$. Its $\cost(m)$-weakening has a permutation solution over $\Z$, where $m$ is the smaller number of profiles. In particular this applies to every nonzero commutative unital ring.
+\end{corollary}
+\begin{proof}
+Expand every vertex to $b$ copies with every allowed arc a complete directed block. The homomorphism yields field-valued inverses on these copies and does not increase the profile counts of the allowed graph. A matching therein projects to an original one by Hall's criterion, since all $b|S|$ copies of each original subset $S$ must have at least $b|S|$ possible partners among $b|\Nm_{\cost(m)}(S)|$ copies. For commutative rings use a maximal ideal and its residue field.
+\end{proof}
+This argument also applies to the gain from repeating both lists of upsets the same finite number of times, or from passing to a different nonzero commutative coefficient ring. In each case a given interleaving implies a permutation at the enlarged scale on the original support lists. No assertion about uniqueness of decompositions over general rings is used.
+\subsection{Benign intervals, including deaths}
+An interval in $\R^p$ is a nonempty order-convex and zigzag-connected subset. Identify the interval with its indicator module when convenient. Write $U(I)$ for its upward closure and $E(I)=U(I)\setminus I$, also an upset. Set
+\[
+      I\preceq J\quad\Longleftrightarrow\quad
+       U(I)\subseteq U(J)\quad\text{and}\quad E(I)\subseteq E(J).
+\]
+A shift-closed class is \emph{benign} if any nonzero morphism $I\to J$ between its members implies $I\preceq J$ and $I\cap J$ is an interval. This is~\cite[Definition 6.15]{B}. All intervals with a minimum form one such class, including half-open rectangles with included lower vertex and hooks. All upsets form another~\cite[Lemma 6.17]{B}.
+
+Say $I$ is \emph{long at $a$} if some arrow $I(z)\to I(z+2a\one)$ is nonzero. Equivalently $I$ cannot be $a$-interleaved with zero. The following facts explain why the rectangular version of Theorem~\ref{thm:main} is useful.
+
+\begin{lemma}\label{lem:benign}
+Let $M,N$ be pointwise finite-dimensional direct sums of intervals in the same benign class and suppose they are $\eps$-interleaved. For any nonempty finite list $S$ of labelled occurrences of summands of $M$ with $m_0$ distinct members, each long at $\cost(m_0)\eps$, there is an injection of these occurrences into the summands of $N$ by pairs interleaved at $\cost(m_0)\eps$.
+\end{lemma}
+\begin{proof}
+By benignness every nonzero component morphism between shifted intervals has one scalar on the intersection, using zigzag connectedness and naturality. Use zero as the scalar of a zero component. Take scalar matrices $A$ for the maps from the chosen terms $I_i$ to the terms $J_j[\eps]$ of the other side and $B$ for the reverse maps back to $I_i[\eps]$. These matrices will only be needed on a finite set of indices $j$.
+
+For every ordered pair $i,i'$ in $S$ for which
+\begin{equation}\label{eq:nokill}
+           U(I_i)\not\subseteq E(I_{i'}[2\eps]),
+\end{equation}
+choose one point $z$ in the difference. If both component maps through $J_j$ are nonzero then
+\[
+              I_i\preceq J_j[\eps]\preceq I_{i'}[2\eps].
+\]
+Hence $z$ belongs to all three intervals. By pointwise finite dimension only finitely many summands $J_j$ can have a nonzero fibre at $z+\eps\one$. Retain the union of these finite lists for all pairs satisfying~\eqref{eq:nokill}. Evaluating the interleaving identity at the chosen point gives $(BA)_{i'i}=\delta_{i'i}$ for each such pair. This conclusion also holds if no nonzero product occurs, because the identity is evaluated in the original diagrams with precisely the relevant intermediate terms retained. In particular $R=\Id-BA$ satisfies
+\begin{equation}\label{eq:kill}
+             R_{i'i}\ne0\quad\Longrightarrow\quad
+                   U(I_i)\subseteq E(I_{i'}[2\eps]).
+\end{equation}
+
+Adjoin one auxiliary right label $D_i=I_i[\eps]$ per left term. The rectangular matrices
+\[
+           F=\begin{pmatrix}A\\ R\end{pmatrix},\qquad
+           G=\begin{pmatrix}B & \Id\end{pmatrix}
+                     \quad\text{satisfy }GF=\Id.
+\]
+This one-sided completion is related to the square completion in~\cite[Theorem 6.18]{B}. Allow all real-to-real entries compatible with $P\preceq Q[\eps]$ from the source $P$ to the target $Q$. Allow a left-to-auxiliary arc when the containment in~\eqref{eq:kill} holds and an auxiliary-to-left arc when its target is a copy of the corresponding $I_i$. These choices contain the supports of $F,G$. They identify repeated left terms as equal profiles. Every arc satisfies $P\preceq Q[\eps]$. Moreover each left-to-auxiliary arc satisfies the stronger containment $U(P)\subseteq E(Q[\eps])$.
+
+Apply Theorem~\ref{thm:main} and put $a=\cost(m_0)\eps$. Any left term assigned to an auxiliary label would have an outward and return walk of total length at most $2\cost(m_0)$ containing a left-to-auxiliary arc. Compose the inclusions of the upward closures up to that arc, use its stronger containment, then compose inclusions of the $E$-sets for the remaining steps. This gives $U(I_i)\subseteq E(I_i[2a])$, contradicting the length condition. Therefore every assigned label is real.
+
+The two paths for a pair $I,J$ now give $I\preceq J[a]$ and $J\preceq I[a]$, using transitivity and monotonicity under additional shifts. These give an $a$-interleaving by using the identity on each shifted intersection and zero elsewhere. Indeed $P\preceq Q$ ensures that for $z\le z'$ with $z\in P$ and $z'\in Q$ both grades are in the intersection, which proves naturality. At a surviving arrow of $I$ through $2a$, the intermediate grade belongs to $J$ by the same inclusions of upward closures and exit sets. The reverse calculation is identical. This proves the lemma.
+\end{proof}
+
+\begin{theorem}[Local matching criterion]\label{thm:local}
+With the same modules and interleaving, fix $m_0\ge1$ and $a=\cost(m_0)\eps$. Join two summand occurrences from opposite sides when they are $a$-interleaved. Suppose in each connected component of this graph each side has at most $m_0$ distinct interval supports among the terms long at $a$. Then an $a$-matching exists. In particular, for finite barcodes with at most $m_0$ distinct supports on each side,
+\[
+                              \db\le\cost(m_0)\di.
+\]
+\end{theorem}
+\begin{proof}
+Each finite set of long terms on a given side satisfies Hall's inequality by Lemma~\ref{lem:benign}, applied separately within each component. Its injections are into the indicated component since their costs are at most $a$. The symmetric statement holds on the other side. Every long term has only finitely many possible partners. Indeed fix a surviving arrow through $2a$ and observe that the intermediate fibre of any partner must be nonzero, then use pointwise finite dimension.
+
+For each side one can choose a matching covering all its long terms, by compactness of the product of the finite nonempty partner sets. Distinctness of the choices is a family of closed conditions with the finite intersection property. Combine the two matchings using the alternating components of their union. Common edges are retained. On an alternating path any required endpoint demands its unique incident edge. Conflicting demands are impossible because endpoints on opposite sides of a finite path have incident edges of the same colour, and those on the same side cannot require opposite colours. If there is no demand either colour covers all internal vertices. This works also on rays, bi-infinite paths and cycles. The resulting matching covers all long terms, and every remaining term is $a$-interleaved with zero. For finite barcodes take the infimum over feasible $\eps$.
+\end{proof}
+
+\begin{corollary}[A bound from one side]\label{cor:min}
+For finite barcodes in a common benign class, suppose the smaller of the two counts of distinct interval supports is $m\ge1$. Then
+\[
+                       \db(M,N)\le(2\cost(m)+1)\,\di(M,N).
+\]
+\end{corollary}
+\begin{proof}
+Suppose $M$ has $m$ distinct supports. At any feasible $\eps$, each $J$ in $N$ long at $\eps$ has a pair of nonzero interleaving components through a single $I$ of $M$, by evaluating its return on a surviving arrow. The two order comparisons give an $\eps$-interleaving of $I,J$ as in Lemma~\ref{lem:benign}. Replace $J$ by a copy of a chosen such $I$, allowing different terms to choose the same support, and omit the other terms of $N$. The result $N'$ has an $\eps$-matching to $N$ and at most $m$ distinct supports. Hence $M,N'$ are $2\eps$-interleaved. Apply Theorem~\ref{thm:local} and compose the matchings, adding at most $\eps$ to the delay. This also works for $N'=0$. Take the infimum over $\eps$.
+\end{proof}
+
+\paragraph{Scope.}
+The class restriction in these arguments is essential to the proof. Arbitrary connected intervals can have component maps with more than one scalar or fail the order comparison. For upsets the direct square calculation avoids the factor loss in Corollary~\ref{cor:min}. In high parameter dimension the size-dependent bounds for benign intervals can be used independently of dimension-dependent estimates for special families. No lower bound of order $\sqrt m$ or matching sharpness of the exponents in Theorem~\ref{thm:entropy} is asserted.
+
+\section{Intrinsic distances and an infinite example}
+The local-to-global argument changes when one asks for path length instead of a single comparison. For a class $\mathcal{A}$ of modules let $\widehat d$ denote the infimal length of a continuous curve in $\mathcal{A}$ between the given endpoints, for the indicated extended pseudometric $d$. Length is the supremum of the sums of successive distances over finite increasing partitions of $[0,1]$. Absence of a finite-length curve gives $+\infty$.
+
+Ali and Needham~\cite[Theorem 4.4]{AN} prove that on finite sums of rectangles the intrinsic interleaving distance is the bottleneck distance. We use their tagged subdivision strategy with a local comparison on specified surviving segments. The next statement uses the benign order comparison to control arbitrary pointwise finite sums along finite-length paths. It requires no global upper bound on the number of types. In particular it can apply where $\di$ and $\db$ do not even induce the same topology.
+
+\begin{theorem}[Equality of path lengths]\label{thm:length}
+On any subclass of pointwise finite-dimensional direct sums of intervals from a common benign class, a continuous rectifiable path for $\di$ is continuous and rectifiable for $\db$ and has the same length. Consequently
+\[
+                        \widehat{\di}=\widehat{\db}\ \ge\ \db.
+\]
+For the entire class of pointwise finite-dimensional upset sums the common intrinsic distance equals $\db$. The same holds on the entire class of pointwise finite-dimensional sums of intervals with a minimum, allowing arbitrary exit sets. Corollary~\ref{cor:rect} below treats the space of all pointwise finite-dimensional rectangle sums separately.
+\end{theorem}
+
+For the proof use the extended pseudometric on supports
+\[
+     \Delta(I,J)=\inf\{e\ge0:I\preceq J[e],\ J\preceq I[e]\}.
+\]
+Transitivity and compatibility with shifts give the triangle inequality. A pair with both order comparisons at $e$ is $e$-interleaved, as in Lemma~\ref{lem:benign}. If one member is long at $e$, an $e$-interleaving requires two nonzero maps and hence the order comparisons. Thus $\Delta$ may be used even when its infimum is not attained, by taking a strictly larger delay.
+
+Say that an interval covers the segment of radius $r$ at $z$ when it contains $z-r\one$ and $z+r\one$. An interval at $\Delta$-distance at most $e<r$ from it covers every concentric segment of radius strictly less than $r-e$, by the order comparisons. The same assertion with radius exactly $r-e$ holds if the comparisons are attained at $e$.
+
+\begin{lemma}[Local matching on chosen segments]\label{lem:path}
+Fix a module $M$ in the indicated class, finitely many centres $Z\subseteq\R^p$ and $\tau>0$. There exists $\eta>0$ such that if $0<e<\eta$ and $\di(M,N)<e$, there is a partial matching at pairwise cost at most $e$ covering every summand of either module which covers a segment of radius $\tau$ at some $z\in Z$. No condition is imposed on the other unmatched terms.
+\end{lemma}
+\begin{proof}
+Only finitely many occurrences of $M$ contain any centre of $Z$. Choose $\eta<\tau/20$ so that distinct $\Delta$-zero classes among these occurrences have $\Delta$-distance greater than $6\eta$. Take a comparison at delay $a<e$. For each $\Delta$-zero class in $M$ with a representative $I$ covering a segment of radius $\tau/2$ at some $z\in Z$, use all of its occurrences and the set
+\[
+              \mathcal{V}_I=\{J\text{ in }N:\Delta(I,J)\le a\}.
+\]
+Every occurrence in either list covers the segment of radius $\tau/3$ at this chosen $z$. Both lists are finite. The sets on the $N$ side for distinct such classes are disjoint by the triangle inequality.
+
+The two component scalar matrices between these lists are mutually inverse. To see this, compute the two returns at $z-a\one$. For a product from one occurrence of the chosen $M$ class through a term $J$ back to that class, nonzero component maps imply order comparisons in both directions with total error at most $a$ on each side, in the infimal sense. Hence $J\in\mathcal{V}_I$. Conversely a nonzero product from $J\in\mathcal{V}_I$ through a term $I'$ of $M$ to $J'\in\mathcal{V}_I$ gives $\Delta(I,I')\le 2a$ by composing the order comparisons. In particular $I'$ contains $z$, so by the choice of $\eta$ it belongs to the same $\Delta$-zero class as $I$. Thus no other terms contribute. Every listed term contains all three grades, so the ordinary scalar products are indeed the two identity matrices. Match the two equal-sized lists arbitrarily. Each pair admits the two order comparisons at $e$, by strict slack.
+
+Every required $M$ term was considered. If $J$ in $N$ covers a segment of radius $\tau$ at $z$, its return at $z-a\one$ has a nonzero product through some $I$ in $M$. Then $\Delta(I,J)\le a$, and $I$ covers the segment of radius $\tau/2$ at $z$. Therefore $J$ also belongs to one of the matched lists.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:length}]
+Let $\gamma$ be a $\di$-continuous path of finite length $L$, and fix $R>L$. Choose a finite list of occurrences in $\gamma(0)$ long at $R$. For each take a centre $z$ at which it covers the segment of radius $R$. Let $Z$ collect these centres and put $\tau=(R-L)/2$.
+
+At each $t$ take $\eta_t$ from Lemma~\ref{lem:path} for $\gamma(t),Z,\tau$. Choose an open parameter neighbourhood of $t$ in which distances to $\gamma(t)$ are below $\eta_t/2$. Take a finite tagged subdivision such that each subinterval lies in its tag's neighbourhood, with tag lying in the closed subinterval. For completeness, if a closed interval failed to admit such a subdivision, one of its two halves would fail. Iterating would give nested failing intervals shrinking to a point, contradicted by taking the point itself as tag sufficiently far along.
+
+Visit the successive endpoints and tags in order. The sum of the interleaving distances for these steps is at most $L$. Increase each step distance strictly by sufficiently little that all are below the corresponding tag's $\eta_t$ and their sum is less than $L+\tau$. The lemma gives matchings for the steps. At every intermediate stage the tracked intervals cover the original segments with radius reduced by at most the accumulated cost. Indeed the composite comparison is an interleaving at that accumulated delay and the original interval survives through twice this delay. Thus the two maps of the comparison are nonzero and give the shifted order comparisons. The remaining radius exceeds $\tau$, so no tracked occurrence is lost. This yields an injection of the chosen finite list into the final barcode at cost below $R$.
+
+Apply the same argument backwards. Hall's criterion on finite subsets and the finite-neighbour compactness argument of Theorem~\ref{thm:local} yield an $R$-matching of the two endpoints. Let $R$ decrease to $L$. This estimate applies on each subinterval, hence the $\db$-length is at most the $\di$-length. A continuous rectifiable metric curve has variation on shrinking subintervals tending to zero. Indeed choose a finite partition approximating its length arbitrarily well, insert the point of interest and use continuity to bound the two adjacent increments after refining by nearby endpoints. Thus the curve is $\db$-continuous. The opposite length inequality and the converse for $\db$-rectifiable paths follow from $\di\le\db$.
+
+For two upset sums choose an $a$-matching with $a$ arbitrarily close above $\db$. Every matched pair $U,V$ can be joined using the supports
+\[
+      W_t=(U+ta\one)\ \cup\ (V+(1-t)a\one),
+                          \qquad 0\le t\le1.
+\]
+The endpoints are exactly $U,V$. The two translated pieces move by at most $a|s-t|$ under the directed inclusions. Their union does too. Since $W_t\subseteq U\cup V$, taking the sum of these paths preserves pointwise finite dimension, giving length at most $a$.
+
+Next suppose that all summands have a minimum. Fix $a>\db$ and use an $a$-matching. Discard pairs where both members are $a$-interleaved with zero, treating them separately as unpaired. For any other pair $I,J$ the order comparisons at $a$ hold. Let their minima be $u,v$ and set $u_t=(1-t)u+tv$. The comparisons imply $\|u-v\|_\infty\le a$. Use
+\begin{equation}\label{eq:minexit}
+         U_t=u_t+\R^p_{\ge0},\qquad
+         E_t=U_t\cap(E(I)-ta\one)\cap(E(J)-(1-t)a\one).
+\end{equation}
+The difference $U_t\setminus E_t$ is either empty or an interval with minimum $u_t$. The endpoint differences are the prescribed supports because of the exit comparisons at $a$. The two upsets separately satisfy both shifted inclusions at cost $a|t-s|$, since intersections preserve these inequalities. For an unpaired $I$ use
+\[
+              U_t=U(I)+ta\one,\qquad E_t=(E(I)-ta\one)\cap U_t
+\]
+to die at time one, reversing the construction for a birth. This also has the same inclusion bounds, and $U_1=E_1$ since $I$ is $a$-interleaved with zero. Whenever one difference is empty, say $U_t=E_t$, the inclusions give $U_s\subseteq E_s[2a|t-s|]$. Thus the other interval can be compared with zero at the required cost.
+
+The choice of the intersections in~\eqref{eq:minexit} ensures pointwise finite dimension even for infinite sums. At any $z\in U_t$, the points $z+ta\one$ and $z+(1-t)a\one$ belong to $U(I)$ and $U(J)$ respectively, by the bound on the minima. If $z\notin E_t$, at least one of these two points belongs to its original interval. For an unpaired death the point $z+ta\one$ belongs to the original interval whenever $z$ is active, and similarly for a birth. At fixed $t,z$ these are fixed grades in the original modules, so only finitely many occurrences contribute. Taking all sums of paths now gives length at most $a$.
+\end{proof}
+
+\subsection{Rectangles of arbitrary endpoint types}
+For clarity, we give the details for products of arbitrary nonempty real intervals, allowing infinite bounds and open, closed and singleton factors. These rectangles form a benign class. Indeed, an intersection supporting a nonzero map $I\to J$ is a nonempty rectangle, and this map has one nonzero scalar there. Take $y$ in the intersection. For any $x\in I$, the coordinatewise minimum $x\wedge y$ belongs to $I$. Naturality into $y$ forces $x\wedge y\in J$, proving $U(I)\subseteq U(J)$. If $w\in E(I)$, choose $x\le w$ in $I$. The arrow from $x\wedge y$ to $w$ rules out $w\in J$, giving $E(I)\subseteq E(J)$.
+
+\begin{corollary}\label{cor:rect}
+The intrinsic interleaving distance on the space of all pointwise finite-dimensional sums of rectangles is $\db$. The interpolating paths also work on the finite-barcode subspace of~\cite{AN}.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:length} for the lower bound. Choose $a>\db$ and an $a$-matching. As above, discard pairs where both members are $a$-interleaved with zero. For each remaining pair the two order comparisons imply that corresponding numerical lower and upper endpoints differ by at most $a$, with each infinite endpoint matched to the same infinity. For lower endpoints use the upward closures. For upper endpoints, use the nonzero map $J\to I[a]$ to choose a point $x$ of $I$ with $x-a\one\in J$. If the upper bound of $I$ in one coordinate exceeded that of $J$ by more than $a$, raise just that coordinate of $x$ to a value in the first interval larger than the second bound plus $a$. The exit inclusion $E(J)+a\one\subseteq E(I)$ would be violated. The reverse bound is identical.
+
+Interpolate each finite endpoint linearly, keep the infinite endpoints fixed and use open intervals at interior times. At least one original rectangle is long at $a$, so each of its widths is at least $2a>0$. The interpolated widths are strictly positive in the interior. At two times $t,s$, any delay larger than $a|t-s|$ gives both shifted inclusions for the upward closures and exits, since every finite endpoint comparison then has strict slack. Hence the distance is at most $a|t-s|$. For an unpaired rectangle $I$ use $I[ta]\cap I[-ta]$ for death and reverse this for birth. This erosion is empty at $t=1$. The same endpoint estimate holds while both erosions are nonempty. If the later erosion is empty, a surviving arrow of the earlier one through $2a|t-s|$ would put its midpoint in the later erosion, a contradiction.
+
+For pointwise finite dimension, fix $z$ and $0<t<1$. If an interpolated rectangle contains $z$, take one of its original members long at $a$. In each coordinate $z_i$ lies strictly above the original lower bound minus $a$ and strictly below the upper bound plus $a$, by the strict interior time. Since the width is at least $2a$, at least one of $z_i-a,z_i,z_i+a$ lies strictly within that original interval. Thus some point of the finite set $z+\{-a,0,a\}^p$ belongs to the long original member. The endpoint modules are pointwise finite-dimensional. The unpaired erosions are subsets of the original rectangles. These observations give the required finiteness at every $z,t$. The path formed by all the summands therefore has length at most $a$, and one may take the infimum.
+\end{proof}
+
+\subsection{Prescribing two distances at once}
+The following application of Ren's finite examples exhibits a distinction between a single comparison and paths within a fixed class. Both distances can be prescribed on the same family.
+
+\begin{proposition}\label{prop:cantor}
+Let $0<a_j\le b_j<\infty$ be two finite or countable sequences on the same index set, numbered from one. There are modules $M_\alpha$ indexed by the bit strings $\alpha$ on this set, each a pointwise finite-dimensional sum of finitely generated plane upsets, such that over every field
+\begin{equation}\label{eq:prescription}
+ \di(M_\alpha,M_\beta)=\sup_{\alpha_j\ne\beta_j} a_j,\qquad
+ \db(M_\alpha,M_\beta)=\widehat{\di}(M_\alpha,M_\beta)
+                       =\sup_{\alpha_j\ne\beta_j} b_j.
+\end{equation}
+The empty supremum is zero. The intrinsic metric here is taken within all pointwise finite-dimensional upset sums. In the finite case the modules can use finite sums and the same formula holds for the intrinsic distance in that smaller space.
+\end{proposition}
+\begin{proof}
+For each $j$ use the finite pair of~\cite[Corollary 1 and equation (8)]{Ren} with interleaving distance one and matching distance $R_j>b_j/a_j$. Its supports and $R_j$ can be chosen simultaneously over every field. Indeed the integer construction uses the support of the field matrices, but one may take the common allowed graph obtained from their integer supports. The upper interleaving remains valid after reduction, and the lower obstruction to a permutation on this graph is the one over $\mathbb{Q}$. The staircase realization of this same graph has no cross entries for delays below one, and its matching distance depends only on the supports. All distances are attained in these finite staircases with closed generator orthants.
+
+Scale the grades of this pair by $b_j/R_j$. It has distances $b_j/R_j$ and $b_j$ respectively. Supply a second pair for this bit consisting of one principal upset per side with minima differing by $a_j\one$. This pair has both distances $a_j$. Call each of the two pairs a block. For each support $U$ use its diagonal birth $\ell(U)=\min\{u:u\one\in U\}$. List the blocks in increasing index order, translating both sides of each block by a common positive diagonal shift. Require every generator coordinate for bit $j$ to be at least $j$, and the ranges of $\ell$ in successive blocks to be strictly increasing with intervening gaps larger than both associated $b$-values. These conditions can be met successively since each block has finitely many terms. Form $M_\alpha$ by summing the two choices for each bit, taking side $\alpha_j$ for both of its blocks. Each principal downset meets only finitely many blocks.
+
+The upper bounds in~\eqref{eq:prescription} follow by summing the corresponding block comparisons whenever the respective supremum is finite. For a differing bit $j$ and a delay less than $b_j$, there are no nonzero component maps from any earlier block into either of its blocks, or from either of its blocks into a later block, by the birth gaps and the required shifted support containment. In a return to one of these blocks no other block can therefore contribute. The two diagonal restrictions of an interleaving are interleavings of the indicated blocks, so the principal pair forces delay at least $a_j$. Likewise a matching at cost below $b_j$ can only use partners inside the same block, since matched birth times differ by at most the cost. This contradicts the matching distance $b_j$ of the first pair. Taking suprema gives both lower bounds and Theorem~\ref{thm:length} identifies the intrinsic value.
+\end{proof}
+
+\begin{corollary}\label{cor:metric}
+Every finite set with two ultrametrics $d_1\le d_2$ embeds simultaneously into finite plane staircases with interleaving distance $d_1$ and intrinsic interleaving distance $d_2$, over all fields at once.
+\end{corollary}
+\begin{proof}
+For a nonsingleton set take one bit per unordered pair $x,y$ for each ultrametric. For the first metric use the open ball about $x$ of radius $d_1(x,y)$ as a cut, with both weights equal to that radius. For the second use its analogous ball with $b_j=d_2(x,y)$ and $a_j$ the smallest positive value of $d_1$ on the set. An ultrametric cut of this form separates its designated pair, and every separated pair has distance at least its radius in the metric defining it. Thus the two suprema on the resulting membership strings are exactly the two prescribed distances. Apply Proposition~\ref{prop:cantor}. A singleton needs just one module.
+\end{proof}
+
+Taking $a_j=2^{-j}$ and $b_j=j$ gives a compact Cantor family for $\di$. Two members are at finite intrinsic distance exactly when their bit strings agree eventually. Every neighbourhood of each point contains members at infinite intrinsic distance. The local matching argument on finite-length paths applies even on this family.
+
+\paragraph{Finite checks and remaining questions.}
+The accompanying verification program exhausts all rectangular binary split pairs $BA=I$ with $1\le |X|<|Y|\le4$. It also tests $600$ additional pairs over four fields, including repeated left profiles. It checks the volume estimate's consequence~\eqref{eq:entropy} by integer arithmetic, local Hall inequalities and selected crossing witnesses. These are finite regression checks. They give no proof of the asymptotic bounds. The correct growth rate of the worst full-matching radius and the optimal neighbour exponents remain open here. No formal verification of these new arguments or claim of publication priority is made.
+
+\begin{thebibliography}{9}\small
+\bibitem{B} H. B. Bjerkevik,
+\href{https://doi.org/10.1007/s10208-025-09695-w}{Stabilizing decomposition of multiparameter persistence modules},
+\emph{Foundations of Computational Mathematics} 26 (2026), 939--998.
+Numbering follows \href{https://arxiv.org/pdf/2305.15550v3\#page=36}{arXiv:2305.15550v3, Section 6}.
+\bibitem{Ren} J. Ren,
+\href{https://doi.org/10.5281/zenodo.24545866}{No uniform weakening for constrained invertibility}, Zenodo, version 006 (2026).
+The formula used here is in Theorem 1 of the
+\href{https://github.com/Jiaxuanren030125/no-uniform-weakening-lean/blob/1e698aad2cc4253c87d641ed9b58f96c757203c2/manuscript/Ren_Lean_revision.pdf}{revised manuscript with Lean formalization}.
+\bibitem{HHWZ} B. Haeupler, R. Hlad\'{\i}k, S. Wang and Z. Zhang,
+\href{https://arxiv.org/pdf/2509.24565\#page=8}{Stronger directed low-diameter decompositions with sub-logarithmic diameter and separation}, arXiv:2509.24565, Theorem 2.2.
+\bibitem{BBK} H. B. Bjerkevik, M. B. Botnan and M. Kerber,
+\href{https://arxiv.org/abs/1811.09165}{Computing the interleaving distance is NP-hard}, for the finite-input hardness context.
+\bibitem{AN} M. Ali and T. Needham,
+\href{https://arxiv.org/abs/2612.04235}{Intrinsic interleaving distance on the space of rectangle-decomposable persistence modules}, arXiv:2612.04235, Theorem 4.4.
+\end{thebibliography}
+\end{document}

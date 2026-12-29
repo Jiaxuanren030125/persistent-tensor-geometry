@@ -1,0 +1,1057 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Polynomial peaks on grids and the precision of averaged persistence ranks}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad POLYNOMIAL PEAKS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Polynomial peaks on grids and the precision of averaged persistence ranks\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\pdet}{\operatorname{pdet}}
+\newcommand{\DI}{d_{\mathrm I}}
+\newcommand{\loc}{\mathrm{loc}}
+\newcommand{\tot}{\mathrm{tot}}
+\newcommand{\fine}{\mathcal{X}}
+\newcommand{\rows}{\mathcal{Y}}
+\newcommand{\card}{\mathcal{B}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Eps}{\varepsilon}
+\newcommand{\fall}[2]{(#1)_{\underline{#2}}}
+\newcommand{\rise}[2]{(#1)^{\overline{#2}}}
+
+\begin{abstract}
+We determine, up to absolute factors, the total degree needed to give every nonempty subset of a rectangular integer grid a polynomial whose absolute value at one point exceeds the sum elsewhere. On $[n]^d$ this degree is of order $d n^{d/(d+1)}$, uniformly in dimension. A determinant argument gives an obstruction on a set of density at least $0.99$, even with squares in place of absolute values. For fixed $d\ge2$ we give the upper constant $(d+1)\pi^{(d-1)/(d+1)}$ and a smaller constant for coordinate degrees.
+
+A second use of a random direction gives a length-independent multivariate Littlewood estimate and sharp precision exponents for ordinary and principal subarray means. For thin persistent homology in $d\ge2$, averaged generalized ranks of random restrictions need $\Theta(n^{d/(d+2)})$ bits of absolute precision per entry at fixed sampling fractions when $d=2$ or the field has characteristic two. In the other cases even the exact table can fail. Both phenomena occur on filtered graphs in reduced degree zero. Complete decks recover binary arrays at side $O_d(n^{2/3})$, where even exact means fail for $d\ge3$.
+\end{abstract}
+
+\section{The question}
+
+Write $[n]=\{1,\ldots,n\}$ and let $X=\prod_{i=1}^d[n_i]$ with $N=|X|$. A polynomial peaks on $H\subset X$ at $h\in H$ if
+\begin{equation}\label{eq:peak}
+                 |P(h)|>\sum_{x\in H\setminus\{h\}}|P(x)|.
+\end{equation}
+One can change the sign of a real peak. All constructions below are real. Let $D_{\tot}$ and $D_{\loc}$ be the least bounds on total degree and on $\max_i\deg_i P$, respectively, that suffice for every nonempty $H$. Delete singleton axes. If none remain, the degrees are zero. Otherwise define
+\begin{equation}\label{eq:scale}
+ T=\max_{\varnothing\ne J\subset[d]}\left(\prod_{i\in J}n_i\right)^{1/(|J|+1)},
+ \qquad S=\sum_i\min(n_i-1,T).
+\end{equation}
+Equivalently, $\prod_i\max(1,n_i/T)=T$, by taking the positive terms of $\sum_i\log(n_i/T)$ and using the maximizing subset.
+
+\begin{theorem}[Rectangular grids]\label{thm:grid}
+With absolute implied constants,
+\[
+                  D_{\tot}\asymp S,\qquad D_{\loc}\asymp T.
+\]
+There is a single $H$ of size at least $0.99N$ such that every polynomial of total degree at most $10^{-10}S$ satisfies
+\begin{equation}\label{eq:core}
+            2|P(h)|^2\le\sum_{x\in H}|P(x)|^2
+                 \qquad(h\in H).
+\end{equation}
+The analogous statement for local degree $10^{-10}T/2$ allows a different $H$. Both obstructions hold for complex coefficients. Both upper bounds admit an ordering of the grid, chosen before $H$, with a peak at the first point of every nonempty $H$.
+\end{theorem}
+
+On a cube $T=n^{d/(d+1)}$ and $S$ lies between $dT/2$ and $dT$. For fixed $d\ge2$ we will show
+\begin{equation}\label{eq:constants}
+ \limsup_{n\to\infty}\frac{D_{\tot}}{T}\le (d+1)\pi^{(d-1)/(d+1)},
+ \qquad
+ \limsup_{n\to\infty}\frac{D_{\loc}}{T}\le (4\pi^{d-1})^{1/(d+1)} .
+\end{equation}
+The two constants use different polynomials. Neither is asserted optimal. Theorem~\ref{thm:budgets} also gives a criterion for unequal coordinate budgets up to an absolute multiplier.
+
+\paragraph{Which lower bound was known?}
+Zhong and Zhang~\cite[Theorems 1.2 and 1.3]{zzdeck} prove the cube upper bounds $d^{3d/2}T-d$ for fixed $d\ge3$ and $6.308T-2$ for $d=2$, for sufficiently large $n$. Their January 2024 preprint~\cite[Section 7, p.~22]{zzpre} asks separately about reconstruction from complete decks and the existence of peaks with one exponent below one for all fixed $d\ge3$. The journal introduction, immediately after Theorem~1.2, gives the peak lower bound
+$\Omega_d(T/(\log_2 n)^{1/(d+1)})$.
+It credits Carla Groenland for the tightness observation in the acknowledgement. This already rules out the proposed common exponent for peaks. The issue addressed here is the logarithmic gap and the dependence on all the side lengths. We build on the dense-cube determinant argument in the internal review~\cite{deckreview}. Section~\ref{sec:det} handles nonuniform lengths, loss of rank and varying dimension.
+
+\paragraph{What the peak tests.}
+An ordinary $k$-card of an array on $[n]^d$ is the restriction to independent uniform $k$-subsets of each axis, reordered increasingly. A principal card uses one common subset. The \emph{mean} records the expectation at each output index. A complete deck gives the whole multiset, including correlations. A peak on the support of a difference of binary arrays detects the difference by a polynomial moment. The converse fails. Example~\ref{ex:n11} has exact binary identification and no peak on the full support. The determinant argument produces individual fractional alternatives in Remark~\ref{rmk:fractional}.
+
+\paragraph{Quantitative consequences.}
+For each fixed $d$, Section~\ref{sec:means} shows that when
+$K_d T\le k\le(1-\Eps)n$ the minimum distance in sup norm between distinct binary array means is
+\[
+        \exp\!\left(-\Theta_{d,\Eps}\big((n^2/k)^{d/(d+2)}\big)\right)
+\]
+for both card models. Here and below $K_d$ can be increased by a dimension-dependent constant. The lower estimate uses a bound on products of small arcs in Section~\ref{sec:arcs}. The upper estimate uses the singular values of uniform subsampling. Section~\ref{sec:persist} identifies the corresponding precision threshold for thin persistence modules. An observed pair of consecutive levels can conceal many missing levels. Lemmas~\ref{lem:gaptest} and~\ref{lem:covers} control the omitted levels using one-dimensional polynomials and the structure of thin modules. Theorem~\ref{thm:effective} uses the peak constants in \eqref{eq:constants} to give explicit leading constants for the required card sizes.
+
+
+\section{Deleting high-leverage points when rank can change}\label{sec:det}
+
+For a space $V$ of functions on a finite set and $h\in H$, define
+\[
+  \lambda_H(h)=\sup_{f\in V,\ f|_H\ne0}
+                 \frac{|f(h)|^2}{\sum_{x\in H}|f(x)|^2}.
+\]
+If the row of evaluations at $h$ in a fixed basis is $v_h^*$, put
+$G_H=\sum_{x\in H}v_xv_x^*$. On its range $G_H$ is invertible. There
+$\lambda_H(h)=v_h^*G_H^{-1}v_h$ by Cauchy--Schwarz and equality at $G_H^{-1}v_h$. Write $\pdet$ for the product of positive eigenvalues, with empty product one. When deleting $h$ preserves the range, the determinant lemma gives
+\begin{equation}\label{eq:loss}
+ \pdet G_{H\setminus\{h\}}=(1-\lambda_H(h))\pdet G_H .
+\end{equation}
+A strict peak forces $\lambda_H(h)>1/2$. This direction uses $\|u\|_2\le\|u\|_1$ on the other points.
+
+\begin{lemma}[A dense restriction]\label{lem:norm}
+Let $\fine$ be a grid of $r$ sides of lengths $n_i\ge4m_i$, with positive integers $m_i$. For polynomials of degrees $\deg_i P<m_i$ and any $A$ missing at most a $2^{-r}$ fraction of $\fine$, with $r\ge1$,
+\[
+       \sum_{\fine}|P|^2\le
+       \exp\left(10\sum_i m_i\right)\sum_A|P|^2 .
+\]
+\end{lemma}
+\begin{proof}
+In one dimension put $t=m-1$. At least $n/4$ points of $A$ have modulus at most $2(\sum_A|P|^2/n)^{1/2}$. Among them take $t+1$ in order with gaps at least $\lfloor(n/4)/(t+1)\rfloor\ge n/(8(t+1))$. The sum of the absolute Lagrange weights anywhere on $[n]$ is bounded by
+\[
+             (8(t+1))^t\sum_{j=0}^t\frac1{j!(t-j)!}
+                 \le (32e)^t.
+\]
+This proves the estimate, including $t=0$. In higher dimension, all but at most a $2^{-(r-1)}$ fraction of the first-axis fibres retain at least half their points. Apply the induction hypothesis on the other coordinates for every fixed first coordinate, sum, and apply the one-dimensional bound on those good fibres.
+\end{proof}
+
+On a grid with $r$ sufficiently long sides, start deleting points of leverage above $\theta\in(0,1)$ for this polynomial space. Put $L_\theta=-\log(1-\theta)$. As long as the missing fraction stays at most $2^{-r}$, \eqref{eq:loss} and Lemma~\ref{lem:norm} give a bound on deletions of
+\begin{equation}\label{eq:localdensity}
+                        B=\frac{10(\prod_i m_i)\sum_i m_i}{L_\theta}.
+\end{equation}
+Indeed in a basis orthonormal for counting measure the full Gram matrix is the identity and the restricted one is at least $\exp(-10\sum_i m_i)I$. If $B<\lfloor 2^{-r}|\fine|\rfloor$, the process must stop with at most $B$ losses. On the remaining set every point has leverage at most $\theta$. For example, on $[n]^d$ with equal $m_i=m\le n/4$ the lost fraction is at most $10d m^{d+1}/(n^d L_\theta)$ whenever the displayed stopping condition holds.
+
+Short sides require care. A dense subset can entirely miss a slice on which a polynomial is supported. Applying \eqref{eq:loss} through this event would give a zero determinant.
+
+\begin{lemma}[Deleting whole fibres]\label{lem:fibres}
+Write $X=\fine\times\rows$, where $\fine$ has $r$ sides all of length at least $4(t+1)$. Empty products are permitted. On each factor take the restrictions of polynomials of total degree at most $t$, of respective dimensions $a$ and $b$. Let $V$ be the tensor product of these spaces and $M=ab$. There is a subset $H$ with $\lambda_H\le\theta$ everywhere for $V$, losing at most
+\begin{equation}\label{eq:rankloss}
+ 2^{r+1}M\left(1+\frac{K}{L_\theta}\right)
+ \quad\text{points},\qquad K=10r(t+1)+3\sum_{i\in\rows} n_i .
+\end{equation}
+Here and below $i\in\rows$ denotes an axis of that factor. The assertion is useful when the loss bound is smaller than $N$.
+\end{lemma}
+\begin{proof}
+Use an orthonormal evaluation basis on $\fine$, and rows $b_y^*$ on $\rows$ with integer entries
+\[
+                  \prod_{i\in\rows}\bin{y_i-1}{\alpha_i},
+        \quad 0\le\alpha_i<n_i,\quad \sum_i\alpha_i\le t .
+\]
+These are independent by triangularity, evaluating at $\alpha+\one$ in order of increasing degree. They span since one can reduce exponents modulo the univariate grid polynomials without raising total degree, then change to binomial coordinates. Thus the full Gram matrix has log determinant at most $3M\sum_{i\in\rows}n_i$ by Hadamard's inequality on columns of the short factor, using $|\rows|\le 2^{\sum_{i\in\rows}n_i}$.
+
+Suppose first $r\ge1$. Delete a point of leverage above $\theta$ whenever possible. As soon as a fibre over $y$ has lost $q=\lfloor 2^{-r}|\fine|\rfloor$ points this way, discard the rest of this fibre in one step. Immediately before each such discard and at all other stages the Gram matrix has the form
+\[
+           G=\sum_{y\text{ present}} b_y b_y^*\otimes A_y,\qquad
+               I\succeq A_y\succeq \kappa I,\quad
+               \kappa=e^{-10r(t+1)} .
+\]
+This follows from Lemma~\ref{lem:norm}. Its range is the span of the present $b_y$ tensored with $\R^a$. Hence each single-point deletion preserves rank and costs at least $L_\theta$ in log determinant on the range.
+
+At a whole-fibre discard the ratio of the old to the new pseudodeterminant is at least one if the range stays fixed. Otherwise let $W$ be the span of the other present rows, and $b_y=w+u$ with $w\in W$, $u\perp W$, $u\ne0$. A shear fixing $W$ pointwise sends $b_y$ to $u$ and has determinant one on $W+\R u$. After tensoring with the identity, congruence by this shear gives the exact ratio
+\[
+            \frac{\pdet G_{\rm old}}{\pdet G_{\rm new}}
+                   =\|u\|^{2a}\det A_y\ge \|u\|^{2a}\kappa^a .
+\]
+At the end choose independent surviving $b_y$ spanning the final row space, of dimension $b'$. Denote their squared Euclidean volume by $D$ and use $D=1$ when $b'=0$. The final pseudodeterminant is at least $\kappa^{ab'}D^a$ by restriction to these rows. Also
+\[
+                     D\prod_{\text{rank drops}}\|u\|^2\ge1.
+\]
+Indeed adjoining the rows at rank drops in reverse order multiplies squared volume by exactly the indicated factors. Rows discarded without rank change do not change the span. The resulting square basis matrix has nonzero integer determinant. This last inequality controls the entire sequence even if a single projection is very short.
+
+Multiplying ratios, the number of single-point deletions is at most $MK/L_\theta$. A discarded fibre costs at most $|\fine|/q\le2^{r+1}$ times the single deletions in it. For $r=0$ delete points directly. Those that lower the rank number at most $b$. Their ratios and the final pseudodeterminant have product at least one by the same integer-volume argument with $a=1$ and $\kappa=1$. This proves \eqref{eq:rankloss}.
+\end{proof}
+
+\begin{proof}[Proof of the lower bounds in Theorem~\ref{thm:grid}]
+Put $c=10^{-10}$, $A=10^7$, $t=\lfloor cS\rfloor$. If $t=0$ use the full grid. If $T\le2A$, again use the full grid. In fact take orthonormal polynomials for counting measure on each side in increasing degree. At a fixed grid point their squared values on one side form a probability law on the degrees, with mass $1/n_i\le1/2$ at zero. The leverage for total degree $t$ equals the probability that the sum of these independent degrees is at most $t$, by taking products of the bases. This probability is bounded by $\Pr(\operatorname{Bin}(d,1/2)\le t)\le1/2$ since $t\le 2Acd<d/2$.
+
+Suppose now $T>2A$, $t\ge1$. Write
+\[
+   m=\#\{i:n_i>T\}\ge1,\quad W=\sum_{n_i\le T}(n_i-1)/T,
+   \quad B=S/T,\qquad m/2\le B\le m+W .
+\]
+Take as $\fine$ the axes with $n_i>\max(T,4(t+1))$ and use Lemma~\ref{lem:fibres}. Its space contains all polynomials of total degree at most $t$. We have $r\le m$, and
+\[
+ \sum_{i\in\rows} n_i\le 2S+m(T+8cS)\le4S+16cBS,\qquad
+ K\le12S+88cBS .
+\]
+To bound $M$, count exponent vectors satisfying two separate total-degree constraints, one in each factor. For $\lambda=2A/T\le1$ this gives
+\[
+ \frac{M}{N}\le e^{2\lambda t}
+    \prod_{i=1}^d\left(\frac1{n_i}\sum_{j=0}^{n_i-1}e^{-\lambda j}\right)
+ \le T^{-1}A^{-m}\exp(4AcB-0.4W).
+\]
+For $n_i>T$ the geometric sum is at most $2/\lambda=T/A$. The product of $T/n_i$ over these axes is $1/T$. For $n_i\le T$ use the chord bound $e^{-\lambda j}\le1-(1-e^{-2A})j/T$ and average it.
+
+At $\theta=1/2$ the fractional loss in \eqref{eq:rankloss} is therefore at most
+\[
+  2(3/A)^m e^{-W/3}(1+24B+176B^2)
+      \le 28000(3/A)^m m^2<0.01 .
+\]
+The middle inequality follows from $B\le m+W$, $We^{-W/3}\le3$, $W^2e^{-W/3}\le36$. This proves \eqref{eq:core}. For local degree restrict the argument to the $m$ axes with $n_i>T$. Their scale is still $T$ and their sum in \eqref{eq:scale} is at least $mT/2$. Take the product of the resulting set with all other axes. Fixing the other coordinates proves the claimed pointwise bound in each fibre, and enlarging the sum can only help.
+\end{proof}
+
+\begin{remark}[A precise obstruction to a fractional test]\label{rmk:fractional}
+Suppose \eqref{eq:core} holds on $H$ for a real polynomial space. At each $h$, evaluation at $h$ is a linear functional of norm at most one on the restricted values on $H\setminus\{h\}$ with Euclidean norm. Extend it by zero on the orthogonal complement. This gives a vector $c^{(h)}$ orthogonal to the polynomial value space, with $c^{(h)}_h=1$ and $\|c^{(h)}_{H\setminus\{h\}}\|_2\le1$. Thus at the data of $\one_H/2$ both choices $0,1$ at every individual $h$ are feasible in the box $[0,1]^H$, via $\one_H/2\pm c^{(h)}/2$. The alternatives may depend on $h$ and may be fractional elsewhere.
+\end{remark}
+
+
+
+\begin{corollary}[Lower constants on cubes]\label{cor:lowconst}
+Fix $d\ge1$, $0<\alpha<1$, and put
+\[
+          L_d(\alpha)=
+   \left(\frac{(1-\alpha)^d\log2}{2d\log(16e/\alpha)}\right)^{1/(d+1)} .
+\]
+On $[n]^d$ as $n\to\infty$,
+\[
+    \liminf D_{\loc}/T\ge L_d(\alpha),\qquad
+    \liminf D_{\tot}/T\ge (d!)^{1/(d+1)}L_d(\alpha).
+\]
+At $\alpha=1/(2d)$ the respective right sides are asymptotic to $1$ and $d/e$ as $d\to\infty$, in this order of limits.
+\end{corollary}
+\begin{proof}
+In the univariate proof use a retained fraction at least $\alpha$, then $\alpha n/2$ small values and gaps at least $\alpha n/(4(t+1))$. The squared norm factor becomes $(2/\alpha)(16e/\alpha)^{2t}$, provided $n\ge2(t+1)/\alpha$. In $d$ dimensions a missing fraction at most $(1-\alpha)^d$ permits iteration since the fraction of fibres failing the one-dimensional test is at most $(1-\alpha)^{d-1}$. At $t=\lfloor aT\rfloor$ the length condition holds eventually. For the determinant with the actual polynomial space of dimension $M$, the log loss up to this many deletions is at most
+\[
+               Md\big(\log(2/\alpha)+2t\log(16e/\alpha)\big).
+\]
+Use $M=(t+1)^d$ or $M=\bin{t+d}{d}$, respectively. Below the indicated constants this is eventually less than $\lfloor (1-\alpha)^d n^d\rfloor\log 2$. Hence the process stops with a nonempty set and no peak. The last assertions follow from Stirling's formula.
+\end{proof}
+
+\section{One order for all supports}
+
+We first give the upper bound with no restrictions on dimension or aspect ratio. The following formulation also allows unequal degree bounds.
+
+\begin{theorem}[Coordinate budgets]\label{thm:budgets}
+Let $m_i$ be arbitrary positive integers. If
+\begin{equation}\label{eq:budget}
+               \prod_{i\in J}\frac{n_i}{m_i}\le \max_{i\in J}m_i
+               \qquad(\varnothing\ne J\subset[d]),
+\end{equation}
+there is an order of the grid such that every nonempty $H$ admits a peak at its first point with $\deg_i P\le1088m_i$ for each $i$. One may normalize $P(h)=1$ and make the sum of absolute values elsewhere on $H$ less than $1/8$.
+
+Conversely, if every nonempty subset admits a peak with $\deg_i P<m_i$, then
+\[
+              \prod_{i\in J}\frac{n_i}{m_i}
+                 <128^{|J|}\max_{i\in J}m_i
+               \qquad(\varnothing\ne J\subset[d]).
+\]
+\end{theorem}
+
+To see the converse, suppose some $J$ violates the conclusion. Drop its axes with $n_i<4m_i$. This leaves a nonempty set of $r$ sides still violating the bound, since each dropped factor was less than four. On those sides \eqref{eq:localdensity} at $\theta=1/2$ gives a loss bound strictly below $\lfloor2^{-r}|\fine|\rfloor$, using $20r/128^r<2^{-r-1}$ and $|\fine|\ge4^r$. The resulting set in a fixed slice contradicts the peak property.
+
+The direct argument uses the following averaging fact twice in this paper.
+\begin{lemma}[Averaging dilates]\label{lem:dilates}
+For $u>0$, $s\in\R$ and any nonnegative integrable function $g$,
+\[
+       \sum_{\ell\in\Z\setminus\{0\}}\int_1^2 g(s+u a\ell)\,da
+                       \le \frac{2}{u}\int_{\R} g .
+\]
+\end{lemma}
+\begin{proof}
+After changing variables, the density away from $s$ is $u^{-1}$ times a sum of $1/j$ over positive integers $j$ between $w/2$ and $w$, where $w$ is the distance to $s$ divided by $u$. This sum is at most two.
+\end{proof}
+
+\begin{proof}[Proof of the direct assertion in Theorem~\ref{thm:budgets}]
+On axes with $n_i<32m_i$ choose a first nonempty slice lexicographically and later multiply by its Lagrange indicator. On the remaining axes relabel in increasing order of $m_i$. If none remain, multiply the selected slice indicators and the construction is complete. Put $b_i=32m_i$ and $R_i=n_i/m_i\ge32$. Choose independent $a_i$ uniformly on $[1,2]$. For integer differences $z$ write $u_i=z_i/n_i$ and
+\[
+         s(u)=\sum_i a_i b_i^2 u_i,\qquad
+         W_i(\ell)=\min\left(1,\frac{n_i^2}{b_i^2\ell^2}\right),
+         \qquad W_i(0)=1 .
+\]
+The order is by increasing value of this linear form on normalized grid points. It has no ties almost surely.
+
+We construct a polynomial $Q$ in the differences, with $Q(0)=1$, such that for $|u_i|\le1$ and $s=s(u)\ge0$,
+\begin{equation}\label{eq:envelope}
+        |Q(u)|\le \frac{4\cdot2^{|\supp z|}}{(1+s)^2}\prod_i W_i(z_i),
+           \qquad \deg_i Q\le34 b_i .
+\end{equation}
+For the endpoint factor take the entire function $E(s)=(\sin\sqrt{s}/\sqrt{s})^4$, with removable value one. Replace $E(s(u))$ by its Taylor polynomial at the origin keeping exponents at most $32b_i$ separately in each variable. At the indicated real $u$ expand the product of truncation operators as a product of identities minus tails. For a nonempty set $J$ of tail coordinates, hold the others at their actual values and integrate on circles $|u_i'|=2$ for $i\in J$. The new argument $w$ satisfies $|w-s|\le D=6\sum_{i\in J}b_i^2$. Since $|\operatorname{Im}\sqrt w|\le\sqrt D$, the sine bound and its integral form give
+\[
+   |E(w)|\le e^{4\sqrt D}\min(1,|w|^{-2})
+       \le \frac{4e^{6\sqrt D}}{(1+s)^2}
+       \le \frac{4\exp(15\sum_{i\in J} b_i)}{(1+s)^2}.
+\]
+Here $1+s\le(1+D)(1+|w|)$ and $\log(1+D)\le\sqrt D$. Cauchy's estimate and summing geometric tails introduce $\prod_{i\in J}2^{-32b_i}$. A tail vanishes if any of its coordinates is zero. Each of the at most $2^{|\supp z|}$ terms, including the original, is thus bounded by $4/(1+s)^2$.
+
+Multiply this polynomial by
+\[
+          \prod_i \left(\frac{\sin(b_i\arcsin u_i)}{b_i u_i}\right)^2 .
+\]
+Each factor is a polynomial of degree at most $2b_i-2$ by the cosine multiple-angle identity applied to $1-2u_i^2$. It equals one at zero and is bounded by $W_i(z_i)$, proving \eqref{eq:envelope}.
+
+Sum the right hand side of \eqref{eq:envelope} with $|s|$ in place of $s$ over all nonzero integer differences. For those with last nonzero coordinate $j$, bound $W_j$ by one and average in $a_j$. Lemma~\ref{lem:dilates} with $g(v)=(1+|v|)^{-2}$ gives at most $4n_j/b_j^2$ for the sum of these kernel factors in $z_j$. The other axes satisfy $\sum_{\ell\ne0}W_i(\ell)\le4n_i/b_i$ by integration. Thus the expected sum is at most
+\[
+ 32\sum_j\frac{n_j}{b_j^2}\prod_{i<j}(1+8n_i/b_i)
+ \le \frac{32}{32^2}\sum_{j\ge1}(9/32)^{j-1}<\frac18 .
+\]
+We used \eqref{eq:budget} on each prefix and $1+8R_i/32\le9R_i/32$. Choose a direction with sum less than $1/8$ and no ties. For any support $H$ let $h$ be its first point in the selected slice. All differences from $h$ within that support and slice have $s\ge0$. Translate $Q$ to $h$ and include the slice indicators. This proves the assertion simultaneously for every $H$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:grid}]
+Take $m_i=\lceil T\rceil$. By \eqref{eq:scale} the budget inequalities hold for every subset. Reduce the polynomial modulo each grid polynomial, preserving all values. The resulting degree on each axis is at most $\min(n_i-1,2176T)$, giving both upper bounds.
+\end{proof}
+
+\begin{example}
+On $[n]\times[m]$ with $2\le m\le n$, $T=\max(\sqrt n,(nm)^{1/3})$. The change occurs at $m=\sqrt n$. For example, with $m=n^{3/4}$ up to rounding, the scale $n^{7/12}$ improves on the $n^{2/3}$ obtained by padding to a square. The result concerns the peak degree on the actual rectangle.
+\end{example}
+
+
+
+\subsection{The optimal concentration before the threshold}
+
+The preceding bounds also control the entire range below the peak degree. For $1\le q<\infty$ put
+\[
+  \Lambda_q(H;m)=
+  \sup_{\substack{\deg_i P<m_i\\ P|_H\ne0}}
+               \frac{\max_{h\in H}|P(h)|^q}{\sum_{h\in H}|P(h)|^q},
+ \qquad
+ \Psi=\max_{\varnothing\ne J\subset[d]}
+                  \frac{\prod_{i\in J}(n_i/m_i)}{\max_{i\in J}m_i}.
+\]
+Here $1\le m_i\le n_i$. For $q=2$ this is the largest leverage on $H$.
+
+\begin{theorem}[Concentration on a dense subset]\label{thm:mass}
+For fixed $d$ and $Q\ge1$, every nonempty $H$ satisfies
+$\Lambda_q(H;m)\ge c_{d,Q}/(1+\Psi)$ for $1\le q\le Q$. For each $0<\eta<1$ there is a single $H$ of size at least $(1-\eta)N$ with
+\[
+             \Lambda_q(H;m)\le
+                  \min\left(1,\frac{C_{d,Q}}{\eta(1+\Psi)}\right)
+                  \qquad (1\le q\le Q).
+\]
+\end{theorem}
+\begin{proof}
+For the first assertion use as active axes those with $m_i\ge35$ and put $b_i=\lfloor(m_i-1)/34\rfloor\ge m_i/70$ on them. Apply the construction of \eqref{eq:envelope} on the projection of $H$, ordering the active axes by increasing $m_i$. It works for every integer $b_i\ge1$. Without invoking \eqref{eq:budget}, its expected off-origin mass bound is
+\[
+     32\sum_j\frac{n_j}{b_j^2}\prod_{i<j}(1+8n_i/b_i)
+       \le C_d\sum_j\frac{\prod_{i\le j}(n_i/m_i)}{m_j}.
+\]
+This sum runs only over active axes. The polynomial equals one at the first projected point and is bounded by $4\cdot 2^d$ on the projected support. Lift it unchanged on the inactive axes. The multiplicity cost is at most $\prod_{\rm inactive}n_i\le34^d\prod_{\rm inactive}(n_i/m_i)$. Multiplying each prefix term by these ratios still gives at most $\Psi$ by adjoining the inactive axes. The origin multiplicity is at most $34^{d+1}(1+\Psi)$ by using the inactive subset alone. If there are no active axes use the constant one. This gives a single polynomial of $q$-mass at most $C_{d,Q}(1+\Psi)$ with some value one, as asserted.
+
+For the upper bound first take $Q=2$. Choose a maximizing subset and drop factors $n_i/m_i<4$. Unless $\Psi\le4^d$, some $r\ge1$ axes remain and their ratio is at least $\Psi/4^d$. Apply \eqref{eq:localdensity} to them with $\theta=C_d/(\eta\Psi)$. If this is at least one use the trivial bound. Otherwise the fractional loss bound is at most $10r4^d/(\theta\Psi)$ since $L_\theta\ge\theta$. Choose $C_d$ so this is at most $\eta 2^{-r-2}$, ensuring the stopping condition. Extend to all axes by taking a product as in Theorem~\ref{thm:grid}. Normalizing $\max_H|P|=1$ shows the same bound for all $q\le2$. For general $Q$ take $j=\lceil Q/2\rceil$ and apply this argument to $P^j$ with budgets $m'_i=\min(n_i,1+j(m_i-1))$, reducing modulo grid polynomials if needed. The corresponding ratio is at least $\Psi/j^{d+1}$. A final enlargement of the constant yields the claim.
+\end{proof}
+
+On a cube with common $m_i=m$ the optimal concentration has order
+$\min(1,m^{d+1}/n^d)$ for fixed $d,q$ and fixed density below one. For $d\ge2$ independent cell deletions give a different power.
+
+\subsection{Independent cell sampling}
+
+\begin{theorem}[A random support]\label{thm:random}
+Fix $d\ge1$. Include each cell of $[n]^d$ independently with probability $\rho=\rho_n\in(0,1]$, with $M=\rho n^d\to\infty$. Write $D(H)$ for the least total degree giving a peak on the sampled set $H$, and put $D(\varnothing)=\infty$. Given $\epsilon>0$, with probability at least $1-\epsilon$ for all sufficiently large $n$,
+\[
+        c_{d,\epsilon}M^{1/(2d)}\le D(H)
+                     \le C_{d,\epsilon} M^{1/(2d)} .
+\]
+The same bounds hold for least local degree. For any sequence $1\le m=o(M^{1/(2d)})$, with probability tending to one,
+\[
+             \Lambda_2(H;(m,\ldots,m))\asymp_d m^{2d}/M .
+\]
+This samples individual cells. A random product of retained levels has a different law.
+\end{theorem}
+\begin{proof}
+Use the angular variables $x_i=1+(n-1)(1-\cos\theta_i)/2$ on $[0,\pi]$. A polynomial of degree below $m$ on each axis has each angular derivative bounded by $em$ times its continuous supremum $B$. Indeed the corresponding trigonometric polynomial on one variable has complex extension bounded by $B e^{m|\operatorname{Im}\theta|}$ by the maximum principle applied to its Laurent expression after shifting by $m$ powers, using the reciprocal variable on the other side. Apply Cauchy's estimate with radius $1/m$.
+
+Divide each angular interval into $L=\lceil4\pi e d m\rceil$ equal parts. Throughout the box containing a maximizer the modulus is at least $3B/4$. In part $j$ there are at least
+\[
+        (n-1)\sin((j-1/2)\pi/L)\sin(\pi/(2L))-1
+           \ge c\,n\,\min(j,L+1-j)/L^2
+\]
+integer levels when $n/L^2$ is larger than an absolute constant. Use half-open parts except at the last endpoint. Thus a box of distances $j_i'$ from the nearer ends, counting from one, has expected occupancy at least $c_d M m^{-2d}\prod_i j_i'$. By the binomial lower tail bound, the probability any box has less than half its expected occupancy is at most
+\[
+        2^d\sum_{j_1',\ldots,j_d'\ge1}
+                 \exp\left(-c'_d M m^{-2d}\prod_i j_i'\right).
+\]
+This tends to zero as $M m^{-2d}\to\infty$, since $\prod_i j_i'\ge\sum_i j_i'/d$. It is arbitrarily small if $m$ is a sufficiently small constant times $M^{1/(2d)}$. On the good event $\Lambda_2\le C_d m^{2d}/M$, proving both lower degree estimates and the upper concentration estimate.
+
+For the opposite concentration bound use
+\[
+     U_m(s)=\left(\frac{\sin(m\arcsin\sqrt s)}{m\sqrt s}\right)^2,
+              \qquad 0\le s\le1 .
+\]
+This polynomial of degree $m-1$ is bounded by $\min(1,1/(m^2s))$, equals one at zero and is bounded below by an absolute positive constant for $s\le c/m^2$. On the grid use its product over $s_i=(x_i-1)/(n-1)$. The expected sum of squares on $H$ is $O_d(M/m^{2d})$ by the integral comparison on each side, and its variance is at most its expectation by independence. The small corner box has expected occupancy at least $c_d M/m^{2d}$. When this tends to infinity, Chebyshev's inequality and the empty-box probability give the lower concentration bound.
+
+For existence of a peak put $u=\rho^{-1/d}$, so $n/u=M^{1/d}\to\infty$. Shift the grid to start at zero. Except with probability at most $e^{-B_0^d}$ there is a sampled point in $[0,B_0 u]^d$ for large $n$. For any $a\in[1,2]^d$ an $a\cdot x$ minimizer then lies in $[0,H_0 u]^d$, $H_0=2dB_0$. Choose $a$ uniformly and independently. For $l=\lceil B_1\sqrt{n/u}\rceil$ and the first point $h$ take
+\[
+                     U_l\!\left(\frac{a\cdot(x-h)}{2dn}\right)^{d+1}.
+\]
+At $h$ this is one. An upper bound on its other mass is the sum over distinct sampled pairs $(h,x)$ with $h$ in the larger corner box of
+\[
+              \min\left(1,\frac{2du}{B_1^2|a\cdot(x-h)|}\right)^{d+1}.
+\]
+We claim the expectation is $O_{d,B_0}(B_1^{-2})$ for $B_1\ge1$. For each $h$ and radius $j=\|x-h\|_\infty\le4dH_0u$, averaging in a coordinate of this size gives at most $C_d u/(B_1^2 j)$ per pair by integration. Summing $O_d(j^{d-1})$ points per shell costs $O_{d,B_0}(u^d/B_1^2)$ for $d\ge2$. In dimension one use $|a\cdot(x-h)|\ge j$ and sum the original squared minimum by integration. For larger $j$ one has $a\cdot(x-h)\ge j/2$ since all negative coordinates have magnitude at most $H_0u$. Summing the resulting $j^{-2}$ shell bound costs $O_{d,B_0}(u^d/B_1^{2d+2})$. There are $O_{d,B_0}(u^d)$ choices of $h$ and each distinct pair is sampled with probability $\rho^2=u^{-2d}$. This proves the claim.
+
+Choose $B_0$ and then $B_1$ large in terms of $d,\epsilon$. With probability at least $1-\epsilon/2$ over the joint choices there is a corner point and the sum is below one. The probability in $H$ of existence of such a direction is at least this much. The degree is at most $(d+1)(l-1)$. Combining the two probability estimates proves the theorem.
+\end{proof}
+
+\section{Smaller constants on cubes}\label{sec:constant}
+
+Here $d\ge2$ is fixed and $n\to\infty$. The idea is to use a direction nearly parallel to the last axis. One gains the full endpoint resolution on that axis. Averaging the transverse displacement modulo one controls all nearby parallel slices, even when the best point of the support depends on the direction.
+
+\begin{lemma}[Endpoint and interior factors]\label{lem:factors}
+For every integer $m\ge1$ there is a polynomial $Q_m$ of degree $m$ with
+\[
+ Q_m(0)=1,\qquad |Q_m|\le1\ \text{on }[0,1],\qquad
+                    \int_0^1 Q_m^2=\frac{1}{(m+1)^2}.
+\]
+If $w$ has distance at most $\rho$ from $[0,1]$ then
+$|Q_m(w)|\le(2m+1)e^{2m\sqrt\rho}$. Also, given $\delta>0$, $L\ge1$, $v\in[0,1]$, the function $\sinc(L(x-v))$, where $\sinc u=\sin(u)/u$, admits a real polynomial approximation on $[0,1]$ of degree $\lceil (1+\delta)L/2\rceil$ with uniform error $O_\delta(e^{-c_\delta L})$ independent of $v$.
+\end{lemma}
+\begin{proof}
+Set $p_j(s)=(j!)^{-1}(d/ds)^j[s^j(1-s)^j]$. Then $p_j(0)=1$. Integrating by parts $j$ times gives orthogonality to lower degrees and squared norm $\bin{2j}{j}\int_0^1 s^j(1-s)^j\,ds=1/(2j+1)$. On $[0,1]$ the polynomial $p_j$ is the angular average of
+\[
+       \left((\sqrt{1-s}+i\sqrt{s}\,e^{i\phi})
+              (\sqrt{1-s}+i\sqrt{s}\,e^{-i\phi})\right)^j .
+\]
+Indeed expansion gives the same coefficients in $(-s)^l(1-s)^{j-l}$ as Leibniz's rule. The product inside has modulus at most one. Thus
+$Q_m=(m+1)^{-2}\sum_{j=0}^m(2j+1)p_j$ has the required real estimates.
+
+Under $w=(2+u+u^{-1})/4$, the Laurent coefficients of $Q_m(w)$ have modulus at most one by the unit circle formula. Taking $|u|=e^r\ge1$ gives $\cosh r=|w|+|w-1|\le1+2\rho$, so $r\le2\sqrt{\rho}$. This proves the complex bound. Under the same substitution the sinc has modulus at most $\exp(L\sinh r/2)$ on either circle $|u|=e^{\pm r}$, by its integral representation. Its Laurent expansion is symmetric. Truncation at both orders $l=\lceil(1+\delta)L/2\rceil$ gives a polynomial in $w$, of error at most
+$2e^{L\sinh r/2-(l+1)r}/(1-e^{-r})$ on $[0,1]$. Choose $r>0$ with $\sinh r<(1+\delta)r$.
+\end{proof}
+
+\begin{theorem}[Fixed-dimensional peak constants]\label{thm:fixed}
+Let $a,b>0$ satisfy $a^{d-1}b^2>\pi^{d-1}$. For every $\epsilon>0$ and all sufficiently large $n$, one ordering works simultaneously for all nonempty $H\subset[n]^d$, with a peak at the first point having
+\[
+ \deg_i P\le (a+\epsilon)T\ (i<d),\qquad
+ \deg_d P\le (2b+\epsilon)T,\qquad
+ \deg P\le ((d-1)a+2b+d\epsilon)T .
+\]
+In particular \eqref{eq:constants} holds. For some $\gamma>0$ depending on the fixed choices, the peaks may be normalized to $P(h)=1$ with $\sum_{H\setminus\{h\}}|P|\le1-\gamma$ and $\|P\|_{\infty,[n]^d}\le e^{O_{d,a,b,\epsilon}(T)}$.
+\end{theorem}
+\begin{proof}
+Let $m=\lceil bT\rceil$, $L=aT$. Fix a small $\eta>0$ to be specified. Take independent $c_i$ uniform on $[0,\eta]$ for $i<d$ and $c_d$ uniform on $[1,1+\eta]$. For $z=x-h$ put $s=c\cdot z/(n(1+d\eta))$. Sum
+\begin{equation}\label{eq:kernel}
+             \one_{\{0\le s\le1\}} Q_m(s)^2
+                       \prod_{i<d}\sinc^2(Lz_i/n)
+\end{equation}
+over all nonzero integer $z$ with $|z_i|<n$. Write $z=(v,j)$. For $v=0$, averaging in $c_d$ gives a contribution at most $C_\eta n/(m+1)^2=o(1)$. This follows by the density calculation of Lemma~\ref{lem:dilates}, restricting the integration to $[1,1+\eta]\subset[1,2]$ and dividing by $\eta$.
+
+For $v\ne0$ hold $c_d$ fixed and average in a transverse coordinate attaining $\|v\|_\infty$. Modulo $c_d$, the transverse displacement has density at most
+$1/c_d+1/(\eta\|v\|_\infty)$ with respect to Lebesgue measure, by counting preimages of an interval of length $\eta\|v\|_\infty$ under reduction modulo $c_d$. Sum over all $j\in\Z$ to obtain the upper bound
+\[
+   \frac{n(1+d\eta)}{(m+1)^2}
+   \left(1+\frac1{\eta\|v\|_\infty}\right)
+          \prod_{i<d}\sinc^2(Lv_i/n)
+\]
+for this contribution. The sum of the product over all $v$ is
+$(\pi n/L)^{d-1}(1+o(1))$ by Riemann sums, since $L/n\to0$,
+$\int_\R\sinc^2 u\,du=\pi$ by Plancherel and the tails are bounded by $u^{-2}$. The additional inverse-norm term is lower order by first excluding a fixed ball and then enlarging it. The limsup of the expected total is at most
+\[
+                       \frac{(1+d\eta)\pi^{d-1}}{a^{d-1}b^2}.
+\]
+Choose $\eta$ small so this is strictly below one. There is a tie-free direction with the sum below one by a fixed margin. The first point $h$ of each $H$ in increasing $c\cdot x$ order makes $0\le s\le1$ throughout $H$.
+
+For each transverse factor, approximate the sinc before squaring by Lemma~\ref{lem:factors} on $x_i/n\in[0,1]$ with $v=h_i/n$, choosing $\delta$ small compared with $\epsilon/a$. For the endpoint factor, before squaring, truncate the Taylor polynomial of $Q_m(s)$ in each transverse difference $z_i/n$ to order $\lfloor\epsilon T/4\rfloor$. Leave the last coordinate untouched. On the product of circles of radius two in any nonempty subset of the transverse variables with the others fixed at their actual values, $s$ moves by at most $3d\eta$. The identity-minus-tail expansion used in \eqref{eq:envelope} gives total error at most
+\[
+             2^{d-1}(2m+1)e^{2m\sqrt{3d\eta}}2^{-\lfloor\epsilon T/4\rfloor}.
+\]
+We can take $\eta$ sufficiently small at the outset to make this exponentially small in $T$. These bounds are uniform for all $h$ and $x$ with $s\in[0,1]$. Squaring and multiplying therefore change the total over at most $n^d$ points by $o(1)$ and the value at $h$ by $o(1)$. The strict margin remains. On the full difference box, even for $s<0$, the endpoint polynomial evaluated on the same circles is at most $e^{O_d(m)}$ by Lemma~\ref{lem:factors}, since the distance from $[0,1]$ is bounded. Cauchy's bound on the retained coefficients sums geometrically, giving the same exponential order on the full grid after squaring. The sinc approximants are uniformly bounded there. The transverse degrees are at most $(1+\delta)aT+2+\epsilon T/2$, and the last degree at most $2m$. Finally take $a=b$ approaching $\pi^{(d-1)/(d+1)}$ from above for total degree, and $a=2b$ approaching $(4\pi^{d-1})^{1/(d+1)}$ for local degree.
+\end{proof}
+
+\begin{corollary}[Mean card thresholds]\label{cor:k}
+For binary arrays on $[n]^d$ the least $k$ making the ordinary mean injective has limsup ratio to $T$ at most $(4\pi^{d-1})^{1/(d+1)}$. For the principal mean the corresponding bound is $(d+1)\pi^{(d-1)/(d+1)}$. In dimension two these constants are less than $2.325$ and $4.394$, respectively.
+\end{corollary}
+\begin{proof}
+The mean and the sum of the cards differ by a known scalar. For ordinary cards their weights at one coordinate $u$ are proportional to
+$\bin{x-1}{u-1}\bin{n-x}{k-u}$, a basis of degrees below $k$ as seen by evaluating at $x=1,\ldots,k$. Tensoring proves that equal means annihilate every difference moment with local degree below $k$~\cite[Lemma 2.2]{zzpre}.
+
+For principal cards split the input into weak order types. On a type with $r$ distinct values $x_1<\cdots<x_r$, a fixed output with the same type at ranks $u_1<\cdots<u_r$ has weight proportional to
+\[
+       \prod_{j=0}^{r}\bin{x_{j+1}-x_j-1}{u_{j+1}-u_j-1},
+       \quad x_0=u_0=0,\quad x_{r+1}=n+1,\quad u_{r+1}=k+1 .
+\]
+For $k\ge d$ these have total degree at most $k-r$. There are $\bin{k}{r}$ of them and evaluations on increasing $r$-tuples in $[k]$ are triangular with positive diagonal. Thus they span all polynomials through total degree $k-r$. Summing over types gives annihilation through degree $k-d$~\cite[Lemma 2.3 and Corollary 2.1]{zzpre}. Apply Theorem~\ref{thm:fixed} to the support of the difference. Its nonzero entries have modulus one, so the peak moment cannot vanish.
+\end{proof}
+
+\begin{remark}
+This improves the cited peak constants and applies also to complete decks. Section~\ref{sec:full} gives a separate proof with a dimension-independent exponent for complete decks. The internal work~\cite{deletions} proposes a smaller threshold by higher moments. The elementary count in~\cite[Lemma 2.1]{zzpre} leaves a logarithmic gap for exact injectivity of the means. The determinant obstruction by itself does not close that gap.
+\end{remark}
+
+
+
+\begin{example}[Exact identification without a peak]\label{ex:n11}
+Consider $[11]$ with $k=4$. The mean determines every binary word even though no cubic peaks on the full support. Indeed both rows
+\[
+ \left(\begin{array}{*{11}{r}}
+ 4&-4&-4&-1&4&2&4&-1&-4&-4&4\\
+ -1&1&2&-2&-1&2&-1&-2&2&1&-1
+ \end{array}\right)
+\]
+annihilate every cubic by direct summation. Each column attains the maximum absolute value in at least one row, precluding a peak there.
+
+For injectivity suppose $v\in\{0,\pm1\}^{11}$ annihilates the cubics and index it from $-5$ to $5$. Put $t_i=v_i-v_{-i}$ and $(a,b,c)=(t_3,t_4,t_5)$. The odd moments give
+\[
+                t_2=-4a-10b-20c,\qquad t_1=5a+16b+35c .
+\]
+All five differences have modulus at most two. If $b$ is even then $t_2=0$, forcing $a=0$, $b=-2c$ and $t_1=3c$, hence $c=0$. If $b$ is odd, change signs so $b=1$. Then $a+5c$ is $-3$ or $-2$, forcing $(a,c)=(2,-1)$ or $(-2,0)$, both impossible for $t_1$. Thus $v$ is even, and the constant moment forces $v_0=0$. On $\{1,\ldots,5\}$ the positive and negative sets have equal size at most two and equal sums of squares. All ten sums of two distinct squares are different, so both sets are empty.
+
+By full interpolation on extra axes the same example works for the ordinary mean on $[11]\times[4]^{d-1}$ with card size four. The peak obstruction there holds fibre by fibre. This explicitly separates the two exact tests.
+\end{example}
+
+\section{A length-independent bound on products of arcs}\label{sec:arcs}
+
+The same averaging of dilates works for an exponential sum. Here it is important to control a whole fractional family of coefficients with one order.
+
+\begin{theorem}[Product of arcs]\label{thm:arc}
+Let $0<\delta_i\le1$, $A=\prod_i\delta_i^{-1}$, and let $X$ be any finite subset of $\Z^d$. There is a linear order of $X$ given by a positive linear form with the following property. Whenever complex coefficients $c_x$ have modulus at most one and the first nonzero one in that order has modulus at least $1/2$,
+\begin{equation}\label{eq:arc}
+      \max_{|\theta_i|\le\delta_i}
+              \left|\sum_{x\in X} c_x e^{i x\cdot\theta}\right|
+                     \ge e^{-C_d A}.
+\end{equation}
+For fixed $d$ and $A$ sufficiently large, there is a nonzero polynomial with coefficients in $\{0,\pm1\}$ and exponents $0\le x_i<\lceil A/\delta_i\rceil$ for which the maximum is at most $e^{-c_d A}$.
+\end{theorem}
+
+For equal widths this replaces the factor $L^d\log N$ in the exponent of Krishnamurthy, Mazumdar, McGregor and Pal~\cite[Lemma 22]{kmmp} by $O_d(L^d)$ for $L\ge1$ and widths $\pi/L$, where $N$ counts cells. For $L<\pi$ restrict to widths one. In the finite-box regime compare also the $O_d(Ln\log n)$ exponent in Zhong and Zhang~\cite[Corollary 5.1]{zztracepre}. Their sparse-coefficient theorem has an additional parameter. We impose no sparsity and claim no uniform improvement over all their finite-box regimes. In one variable the length-independent bound has a classical antecedent in Borwein and Erd\'elyi~\cite{be}.
+
+\begin{lemma}[An arc from a half-plane]\label{lem:half}
+Let $F$ be entire with $|F(i)|\ge1/4$ and
+$|F(x+iy)|\le C(1+y^{-2})$ for $y>0$. For $0<\tau\le1$,
+$\max_{|t|\le\tau}|F(t)|\ge e^{-C'/\tau}$, where $C'$ depends only on $C$.
+\end{lemma}
+\begin{proof}
+Write $M$ for this maximum. We can suppose $0<M<1$. In the disc centred at $i$ of radius $\sqrt{1+\tau^2}$, take $\max(\log M,\log|F|)$ above the real chord and $\log M$ below. This is continuous and subharmonic, since on the chord it equals its lower bound and satisfies the local submean inequality. On the boundary the lower arc has angular length $2\phi_0$ with $\phi_0=\arctan\tau$. On the upper part at angle $\phi$ from the downward vertical, $\phi_0\le|\phi|\le\pi$, the height is
+\[
+ \sqrt{1+\tau^2}(\cos\phi_0-\cos\phi)\ge 2(|\phi|-\phi_0)^2/\pi^2 .
+\]
+Thus the positive part of the boundary integral is bounded uniformly by integration of a constant plus a logarithmic singularity. The submean inequality at $i$ gives $-\log4\le(\phi_0/\pi)\log M+O_C(1)$, as required.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:arc}]
+Let $w_i(j)=\sinc^2(\delta_i j/4)$ and $w(z)=\prod_iw_i(z_i)$. These are Fourier transforms of probability measures supported in $[-\delta_i/2,\delta_i/2]$ in each variable, by adding two independent uniform variables. Also $\sum_{j\in\Z}w_i(j)\le 17/\delta_i$ by the same integral comparison as in Section~3. Put $B=B_d A$ with $B_d$ a large constant and take independent $a_i$ uniform on $[1,2]$. Define $\omega_i=B\delta_i a_i$. Then
+\[
+       \E\sum_{z\in\Z^d\setminus\{0\}}
+              \frac{w(z)}{(1+|\omega\cdot z|)^2}
+       \le \sum_{j=1}^d\frac4{B\delta_j}
+                        \prod_{i\ne j}\frac{17}{\delta_i}
+       \le\frac1{16}.
+\]
+Indeed sum over a nonzero coordinate $z_j$ first, dropping its weight and applying Lemma~\ref{lem:dilates}. Overcounting does no harm. Fix an $\omega$ with the sum at most $1/8$ and distinct evaluations on $X$. Let $h$ be the first nonzero index in order of increasing evaluation. Set
+\[
+             F(\zeta)=\sum_x c_x w(x-h)
+                         e^{i\zeta\omega\cdot(x-h)} .
+\]
+All frequencies with nonzero coefficients are nonnegative. For $\lambda\ge0$, $e^{-\lambda}\le2/(1+\lambda)^2$. Hence $|F(i)|\ge1/4$ and $|F(x+iy)|\le1+\frac14\max(1,y^{-2})$. Apply Lemma~\ref{lem:half} with $\tau=1/(4B)$. For each real $|t|\le\tau$, $F(t)$ is an average of the trigonometric polynomial translated in frequency by $-h$, evaluated at points in the required arcs. The translation has modulus one. This gives \eqref{eq:arc}.
+\end{proof}
+
+\begin{proof}[Proof of the upper example in Theorem~\ref{thm:arc}]
+Put $n_i=\lceil A/\delta_i\rceil$, so $A^{d+1}\le N=\prod n_i\le 2^d A^{d+1}$. There are $2^N$ binary coefficient arrays. Substitute $\theta_i=\delta_i\cos\phi_i$. Each factor $\exp(i x_i\delta_i\cos\phi_i)$ has Fourier coefficients of modulus at most one, and those of index $j$ are bounded by $e^{A\sinh(1)-|j|}$ by moving the contour one unit vertically with the appropriate sign. Truncating to $|j|\le\lceil5A\rceil$ gives error at most $O(e^{-3A})$ per factor. Consequently the sum over all cells has error $O_d(Ne^{-3A})$, and at most $(10A+3)^d$ retained coefficients of modulus at most $N$.
+
+Round the real and imaginary parts of these coefficients to mesh $e^{-2c A}$. The log number of tables is at most $2(10A+3)^d(2cA+O_d(\log A))$, smaller than $N\log2$ for sufficiently small fixed $c=c_d>0$ and large $A$. Two different arrays have the same table. Their difference has the asserted coefficients, and the rounding and truncation errors sum to at most $e^{-c A}$ throughout the arcs.
+\end{proof}
+
+
+\section{Sharp absolute precision for mean cards}\label{sec:means}
+
+Write $\card_{n,k}$ for the one-dimensional operator
+\[
+    (\card_{n,k}f)(u)=\E f(X_u),\qquad
+        X_1<\cdots<X_k\text{ a uniform }k\text{-subset of }[n].
+\]
+The ordinary mean is its $d$-fold tensor power. Write $D_k$ for either that operator or the principal mean. For Bernoulli sampling retain each level of each axis independently with probability $p$ and pad the output by zeros on the right of every axis. Denote its entrywise expectation by $D^{\rm Ber}_p$. We measure deterministic errors in the means, following the distinction in De, O'Donnell and Servedio~\cite[Definition 3.2]{dos} between approximate mean data and arbitrary use of samples.
+
+\begin{theorem}[Precision of the means]\label{thm:means}
+Fix $d\ge1$, $\Eps\in(0,1)$, and put
+\[
+     T=n^{d/(d+1)},\qquad R_k=(n^2/k)^{d/(d+2)} .
+\]
+For sufficiently large $n$ and $K_d T\le k\le(1-\Eps)n$,
+\begin{equation}\label{eq:conditioning}
+ e^{-C_dR_k}\ \le\
+ \min_{\substack{f\ne g\\f,g\in\{0,1\}^{[n]^d}}}
+         \|D_k(f-g)\|_\infty
+ \ \le\ e^{-c_{d,\Eps}R_k}.
+\end{equation}
+For each such $k$, one pair differing on a positive fraction of entries satisfies the upper bound with this same $R_k$ for both models and all sizes at most $k$. For $K_dT\le pn$ and $p\le1-\Eps$ the corresponding Bernoulli bounds hold with $R=(n/p)^{d/(d+2)}$ in place of $R_k$. The lower estimates hold for all differences in $[-1,1]^{[n]^d}$ whose first nonzero entry in a suitable common order has modulus at least $1/2$.
+\end{theorem}
+
+An upper bound on minimum separation is an obstruction to coarse measurements. The exponent has order $T$ at $k\asymp T$ and $n^{d/(d+2)}$ at fixed interior sampling fractions. The order in the fractional statement can depend on the observation model and its parameters.
+
+\subsection{Analytic separation}
+
+For an array $v$ put $P(z)=\sum_x v_x\prod_i z_i^{x_i-1}$. Write $q=1-p$. Independent prefix counts give
+\begin{equation}\label{eq:ber}
+    \sum_u (D^{\rm Ber}_p v)(u)\prod_i w_i^{u_i-1}
+          =p^d P(q+p w_1,\ldots,q+p w_d).
+\end{equation}
+Each selected level contributes a factor $p$ and each preceding level contributes $q+pw_i$. See~\cite[Lemmas 22 and 23]{kmmp} and~\cite[Eq.~(2.6)]{zztracepre}. Take
+$\delta=(p/n)^{1/(d+2)}$, $R=\delta^{-d}$ and apply Theorem~\ref{thm:arc} at widths $\delta$. For some $z_i=e^{i\theta_i}$ with $|\theta_i|\le\delta$, the right side of \eqref{eq:ber} has modulus at least $p^d e^{-C_dR}$ at $w_i=(z_i-q)/p$. We have
+\[
+        |w_i|^2=1+2q(1-\cos\theta_i)/p^2,\qquad
+        |w_i|\le r=\exp(\delta^2/(2p^2)),\qquad
+        np\log r=R/2 .
+\]
+
+\paragraph{Large output indices.}
+Fix an integer $\ell\ge4np$ at most a constant multiple of $np$ and suppose $np\ge C'_d R$ for a sufficiently large constant. Then $r\le1+1/(4d)$. For the independent binomial lengths $S_i$, the contribution from the event $\max S_i>\ell$ in the sum before taking expectation is bounded in absolute expectation by
+\begin{align*}
+ n^d\E\left[r^{\sum S_i}\one_{\{\max S_i>\ell\}}\right]
+   &\le d n^d \exp\!\left(-\ell+np\{er-1+(d-1)(r-1)\}\right)\\
+   &\le d n^d e^{-\ell/3}.
+\end{align*}
+The first inequality uses $\one_{\{S_j>\ell\}}\le e^{S_j-\ell}$. This also bounds the sum of terms with any output index above $\ell$, since such a term requires this event. It is at most $p^d e^{-C_dR}/2$ after enlarging $C'_d$, as $R/\log n\to\infty$ and $p\ge1/n$.
+
+For the Bernoulli lower bound take $\ell=\lceil4np\rceil$. The terms with all indices at most $\ell$ have total modulus bounded by $n^d r^{d\ell}\|D_p^{\rm Ber}v\|_\infty$, yielding the result. For ordinary fixed cards set $p=k/(4n)$, $\ell=k$. On the event that all lengths are at most $k$, condition on the lengths. Each conditional mean is a convex combination of entries of the ordinary $k$-mean by sampling smaller uniform subsets inside larger ones. Thus the contribution of this event is at most $k^d r^{dk}\|\card_{n,k}^{\otimes d}v\|_\infty$. Use the event bound for the rest. Here $R=4^{d/(d+2)}R_k$, and $np\ge C'_d R$ follows from $k\ge K_d T$. These two truncations are distinct. Conditioning on lengths in the Bernoulli mean oracle would assume extra data.
+
+\begin{lemma}[Principal simulation]\label{lem:principal}
+An ordinary card of side $k'$ with $dk'\le k$ is a mixture of restrictions of a principal card of side $k$. In particular ordinary mean differences are bounded by principal mean differences in sup norm. This applies to any table of statistics commuting with restriction.
+\end{lemma}
+\begin{proof}
+Sample the relative positions of $d$ independent uniform $k'$-subsets of $[n]$ inside their ordered union, including its size $s$. Given this pattern the union is a uniform $s$-subset. Select such a union inside a uniform principal card and apply the pattern. The restrictions have the required joint law. This is also the complete-card simulation in~\cite[Section 6]{deletions}.
+\end{proof}
+Taking $k'=\lfloor k/d\rfloor$ proves the remaining lower bound. In each case we used the common order from Theorem~\ref{thm:arc}.
+
+
+\subsection{A counting argument in an orthogonal basis}
+
+\begin{lemma}[Subsampling ordered tuples]\label{lem:sv}
+Take $1\le r\le k\le n$ and let $\card_{n,k}^{(r)}$ send a function on the increasing $r$-tuples in $[n]$ to the function
+\[
+             u\ \longmapsto\ \E f(X_{u_1},\ldots,X_{u_r})
+\]
+on increasing $r$-tuples in $[k]$. Put $K=k-r$, $N'=n-r$. With normalized counting inner products its nonzero squared singular values on the successive polynomial degrees $0\le j\le K$ are
+\begin{equation}\label{eq:tuple}
+       \sigma_j^2=\frac{\fall{K}{j}}{\fall{N'}{j}}
+                     \frac{\rise{n+1}{j}}{\rise{k+1}{j}}
+                 \ge 4^{-k}.
+\end{equation}
+Here $\fall{x}{j}$ and $\rise{x}{j}$ denote falling and rising factorials. The image of the adjoint is precisely the input polynomials of total degree at most $K$. In particular for $r=1$,
+\begin{equation}\label{eq:sv}
+      \sigma_j^2=\prod_{l=1}^j\frac{(k-l)(n+l)}{(n-l)(k+l)}
+                 \le\exp\big(-j(j+1)(1/k-1/n)\big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $z_0,\ldots,z_r$ for the gaps of the selected input tuple, including the number of unused levels before the first and after the last. Write $w_0,\ldots,w_r$ for the gaps in its output ranks. These vectors sum to $N'$ and $K$, respectively. Conditional on $w$, the probability of $z$ is $\prod_i\bin{z_i}{w_i}/\bin{n}{k}$. If $w$ is itself uniform, the input tuple is uniform by first choosing the $k$ levels then choosing $r$ of them. Conditional on $z$, the output gaps have the multivariate hypergeometric law of a $K$-subset of the $N'$ unused levels.
+
+For $\alpha=(\alpha_0,\ldots,\alpha_{r-1})$ of total degree $j\le K$ we get
+\begin{align*}
+  \E\left[\prod_{i<r}\fall{w_i}{\alpha_i}\ \middle|\ z\right]
+     &=\frac{\fall{K}{j}}{\fall{N'}{j}}\prod_{i<r}\fall{z_i}{\alpha_i},\\
+  \E\left[\prod_{i<r}\rise{z_i+1}{\alpha_i}\ \middle|\ w\right]
+     &=\frac{\rise{n+1}{j}}{\rise{k+1}{j}}\prod_{i<r}\rise{w_i+1}{\alpha_i}.
+\end{align*}
+The first identity counts ordered lists without replacement. For the second, multiplying $\bin{z_i}{w_i}$ by $\rise{z_i+1}{\alpha_i}$ replaces it by $\rise{w_i+1}{\alpha_i}\bin{z_i+\alpha_i}{w_i+\alpha_i}$. Summation of the product of the new binomials gives $\bin{n+j}{k+j}$, by counting subsets with these enlarged gaps in the ranks.
+
+The first $r$ gaps are invertible affine coordinates on the tuples. The monomials through degree $K$ are independent on both simplices by falling-factorial triangularity, and span the whole output space. Both operators preserve the polynomial flags. Their self-adjoint product has the displayed scalar on the leading terms, hence acts by that scalar on each orthogonal difference of successive flags. This proves \eqref{eq:tuple} and the image assertion. The scalar is at least $\fall{K}{j}/\rise{k+1}{j}\ge\bin{k+K}{K}^{-1}\ge 4^{-k}$. For \eqref{eq:sv} use $\operatorname{arctanh}(l/k)-\operatorname{arctanh}(l/n)\ge l(1/k-1/n)$.
+\end{proof}
+
+\begin{corollary}[Cost of a moment]\label{cor:inverse}
+For any function $v$ on the input tuples and any polynomial $P$ of total degree at most $k-r$,
+\[
+   \left|\sum_x P(x)v(x)\right|
+      \le \bin{n}{r} 2^k\|P\|_\infty\|\card_{n,k}^{(r)}v\|_\infty .
+\]
+The product version holds for polynomials of degree at most $k_i-r_i$ in each group of variables, with factors $\bin{n_i}{r_i} 2^{k_i}$ multiplied over groups.
+\end{corollary}
+\begin{proof}
+Represent $P$ by the adjoint applied to a vector of normalized Euclidean norm at most $2^k\|P\|_\infty$, then use Cauchy--Schwarz. Singular values multiply under tensor products.
+\end{proof}
+
+\begin{lemma}[Close means on prescribed cells]\label{lem:pack}
+Suppose $n_i\asymp n$, $k_i\asymp k$, and $1\le k_i\le(1-\eta)n_i$ with fixed $\eta>0$. Fix at least $\beta n^d$ free cells of the product, for fixed $\beta>0$. There are two binary arrays zero elsewhere and differing in at least one eighth of the free cells whose mean difference for $\bigotimes_i\card_{n_i,k_i}$ is at most $e^{-c R_k}$ in sup norm, with $c>0$ depending only on $d,\eta,\beta$ and the comparison constants.
+\end{lemma}
+\begin{proof}
+In input coordinates of the orthonormal product basis the norm of each array is at most one. Discard components with some degree at least $h=\lceil\sqrt{kR_k}\rceil$. Their images have normalized Euclidean norm at most $e^{-c_0R_k}$ by \eqref{eq:sv}, including when some high modes are killed. Round the remaining at most $h^d$ input coordinates to mesh $e^{-2c R_k}$. The logarithm of the number of tables is at most
+\[
+               h^d(2cR_k+O(1)),\qquad
+                  (kR_k)^{d/2}R_k=n^d .
+\]
+This is less than $0.1\beta n^d$ for $c$ sufficiently small and $n$ large. If there are $m$ free cells, some table is attained by more than $2^m e^{-0.1m}$ arrays. A Hamming ball of radius $m/8$ has size at most $\exp(m[-\tfrac18\log(\tfrac18)-\tfrac78\log(\tfrac78)])$ by the binomial theorem, so two arrays in that table have the required distance. The normalized output norm of their difference is at most $2e^{-c_0R_k}+2 h^{d/2} e^{-2cR_k}$. Sup norm costs at most $\sqrt{\prod_i k_i}$. Since $R_k/\log n\to\infty$, decreasing $c$ below $c_0/2$ gives the assertion.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:means}]
+To get an upper example even for principal cards, reserve disjoint consecutive blocks of size $m=\lfloor n/d\rfloor$, one for each coordinate, allowing a remainder. Vary entries only on their product. Conditional on the numbers selected in each block by a principal mask, the choices inside distinct blocks are independent and uniform. The starting ranks of the blocks are determined by the counts. Put
+\[
+                   l=\min(k,\lfloor(1-\Eps/2)m\rfloor).
+\]
+Except with probability $O_d(e^{-c_{\Eps,d}n})$, every relevant count is at most $l$. Indeed this is automatic for $l=k$. Otherwise for the count $Y$ in one block,
+$\E e^{tY}\le(1+(k/n)(e^t-1))^m$ for $t\ge0$, by expanding the product of the inclusion indicators and bounding each $j$-fold inclusion probability by $(k/n)^j$. A small positive $t$ gives the bound. The same argument works for independent masks, conditioning on block counts for every axis.
+
+Take the pair from Lemma~\ref{lem:pack} on $[m]^d$ at side $l\asymp_{d,\Eps} k$. On the good event every relevant conditional mean difference is a convex combination of its entries. The exceptional probability is negligible since $R_k=o(n)$ in this range. This proves the simultaneous upper example. Further uniform thinning within a card preserves this same bound for all smaller sizes. For Bernoulli masks use an ordinary card of side $\min(\lceil 2pn\rceil,\lfloor(1-\Eps/2)n\rfloor)$ and condition on lengths. The binomial upper tails are at most $d e^{-c_\Eps pn}$ by the same exponential moment estimate. Since $pn\gtrsim_d R$ in the stated range this gives the Bernoulli upper example.
+\end{proof}
+
+
+\section{Thin persistence modules from averages of ranks}\label{sec:persist}
+
+Let a module on $[n]^d$ mean a functor from the product order to finite-dimensional vector spaces over a field $F$. It is thin when every dimension is at most one. Extend it by flooring on $[1,n+1)^d$ and by zero elsewhere. We use diagonal interleavings, with the two composites equal to the structure maps through twice the delay. For delay less than $1/2$, evaluation at integer corners makes the comparison maps into natural isomorphisms of the original diagrams. See~\cite{bl} for background.
+
+A card restricts the entire diagram to the selected levels and forgets their original labels. For a nonempty connected induced subposet of its ordered grade set, the generalized rank is the rank of the canonical map from the limit to the colimit, obtained by projecting to any one grade and then passing to the colimit~\cite{ckm}. Connectedness refers to the undirected comparability graph. The singleton and the comparable pair give the dimension and the usual arrow rank. A restriction keeps composite arrows. Our data consist of the means of these ranks for all such subposets of the card, with one coordinate per subposet. For Bernoulli masks use indices in $[n]^d$, giving zero to any query requiring an absent output rank. Denote the whole vector by $\mathcal R(M)$. The upper bound on precision needs only $O_d(n^{d+1})$ of its coordinates.
+
+\begin{theorem}[Precision for thin diagrams]\label{thm:thin}
+Fix $d\ge2$, $\Eps\in(0,1)$ and either $F=\F_2$ or $d=2$ with any field $F$. The minimum of $\|\mathcal R(M)-\mathcal R(M')\|_\infty$ over nonisomorphic thin modules has the following orders for sufficiently large $n$.
+\begin{align*}
+  \exp\big(-\Theta_{d,\Eps}((n^2/k)^{d/(d+2)})\big)
+    &\qquad K_d T\le k\le(1-\Eps)n
+       &&\text{for either card model},\\
+  \exp\big(-\Theta_{d,\Eps}((n/p)^{d/(d+2)})\big)
+    &\qquad K_d T\le pn,\quad p\le1-\Eps
+       &&\text{for Bernoulli masks}.
+\end{align*}
+Here $T=n^{d/(d+1)}$. The lower bounds on separation use only means of dimensions and arrow ranks along single axes, with arbitrary gaps. The upper examples work over every field for the full table of generalized ranks, even on graphs in reduced degree-zero homology with every dimension equal to one. The two modules in the example are at interleaving distance $1/2$.
+\end{theorem}
+
+Thus with worst-case errors of absolute size $2^{-b}$ in each mean, the required precision $b$ for exact identification has order $n^{d/(d+2)}$ at fixed sampling fractions. The same order is necessary for error $\DI<1/4$ even allowing arbitrary outputs, by taking the midpoint of the two close data vectors and using the triangle inequality. This is a measurement result. It gives no such lower bound on the number of raw samples available to an unrestricted estimator.
+
+\subsection{Recovering covers across deleted levels}
+
+Fix one axis, say the first. A binary table $f(x,l)$ with $x\in[n]^d$, $l\ge0$ and $x_1+l+1\le n$ assigns a value to the pair with first endpoint $x$ and second endpoint $x+(l+1)e_1$. The restriction retains entries for all surviving endpoints and reindexes both endpoints. For an output pair starting at $u$ and having $b$ intervening output levels let $\mu_f(u,b)$ be its mean value. A missing query contributes zero. For a difference $v=f-g$, with fractional entries allowed, define
+\[
+     H(z,t)=\sum_{x,l}v(x,l) z^{x-\one}t^l,
+     \qquad z^{x-\one}=\prod_i z_i^{x_i-1}.
+\]
+For Bernoulli masks the prefix and intervening-level counts give
+\begin{equation}\label{eq:gaps}
+   \sum_{u,b}\mu_v(u,b) w^{u-\one} s^b
+            =p^{d+1} H(q+p w,q+p s).
+\end{equation}
+There are $d+1$ required levels. Every first-axis level strictly between the two endpoints contributes $q+ps$, independently of the prefixes. The pattern of gaps is the one underlying~\cite[Eq.~(2.6)]{zztracepre}.
+
+The following elementary polynomial lets us use a wider range of sampling rates. Inserting $s=-q/p$ in \eqref{eq:gaps} would isolate consecutive levels exactly, but the resulting weights can grow exponentially in $n$ when $p<1/2$. We need only a bounded tail once all earlier starting positions in an appropriate order are known.
+
+\begin{lemma}[An approximate test for an empty gap]\label{lem:gaptest}
+For every $n\ge2$ and $0<p\le1$ there are nonnegative $\phi(l)$, $0\le l\le n$, and real weights $A(b)$, $0\le b\le n$, with
+\begin{equation}\label{eq:gaptest}
+ \phi(0)=1,\quad \sum_{l=1}^n\phi(l)<1/32,\quad
+ \E_{B\sim\operatorname{Bin}(l,p)} A(B)=\phi(l),\quad
+ \|A\|_\infty\le (4e/p)^{6\sqrt n}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $L=\lceil 3\sqrt n\rceil$ and the polynomial $U_L$ in the proof of Theorem~\ref{thm:random}. Write
+\[
+       \phi(l)=U_L(l/n)^2=\sum_{j=0}^r c_j(l/n)^j,\qquad
+       r=2(L-1)\le 6\sqrt n .
+\]
+For $l\ge1$ this is bounded by $1/(81l^2)$, giving the tail estimate. The polynomial in $l/n$ is bounded by one on $[0,1]$. Interpolating at $i/r$ for $0\le i\le r$ gives
+\[
+           \sum_j|c_j|
+           \le\sum_{i=0}^r\frac{2^r r^r}{i!(r-i)!}\le(4e)^r .
+\]
+Each linear factor of a Lagrange numerator has coefficient norm at most two. Use the nonnegative Stirling numbers of the second kind $S(j,a)$, defined by $x^j=\sum_a S(j,a)\fall{x}{a}$. Put
+\[
+      A(b)=\sum_{j=0}^r c_j n^{-j}
+                 \sum_{a=0}^j S(j,a)p^{-a}\fall{b}{a}.
+\]
+Binomial factorial moments give the expectation in \eqref{eq:gaptest}. The inner sum is at most $p^{-r} b^j$ for nonnegative integer $b$. The bound follows.
+\end{proof}
+
+\begin{lemma}[Recovering covers]\label{lem:covers}
+Under the sampling hypotheses of Theorem~\ref{thm:thin} there is a common order on starting points, decreasing along each first-axis line, with the following property. Suppose $|v(x,l)|\le1$, $|v(h,0)|=1$, and $v(x,l)=0$ for every $x$ earlier than $h$ and every admissible $l$. Then
+\[
+          \|\mu_v\|_\infty\ge e^{-C_d R}
+\]
+where $R=(n/p)^{d/(d+2)}$ for Bernoulli masks and $R=R_k$ for cards.
+\end{lemma}
+\begin{proof}
+Start with Bernoulli masks. The order from the proof of Theorem~\ref{thm:means} may be reversed on any coordinate by reflecting that coordinate in the input of Theorem~\ref{thm:arc}. This multiplies the trigonometric sum by a phase and reverses that angle, leaving the arc maximum unchanged. Use the reversal on the first axis and set
+\[
+         v^\phi(x)=\sum_{l\ \rm admissible}\phi(l)v(x,l),
+\]
+with empty sum zero. Its values have modulus at most $33/32$, and the first nonzero value, at $h$, has modulus at least $31/32$. Conditioning on the intervening count gives
+\begin{equation}\label{eq:collapse}
+      \sum_{b} A(b)\mu_v(u,b)=p(D^{\rm Ber}_p v^\phi)(u).
+\end{equation}
+Indeed, given selection of the starting point with prescribed output ranks, the second endpoint must additionally be retained, independently of the prefixes. The $l$ intervening levels are retained independently as well. For each raw pair exactly one value of $b$ contributes if both endpoints are observed. Linearity suffices even though different pairs can share mask decisions.
+
+Apply Theorem~\ref{thm:means} to $(32/33)v^\phi$ and use \eqref{eq:collapse}. The loss is at most a factor $n(4e/p)^{6\sqrt n}/p$ in recovering a single entry. Its logarithm is $O_d(R)$ because $\sqrt n(1+\log(1/p))\lesssim\sqrt{n/p}\le R$ for $d\ge2$. This proves the Bernoulli assertion.
+
+For ordinary $k$-cards take $p=k/(4n)$ in the Bernoulli argument. With probability $1-O_d(e^{-c k})$ all lengths are at most $k$. Given any such lengths, the conditional outputs are convex combinations of entries on the ordinary $k$-card, since both endpoints can be restricted. The exceptional contribution is bounded by its probability, using the original unweighted entries. By increasing $K_d$, the ratio $k/R_k$ can be made as large as required. Thus the exceptional contribution is smaller than half the Bernoulli separation. For principal cards first apply Lemma~\ref{lem:principal} with $k'=\lfloor k/d\rfloor$.
+\end{proof}
+
+\begin{proof}[Positive assertion of Theorem~\ref{thm:thin}]
+Use Theorem~\ref{thm:means} on the dimensions. For each axis apply Lemma~\ref{lem:covers} to the difference of the two tables of same-axis arrow ranks. If any cover rank differs take the first such $h$ in the indicated order. At every earlier $x$ all covers on the ray from $x$ in the positive axis direction agree, since their starting points precede $h$. Thinness implies that the rank of any composite on this ray is the product of the cover ranks. Thus all the earlier gapped entries agree, exactly as required. We recover the dimensions and ranks of all covering arrows. Over $\F_2$ these data specify every covering arrow in the unique bases of the nonzero spaces. All other arrows are composites.
+
+In the plane the same conclusion up to isomorphism holds over any field. We recall the argument used in~\cite[Section 7]{deletions}. In temporary bases, form the undirected graph of nonzero covering arrows. Products of their scalars around closed walks, with inverses for reversed edges, equal one. Reduce to simple cycles by splitting repeated vertices and cancelling backtracks. At the rightmost vertex of minimum height the west and north edges form a composable pair. The unit square northwest of that vertex lies inside the polygon. By commutativity both other edges are nonzero and can replace the pair without changing the product. After the replacement split the resulting walk into simple cycles. Each lies inside the original polygon and encloses strictly fewer squares, since the removed square now meets the exterior across a removed edge. Induction proves the assertion. Transporting a basis from each component root normalizes all nonzero arrows to one.
+\end{proof}
+
+
+\subsection{Filtered graphs giving the obstruction}\label{sec:graphs}
+
+Take $m=\lfloor n/(d+1)\rfloor$. Along the common index interval $[n]$ set aside disjoint successive blocks $I_1,\ldots,I_d$ of lengths $2m,m,\ldots,m$. In the product of these blocks match the first-axis grades in consecutive disjoint pairs, keeping all other coordinates fixed. There are $m^d$ such pairs. For each binary label array assign dimension one at every grade of $[n]^d$. The only permitted nonzero proper arrows are the matched covers, with value their label. This defines a module because no two such arrows compose.
+
+Equivalently, put one interval summand on each pair with label one and use singleton summands at all remaining grades. All labelings are realized by assigning vertex grades on one fixed bipartite graph of size $O_d(n^d)$ and retaining the entire induced graph on the vertices present. Start with a hub at grade $\one$. For every possible box, including the singletons, give its vertex $v$ a private set of $d$ auxiliary vertices, each adjacent to both $v$ and the hub. There are no other edges. For a used half-open box $[a,b)$ give $v$ grade $a$ and its $i$th auxiliary vertex grade $a+(b_i-a_i)e_i$. For an unused box assign its vertex and all its auxiliaries grade $(n+1)\one$. Every edge thus enters at the coordinatewise maximum of its endpoint grades. A used vertex is isolated exactly on its box, and is connected to the hub whenever it has appeared and left the box. Every present auxiliary is already connected to the hub. In reduced $H_0$ the classes of isolated vertices minus the hub give the claimed natural basis, including the zero extension. We use only this homological degree.
+
+Two different labelings disagree on a cover rank and hence have distance at least $1/2$. Every diagonal map through one is zero as $d\ge2$, giving the reverse bound by zero comparison maps. In every card the nonzero proper arrows are still disjoint pairs, now consecutive in the observed first axis. On a connected subposet of size at least three there must be a zero arrow, so the generalized rank vanishes by evaluating the canonical map across that arrow. The only informative coordinates of the entire table are therefore ranks at first-axis adjacent pairs. The dimensions alone are identical, including their laws after any fixed restriction.
+
+\begin{proof}[Separation and obstruction on the graph family]
+Let $v$ be the difference of two labelings, extended by zero to an array of possible starting positions in $[n-1]\times[n]^{d-1}$. For ordinary $k$-cards the informative means differ by the entries of
+\begin{equation}\label{eq:matched}
+       \frac{k}{n}\big(\card_{n-1,k-1}\otimes
+                           \card_{n,k}^{\otimes(d-1)}\big)v .
+\end{equation}
+Indeed requiring both $x_1,x_1+1$ at output ranks $u_1,u_1+1$ gives weight
+$\bin{x_1-1}{u_1-1}\bin{n-x_1-1}{k-u_1-1}/\bin{n}{k}$.
+This equals the first-axis weight in \eqref{eq:matched}. For Bernoulli masks the informative difference is $pD_p^{\rm Ber}v$, extending $v$ also by zero at $x_1=n$, because the successor level must additionally be selected and is independent of the prefix.
+
+The lower estimate for \eqref{eq:matched} follows from the ordinary proof of Theorem~\ref{thm:means} with first length $n-1$, $p=(k-1)/(4n)$, $\ell=k-1$. All binomial lengths are stochastically bounded by $\operatorname{Bin}(n,p)$. All short shapes can be sampled within the corresponding target sizes. The prefactor $k/n$ is absorbed by the exponential bound. For principal cards first apply Lemma~\ref{lem:principal} to comparable pairs, allowing all gaps. The Bernoulli formula gives the remaining lower estimate.
+
+For a pair giving the upper estimate simultaneously in both card models, condition on block counts as in the proof of Theorem~\ref{thm:means}. Let $n_i'=|I_i|$ and $l_i=\min(k,\lfloor(1-\Eps/2)n_i'\rfloor)$. Apply Lemma~\ref{lem:pack} with lengths $n_1'-1,n_2',\ldots,n_d'$ and sample sizes $l_1-1,l_2,\ldots,l_d$. Take as free cells precisely the $m^d$ possible starts in the blocks. Formula \eqref{eq:matched}, now with first prefactor $l_1/n_1'$, gives the upper estimate on these blocks. Conditional on counts not exceeding the $l_i$, each potential output pair either gives a fixed value or samples a restriction of that block card. Counts above the caps have probability $O_d(e^{-c_{d,\Eps}n})$. This proves the obstruction, including all generalized ranks. The Bernoulli case follows by conditioning on lengths and using the ordinary upper example at the larger size in the proof of Theorem~\ref{thm:means}.
+\end{proof}
+
+\subsection{Explicit card sizes and exact identification}\label{sec:bridge}
+
+The same empty-gap test connects the degree estimates directly to persistence. In this argument the decisive quantity is its degree.
+
+\begin{theorem}[Card sizes with an explicit leading constant]\label{thm:effective}
+Fix $d\ge2$, $\xi>0$, and choose
+\[
+    c_*=(4\pi^{d-1})^{1/(d+1)}
+       \quad\text{for ordinary cards},\qquad
+    c_*=(d+1)\pi^{(d-1)/(d+1)}
+       \quad\text{for principal cards}.
+\]
+In the fixed-card conclusions of Theorems~\ref{thm:means} and~\ref{thm:thin} on binary arrays and thin modules, one may replace $K_d$ by $c_*+\xi$, with constants now allowed to depend on $\xi$. This includes the fractional tests in the decoder for a wrong bit of magnitude one. In particular the means determine every object once $k\ge(c_*+\xi)T$, for all sufficiently large $n$, including $k$ arbitrarily near $n$.
+
+On the filtered graph family even the two types of means together fail to determine all labels for $k\le c_d T/(\log n)^{1/(d+1)}$. For $k\le c'_d T$ a fractional version has an observation at which every coordinate of a positive-density set of labels is individually ambiguous.
+\end{theorem}
+\begin{proof}
+By Theorems~\ref{thm:means} and~\ref{thm:thin}, it suffices for the sharp separation to give a lower bound $e^{-O_{d,\xi}(T)}$ for $(c_*+\xi)T\le k\le K_d T$, since $R_k\asymp_{d,\xi}T$ there. For larger $k$ use thinning for exact identification. Use Theorem~\ref{thm:fixed} with local or total degree at most $(c_*+\xi/2)T$, fixed margin $\gamma>0$ and supremum on the entire grid at most $e^{O_{d,\xi}(T)}$. Reflect the first axis to order the start positions as in Lemma~\ref{lem:covers} when testing a cover. For a binary entry or dimension test one directly obtains a moment of modulus at least $\gamma$ on the support of the difference whenever the first differing entry has modulus one.
+
+For a cover test with first discrepancy at $h$, take $\phi(l)=U_L(l/n)^2$ as in Lemma~\ref{lem:gaptest}, now with $L=\lceil C_\gamma\sqrt n\rceil$ large enough to have tail sum at most $\gamma/8$. The aggregated difference $v^\phi$ has no earlier nonzero entries, modulus at least $1-\gamma/8$ at $h$, and is bounded by $1+\gamma/8$ everywhere. A peak on its support gives
+\[
+ \left|\sum_{x,l}P(x)\phi(l)v(x,l)\right|
+       \ge 1-\gamma/8-(1+\gamma/8)(1-\gamma)\ge\gamma/2 .
+\]
+The test is a polynomial in the first-axis ordered endpoints $x_1,y_1$ and the other $d-1$ levels since $l=y_1-x_1-1$. Its extra degree $O_\gamma(\sqrt n)$ is $o(T)$ and its supremum on these tuples is at most $e^{O_{d,\xi}(T)}$.
+
+For ordinary cards apply the product version of Corollary~\ref{cor:inverse}, with $r_i=1$ except that a tested pair uses $r_1=2$. Each group has degree at most $k-r_i$ for large $n$. For principal cards, split the $d$ or $d+1$ raw levels into weak order types as in Corollary~\ref{cor:k}. On each type with $r$ distinct levels the observation operator is exactly $\card_{n,k}^{(r)}$ on the increasing tuple of these levels. Identifying equal variables preserves the total-degree bound, which is at most $k-d-1$. Sum the estimate of Corollary~\ref{cor:inverse} over the bounded number of types. In both cases all dimensional factors and suprema together cost at most $e^{O_{d,\xi}(T)}$, proving the claimed separation.
+
+Finally consider the graph family of $m^d$ labels with $m=\lfloor n/(d+1)\rfloor$. At most $k^d$ rank means in either model can vary. Each becomes an integer between zero and $\bin nk^d$ after multiplying by the number of masks of its model. The log number of joint data vectors is at most $2k^d\log(1+\bin nk^d)$, smaller than $m^d\log2$ in the stated range for small $c_d$. Smaller card means are obtained by further uniform restriction.
+
+For the fractional assertion replace labels by numbers in $[0,1]$, meaning averages under a distribution on the graph family with those label marginals. Every varying rank depends linearly on these marginals. Its coefficients as functions of the label positions are polynomials of total degree at most $dk$. For ordinary cards this follows from \eqref{eq:matched}, using the affine substitution for a matched start. For principal cards the disjoint blocks fix a single strict order type of the endpoints and the other levels. The gap weights in Corollary~\ref{cor:k} have degree at most $k$ after the same substitution, or the event is impossible. For sufficiently small $c'_d$, Theorem~\ref{thm:grid} on $[m]^d$ and Remark~\ref{rmk:fractional} apply to the joint data. Fix the other labels at zero and use one half on the resulting dense set. Both values of each of its individual labels occur among fractional alternatives with exactly the same data.
+\end{proof}
+
+\begin{theorem}[Failure over every larger field]\label{thm:field}
+For $d\ge3$, $n\ge3$ and $|F|>2$, there are thin modules at interleaving distance $1/2$ whose generalized ranks agree on every connected induced subposet of every card, including the entire grid. In odd characteristic, and also in characteristic zero, such examples arise in reduced degree-zero homology of filtered graphs.
+\end{theorem}
+\begin{proof}
+A single six-cycle as in~\cite[Section 7]{deletions} distinguishes trivial from nontrivial holonomy by its full generalized rank. To hide even this distinction, use two six-cycles with one common edge and set the map on their common edge to zero.
+
+Use coordinates starting at zero in $\{0,1,2\}^3$. For $a=e_1,e_2$ take the three lower vertices $a+e_i$ and three upper vertices $a+e_i+e_j$ with $i<j$. The incident covers form a hexagon for each $a$. The two hexagons share exactly the lower vertex $e_1+e_2$ and the upper vertex $e_1+e_2+e_3$, with the cover between them. Removing that edge from both hexagons leaves a ten-cycle. Give its vertices dimension one, all other vertices dimension zero. Give the ten cycle edges scalar one except for one edge of scalar $\lambda\in F^\times$. Give all remaining proper arrows zero, in particular the shared cover. This defines a functor since the two occupied levels have respective coordinate sums two and three.
+
+If an induced subposet omits a cycle vertex, the nonzero proper arrows form a forest and all their scalars can be normalized to one. If it contains every cycle vertex, it also contains the zero cover between the shared vertices. On a connected poset this forces the canonical limit-to-colimit map to vanish. Restriction to a card keeps the induced order, so all the asserted ranks agree. The product of the ten scalars around the cycle, with inverses on backwards edges, is $\lambda$ in a suitable orientation and is invariant under basis changes. Distinct choices give nonisomorphic modules. All maps through one unit vanish, and integer corners rule out delay below $1/2$. The construction extends to larger grids and extra coordinates by zero. The restriction to induced orders matters. A test allowed to omit the shared relation while keeping its endpoints could read the cycle.
+
+For the geometric assertion take $\lambda=1,-1$. At each occupied lower vertex create two isolated graph vertices, with the graph empty at earlier grades. At each occupied upper vertex create a new pair of vertices. For each incident lower pair join its two vertices to the new pair by the identity matching for scalar one, the reversed matching for scalar minus one, and two edges to the same first upper vertex for scalar zero. The result has exactly two components. Their difference gives the basis of reduced $H_0$ and the prescribed map from every incident lower grade. At every other grade of sum three and at every grade of higher sum add a private hub joined to every vertex born at a strictly smaller comparable grade. These graphs are connected there. Each edge enters at the later endpoint grade. Thus taking the induced graph on vertices born by each grade implements the diagram. To extend to extra axes, use the construction where the additional levels are minimal and add such a connecting hub at every grade off that slice. Over fields of characteristic two the signs agree, so the graph argument asserts no realization of a non-prime scalar in that case.
+\end{proof}
+
+
+
+\begin{corollary}[Thin homology and the characteristic]\label{cor:char}
+Fix $d\ge2$ and a reduced homology degree $j\ge0$. For thin modules arising as $\widetilde H_j$ of finite simplicial filtrations, the positive precision results of Theorems~\ref{thm:thin} and~\ref{thm:effective} hold over any field when $d=2$, and over every field of characteristic two for arbitrary $d$. They are sharp on this class. For $d\ge3$ in all other characteristics, exact generalized ranks on all induced subposets may fail even on the full grid. For $j\ge1$ both kinds of example can be realized by flag complexes obtained by thresholding $d$ metrics simultaneously.
+\end{corollary}
+\begin{proof}
+Over characteristic two the simplicial chain complex is extended from $\F_2$. Tensoring vector spaces with a field extension is exact, hence homology and the arrows are obtained by scalar extension. Thinness descends and the ranks agree. For any finite induced subposet the limit and colimit are given by kernels and cokernels on finite direct sums, so the generalized ranks agree as well. Thus the $\F_2$ positive result applies. This explains why the algebraic obstruction of Theorem~\ref{thm:field} over larger fields of characteristic two does not obstruct recovery on this topological class.
+
+For sharpness start with the graphs above, taking clique complexes if desired since this leaves components unchanged. Suspend $j$ times by successive simplicial joins with a discrete pair of vertices, adding the pairs at the minimum grid grade. This preserves the description by vertex grades on a fixed flag complex. The reduced suspension isomorphism in homology follows naturally from the two cones by Mayer--Vietoris. It identifies the resulting degree $j$ with the original reduced degree zero. Where the original graph is empty, the resulting degree $j$ is zero as required.
+
+For $j\ge1$ take all final vertices at every grade and assign $d$ metrics as follows. On a final edge with first grade $a\in[n]^d$, give its endpoints distance $1+(a_i-1)/n$ in metric $i$. Distinct nonadjacent vertices have distance two in every metric, and the diagonal is zero. The triangle inequalities follow since the off-diagonal values lie in $[1,2]$. At grade $x$, take all edges satisfying every threshold $1+(x_i-1)/n$ in the corresponding metric, then take the clique complex. The only extra simplices relative to the vertex filtration are isolated vertices. The inclusions thus give natural isomorphisms in positive homological degrees. Interleaving distances here use the original unit grid indices.
+\end{proof}
+
+\begin{proposition}[Error before averaging]\label{prop:noise}
+Suppose each card shape is supplied and the diagram of that card, after reindexing and flooring, is replaced by a pointwise finite-dimensional $\R^d$-module at interleaving distance strictly less than $1/4$. One fixed operation on each noisy card before averaging recovers all exact rank data. At closed radius $1/4$ an adversary can hide the entire graph family even from an observer receiving all the perturbed cards.
+\end{proposition}
+\begin{proof}
+For a noisy module $Y$ take at integer grades $u$ in the card the diagram
+\[
+                   \im\big(Y(u+\one/4)\longrightarrow Y(u+3\one/4)\big).
+\]
+Let $X$ be the exact floored card and choose a $\delta$-interleaving with $\delta<1/4$. The displayed arrow factors as
+\[
+   Y(u+\one/4)\longrightarrow X(u+(1/4+\delta)\one)
+        \longrightarrow X(u+(3/4-\delta)\one)
+        \longrightarrow Y(u+3\one/4)
+\]
+by naturality and the return relation. The middle arrow is the identity on $X(u)$. The first map is onto because it can be preceded by the comparison from $X(u+(1/4-\delta)\one)$, giving the identity on $X(u)$. The last is injective by the other return through $X(u+(3/4+\delta)\one)$. These identifications commute with arrows in $u$, giving a natural isomorphism.
+
+For sharpness use the centre construction of~\cite[Section 7]{deletions}. Every exact graph card $X$ is killed by a shift of one. Put $C_X(t)=\im(X(t-\one/4)\to X(t+\one/4))$. Structure maps onto images and inclusion in the target give a $1/4$-interleaving between $X$ and $C_X$. Every map of $C_X$ through $1/2$ is zero since on representatives it traverses one unit in $X$. For a given shape, take the finite direct sum of $C_X$ over all possible graph cards of this shape. Each interleaving extends by zero on all other summands, so this is a common centre. The shape distribution is independent of the labels. The positive assertion uses the image operation before taking ranks. Raw ranks of unprocessed noisy diagrams need not agree.
+\end{proof}
+
+\subsection{Recovering the bits without finding the direction}\label{sec:decoder}
+
+\begin{proposition}[A fractional decoder]\label{prop:decoder}
+For fixed $d$, the separated binary tables in Theorem~\ref{thm:means} and the dimensions and covers in Theorem~\ref{thm:thin} can be recovered from sufficiently precise means by polynomially many linear feasibility problems of polynomial size. The explicit thresholds in Theorem~\ref{thm:effective} suffice for the fixed-card tests. Rational data and rational channel parameters suffice for rational arithmetic.
+\end{proposition}
+\begin{proof}
+For the cover problem use one variable in $[0,1]$ per input pair along that axis, including the unknown gapped entries. For the other cases take a variable per free cell. In all cases the observation equations are linear with nonnegative coefficients of row sums at most one. For fixed cards their rational coefficients follow by counting choices in the gaps between prescribed levels, using a common ordered union for principal cards. Incompatible orders have weight zero. For Bernoulli masks use binomial counts in each gap. These tables have polynomial dimensions and coefficient bit lengths for fixed $d$.
+
+Let $s$ be a positive lower bound for the corresponding fractional separation, including any known prefactors. Choose a dyadic $0<\zeta\le1/4$ with $2\zeta<s$, and suppose each observation error is at most $\zeta/4$. Test feasibility to residual at most $\zeta$ with previously certified target bits substituted. In the cover problem also substitute each gapped entry whose entire path of covers has already been certified, using their product. Then test both possible bits separately for each unset target position. Some position has only one feasible bit. Indeed take the first unset target in the good order furnished by the separation proof. A candidate fixing its bit incorrectly has first target discrepancy of magnitude one. In the cover problem every earlier gapped entry was substituted because the order decreases along the ray. Hence Lemma~\ref{lem:covers} applies even if the remaining gapped variables are fractional. The observed discrepancy from the truth would be at most $5\zeta/4$, a contradiction. True bits always remain feasible. Thus any certified bit can be fixed, without computing the order. Repeating requires at most twice the square of the number of target bits in tests.
+
+For an explicit alternative using the rational procedure of OpenAI~\cite[Lemma 5.2, pp.~23--25]{uniform}, eliminate fixed variables and substitute $(1+m_i)/2$ for each free variable. Use sign moments through order two with the source parameter $D=1$, including the constant moment one. The nonconstant coefficient norm of each affine inequality is at most $1/2$ in $\ell^1$. For a true branch mix the true signs with the uniform law on all free signs at weight $\zeta/8$. This gives moment matrix at least $(\zeta/8)I$ and residual at most $\zeta/4+\zeta/8$, leaving the required slack $\zeta/2$. Every returned solution is feasible. Failure of one branch at a position therefore certifies the other, and the first unset target still forces progress. With $r$ free variables the matrix size is $G=r+1$ and the number of nonconstant moments is $r+\bin r2$. The source gives a deterministic bit bound polynomial in the system size, encoding lengths and $1/\zeta$. Its full-string reconstruction theorem uses additional statistics. This application needs only the stated feasibility lemma.
+\end{proof}
+
+With independent samples, estimating the polynomially many necessary means to accuracy $\zeta/4$ with fixed confidence costs $O_d(\zeta^{-2}\log n)$ samples by Hoeffding's inequality. This is one implementation of the upper bound. Equal or very close mean vectors give no corresponding raw-sample lower bound. In particular the higher-order tests in~\cite{zztrace,uniform,deletions} use different information.
+
+
+\section{A direct separation from complete decks}\label{sec:full}
+
+Here we give an independent polynomial proof for complete decks. It uses the aperiodic block idea of Zhong and Zhang~\cite[Section 3]{zztracepre}, including their reduction by exposed slices. The new steps are a signed polynomial test for separated occurrences and a low-degree penalty for every omitted level. The argument avoids the analytic reconstruction theorem in the companion draft~\cite{deletions}. That draft gives a stronger proposed $O_d(\sqrt n(\log n)^{3d/2})$ upper bound for complete array decks by higher-order statistics.
+
+\begin{theorem}[Complete window tables]\label{thm:full}
+Fix $d$ and positive integers $b_1,\ldots,b_d$. A table assigns a bit to each choice of an increasing $b_i$-tuple in each axis of $[n]^d$. A card records all table entries on the selected levels, with the orders retained. The multiset of ordinary cards of side $k\ge C_{d,b} n^{2/3}$ determines every entry whose tuples are consecutive on all axes. The same holds for principal cards with a changed constant. The entries on gapped tuples can be arbitrary.
+\end{theorem}
+
+For all $b_i=1$ this proves an absolute exponent $2/3$ for both complete decks in Problem~1 of~\cite[p.~22]{zzpre}. In the field regimes of Theorem~\ref{thm:thin} and Corollary~\ref{cor:char} it gives the same complete-card bound for thin modules. Apply it to dimensions and to same-axis pair ranks with $b_i=2$ on that axis and one on the others. The resulting cover ranks suffice by Section~\ref{sec:persist}. When $d\ge3$, Theorem~\ref{thm:effective} shows that even the two mean rank tables together lose information at this same scale, already on the matched graphs. Thus the difference between complete cards and their means is present for actual persistent homology.
+
+\begin{lemma}[A signed test on separated points]\label{lem:separate}
+Fix $r\ge1$, $1\le s\le n$. Let $D$ on a subset of $[n]^r$ take values in $\{0,\pm1\}$, not identically zero. Suppose equal nonzero signs occur only at mutual sup distances greater than $s$. There is a real polynomial $P$ of total degree $O_r(n/s)$ with $\|P\|_{\infty,[n]^r}\le C_r$ and $\left|\sum_x P(x)D(x)\right|\ge c_r/n$.
+\end{lemma}
+\begin{proof}
+Let $J=r+2$, $m$ a positive integer and $u=m/n$. At a chosen point $h$ use
+\[
+             G_h(x)=\prod_{i=1}^r
+                 U_m\left(\frac{(x_i-h_i)^2}{4n^2}\right)^J,
+\]
+with $U_m$ from Theorem~\ref{thm:random}. On the continuous box, for $R=\|x-h\|_\infty$,
+\[
+ |G_h(x)|\le C_r(1+uR)^{-2J},\qquad
+ \|\nabla G_h(x)\|_\infty\le C_r u(1+uR)^{-2J+2}.
+\]
+Indeed the polynomial $U_m(t^2)$ is bounded by one on $[-1,1]$ and has degree at most $2m$. Its derivative on $[-1/2,1/2]$ is $O(m)$ by the angular derivative bound in Theorem~\ref{thm:random}. Differentiating loses at most one factor of the decaying power. Thus $u(x_j-h_j)G_h(x)$ is uniformly bounded and its gradient is at most $C_r u(1+uR)^{-2J+3}$.
+
+Choose a sufficiently large $A=A_r$, then $\tau=1/(100A)$. Match opposite signs at distance less than $\tau s$. These form disjoint pairs by separation. If there is an unmatched point $h$, choose $m=\lceil Bn/(\tau s)\rceil$. The sum of $|G_h|$ on other points is less than $1/2$ for large fixed $B=B_r$. Indeed the shell $j\tau s\le R<(j+1)\tau s$ contains $O_r((j+1)^r)$ points by packing each sign separately, and the decay gives a summable bound tending to zero with $B$.
+
+If every point is paired, choose a longest pair $(h,h')$ of length $a$ and a coordinate $j$ attaining this length. Use $m=\lceil A n/s\rceil$ and $P=u(x_j-h_j)G_h(x)$. Since $ua\le (A+1)\tau$, the chosen pair contributes at least $c_r ua$ in modulus, by the small-argument bound on $U_m$. Every other pair has its same-sign-as-$h$ endpoint at distance $R>s$. The joining segment remains at distance at least $R/2$ from $h$. The gradient bound makes the pair contribution at most $C_r ua(1+uR)^{-2J+3}$. Summing in shells of width $s$ as before gives less than $c_r ua/2$ for sufficiently large $A$. This choice precedes the choice of $\tau$ since the lower bound for the main pair is uniform when $ua\le1/50$. Now $ua\ge1/n$, and the degree in either construction is $O_r(n/s)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:full}]
+Assume two tables have different consecutive arrays $X,Y$, on axes of lengths $n-b_i+1$. We may take $n$ sufficiently large. Put $s=\lfloor n^{1/3}\rfloor$ and $l=4s+1$. We explain the reduction to an exposed slice to specify exactly which separation is required.
+
+\paragraph{Reduction and block choice.}
+In the current difference set find the least distance to any coordinate boundary among its nonzero entries. If it is below $l$, permute and reverse axes so this occurs on the last remaining axis at its lower end. Fix that coordinate at the first level $\lambda_i$ giving a difference, and continue on the slice. These operations are legitimate on ordinary cards by applying the same changes to the ordered output, also reversing tuple order back to increasing order. The remaining $r$ axes have all differences at least $l$ levels from their boundaries, or $r=0$. On the fixed axes, numbered in reverse order of removal, $1\le\lambda_i\le l$ and
+\begin{equation}\label{eq:slices}
+  X(x)=Y(x)\quad\text{if }x_j=\lambda_j\ (j>i),\
+             x_i<\lambda_i,\qquad i>r .
+\end{equation}
+
+For $r>0$ take the first difference $h$ in the final slice in some generic linear order with no ties. Compare the two blocks of side $l$ centred at $h$. At least one, say $W$, has no nonzero period of sup size at most $s$, where a period requires equality wherever both entries lie inside the block. Otherwise orient a period $a$ of the first and $b$ of the second towards decreasing order. The three points $h+a,h+b,h+a+b$ are earlier and inside both blocks. Using agreement there and periodicity gives
+\[
+ X_h=X_{h+a}=Y_{h+a}=Y_{h+a+b}=X_{h+a+b}
+                   =X_{h+b}=Y_{h+b}=Y_h ,
+\]
+a contradiction. The signed difference of the indicators of occurrences of $W$ at block starts in the final slice is nonzero. Occurrences with equal signs at sup distance at most $s$ would give a period by overlap in the same array. Take $P$ on block starts from Lemma~\ref{lem:separate}. When $r=0$, use the single differing bit as $W$ and $P=1$.
+
+\paragraph{A penalty for all omitted levels.}
+For each active axis prescribe $l+b_i-1$ ordered raw positions, for each fixed axis $b_i$. Within these lists read the table on every consecutive window of $b_i$ slots. This gives a block of side $l$ on the active axes and one position on each other axis. Write $F$ for the difference of its two indicators of equality with $W$. For a choice of raw lists let $x_i$ be their first positions on active axes and $y_i$ their first positions on fixed axes. Let $g$ be the sum over all lists of the numbers of missing levels between successive positions. Thus $g=0$ gives an actual consecutive block. The number of intervening gaps is at most $H=2dl$ for large $n$, and $g\le M=dn$.
+
+Use $m=\lceil 4\sqrt{M/H}\rceil$ and, for a positive integer $a$, define
+\[
+            B_a(z)=\left(\prod_{j=1}^H(1-z/j)\right)
+                                  U_m(z/M)^{aH}.
+\]
+It is one at zero, zero at integers $1,\ldots,H$, and has degree $O_a(\sqrt{MH})$. For integer $H<z\le M$ its absolute value is at most
+\[
+              \left(\frac{ez}{H}
+                          \left(\frac{H}{16z}\right)^a\right)^H
+                   \le e^{-aH}.
+\]
+This uses $\bin{z-1}{H}\le(ez/H)^H$. For $-l\le z\le0$ it is at most $e^{12aH}$. Indeed the first product is bounded by $\bin{2H}H$, while $U_m(-v)\le e^{2m\sqrt v}$ for $v\ge0$, by writing the sine with imaginary argument, and $m\sqrt{H/M}\le5$.
+
+Choose $a_i=3+13\sum_{r<j<i}a_j$ in increasing order for $i>r$, and $a_0=4+13\sum_{i>r}a_i$. These depend only on $d,r$. Consider the sum over all raw lists of
+\begin{equation}\label{eq:blocktest}
+                    F\,P(x)\,B_{a_0}(g)
+                           \prod_{i>r}B_{a_i}(y_i-\lambda_i).
+\end{equation}
+For $g=0$ and $y_i=\lambda_i$ throughout, the sum has modulus at least $c_d/n$ by construction. For $g=0$ and some wrong fixed start let $i$ be the largest wrong index. If it is too small then $F=0$ by \eqref{eq:slices} at every bit of the block. If too large, its positive-argument penalty dominates the negative-argument growth of all lower indices, giving total penalty at most $e^{-3H}$. There are at most $n^d$ starts.
+
+For $g>H$ there are at most $\bin{g+H}{H}\le(2eg/H)^H$ choices of gaps at fixed starts, by weak composition counting. Multiplying by the bound for $B_{a_0}(g)$ gives at most
+\[
+          \left(2e^2\,16^{-a_0}(H/g)^{a_0-2}\right)^H
+              \le e^{-a_0H}.
+\]
+This absorbs all fixed-axis growth even when the observed block uses arbitrary gapped values. The remaining sum over $g$ and starts costs at most $C_d M n^d e^{-3H}$. Thus the entire sum is nonzero.
+
+\paragraph{Visibility in the complete deck.}
+The weight multiplying $F$ in \eqref{eq:blocktest} is a polynomial in the ordered positions, of total degree $O_{d,b}(\sqrt{nl}+n/s)=O_{d,b}(n^{2/3})$. For each prescribed collection of output lists, the complete deck supplies the mean of the block indicator. Its difference is the tensor product of the ordered-tuple operators of Lemma~\ref{lem:sv} applied to $F$. As soon as the test degree plus the longest list size is at most $k$, Corollary~\ref{cor:inverse} shows that vanishing of all these output differences forces the weighted sum to vanish. This contradiction proves the ordinary assertion. Lemma~\ref{lem:principal} transfers it to principal cards before any axis permutations or reversals.
+\end{proof}
+
+\paragraph{Scope and checks.}
+The accompanying exact checks include all $2048$ binary words of Example~\ref{ex:n11}, ordered-tuple moments for $r=2,3,4$, inverse binomial weights and all $191$ connected induced subsets of the ten vertices in Theorem~\ref{thm:field} over $\F_3$. They also check $5400$ selections of masks and output lists for a nonlinear block statistic in Section~\ref{sec:full}. A rank-drop test in Lemma~\ref{lem:fibres} has successive squared projections $1/117,13/14,126$, with product one. These finite checks do not establish the asymptotic estimates. The results are paper arguments with no claim of formal verification, external review or priority.
+
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{be} P.~Borwein and T.~Erd\'elyi.
+\emph{Littlewood-type problems on subarcs of the unit circle}.
+\href{https://iumj.org/article/414/}{Indiana Univ. Math. J. \textbf{46} (1997), 1323--1346}.
+
+\bibitem{bl} M.~B.~Botnan and M.~Lesnick.
+\emph{An introduction to multiparameter persistence}.
+\href{https://arxiv.org/abs/2203.14289v2}{arXiv 2203.14289v2}, 2023.
+
+\bibitem{ckm} N.~Clause, W.~Kim and F.~M\'emoli.
+\emph{The generalized rank invariant, M\"obius invertibility, discriminating power, and connection to other invariants}.
+\href{https://arxiv.org/abs/2207.11591v5}{arXiv 2207.11591v5}, 2024.
+
+\bibitem{dos} A.~De, R.~O'Donnell and R.~Servedio.
+\emph{Optimal mean-based algorithms for trace reconstruction}.
+\href{https://arxiv.org/abs/1612.03148v1}{arXiv 1612.03148v1}, 2016.
+
+\bibitem{kmmp} A.~Krishnamurthy, A.~Mazumdar, A.~McGregor and S.~Pal.
+\emph{Trace reconstruction, generalized and parameterized}.
+\href{https://arxiv.org/abs/1904.09618v2}{arXiv 1904.09618v2}, 2021.
+
+\bibitem{uniform} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Uniform-quasipolynomial-time-trace-reconstruction-October-5-2026/uniform-trace-reconstruction.pdf}{\emph{Uniform quasipolynomial-time trace reconstruction}}.
+Preprint, 5 October 2026, revision \texttt{0364b3e0}, Lemma 5.2.
+
+\bibitem{deckreview} Persistent Tensor Geometry III.
+\emph{Peak degree and the journal correction}.
+Internal review of the deletion draft, DeckTwo report, 29 December 2026.
+
+\bibitem{deletions} Persistent Tensor Geometry III.
+\emph{Anonymous level deletions in persistence and array reconstruction}.
+Internal research draft, 29 December 2026.
+
+\bibitem{zzpre} W.~Zhong and X.~Zhang.
+\emph{Reconstruction of hypermatrices from subhypermatrices}.
+\href{https://arxiv.org/abs/2401.03906v1}{arXiv 2401.03906v1}, 8 January 2024.
+
+\bibitem{zzdeck} W.~Zhong and X.~Zhang.
+\emph{Reconstruction of hypermatrices from subhypermatrices}.
+\href{https://doi.org/10.1016/j.jcta.2024.105966}{J. Combin. Theory Ser. A \textbf{209} (2025), 105966}.
+\href{https://www.sciencedirect.com/science/article/abs/pii/S0097316524001055}{Publisher introduction and acknowledgement}.
+
+\bibitem{zztracepre} W.~Zhong and X.~Zhang.
+\emph{Trace reconstruction of matrices and hypermatrices}.
+\href{https://arxiv.org/abs/2407.11795v1}{arXiv 2407.11795v1}, 16 July 2024.
+
+\bibitem{zztrace} W.~Zhong and X.~Zhang.
+\emph{Trace reconstruction of matrices and hypermatrices}.
+\href{https://doi.org/10.1017/S0963548326100364}{Combin. Probab. Comput. \textbf{35} (2026), 356--374}.
+\end{thebibliography}
+\end{document}

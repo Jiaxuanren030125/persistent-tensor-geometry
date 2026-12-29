@@ -1,0 +1,221 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Stable tests for the merging of interleaving witnesses}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad MULTIPARAMETER PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Stable tests for the merging\\of interleaving witnesses\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\di}{d_{\rm I}}
+\newcommand{\WW}{\mathcal{W}}
+\newcommand{\SSS}{\mathcal{S}}
+\newcommand{\TTT}{\mathcal{T}}
+\newcommand{\dd}{d_{\rm test}}
+\newcommand{\dset}{d_{\rm set}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\TT}{\mathcal{T}}
+\begin{abstract}
+Two pairs of three-parameter persistence modules can have the same interleaving distance, the same number of witnesses at every delay, and the same barcode after linearizing the witness sets, even though their witness diagrams have set interleaving distance exactly $1/12$. A test for three distinct witnesses that merge detects the whole discrepancy. We construct a stable family of tests, prove an inverse bound in terms of the number of breakpoints and give a hierarchy of examples agreeing on all joint counts with at most $k$ early variables but differing on a count of order $k+1$. We identify precisely when an existing fixed-width counting theorem applies to these finite tests. The new geometric statements do not require any complexity assumption.
+\end{abstract}
+
+\section{Objects and stability}
+For a pair $M,N$ of persistence modules over a fixed finite field, let $\WW_s(M,N)$ be the set of $s$-interleavings, with negative grades assigned the empty set. For $s\ge0$ its elements are two natural maps
+\[
+                 f:M\to N[s],\qquad g:N\to M[s]
+\]
+whose two returns are the structure arrows at $2s$. Shifts in several parameters are diagonal. For $s\le t$ postcompose each map with the target structure shift by $t-s$. The return identities persist by naturality, and the transition maps compose. This gives a functor into sets. Isomorphisms at the two endpoints act by conjugating the comparisons and induce a natural bijection. For finite grid modules it has finite values and finitely many steps. One may use the finite lists of possible generator and relation grade differences and half differences as cuts.
+
+This functor is the finite-field point version of the progression studied in~\cite{Schemes}. The variety viewpoint has earlier precedents in~\cite{Meyer}. The same argument as for schemes gives
+\begin{equation}\label{eq:stab}
+  \dset(\WW(M,N),\WW(M',N'))\le \di(M,M')+\di(N,N').
+\end{equation}
+Here $\dset$ uses natural \emph{functions} with exact returns, without a linearity condition. To check the bound, choose endpoint comparisons of delays $a,b$. Prepend the comparison $M'\to M[a]$ and append the shifted comparison $N\to N'[b]$ to the forward witness, and use the reversed path on the reverse witness. This sends a witness at $s$ to one at $s+a+b$. The opposite construction in succession inserts the endpoint returns, which slide through the witness by naturality. The result is the original transition by $2(a+b)$. Taking infima proves~\eqref{eq:stab}.
+
+Raw cardinalities at a fixed delay need not be stable. For example, compare zero against a single bar $[0,2s)$ for $s>0$. There is a unique $s$-interleaving. Lengthening the bar by any positive $\epsilon$ removes that witness, yet the perturbation has cost at most $\epsilon$. Taking many short independent components can also introduce large numbers of witnesses only on small scales.
+
+\section{Tests with separated images}
+Let $\SSS$ be any set diagram on the real line. A template $A$ is a diagram of finite sets on a finite ordered list $1,\dots,m$, with arbitrary transition functions respecting composition. Take nondecreasing lists $u,v$ with $u_i\le v_i$. Define $P_{\SSS}(A;u,v)$ to be true if there is a natural family of functions
+\[
+          j_i:A_i\to\SSS(u_i),\qquad
+                       \SSS[u_i,v_i]\,j_i\text{ injective for every }i.
+\]
+The naturality uses the list $u$. Thus distinct elements at one sample must still be distinct at the specified later observation, while a template arrow may deliberately merge elements by a different sample. We allow $m=1$ and repeated sample times. The test is monotone under increasing $u$ and decreasing $v$ within the constraints: transport the family forward to the new $u$. Injectivity follows by composing to the old $v$.
+
+\begin{definition}
+Say a pair passes at $\epsilon\ge0$ if for all such data with $u_i+2\epsilon\le v_i$ one has both implications
+\[
+ P_{\SSS}(A;u,v)\quad\Longrightarrow\quad
+                 P_{\TTT}(A;u+\epsilon,v-\epsilon)
+\]
+and the implication exchanging the diagrams. Write $\dd(\SSS,\TTT)$ for the infimal passing value, with the usual infinite convention.
+\end{definition}
+
+\begin{theorem}\label{thm:inverse}
+This is an extended pseudometric with $\dd\le\dset$, hence with~\eqref{eq:stab} for witness diagrams. For two finite-valued step diagrams on the line with $b$ distinct breakpoints in the union of their two lists,
+\[
+           \dd\ \le\ \dset\ \le\ 2\max(1,b-1)\dd.
+\]
+In particular all tests together determine the isomorphism class on finite-valued finite step diagrams. With fibre cardinalities bounded by $K$ it suffices in the inverse estimate to use templates with at most $b+1$ sample times and at most $K$ elements at each.
+\end{theorem}
+\begin{proof}
+The implications compose by moving both lists inward. When the total displacement fits, both individual displacements fit in turn. Monotonicity gives upward closure, and symmetry and the triangle inequality follow. A set interleaving transports the family at the $u_i$ by its forward map. If two images agree at $v_i-\epsilon$ on the other side, transport back at that time and use the return and naturality to obtain equality at $v_i$ originally. This proves the forward implication, and the other one is symmetric.
+
+Fix $\eta>\dd$ finite. Use the common cell decomposition, with breakpoints assigned to the cell on their right. Keep all cells of length strictly greater than $2\eta$, including both unbounded tails when there is a cut. Pick an interior sample $t_i$ in each retained cell such that $[t_i-\eta,t_i+\eta]$ stays there. Take as template the first diagram at the samples. It passes in that diagram for $u=t-\eta$, $v=t+\eta$ via the constant identifications. The implication gives an injective natural map to the second diagram at $t$. Interchanging the two gives an injection in reverse. Since the fibres are finite these maps are isomorphisms. They extend by constant identification to one isomorphism on the union $J$ of the retained cells, including all arrows between those cells.
+
+Write $D=2\max(1,b-1)\eta$. Every interval $[x,x+D]$ meets $J$: at most $b-1$ bounded cells were omitted and each has length at most $2\eta$. At $x$ choose such a retained time, move to it, use the isomorphism and move on to $x+D$ in the other diagram. The resulting function is independent of the choice by naturality on $J$ and total order. For $x\le y$ the choices in the two naturality composites both lie between $x$ and $y+D$, so the maps agree. On a return the two choices lie in consecutive ordered intervals, and the comparison maps cancel by naturality. Thus $D$ is feasible. Let $\eta$ decrease to the infimum. At distance zero use a sufficiently small positive $\eta$ to retain every cell. The proof used only the specified finite templates.
+\end{proof}
+
+The linearization $\Fq[\SSS]$ has a basis for each element, and its arrow rank is the size of the image of the corresponding function. Thus its entire rank invariant records all two-time image sizes. It need not record how the individual elements within an image were obtained.
+
+\section{An equal-barcode example with exact distance}
+We use a specific realization consequence of~\cite[Theorem 3.1]{Schemes}. Work over $\F_2$, so the common unit factor has a single point. At the rational thresholds
+\[
+           1,\qquad \alpha=13/12,\qquad
+           \beta=7/6,\qquad \gamma=5/4,\qquad \lambda=3/2
+\]
+the cited construction for one morphism $X\to Y$ gives the following witness sets:
+\begin{equation}\label{eq:shape}
+   \varnothing\ \longrightarrow X\
+      \xrightarrow{\iota} Y\times D\
+      \xrightarrow{\pi}Y\
+      \xrightarrow{\kappa}C\ \longrightarrow\{*\}.
+\end{equation}
+These are steps beginning at the displayed thresholds, with all maps within a step equal to the identity. Here $D,C$ are finite affine spaces of points, $\iota,\kappa$ are injections and $\pi$ is projection. The composite $\pi\iota$ is the desired function. In particular we are using the entire progression, including the intermediate and terminal stages. The middle stage matters since an immediate transition of interleaving schemes has an affine-fibre restriction.
+
+For clarity, all functions on finite sets used below arise by the cited construction over the integers. Present each of $X,Y$ by one variable per element, each idempotent, with distinct products zero and sum one. Over $\F_2$ these are precisely the coordinate points. Represent each output by the sum of inputs with that image. Use the full list of potential terms and multiply by separate constants zero or one. The same number of formal gates can be kept for every function with the same $|X|,|Y|$. In the realization the lost-return block has a free coordinate per indicated input and ordinary product, and a free reverse matrix except for its prescribed zero entries. Fresh output gates impose the surviving output coordinates. Consequently $|D|$ is the same for all these functions, and $C$ depends only on the last block. The maps to $C$ can be identified by keeping that block fixed. The underlying two modules in each experiment are finite-grid three-parameter modules.
+
+\begin{theorem}\label{thm:merge}
+Use $|X|=4$, $|Y|=2$. For the two choices of $\pi\iota$ with fibre sizes $3,1$ and $2,2$ respectively, the resulting witness diagrams have
+\[
+          \dd(\SSS,\TTT)=\dset(\SSS,\TTT)=1/12.
+\]
+Both input pairs have interleaving distance one. All witness set cardinalities and all ranks of their linearizations at every pair of delays agree. Their linearized barcodes are identical over any field.
+\end{theorem}
+\begin{proof}
+All maps involving a single transition have the same image sizes in both diagrams. For a longer transition out of $X$ past the projection the image is all of $Y$, its injected copy or a point. Other composites plainly have the same ranks. The barcode assertion is the one-parameter classification, and first nonemptiness occurs at one.
+
+Take a two-time template with three elements merging to one. For $0\le e<1/12$ take $u=(1,\beta)$ and $v=u+2e$. The three points in the larger fibre of the first diagram remain distinct at $1+2e<\beta$, by injectivity of $\iota$. Their prescribed merge occurs by $\beta$. In the second diagram at the eroded times $1+e,\beta+e$ the actual transition is still the balanced function, so the test with three distinct inputs fails. This proves the lower bound.
+
+For the upper bound put $e=1/12$. Identify the later sets $Y,C$ and the injection $\kappa$ in both diagrams. From time one to $\beta$ send any source element first to its label in $Y$ by the map to $\beta$. If the shifted target is still in the intermediate stage, choose a fixed section of its projection to $Y$ to represent this label. If the shifted target is at or beyond $\beta$, use the ordinary transport from $Y$. At source times from $\beta$ onward use the common structure maps. At earlier empty sources take the unique maps. These choices are natural because every section projects back to its given label. On returning from a source time at least one the grade has advanced to at least $\beta$, so all choices of sections have disappeared. The returns are exactly the original transitions. This proves the claim.
+\end{proof}
+\section{A hierarchy for joint observations}
+A joint count uses finitely many variables, each ranging over the witness set at its declared time. It can impose equalities or inequalities between their images at any later common time, allowing repeated occurrences of variables. We count assignments to the declared variables only. In particular the number of natural maps of a chosen template that meet the stipulated injectivity requirements is such a count: use a variable for each element at each sample, and naturality and distinctness as tests. An early variable in~\eqref{eq:shape} is one declared in $[1,\alpha)$.
+
+\begin{theorem}\label{thm:hier}
+For every $k\ge1$ there exist two witness progressions of the form~\eqref{eq:shape} with identical joint counts whenever at most $k$ early variables occur. The number of variables in later stages and the number of equalities and inequalities are unrestricted. A count using $k+1$ early variables distinguishes them. Their distances $\dd$ and $\dset$ are both exactly $1/12$.
+\end{theorem}
+\begin{proof}
+Put $d=k+1$. For one function use fibres of sizes $j+1$ with multiplicity $\binom dj$ for even $j$ in $0,\ldots,d$. For the other use the odd $j$. The two histograms have the same total number of fibres and the same power sums through degree $k$, including the first power giving $|X|$. Indeed
+\[
+                \sum_{j=0}^d(-1)^j\binom dj (j+1)^a
+             =\begin{cases}0&a<d,\\(-1)^d d!&a=d,\end{cases}
+\]
+by finite differences. All fibres are nonempty.
+
+By inclusion-exclusion it suffices to check conjunctions of equalities. A variable at an empty stage gives count zero. Ignore equalities into the final point. At $C$ the image of an earlier-stage variable always lies in $\kappa(Y)$. A connected equality class consisting only of $C$ variables contributes $|C|$ if unconstrained by earlier variables. Any class meeting an earlier image identifies the corresponding $Y$ labels and fixes its $C$ variables once that label is chosen. At $Y$, each equality likewise identifies the projected labels. At $Y\times D$, equalities identify entire pairs. When one of the participating variables comes from $X$, the entire pair is fixed by its input. When two do, injectivity of $\iota$ identifies the two input variables. A class of pairs not fixed by an input retains one free $D$ value. Equalities already at $X$ identify the corresponding inputs. Transitive closure of these identifications is understood.
+
+Thus every remaining class of common $Y$ labels contributes a factor
+\[
+                 |D|^b\sum_{y\in Y}|\phi^{-1}(y)|^a,
+                       \qquad \phi=\pi\iota ,
+\]
+where $b$ counts its free pair coordinates and $a$ its distinct early variables after identifications. There is no test of a fixed $D$ coordinate across different labels in this observation model. In particular this formula is independent of the injection's choice of positions inside a fibre. Since $a\le k$ the factors agree. Conversely count $d$ ordered inputs, allowing repetitions, whose projections all agree at $\beta$. This gives the unequal power sums of order $d$.
+
+The largest fibre has size $d+1$ on exactly one side. Apply the same delayed injectivity test as in Theorem~\ref{thm:merge} with $d+1$ distinct inputs. The section construction there supplies the upper bound as well.
+\end{proof}
+
+The first unequal \emph{number} here and the explicit test for existence of \emph{distinct} inputs have different arities. The result is restricted to observations using the transition functions of the witness diagram. It is not a lower bound on algorithms given the defining matrices of the original modules. The full set-valued diagram already contains the information.
+
+\subsection{Exact thresholds for the single-arrow realization}
+For shape~\eqref{eq:shape} with fixed sizes of $Y,D,C$ and nonempty $Y$, the entire set diagram is determined by the histogram of the fibre sizes of $\phi=\pi\iota$. Indeed a bijection of $Y$ preserving these sizes permits arbitrary bijections between corresponding early fibres, which extend to bijections of the full $D$ fibres and then to a bijection of $C$ extending the prescribed correspondence on $Y$. Conversely a diagram isomorphism preserves the histogram.
+
+\begin{corollary}
+Any two distinct isomorphism classes on this shape with the stated sizes have both distances exactly $1/12$. If the allowed fibre sizes belong to a known list of $m\ge3$ distinct nonnegative integers, the sharp worst-case number of early variables in the family of joint counts needed for recovery is $m-1$. For the lower bound the common ambient cardinalities may be taken sufficiently large.
+\end{corollary}
+\begin{proof}
+For the lower distance bound use the full arrow $X\to Y$ as a template at $1,\beta$ and observe both samples $2e$ later, $e<1/12$. They are still injective after this transport: the early set has not yet projected, and $Y$ has entered at most the injective $C$ stage. If the two implications held we would have finite arrow embeddings in both directions at the eroded samples. They give an isomorphism by equality of the two cardinalities on each side. The earlier section-based upper bound works for all distributions, including ones with empty fibres.
+
+For a known support list $t_1,\ldots,t_m$, the power sums of orders zero through $m-1$ give an invertible Vandermonde system over $\Q$ for the integer multiplicities. Here order zero counts all $Y$ labels. For necessity let
+\[
+                      c_i=1\Big/\prod_{j\ne i}(t_i-t_j).
+\]
+By taking the highest coefficient in Lagrange interpolation of the monomials of degrees $0,\ldots,m-1$, the sums $\sum_i c_i t_i^j$ vanish for $j<m-1$ and equal one at $j=m-1$. Clear denominators and separate the positive and negative parts into two multiplicity lists. They have the same number of targets and inputs. One may add the same multiplicities on both sides. By the joint-count calculation these two functions agree on all tests through $m-2$ early variables, while the power sum of order $m-1$ separates them. The same circuit layout realizes both.
+\end{proof}
+
+\subsection{Why dependence on the number of changes cannot be omitted}
+For general finite-valued step diagrams the factor $2(b-1)$ in Theorem~\ref{thm:inverse} is sharp for $b\ge2$. We give a direct set example. This paragraph makes no assertion that every immediate transition is an interleaving-scheme transition.
+
+Let $k=b-1$ and $d>0$. Take a full ternary tree with levels $V_1,\ldots,V_k,V_{k+1}$ of sizes $3^k,\ldots,3,1$, with the parent maps. At times $[a+(j-1)d,a+jd)$ take $V_j$ and from $a+kd$ the root. At all earlier times than $a$ use a set of $4\cdot3^k-2$ leaves. The two diagrams differ in their maps from these leaves to $V_1$. In the first every node of $V_1$ gets four leaves except one which gets two. In the second two nodes get three leaves each and the rest get four, with the two exceptions below different children of the root. Every parent has a child under which all bottom nodes have four leaves.
+
+The set interleaving distance is $kd$. At that delay use any leaf bijection before $a$, followed by target transport, and unique maps to the terminal point afterwards. At a smaller delay the comparison on the sufficiently early leaves must be bijective. At time $a$ it sends every entire bottom fibre on the first side into one subtree below a child of the target root. Each target top fibre would consequently have even cardinality, a contradiction.
+
+The delayed test distance is $d/2$. For $e<d/2$ use the whole leaf-to-top map at a sufficiently early time and at $a+(k-1)d$, observing $2e$ later. A successful reverse realization would identify the two top partitions, which is impossible. Conversely take any successful template that must preserve distinctions through at least $d$ after each sample. Regard its elements as the corresponding selected subsets. If a sample is in a short stage, use the first such sample, in $V_j$. Selected nodes there have distinct parents. In each sibling group permute the selected child, if any, to a child with a full four-leaf allocation below it in the target. Extend to a tree isomorphism on levels $1,\ldots,k+1$. All earlier selected leaves lie below those selected nodes by naturality. They can be assigned injectively to leaves of the corresponding full subtrees. All tests at the original times are preserved. If no sample lies in a short stage, the selected prefix leaves form nested subsets. When some prefix requires observation beyond $a$, the last prefix sample does as well and its selected leaves have distinct $V_1$ parents. Send them to one leaf each below the corresponding target parents, which all have positive allocations. Otherwise use any leaf bijection. Terminal samples impose only the unique maps. This proves the same assertions in both directions. Moving the endpoints of the observation windows inward proves passage at $d/2$.
+
+\section{A positive use of the fixed-width counting theorem}
+We give the algorithmic conclusion for an explicit finite observation model. The mathematical status of the complexity input matters. The time hypothesis normally abbreviated ETH asserts a positive exponential rate for $3$-SAT in its number of variables. The pinned public source~\cite{OAI} states a deterministic, exact counting theorem for every \emph{fixed} clause width. Its formalization scope~\cite{Scope} records a weaker quantitative exponent and polynomial visited tape space on the specified encoding. We quote these as external results. In particular no positive-rate ETH lower bound is assumed in this collection. No polynomial-time conclusion for arbitrary NP problems follows from these time bounds.
+
+\begin{proposition}[Local finite observations]\label{prop:count}
+Fix a finite field, a bound $r$ on fibre dimensions, a fixed number of parameters and a fixed joint test as above. Use explicitly listed matrices on finite product grids with rational cuts, zero below the lower boundary and constant upper tails, and fix rational sample delays. Let $B$ be the total number of cells used for the comparison maps on their common refinements by the original cuts and the singly translated cuts, summed over the declared witness variables. Set $B_*=B+20$. With the paper-level input~\cite[Theorem 1.1]{OAI} the count of assignments to the test is available in deterministic bit time
+\[
+            \operatorname{poly}(L)\,
+                      2^{O(B_*/\sqrt{\log B_*})},
+\]
+with polynomial space. Here $L$ is the expanded input bit length. Constants depend on the fixed parameters. Using only the bound of the cited formalization gives the exponent $O(B_*(\log\log B_*)^2/\sqrt{\log B_*})$.
+\end{proposition}
+\begin{proof}
+Choose one record per component of each of the two comparison maps on each common-refinement cell. There is exactly one legal bit string per matrix over the fixed field. Comparable grades in one cell give identical matrices by naturality, and two grades there have a common upper bound in the cell. Naturality on adjacent cells suffices. Check returns using the additional cuts translated by twice the corresponding delay. A return reads the original component and the opposite component at the shifted grade. Where a comparison never exists because of an empty negative delay stage, return zero if a variable is required at that stage.
+
+Equalities of images at a later delay are also pointwise checks. Use the common refinement of the two lists of component cells with the cuts translated by the test time, postcomposing with the known structure arrows. The cell count of each joint refinement is at most a constant times $B$ because the number of translated copies and parameter dimension are fixed and each component grid already uses all original cuts. A disequality of two whole images asks for at least one discrepancy in this list. Compute its Boolean value by a sequence of binary disjunctions of the local discrepancy bits. All auxiliary bits are uniquely determined by the records. Local simultaneous equality, matrix multiplication, field membership and these disjunctions each have fixed finite truth tables at the stated bounds. Forbid each illegal row by one clause. This gives bounded width and $O(B_*)$ variables and clauses. Unused codewords are explicitly forbidden. To use the fixed-density statement when the active list is much smaller, include one dummy variable fixed to zero per cell. This padding creates no additional assignments.
+
+A satisfying record specifies the natural transformations themselves, without a choice of lifts to nonunique generator expressions. Conversely each tuple counted by the test gives a unique assignment. Apply the fixed-density clause of the cited theorem, or the comparator bound after canonical encoding. Matrix products along known grid arrows and all threshold comparisons take polynomial bit time. An assignment can be recovered by fixing bits successively and checking for a nonzero count.
+\end{proof}
+
+\paragraph{Limits of the transfer.}
+The proposition counts full assignments. The cardinality of a projected image counts extensions only once and is not generally this number. The proposition also fixes the rank bound and the joint test. It gives no such time conclusion for an arbitrary unbounded-rank presentation or a supremum over all templates, and no claim that it improves every grid-specific algorithm. For example sparse instances with small separators may already admit faster direct dynamic programs. The stable object introduced above is the collection of delayed tests, rather than the numerical cardinality at a single grade. Its stability uses the two return equations and is independent of the counting method.
+
+\begin{thebibliography}{9}\small
+\bibitem{Meyer} O. Acharya, S. Li, D. Meyer and J. Noory, \href{https://arxiv.org/abs/2010.13199}{Tracking the variety of interleavings}.
+\bibitem{Schemes} PTG second round, \emph{Interleaving schemes, marked curves and arithmetic specialization}, Section 3, especially the intermediate and terminal blocks.
+\bibitem{OAI} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf}{The Exponential Time Hypothesis is False}, 25 October 2026 revision, Theorem 1.1 and Appendix D.
+\bibitem{Scope} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/378.md}{Family 378 formalization scope} and the \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Algorithms/SubexponentialSAT/SqrtLogSpace/Final.lean}{implementation of the final statement}. The challenge statement and the solution module serve different purposes. No local replay of this external development is claimed.
+\end{thebibliography}
+\end{document}

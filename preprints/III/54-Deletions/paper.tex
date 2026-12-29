@@ -1,0 +1,774 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Anonymous level deletions in persistence and array reconstruction}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad DELETION TRACES \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Anonymous level deletions in persistence\\and array reconstruction\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+\newcommand{\DI}{d_{\mathrm I}}
+\newcommand{\Acal}{\mathcal A}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\obs}{\mathsf T}
+\newcommand{\xpar}{\mathsf X}
+\newcommand{\budget}{\mathsf B}
+\newcommand{\coeff}{\operatorname{coeff}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\begin{abstract}
+An observer independently deletes parameter levels and keeps the order, all surviving structure maps and no original indices. On an $n$ by $n$ grid there are bipersistence modules of maximum dimension two at interleaving distance one whose restrictions to \emph{every proper product subgrid} are isomorphic. Their entire statistical experiment is one erasure with reveal probability $p^{2n}$ at level retention $p$. A different family of maximum dimension three realizes arbitrary binary matrices through joint configurations of maps. In both families adversarial errors strictly below $1/2$ in each trace preserve optimal recovery, while errors of $1/2$ can hide every label. The matrix family's traces are exactly matrix deletion traces with additional marked erasures. All generalized ranks agree in both constructions. The first pair needs restriction width at least $n-1$ to distinguish it. In the plane over a fixed finite field at fixed rational $0<p<1$ the worst-case sample cost changes from quasipolynomial at fibre dimension one to exponential at two. In higher dimensions a single cycle already gives exponential cost with one-dimensional fibres over fields of size at least three.
+
+For arbitrary binary arrays of fixed dimension $d$ we extend a one-dimensional multiscale argument to give a reconstruction algorithm using $\exp(O_{d,p}((\log n)^{3d}))$ samples and bit operations for fixed rational retention. The uniform dependence on small retention yields an upper bound $O_d(\sqrt n\,(\log n)^{3d/2})$ for both ordinary and principal hypermatrix decks. This gives an affirmative answer to Problem~1 of Zhong and Zhang in the cited preprint. The proof uses higher moments. Their separate peak-polynomial question is addressed by the lower-bound observation in the journal version.
+\end{abstract}
+
+\section{The observations and the results}
+
+A deletion trace of a $d$-dimensional array with side $n$ retains each level of each axis independently with probability $p$. It records the surviving subarray in order, including the $d$ lengths, even if one length is zero. The masks and all gap sizes are hidden. Repetitions are independent. We also allow a second, independent decision at every retained level. With probability $v$ it is visible, otherwise it is marked as erased. Its position \emph{in the trace} remains known. An entry is readable exactly when all its levels are visible. Write $\obs_{p,v}$ for this experiment, with $0<p,v\le1$. Ordinary traces have $v=1$. All bounds concern known $n$ and channel parameters, a fixed sample budget and success separately for every input.
+
+Put $q=1-p$. For $n\ge2$ let
+\begin{align}
+ \xpar &= 1+\frac{\log n}{1+\log(1/q)}\quad(q>0),
+   &\xpar&=1\quad(q=0),\nonumber\\
+ \budget_d(n,p,v)&=p^{-1}(\log n)\xpar^{3d-1}
+                  +\xpar^{2d}\log(1/v).
+ \label{eq:budget}
+\end{align}
+Logs are natural unless indicated. An equivalence of experiments means that each observation can be simulated from the other by a parameter-independent randomized rule, where the unknown parameter is the array or module. The rules may use the known channel law. Applying them independently preserves every attainable statistical guarantee at the same number of samples.
+
+\begin{theorem}[Array recovery]\label{thm:array}
+For each fixed $d\ge1$ a binary array on $[n]^d$, $[n]=\{1,\ldots,n\}$, is recoverable from $\obs_{p,v}$ with worst-case success at least $1-\delta$ using
+\[
+ \exp\!\big(O_d(\budget_d(n,p,v))\big)\log(2/\delta)
+\]
+traces for $0<\delta<1$. For rational channel parameters of total binary length $L$, a uniform algorithm takes a number of bit operations polynomial in $n+L$, this budget and the encoding length of the requested rational error. For real channel parameters the sample assertion has no bit-complexity meaning.
+\end{theorem}
+
+The proof occupies Sections~\ref{sec:pattern}--\ref{sec:algorithm}. Fixed ordinary retention gives quasipolynomial cost. For $1-p\le n^{-\eps}$ and $v\ge n^{-C}$ the cost is polynomial for fixed $d,\eps,C$ and fixed confidence. There is a complementary obstruction even when $v=1$.
+
+\begin{proposition}[Lower transfer]\label{prop:lower}
+Fix $s\in(0,1]$ and $0<c<1/(4\log 2)$. Along any sequence $n\to\infty$, $0<q<1$, $q^3\log n\to\infty$, the number of samples for worst-case success $s$ in Theorem~\ref{thm:array} is eventually at least
+\begin{equation}\label{eq:lower}
+ n^{c\log(q^3\log n)}.
+\end{equation}
+For fixed $0<p<1$ there also exist distinct arrays with one-trace total variation smaller than every fixed inverse power of $n$. Independently, with $m$ samples the worst-case success of any estimator is at most
+\begin{equation}\label{eq:unseen}
+ \left(1-\tfrac12(1-(pv)^d)^m\right)^n.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Embed a word by making an entry depend on its first index only. One ordinary word trace of retention $p$ suffices to simulate the full observation, by sampling the other lengths and all visibility flags. Apply the binary lower bounds of OpenAI~\cite[Theorems 1.1 and 1.2]{lower}, including their quantifier over all fixed positive successes. Total variation contracts under simulation. For~\eqref{eq:unseen} instead randomize the $n$ entries with all indices equal by independent fair bits, keeping every other entry fixed. Even given the masks, the unseen bits remain independent fair bits. Their missing events are independent because their sets of levels are disjoint. Averaging the optimal success $2^{-\#\text{unseen}}$ proves the bound.
+\end{proof}
+
+Algorithmic statements for perturbed modules assume pointwise finite dimensions and finite matrices in arbitrary bases for each queried restriction. Pure existence and indistinguishability statements do not require a choice of query bases. For persistence, a trace records the isomorphism class of the full diagram on the retained grid, including composites across deleted levels. The axes stay identified and ordered. Unless explicitly stated, bases have no meaning across different observations. Use the product order, extend by flooring on unit half-open cells and set the diagram to zero outside the grid box. All shifts add the same nonnegative real number to every coordinate. An $h$-interleaving consists of natural maps in both directions with shift $h$ whose shifted returns are the structure maps through $2h$. Their feasible shifts have infimum $\DI$.
+
+\begin{theorem}[Two regimes in the plane]\label{thm:plane}
+Fix $b\ge4$ and a finite field of size at least four.
+\begin{enumerate}[label=(\roman*)]
+\item On a $b$ by $b$ grid there are two modules of maximum fibre dimension two whose experiment is exactly a binary erasure with reveal probability $p^{2b}$. Even revealing the masks leaves this equivalence intact.
+\item On a $bn$ by $bn$ grid there are modules of maximum fibre dimension three indexed by \emph{all} binary $n$ by $n$ matrices. Their experiment is exactly $\obs_{a,v}$ on those matrices with
+\begin{equation}\label{eq:channel}
+ a=1-(1-p)^b,\qquad v=p^b/a.
+\end{equation}
+\end{enumerate}
+In each family distinct members have $\DI=1$. They share all generalized ranks and all restrictions of width at most three. Exact identification has the same optimal success at every sample size as estimation with $\DI<1/2$, allowing arbitrary module outputs. At $\DI\le1/2$ a common output needs no samples.
+\end{theorem}
+
+Thus for fixed $b,p$ with $0<p<1$ the second family has a superpolynomial lower bound and a quasipolynomial upper bound, both for full diagrams observed up to isomorphism. The first family, with $b$ growing, rules out such a general upper bound. Its sharp sample scale is already achieved by waiting for a complete trace. Section~\ref{sec:tiles} proves both statements and gives a linear-algebraic decoder at the strict radius. Section~\ref{sec:robust} treats losses in the observations and proves a general transition from quasipolynomial to exponential complexity when the fibre bound increases from one to two. Section~\ref{sec:decks} extracts the deck bound.
+
+\paragraph{Relation to earlier work.}
+Krishnamurthy, Mazumdar, McGregor and Pal~\cite{kmmp} study deletion of rows and columns. Zhong and Zhang~\cite[Theorem 1.1 and Section 2]{matrices} give bounds with powers $3/7$, $5/9$ and $3/5$ of the side length in the exponent, up to logarithms, for dimension two, three and fixed higher dimension. Their generating functions already include multiple axes. The one-dimensional inputs to our proof come from the uniform decoder~\cite{uniform}, following the multiscale approach of Burudgunte, Valiant and Wang~\cite{bvw}. The companion sample theorem~\cite[Theorem 1]{masks} for exactly observed symbols does not make an incompletely observed row into a known letter. In a matrix the \emph{same} column mask affects every row of a trace. Our proof keeps the column variables inside polynomials while processing the rows, then merges the column indices in one common order.
+
+For background on multiparameter modules and generalized ranks see~\cite{bl,ckm}. The use of labelled subspaces and the obstruction from long chains of identifications both have antecedents, including the internal drafts~\cite{width,lines}. The point here is the effect of losing even a single arbitrary level, the resulting exact experiment, and the distinction between joint diagrams and data that can be observed locally. We make no priority claim.
+
+\section{A configuration lost with any one level}\label{sec:tiles}
+
+Use local coordinates $0,\ldots,b-1$ on both axes. It is convenient to give the construction for a general integer $r\ge2$ with $b\ge r+2$ and a field $F$ of size at least $r+2$. Set $V=F^r$. Use the following list of $r+2$ lines, in order,
+\[
+ Fe_1,\ldots,Fe_r,\quad F(e_1+\cdots+e_r),\quad
+ F(c_1,\ldots,c_r).
+\]
+The $c_i$ are nonzero and pairwise distinct. Allow any set of $K\ge2$ distinct choices of the last projective point. In a finite field require $2\le K\le\prod_{j=2}^r(|F|-j)$, counting choices after normalizing the first coordinate. At least two choices exist by the field assumption. Each sublist of $r$ lines is independent, as follows by taking the missing one or two coordinate minors. Every ordered sublist of at most $r+1$ can therefore be carried to its counterpart by an invertible map. For $r+1$ points take the first $r$ as basis and rescale them to make the last their sum. On the other hand a linear endomorphism carrying the first $r+1$ lines into themselves is scalar, even when singular.
+
+Define $Y_c$ by the following three diagonals.
+\begin{itemize}
+\item On $x+y=b-1$ put the lines, in order, at
+\[
+ u_i=(i,b-1-i),\qquad i\in J=\{0,1\}\cup\{b-r,\ldots,b-1\}.
+\]
+\item On $x+y=b$ and $x+y=b+1$ put $V$.
+\item All other values are zero. Maps between comparable nonzero values are inclusions in $V$.
+\end{itemize}
+Here the sums refer to lattice points before flooring. The nonzero support is order convex. In particular each path from a line to the highest diagonal through a middle vertex has its prescribed composite.
+
+\begin{lemma}[Proper product restrictions]\label{lem:proper}
+All $Y_c$ are isomorphic on any product subgrid missing at least one row or column. All their restrictions of width at most $r+1$ are isomorphic, and their generalized ranks agree on every nonempty connected subposet. On the full grid every morphism $Y_c\to Y_{c'}$ for $c\ne c'$ is zero.
+\end{lemma}
+\begin{proof}
+If any labelled line is missing a single projective identification suffices. This also proves the width assertion, since points chosen from the $r+2$ different line cells form an antichain. For a connected subposet the generalized rank is the rank of the canonical map from the limit to the colimit. It vanishes when a zero value occurs. Otherwise the limit is the common intersection in $V$, and the map from the colimit to $V$ shows that intersection survives. Its dimension depends only on how many different line cells are present.
+
+It remains to delete one column without losing a line. Such a column lies between the first two and the last $r$ lines. Each side sees at most $r$ lines. A nonzero arrow crossing the missing column must span two column steps, hence start on the lowest diagonal immediately to its left and end two steps further along the same row. Thus at most one line on the left imposes a further condition on the right. Choose a linear isomorphism on the right respecting its own lines and this additional line, if present. Choose one on the left respecting its lines. Rescale one map so both restrictions to the crossing line agree as linear maps. This gives naturality for every surviving composite. The same proof for a missing row reverses the order of the two groups, and each group still has size at most $r$. Further restrictions preserve an isomorphism.
+
+On the full grid the middle vertices
+\[
+ (i,b-i),\qquad 1\le i\le b-1
+\]
+are joined consecutively through their coordinatewise maxima on the top diagonal. All these arrows are identities, forcing a common linear map on both diagonals. Every line maps into a middle vertex. The common map must be scalar by the frame condition, then zero when the last points differ. This forces zero at the lines too.
+\end{proof}
+
+\begin{proposition}[Sharp erasure experiment]\label{prop:erasure}
+The $K$-point family $Y_c$ has pairwise distance one. With $m$ samples its optimal worst-case success, either for identification or for $\DI<1/2$, is
+\begin{equation}\label{eq:erasure}
+ 1-(1-1/K)(1-p^{2b})^m .
+\end{equation}
+At the closed radius $1/2$ there is a common centre.
+\end{proposition}
+\begin{proof}
+At delay $h<1$ the forward map at integer corners is a morphism of the unshifted finite diagrams. Its vanishing for distinct choices contradicts the nonzero structure map from $u_1$ through $2h$, since $u_1+(1,1)$ is a full vertex. All structure maps through two vanish, so the zero comparison works at one.
+
+For a common centre put $V$ on the cells based at
+\[
+ u_i+\tfrac12\one,\qquad i\in J,\quad 1\le i\le b-2 ,
+\]
+and zero elsewhere, with identity maps within a cell. At shift $1/2$ map each corresponding interior line into $V$, and map each such $V$ identically to the top cell at $u_i+\one$. Take all other components zero. The line cells are minimal and the top cells maximal in the support, so these are natural. The only nonzero shift-one maps of $Y_c$ are the indicated line-to-top inclusions. Those of the centre vanish. These are exactly the returns.
+
+A trace reveals $c$ precisely if complete, an event detectable from its lengths. On failure, sample the mask conditioned on incompleteness and use any fixed label to simulate the trace, by Lemma~\ref{lem:proper}. This also simulates the mask itself. On no complete sample a uniform prior has optimal success $1/K$. Guessing uniformly attains it for each input. The open half-balls are disjoint by the triangle inequality, so assigning an estimate in such a ball its unique label transfers any success to identification. The converse returns the identified module.
+\end{proof}
+
+For $K=r=2$ and confidence $1-\delta>1/2$, the lower bound for \emph{any} class containing this pair is
+\[
+ m\ \ge\ \frac{\log(1/(2\delta))}{-\log(1-p^{2b})}\qquad (0<p<1).
+\]
+The ceiling of the same expression with numerator $\log(1/\delta)$ suffices for every module on the grid. Revealing original indices does not change this conclusion.
+
+\subsection{A whole matrix in joint maps}
+
+Partition each axis into $n$ successive blocks of length $b$. For a binary matrix $X$ put the module
+\[
+             Y_{c(X_{ij})}\oplus I
+\]
+on block pair $(i,j)$, where $c(0)$ and $c(1)$ are distinct choices and $I$ is a one-dimensional constant module on the block pair. Extend each summand by zero and take their sum, called $M_X$. All maps across block pairs vanish. The full marker $I$ is independent of the bit. Fibre dimension is at most $r+1$. The width and generalized-rank assertions pass to the sum by restriction and finite additivity. In particular, even supplying all those ranks of every trace cannot recover a bit, since for fixed masks they are independent of $X$.
+
+\begin{proposition}[Least distinguishing width]\label{prop:width}
+For any distinct $Y_c,Y_{c'}$ the minimum width of a subposet with nonisomorphic restrictions is exactly $\max(r+2,b-1)$. The same holds for two matrices differing at a block pair, with each block carrying the marker $I$ or with all markers omitted.
+\end{proposition}
+\begin{proof}
+For $b=r+2$ all the line cells are necessary and the full integer grid suffices. Now $b\ge r+3$. Write $s_i=(i,b-i)$ for the middle vertices and $t_i=(i,b+1-i)$ for the top vertices. Each $s_i$ for $2\le i\le b-r$ is necessary. Indeed delete its cell and split the remaining full vertices into those with $s$-index $<i$ or $t$-index $\le i$, and those with $s$-index $>i$ or $t$-index $>i$. No full arrow crosses this cut. A line meeting both sides must have index $i-1$ or $i$, of which at most one is in $J$. The left misses the last line and the right misses the first. Frame identification on each side and a scalar adjustment on the possible shared line give an isomorphism. This also works after any further restriction. A restriction in the plane pulls back its corner identifications under flooring.
+
+All these necessary $s_i$ cells together with the line cells $u_0,u_{b-r+1},\ldots,u_{b-1}$ are pairwise incomparable between cells, giving width at least $b-1$. For the converse use all labelled lines, $s_2,\ldots,s_{b-2}$ and $t_2,\ldots,t_{b-1}$. The full vertices form a connected identity diagram and see all the lines, so the two restrictions differ. Cover this subposet by $b-1$ chains. Take $u_0\le t_2$, the singleton $u_{b-1}$, and $s_i\le t_{i+1}$ for $2\le i\le b-2$. Prepend $u_1$ to the chain at $i=2$, and prepend $u_i$ whenever $i\ge b-r$. For the marked matrix family restriction isomorphisms sum blockwise. On the distinguishing subposet all full vertices still have one common isomorphism. It preserves the marker as the intersection of the incoming subspaces in their common space. Quotienting by the marker recovers the same distinguishing configuration.
+\end{proof}
+
+\begin{lemma}[Local decoding under interleaving error]\label{lem:decode}
+Given any module $A$ with $\DI(A,M_X)<1/2$, every entry of $X$ can be read by linear algebra using finitely many fibres and maps of $A$. This gives $\DI(M_X,M_{X'})=1$ for distinct matrices, and a common centre at the closed half-radius.
+\end{lemma}
+\begin{proof}
+Fix a block pair with bottom corner $o$, and write $u=o+u_1$. In the following formulas a scalar added to a point denotes diagonal shift. Test a candidate $Y_c$ on this pair using all morphisms on the finite grid of its integer corners
+\[
+              L\colon Y_c\longrightarrow A(\,\cdot+1/2).
+\]
+Accept the candidate when some $L$ satisfies
+\begin{equation}\label{eq:test}
+ \im\!\big(A(u+1/2\to u+3/2)L_u\big)
+ \ \not\subseteq\ \im A(o+1/2\to u+3/2).
+\end{equation}
+The morphisms form a linear space, so one need only try a basis. No interleaving witness is supplied to this test.
+
+Choose actual interleaving maps $f\colon M_X\to A[h]$ and $g\colon A\to M_X[h]$ with $h<1/2$, where brackets denote shifts. For the true label use $f$ on the $Y_c$ summand and then the structure map to shift $1/2$. Applying $g$ at $u+3/2$ takes the left image in~\eqref{eq:test} onto a nonzero line of the $Y_c$ summand by the return identity. Indeed $3/2+h<2$. The right image lands in the marker by naturality from $o+1/2+h$, where only the marker is present.
+
+For a false label compose $L$ with $g$ at the shifted corners and project to the true $Y$ summand. Since $1/2+h<1$, the result is an ordinary morphism of the finite diagrams, zero by Lemma~\ref{lem:proper}. Thus $g_{u+1/2}L_u$ lands in the marker. This marker is transported from the one at $o+1/2-h$. Applying $f$ and using naturality shows that the image of $L_u$ transported to $u+1/2+2h$ comes from $A(o+1/2)$. Further transport to $u+3/2$ proves failure of~\eqref{eq:test}.
+
+For the distance claim, at any delay $h'<1$ restrict a putative forward map $M_X\to M_{X'}[h']$ to one differing block pair and its $Y$ summand. At integer corners its projection onto $Y'$ is zero. At $u$ the image therefore lies in the marker at $u+h'$. The return sends this into the marker at $u+2h'$ by naturality from $o+h'$ since $M_X(o+2h')$ has only the marker. This contradicts the nonzero $Y$ return. The matching upper bound and common centre follow by taking the direct sums of the comparisons in Proposition~\ref{prop:erasure}, leaving every marker unchanged.
+\end{proof}
+
+\begin{proof}[Experiment in Theorem~\ref{thm:plane}(ii)]
+A level of the matrix survives when its block has at least one retained grid level, and is visible exactly when that block is complete. Independence of the elementary decisions gives~\eqref{eq:channel}. If both compressed axes are nonempty, recover each partition into surviving blocks by checking adjacent levels along that axis at any fixed retained level of the other. The arrow is nonzero inside a block because of $I$, and zero across blocks. Block lengths in the trace reveal completeness. A complete pair reveals its joint label, for example by quotienting out the image from its bottom corner and reading the frame on the two top diagonals. If an axis is empty, simulate the marks on the other by fresh independent level decisions conditional on the revealed count of elementary levels on that axis. This case has no entries.
+
+Conversely, for each marked partial block choose an independent Bernoulli subset of its $b$ levels conditioned on being nonempty and proper. For a complete block take every level. Fill the partial pairs with any fixed label before restricting. Every surviving arrow is then correct up to isomorphism by Lemma~\ref{lem:proper}. There are no cross-pair maps to impose further compatibility. These rules simulate even the shapes of empty observations. This proves the equivalence and, with Lemma~\ref{lem:decode} and Proposition~\ref{prop:erasure}, Theorem~\ref{thm:plane}.
+\end{proof}
+
+For algorithmic extraction in the empty case one can simply report zero for every nonempty product statistic below. A trace need only supply representative matrices for the structure maps in arbitrary bases. No isomorphism oracle or random real arithmetic is required.
+
+\paragraph{A joint tensor test.}
+For $r=2$ one may directly use a contraction of the incoming maps. Identify the full planes along the identity path, using inverses of the isomorphisms when going backwards. In a marked complete pair first quotient by the marker. Choose a nonzero vector $x_i$ on each of the four resulting lines in label order. For any nonzero alternating form $[\,\cdot,\cdot\,]$ on the plane the scalar
+\[
+             \frac{[x_1,x_4][x_2,x_3]}{[x_1,x_3][x_2,x_4]}
+\]
+equals $c_2/c_1$ in our coordinates. This is the classical cross ratio. All choices of generator, basis and nonzero form cancel. Each numerator or denominator is a contraction of two copies of the alternating tensor. The ratio uses the common identification across the path, which separate arrow ranks and even the generalized ranks lose.
+
+\begin{corollary}[Realization in homology]\label{cor:homology}
+Over a prime field, both experiments in Theorem~\ref{thm:plane} occur for the degree-$j$ persistent homology of finite bifiltered CW complexes for every $j\ge2$. All products of positive-degree cohomology classes vanish pointwise.
+\end{corollary}
+\begin{proof}
+In fact any finite grid diagram over the prime field admits the following realization. Start with a basepoint and give each basis element at each grade a separate $j$-sphere born at that grade. For each comparable pair $a<b$ impose at $b$ the relations equating the generators at $a$ to their prescribed images in the basis at $b$. Attach a $(j+1)$-cell per relation using integer lifts of the coefficients as degrees, realized by a pinch map to a wedge of spheres. Also include a terminal zero row and column with the corresponding relations to implement the zero extension. At a grade in the grid every earlier generator equals its prescribed image there. Conversely mapping all generators to those images respects every relation by functoriality and is inverse to the map from the generators of that grade. The isomorphisms are natural. Beyond the terminal levels all generators have been killed. Positive cohomology lives only in degrees $j,j+1$, whose positive sums exceed the dimension. The experiment observes degree $j$ homology only. No indistinguishability claim is made for the attaching maps or for extra homological degrees.
+\end{proof}
+
+\begin{corollary}[Growing block size]\label{cor:block}
+For the matrix family put $a=1-(1-p)^b$. A sufficient fixed-confidence budget has logarithm at most
+\[
+ O\!\left(a^{-1}(\log n)\xpar(n,a)^5+
+       \xpar(n,a)^4\log(a/p^b)\right),
+\]
+where $\xpar(n,a)$ denotes~\eqref{eq:budget} at retention $a$. Bound~\eqref{eq:lower} applies with deletion $(1-p)^b$, and~\eqref{eq:unseen} with $(pv)^d$ replaced by $p^{2b}$. For fixed $0<p<1$ this gives superpolynomial necessity for $b=o(\log\log n)$, polynomial sufficiency for $b=\Theta(\log n)$, and superpolynomial necessity for $b/\log n\to\infty$, at any fixed success strictly between zero and one.
+\end{corollary}
+\begin{proof}
+Apply the array bounds with~\eqref{eq:channel}. In the first regime $(1-p)^{3b}\log n\to\infty$. In the middle regime $\xpar(n,a)$ stays bounded and $\log(a/p^b)=O(\log n)$. In the last regime polynomially many traces miss even one specified pair with probability tending to one, and~\eqref{eq:unseen} makes the simultaneous success tend to zero.
+\end{proof}
+
+\section{Separation by patterns of trace positions}\label{sec:pattern}
+
+We prove the array theorem without treating random partial rows as deterministic symbols. There are two stages. For each candidate moment assignment with a wrong prefix we first find a weighted sum over small ordered patterns on the \emph{input} that separates it from the truth. We then move all parameters at once to the domain accessible by traces.
+
+Fix a true array $x$. Order its entries lexicographically, and fix a prefix ending at $\ell=(\ell_1,\ldots,\ell_d)$ that agrees with $x$ up to the last, flipped entry. Use formal bit variables $X_e$, with $X_e^2=X_e$. In the candidate functional substitute the proposed values in the prefix. For all other entries use $Y_e=2X_e-1$. For an integer $D\ge1$ a positive moment functional $E$ has $E[1]=1$, real moments $m_J=E[\prod_{e\in J}Y_e]$ through degree $2D$, and
+\begin{equation}\label{eq:moment}
+ (m_{I\triangle J})_{|I|,|J|\le D}\succeq0 .
+\end{equation}
+We extend complex linearly and write $\Delta[P]=E[P]-P(x)$ on the original polynomials. Only $E$ uses the proposed prefix. In particular $|\Delta[X_\ell]|=1$. There is no assumption that $E$ is a distribution. Every sign moment has modulus at most one by a two-by-two principal minor, splitting its index into two sets of size at most $D$. Thus every bit monomial has the same bound, by sign expansion, and
+\[
+ |\Delta[P]|\le2\|P\|_1
+\]
+where $\|P\|_1$ is the sum of absolute bit-monomial coefficients. This norm is submultiplicative after Boolean reduction. On degree at most $D$, $E[P\overline R]$ is a positive semidefinite Hermitian form. These are the moment properties of~\cite[Section 2]{uniform} in the present variable set.
+
+For a nonempty set $A\subset[n]^d$ of trace ranks let $T_A(X)$ be the channel expectation of the product of entries at those ranks \emph{before} the marked erasures. A missing rank gives zero. It is a polynomial of degree at most $|A|$ with nonnegative coefficients summing to at most one. Indeed the possible input locations for its ranks are disjoint events. We seek the following uniform bound.
+
+\begin{theorem}[Prefix separation]\label{thm:sep}
+There are constants depending only on $d$ and an integer $D_0\le C_d\xpar^{2d}$ such that for every $D\ge D_0$ and every functional as above, some nonempty $A$ with $|A|\le D_0$ satisfies
+\[
+        |\Delta[T_A]| >
+        \exp\!\left(-C_d p^{-1}(\log n)\xpar^{3d-1}\right).
+\]
+\end{theorem}
+
+Here $A$ may depend on the entire candidate assignment, including its free higher moments. The decoder will estimate every eligible rank statistic on one simultaneous event.
+
+For $j$ axes let a pattern be a nonempty $B\subset\prod_{t=1}^j[k_t]$ whose projection onto each axis is all of $[k_t]$. For each axis choose $0=i_{t,0}<i_{t,1}<\cdots<i_{t,k_t}\le n$. Use $i(B)$ for the set of entries obtained by replacing each rank by its chosen input position. Write $X_{i(B)}=\prod_{e\in i(B)}X_e$. Our input polynomials are
+\begin{equation}\label{eq:pattern}
+ P_B(Z)=\sum_i X_{i(B)}
+    \prod_{t=1}^j\prod_{l=1}^{k_t}
+                  Z_{t,l}^{\,i_{t,l}-i_{t,l-1}},
+   \qquad Z_{t,l}=\exp(-a_{t,l}+\mathrm i\theta_{t,l}),\quad a_{t,l}>0 .
+\end{equation}
+The other axes, if any, are fixed at a slice. Its height
+\[
+ H(P_B)=\prod_{t,l}(1+1/a_{t,l})
+\]
+bounds $\|P_B\|_1$ by summing geometric series over the positive gaps. For zero axes use the single bit at the specified location and height one. The gap from $0$ matters when several copies of a pattern are merged.
+
+\subsection{A labelled version of the one-dimensional step}
+
+Here we isolate the extension of~\cite[Proposition 3.1]{uniform} needed for slice polynomials. In the cited statement the letters are bits. In particular its identity for a repeated letter does not hold for arbitrary complex polynomials.
+
+Fix a sequence $\phi_1,\ldots,\phi_n$ of complex polynomials of degrees at most $P$ and coefficient norms at most one. Assume each $\phi_i$ for $i<l$ involves only correctly fixed variables, for a specified $1\le l\le n$. A label $w$ is a nonempty word in $+,-$ and $\phi_i^w$ is its product of copies of $\phi_i$ and $\overline{\phi_i}$ respectively. For $k$ labels of total length $m$, define
+\begin{align}
+ f_j&=\sum_{i_1<\cdots<i_k=j}
+     \prod_{a=1}^k \phi_{i_a}^{w_a}
+     \prod_{a=1}^{k-1} z_a^{\,i_{a+1}-i_a},
+  & H_f&=\prod_{a<k}(1+1/(-\log|z_a|)), \label{eq:feature}\\
+ S_f(s,\omega)&=\sum_{j=1}^n\Delta[f_j]e^{(-s+\mathrm i\omega)(j-l)} ,
+ && 0<|z_a|<1 .\nonumber
+\end{align}
+In particular $\|f_j\|_1\le H_f$ and $\Delta[f_j]=0$ for $j<l$.
+
+\begin{lemma}[Propagation with repeated labels]\label{lem:prop}
+There are absolute $0<\beta,\eta_0<1$ and $C_0,C_1\ge1$ with the following property. Suppose $4mP\le D$, $0<S\le4$, $0<S'\le\min(1,\eta_0S)$ and
+\begin{gather*}
+ \beta S\le s\le S,\quad |\omega|\le2.002s,\quad
+ |S_f(s,\omega)|\ge e^{-E_0},\\
+ E_0\ge C_0\big(1+m\log(2m)+\log H_f+\log(1/S')\big).
+\end{gather*}
+There is another feature $f'$ of label length at most $4m$ such that
+\begin{align*}
+ |S_{f'}(s',\omega')|&\ge e^{-7.98 E_0},&
+ \beta S'\le s'&\le S',\qquad |\omega'|\le2.002s',\\
+ H_{f'}&\le H_f^4(1+1/(\beta S'))^3 .
+\end{align*}
+Each resulting gap parameter is a nonempty product using at most one old parameter per copy among at most four copies, allowing conjugation, and at most one new factor $e^{-a+\mathrm i\theta}$ with $a\ge\beta S'$ and $|\theta|\le C_1 S$.
+\end{lemma}
+
+\begin{proof}
+We give the details of the change in alphabet and specify the analytic inputs. Write $E_0=E_\star$, $b_0=\beta S'$ and $\sigma=K_0\sqrt{E_\star}/S'$ with the absolute constants of~\cite[Sections 3.1--3.4]{uniform}. Form
+\[
+ A(t)=\sum_{j=1}^n f_j
+   \exp\!\left(-\frac{(j-l)^2}{2\sigma^2}+\mathrm it(j-l)\right),
+ \qquad B(t)=A(t)(x).
+\]
+The scalar Gaussian estimate~\cite[(3.7)--(3.10)]{uniform} applies to the sequence $\Delta[f_j]$. Its required bounds are zero for $j<l$, modulus at most $2H_f$ otherwise, and the assumed damped signal. Indeed its polynomial in $z$ has coefficients $\Delta[f_j]\exp(-(j-l)^2/(2\sigma^2))$ at powers $j-l\ge0$. Gaussian tilting produces a radius $e^{-s_1}$ with $|s_1/s-1|\le10^{-4}$ and value of modulus at least $e^{-E_\star}/2$ at angle $\omega$. The tail bound there depends only on $H_f,\sigma,s$ and the vanishing of negative powers. The Poisson bound at this point yields
+\[
+ \int_{\R}\Lambda(t)\frac{s_1\,dt}{\pi(s_1^2+(t-\omega)^2)}
+       \le1.001E_\star,\qquad
+ \Lambda(t)=\log\frac{U}{|\Delta[A(t)]|},\qquad
+ U=C H_f(1+\sigma).
+\]
+Here $C$ is large enough for $\Lambda\ge0$ and $|B|\le U$. We can take $\log U$ arbitrarily small compared with $E_\star$ by increasing $C_0$ after fixing $K_0,\beta,\eta_0$.
+
+As $|\omega|\le2.003s_1$, the Cauchy matching estimate~\cite[Lemma 3.3]{uniform} supplies a $\lambda$ with $|\lambda|\le2s_1$ and $\Lambda(\lambda)\le2.40E_\star$. For each $|y|\le2s_1$ it supplies $t-t'=y$ with $|t|,|t'|\le C S$ and $\Lambda(t)+\Lambda(t')\le2.74E_\star$. Call a product of one to four $A(t)$ or conjugate factors at such bounded frequencies balanced when its signed frequency sum has magnitude at most $b_0$.
+
+Suppose every balanced product has discrepancy below $\epsilon_0=e^{-7.94E_\star}$. Applying positivity to $A(t)$ and $1$ and using the bound on $|A(t)|^2$ gives
+\[
+      |\Delta[A(t)]|\le 2|B(t)|+\sqrt{\epsilon_0}.
+\]
+Hence $|B(\lambda)|\ge e^{-2.41E_\star}$ and for each selected pair $|B(t)B(t')|\ge e^{-2.75E_\star}$. For the latter, each discrepancy exceeds $e^{-2.74E_\star}$ up to the factor $U\ge1$, and their product is at least $e^{-2.74E_\star}$. Divide the segment from $0$ to $\lambda$ into $J\le C(1+S/b_0)$ steps of length at most $b_0$, taking $J\ge1$. At the endpoints use $1,A(\lambda)/B(\lambda)$ and at each internal point $y$ use
+\[
+       \frac{A(t)\overline{A(t')}}{B(t)\overline{B(t')}} .
+\]
+These vectors have degree at most $2mP\le D$ and evaluate to one at $x$. Their squared norms and neighbouring inner products under~\eqref{eq:moment} differ from one by at most $e^{-2.44E_\star}$ by balance and the denominator bounds. The Gram chain inequality~\cite[Lemma 3.4]{uniform} bounds the endpoint discrepancy by $2UJ^2 e^{-2.44E_\star}<e^{-2.40E_\star}$. This contradicts the choice of $\lambda$. Thus some balanced product has discrepancy at least $e^{-7.94E_\star}$.
+
+Expand that product, grouping the at most $4k$ positions by their common weak order, retaining all ties. Order its $h\le4$ endpoints $j_1\le\cdots\le j_h$. The scalar contour identity and bounds~\cite[(3.19)--(3.27)]{uniform} apply to the factor
+\[
+  \prod_{a=1}^h
+  \exp\big(-(j_a-l)^2/(2\sigma^2)+\mathrm i t_a(j_a-l)\big)
+\]
+with signs absorbed, $|t_a|\le CS$ and $|\sum_a t_a|\le b_0$. More explicitly the integral uses $u\in\R^h$, $\Omega=\sum_a(u_a+t_a)$, endpoint coefficient $-b_0-|\Omega|/2.002+\mathrm i\Omega$ at $j_h-l$, and consecutive endpoint parameters
+\[
+   \exp\!\left(-a b_0-\mathrm i\sum_{e\le a}(u_e+t_e)\right)
+                  \qquad(1\le a<h).
+\]
+The complex measure has total variation at most $e^{0.005E_\star}$ and variation at most $e^{-20E_\star}$ outside $\max|u_a|\le S'/16$. On this box the endpoint and new parameters satisfy the asserted bounds. These estimates concern only the Gaussian weights, with the count of factors bounded by four. They do not depend on the polynomials multiplying the weights.
+
+For clarity, after fixing the weak order there is exactly one assignment of the old positions per strictly increasing tuple of new positions. At a tie we \emph{concatenate} all labels, reversing signs within conjugated copies. The total length is at most $4m$, including repeated occurrences at the same position. One cannot delete a repeated $\phi_i$. The old paths and the links joining successive endpoints form a connected graph on the distinct positions. Multiply all parameters crossing each new gap. Each path crosses a gap at most once, as does the chain of endpoint links, proving the factor claim. Each gap can be assigned a distinct crossing edge. Indeed a spanning tree gives a square edge-by-gap incidence matrix with trivial kernel, since cumulative sums of a kernel vector agree at the ends of every tree edge. A nonzero determinant term gives the assignment. As dampings add, this proves the height bound, also outside the box.
+
+The integrated discrepancy is therefore a sum of at most $(4k)^{4k}$ integrals of new signals. Outside the box the modulus of each signal is at most
+$2H_f^4(1+1/b_0)^4$ by summing the outer geometric series from $j_h=l$ onward. Prefix cancellation applies to every concatenated label. Increasing $C_0$ makes the logarithms of this bound and of the number of orders at most $0.01 E_\star$ each. If every signal on the box were below $e^{-7.98 E_\star}$ the total would be at most
+$e^{-7.965 E_\star}+e^{-19.98 E_\star}<e^{-7.94 E_\star}$.
+This contradiction completes the step.
+\end{proof}
+
+\section{Processing all axes}\label{sec:axes}
+
+The scale schedule must anticipate how many copies of an earlier axis can ultimately multiply. Use
+\[
+ q_*=\max(q,1/n),\quad Q=1+\log(1/q_*),\quad
+ Y=1+(\log n)/Q,\quad A_0=Q+\log Y .
+\]
+Thus $\xpar\le Y\le2\xpar$ and $QY\le C\log n$. Set
+\[
+ \alpha=0.001,\quad \mu=7.98,\quad
+ h=\lceil\log_2Y\rceil+H,\quad R=4^h,\quad D_0=R^d.
+\]
+Here $H$ depends only on $d$. Start $S_0=4$ and put
+\begin{equation}\label{eq:scale}
+ S_j=\vartheta S_{j-1}\min(1,D_0S_{j-1}),\qquad
+ \vartheta=\eta q_*Y^{-\alpha}\qquad(1\le j\le h).
+\end{equation}
+Choose $J$ with $\alpha J\ge2d+1$, $H=J+3$ and then $\eta>0$ small depending only on $d$ with $\eta\le\min(\eta_0,e^{-1},1/4)$. Indeed
+$D_0 S_J\le 4\cdot4^{d(H+1)}Y^{2d}\vartheta^J\le1$ for sufficiently small $\eta$. Thereafter $D_0 S_j=\vartheta(D_0S_{j-1})^2$. It follows that
+\[
+ S_h\le\vartheta^{\,2^{h-J}-1}\le 1/n,\qquad
+ \log(1/S_j)\le C_d 2^j A_0.
+\]
+For the latter use $\log^+(1/S_j)\le 2\log^+(1/S_{j-1})+\log(1/\vartheta)$. All steps satisfy the scale hypotheses of Lemma~\ref{lem:prop}.
+
+Call a factor $\exp(-a+\mathrm i\theta)$ admissible here if
+\begin{equation}\label{eq:admissible}
+    a>0,\qquad a\ge\gamma\min(|\theta|,D_0\theta^2),
+      \qquad \gamma=c_d q_*Y^{-\alpha}\le1
+\end{equation}
+for a sufficiently small fixed $c_d>0$. The new factors introduced at step $j$ are admissible by $a\ge\beta S_j$, $|\theta|\le C_1 S_{j-1}$ and~\eqref{eq:scale}. The final endpoint factor $e^{-s+\mathrm i\omega}$ is also admissible by $|\omega|\le2.002s$. Complex conjugation preserves the inequality.
+
+\begin{lemma}[Processing a slice sequence]\label{lem:slice}
+Suppose the letters $\phi_i$ satisfy the assumptions preceding Lemma~\ref{lem:prop}, $RP\le D$, and $|\Delta[\phi_l]|\ge e^{-B}$ for $B\ge0$. There is a weighted sum of the form
+\[
+  \sum_{i_1<\cdots<i_k}
+        \prod_{a=1}^k\phi_{i_a}^{w_a}
+        \prod_{a=1}^k Z_a^{\,i_a-i_{a-1}},\qquad i_0=0,
+\]
+with at most $R$ letter occurrences, discrepancy at least
+$\exp(-C_d\mu^h(A_0+B))$, and log height at most $C_d R A_0$ including its prefix gap. Each $Z_a$ is a product of at most $R$ admissible factors.
+\end{lemma}
+\begin{proof}
+The initial discrepancy can be tiny relative to later ones. The polynomial $\sum_{j\ge l}\Delta[\phi_j]z^{j-l}$ has constant term $\Delta[\phi_l]$. On the circle $|z|=e^{-4}$ its maximum modulus is therefore at least $e^{-B}$. Start with the corresponding angle in $[-\pi,\pi]$, $s=4$ and the one-letter feature. This avoids any noncancellation assumption.
+
+Apply Lemma~\ref{lem:prop} successively with error exponents $C_d(A_0+B)\mu^j$ at stages $j=0,\ldots,h$. At stage $j$ the total label length is at most $4^j$ and $\log H_f\le C'_d 4^j A_0$ by summing the height recurrence using the bound on $\log(1/S_j)$. The degree requirement at each transition follows from $RP\le D$. The cost of the next transition in the hypothesis of the lemma is at most $C''_d(1+(j+1)4^j+4^jA_0+2^{j+1}A_0)$. One choice of $C_d$ suffices since $\mu>4$.
+
+At the end multiply the discrepancy by $e^{(-s+\mathrm i\omega)l}$, losing at most a factor $e$ since $s\le1/n$. This changes the endpoint weight to the uncentred one. Its parameter multiplies every inner gap and supplies the prefix gap, at extra log height at most $\log(1+1/(\beta S_h))$. The number of elementary factors in an inner gap before this multiplication starts at zero and increases from $N$ to at most $4N+1$ at each step. Thus even after multiplication it is at most $(4^h-1)/3+1\le R$. All factors satisfy~\eqref{eq:admissible}.
+\end{proof}
+
+\begin{proposition}[One common order for each axis]\label{prop:allaxes}
+For every wrong prefix and functional in Theorem~\ref{thm:sep} there exists a pattern on all $d$ axes with at most $D_0$ entries and parameters $Z^*$ such that
+\begin{align}
+ |\Delta[P_B(Z^*)]|&\ge\exp(-C_d\mu^{hd}A_0),&
+ \log H(P_B)&\le C_d D_0 A_0 . \label{eq:witness}
+\end{align}
+Every parameter is a product of at most $D_0$ admissible factors.
+\end{proposition}
+\begin{proof}
+Process the axes from last to first. After $j$ axes work on the slice fixing the first $d-j$ coordinates at their mismatch coordinates $\ell_1,\ldots,\ell_{d-j}$. We claim the bounds in~\eqref{eq:witness} with $\mu^{hj},R^j$ in place of $\mu^{hd},D_0$, with at most $R^j$ pattern entries and at most $R^j$ factors per gap. Constants may depend on $d,j$. At $j=0$ take the bit at $\ell$, of discrepancy of modulus one.
+
+At the next axis, use the same $j$-axis polynomial in every slice indexed by $i$ on axis $d-j$, dividing by its height $H_j$ to define $\phi_i$. Its degree is at most $R^j$, its norm at most one. For $i<\ell_{d-j}$ the entire slice precedes the mismatch, so all its variables are correctly fixed. At $i=\ell_{d-j}$ the discrepancy is at least $\exp(-C_{d,j}\mu^{hj} A_0)$ after enlargement of the constant, since the log height is $O_{d,j}(R^j A_0)$ and $4<\mu$. Lemma~\ref{lem:slice} applies with $RP\le R^{j+1}\le D_0$. Its discrepancy lower bound has exponent $C'_{d,j}\mu^{h(j+1)}A_0$.
+
+Expand all $m\le R$ occurrences of the normalized old pattern, conjugating the old parameters as indicated by their labels. Each occurrence uses its own increasing lists of indices on the old axes. They must now be merged. For each old axis separately, fix the relative weak order of all its named positions, consistent with strict order within each copy. There are at most $mR^j$ named positions per axis. The total number of choices of orders is at most
+\[
+          (2R^{j+1})^{jR^{j+1}}.
+\]
+Tied positions acquire the same new index on that axis. For each fixed collection of orders, one increasing tuple per old axis now specifies all original tuples uniquely. Include a common initial vertex $0$ for the prefix edge on every path. Every new gap gets the product of the parameters of the edges crossing it, at most one per occurrence. It is crossed by at least one path because all paths start at $0$. The number of elementary factors per resulting gap is at most $mR^j$. The height on all the old axes is at most $H_j^m$, since the distinct crossing-edge argument of Lemma~\ref{lem:prop} applies to these paths joined at $0$.
+
+Finally include the new axis. Each named entry now has a definite rank in every direction. Coincidences of entire entries collapse by $X_e^2=X_e$, preserving occupancy of every selected level. This leaves one ordinary pattern~\eqref{eq:pattern} of size at most $mR^j$ per order choice. No coefficients depending on the numerical gap lengths remain except the gap powers. In particular there is no independence assumption between copies of the old axes. The scalar factor $H_j^{-m}\le1$ is common. By the triangle inequality some pattern loses at most the number of order choices in discrepancy. Its logarithm is $O_d(R^{j+1}(1+\log R))=O_d(\mu^{h(j+1)} A_0)$. The new log height is bounded by $m\log H_j+C_d RA_0$. This proves the induction.
+\end{proof}
+
+\begin{example}
+Two old one-dimensional copies with selected indices $u_1<u_2$ and $v_1<v_2$ and parameters $(z_1,z_2),(w_1,w_2)$ may occur at different row ranks. The order $u_1<v_1=u_2<v_2$ gives the three column parameters $z_1w_1,z_2w_1,w_2$. The two entries sharing the middle column remain separate when their rows differ. They collapse only if their rows coincide too. In the trace that column is retained by a single decision.
+\end{example}
+
+\subsection{Moving every gap into the trace domain}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sep}]
+Take the witness of Proposition~\ref{prop:allaxes} and put $F(Z)=\Delta[P_B(Z)]$, $k=\sum_t k_t\le dD_0$. Each parameter $z=Z^*_{t,l}$ obeys
+\begin{equation}\label{eq:cayley}
+       \Re\frac{1+z}{1-z}\ge c\gamma .
+\end{equation}
+This is~\cite[Lemma 4.1]{uniform} with $N=D_0$. To see the role of the multiplicity bound, split the absolute elementary angles at $1/D_0$, with sums $U$ for the large ones and $V$ for the small ones. If $z=e^{-T+\mathrm i\theta}$, Cauchy--Schwarz gives $T\ge\gamma(U+V^2)\ge(\gamma/2)\min(1,\theta^2)$. For $T\le1$ use $(1-|z|^2)/|1-z|^2\ge c T/(T^2+\min(1,\theta^2))$, and for larger $T$ the ratio is bounded below absolutely.
+
+For trace rank lists $r$ of the same shape as $i$ in~\eqref{eq:pattern}, let $r_{t,0}=0$ and put
+\[
+ G(u)=\sum_{r}\Delta[T_{r(B)}]\prod_{t,l}u_{t,l}^{\,r_{t,l}-r_{t,l-1}-1}.
+\]
+The exact identity is
+\begin{equation}\label{eq:trace}
+         \left(\prod_{t,l} Z_{t,l}\right)G(u)=p^k F(Z),
+              \qquad Z_{t,l}=q+p u_{t,l}.
+\end{equation}
+Indeed the specified distinct levels require $k$ retentions in total. Each open gap of length $i_{t,l}-i_{t,l-1}-1$ contributes its binomial generating function and the tails contribute one. Independence holds for gaps and axes, including when several selected entries share a level. This proves the identity as a polynomial without dividing by any $Z_{t,l}$.
+
+If all discrepancies in $G$ have modulus at most $\epsilon$, then
+$|F(Z)|\le (n/p)^k\epsilon$ on $\{|Z_{t,l}-q|\le p\}$. We use the simultaneous continuation of~\cite[Section 4.4]{uniform}. Abbreviate a gap index to $a$ and write
+\[
+ w_a=\frac{1+Z^*_a}{1-Z^*_a}=\xi_a+\mathrm i\zeta_a,\quad
+ w_a(z)=(1+z)\xi_a+\mathrm i\zeta_a,\quad
+ Z_a(z)=\frac{w_a(z)-1}{w_a(z)+1}.
+\]
+On $-1/2\le\Re z\le L_*=1+q/(pc\gamma)$ these points stay in the unit disk. On the right $\Re w_a(z)\ge q/p$, equivalent to the trace disk condition. Here $1+L_*\le C_d Y^\alpha/p$. On the left
+\[
+  1-|Z_a(z)|\ \ge\ \frac{1-|Z_a^*|}{4(1+|z|)^2},
+\]
+by $1-|Z|^2=4\Re w/|w+1|^2$. Hence the bounded analytic function $F(Z(z))/(2+z)^{2k}$ has left log bound $Ck+\log 2+\log H(P_B)$ by geometric summation, and right log bound $k\log(n/p)+\log\epsilon$. At zero its log modulus is at least $-C_d\mu^{hd}A_0-2k\log 2$. The three-lines inequality with right weight $1/(2L_*+1)$ gives
+\begin{equation}\label{eq:transfer}
+ \log(1/\epsilon)
+ \le k\log(n/p)+C_d p^{-1}Y^\alpha(\mu^{hd}+D_0) A_0.
+\end{equation}
+This uses one strip regardless of the number of distinct levels or axes.
+
+Now $\mu^{hd}\le C_dY^{d\log_2\mu}$, $D_0\le C_dY^{2d}$ and $d\log_2\mu+\alpha<3d$. Thus the factor $1+\log Y$ in $A_0\le Q(1+\log Y)$ is absorbed by the strict power slack. Using $QY\le C\log n$, $\log(1/p)\le 1/p$ and $2d\le3d-1$, the right side of~\eqref{eq:transfer} is at most $C_d p^{-1}(\log n)\xpar^{3d-1}$. Taking $\epsilon$ exponentially smaller by a fixed increase of this constant proves the separation.
+\end{proof}
+
+\section{From separation to an algorithm}\label{sec:algorithm}
+
+\begin{proof}[Proof of Theorem~\ref{thm:array}]
+Choose $D\ge D_0$ of order $O_d(\xpar^{2d})$ and write $N$ for the number of nonempty subsets of $[n]^d$ of size at most $D$. Choose a dyadic $\zeta\le1/4$ so $4\zeta$ is strictly below the separation of Theorem~\ref{thm:sep} and
+\[
+ \log(1/\zeta)=O_d(p^{-1}(\log n)\xpar^{3d-1}).
+\]
+For each rank set $A$ write $k(A)$ for the sum of its projection sizes. From a marked trace compute the product of its entries if present and visible, and zero otherwise, then divide by $v^{k(A)}$. Conditional on the first deletion stage, expectation over marks gives exactly the ordinary trace statistic. The expectation is $T_A(x)$ and the second moment is at most $v^{-k(A)}\le v^{-dD}$. Weighting by the number of \emph{distinct} levels is essential.
+
+Take
+\begin{equation}\label{eq:sample}
+    m_0=\left\lceil 8192(1+N)v^{-dD}\zeta^{-2}\right\rceil .
+\end{equation}
+By Chebyshev's inequality and a union bound the simultaneous event
+\[
+        |\widehat t_A-T_A(x)|\le\zeta/16\quad\text{for every } A
+\]
+has probability at least $31/32$. This permits up to another $\zeta/16$ of error in each empirical mean. For each proposed prefix impose~\eqref{eq:moment}, $|m_J|\le1$ and
+\begin{equation}\label{eq:affine}
+       |E[T_A]-\widehat t_A|\le\zeta\qquad(1\le |A|\le D).
+\end{equation}
+A wrong one-bit extension of a correct prefix is infeasible by Theorem~\ref{thm:sep}. A correct prefix has a witness obtained by mixing the true completion with weight $\zeta/8$ on independent uniform signs for the suffix. Its moment matrix dominates $(\zeta/8)\id$ and each discrepancy in~\eqref{eq:affine} is at most $\zeta/4$, since the channel averages are in $[0,1]$.
+
+For rational data apply the deterministic feasibility procedure of~\cite[Lemma 5.2, pp.~23--26]{uniform}. In its notation, for $\ell$ moment coordinates and moment matrix size $G$, the affine inequalities must have nonconstant coefficient vectors of $\ell_1$-norm at most one. This follows by the nonnegative channel coefficients of total mass at most one, substitution of the proposed prefix and expansion of each remaining bit as half of one plus its sign. The procedure returns only exact solutions, succeeds with matrix slack $\zeta/8$ and inequality slack $\zeta/2$, and makes at most $\lceil10(1+\ell)(16G/\zeta)^2\rceil$ checks of polynomial bit cost per list and precision. The conditions just verified are sufficient. Test both extensions and append the unique accepted bit, using zero if the outcome is ambiguous. On the simultaneous event this reconstructs the true array by induction. For general real parameters one may use unrestricted feasibility tests.
+
+For the bit bound, a rank list $r$ on one axis supplied by input levels $i$ has probability
+\[
+ \prod_{l=1}^{k_t}
+ \bin{i_l-i_{l-1}-1}{r_l-r_{l-1}-1}
+ p^{\,r_l-r_{l-1}}q^{\,i_l-i_{l-1}-(r_l-r_{l-1})}.
+\]
+Take zero for impossible counts, and $0^0=1$. Multiply over axes. Denominators divide the denominator of $p$ to power $dn$ before expansion. Marker correction involves powers of the rational $v$ through $dD$. Thus all input tables of~\eqref{eq:affine} have coefficient bit lengths polynomial in $n,L,D,\log m_0$ and $\log(1/\zeta)$. The lists of rank sets, supplying positions, sign expansions and moments have sizes at most $(n^d+1)^{O_d(D)}$.
+
+For explicit integer selection use
+\[
+ u=1+\lceil\log_2n\rceil,\quad w=1+\lfloor\log_2(1/q_*)\rfloor,
+ \quad y=1+\lceil u/w\rceil .
+\]
+Then $y$ is comparable to $Y$ by absolute constants. Choose $D=C'_d y^{2d}$ and $-\log_2\zeta=C''_d\lceil1/p\rceil u y^{3d-1}$ for sufficiently large fixed integers. These require only rational comparisons and integer operations. In particular the constants can be fixed for each $d$, independently of $p,v,n$. Formula~\eqref{eq:sample}, all list sizes and the iteration cap are at most $\exp(O_d(\budget_d))$ because $D\log n=O_d(\budget_d)$. With independent batches and majority of the complete outputs, $O(\log(2/\delta))$ repetitions suffice by the binomial tail bound. Every loop is bounded on every well-formed stream.
+\end{proof}
+
+The argument can also recover arrays over any known fixed finite alphabet by running the binary decoder on the bits of an injective symbol code and adjusting the error by a union bound. This uses the same traces for each bit plane.
+
+\section{What small decks determine}\label{sec:decks}
+
+For an array of side $n$ let its $k$-deck be the multiset of subarrays obtained by choosing $k$ levels on every axis, independently of the other choices and in inherited order. Its principal $k$-deck makes the same choice of levels on all axes. Denote the minimum universally determining sizes by $\kappa_d(n)$ and $\kappa_d^{\rm p}(n)$ respectively. These are the definitions in~\cite[Section 2]{decks}.
+
+\begin{theorem}[Ordinary and principal decks]\label{thm:decks}
+For fixed $d\ge1$ and binary arrays,
+\[
+   \kappa_d(n),\ \kappa_d^{\rm p}(n)
+        \ \le\ C_d\sqrt n\,(\log n)^{3d/2}\qquad(n\ge2).
+\]
+In particular Problem~1 in~\cite[Section 7, p.~22]{decks} holds with any one fixed exponent strictly between $1/2$ and $1$, for example $3/5$, and constants allowed to depend on $d$.
+\end{theorem}
+\begin{proof}
+Let $k=\lceil K_d\sqrt n\,(\log n)^{3d/2}\rceil$, first taking $n$ large enough that $dk\le n$. From a uniform member of the ordinary $k$-deck one can generate a uniform rectangular subarray of any specified side lengths at most $k$ by further independent uniform restrictions. Each original subset of a given length lies in the same number of $k$-subsets. Consequently if two $k$-decks agree, their ordinary trace laws conditional on all lengths at most $k$ agree for every retention $0<p<1$.
+
+Take $p=k/(2n)$. The probability of some length greater than $k$ is at most $d e^{-k/6}$, since each length is binomial of mean $k/2$. By Theorem~\ref{thm:array} at $v=1$ and $\delta=1/4$, there is a decoder with
+\[
+                  m\le \exp\big(C'_d n(\log n)^{3d}/k\big)
+\]
+samples. Under equal decks the total variation between the two $m$-sample laws is at most $md e^{-k/6}$ by coupling. Choosing $K_d$ sufficiently large makes this strictly less than $1/2$. But for distinct arrays the event of decoding the first has probability at least $3/4$ under that array and at most $1/4$ under the other. This proves injectivity.
+
+A principal $dk$-deck determines the ordinary $k$-deck in distribution, hence as a multiset of known cardinality. Indeed take independent uniform $k$-subsets of $[n]$ on the $d$ axes and record only the size $s$ of their union and their relative membership pattern on that ordered union. Conditional on this record the union is uniform among $s$-subsets, since every such union supports exactly one tuple with that pattern. Draw the record independently, take a uniform principal $dk$-card, restrict it to a uniform common $s$-subset, then apply the recorded pattern. This simulates a uniform ordinary $k$-card without recovering the original indices. Smaller $n$ are covered by enlarging the constant and using the full deck.
+\end{proof}
+
+The previously cited bound $O_d(n^{d/(d+1)})$ in~\cite{decks} approaches a linear exponent. The new argument uses the full multiset with multiplicities. It does not show that the sum of its members determines the array at this size, and it does not rely on the stronger peak condition in Problem~2 in~\cite{decks}. The \href{https://www.sciencedirect.com/science/article/abs/pii/S0097316524001055}{journal version}, after Theorem~1.2, gives a degree lower bound that already excludes a uniform exponent below one for that condition and credits Carla Groenland for the observation. The constants here are not uniform in growing dimension.
+
+\section{Stability losses and limits of the model}\label{sec:robust}
+
+\begin{lemma}[Recovering an exact compressed grid]\label{lem:snap}
+Suppose the shape of the compressed grid is supplied and its unit-cell diagram $N$ is replaced by any $A$ with $\DI(A,N)<1/4$. At the grid corners $z$ form
+\[
+          B_z=\im A(z+1/4\to z+3/4),
+\]
+with maps induced by the commuting squares. Then $B$ is isomorphic to $N$ on the grid. This radius cannot be increased for all diagrams.
+\end{lemma}
+\begin{proof}
+Use $f\colon N\to A[h]$, $g\colon A\to N[h]$ with $h<1/4$. At $z+3/4-h$, $f$ maps a copy of $N_z$ injectively to $A(z+3/4)$ since its return is inside the same cell. Its image lies in $B_z$ by naturality from $z+1/4-h$, also in that cell. Conversely the map defining $B_z$ factors by the return through $N(z+1/4+h)$ and then through $f$ at $z+3/4-h$, since $2h\le1/2$. These identifications are natural at all the corners. For sharpness the single unit square and zero have distance $1/2$. The interval module on the concentric half-side square lies within $1/4$ of each, using the common shift of endpoints for the former and zero maps for the latter.
+\end{proof}
+
+\begin{theorem}[Sharp observation radius in both experiments]\label{thm:sharpobs}
+Suppose a trace of either family in Theorem~\ref{thm:plane} is replaced by an arbitrary module $A$ with the true compressed shape supplied and $\DI(A,N)<1/2$, where $N$ is the clean compressed diagram. The perturbations may depend on all samples. At every fixed budget the optimal worst-case success against these perturbations is the clean one. The algorithmic upper bounds are unchanged apart from the cost of linear algebra on the queried data. At the closed error $1/2$ the adversary can make the observations input-independent. For a binary matrix the resulting optimal success at exact identification or output error strictly below $1/2$ is $2^{-n^2}$.
+\end{theorem}
+\begin{proof}
+For $Y_c$ use the trace lengths to detect a complete sample. On that sample the test of Lemma~\ref{lem:decode} without the marker gives the true label. The forward image under the wrong label would have to vanish after transport, whereas the true image survives. Incomplete samples can be simulated conditionally on failure as in Proposition~\ref{prop:erasure}.
+
+For the matrix family first read all diagonal adjacency tests. For integer corners $u$ and $w\ge u+\one$ in the compressed grid,
+\begin{equation}\label{eq:diagonal}
+  \rk A(u+1/2\to w+1/2)=\rk N(u\to w).
+\end{equation}
+Indeed if $h<1/2$ is a feasible comparison delay, factoring the structure maps through the interleaving sandwiches the left side between the ranks of $N$ with endpoints shifted outwards and inwards from these two centres by $h$. Both ranks on $N$ are the same by flooring. The inward endpoints are comparable because $2h<1$.
+
+Take $w=u+\one$. The test is nonzero exactly when the consecutive levels of \emph{both} axes lie within their respective blocks, by the marker and the zero maps across block pairs. Thus the Boolean array of tests is the outer product of the two same-block adjacency lists. If there is a nonzero test, projecting its support onto the two axes recovers both lists. The lengths of the resulting runs give all marks. For each pair of complete runs apply Lemma~\ref{lem:decode} on its $b$ by $b$ grid. That proof uses only the local corners and the indicated shifted images inside the complete block. The nearby partial blocks do not affect it.
+
+If the Boolean array is empty or identically zero, one axis has no block with two surviving levels. In particular no entry is visible. More generally the event of no visible pair can always be recognized, and it is independent of the input. In this event one may simulate the entire marked trace conditional on no visible pair, or set all nonempty product statistics to zero for the efficient decoder. Otherwise the procedure recovers the marked trace itself. This is a simulation even for dependent perturbations because the event and all retained outputs are functions of the clean masks and array alone, and any conditional resampling can use fresh independent randomness. Zero perturbation proves the opposite minimax inequality.
+
+At the closed radius, for each fixed mask use the common centre of Proposition~\ref{prop:erasure} in every complete block pair, with the marker unchanged when present. Use a fixed representative in every incomplete pair, possible by Lemma~\ref{lem:proper}. The sum is within the closed half-radius, and its law is independent of the labels. Uniform guessing is then optimal by the disjoint open half-balls.
+\end{proof}
+
+\begin{corollary}[Additional losses]\label{cor:robust}
+In the matrix family at~\eqref{eq:channel}, allow the observation perturbations of Theorem~\ref{thm:sharpobs}. For one batch~\eqref{eq:sample} even if an adversary additionally replaces a fraction at most $v^{2D}\zeta/16$ of the traces, success is at least $31/32$. Alternatively if each trace can violate the error promise with probability at most $\rho$, the unmodified $m$-sample guarantee $1-\delta$ becomes at least $1-\delta-m\rho$, without an independence assumption on the failures. A sum of successive output errors strictly below $1/2$ still permits exact decoding.
+\end{corollary}
+\begin{proof}
+Clip each computed rank statistic to $[0,v^{-2D}]$, assigning zero to malformed data. The additional adversarial change is at most $\zeta/16$ in each average, as allowed in Theorem~\ref{thm:array}. The alternative follows by a union bound. The output statement uses Lemma~\ref{lem:decode} and the triangle inequality.
+\end{proof}
+
+\subsection{The antidiagonal word and its exact channel}
+
+There is a related example of dimension two with a smaller jointly informative restriction. Use coordinates $0,\ldots,n+2$ on each axis, a plane $V$ with axes $L_0,L_1$, and a word $w_1,\ldots,w_n$. Set $w_0=0,w_{n+1}=1$. Below $x+y=n+1$ use zero. At $s_i=(i,n+1-i)$ put $L_{w_i}$ and above use $V$, with inclusions. Retain levels $0,n+1,n+2$ on both axes deterministically and every other level independently with probability $p$.
+
+\begin{proposition}[What the unmatched levels reveal]\label{prop:word}
+The full observation is equivalent to the one-dimensional experiment
+\[
+  \obs_{a,v},\qquad a=2p-p^2,\qquad v=p^2/a .
+\]
+All ordinary ranks agree across the word family, while a single fixed anchor and a two-source test in a common target read each visible bit. For $n=2$, $0<p<1$, this channel is strictly more informative than ordinary retention $p^2$ and strictly less informative than ordinary retention $a$. Distinct words have distance one.
+\end{proposition}
+\begin{proof}
+List surviving payload columns in increasing order, and payload rows in \emph{decreasing} order. At their intersection over indices $i,j$, the dimensions $0,1,2$ mean $i<j$, $i=j$, $i>j$, respectively. These comparisons determine the merged list, including every tie. A tie is a visible symbol. Its image and the zero anchor's image in the final plane span dimension one for zero, two for one. Equivalently the generalized rank on that fork is one or zero. All separate arrows have ranks independent of the letters.
+
+In the reverse simulation, a retained marked erasure means that precisely one of its column or reversed row survived. Assign the two possibilities with equal probability, independently. A visible symbol supplies both. The merged order gives all intersection dimensions and visible lines, hence a representative of the entire diagram with the fixed boundary. Dropping marked erasures gives ordinary retention $t=p^2$, while erasing retained letters independently reduces ordinary retention $a$ to the marked channel.
+
+For $01$ versus $10$, total variations under ordinary retention $t$, the marked channel and ordinary retention $a$ are respectively
+\[
+                 t^2,\qquad a^2(1-(1-v)^2),\qquad a^2.
+\]
+A single retained level is equiprobable in the two positions. Given two retained levels, a single visible symbol already distinguishes the words. The middle value is strictly intermediate, proving strictness in the experiment order.
+
+At delay less than one the map at the common point $(n+1,n+1)$ is invertible by the return through the padding. Naturality from all integer corners $s_i$ forces it to preserve the two anchor axes and match the payload lines. This requires identical words. At one, use the ambient identity on every nonzero source that still has a nonzero target, and zero otherwise. The shifted target, when present, is full. These maps are natural with the common outer cutoff and satisfy both returns.
+\end{proof}
+
+Thus the upper rate~\eqref{eq:budget} and lower rate~\eqref{eq:lower} use the same first deletion probability $(1-p)^2$ for this example. In particular, keeping unmatched levels can be used in the upper bound. Treating only double survivors as a complete sufficient statistic would discard information. With original indices supplied, $m$ samples miss some letter with probability at most $n(1-p^2)^m$, so the unlabelled lower transfer would fail.
+
+\subsection{Coherent bases and local observables}
+
+\begin{proposition}[Tied copies of the level masks]\label{prop:copies}
+On a square grid of side $n$, suppose a fixed finite-alphabet table is indexed by $k$ row levels and $k$ column levels, with repetitions allowed. Assume every trace supplies its restriction to the retained levels on all $2k$ arguments. For fixed $k$ and fixed rational $0<p<1$ the entire table is recoverable in quasipolynomial samples and time, apart from the cost of evaluating its entries. This includes diagrams of bounded fibre dimension over a fixed finite field if the supplied bases are consistent across traces.
+\end{proposition}
+\begin{proof}
+For each real axis make $k$ virtual copies. Put $u=p/k$. Since $1-(1-u)^k\le p$, at each retained level we may choose a subset of copies assigning to each \emph{nonempty} subset $S$ probability
+\[
+                      u^{|S|}(1-u)^{k-|S|}/p
+\]
+and assigning the residue to the empty set. A deleted level contributes the empty set. Unconditionally the copy decisions are independent Bernoulli $u$ across all levels and axes. Their inherited orders and the known table entries supply an ordinary $2k$-dimensional array trace. Apply Theorem~\ref{thm:array}. To bound random-bit cost, approximate the finite assignment probabilities by dyadic thresholds to total variation at most $\delta/(4nm)$ per choice over $m$ samples. A union bound loses at most $\delta/2$, absorbed by running the reconstruction at failure $\delta/2$. The number of bits per choice is $O_k(\log(nm/\delta))$.
+
+For a coherently based diagram take $k=2$. At a pair of grades store both dimensions, a comparability flag and the matrix of the arrow for an ordered comparable pair. These entries determine the full module. In the unbased model one can instead tabulate the isomorphism classes on all product subgrids of side at most $k$, ordered by their indices. For fixed field, dimensions and $k$ this alphabet is finite and computable. Recovering that table need not recover the diagram, as Lemma~\ref{lem:proper} proves for every fixed $k$.
+\end{proof}
+
+
+\subsection{Recovering local tests without observing adjacency}\label{sec:window}
+
+The independent copy argument uses $2k$ axes even when only consecutive windows are of interest. For local observables the exponent can be kept at that of the original dimension. The following statement allows arbitrary values on gapped windows.
+
+\begin{theorem}[Consecutive windows]\label{thm:window}
+Fix $d,b\ge1$. On each axis take $n+b-1$ levels, $n\ge2$. A raw table assigns a bit to each choice of an increasing $b$-tuple on every axis. A deletion trace at retention $p$ provides the entire restriction of this table to surviving levels. The $[n]^d$ array of bits on \emph{consecutive} windows is recoverable with the bounds of Theorem~\ref{thm:array} at $v=1$, with constants depending on $d,b$. The cost of extracting the restricted table is additional.
+\end{theorem}
+\begin{proof}
+Use the same moment variables for the consecutive-window array as in Section~\ref{sec:algorithm}. For each pattern $B$ with $|B|\le D$, split the input sum~\eqref{eq:pattern} by specifying, for each axis, the truncated gaps
+\[
+        \rho_l=\min(b,i_l-i_{l-1}),\qquad l=2,\ldots,k_t ,
+\]
+suppressing the axis index. On that axis the merged list of levels of its windows has length $k'_t=b+\sum_{l\ge2}\rho_l$. The window of rank $l$ occupies $b$ consecutive slots starting at $h_l=1+\sum_{2\le j\le l}\rho_j$. A gap in the merged list is free if it is the prefix gap or if it leads into a slot $h_l$ with $\rho_l=b$. All other gaps are forced to be one. Indeed two successive windows either overlap in $b-\rho_l$ slots or are disjoint and separated by an arbitrary positive gap. This description is bijective even for a sequence of overlapping windows.
+
+For a fixed choice $\rho$ let $w$ range over all increasing merged lists on all axes with these lengths, \emph{allowing} arbitrary positive gaps. Define $y_w$ to be the product of the raw table entries using the specified slots at the ranks in $B$. If every forced gap has length one, $y_w$ is a monomial in consecutive-window bits and has a candidate expectation given by $E$. Otherwise give this product its own auxiliary candidate value in $[-1,1]$. Use separate variables for different patterns and gap specifications if needed. Write $\Delta y_w$ for candidate minus truth. In all cases $|\Delta y_w|\le2$.
+
+Let $g_a(w)$ be the merged gap lengths including prefixes, with $a$ indexing the $k'=\sum_t k'_t$ gaps. Use the polynomial
+\[
+              H_\rho(Z)=\sum_w \Delta y_w\prod_a Z_a^{g_a(w)-1}.
+\]
+At the witness in Proposition~\ref{prop:allaxes}, keep the old parameter for each free gap and set every forced parameter to zero, writing the new point as $Z^\rho$. Direct substitution gives
+\begin{equation}\label{eq:window}
+ \Delta[P_B(Z^*)]=\sum_\rho C_\rho H_\rho(Z^\rho),\qquad
+ C_\rho=\prod_{t=1}^d\left(Z^*_{t,1}
+             \prod_{l=2}^{k_t}(Z^*_{t,l})^{\rho_{t,l}}\right).
+\end{equation}
+Indeed a forced gap survives only at length one, while an old gap between disjoint windows equals $b$ plus the new gap minus one. Use $0^0=1$. There are at most $b^{dD_0}$ terms for this witness and $|C_\rho|\le1$. Some $H_\rho$ therefore has log modulus at least $-C_{d,b}\mu^{hd}A_0$ at $Z^\rho$. Its zero parameters have Cayley real part one, and the other parameters are a sublist of the original ones.
+
+The corresponding raw trace test uses a list of $k'_t$ trace ranks on each axis, evaluating the product on the same windows of slots and reporting zero if a required rank is absent. Its expectation is a nonnegative combination of the $y_w$ with total coefficient at most one. As in~\eqref{eq:trace}, the generating polynomial of these test discrepancies with rank exponents reduced by one is exactly $p^{k'}H_\rho(q+p u)$. Now $k'\le bdD_0$ for the witness. The strip estimate~\eqref{eq:transfer} still holds with constants depending on $b$. For the left boundary sum geometric series from exponent zero, using $\prod_a(1-|Z^\rho_a|)^{-1}\le H(P_B)$, with the zero coordinates contributing one. The right boundary uses $(n+b-1)^{k'}$ rank lists. This proves the same exponential separation for some raw trace test of every wrong prefix, uniformly over the auxiliary values.
+
+Use empirical means of all these tests in~\eqref{eq:affine}. Their number and the number of auxiliary variables are $(n+b)^{O_{d,b}(D)}$ at most. To count patterns, represent each by at most $D$ tuples of $d$ ranks at most $D$, omitting impossible ranks above $n$. The same coefficient and bit bounds apply. A correct prefix still has the required slack by keeping all free auxiliary values equal to their truths and mixing only the consecutive-window moments. The rational procedure of~\cite[Lemma 5.2]{uniform} extends to this extra box directly. In the full coordinate vector an affine violation still has an inward direction of norm at most one given by the negative coefficient vector. For a failing moment matrix use its original direction with zeros on all auxiliary coordinates. In either case the scalar product with the direction to a slack solution is at least $\lambda=\zeta/(16G)$, where $G$ remains the original matrix size. A step of length $\lambda$ along this vector decreases squared distance by at least $\lambda^2$. Clip to the box and round to dyadic mesh at most $\lambda^2/(100(1+\ell))$ with $\ell$ now the full coordinate count. This costs less than $\lambda^2/2$ in squared distance, so the same iteration cap with enlarged $\ell$ works. For the remaining sampling and amplification apply Theorem~\ref{thm:array} with the number of expanded raw tests in place of $N$ in the batch size.
+\end{proof}
+
+\subsection{A threshold at fibre dimension two}
+
+\begin{theorem}[Unbased plane diagrams]\label{thm:thin}
+For fixed rational $0<p<1$ and worst-case success $2/3$, reconstructing arbitrary diagrams on the $n$ by $n$ grid up to $\DI<1/2$ has the following sample bounds, over any fixed finite field.
+\begin{enumerate}[label=(\roman*)]
+ \item At maximum fibre dimension one the cost is between $n^{\Omega(\log\log n)}$ and $\exp(O_p((\log n)^6))$. The upper bound also holds for exact recovery with quasipolynomial bit cost.
+ \item At maximum fibre dimension two, or any larger bound, the cost is $\Theta_p(p^{-2n})$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For the second assertion Proposition~\ref{prop:erasure} suffices over fields of size at least four. Over the remaining fields use the same three diagonals with two-dimensional full spaces and lines at indices $0,1,2,n-1$. At the first three use the two axes and their diagonal, at the last use either axis. Their distances are one by the same scalar-map and return argument. A missing column or row with index in $\{4,\ldots,n-5\}$ separates the two ends because the only possible nonzero arrow spanning a gap of two would have to start on a line immediately before it. Use identity on the first group and a suitable invertible map on the last group. Thus the hypotheses are indistinguishable unless every one of these interior levels survives on both axes. This event has probability $p^{2(n-8)}$, giving the same order for fixed $p$. This variant need not have equal generalized ranks. The upper bound for all fields comes from waiting for a complete sample.
+
+For the first we recall the planar argument of~\cite[Section 7, counting without indecomposability]{width}. In a diagram with dimensions at most one choose temporary bases and take the undirected grid graph of the nonzero covering arrows. The product of arrow scalars around any closed walk, using inverses on backwards traversals, is one. Indeed reduce to simple cycles by splitting walks and removing backtracks. At the rightmost vertex of minimum height of a simple cycle its west and north edges form a composable pair. Both alternate edges of the unit square to the northwest are then nonzero by commutativity, and their oriented product is the same. Replace the pair by those two edges. This removes that square from the enclosed region. Any resulting simple cycles lie inside the original polygon and omit the removed open square, which is now connected to the exterior across the removed boundary. Induction on area proves the assertion. Transporting a basis along paths therefore puts every nonzero covering arrow in the form $1$. The dimension and arrow rank table determines the module and can be read in arbitrary bases. Each vertex and covering arrow occurs in a consecutive two-by-two window. From each trace one reads the finite-alphabet rank and dimension tables of all two-by-two subgrids. Apply Theorem~\ref{thm:window} with $b=d=2$ and side $n-1$, one bit at a time. This gives the upper bound, with bounded small sides handled directly. In the same way diagrams of any fixed dimension bound with coherent bases admit this exponent, using the actual covering matrices.
+
+For the lower bound use a binary word of length $n-2$ on $x+y=n-3$, one bit per lattice point. Use dimension equal to the bit there, dimension one above and zero below, with identities between comparable nonzero values. At a mismatch the nonzero source has a nonzero structure map through every shift less than two by the two padding levels. In the opposite diagram the same grade shifted by $h<1$ is zero. Thus different words have distance at least one. A word trace of retention $a=2p-p^2$ suffices to simulate the restriction. At each retained position independently choose column only, reversed row only or both with probabilities $p(1-p)/a,p(1-p)/a,p^2/a$. The order comparisons determine every other value. Sample the padding levels independently as well. Apply~\cite[Theorem 1.1]{lower} at fixed deletion $(1-p)^2$ and use the disjoint open half-balls.
+\end{proof}
+
+\subsection{What changes with a third parameter}
+
+\begin{theorem}[Thin modules on three or more axes]\label{thm:cycle}
+Let $d\ge3$ and $n\ge2$. Over a finite field $F$ there is a family on the $d$-dimensional grid of side $n$, with all nonzero fibres one-dimensional, indexed by $F^\times$. Its exact experiment is an erasure with reveal probability $p^{dn}$. Distinct members have distance $1/2$, with a common centre at radius $1/4$. Scalars of equal multiplicative order give identical generalized ranks. In particular for fixed $0<p<1$ and success $2/3$, exact recovery or recovery at $\DI<1/4$ in the full one-dimensional fibre class costs $\Theta(p^{-dn})$ when $|F|\ge3$. Over $\F_2$ the full class admits the quasipolynomial upper bound of Theorem~\ref{thm:window}.
+\end{theorem}
+\begin{proof}
+Write $N=n-1$ and take coordinate vectors $e_i$ cyclically, with $e_{d+1}=e_1$. On the diagonal of coordinate sum $N$ use the points
+\[
+ s_{i,r}=(N-r)e_i+r e_{i+1}
+ \qquad (1\le i\le d,\ 0\le r<N).
+\]
+On the next diagonal include $t_{i,r}=(N-r)e_i+(r+1)e_{i+1}$. Each $t_{i,r}$ has exactly two positive coordinates. Thus it has precisely the two indicated lower neighbours $s_{i,r},s_{i,r+1}$ with $s_{i,N}=s_{i+1,0}$. The coordinate pairs are distinct since $d\ge3$. The nonzero comparability graph is a single cycle of length $2dN$ with all arrows pointing from the lower diagonal to the upper one. This defines a grid module since the arrows are covers. Use identities except for one edge with multiplier $\lambda\in F^\times$.
+
+The cyclic product of scalars with inverses on reversed edges is $\lambda$ for a suitable orientation. It is invariant under changes of basis. Removing any coordinate level deletes a vertex of the cycle, leaving a forest, on which bases can make all scalars one. This proves the erasure description even with known masks. For a connected restriction meeting a zero grade the generalized rank vanishes. Otherwise a compatible nonzero tuple exists precisely when every closed walk has product one. Then consistently chosen bases give rank one. Every closed walk projects under flooring to a walk on the cycle, and its product is $\lambda^w$ with $w$ the signed winding number. The condition depends only on the multiplicative order, including for subposets with several points in one cell. For $|F|\ge4$ one may take a pair $\lambda\ne\lambda^{-1}$.
+
+At delay less than $1/2$ an interleaving would give an isomorphism on integer corners by the return identities inside each cell. On the other hand every structure map through one vanishes, giving distance at most $1/2$. To construct a common centre, for each module $M$ take
+\[
+              C_M(z)=\im M(z-1/4\to z+1/4)
+\]
+with the natural induced maps. The maps $M\to C_M[1/4]$ given by structure maps onto images and $C_M\to M[1/4]$ given by inclusions form a $1/4$-interleaving. Each structure map of $C_M$ through $1/2$ factors on image representatives through a structure map of $M$ through one and is zero. Hence $\bigoplus_M C_M$ is still a centre for every member, by using zero maps on the other summands.
+
+The fixed-confidence lower and upper bounds now follow as in Proposition~\ref{prop:erasure}. Over $\F_2$ every nonzero scalar is one, so consecutive windows of side two determine all covering maps and the diagram. For fixed rational retention the window theorem also gives the bit bound in this case.
+\end{proof}
+
+\paragraph{Scope.}
+The rates for unrestricted arrays still have a gap between the upper and lower exponents. The erasure experiment in Proposition~\ref{prop:erasure} has no such gap. Its sharp obstruction is to learning a joint diagram without coherent bases. The positive result for matrices keeps the same basis convention and uses the explicit structure of its blocks. No claim about identification of arbitrary diagrams from a bounded number of local invariants is needed.
+
+\paragraph{Finite checks.}
+The accompanying exact-arithmetic checks over $\F_5$ enumerate every subset of the nonzero vertices of the two-dimensional examples for $4\le b\le8$. The minimum distinguishing widths are respectively $4,4,5,6,7$. Additional small cases test the mask laws, shared-level generating identity, ordering of tied copies, merged consecutive windows and principal-card sampling. These checks do not establish the analytic or asymptotic arguments.
+
+\paragraph{Dependencies and verification.}
+The one-dimensional uniform theorem~\cite[Theorem 1.1]{uniform} alone would not justify the array result. We use the specific analytic and algorithmic inputs identified in the proofs, together with~\cite[Theorems 1.1 and 1.2]{lower} for lower bounds. The source release's \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/122.md}{formalization scope for this family} concerns the binary lower bounds. The extensions, algorithms and persistence results here are paper arguments. No local formal verification or external review is claimed.
+
+\begin{thebibliography}{99}
+\bibitem{bl} M.~B.~Botnan and M.~Lesnick.
+\emph{An introduction to multiparameter persistence}.
+\href{https://arxiv.org/abs/2203.14289v2}{arXiv 2203.14289v2}, 2023.
+
+\bibitem{bvw} A.~Burudgunte, P.~Valiant and H.~Wang.
+\emph{Quasipolynomial trace reconstruction}.
+\href{https://arxiv.org/abs/2607.04073v1}{arXiv 2607.04073v1}, 2026.
+
+\bibitem{ckm} N.~Clause, W.~Kim and F.~M\'emoli.
+\emph{The generalized rank invariant, M\"obius invertibility, discriminating power, and connection to other invariants}.
+\href{https://arxiv.org/abs/2207.11591v5}{arXiv 2207.11591v5}, 2024.
+
+\bibitem{kmmp} A.~Krishnamurthy, A.~Mazumdar, A.~McGregor and S.~Pal.
+\emph{Trace reconstruction, generalized and parameterized}.
+\href{https://arxiv.org/abs/1904.09618v2}{arXiv 1904.09618v2}, 2021.
+
+\bibitem{uniform} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Uniform-quasipolynomial-time-trace-reconstruction-October-5-2026/uniform-trace-reconstruction.pdf}{\emph{Uniform quasipolynomial-time trace reconstruction}}.
+Preprint, 5 October 2026, revision \texttt{0364b3e0}, 29 pp.
+
+\bibitem{masks} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/A-latest-anchor-induction-with-spectrally-compact-masks-for-worst-case-trace-reconstruction-October-5-2026/paper.pdf}{\emph{A latest-anchor induction with spectrally compact masks for worst-case trace reconstruction}}.
+Preprint, 5 October 2026, revision \texttt{0364b3e0}, 15 pp.
+
+\bibitem{lower} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/quantitative-lower-bounds-for-trace-reconstruction-September-24-2026/paper.pdf}{\emph{Quantitative lower bounds for trace reconstruction}}.
+Preprint, 24 September 2026, revision \texttt{0364b3e0}, 42 pp.
+
+\bibitem{width} Persistent Tensor Geometry II.
+\emph{Interleaving hardness at fixed rank and growing observation width}.
+Internal research draft 14, 29 December 2026.
+
+\bibitem{lines} Persistent Tensor Geometry II.
+\emph{How many tensor factors erase a configuration of lines?}
+Internal research draft 33, 29 December 2026.
+
+\bibitem{decks} W.~Zhong and X.~Zhang.
+\emph{Reconstruction of hypermatrices from subhypermatrices}.
+\href{https://arxiv.org/pdf/2401.03906v1}{arXiv 2401.03906v1}, 2024, Section 7, Problems 1 and 2.
+
+\bibitem{matrices} W.~Zhong and X.~Zhang.
+\emph{Trace reconstruction of matrices and hypermatrices}.
+\href{https://arxiv.org/pdf/2407.11795v1}{arXiv 2407.11795v1}, 2024.
+\href{https://doi.org/10.1017/S0963548326100364}{Combinatorics, Probability and Computing}, 2026.
+\end{thebibliography}
+\end{document}

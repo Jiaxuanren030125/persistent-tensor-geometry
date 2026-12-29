@@ -1,0 +1,551 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Exact Gromov--Hausdorff distance and bijective distortion on the line}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad METRIC GEOMETRY \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Exact Gromov--Hausdorff distance\\and bijective distortion on the line\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+\newcommand{\N}{\mathbb{N}}
+
+
+\newcommand{\gh}{d_{\mathrm{GH}}}
+\newcommand{\dis}{\operatorname{dis}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\bO}{\mathcal{O}}
+\newcommand{\Xo}{X_0}
+\newcommand{\Yo}{Y_0}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\hi}{\mathrm{hi}}
+\begin{abstract}
+We give a deterministic polynomial-time algorithm computing the Gromov--Hausdorff distance between two finite rational subsets of the real line and returning a realizing correspondence. The argument separates two Lipschitz selection problems by guessing a bounded number of extreme assignments. We also give a polynomial algorithm for the vertex metrics of finite unweighted caterpillars. On both input classes, restricting the comparison to bijections makes the exact threshold problem NP-complete. The line reduction uses distinct integers and persists even with a sublinear allowance of additional pairs in a correspondence. On the line the ordinary algorithm also accepts unlabelled Rips barcodes of pairs and diameter triples, via a sparse reconstruction up to reflection.
+\end{abstract}
+
+\section{Two optimization problems}
+For two nonempty finite metric spaces $(X,d_X)$ and $(Y,d_Y)$ a correspondence is a subset $R\subseteq X\times Y$ whose two projections are onto. Write
+\[
+  \dis R=\max_{(x,y),(x',y')\in R}
+           |d_X(x,x')-d_Y(y,y')|,\qquad
+  \gh(X,Y)=\tfrac12\min_R\dis R.
+\]
+The correspondence formula is the usual finite-space characterization of Gromov--Hausdorff distance~\cite{MVW}. When the orders coincide we also consider the minimum of $\dis R$ restricted to graphs of bijections. We measure errors in distances additively and take the maximum over pairs.
+
+\begin{theorem}\label{thm:main}
+In each of the following two classes the ordinary Gromov--Hausdorff distance and a minimizing correspondence can be computed in deterministic polynomial bit time.
+\begin{enumerate}[label={(\alph*)}]
+\item Nonempty finite sets of points on the line given by binary rational coordinates, with the Euclidean metric.
+\item Nonempty finite unweighted caterpillar trees with the shortest-path metric on their vertices. The vertices and edges are given explicitly.
+\end{enumerate}
+In both classes, deciding whether a bijection of distortion at most the given integer budget exists is NP-complete. For the line, distinct integer coordinates of polynomial magnitude suffice.
+\end{theorem}
+
+\paragraph{Questions and scope.}
+Majhi, Vitter and Wenk~\cite[pp.~2 and 36]{MVW} ask about exact complexity for Euclidean subsets and improvements on the line over the sharp factor $5/4$ obtained via Hausdorff distance under isometries. Theorem~\ref{thm:main}(a) addresses the finite rational line instance, even for different cardinalities. It leaves their estimate for the isometry-based proxy intact. Breitung, Gervens and P\"orzgen~\cite[Sections 5 and 8]{BGP} raise the exact maximum-distortion questions for bijections of line subsets and of caterpillars. Our two negative complexity results concern precisely those bijections. A caterpillar is a tree whose vertices of degree at least two form a path, allowing a singleton path and the degenerate trees of orders one and two. No points in edge interiors are included. We make no computational claim for arbitrary compact inputs presented through oracles.
+
+\paragraph{Method.}
+Fix a distortion budget $D$. On the line two pairs $(x,y)$ and $(x',y')$ are compatible exactly when
+\begin{equation}\label{eq:min}
+             \min\bigl(|(x+y)-(x'+y')|,\ |(y-x)-(y'-x')|\bigr)\le D.
+\end{equation}
+We first reduce to a bounded strip in one of these coordinates. Points in the middle of the strip are compatible with all candidates. The others admit a description by two Lipschitz functions, each on one ordered list. We show that only a constant number of scalar guesses is needed to separate the two functions. Their remaining constraints are path constraints and simultaneous range queries, which admit a polynomial state space. For caterpillars the diameter already settles all budgets at least two. The only remaining positive decision budget is one. A different finite-width calculation handles it.
+
+\section{The strip reduction for ordinary distance on the line}
+A negative budget is impossible. Budget zero is an isometry test by sorting, translation and optional reflection. For $D>0$ divide all coordinates by $D$, so compatibility in the next five sections means budget one. We may negate either coordinate, translate either list and interchange the two lists. In the resulting coordinates write $X,Y$ for the lists and
+\[
+                          d=u+v,\qquad s=v-u.
+\]
+An assignment is a pair $(u,v)\in X\times Y$. If two assignments with $d'>d$ conflict, they have $d'>d+1$ and either $s'<s-1$ or $s'>s+1$. The first case means $|u'-u|>1+|v'-v|$ and is called a horizontal conflict. The second means $|v'-v|>1+|u'-u|$ and is called a vertical conflict. These assertions follow by adding and subtracting the two inequalities.
+
+Try both orientations for a strip of width one in $s$. It suffices to test $a\le s\le a+1$ with $a$ running through values at assignments. By~\eqref{eq:min} all assignments of a strip are mutually compatible, so it suffices to test both projections. The same search covers width-one strips in $d$ by reflection.
+
+\begin{lemma}[One gap]\label{lem:gap}
+Suppose a feasible correspondence exists, $Y$ has no consecutive gap larger than one, and $X$ has at most one such gap. The strip test succeeds.
+\end{lemma}
+\begin{proof}
+Translate both minima to zero. Let $L=\max X$ and $T=\max Y$. The diameter comparison gives $|T-L|\le1$. For a strip $a\le v-u\le a+1$ take
+\[
+                     a\in[-1,0]\cap[T-L-1,T-L].
+\]
+This interval is nonempty. The intervals $[v-a-1,v-a]$ with $v\in Y$ cover $[0,L]$. The intervals $[u+a,u+a+1]$ contain both target endpoints in their union. We are done unless $X$ has one large gap. Write this gap as $(c,c+1+h)$, $h>0$, and put $C=L-c-1-h$. The only possible hole on the target side is $(z,z+h)$ where $z=c+a+1$, with allowed range
+\begin{equation}\label{eq:hole}
+  \max(c,T-C-h-1)\ \le z\ \le \min(c+1,T-C-h).
+\end{equation}
+
+Colour each target point left or right according to which side of the large gap contains its partners. No point has both colours. Choose $v_L,v_R$ paired to $0,L$, respectively. Reflect and renormalize the target if needed to arrange $v_L<v_R$, possible since $L>1$. Between them choose consecutive target points $s_0<r_0$ of colours left and right. Necessarily $r_0-s_0\ge h$. Comparing $r_0$ with $v_L$, and $s_0$ with $v_R$, gives
+\[
+         r_0\ge v_L+c+h,\qquad s_0\le v_R-C-h.
+\]
+Also $s_0\le c+1$. If the target minimum is left, compare $s_0$ with that minimum. If it is right, $v_R\le C+1$, so $s_0\le1-h$. Similarly $r_0\ge T-C-1$. If the target maximum is right compare $r_0$ with that maximum. If it is left, $v_L\ge T-c-1$ and $r_0\ge T-1+h$. Thus $[s_0,r_0-h]$ intersects~\eqref{eq:hole}. Put the open hole between these consecutive points.
+\end{proof}
+
+\begin{lemma}[Anchor normalization]\label{lem:anchor}
+If the strip test fails but a correspondence exists, one choice of orientations and anchor pairs puts the correspondence between the extreme sums
+\[
+          A=(0,0),\qquad B=(q,p),\qquad W=q+p,\qquad
+          1<W\le2,\quad q\ge p>0,\quad 0\le g=q-p\le1.
+\]
+In these coordinates all its pairs have $0\le d\le W$.
+\end{lemma}
+\begin{proof}
+Choose orientation so the range $W$ of $d$ does not exceed the range $H$ of $s$, using reflection to interchange them. Translate the two coordinates to place a pair of least $d$ at $A$ and let $B$ have greatest $d$. Interchange the axes to ensure $q\ge p$. Since the strip test failed $W>1$. Compatibility of the anchors gives $g\le1$ and $p>0$. Every allowed pair must obey
+\begin{equation}\label{eq:anchors}
+ d>1\ \Longrightarrow\ |s|\le1,\qquad
+ d<W-1\ \Longrightarrow\ |s+g|\le1.
+\end{equation}
+If $W>2$ these conditions cover the whole strip and give $-1-g\le s\le1$. Hence $W\le H\le2+g$, implying $p\le1$. If $u<0$, then $v>0$ and $s=d-2u>d$, so $d\le1$. It follows that $s\le1-g$ and $u\ge-(1-g)/2$. Likewise $v<0$ implies $d\le1$ and $v\ge-(1+g)/2\ge-1$. Reflecting through the anchor midpoint gives $u\le q+(1-g)/2$ and $v\le p+1$. Therefore $X$ has diameter at most $q+1-g=1+p\le2$, and $Y\subseteq[-1,p+1]$ contains $0,p$. Lemma~\ref{lem:gap} would imply success of a strip. Thus $W\le2$.
+\end{proof}
+
+No check of $H$ is needed by the algorithm. Enumerate the two anchors in both orientations and orders of the axes, and keep the stated inequalities. An assignment is \emph{eligible} if $0\le d\le W$ and it passes~\eqref{eq:anchors}. Require both anchors. Put $\delta=W-1\in(0,1]$. Every pair with $\delta\le d\le1$ is \emph{free}. Add all of them without further tests, since each one has $d$-separation at most one from every eligible assignment.
+\section{Exterior coordinates and the two functions}
+Write $\Xo=X\cap[0,q]$ and $\Yo=Y\cap[0,p]$. The coordinate change
+\begin{equation}\label{eq:reflect}
+                        \bar u=q-u,\qquad \bar v=p-v
+\end{equation}
+preserves compatibility, eligibility and the free region. We refer to using this change as working at the other end.
+
+\begin{lemma}\label{lem:exterior}
+For eligible pairs the following hold.
+\begin{enumerate}[label={(\roman*)}]
+\item A pair with $u\notin\Xo$ can be involved only in horizontal conflicts, and a pair with $v\notin\Yo$ only in vertical conflicts.
+\item Every eligible pair outside both coordinate intervals is free.
+\item After adding free pairs, one can cover all still-required $u<0$ by a single common partner in $\Yo$, and likewise all still-required $u>q$ by one such partner. All other nonfree assignments may be taken with $u\in\Xo$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For $u<0$ one has $d\le1$ and $s>0$. A conflict would involve a larger $d'>d+1$ and so $s'\le1$, excluding a vertical conflict. The same holds for $u=0$ if $d\le1$. For $v<0$ one has $d\le1$ and $s<0$, excluding horizontal conflicts. Reflection handles both upper ends. If $u<0$ and $v>p$ were nonfree then $d<\delta$ and $s\le1-g$. This gives $2v=d+s<\delta+1-g=2p$, impossible. Reflection covers the other mixed case. Both coordinates below their intervals or both above violate the sum range.
+
+For (iii), if the negative coordinates still needing coverage are nonempty, let $u_*$ be their minimum. Choose any partner $v_*$ of $u_*$ in a witnessing correspondence. It lies in $\Yo$ by (ii). For $u_*\le u\le0$ the assignment $(u,v_*)$ remains eligible. Its sum increases but stays at most $p\le1$, and $s\ge0$ decreases. A horizontal conflict can only occur with an assignment of greater $d$ by more than one, then of greater $u$. It would already be a conflict with $(u_*,v_*)$. Vertical conflicts are excluded by the first paragraph. Add these assignments for the required rows. Also move any previous nonfree assignment with negative first coordinate to first coordinate zero to cover its second coordinate, by the same argument applied from that assignment. Both operations may be performed sequentially. Repeat at the other end.
+\end{proof}
+
+Guess the common partner at each necessary end and denote the resulting fixed exterior-row pairs by $P$. Check eligibility and all fixed compatibilities. If $q\le1$, apply the same operation for $v$ at both ends as well. In that operation the counterpart of $p$ is $q\le1$ and the proof works with $|g|\le1$. The fixed pairs already made need no change since their second coordinates are in $\Yo$. All remaining pairs in $\Xo\times\Yo$ are mutually compatible, by the side lengths. Add those compatible with the fixed pairs and test coverage. This decides this case.
+
+Assume for the rest of the line algorithm that
+\[
+           1<q<2,\qquad 0<p<1,\qquad b=q-1,\qquad
+                  0<b\le p,\quad b+p=\delta\le1.
+\]
+Rows with $u\in[0,b)$ are low, those in $[b,1]$ central, and those in $(1,q]$ high. The reflection~\eqref{eq:reflect} exchanges low and high.
+
+\subsection{Paths certifying compatibility}
+We search for two real functions $V$ on $\Xo$ and $U$ on $\Yo$. Require each to be $1$-Lipschitz in its own variable. The basic tests on a selected assignment are
+\begin{align}
+                        v&\le V(u)\le v+1  &&(u\in\Xo),\label{eq:V}\\
+                        u&\le U(v)\le u+1  &&(v\in\Yo).\label{eq:U}
+\end{align}
+The first test prevents vertical conflicts between all pairs to which it is applied. Indeed $v-v'\le1+V(u)-V(u')\le1+|u-u'|$. The second prevents horizontal conflicts in the same way. Use both tests at the anchors, and~\eqref{eq:U} on $P$. Require~\eqref{eq:V} throughout the remaining search. For $v\notin\Yo$ drop~\eqref{eq:U} by Lemma~\ref{lem:exterior}. For central rows use instead of~\eqref{eq:U} direct horizontal compatibility with $P$, since $|u-u'|\le1$ for every $u'\in\Xo$. Keep eligibility in all cases, and continue to exempt free pairs from these tests. All selected pairs are then mutually compatible. A further safe exemption from~\eqref{eq:U} will be given in Lemma~\ref{lem:special}.
+
+For completeness, start with any feasible relation in the above form. In the following formulas use only selected nonfree assignments, including both anchors:
+\begin{align*}
+ U(v)&=\max_{(x,y):\,y\in\Yo}\{x-|v-y|\},\\
+ L(u)&=\max_{(x,y):\,x\in\Xo}\{y-|u-x|\},\\
+ T(u)&=\min_{(x,y):\,x\in\Xo}\{1+y+|u-x|\},\\
+ V(u)&=\mathrm{median}\{p,L(u),T(u)\}.
+\end{align*}
+All are $1$-Lipschitz. Compatibility gives $L\le T$ by the triangle inequality. These functions satisfy all required tests including~\eqref{eq:U} on central rows. In particular, the search can use polynomial lists of values at each argument. Include $p$ and the individual terms in the three envelopes, using all eligible pairs as possible terms. There are $O(n^2)$ values per argument for $n=|X|+|Y|$.
+
+Under reflection write $\bar V(q-u)=p+1-V(u)$ and $\bar U(p-v)=q+1-U(v)$. The tests have the identical form. Use the two excess functions
+\[
+              F(u)=(V(u)-1)_+,\qquad \bar F(q-u)=(p-V(u))_+.
+\]
+For a canonical choice from the displayed envelopes, we have
+\begin{equation}\label{eq:excess}
+    F(u)=\max\bigl(\{0\}\cup
+      \{y-1-|u-x| : (x,y)\text{ selected},\ x\in\Xo,\ y>1\}\bigr).
+\end{equation}
+The other excess is given by the reflected formula. This follows from $(V-1)_+=(L-1)_+$ and $(p-V)_+=(p-T)_+$. Reflection need not send the particular median convention to itself.
+
+Every nonfree pair has $-1\le v\le 1+p$. For $v<0$ use $d\le1$, $d<\delta$ and $2v=d+s\ge-1-g$; reflect for the other end. If $v=1+r>1$ and $u\in\Xo$, eligibility gives
+\begin{equation}\label{eq:far}
+                            r\le u\le\delta-r.
+\end{equation}
+Indeed $d>1$ so $s\le1$, and $d\le W$. The excess formula now gives $F(u)=0$ for $u\ge1$, with its reflection giving $\bar F(q-u)=0$ for $u\le b$. For $0\le u\le1$ every term in $T(u)$ is at least $1-u$ by $x+y\ge0$. We can and do impose the following unary bounds on candidate functions:
+\begin{equation}\label{eq:bounds}
+\begin{split}
+     &0\le V(u)\le1+p,\quad V(u)\ge p\ (u\le b),\quad V(u)\le1\ (u\ge1),\\
+     &V(u)\ge\min(p,1-u)\quad(0\le u\le1)
+           \quad\text{and the reflected version of this bound},\\
+     &q-p+v\le U(v)\le1+v\quad(v\in\Yo).
+\end{split}
+\end{equation}
+The first line follows from the envelopes and their excess formulas. For the reflected lower bound use $v\le W-u$ in the original lower envelope, or apply the same upper-envelope argument after reflection with the median constant now equal to one. The bounds on $U$ follow from the anchors. In particular~\eqref{eq:U} on low rows reduces to $U(v)\le1+u$, since $U(v)\ge q-p\ge b$.
+
+\section{The large exterior assignments}
+Call an assignment with $u\in\Xo$ and $v>1$ an upper exterior assignment. Repeat the entire argument for the reflected group $v<p-1$. Only uncovered coordinates require partners. We retain nonfree assignments for source coverage even if the target was already covered by a free assignment.
+
+If the upper group is empty require $F=0$ and check that all $v>1$ have free coverage. Otherwise choose the smallest and largest target values used there, and a row used at the largest:
+\[
+                 v_0=1+\sigma,\qquad v_1=1+\tau,\qquad
+                 (u_1,v_1),\qquad 0<\sigma\le\tau.
+\]
+The algorithm enumerates these guesses and imposes the tests below. By~\eqref{eq:far} every row used there belongs to
+\[
+                             I=\Xo\cap[\sigma,\delta-\sigma].
+\]
+In a feasible witness keep $(u_1,v_1)$, cover each of the group's rows using $v_0$, and place every target of the group at $u_1$. To justify these changes, decreasing a value $v>1$ to another value between $v_0$ and $v$ preserves eligibility by~\eqref{eq:far}. Such a pair has no horizontal conflict by Lemma~\ref{lem:exterior}. Its vertical discrepancy against a pair of second coordinate at most one cannot increase in the offending direction, and the range of second coordinates in the upper group is at most $p\le1$. All such changes are therefore compatible simultaneously. The same holds at the other end. Distances between the two opposite groups only decrease. This uses the freedom to cover the two projections independently.
+
+Require every $v>1$ lacking free coverage to belong to $[v_0,v_1]$ and impose its assignment at $u_1$, together with both extremal values there. Check eligibility and impose~\eqref{eq:V} on these assignments. If desired, the search may always use the least observed $v>1$ for $v_0$ and the largest required one for $v_1$, using $v_0$ for $v_1$ if none is required. Indeed one may first lower the old smallest value, and omit unused larger values after covering every old row by the new minimum. If the maximum changes take any row formerly assigned to the new required maximum, or any row in the group if there is no such requirement.
+
+Let $J\subseteq I$ be the nonempty set of rows used with $v_0$ in the compressed relation. Guess $\ell=\min J$ and $r=\max J$, requiring $\ell\le u_1\le r$ and the $v_0$ assignments at the two extremes. Put $f_0(u)=\max(0,\tau-|u-u_1|)$. Formula~\eqref{eq:excess} now has the form
+\[
+   F(u)=\max\bigl(\{f_0(u)\}\cup\{\sigma-|u-a|:a\in J\}\bigr).
+\]
+Use just the following consequences, all unary constraints:
+\begin{equation}\label{eq:unary}
+\begin{aligned}
+ F(u)&=\max(f_0(u),\sigma-|u-\ell|,\sigma-|u-r|) &&(u\notin I),\\
+ f_0(u)&\le F(u)\le\max(f_0(u),\sigma) &&(u\in I).
+\end{aligned}
+\end{equation}
+In particular, $F(u)\le v$ is a known test for $v\ge\sigma$, including inside $I$. For the empty group use $I=\varnothing$ and $F=0$. Apply~\eqref{eq:unary} separately to the reflected group. Any paths satisfying our tests will certify their own selected pairs directly. They need not be the original envelopes of the recovered assignment.
+
+\section{Separation of the two path problems}
+For each nonempty group also guess
+\[
+      m_V=\min_{u\in I}V(u),\qquad
+      m_U=\min\{U(v):v\in\Yo,\ v\ge\sigma\}.
+\]
+Use $+\infty$ for an empty minimum. These guesses range over polynomial lists. They can be enforced by pointwise inequalities and one guessed index attaining each finite minimum. In fact the tests below only use upper bounds on these minima. Guessing the value at one actual index without enforcing minimality suffices, since a correct minimum is among those guesses. Make these guesses at both ends, always using the transformed functions for the reflected constraints.
+
+For $u\in\Xo$ and $v\in\Yo$, condition~\eqref{eq:V} is precisely
+\begin{equation}\label{eq:inside}
+                F(u)\le v,\qquad \bar F(q-u)\le p-v.
+\end{equation}
+Only the pairs with $u\in I$, $v<\sigma$, called special, and their reflected counterparts can have an unknown test in~\eqref{eq:inside} after~\eqref{eq:unary}. The two exceptional regimes are disjoint, since a special pair has $d<\delta$ while a reflected special pair has $d>1$.
+
+\begin{lemma}\label{lem:special}
+A special pair is eligible, cannot have any horizontal conflict with any eligible pair, and satisfies~\eqref{eq:V} precisely when $V(u)\le1+v$. For a given $v<\sigma$ there is a special partner if and only if $m_V\le1+v$.
+\end{lemma}
+\begin{proof}
+We have $v<\sigma\le u$ and $u+v<\delta\le1$. Thus $s<0$ and $s\ge-1$ since $u\le1$, so~\eqref{eq:anchors} holds. A horizontal conflict would have to involve an assignment with $d'>1$ and $s'<s-1<-1$, contradicting~\eqref{eq:anchors}. Also $v\le\min(p,1-u)$ by the upper endpoint of $I$. Hence $V(u)\ge v$ by~\eqref{eq:bounds}. The last assertion follows by the minimum test.
+\end{proof}
+
+We now turn coverage into separate constraints on $U$ and $V$. Skip rows and columns already covered by fixed or free pairs.
+
+\paragraph{Interior columns.}
+For $v\in\Yo$, first test existence of a special or reflected special partner by Lemma~\ref{lem:special}. If neither test succeeds, every remaining nonspecial choice has known vertical status by~\eqref{eq:inside}. For these choices enumerate $u\in\Xo$ passing the vertical and eligibility tests. Require at least one to pass~\eqref{eq:U}, with the direct check against $P$ for a central row. This is a unary condition on $U(v)$.
+
+\paragraph{Central rows.}
+For $b\le u\le1$ the horizontal check only involves $P$. Test for at least one eligible $v\in Y$ satisfying the direct check and~\eqref{eq:V}. This is unary on $V(u)$. Every $v\notin\Yo$ is exempt from the horizontal check.
+
+\paragraph{Low rows.}
+For $0\le u<b$ we have $V(u)\ge p$. When $F(u)=0$, $v=0$ suffices. Indeed $0\le V(u)\le1$, and $U(0)\le1$ gives the horizontal condition. If $u\notin I$ and $F(u)>0$, then $V(u)=1+F(u)$ is known. Check exterior options $v\notin\Yo$ directly by eligibility and~\eqref{eq:V}. If none succeeds, the exact remaining condition is
+\begin{equation}\label{eq:suffix}
+                  \min_{v\in\Yo,\ v\ge F(u)}U(v)\le1+u.
+\end{equation}
+In fact the other excess vanishes on low rows, and no such row is reflected special. The last statement holds because the reflected row has coordinate $q-u>1$. For eligibility here, $0\le d<\delta$ and $-b\le s\le p$ alone do not give the full upper bound in~\eqref{eq:anchors}. Condition~\eqref{eq:U} supplies it: $q-p+v\le1+u$ implies $s\le1-g$. Thus extra filtering of the suffix by the anchors is unnecessary.
+
+For $u\in I$ a value $V(u)\ge1+\sigma$ permits the exterior choice $v_0$ since $V(u)\le1+p\le2$ and~\eqref{eq:far} holds for $r=\sigma$. If $V(u)<1+\sigma$, every $v\in\Yo$ with $v\ge\sigma$ passes~\eqref{eq:V}. Some such choice works exactly when $m_U\le1+u$, again with~\eqref{eq:U} guaranteeing eligibility. Each smaller interior choice is special, tested by $V(u)$ alone. Exterior choices are tested directly as well. Their disjunction is unary on $V(u)$.
+
+Apply the same procedure in reflected coordinates to high rows $u>1$. The reflection of~\eqref{eq:suffix} is a prefix maximum test on $U$.
+
+\paragraph{Near exterior columns.}
+After the upper and reflected groups have been processed the remaining exterior columns at the lower end have $v=-a$ for $0<a\le1-p$. Their exact condition is
+\begin{equation}\label{eq:middle}
+                \min_{u\in\Xo\cap[a,1+a]} V(u)\le1-a.
+\end{equation}
+Indeed eligibility forces $0\le u-a\le1$ for $v<0$. Conversely in this interval $s=-a-u$ satisfies $-1-g\le s\le1-g$, since $a\le1-p$ and $u\le q$. Horizontal conflicts are impossible. The lower inequality in~\eqref{eq:V} is automatic by nonnegativity. The reflected test for $v=p+a$ is
+\[
+                 \max_{u\in\Xo\cap[b-a,q-a]} V(u)\ge p+a.
+\]
+Both intervals have length one before taking the intersection. Empty range minima and maxima are $+\infty$ and $-\infty$.
+
+These rules leave no joint constraint on the two paths after the guesses. Conversely, for any two paths satisfying the rules, choose a passing pair for each uncovered coordinate. Add all fixed and free pairs. The vertical inequalities and Lemma~\ref{lem:exterior} rule out all vertical conflicts. The horizontal inequalities, the checks for central rows, and Lemmas~\ref{lem:exterior} and~\ref{lem:special} rule out every horizontal conflict. Thus choices for different coordinates may be made independently. This is the step at which a capacity constraint would change the problem.
+\section{The path algorithms and their complexity}
+\begin{lemma}\label{lem:path}
+The two path problems above are solvable in polynomial time, including recovery of their values.
+\end{lemma}
+\begin{proof}
+Filter the finite lists by all unary conditions. On either path only consecutive chosen values need be checked for Lipschitz continuity. A prefix or suffix minimum or maximum is tested by storing its value along the ordered list. Suffix values may be guessed, imposing the adjacent recurrences and the terminal boundary conditions. For example at an observed coordinate $x$ with chosen value $z$, the inclusive suffix minimum is the minimum of $z$ and the suffix minimum strictly to its right. At an unobserved query coordinate the two suffix values coincide. The analogous prefix recurrence is checked in the other direction. Using inclusive quantities at the query makes all inequalities closed. This solves the horizontal path with its prefix and suffix tests.
+
+For the vertical path split $\Xo$ into $[0,1]$ and $(1,q]$. Use key $u$ on the first list and key $u-1$ on the second. A query on $[a,1+a]$ with $0\le a\le1$ uses the inclusive suffix of the first list and inclusive prefix of the second at the same key $a$. When $a<0$ the query uses only the first prefix through $1+a$. These are the only possibilities for~\eqref{eq:middle} and its reflection, since the reflected starting key is $b-a$. Thus the two lists can be scanned simultaneously in increasing key order. Remember the first value of the second list and the last value of the first to check Lipschitz continuity at their join in the original order. Empty lists have the stated sentinel extrema. A scan point at which only one list has a value leaves the other list unchanged. Consequently even overlapping interval queries are handled by a constant number of state entries.
+
+In detail, the vertices of a layered graph store the current extrema just described, the last chosen value on each list, and the boundary value needed at the join. An arc to the next layer specifies values at the next key and verifies the local recurrences, unary constraints, consecutive Lipschitz tests and all range tests at that key. Inclusivity uses the suffix before removing the current observation and the prefix after adding it. The source and target conditions fix empty extrema and enforce the join. Induction on prefixes, and backwards on suffixes, shows that accepting paths are exactly the desired choices. Store predecessor pointers for reconstruction. There are polynomially many layers. Each state has a constant number of entries from alphabets of size $O(n^3)$, counting all possible values across the ordered lists and sentinels. Even testing every pair of consecutive states costs polynomial time.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(a), ordinary distance]
+For the decision step, run the strip test and then the enumeration of Lemma~\ref{lem:anchor}. For each candidate enumerate the at most two exterior-source partners of Lemma~\ref{lem:exterior}, using the two additional partners from the other axis in the case $q\le1$. In the remaining case guess the two upper-group records (including absence), the two $J$ extrema at each end, and the minimum witnesses of Section 5. Each list of guesses contains only constantly many input indices and possible function values. The two path algorithms then give a polynomial search. All recorded rational values use only a bounded number of coordinate translations, reflections, sums, differences and comparisons after normalization. Their bit lengths are polynomial in the input size. One can alternatively avoid normalization by multiplying all thresholds and coordinates by a common denominator and using budget $D$ in place of one in lengths.
+
+Every feasible relation has a normalized representative passing these tests by the reductions and the canonical path formulas. Any accepting pair of paths yields a witness by the final argument of Section 5. To optimize, list all absolute differences between a source and a target distance, allowing zero distances on each side. The optimum distortion occurs in this list of $O(n^4)$ candidates. Test them in order or by binary search and return half the least feasible distortion. This proves the asserted bit complexity. No claim of a low or practical polynomial exponent is made.
+\end{proof}
+
+\begin{example}
+For $X=\{0,12,20,21\}$ and $Y=\{0,15,16,18\}$ an optimal correspondence is
+\[
+           (0,0),\ (12,18),\ (20,16),\ (21,15),\ (20,15).
+\]
+Its distortion is six. At budget five the point $0$ of $X$ must be paired to $0$ of $Y$ or to a point at least $16$, by comparison with $21$. In the first case $12$ must have a partner at least $7$ and at most $17$, hence $15$ or $16$, and $21$ must be paired to at least $16$. Their partners then differ by at most three although the input difference is nine. In the second case $21$ must be paired to zero and $12$ must have a partner between four and fourteen, impossible. Since all distortions are integers this proves optimality. Direct enumeration of the strip endpoints shows no width-six strip covers the sets in either orientation.
+\end{example}
+
+\section{Ordinary distance for caterpillar vertex metrics}
+We now restore integer budgets $D$ in the original scale. In a caterpillar, choose any diameter path of length $P$. Each vertex is represented by a path coordinate $x\in\{0,\ldots,P\}$ and a height $\alpha\in\{0,1\}$. Off-path vertices are leaves based at interior coordinates. Indeed a longest path contains all the nonleaf vertices of a caterpillar. Distinct vertices have distance $|x-x'|+\alpha+\alpha'$. The representation permits several vertices of height one at the same coordinate. Use coordinates $(y,\beta)$ on the second tree of diameter $Q$, arranging $P\ge Q$.
+
+\begin{proposition}[Tree diameter and height]\label{prop:diam}
+More generally, suppose every vertex of either finite unweighted tree has distance at most $h$ to its chosen diameter path. If the diameters satisfy $P\ge Q$, the optimum correspondence distortion lies in
+\[
+                     [P-Q,\ \max(2h,P-Q)].
+\]
+The two terms of the upper bound are sharp. In particular on caterpillars the answer is exactly $P-Q$ when $P-Q\ge2$.
+\end{proposition}
+\begin{proof}
+The lower bound follows by comparing diameters. Put $D=\max(2h,P-Q)$, taking $h$ integral without loss of generality. Write $(x,\alpha)$ for a vertex with nearest diameter-path coordinate $x$ and distance $\alpha$ from that path. By maximality of the path, $\alpha\le\min(x,P-x)$. Any distance between such vertices lies between $|x-x'|$ and $|x-x'|+\alpha+\alpha'$, including when two off-path vertices share a nontrivial initial branch. Use $(y,\beta)$ on the other tree.
+
+Cover both diameter paths with pairs satisfying $0\le x-y\le D$, possible by taking $y=\min(x,Q)$ for each $x$. For each off-path vertex of the first tree choose one vertex of the second path with
+\[
+                          \alpha\le x-y\le D-\alpha.
+\]
+Such an integer $y$ exists since $0\le x-\alpha$, $x\le P-\alpha\le Q+D-\alpha$ and $2\alpha\le D$. For each off-path vertex of the second tree choose the first path coordinate $x=y+\beta$, possible since $\beta\le Q-y$. Every pair $e$ now has $b_e\le a_e\le D-b_e$ where $a_e=x-y$ and $b_e=\alpha+\beta$, as at least one of the two heights is zero. For two pairs the discrepancy is at most
+\[
+ |a_e-a_f|+\max(\alpha_e+\alpha_f,\beta_e+\beta_f)
+                \le |a_e-a_f|+b_e+b_f\le D.
+\]
+The lower bound is attained on paths. For $h\ge1$ take a star with $2h+2$ arms of length $h$ against the path of length $2h$. The diameters coincide. Any correspondence sends two of its $2h+2$ leaves to a common point among the $2h+1$ path vertices, forcing distortion at least $2h$.
+\end{proof}
+
+\begin{lemma}\label{lem:unit}
+The existence of a distortion-one-or-less correspondence on two caterpillar vertex sets is decidable in polynomial time, with a witness.
+\end{lemma}
+\begin{proof}
+We may assume $P-Q\le1$. In every feasible relation the projected pairs $(x,y)$ have line discrepancy at most three, because erasing the heights changes the signed discrepancy by at most two. This remains valid for repeated vertices. Orient the second path so the chosen partners over $0,P$ have projected coordinates $y_0\le y_P$. Then $y_P-y_0\ge P-3$, whence $y_0\le3$ and $y_P\ge P-3$. For every used pair,
+\[
+                       -6\le y-x\le6
+\]
+by comparison with these two extreme pairs. Try both orientations.
+
+Choose an inclusion-minimal feasible subcorrespondence still projecting onto both sides. The bipartite graph of this relation is a disjoint union of stars, since an edge joining two vertices of degrees at least two could be deleted. All partners of a single vertex must have pairwise distance at most one. A tree has no triangles, so each star consists of one pair or two pairs sharing a vertex, with the other two vertices adjacent in the other tree.
+
+For each position on each side retain the vertex types given by the height, with their available counts. List every possible star by its types and sides, requiring the preceding displacement bound on each pair and actual adjacency at a two-pair star. Each star uses positions in an integer interval of length at most seven, since both pairs are within six of the common center. Group the possible star patterns by their least position across both paths. Only a constant number of patterns start at any given position. A pattern's multiplicity is a nonnegative integer no larger than the total vertex count $n$. We seek a multiset using precisely the given counts of all vertex types.
+
+Within a star the discrepancy is already valid. Between distinct stars there is no repeated endpoint, so the two distance formulas are exact and involve just the types and positions. Include checks between two different copies of the same pattern whenever its multiplicity exceeds one. For an assignment $e$ in an earlier star and $f$ in a later one, if their starting positions differ by more than seven, both path coordinates in the first star are strictly smaller than in the second. The first distance minus the second is then
+\[
+        d_e-d_f+w_e+w_f,\qquad d_e=y_e-x_e,\quad w_e=\alpha_e-\beta_e.
+\]
+Thus only the set of previously occurring types $(d_e,w_e)\in[-6,6]\times[-1,1]$ with integer entries needs to be retained for such old stars.
+
+Scan the possible starting positions from left to right. At each position guess the multiplicities of its patterns, checking all pairs internally, against the preceding seven positions of patterns, and against the set of older types by the last formula. Verify the total usage at that position against the input counts, since no future star can touch it. Retain the recent seven lists of counts and add the retiring types to the older set. Absent positions beyond the end of either path have count zero. This is a finite layered reachability test with polynomially many states and transitions because all the numbers of stored counts and possible older types are absolute constants. Every feasible minimal correspondence gives such a run. Conversely distribute actual vertices of each type among the pattern copies arbitrarily according to the certified counts. Distinct copies use disjoint sets of vertices. The within-star checks use genuine adjacency and all cross-star checks then use the exact distance formulas, proving feasibility.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(b), ordinary distance]
+Budget zero is tree isomorphism. It is polynomial, for instance by trying all choices of roots and comparing the recursively sorted lists of child types. All distortions are integers. Lemma~\ref{lem:unit} and Proposition~\ref{prop:diam} therefore settle every remaining case.
+\end{proof}
+\section{Exact hardness under bijectivity}
+We give one reduction that separates the bijective problem from the preceding algorithms. The source is Exact Cover by 3-Sets~\cite{GJ}. Write the universe as $\{1,\ldots,3k\}$ with $k\ge1$, and the triples as $C_0,\ldots,C_{m-1}$. Assume $m\ge k$ and every element occurs, since a failure is immediately a no instance. Define integers
+\[
+ R=10k,\quad M=13k,\quad S=5M,\quad D=mS+M+2,\qquad
+ K=6k+1,\quad r_{i,\pm}=R\pm i.
+\]
+The $6k$ radii are distinct, vary between $7k$ and $13k$, and occur in complementary pairs with sum $2R$.
+
+\subsection{An intermediate problem on lists}
+Use labelled entries, allowing repetitions of coordinates. The target list has $K$ copies of each anchor $a_j=jS$ for $0\le j\le m$. For every $0\le j<m$ it also has the six entries
+\[
+                        B_j=\{a_j+r_{i,\pm}:i\in C_j\}.
+\]
+Its size is $N=(m+1)K+6m$. The source list consists of the $6k$ entries $-r_{i,\pm}$, called red, and $N-6k$ copies of $D$, called blue. These colours only describe the construction.
+
+\begin{lemma}\label{lem:list}
+There is a bijection between these two lists with distortion at most $D$ if and only if the triples have an exact cover.
+\end{lemma}
+\begin{proof}
+All target distances are less than $D$. The same holds for same-colour source distances. The red-blue source distance using $-r$ is $D+r$. Thus the exact condition is that the target assigned to $-r$ be at distance at least $r$ from every blue target.
+
+Each anchor receives at least one blue entry since $K>6k$, hence receives only blue entries. Each block $B_j$ must be monochromatic, since its diameter is at most $6k$ and the smallest radius is $7k$. Exactly $k$ blocks are red. A red $-r$ sent to $a_j+r'$ has $r\le r'$ by the blue anchor $a_j$. The total radius in each selected block is $6R$ and the total red demand is $6kR$. Consequently every inequality is an equality. The radii determine the elements and signs, so the selected blocks give an exact cover.
+
+Conversely match each red entry to its corresponding position in the exact cover, and fill the remaining targets with blue entries. For a red target $a_j+r$ the nearest blue anchor is at distance $r$. All other anchors and blocks are at distance at least $S-M=4M$. Its own block is red. These assignments are feasible.
+\end{proof}
+
+\subsection{Distinct points, and even some extra pairs}
+Independently index the entries of either list by $0,\ldots,N-1$. Replace coordinate $z$ of index $t$ by $cz+t$, with $c=8N+1$. This gives distinct integers. In either list every distance differs from $c$ times the old distance by at most $N-1$. Thus the same permutation on the new sets has distortion within $2(N-1)$ of $c$ times its old distortion. Use decision threshold $cD+2N$. An old feasible permutation passes, whereas an old infeasible permutation has cost at least $D+1$ by integrality, so its new cost is at least $c(D+1)-2(N-1)>cD+2N$. Both coordinates and threshold have magnitude $O(N^2)$ since $D=O(N)$. This proves NP-hardness on distinct integer sets.
+
+\begin{corollary}[A bound on the number of pairs]\label{cor:surplus}
+Fix a rational $0<\eta\le1$. On two $n$-point subsets of the integer line, threshold decision for correspondences required to have at most $n+\lfloor n^{1-\eta}\rfloor$ pairs is NP-complete.
+\end{corollary}
+\begin{proof}
+Make $P=N^a$ copies of every list entry before perturbation, for a fixed positive integer $a$ with $\eta(a+1)>1$. With $n=PN$ this gives $n^{1-\eta}<P$. Perturb the $n$ entries on each side as above, now taking $c=8n+1$ and threshold $cD+2n$. A feasible list permutation extends to a permutation of the copies within budget.
+
+For the converse join two original list entries in a bipartite graph whenever some pair of the correspondence uses their copies. For a subset $A$ on the source side with neighbour set $B$, at least $P|A|$ pairs are required to cover its copies. At least $P(N-|B|)$ further pairs are needed to cover target copies outside $B$. The size bound implies $|B|\ge|A|$. Hall's theorem gives a perfect matching. Choose a witnessing pair for each edge in it. The perturbation bound and integrality show that the resulting permutation of the original lists has distortion at most $D$. Verification of a relation of the required size is polynomial.
+\end{proof}
+
+The unperturbed list construction would be invalid as a hardness argument for ordinary GH\@. After identification of repetitions, every red point can be paired to $mS$ and the blue point to all remaining target points, even for a negative instance. The gap $S-M$ before the last anchor already suffices for all the red-blue requirements.
+
+\subsection{Unweighted caterpillars}
+To obtain actual unweighted trees return to the original lists. Use the unit paths from $-M$ to $D$ in the source and $0$ to $mS$ in the target. Their numbers of vertices are
+\[
+        s_X=D+M+1,\qquad s_Y=mS+1,\qquad s_X-s_Y=2M+2.
+\]
+For each list entry on either path attach $P=s_X+1$ new leaves at that coordinate. Call these leaves active and keep separate groups even at repeated positions. On the target attach another $M+1$ leaves at each of $2M,4M$. Both locations are at path distance at least $M$ from every active target position. The trees have common order $PN+s_X$ and their nonleaf vertices form paths. The target diameter is $mS+2\le D$.
+
+For a yes instance match all active groups by the list permutation. Between distinct active leaves the two distances both gain two, preserving discrepancies. Send the $M+1$ source path vertices in $[-M,0]$ to the extra leaves at $2M$ and those in $[D-M,D]$ to the extra leaves at $4M$. Match the remaining source path vertices bijectively to the target path vertices. The following checks account for every other pair.
+\begin{itemize}
+\item Each remaining source path vertex in $[1,D-M-1]$ is within $D$ of all source vertices. Every target distance is at most $D$.
+\item Two source vertices in one exceptional end interval are within $M$. Across the two intervals their source distance is at most $D+M$ and their target distance is $2M+2$.
+\item For an exceptional source vertex and an active leaf, the source distance is at most $D+M+1$ and the target distance is at least $M+2$.
+\end{itemize}
+Thus the permutation is feasible.
+
+Conversely an arbitrary feasible vertex bijection defines a graph between list entries by its active-to-active assignments. For any subset $A$ of the source list entries with neighbours $B$,
+\[
+                         P|A|\le P|B|+s_X ,
+\]
+because there are exactly $s_X$ nonactive target vertices. Since $P>s_X$, Hall's theorem gives a perfect matching of the entries. Select an active pair witnessing each matching edge. Distances between distinct selected leaves are the position distances plus two, also for repeated positions. Thus subtracting two on both sides gives a list permutation within budget $D$. Both constructions have polynomial size. A permutation is directly verifiable in polynomial time. This finishes the bijective parts of Theorem~\ref{thm:main}.
+
+\subsection{Quantitative consequences}
+\begin{corollary}\label{cor:bounds}
+Neither bijective optimization problem in Theorem~\ref{thm:main} admits a fully polynomial approximation scheme unless $\mathrm{P}=\mathrm{NP}$. For every fixed $\eta>0$, obtaining even a two-sided additive $O(n^{1-\eta})$ estimate on $n$-vertex caterpillars is NP-hard.
+\end{corollary}
+\begin{proof}
+Integrality and the polynomial bound on the decision thresholds give the fully polynomial exclusion by using relative error below $1/(2(D'+1))$ at such a threshold $D'$.
+
+For the additive estimate, multiply all list coordinates and the budget by an integer $L\ge1$ before constructing the unit paths. Use hats for scaled quantities. The path-size difference is $2\widehat M+2L$. Use $P=s_X+1$ with the scaled source path size. At $2\widehat M$ and $4\widehat M$ give the target $\widehat M+1$ extra leaves each, adding the remaining $2L-2$ at the first site. The same end intervals match to the two groups of $\widehat M+1$ leaves. The central path vertices can now cover all remaining target vertices including the surplus leaves. Every such source vertex is within $\widehat D$ of all vertices, and the target diameter remains at most $\widehat D$. The previous comparisons still apply. Hall extraction works at any budget, and every extracted list discrepancy is a multiple of $L$. Hence the gap is $LD$ versus at least $L(D+1)$. The order $n=O(LN^2)$, so $L=N^J$ with any fixed integer $J>2/\eta$ makes $L/n^{1-\eta}$ unbounded. The case $\eta>1$ follows already from the case $\eta=1$.
+
+For clarity, the bounded-occurrence exact cover variant used in~\cite[proof of Theorem 4]{BMR} has three choices at each element. Its exact-cover count has a linear-size encoding by fixed-width clauses. The fixed-density bound in \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf}{OpenAI family 378, Theorem 1.1} applies there. We infer no positive-rate exponential exclusion for the target decision problems.
+\end{proof}
+\section{Sparse deviations from paths and intervals}
+The preceding reduction can keep the instances close to particularly simple shapes. Define $H$ for two equal-size integer sets as the greater of their two numbers of missing integers between their respective extreme points. For two caterpillars write $K_*$ for the greater leaf count.
+
+\begin{theorem}\label{thm:sparse}
+For every fixed $\gamma>0$ and $0<\eta<1$ the following statements hold for additive maximum distortion of bijections.
+\begin{enumerate}[label={(\roman*)}]
+\item On integer sets the sorted bijection has distortion at most $H$, but a two-sided additive $O(H^{1-\eta})$ estimate of the optimum is NP-hard even when $H=O(n^\gamma)$.
+\item On caterpillars of order at least two the sorted path-coordinate bijection has distortion at most $K_*$. A two-sided additive $O(K_*^{1-\eta})$ estimate is NP-hard even when $K_*=O(n^\gamma)$.
+\end{enumerate}
+Here $n$ is the common cardinality including any padding. Both conclusions include NP-hardness of exact optimization under their stated sparsity restrictions.
+\end{theorem}
+\begin{proof}
+The distance between ranks $i<j$ in either sorted line list is in $[j-i,j-i+H]$. On a caterpillar the diameter path uses all but $K_X-2$ vertices, where $K_X$ is its leaf count. Hence the difference of coordinates at sorted ranks $i<j$ lies in $[j-i-(K_X-2),j-i]$. Each vertex metric distance adds between zero and two. These observations prove the two elementary upper bounds.
+
+For the line use the perturbation construction with integer scale $c=N^J+8N+1$ for a fixed $J>2/\eta$ and budget $B=cD+2N$. The no gap above $B$ is at least $c-4N$. Every original source coordinate is within $B$ of every original target coordinate, since the cross differences before perturbation are in $[-D,D]$. Append the same consecutive integer block on both sides starting at $4B+4$ with length $P=(cN)^a$, for a fixed integer $a>1/\gamma+1$. A yes bijection extends by the identity, and all its new cross discrepancies are bounded by $B$. At distortion strictly below $B+c-4N$ no two consecutive padding points can map to opposite sides of the gap preceding the target padding. That target gap exceeds $3B$, whereas $1+B+c<3B$. Since $P>N$, all padding points must map to padding, leaving a bijection of the old points. Thus the gap is preserved. We have $H=O(cN)=O(n^\gamma)$ and $H^{1-\eta}=o(c)$, proving (i).
+
+For (ii) use the scaled caterpillar construction of Corollary~\ref{cor:bounds}, with $L=N^J$ for the same $J$. Increase the number of copies per active group to
+\[
+              P=2\widehat D+3\widehat M+3L+4.
+\]
+Append equal unit paths of length $(LN^2)^a$ at the right ends of the two old paths. Map the extensions identically by distance from their attachment points in a yes solution. To check the new discrepancies, for a pair of old vertices matched at positions $x,y$ of heights $\alpha,\beta$ the signed distance difference to any new matched pair is
+\[
+                 \widehat M+2L-x+y+\alpha-\beta.
+\]
+For active blue entries this is in $[-m\widehat S,0]$. For active red entries use $x\ge-\widehat M$ and $y\le m\widehat S-\widehat S+\widehat M$, giving an upper bound $\widehat D+2\widehat M-\widehat S$ and nonnegativity. For a source vertex on the central path use $1\le x\le\widehat D-\widehat M-1$, $0\le y\le m\widehat S$ and $\alpha=0$. Its signed difference lies in $[-\widehat D,\widehat D]$, even for a surplus target leaf. On the two exceptional end intervals use $y=2\widehat M,4\widehat M$ respectively, $\beta=1$ and $\widehat D\ge6\widehat M+2L$, giving the same conclusion.
+
+Suppose a bijection has distortion strictly below $\widehat D+L$. The active source leaves have diameter at most $\widehat D+\widehat M+2$, so their target images can meet at most $2\widehat D+\widehat M+L+3$ path vertices. There are also $2\widehat M+2L$ extra target leaves. By the choice of $P$, fewer than $P$ active source leaves can then have nonactive targets, so the matching argument again recovers a list bijection. It has list distortion at most $\widehat D$ by integrality in multiples of $L$. This proves the required gap. Finally $K_*=O(LN^2)=O(n^\gamma)$ and $K_*^{1-\eta}=o(L)$. The two padding lengths have fixed polynomial exponents.
+\end{proof}
+
+\section{Recovering the distance from unlabelled Rips data}
+This section gives a persistence input model for the exact line algorithm. We use the closed Rips complex with edges at distances at most $2t$. The observations are multisets, with every subset counted once and all vertex labels forgotten. Reconstruction from translated subsets and the homometric construction $A+B,A-B$ are established topics in the deck literature~\cite{RS}. We use an elementary calculation that also handles the reflection ambiguity of each Rips observation separately.
+
+\begin{proposition}\label{prop:deck}
+For a finite set on the real line, the following observations suffice to reconstruct the set up to isometry.
+\begin{enumerate}[label={(\roman*)}]
+\item The multiset of ordinary degree-zero Rips barcodes of all two-point subsets.
+\item The multiset of ordinary degree-zero Rips barcodes of all three-point subsets having the full diameter.
+\end{enumerate}
+The entire multiset of triple barcodes alone suffices for sets of size at least three. On rational sets the reconstruction and then the computation of ordinary $\gh$ between any two such inputs are polynomial in the lengths of the listed data.
+\end{proposition}
+\begin{proof}
+A pair gives its distance as twice the finite death. For a triple the two doubled finite deaths are the two consecutive gaps, as an unordered pair $\{a,b\}$. Thus all its distances are $a,b,a+b$, and it has diameter $a+b$. From all triples recover the size $n$ by counting triples, then the pair multiset by dividing the counts of the three distances by $n-2$. Keep the triples with maximum diameter. The cases of size at most two with the stipulated pair data are immediate.
+
+Translate to minimum zero and write $L$ for the diameter. Use formal sums with real exponents and integer coefficients, with multiplication $z^{a}z^b=z^{a+b}$. Put
+\[
+           F=\sum_{x\in X}z^x,\qquad G=\sum_{x\in X}z^{L-x}.
+\]
+The pair distances with multiplicities give $FG=nz^L+\sum_{d}(z^{L-d}+z^{L+d})$. A diameter triple contains both endpoints and one interior point. Its two gaps give the contributions of that point to $F+G$. Add $2+2z^L$ for the endpoints. Hence the data determine
+\[
+                  (F-G)^2=(F+G)^2-4FG.
+\]
+Finite formal sums form an integral domain, by the highest exponent in a product. The two choices of square root differ only by sign, interchanging $F,G$. To extract the root, if nonzero choose its highest coefficient positive. It equals one since all coefficients of $F-G$ lie in $\{0,1,-1\}$. Its leading exponent is half the leading exponent of the square. Having recovered the highest terms $H$ of the root, subtract $H^2$ from the given square. If nonzero, the leading term of the remainder is twice the leading term of $H$ times the next term of the root, which thus becomes known. There are at most $2n$ steps. All sums are sparse of polynomial size, with exponents of polynomial bit length on promised rational data. Theorem~\ref{thm:main} now gives the asserted comparison.
+\end{proof}
+
+\begin{example}[Full-space persistence and pair observations can still agree]
+Take $A=\{0,1,3\}$, $B=\{0,10,25\}$ and the two sets $X=A+B$, $Y=25+A-B$. These have the same pair-distance multiset: in the difference of two labelled sums, exchanging the two $B$ labels changes the sign of the $B$ difference. Their full Rips filtrations have naturally isomorphic diagrams of components. Before the intercluster gaps are reached they have identical copies of the $A$ filtration. The two intercluster gaps have lengths $7,12$ in opposite orders. Reversing the order of clusters and retaining the internal $A$ labelling therefore identifies all component maps. Each component is contractible. Its leftmost vertex can be removed successively by domination by the next vertex, since every neighbour of the former is adjacent to the latter. Thus projection onto the discrete set of components gives a natural objectwise homotopy equivalence. In particular all ordinary Rips homology barcodes of the whole sets agree.
+
+Yet the two sets are not translates or reflections of one another, as can be read from their ordered gaps. Their ordinary $\gh$ equals $1/2$. Reflect $Y$ in its midpoint. In each common cluster pair $0,1,3$ in $X$ with $0,2,3$ in the reflection by sorted order. All displacements are zero or one, proving distortion at most one. Integrality and nonisometry give the reverse inequality. Scaling supplies arbitrary gaps, even with identical pair observations and identical persistent homotopy types in the objectwise weak-equivalence sense.
+\end{example}
+
+\section{Implementation checks and scope}
+An exact-arithmetic Python implementation follows the two-path decision proof. It uses inclusive suffix states on the first list, prefix states on both lists, and explicit boundary values to join the lists. It also implements optimization by binary search. It was checked against a different search branching on uncovered endpoints and discarding incompatible pairs. The following are finite checks, without a claim of formal verification.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Decision family & Feasible & Infeasible\\
+\midrule
+Sets of size at most four in $\{0,\ldots,6\}$, minima zero & 4,487 & 1,834\\
+Random integer pairs & 286 & 4,714\\
+Perturbations of the four-point example & 2,266 & 2,734\\
+\bottomrule
+\end{tabular}
+\end{center}
+All decisions agreed. The suite also checked recovery at prescribed anchors on 5,000 feasible inputs, with 3,323 nonempty upper or reflected group occurrences. Five thousand path subproblems were compared with direct enumeration of the permitted values. For 44 caterpillars of order at most eight, reduced up to reflection, all 990 unordered pairs with repetition passed the diameter-witness check and the tree solver returned correct witnesses. On the 550 pairs with diameter gap at most one, both the bounded-width dynamic program and exhaustive selection of stars matched direct correspondence search (332 positive, 218 negative). A very small rational rescaling of the four-point example verifies exact arithmetic in the implementation.
+
+As a targeted test of the large exterior group, in units with $D=100$ take
+\[
+ X=\{-1000,-20,0,5,115,1200\},\qquad
+ Y=\{-1100,85,101,1100\}\cup\{5i:0\le i\le15\}.
+\]
+With anchors $(0,0),(115,85)$ both remote pairs $(-1000,1100)$ and $(1200,-1100)$ are free. Pair $-20$ with $20$, $0$ with every multiple of five in $[0,70]$, and $5$ with $75$ and $101$. Together with the anchors this is feasible. Direct testing of strip endpoints excludes width $100$ in either orientation. Thus the presence of two distant free pairs and a large exterior group does not by itself imply success of the initial strip test.
+
+The sparse triple reconstruction was tested on 957 translated integer sets of sizes three through eight, recovering each up to reflection. The two homometric sets in Section 10 also returned distance $1/2$ from their triple barcodes. A further 500 constructed positive exact covers were used to check the padding distances, matching margins and tail discrepancies in Section 9. These computations do not prove the universal claims.
+
+The proofs in this article are about finite metric comparisons used in topological data analysis. Neither the upper algorithm nor the exact-cover reduction assumes a tensor-geometric conjecture. The line algorithm is a feasibility construction, with a large worst-case exponent. Its dependence on unrestricted coverage is explicit, as is the change in the problem when a bound is imposed on the number of assigned pairs.
+
+\begin{thebibliography}{9}\small
+\bibitem{MVW}
+S. Majhi, J. Vitter and C. Wenk,
+\href{https://arxiv.org/pdf/1912.13008v3\#page=2}{Approximating Gromov--Hausdorff distance in Euclidean space},
+pp.~2 and \href{https://arxiv.org/pdf/1912.13008v3\#page=36}{36}.
+\href{https://www.sciencedirect.com/science/article/pii/S0925772123000548}{Computational Geometry} (2024).
+\bibitem{BGP}
+J. Breitung, T. Gervens and J. P\"orzgen,
+\href{https://arxiv.org/pdf/2610.16926v1\#page=10}{Graph distortion distances, Gromov--Hausdorff and the hardness of Gromov--Wasserstein},
+Sections 5 and \href{https://arxiv.org/pdf/2610.16926v1\#page=16}{8}.
+\bibitem{GJ}
+M. R. Garey and D. S. Johnson, \emph{Computers and Intractability}, 1979,
+Exact Cover by 3-Sets, problem SP2.
+\bibitem{BMR}
+\'E. Bonnet, T. Miltzow and P. Rz\k{a}\.{z}ewski,
+\href{https://arxiv.org/pdf/1607.07676\#page=14}{Complexity of token swapping and its variants},
+proof of Theorem 4, for the bounded-occurrence exact cover variant. We use no positive-rate exponential time assumption.
+\bibitem{RS}
+A. J. Radcliffe and A. D. Scott,
+\href{https://doi.org/10.37236/1452}{Reconstructing subsets of reals},
+Electronic Journal of Combinatorics 6 (1999), R20, for the translation-deck setting.
+\end{thebibliography}
+\end{document}

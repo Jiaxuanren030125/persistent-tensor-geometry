@@ -1,0 +1,2296 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Weighted reconstruction on trees and anonymous tensor comparisons}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad STATISTICAL INVERSION \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Weighted reconstruction on trees\\and anonymous tensor comparisons\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\newcommand{\dI}{d_{\mathrm I}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\post}{\mathcal P}
+\newcommand{\wtc}{C_{\mathrm w}}
+\newcommand{\UU}{\mathsf U}
+\begin{abstract}
+We prove the weighted capacity converse asked for by Long for ferromagnetic
+four-state broadcasting on every locally finite tree. Edge parameters can
+approach or equal one. A finite version estimates quadratic posterior
+information up to universal constants for arbitrary independent symmetric
+terminal experiments. Its lower bound uses only elementary posterior
+estimates. The essential step counts flow into sibling branches and compares
+two exponential kernels on each path.
+We then construct bifiltrations with equal generalized ranks in every
+pointwise tensor power. The dimension of a sum of four incoming images
+in the tensor square tests membership in the same class. When the observed images are
+noisy descendants of the unknown ones, the optimal error probability at
+each interleaving radius is exactly a partition estimation problem. We give
+capacity criteria for prediction, including correlated priors. With
+one noisy read per pair we give matching bounds for the best fixed
+schedule at any budget. For observed Galton--Watson trees we
+derive critical accuracy asymptotics for finite third moments and for
+power tails, with a Gaussian limit conditional on almost every tree.
+\end{abstract}
+
+\section{The question}
+
+An equality test between two images can be informative even if the
+observer has no way of naming either image. The question here is how much
+of that information survives if one sees comparisons only among distant,
+noisy descendants. A comparison can relate different branches, but
+descendants within one branch share edge noise. Both facts matter.
+
+There are two distinct mathematical issues. The probabilistic problem
+is to measure the residual strength of a tree of channels without treating
+its boundary variables as independent samples of the root. The geometric
+problem is to realize the comparisons intrinsically and to identify the
+right statistical loss for interleaving error, allowing estimates outside
+the model. Theorems~\ref{thm:finite} and \ref{thm:infinite} address the
+first issue. Theorems~\ref{thm:geometry} and \ref{thm:radius} address the
+second. Sections~\ref{sec:anonymous}--\ref{sec:recovery} give the
+observation model, a sharp query bound in Theorem~\ref{thm:budget}
+and a separation of weak and exact recovery. Section~\ref{sec:critical}
+calculates the losses near criticality on random trees.
+
+\paragraph{Antecedents.}
+Pemantle and Peres \cite{PP} used nonlinear capacities in the Ising
+problem. For homogeneous four-state broadcasting, OpenAI
+\cite[Theorem 1.1]{Ocap} gave an $L^3$ capacity criterion on
+bounded-degree trees, using a posterior inequality from
+\cite[Proposition 3.2]{O4}. Long \cite[Sections 2--6]{Long} treated
+locally finite trees with heterogeneous parameters under a common upper
+bound strictly below one. For unrestricted positive parameters he proved
+weighted necessity and a converse on a ray. He explicitly left the
+general weighted converse open. We prove that implication here, with
+no certificate dependency. For the reverse implication we use the stated
+input from \cite{O4} and Long's cubic correction. We do not reverify the
+polynomial certificates or claim formal coverage.
+
+On the geometric side, the generalized rank invariant is the rank of a
+limit-to-colimit map \cite{KM}. Subspace quivers and their tensor
+powers have substantial precedents \cite{Kinser}. The plane construction
+below adapts an earlier line configuration of this project \cite{R2}.
+We add a sum over permutations, variable lifetimes and centers that
+attain the information bound at every radius. The conclusions pertain
+to the stated observation models.
+
+\section{A finite weighted criterion}\label{sec:finite}
+
+Consider a finite rooted tree with root $o$ and a uniform input $I_o\in[4]$.
+For each edge to $v$ transmit the parent spin independently by the channel
+\[
+ P_{\lambda_v}(j\mid i)=\lambda_v\one_{\{j=i\}}+(1-\lambda_v)/4,
+ \qquad 0<\lambda_v\le1 .
+\]
+The observer knows the tree and the parameters. At each terminal $l$
+perform a finite experiment on $I_l$, independently conditional on the
+terminal spins. An experiment is symmetric if, for a uniform input, its
+posterior vector $p$ has a law invariant under all permutations of the
+four coordinates. Write $u=(1/4,\ldots,1/4)$ and put
+\[
+ m=4\E\|p-u\|_2^2,\qquad 0\le m\le3.
+\]
+Let $a_l=m_l/3$ for the terminal experiment and let $m_o$ denote
+the information from all reports at the root. Additional reports at
+interior vertices can be attached as terminals with parameter one.
+A zero channel disconnects its descendants from the root, so we may
+discard the downstream component. An unobserved terminal has $a_l=0$.
+Identically uninformative terminals and their dead branches can be pruned.
+An empty observation has capacity and information zero.
+
+For each nonroot vertex set $r_v=\lambda_v^2$ and
+$\omega_v=1-\lambda_v^4$. Write $\rho_v$ for the product of the $r$'s
+along the path from $o$ to $v$, with $\rho_o=1$. A nonnegative flow
+$\theta$ assigns an entering mass $\theta_v$ at each vertex, equal at
+every internal vertex to the sum of the masses entering its children.
+Its total mass is $\theta_o$. For $X_v=\theta_v/\rho_v$ one has
+\begin{equation}\label{eq:profile}
+ X_v=\sum_{w\text{ child of }v} r_w X_w.
+\end{equation}
+For a path ending at $l$ define
+\[
+ \mathcal E_l(X)=X_o^2+
+    \sum_{v\in(o,l]} \omega_v X_v^2.
+\]
+Our finite capacity is
+\begin{equation}\label{eq:finitecap}
+ C(T,a)=\sup_\theta\left\{\theta_o\ \middle|\
+ \mathcal E_l(X)+(a_l^{-2}-1)X_l^2\le1
+ \text{ for every terminal }l\right\}.
+\end{equation}
+Take $X_l=0$ at $a_l=0$, with zero terminal penalty there. The same
+capacity results after pruning since the energy on a pruned branch is
+bounded by the energy on any path continuing through its last positive
+ancestor. For a single vertex $C=a_o$. All-revealing terminals have
+$a_l=1$, and a terminal channel $P_\eta$ has $a_l=\eta^2$.
+
+\begin{theorem}[Finite comparison]\label{thm:finite}
+For all such trees and symmetric terminal experiments,
+\begin{equation}\label{eq:comparison}
+ \frac{1}{128}C(T,a)\ \le\ m_o\ \le\ 50 C(T,a).
+\end{equation}
+The constants are independent of the tree, channel parameters and
+observation strengths. Only the upper bound uses
+\cite[Proposition 3.2]{O4}.
+\end{theorem}
+
+We split the proof into a deterministic path estimate, an information
+lower bound and an upper bound. The term $1-\lambda_v^4$ makes a string
+of nearly noiseless edges behave correctly even when the number of
+edges is large.
+
+\subsection{The flow entering the other branches}
+
+On a path $V_0=o,\ldots,V_n=l$, use subscripts $i$ for the corresponding
+vertices and parameters. Set
+\[
+ W_i=X_i-r_{i+1}X_{i+1}\quad (0\le i<n),\qquad W_n=X_n,
+ \qquad
+ \Lambda_{ij}=\prod_{i<k\le j}\lambda_k\quad (i\le j).
+\]
+The internal $W_i$ is the sum in \eqref{eq:profile} over the children
+other than the one selected. In particular it is nonnegative and
+vanishes on any one-child step. Define $\Lambda_{ji}=\Lambda_{ij}$.
+
+\begin{lemma}[Path estimate]\label{lem:path}
+For every such path one has
+\begin{align}
+ \mathcal E_l(X)
+  &= \sum_{i,j=0}^n W_i\Lambda_{ij}^{\,2}W_j,\label{eq:energy}\\
+ \sum_{0\le i<j<n} W_i\Lambda_{ij}W_j
+  &\le \mathcal E_l(X),&
+ \sum_{i<n} W_i\Lambda_{in}
+  &\le \sqrt{2\mathcal E_l(X)}.\label{eq:kernel}
+\end{align}
+Each $X_i^2$ is bounded by $\mathcal E_l(X)$.
+\end{lemma}
+
+\begin{proof}
+Expand $X_i=\sum_{j\ge i}\Lambda_{ij}^2 W_j$ in
+\[
+ \mathcal E_l(X)
+ =X_n^2+\sum_{i<n}(X_i^2-r_{i+1}^2 X_{i+1}^2)
+ =\sum_{i=0}^n(2W_i X_i-W_i^2).
+\]
+This gives \eqref{eq:energy}. The same telescoping calculation stopped
+at $i$ bounds $X_i^2$ since $X_j\ge r_{j+1}X_{j+1}$.
+
+Put $s_i=-\sum_{k=1}^i\log\lambda_k$ and
+$K_b=(\exp(-b|s_i-s_j|))_{ij}$. In positive semidefinite order,
+\[
+ 0\preceq K_1\preceq 2K_2 .
+\]
+Indeed the Fourier density of $e^{-b|s|}$ is $b/(\pi(b^2+\xi^2))$
+in the representation by $e^{\mathrm i\xi s}$. This follows by
+integrating $e^{-b|s|}$ on the two half-lines and applying Fourier
+inversion. The density at $b=1$ is at most twice that at $b=2$.
+Integration against $|\sum_j c_j e^{\mathrm i\xi s_j}|^2$ proves the
+order, including coincident $s_j$. All $W_i$ are nonnegative, so twice
+the first sum in \eqref{eq:kernel} is bounded by
+$W^\top K_1 W\le2\mathcal E_l(X)$. For the other sum use
+$W^\top K_1 e_n\le\sqrt{W^\top K_1 W}$, where $e_n$ is the last unit
+vector. This bound includes the nonnegative terminal term.
+\end{proof}
+
+Replacing $W_i$ by $X_i$ in the loss estimates below would already
+fail for a noiseless path with positive constant $X_i$. The path energy
+would be bounded while the double sum would grow quadratically in $n$.
+
+\subsection{Local posterior bounds}
+
+We give the local calculation to isolate the unconditional part of the
+proof. This is the argument of \cite[Section 3]{Long}, following
+\cite[Lemma 4.1]{Ocap}, with a coarser coefficient bound. For a posterior
+$p$ define
+\[
+ x=Lp,\qquad L=
+ \begin{pmatrix}1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1\end{pmatrix},
+ \qquad
+ \tau=\E[x_1x_2x_3],\qquad h=|\tau|.
+\]
+Then $\E|x|^2=m$, $|x_i|\le1$, and $h\le m/3$ by the arithmetic
+and geometric mean inequality. A channel step of parameter $\lambda$
+before an experiment changes the posterior to $u+\lambda(p-u)$ by
+Bayes' rule. Thus $m$ and $h$ scale by $\lambda^2$ and $\lambda^3$.
+
+\begin{lemma}[Two branches]\label{lem:local}
+Let two finite symmetric experiments on the same uniform input be
+independent conditional on that input. If their statistics are
+$(b,h_1)$ and $(c,h_2)$, one can degrade their joint observation to
+a symmetric experiment with statistics $(m',h')$ satisfying
+\begin{align}
+ 0\le b+c-m' &\le 5(h_1 c+b h_2),\label{eq:mloss}\\
+ h' &\le h_1+h_2+460bc.\label{eq:hloss}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Take $p,q$ independently under their marginal laws, set $x=Lp$, $y=Lq$,
+$s=x\cdot y$, and let $Z=4p^\top q=1+s$. The true joint observation
+law has weight $Z$ relative to this product law. At $Z>0$ its posterior
+is $P_i=4p_iq_i/Z$. One obtains
+\[
+ ZLP=N=x+y+R,\qquad R_i=x_jy_k+x_ky_j
+ \quad(\{i,j,k\}=\{1,2,3\}).
+\]
+In particular $|N_i|\le Z$, including at $Z=0$. Weighted terms divided
+by $Z$ or $Z^2$ below are assigned value zero there.
+
+Permutation symmetry acts by permutations of the three coordinates and
+even sign changes. It implies $\E x_i=0$,
+$\E x_i x_j=(b/3)\one_{\{i=j\}}$ and only the cubic monomial with all
+indices distinct can have nonzero expectation. The same holds for $y$.
+Write $\alpha=\E x_1x_2x_3$, $\beta=\E y_1y_2y_3$. These rules give
+\[
+ \E|R|^2=2bc/3=2\E s^2,\qquad
+ \E[s\,x\cdot R]=2\alpha c,\quad
+ \E[s\,y\cdot R]=2b\beta,\quad
+ \E[s|R|^2]=6\alpha\beta.
+\]
+For instance each of the three cross terms in $|R|^2$ has coefficient
+two and must use the missing index from $s$. Consequently the joint
+information before degradation is
+\begin{align*}
+ m_*=\E\frac{|N|^2}{Z}
+ &=\E[|N|^2(1-s)]+\E\frac{|N|^2s^2}{Z}\\
+ &=b+c-4(\alpha c+b\beta)-6\alpha\beta+\E\frac{|N|^2s^2}{Z}.
+\end{align*}
+The last term is nonnegative and
+$6|\alpha\beta|\le h_1c+bh_2$. For the cubic statistic replace
+$Z^{-2}$ by $1-2s$ in $\E[N_1N_2N_3/Z^2]$. The absolute error is at
+most $36\E s^2=12bc$ since the remainder multiplier is
+$s^2(3+2s)/Z^2$, $|N_i|\le Z$ and $0\le Z\le4$.
+The polynomial $N_1N_2N_3(1-2s)$ has coefficient absolute sum at
+most $4^3\cdot7=448$. Its pure terms have expectation
+$\alpha+\beta$. Mixed terms of degree one in either vector average to
+zero. Each remaining monomial has absolute expectation at most $bc$
+by retaining two factors from each vector and using independence.
+This proves \eqref{eq:hloss} before degradation.
+
+If $m_*>b+c$, retain the joint observation with independent probability
+$(b+c)/m_*$ and otherwise report erasure. This scales both statistics
+by the retention probability. If $m_*\le b+c$ do nothing. In either case
+$m'=\min(m_*,b+c)$, as required. The posterior law remains symmetric.
+\end{proof}
+
+\subsection{Proof of the lower bound}
+
+Replace any split of degree above two by a binary tree of identity
+channels, retaining each original edge below its split. This changes
+neither the joint law of the reports nor the capacity. Every flow
+extends uniquely by summing the downstream masses, and inserted edges
+have weight zero. In particular no distinct descendants with a shared
+noisy edge have been made conditionally independent given a higher
+ancestor.
+
+Choose a feasible flow of positive mass and multiply it by
+$\eps=1/64$. Use $X$ for its scaled profile and $M=X_o$. On each path
+$\mathcal E_l(X)\le\eps^2$. Also $X_l\le\eps a_l$ by
+Lemma~\ref{lem:path} and the terminal penalty. At terminal $l$ erase
+independently as needed to reduce the information from $3a_l$ to $X_l$.
+Erase all reports on zero-flow branches. Proceed upward, using the actual
+edge channels and Lemma~\ref{lem:local} at binary splits. At one-child
+vertices use only channel scaling. All constructed observations are
+degradations, with independent randomization in different subtrees.
+
+Write $\widehat m_v,\widehat h_v$ for the resulting statistics. By
+induction $\widehat m_v\le X_v$. On the positive-flow subtree define
+\[
+ H_v=\widehat h_v/X_v,\qquad
+ D_v=\sum_w r_w\widehat m_w-\widehat m_v,\qquad
+ p_{vw}=r_wX_w/X_v.
+\]
+Use $D_v$ only at internal vertices. The $p_{vw}$ define transitions
+of a path sampled by flow mass. Put $W(v,w)=X_v-r_w X_w$.
+The local bounds imply
+\begin{align}
+ H_v &\le \sum_w p_{vw}\big(\lambda_w H_w+230 W(v,w)\big),
+       \label{eq:normalizedH}\\
+ 0\le D_v/X_v &\le
+       5\sum_w p_{vw}W(v,w)\lambda_w H_w .
+       \label{eq:normalizedD}
+\end{align}
+Indeed if $B_i=r_{w_i}X_{w_i}$ for the two children, then the
+information from child $i$ is at most $B_i$ and its cubic statistic is
+$B_i\lambda_{w_i}H_{w_i}$. The term $460B_1B_2$ is exactly
+$230\sum_i B_i W(v,w_i)$, while the bound on the deficit involves
+only cross terms. These formulas hold for a single child with $W=0$.
+
+The chance of visiting $v$ is $\rho_v X_v/M$. Telescoping the
+deficits, using $\widehat m_l=X_l$, gives
+\[
+ 1-\frac{\widehat m_o}{M}
+ =\frac{1}{M}\sum_{v\ {\rm internal}}\rho_v D_v
+ =\E_{\rm path}\sum_{i<n}\frac{D_{V_i}}{X_i}.
+\]
+Here $n$ may depend on the chosen path. Use
+\eqref{eq:normalizedD} once and iterate \eqref{eq:normalizedH} from the
+next vertex, with $H_l\le1/3$. The contribution from $i$ to any later
+$j$ carries precisely $\lambda_{i+1}\cdots\lambda_j$. Consequently
+\[
+ 1-\frac{\widehat m_o}{M}
+ \le 5\E_{\rm path}\left[
+ 230\sum_{0\le i<j<n}W_i\Lambda_{ij}W_j+
+ \frac13\sum_{i<n}W_i\Lambda_{in}\right]
+ \le 5\left(230\eps^2+\frac{\sqrt2}{3}\eps\right)<\frac12 .
+\]
+The last step uses Lemma~\ref{lem:path}. The actual information is
+at least $\widehat m_o$, by conditional Jensen applied to the posterior.
+Taking a supremum over the unscaled flows proves the lower bound.
+No upper contraction bound on the channels entered this proof.
+
+\subsection{Proof of the upper bound}
+
+We first put each terminal law into the class covered by the imported
+inequality. The replacement must be more informative and must control
+the information cost even when the original observations are sparse.
+
+\begin{lemma}[Dominating a symmetric sensor]\label{lem:sensor}
+Any finite symmetric experiment on four states is a degradation of
+a mixture of channels $P_t$ with the parameter $t\in[0,1]$ observed
+and independent of the input. The mixture has information at most nine
+times that of the original experiment.
+\end{lemma}
+
+\begin{proof}
+For the original posterior $p$ let $t=1-4\min_j p_j$. First draw $t$
+from this marginal law independently of the input. Conditional on $t>0$
+the vector $w=(p-(1-t)u)/t$ is a probability vector with conditional
+mean $u$ by symmetry. Having observed $j$ from $P_t$, generate $p$
+from its law conditional on $t$, reweighted by $4w_j$. Given input $i$
+the resulting density relative to that same conditional law is
+$\sum_j P_t(j\mid i)4w_j=4p_i$. This reproduces the law of the original
+posterior given the input. At $t=0$ use $p=u$. The original report can
+be sampled conditional on $p$, since the input law given a report
+depends only on $p$. Finally
+$t^2\le12\|p-u\|_2^2$, since the squared norm of the zero-sum projection
+of a coordinate vector is $3/4$. The mixture information is
+$3\E t^2\le9m$.
+\end{proof}
+
+Now use \cite[Proposition 3.2, formulas (3.7)--(3.9)]{O4}. Its class
+contains the revealing and uninformative posterior laws. It is closed
+under ferromagnetic channel steps, independent mixtures with observed
+index, and conditional products. For two such experiments with
+information $b,c$, that proposition and Jensen give
+$m_*\le b+c-bc(b+c)/1000$. The channels, mixtures and products in the
+dominating experiment meet all these hypotheses. The posterior law of
+an arbitrary original terminal need not belong to that class.
+
+Following \cite[Section 4]{Long}, put $K=1/3000$, $f(t)=t+Kt^3$ and
+$D=1+9K$. Since $(b+c)^3=b^3+c^3+3bc(b+c)$, one has
+$f(m_*)\le f(b)+f(c)$. Write $y_v=f(m_v^+)$ for the information
+$m_v^+$ in the dominating subtree experiment. Use $t\le f(t)\le Dt$
+on $[0,3]$ and $f(rt)=rf(t)-Kr(1-r^2)t^3$. With $\gamma=2K/D^3$,
+\[
+ y_v\le\sum_w f(r_w m_w^+)
+ \le\sum_w \frac{r_w y_w}{\sqrt{1+\gamma\omega_w y_w^2}},
+\]
+by $1-z\le(1+2z)^{-1/2}$ for $z\ge0$. Choose $g_o=1$ and recursively
+choose $0\le g_w\le g_v/\sqrt{1+\gamma\omega_w y_w^2}$ so that
+$g_vy_v=\sum_w r_w g_w y_w$. One common scaling of the upper bounds
+suffices, taking zeros when the sum is zero. Then $X_v=g_v y_v$
+satisfies \eqref{eq:profile} and
+\[
+ \gamma\omega_w X_w^2\le g_v^2-g_w^2 .
+\]
+The edge contribution along each path is at most $1/\gamma$.
+Also $X_o\le3D$ and
+$X_l\le Dm_l^+\le27D a_l$ by Lemma~\ref{lem:sensor}.
+The left side of the constraint in \eqref{eq:finitecap} is at most
+$9D^2+1/\gamma+(27D)^2<50^2$. Dividing the flow by $50$ produces
+a feasible flow of mass $y_o/50\ge m_o/50$. This completes the proof of
+Theorem~\ref{thm:finite}.
+
+\section{Accuracy and the infinite boundary}\label{sec:boundary}
+
+\subsection{When variation has the square-root order}
+
+For general experiments, $m/8\le\E\TV(p,u)\le\sqrt m/2$ by the
+coordinate bounds and Cauchy--Schwarz. We sharpen the lower order for
+Potts terminal channels, even if the channel strengths are arbitrarily
+small and heterogeneous. Write $A=|Lp|^2$ and $F=\E A^2$.
+
+\begin{proposition}[Uniform fourth moments]\label{prop:fourth}
+If $F_l\le Bm_l^2$ at each symmetric terminal, then for the actual
+root experiment
+\[
+ F_o\le B' m_o^2,\qquad B'=\max(B,24000).
+\]
+In particular $\E\TV(p_o,u)\asymp_B\sqrt{C(T,a)}$. This applies with
+$B=1$ to every family of terminal channels $P_{\eta_l}$, including
+noiseless reports. The constants in $\asymp_B$ depend only on $B$.
+\end{proposition}
+
+\begin{proof}
+A channel step multiplies $F$ by $\lambda^4$. For a raw product use the
+notation of Lemma~\ref{lem:local}. We claim
+\[
+ F_*=\E\frac{|N|^4}{Z^3}\le F_1+F_2+24000bc .
+\]
+Replace $Z^{-3}$ by $1-3s$. The difference is
+$s^2(6+8s+3s^2)/Z^3$. Since $|N|^4\le9Z^4$, the remainder costs at most
+$9\cdot4\cdot57\,\E s^2=684bc$, also valid at zero weight. The coefficient
+absolute sum of $|N|^4(1-3s)$ is at most $(3\cdot4^2)^2\cdot10=23040$.
+The pure terms have expectation $F_1+F_2$. As before every remaining
+monomial has zero expectation or absolute expectation at most $bc$.
+This proves the claim.
+
+The raw information satisfies
+$m_*\ge b+c-(10/3)bc$ by the local calculation and $h_i\le m_i/3$.
+If $b+c\le3/20$, squaring the nonnegative lower bound yields
+$m_*^2\ge b^2+c^2+bc$. This absorbs the error term in the fourth
+moment induction. Otherwise $m_*\ge\max(b,c)\ge3/40$ by data processing,
+so $F_*\le3m_*\le40m_*^2$. Combining children two at a time proves
+the result. Interpolation gives
+$\E\sqrt A\ge m^{3/2}/\sqrt F$ for $m>0$.
+Use $\sqrt A/4\le\TV(p,u)\le\sqrt A/2$ and
+Theorem~\ref{thm:finite}. For $P_\eta$ the variable $A$ is constant.
+\end{proof}
+
+A single sensor revealing the spin with probability $t$ and reporting
+erasure otherwise has $C=t$, $m=3t$ and mean variation $3t/4$.
+Thus one cannot drop the fourth moment hypothesis in the square-root
+conclusion without some replacement.
+
+\subsection{Long's weighted converse}
+
+Let $T$ be an infinite locally finite deterministic rooted tree with
+known $0<\lambda_v\le1$. Use flows to infinity, conserved at every
+nonroot vertex including dead ends. Long's noise-weighted capacity is
+\[
+ \wtc(T)=\sup\left\{\theta_o\ \middle|\
+ \sum_{v\in\xi\setminus\{o\}}\omega_v
+      \left(\frac{\theta_v}{\rho_v}\right)^2\le1
+ \text{ for every infinite ray }\xi\right\}.
+\]
+This is an $L^3$ capacity in the convention that the potential has
+exponent $3-1$. Put $c_*=\wtc/\sqrt{1+\wtc^2}$, taking $c_*=1$ for
+$\wtc=\infty$. Equivalently $c_*$ is the capacity with $\theta_o^2$
+added to every path constraint, by homogeneity.
+
+\begin{theorem}[Weighted capacity on arbitrary locally finite trees]
+\label{thm:infinite}
+Let $m_n$ and $\alpha_n$ be the information and expected posterior
+total variation from the named spins at level $n$. Then
+\[
+ c_*/128\le \lim_n m_n\le 50c_*,
+ \qquad \lim_n\alpha_n\asymp\sqrt{c_*}.
+\]
+Thus positive noise-weighted capacity is necessary and sufficient for
+reconstruction, allowing $\sup_v\lambda_v=1$. Positive capacity also
+implies $\inf_n m_n^{\rm noisy}>0$ for arbitrary independent symmetric
+terminal experiments with $\inf_{n,l}a_l>0$. When capacity is zero,
+any garbling of the level observation has vanishing information.
+\end{theorem}
+
+\begin{proof}
+The noiseless experiments degrade with depth. Their finite capacities,
+with mass allowed to end only at level $n$, decrease to $c_*$. Indeed
+any deeper feasible flow can be truncated. Positive flow in an infinite
+conserved flow always extends along some ray. Conversely, take a
+diagonal subsequence of optimizing finite flows extended by zero.
+The masses lie in $[0,1]$. Local finiteness gives conservation at each
+fixed vertex in the limit. Every finite initial path has energy at
+most one, hence so does each ray. This proves the assertion about
+capacities. The two bounds now follow from Theorem~\ref{thm:finite}
+and Proposition~\ref{prop:fourth}. For noisy sensors with lower bound
+$a_*>0$ on $a_l$, multiply any noiseless feasible flow by $a_*$.
+Since $X_l^2\le\mathcal E_l(X)$ before scaling, the scaled flow
+meets the noisy bound. The vanishing assertion follows from data
+processing.
+\end{proof}
+
+For uniform $\lambda\in(0,1)$ this gives the criterion of
+\cite[Theorem 1.1]{Ocap} with the bounded-degree assumption removed
+as in \cite{Long}. The edge weight is then a fixed positive factor.
+For a single ray with $\lambda_j=\exp(-2^{-j})$, the ordinary
+unweighted sum diverges but $\prod_j\lambda_j=e^{-1}$. The weighted
+criterion correctly retains information, as already illustrated by Long.
+
+\subsection{Evaluation, sparse reports and an obstruction}
+
+The finite capacity can be calculated in one upward pass. At a terminal
+write $c_l=a_l$. If the children have normalized subtree capacities $c_w$,
+put
+\[
+ d_v=\sum_w \frac{r_w c_w}{\sqrt{1-r_w^2c_w^2}},
+ \qquad c_v=\frac{d_v}{\sqrt{1+d_v^2}}.
+\]
+An infinite summand gives $c_v=1$, and $C=c_o$. Indeed a branch of
+profile $X_w$ costs at least $(c_w^{-2}-r_w^2)X_w^2$ after the root
+cost $X_v^2$, by scaling an optimal subtree flow. For $c_w=0$ that
+branch must have zero flow. Each positive branch may use the full
+remaining budget $1-X_v^2$ because paths choose just one child.
+Adding its maximal contribution $r_w X_w$ gives
+$X_v\le d_v\sqrt{1-X_v^2}$ in the finite case, with equality attainable.
+If $r_w c_w=1$ the whole unit profile can go to that child.
+
+For a spherically symmetric tree let $N_k$ be the number of vertices
+at level $k$, with common edge parameter $\lambda_k$ and common
+$\rho_k$ there. For common terminal strength $a_n>0$ one obtains
+\begin{equation}\label{eq:spherical}
+ C_n^{-2}=1+\sum_{k=1}^n
+ \frac{1-\lambda_k^4}{(N_k\rho_k)^2}
+ +\frac{a_n^{-2}-1}{(N_n\rho_n)^2}.
+\end{equation}
+The uniform flow attains the expression. Averaging each squared term
+over a uniform path gives the opposite inequality by Jensen.
+In particular, on a regular $b$-ary tree with $b\ge2$ and constant
+$0<\lambda\le1$, a uniform positive lower bound on information is
+equivalent to
+\[
+ b\lambda^2>1
+ \quad\text{and}\quad
+ \liminf_{n\to\infty}(b\lambda^2)^n a_n>0 ,
+\]
+where the information bound is required for all sufficiently large $n$.
+At criticality the noiseless information has order $n^{-1/2}$ and
+variation has order $n^{-1/4}$. A terminal erasure experiment with
+retention $t_n$ has $a_n=t_n$, whereas $P_{\eta_n}$ has $a_n=\eta_n^2$.
+
+\begin{example}[Identical terminal information can give opposite results]
+\label{ex:binary}
+On the binary tree choose $1/2<\beta<1$ and
+$r_k=\tfrac12((k+1)/k)^\beta$. These are admissible squared channel
+parameters. Then $N_k\rho_k=(k+1)^\beta$. At each terminal choose
+independently and report a uniform partition of the four colors into
+two pairs, together with the pair containing the spin. This is a
+symmetric experiment with $m_l=1$. Information stays bounded below by
+\eqref{eq:spherical} and Theorem~\ref{thm:finite}.
+
+Now use the same fixed partition into pairs everywhere. Its information
+is again one, but its posterior law lacks full symmetry. The projected
+process is a binary symmetric broadcast with the same $\lambda_k$,
+since each transition on the two groups depends only on the parent
+group. The root within a group is uniform conditional on the reports.
+Hence $m_o$ equals the expected square of the posterior mean of the
+binary sign. For two child messages with independent marginal means
+$x,y$, symmetry and the joint likelihood weight $1+xy$ give the
+parent information
+\[
+ \E\frac{(x+y)^2}{1+xy}
+ =\E\frac{x^2+y^2-2x^2y^2}{1-x^2y^2}
+ \le \E(x^2+y^2-x^2y^2).
+\]
+Indeed $(1-x^2)(1-y^2)\ge0$, and $|x|,|y|<1$ after the edges.
+Writing $b_k$ for the information at depth $k$ from a fixed level $n$
+gives $b_{k-1}\le 2r_k b_k-r_k^2 b_k^2$, so
+$b_{k-1}^{-1}\ge(2r_k b_k)^{-1}+1/4$.
+Iteration gives $b_0^{-1}\ge\frac14\sum_{k=0}^{n-1}(N_k\rho_k)^{-1}$
+which diverges. This exhibits the different binary exponent directly.
+\end{example}
+
+\section{Bifiltrations with intrinsic comparison data}\label{sec:geo}
+
+Fix $q\ge3$ and $k$ sites with lifetimes $0<t_i\le T$. A word
+$z\in[q]^k$ defines its equality partition $\Pi(z)$ of the sites.
+Sites have known positions and the color names are immaterial.
+Let $G=S_q$, $g=q!$, and choose distinct rational primes
+$P_{i,b}$ for $1\le i\le k$, $1\le b\le q$. Work over $\Q$ or over
+$\F_p$ with $p>(\max_{i,b}P_{i,b})^2$. The rational choice works for
+arbitrarily many sites. For a given finite construction the finite-field
+option keeps all products used below distinguishable.
+
+Let $V=\bigoplus_{\pi\in G}\kw^2$ over the chosen field $\kw$. For
+$a\in\kw$ let $L(a)=\kw(1,a)$ and $L(\infty)=\kw(0,1)$. Form $k+2$
+subspaces of dimension $g$,
+\[
+ U_0=\bigoplus_\pi L(0),\qquad U_\infty=\bigoplus_\pi L(\infty),
+ \qquad U_i(z)=\bigoplus_\pi L(P_{i,\pi z_i}).
+\]
+The first two are reference subspaces of lifetime $T$. Enumerate the
+references first, then the sites. Let $N=k+2$ and place the $j$th
+anchor at $b_j=(4j,-4j)T$ for $1\le j\le N$. Use the half-open box
+\[
+ B_N=[0,(4N+4)T)\times[-4NT,4T),
+ \qquad c_N=((4N+1)T,0).
+\]
+Inside this box an anchor is active at $p$ if $b_j\le p$ coordinatewise.
+The module $M(z)$ is zero when no anchor is active. It equals the
+corresponding subspace on the square $b_j+[0,t)^2$ of an anchor of
+lifetime $t$. Everywhere else with an active anchor it equals $V$.
+Maps are inclusions inside the box, and one extends by zero outside.
+No point of a square is above a second anchor, by the spacing.
+The full-space region is upward closed in the box. These facts and
+order convexity make the assignment a finite-grid persistence module.
+The anchors, their lifetimes and $T$ are fixed when words are compared.
+
+We use the diagonal interleaving distance $\dI$ \cite{Lesnick}. An
+$h$-interleaving consists of natural maps in both directions to the
+$h\one$ shifts whose two composites are the $2h\one$ structure maps.
+Take the infimum over $h\ge0$. Below, $U_a$ is also the image reaching
+$c_N$ from the anchor indexed by $a$. Thus the following is a rank of
+a sum of four incoming images at the same output in the pointwise
+tensor square,
+\begin{equation}\label{eq:tensortest}
+ R_{ij}=\dim\left(
+ U_0^{\otimes2}+U_\infty^{\otimes2}
+       +U_i^{\otimes2}+U_j^{\otimes2}\right)
+ \qquad (i\ne j).
+\end{equation}
+Here the summands are full tensor products of subspaces.
+
+\begin{theorem}[A comparison and its metric]\label{thm:geometry}
+For these bifiltrations, the following assertions hold.
+\begin{enumerate}[label=(\roman*)]
+\item The generalized ranks on all connected subposets are independent
+of $z$, even for every fixed positive pointwise tensor power.
+All dimensions formed by sums and intersections of the original
+incoming images at a common grade are independent of $z$.
+\item The rank in \eqref{eq:tensortest} satisfies
+\[
+ 4g^2-R_{ij}=
+ \begin{cases}
+  g^2/q,&z_i=z_j,\\
+  g^2/(q(q-1)),&z_i\ne z_j .
+ \end{cases}
+\]
+Every sum of at most three anchor images in the tensor square has
+dimension independent of $z$.
+\item The isomorphism class is determined exactly by $\Pi(z)$, and
+\begin{equation}\label{eq:metric}
+ \dI(M(z),M(z'))=
+ \max_{\one_{\{z_i=z_j\}}\ne\one_{\{z'_i=z'_j\}}}
+              \min(t_i,t_j)
+\end{equation}
+with empty maximum zero.
+\end{enumerate}
+All these modules are realizable in degree-one homology of
+bifiltrations of finite CW complexes.
+\end{theorem}
+
+\begin{proof}
+Any two distinct anchor subspaces are complementary, block by block.
+Consequently their tensor powers intersect trivially. The original
+subspaces, zero and $V$ already form a lattice closed under sum and
+intersection. On a connected subposet containing a zero space the
+canonical limit-to-colimit map is zero, since it factors through every
+vertex. On any other connected subposet the limit is the intersection
+inside the common ambient space. The canonical map is injective since its
+composite with the ambient map from the colimit is the inclusion.
+This proves (i).
+
+Decompose the tensor square into $g^2$ blocks indexed by $(\pi,\sigma)$.
+Each of the four subspaces in \eqref{eq:tensortest} splits accordingly.
+The reference tensors occupy the two diagonal coordinates. Modulo
+these, the other two columns in this block are
+\[
+ \begin{pmatrix}
+ P_{i,\sigma z_i}&P_{j,\sigma z_j}\\
+ P_{i,\pi z_i}&P_{j,\pi z_j}
+ \end{pmatrix}.
+\]
+The determinant vanishes precisely when
+$\sigma z_i=\pi z_i$ and $\sigma z_j=\pi z_j$ by unique prime
+factorization and the field size. In that case one dimension is lost.
+Counting the permitted $\sigma$ for each $\pi$ proves the formula.
+Within any block, any three anchor tensors are independent. To isolate
+one, choose one functional on each factor vanishing on a different
+competing line and nonzero on the retained line. This proves (ii).
+
+Equal partitions are related by a simultaneous color permutation,
+which permutes the blocks of $V$. Conversely, (ii) reads the partition
+intrinsically. For a delay $h<T$, any interleaving induces an invertible
+map at $c_N$ since the plateau contains its shifts through $2T$ and
+the two returns are identities there. Naturality from each anchor of
+lifetime greater than $h$ forces that one map to carry the corresponding
+subspace into its counterpart. Equal dimensions give equality. In
+particular (ii) agrees for every pair with both lifetimes greater than
+$h$. This proves the lower bound in \eqref{eq:metric}.
+
+At the displayed maximum $h$, the partitions agree on the sites with
+$t_i>h$. Choose a color permutation matching these sites, extended
+arbitrarily on unused colors. Its block isomorphism and inverse give
+comparisons by restriction whenever the shifted target is inside the
+box, and by zero otherwise. Indeed any shifted target still in an
+anchor square from a nonzero source belongs to a matched anchor.
+The references are preserved in any case. Inside the box naturality
+and the returns follow from the single pair of inverse maps.
+After a shift past the upper cutoff there is no reentry from an active
+source. This proves the upper bound, including $h=T$.
+
+For realization, use a basepoint and one loop for every basis vector
+at each active anchor. Add a common set of top loops on the full-space
+region, continued upward beyond the cutoff. This region before
+truncation is the union over anchors of the upsets of $b_j+(t,0)$ and
+$b_j+(0,t)$. Whenever an anchor and the top are both present, attach
+one two-cell per anchor loop expressing it in the top generators by
+its inclusion matrix. The columns here use integer coefficients.
+Finally kill the top loops by two-cells where they are present past
+the upper box cutoff. The supports of all cells are upsets and each
+attachment uses existing loops. In abelianization the relations
+eliminate exactly the anchor generators on the full region. The
+resulting first homology maps are the desired inclusions or zero maps.
+Different cells may have several minimal grades.
+\end{proof}
+
+\begin{remark}[Which other tests work]\label{rem:alternatives}
+The comparison has no exclusive claim to distinguish these modules.
+In $V=U_0\oplus U_\infty$ write $U_i$ as the graph of $D_i$.
+The dimension of $\ker(D_i-\kappa D_j)$ for
+$\kappa=P_{i,1}/P_{j,1}$ is $g/q$ for equal colors and zero otherwise.
+This uses a calibrated joint linear test. Every scalar
+invariant in a reduced commutative ring that is additive on sums and
+multiplicative on pointwise tensor products is constant here. In any
+product of $N-1$ such modules, each block has $N$ independent anchor
+lines. To isolate one line, kill each of the other $N-1$ in a different
+factor, as in \cite{R2}. Thus all mixed products of that length are
+isomorphic. For two invariant values $a,b$, the binomial expansion
+gives $(a-b)^{N-1}=0$, forcing $a=b$.
+\end{remark}
+
+\begin{proposition}[Fixed prime coefficients]\label{prop:fixedfield}
+For any fixed prime $\ell$, $q\ge3$ and $k\ge2$, the same construction
+works over $\F_\ell$ with maximum dimension $2ag$ for
+$a=O_\ell(\log(kq))$. In part (ii) replace $4g^2-R_{ij}$ by
+$(4a^2g^2-R_{ij})/a$. For fixed $q$ this growth is optimal up to
+constants among designs with $k+2$ pairwise complementary subspaces
+in a single output.
+\end{proposition}
+
+\begin{proof}
+Over $E=\F_{\ell^a}$ with $a\ge2$ choose slopes $P_{i,b}\ne0$ such
+that for each fixed $i<j$ the $q^2$ ratios
+$P_{i,b}/P_{j,c}$ have disjoint Frobenius orbits, all of size $a$.
+Here is a deterministic choice. Put $r_i=kq+i$, $R=k(q+1)$ and
+$A=4qR$. Take $a=2m$ with $m$ the least positive integer such that
+$\ell^m>(k+1)A+1$. For a generator $\zeta$ of $E^\times$ take
+$P_{i,b}=\zeta^{Ai+b r_i}$. For fixed $i<j$ the exponents of the
+inverse ratios are
+\[
+ e=A(j-i)+c r_j-b r_i.
+\]
+They are distinct since $1<r_j/r_i<1+1/q$ cannot be a ratio greater
+than one of two positive integers at most $q-1$. They lie in
+$A(j-i)+(-A/4,A/4)$, where the ratio of any two is below two.
+For $1\le h\le m$, $\ell^h e$ is above every exponent in this set
+and below $\ell^{2m}-1$. For $m<h<2m$ use the inverse Frobenius
+power. This proves the full orbit and disjointness conditions, which
+are preserved by taking reciprocals.
+
+Restrict scalars to $\F_\ell$. The block lines are still complementary
+because the ratio one was excluded. The isomorphism
+\[
+ E\otimes_{\F_\ell}E\ \longrightarrow\ \prod_{h=0}^{a-1} E,
+ \qquad s\otimes t\longmapsto(s\,t^{\ell^h})_h
+\]
+follows by splitting the separable minimal polynomial of a field
+generator over $E$. In each block $(\pi,\sigma)$ the determinant test
+now compares one ratio to the $\ell^h$th power of the other. Rank
+drops only for $h=0$ and the two label coincidences of
+Theorem~\ref{thm:geometry}. Each drop has base dimension $a$.
+All other arguments in that theorem apply to the restricted subspaces,
+using integer lifts of their matrices in the cellular construction.
+The same field splitting in more factors proves the mixed-product
+assertion of Remark~\ref{rem:alternatives}, since each factor still
+has distinct lines within each block. For a calibrated alternative
+one may take the kernel of the minimal polynomial of
+$P_{i,1}/P_{j,1}$ applied to $D_j^{-1}D_i$.
+Finally $k+2$ pairwise complementary subspaces of dimension $d$ in
+dimension $2d$ require $(k+2)(\ell^d-1)\le\ell^{2d}-1$ by counting their
+nonzero vectors. This implies $d\ge\log_\ell(k+1)$.
+\end{proof}
+
+For a simpler comparison at $q=3,4$ one could label the lines of
+$\F_{q-1}^2$ by the colors and observe the support of their exterior
+product. This also reports inequality. There the dimension of a sum
+of two original images already gives the same bit. The construction
+above separates the tensor-square test from all such original sums
+and intersections.
+
+\subsection{The metric tree of optimal estimates}
+
+Write $d(x,y)$ for \eqref{eq:metric} on the set of partitions, and $D$
+for the diameter of this finite set. It is an ultrametric. Indeed, a
+change in any pair between two endpoints occurs in at least one step
+via an intermediate partition. Form its metric tree by joining one
+vertical segment $[0,D/2]$ above each leaf and identifying points at
+height $s$ when $d(x,y)\le2s$. The partitions at each height are nested,
+so this gives a tree, and the path distance is
+\begin{equation}\label{eq:tree}
+ d_{\rm tr}((x,s),(y,r))=\max\{|s-r|,d(x,y)-s-r\}.
+\end{equation}
+
+\begin{proposition}[Realizing the whole tree]\label{prop:centers}
+This metric tree embeds isometrically into the space of bifiltration
+modules with $\dI$, extending the prescribed leaf models. For every
+ambient module there is a point of this tree at least as close to each
+leaf.
+\end{proposition}
+
+\begin{proof}
+At height $s$ modify every anchor of lifetime $t$, including the
+references, by setting $a=\min(s,t/2)$. Inside the old square use zero
+until the maximum coordinate increment from the anchor reaches $a$,
+the old subspace on $[a,t-a)$ in that increment, and the full space
+from $t-a$ onwards. Leave everything else unchanged. Call this module
+$C_s(x)$. The stages are monotone and the middle stage is empty for
+$t\le2s$. Only the sites with $t_i>2s$ need matching, so the isomorphism
+class is well defined on the identified points.
+
+Put $d=d(x,y)$, $h=\max(|s-r|,d-s-r)$. Choose a permutation matching
+the sites of lifetime greater than $d$. We claim its block map and
+inverse induce an $h$-interleaving. At a matched anchor the two onset
+times, and likewise the two full-space times, differ by at most
+$|s-r|$. At an unmatched anchor of lifetime $t\le d$ let
+$a'=\min(r,t/2)$. We need only $h\ge t-a-a'$ for both shifted
+comparisons to reach the full space from a nonzero source. If both
+$s,r<t/2$ this follows from $h\ge d-s-r$. Otherwise
+$t-a-a'\le |s-r|$. Thus the comparisons exist by restriction and satisfy
+naturality and the returns as before.
+
+For the lower bound, suppose $s<r$. At the first reference anchor plus
+$s\one$ the source $C_s(x)$ is nonzero with an injective return at any
+delay below $r-s$, whereas the shifted target $C_r(y)$ is zero.
+The return stays in the box since $r\le T/2$. This proves the lower
+bound $|s-r|$. In particular each center is at distance $s$ from its
+own leaf. The triangle inequality through both leaves gives the other
+lower bound $d-s-r$.
+
+Finally, given an ambient module, put a closed ball in the metric tree
+around each leaf with radius the distance to that module. The balls
+intersect pairwise by the triangle inequality. They have a common
+point by the finite tree Helly property, a special case of
+\cite{AM}. To see this directly, root the tree and choose among the
+nearest points of the balls to the root one of greatest depth. For
+any other ball use a point of its intersection with the chosen ball.
+The path from the root to this point passes through both nearest
+points, so the deeper one is in both balls. This proves the claim.
+\end{proof}
+
+\begin{corollary}[Finite ultrametrics]\label{cor:ultra}
+Any ultrametric on $n\ge2$ points is realized by $n$ sites over $\Q$
+with maximum fibre dimension $12$ and all the common rank data in
+Theorem~\ref{thm:geometry}(i). Its spanning metric tree is realized
+as well, without a common-rank assertion for interior points.
+\end{corollary}
+
+\begin{proof}
+Take $q=3$ and one site fixed at color one of lifetime the diameter.
+Recursively split each nonsingleton cluster by distances strictly
+below its diameter. For all but one child put a site recording membership
+by color one or two, of lifetime the parent diameter. A split into $j$
+children uses $j-1$ sites, totaling $n-1$. For any two points the
+largest lifetime at which their words differ is their distance. The
+fixed site witnesses that discrepancy, and no greater discrepancy is
+possible. Apply \eqref{eq:metric} and Proposition~\ref{prop:centers}.
+\end{proof}
+
+Let $Z$ have any prior on the words and $Y$ be any observation.
+Write $A_s=\{i:t_i>s\}$ and $\Pi_A$ for the induced partition on $A$.
+Put
+\[
+ b_s(Y)=\max_\pi\prob(\Pi_{A_s}(Z)=\pi\mid Y).
+\]
+The maximum ranges over partitions with at most $q$ classes, including
+the unique empty partition when appropriate.
+
+\begin{theorem}[Resolution and mean interleaving loss]\label{thm:radius}
+For $h\ge0$ the optimal probability of $\dI$ error at most $h$ is
+$\E b_h(Y)$ if estimates must be words in the model and
+$\E b_{2h}(Y)$ if estimates can be arbitrary modules.
+For strict error below $h>0$, use $t_i\ge s$ in place of $t_i>s$ in the
+corresponding sets. The minimum expected interleaving loss over
+arbitrary estimates is
+\begin{equation}\label{eq:median}
+ \int_0^D \E\min\big\{1/2,1-b_s(Y)\big\}\,ds .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The model statement follows from \eqref{eq:metric} by extending an
+estimated partition. In any ambient ball of radius $h$ all model points
+agree on $A_{2h}$ by the triangle inequality. Conversely the center at
+height $\min(h,D/2)$ above any representative covers its whole class.
+For strict balls use the same argument with strict diameter $2h$ and
+choose the center at half the actual diameter of the chosen class,
+which is strictly below $h$.
+
+By Proposition~\ref{prop:centers} minimize the conditional expected
+distance on the finite metric tree. Along each edge the expectation
+is affine. A minimizing vertex has no component of mass above $1/2$
+after its removal, since otherwise moving into that component decreases
+the expectation. Cutting any edge at an interior point, the mass on
+the side away from this vertex is therefore the smaller of the two
+masses. Each edge contributes its length times that smaller mass.
+At a nonbranching height $s/2$, the masses $p_j$ below the cuts are
+exactly the posterior class probabilities for $A_s$. The sum of the
+smaller masses is
+$\sum_j\min(p_j,1-p_j)=\min(1,2(1-b_s(Y)))$.
+Integrating in height and averaging over $Y$ gives \eqref{eq:median}.
+All choices can be made by a fixed ordering of the finite candidate
+sets.
+\end{proof}
+
+
+\section{Tree observations without color names}\label{sec:anonymous}
+
+For the statistical model take $q=4$ or $3$. The $k$ hidden root
+colors $Z=(Z_1,\ldots,Z_k)$ have a specified prior $\mu$ on $[q]^k$.
+The target is $M(Z)$. From each root run a known finite broadcast
+tree. Conditional on $Z$, all edge randomizations are independent
+and the different trees are independent. Each edge uses the symmetric
+$q$-state transition
+$\lambda\one_{\{i=j\}}+(1-\lambda)/q$. In the four-state applications
+$\lambda\in[0,1]$. Terminal spins may be passed through additional
+symmetric channels or independently erased with known probabilities.
+The erasure positions are observed. All trees, site positions and
+observed vertex identities are known.
+
+Write $Y_i$ for the reports of tree $i$ with color names temporarily
+retained. One actually observes the comparison ranks
+\eqref{eq:tensortest} for every pair of unerased reports. More generally
+fix a partition $\mathcal B$ of the $k$ trees and allow all comparisons
+within each block, including cross-tree pairs there. The observation
+$Y$ is exactly the orbit of $(Y_i)_i$ under the action of
+$H=\prod_{B\in\mathcal B} S_q$ by joint relabeling within each block.
+Indeed the full equality partition inside each block determines a
+naming up to a permutation, including when some colors are absent.
+We call the case of one block a shared observation.
+
+These data occur inside one random bifiltration. Over $\Q$, put the
+root sites first and append the latent descendants and the reports
+as new sites, using distinct primes throughout. Erased sites can be
+omitted. Their known positions can also be retained with unqueried
+placeholder colors. Keep the same $T$ and choose any known positive
+lifetimes at most $T$ for the new sites, for example $2^{-j}T$ at
+depth $j$. The old box cuts out the hidden root module after zero
+extension since later anchors start beyond its right edge. The queries
+use the larger common output. For a fixed prime field apply
+Proposition~\ref{prop:fixedfield} to the entire finite experiment
+before restricting to the roots. The required extension degree can
+grow with its size. Thus the reported noise is attached to
+vertices and inherited along paths. Pair outcomes are generally very
+dependent. In particular three reported equalities obey transitivity.
+This section does not assume independent bit errors on pairs.
+
+\subsection{A loss formula for arbitrary priors}
+
+Let $\UU$ denote the independent uniform prior. Compute the named
+posterior $p_i$ for each root from $Y_i$ under $\UU$, and set
+\[
+ \eta_i=\frac{q}{q-1}\E_{\UU}\|p_i-u_q\|^2,\qquad
+ u_q=(1/q,\ldots,1/q).
+\]
+These scalar strengths lie in $[0,1]$. For $q=4$ one has
+$\eta_i=m_{o_i}/3\asymp C(T_i,a)$. With random observed trees the
+expectation includes the tree law, taken independent across trees and
+of the root colors. Alternatively one can condition on their shapes.
+
+On real functions of the roots write $P_H$ for averaging over $H$.
+For any $g$ write $g=\sum_{S\subseteq[k]}g_S$ for the orthogonal
+decomposition in $L^2(\UU)$ into tensor factors constant outside $S$
+and centered in each coordinate of $S$. It is obtained by multiplying
+the commuting one-coordinate averaging projections and their
+complements. Put
+\[
+ \Psi(g)=\sum_{S\subseteq[k]}\|g_S\|_2^2\prod_{i\in S}\eta_i .
+\]
+The named calculation is a special case of the tensorization of
+principal inertia components \cite[Lemma 1]{PIC}. The group averaging
+step below is needed because only comparisons are available.
+
+\begin{theorem}[Which functionals can be predicted]\label{thm:predict}
+For a real target $f(Z)$ let
+$\Delta_\mu(f)=\E_\mu(\E_\mu[f\mid Y]-\E_\mu f)^2$, the gain over
+the best constant under squared loss. Put $w=d\mu/d\UU$,
+$f_0=f-\E_\mu f$ and $g=P_H(w f_0)$. Then
+\begin{equation}\label{eq:priorbound}
+ \frac{\Psi(g)}{\|w\|_\infty}\le\Delta_\mu(f)
+ \le\|f_0\|_\infty\sqrt{\Psi(g)} .
+\end{equation}
+If $\min w>0$, the upper bound can be replaced by
+$\Psi(g)/\min w$. In particular for $\mu=\UU$ one has the exact formula
+\[
+ \Delta_{\UU}(f)=
+ \sum_{\varnothing\ne S\subseteq[k]}
+        \|(P_H f)_S\|_2^2\prod_{i\in S}\eta_i .
+\]
+For fixed $k,\mu,f,H$, if all $\eta_i$ have limits, there is strictly
+positive limiting lower gain exactly when some $g_S\ne0$ has all
+its coordinates of positive limiting strength. With a shared observation
+and a partition functional $f$, $P_H f=f$. For four-state infinite
+trees with noiseless boundary this tests positive weighted capacities.
+\end{theorem}
+
+\begin{proof}
+Let $\post$ denote conditional expectation under $\UU$ given the named
+observations. Independence makes this a product of the one-coordinate
+operators. For a centered one-coordinate function $\phi$ the estimate
+is $p_i^\top\phi$. The covariance of $p_i-u_q$ commutes with all
+permutations and has zero row sums. Its diagonal entries agree and its
+off-diagonal entries agree. Taking its trace therefore gives, for
+centered $\phi,\psi$,
+\[
+ \E_{\UU}[(p_i^\top\phi)(p_i^\top\psi)]
+   =\eta_i\,q^{-1}\sum_{b=1}^q\phi(b)\psi(b).
+\]
+The constant factor is unchanged and orthogonal to these functions.
+Thus $\E_{\UU}|\post g|^2=\Psi(g)$. By invariance of the reference law and
+equivariance of the channel,
+$\E_{\UU}[v(Z)\mid Y]=\post(P_Hv)$ for any $v$.
+Indeed averaging the named conditional expectation over the orbit
+gives this formula, regardless of the orbit stabilizer.
+
+Write $A=\post(P_Hw)$ and $B=\post g$. The density of the observed law
+relative to its reference law is $A$, and the centered posterior mean
+under $\mu$ is $B/A$ on $A>0$. In particular
+$\Delta_\mu(f)=\E_{\UU}[B^2/A]$, taking zero on $A=0$ where $B=0$.
+Use $\min w\le A\le\max w$ and $|B|\le\|f_0\|_\infty A$.
+Cauchy--Schwarz gives \eqref{eq:priorbound}. Finally $g$ is centered
+and the sum defining $\Psi$ has finitely many nonnegative terms.
+\end{proof}
+
+This formulation allows a prior supported on an arbitrary subfamily
+of partitions by sampling a uniform naming conditional on the partition.
+A common ancestral tree above the roots can instead generate their
+joint prior. When one root is observed in isolation, its report
+partition has the same law under every root color, so separate
+comparisons inside individual trees give no information under
+\emph{any} prior. Under the uniform prior even a shared observation
+leaves every single named root uniform.
+
+\begin{corollary}[Balanced classification]\label{cor:balanced}
+For a target event $E$ of prior probability $1/2$ let $f=\one_E$ and
+$g$ be as in Theorem~\ref{thm:predict}. The gain in optimal accuracy
+over $1/2$ is $\E_{\UU}|\post g|$. It is positive in the limiting lower
+sense under exactly the same criterion as there. For $q=4$ and
+uniformly bounded terminal fourth moment ratios as in
+Proposition~\ref{prop:fourth}, this gain is
+$\asymp_{k,B}\sqrt{\Psi(g)}$ for fixed deterministic trees of
+arbitrary depths and shapes.
+\end{corollary}
+
+\begin{proof}
+The excess given $Y$ is $|B/A|$ in the notation of the theorem.
+Integration cancels $A$. Also $|B|\le\|w\|_\infty/2$, so its first
+absolute and second moments vanish together for fixed prior. For
+the quantitative claim, expand $g$ in a tensor orthonormal basis of
+constants and centered functions. A centered normalized factor
+$\phi$ satisfies
+$|p_i^\top\phi|^2\le q\|p_i-u_q\|^2$. Its image has fourth norm
+at most $(B')^{1/4}\sqrt{q-1}\,\sqrt{\eta_i}$ and second norm
+$\sqrt{\eta_i}$. Multiply these estimates on each basis tensor.
+The at most $q^k$ images are mutually orthogonal in $L^2$.
+The triangle inequality and Cauchy--Schwarz now give
+$\|\post g\|_4\le C_{k,B}\|\post g\|_2$.
+Interpolate as in Proposition~\ref{prop:fourth}.
+\end{proof}
+
+\subsection{Two roots and the significance of the baseline}
+
+With a shared observation and independent uniform roots let
+$E=\{Z_1=Z_2\}$. Its posterior is $p_1^\top p_2$, independent of the
+simultaneous naming. Since $\one_E-1/q$ is centered in each coordinate,
+\begin{equation}\label{eq:pairgain}
+ \Delta_{\UU}(\one_E)
+ =\frac{q-1}{q^2}\eta_1\eta_2
+ =\frac{\E_{\UU}\|p_1-u_q\|^2\,\E_{\UU}\|p_2-u_q\|^2}{q-1}.
+\end{equation}
+For four states the gain is comparable to the product of finite
+capacities. For two regular critical four-state trees observed noiselessly
+at depth $n$ it is of order $1/n$. Dropping all cross-tree comparisons
+makes it zero, even with perfect transmission.
+
+The best constant \emph{probability} is $1/q$ but the best constant
+\emph{decision} has accuracy $1-1/q$. Positive quadratic gain need
+not improve the latter at all. For $q=4$ begin each tree with one edge
+of parameter $1/2$ followed by an infinite regular tree of branching
+nine and the same parameter. Each has positive capacity. At every
+positive depth the two posteriors satisfy
+$p_i=u_4+(v_i-u_4)/2$ for probability vectors $v_i$. Thus
+$p_1^\top p_2\le1/4+3/16=7/16$. The optimal decision always declares
+different colors.
+
+A second prior starts with a uniform first root and transmits
+to the second through parameter $(q-2)/(2(q-1))$. Now equality and
+inequality each have probability $1/2$, with uniform names in each
+case. Reweighting the reference law gives optimal accuracy
+\begin{equation}\label{eq:pairacc}
+ \frac12+\frac{q^2}{4(q-1)}
+       \E_{\UU}|p_1^\top p_2-1/q|.
+\end{equation}
+Indeed $w=q/2$ on equality and $q/(2(q-1))$ otherwise, so
+$w(\one_E-1/2)=q^2(\one_E-1/q)/(4(q-1))$.
+For ordinary four-state terminal channels the improvement is therefore
+of order $\sqrt{C_1 C_2}$ by Corollary~\ref{cor:balanced}. It is of
+order $n^{-1/2}$ in the critical example. With two sites, the optimal
+expected interleaving loss is $\min(t_1,t_2)$ times the probability
+of decision error by \eqref{eq:median}. Hence the balanced accuracy
+criterion also governs a genuine metric risk.
+
+
+\begin{theorem}[Exact prediction on fixed trees]\label{thm:noiseless}
+Fix finitely many known locally finite trees with nonnegative edge
+parameters and use the noiseless levels at depth $n$, allowing empty
+levels. Let $R$ be the roots admitting an infinite ray of parameter-one
+edges. Let $U$ be the equality partition of those roots within each
+comparison block, with no cross-block identifications.
+For any fixed prior and any real target of the root word, vanishing
+squared error as $n\to\infty$ is possible exactly when the target is
+a function of $U$ almost surely. The same criterion applies to vanishing
+classification error for any finite target, including the restricted
+partition required by Theorem~\ref{thm:radius}.
+\end{theorem}
+
+\begin{proof}
+At every level the observer can read $U$ by comparing one chosen
+noiseless descendant of each root in $R$. For each other root the
+component reachable from it by parameter-one edges is finite by
+local finiteness and the infinite path lemma. All edges leaving
+those components are strictly noisy. With probability $p>0$, all of
+these finitely many edges use independent uniform redraws. This event
+is independent of the root word. Conditional on the event, at all
+sufficiently deep levels the non-$R$ data have a law independent of the
+roots and invariant under every simultaneous relabeling in each block.
+By equivariance the entire anonymous observation law then depends
+on the word only through $U$. Even if the event is revealed, the
+conditional risk on it is at least the Bayes risk given $U$ alone.
+Multiplying by $p$ proves necessity.
+\end{proof}
+
+Thus two independent uniform roots in one block can have asymptotic
+positive prediction gain without exact recovery. For four states the
+first criterion is positive weighted capacity of both trees. Perfect
+equality prediction requires noiseless rays in both trees.
+
+\section{A sharp budget for noisy tensor ranks}\label{sec:queries}
+
+The complete comparison table can be expensive. The noisy pair oracle
+is related to clustering with faulty queries \cite{MS}. Our target is
+a relation between latent ancestors of the queried terminals.
+We allow at most $B\ge1$ distinct unordered pairs, fixed before
+seeing any reports.
+Take two known finite four-state trees. Their terminal colors are
+hidden. A further Potts channel on each terminal may be included as a
+last edge. Each queried pair of terminals, within or across trees,
+returns one bit. Its probability of being one is $p_{=}$ or $p_{\ne}$
+according to the equality or inequality value in \eqref{eq:tensortest}.
+The reads are independent conditional on the terminal colors. Assume
+the two probabilities are known with
+$\delta=|p_{=}-p_{\ne}|>0$. They may include zero and one. No repeat of
+the same pair is used.
+
+For tree $i$ let $C_i(b)$ be the maximum finite capacity with at most
+$b$ terminals selected for noiseless observation and the others removed.
+Define $C_i(0)=0$. These are deterministic optimizations.
+
+\begin{lemma}[Nested optimal samples]\label{lem:greedy}
+One can choose nested maximizing terminal sets for all budgets through
+$B$ with $O(B)$ operations per edge, counting arithmetic, square roots
+and comparisons as unit operations.
+\end{lemma}
+
+\begin{proof}
+Use $D(c)=c/\sqrt{1-c^2}$ with $D(1)=\infty$.
+Under the recursion of Section~\ref{sec:boundary}, the transformed
+capacity is additive over branches and along an edge of squared
+parameter $r$ becomes
+\[
+ f_r(D)=\frac{r D}{\sqrt{1+(1-r^2)D^2}} .
+\]
+This function is increasing and concave for $0<r\le1$, by
+differentiation. A terminal has transformed optimum zero at budget
+zero and infinity thereafter. A subtree with a noiseless path to a
+terminal has this same sequence. For this sequence use one initial
+jump and zero later increments, taking $f_r(\infty)$ by the limit.
+Discard zero edges. In every other subtree the following induction
+gives a finite nondecreasing optimum with nonincreasing increments.
+Applying $f_r$ preserves that property. At a split one maximizes
+the sum over budget allocations by taking the largest remaining
+increments of the child lists in order, resolving ties so each
+list contributes a prefix. The result again has nonincreasing
+increments, and the maximizing samples are nested by induction.
+Lists truncated to $B$ entries can be merged two at a time with
+$O(B)$ work per merge. Extra zero increments require no new sites.
+\end{proof}
+
+\begin{theorem}[One read per pair]\label{thm:budget}
+Let $G_2(B)$ be the optimal squared-loss gain for root equality with
+independent uniform roots. Let $G_{01}(B)$ be the optimal accuracy
+gain over $1/2$ with the balanced prior of \eqref{eq:pairacc}. Then
+\begin{equation}\label{eq:budget}
+ G_2(B)\asymp_\delta C_1(B)C_2(B),\qquad
+ G_{01}(B)\asymp_\delta\sqrt{C_1(B)C_2(B)} .
+\end{equation}
+The bounds are uniform over tree shapes and edge parameters in
+$[0,1]$. They apply to deterministic schedules and to schedules
+randomized independently of all spins and observations. For two
+equal lifetimes $T$, the second gain is also the improvement in
+success probability for interleaving error strictly below $T/2$.
+\end{theorem}
+
+\begin{proof}
+Discard edges of zero parameter for the capacity calculation, retaining
+their downstream reports as independent side randomness if ever used.
+For a terminal set $A$, write $c(A)$ for its capacity. If it is covered
+by subsets $A_j$, then
+\[
+ c(A)\le\sum_j c(A_j).
+\]
+Indeed split any terminal flow among the covering sets by assigning each
+terminal to just one set. Each partial flow meets its constraints since
+all profile entries decreased. Thus $C_i(ab)\le a C_i(b)$ for positive
+integers $a,b$, and $C_i(1)=\max_l\rho_l$ with empty maximum zero.
+If either tree has zero capacity the observations do not inform
+equality under either prior, so assume both are positive.
+
+Work under the independent uniform law and write $F=\one_E-1/4$.
+For any observation $Y$ generated from the two roots by the specified
+conditional experiment put $T_Y=\E_{\UU}[F\mid Y]$. The two gains for
+that observation are $\E_{\UU} T_Y^2$ and $(4/3)\E_{\UU}|T_Y|$ by
+the same reweighting as \eqref{eq:pairacc}. A list of $B$ pairs touches
+at most $2B$ terminals in either tree. Giving all their true names
+can only increase both gains. By \eqref{eq:pairgain} and
+Theorem~\ref{thm:finite},
+\[
+ \|T_Y\|_2\le C\sqrt{C_1(2B)C_2(2B)}
+            \le 2C\sqrt{C_1(B)C_2(B)}
+\]
+for an absolute constant $C$. This proves the upper bounds.
+
+For the lower bounds it suffices to produce a statistic $S$ with
+$|S|\le1$ and covariance $\E_{\UU} FS$ at least a positive constant
+times $\sqrt{C_1(B)C_2(B)}$. Indeed this bounds
+$\E_{\UU}|T_Y|$ and $\|T_Y\|_2$ from below. Independent decoder coins
+are allowed since averaging them out preserves the covariance.
+We can complement the bits to make $p_{=}>p_{\ne}$.
+
+Let $L_0$ be a large integer depending only on $\delta$, chosen below.
+One query between terminals maximizing $\rho$ in the two trees has
+covariance with $F$ equal to
+$(3\delta/16)\sqrt{C_1(1)C_2(1)}$ by channel composition.
+This suffices if $B<4L_0^2$. Otherwise take
+$b=\lfloor B/(4L_0)\rfloor$ and choose optimal sets $A_i$ for
+$c_i=C_i(b)$. These capacities are at least $C_i(B)/(8L_0)$.
+If $c_i\le8L_0 C_i(1)$ in both trees the single query again suffices.
+
+\paragraph{Finding reference terminals.}
+Suppose then $c_1>8L_0 C_1(1)$, exchanging indices if needed.
+Take only positive-path terminals in $A_1$. From each go up to obtain
+the shortest terminal path segment with channel product at most
+$1/2$. It exists since $C_1(1)<1/(8L_0)$. If the first edge of
+this segment ends at $v$, the remaining channel product exceeds
+$1/2$, so $\rho_v\le4 C_1(1)$.
+Greedily choose a segment with deepest first edge and delete every
+segment sharing an edge with it. Every deleted segment contains that
+first edge, since both paths follow the unique root path down to
+their shared edge. Repeating gives edge-disjoint segments whose first
+edges together meet every path to $A_1$. Each such edge can carry
+at most $4 C_1(1)$ of feasible flow by Lemma~\ref{lem:path}.
+There are therefore more than $2L_0$ chosen segments.
+
+Take $L_0$ of their terminal endpoints as references and remove them
+from the first target set. The remaining target sets have capacities
+at least $7c_1/8$ and $c_2$ by subadditivity. Query every
+reference pair and every reference to target pair, at most
+$\bin{L_0}{2}+2L_0 b\le B$ reads. This schedule depends only on the
+trees and parameters.
+
+\paragraph{Naming the references.}
+Realize every edge by copying its input or redrawing uniformly.
+For each reference segment, having a redraw and having its last redraw
+equal a specified color has probability at least $1/8$ and guarantees
+the terminal color. These events for a fixed color are independent
+across the edge-disjoint segments. By a bounded-sum tail bound, except
+with probability $O(e^{-c L_0})$ every color occurs at least $L_0/16$
+times among the references.
+
+Let $Y_{ij}$ denote a read. For each pair of distinct references $i,j$
+average
+\[
+ (Y_{i\ell}-p_{\ne})(Y_{j\ell}-p_{\ne})
+\]
+over the other references $\ell$. Conditional on the colors these
+are independent terms in $[-1,1]$. The average has mean zero for
+unequal colors, and for equal colors it is $\delta^2$ times the
+fraction of the other references of that color. For $L_0\ge64$
+on the stated count event this fraction is at least $1/32$.
+Thresholding at $\delta^2/64$ therefore recovers the reference
+partition except with probability at most
+$\xi=O_\delta(L_0^2 e^{-c_\delta L_0})$ by Hoeffding's inequality
+and a union bound, including failure of the count event.
+Choose a representative of each class, or output zero as the statistic
+if the inferred relation is not a four-class partition.
+
+\paragraph{Preserving a small gain.}
+For each target independently select a uniform representative.
+On a positive read to this representative report its class, and on a
+negative read report a uniform other class. On successful calibration
+the rule, in true names, has transition $P_{\delta/3}$.
+Indeed the output probability difference between the true class and
+any other is $\delta/3$. Conditional on all spins and the reference
+reads these channels are independent, since the target reads were
+reserved for this step.
+
+For analysis couple the rule to an ideal experiment $Y^*$ that uses the
+reported target classes in true names on success, and fresh independent
+$P_{\delta/3}$ reports on failure. Its conditional law given all spins
+and reference reads is the same in both cases. Let $S^*$ be the
+sign of $T_{Y^*}$. This sign is computable from any consistent naming,
+so the actual decoder can use the same rule and agrees on success.
+By Corollary~\ref{cor:balanced}, \eqref{eq:pairgain}, and the scaling
+argument of Theorem~\ref{thm:infinite}, the ideal covariance satisfies
+\[
+ \E_{\UU} FS^*=\E_{\UU}|T_{Y^*}|
+      \ge c_\delta'\sqrt{c_1c_2}.
+\]
+Here the extra channels have strength $(\delta/3)^2$ and terminal
+fourth moment ratio one. The positive constant is independent of
+$L_0$. Given the named colors $U$ at all terminals of $A_1,A_2$,
+the two statistics use only independent auxiliary randomness and
+reads from these colors. Hence
+\[
+ |\E_{\UU} F(S-S^*)|
+   =|\E_{\UU} T_U(S-S^*)|
+   \le 2\sqrt{\xi}\,\|T_U\|_2
+   \le 2C\sqrt{\xi}\sqrt{c_1c_2}.
+\]
+Choose $L_0$ sufficiently large once. This estimate absorbs the
+calibration failure even when the ideal gain vanishes with depth.
+The claimed lower bounds follow. The final interpretation uses
+Theorem~\ref{thm:radius}.
+\end{proof}
+
+\begin{corollary}[Sampling by depth]\label{cor:budget}
+On a spherically symmetric tree of depth $n$ with level sizes $N_j>0$
+and level path products $\rho_j>0$, let $C_n$ be the full noiseless
+capacity. Then
+\[
+ C(B)\asymp\min(C_n,B\rho_n).
+\]
+In particular for two copies of a regular $d$-ary tree of depth $n$
+with common $0<\lambda<1$ and fixed distinct bit laws, the two gains in \eqref{eq:budget} stay
+bounded away from zero precisely when $d\lambda^2>1$ and
+$\liminf_n B_n\lambda^{2n}>0$. At equality the order of budget needed
+to retain some fixed positive fraction of the full noiseless squared gain is
+$d^n/\sqrt n$.
+\end{corollary}
+
+\begin{proof}
+The upper bound follows from monotonicity and subadditivity.
+Put $b=\min(B,N_n)$ and split $b$ unit terminal counts as evenly as
+possible among children at each depth. Counts at any fixed level
+differ by at most one, and at the final level each is zero or one.
+The resulting unit flow divided equally over the chosen terminals
+puts at most $2/\min(b,N_j)$ on a level-$j$ edge. Its energy on
+each path is therefore at most
+\[
+ 4 C_n^{-2}+\frac4{b^2}\sum_{j=1}^n
+      \frac{1-\lambda_j^4}{\rho_j^2}
+ \le 4 C_n^{-2}+4(b\rho_n)^{-2}
+\]
+by \eqref{eq:spherical} and telescoping.
+Scale down to unit energy, using $C_n\le N_n\rho_n$.
+The remaining assertions follow from \eqref{eq:spherical}.
+\end{proof}
+
+The lower construction uses predetermined pairs. The upper argument
+also covers adaptive reads confined to a predetermined set of $O(B)$
+terminals. It does not bound strategies that may choose arbitrary new
+terminal locations in response to earlier values, nor does it give
+uniform constants as the two bit laws coalesce.
+
+
+\begin{example}[Which comparison should be omitted?]\label{ex:adaptive}
+Use the balanced prior for both losses. The first root has a single
+edge of parameter $1/3$, then two edges of parameters $1/2,3/4$ to
+terminals $1,2$. The second root has direct edges of parameters
+$1/4,2/3$ to terminals $3,4$. Take $p_{=}=3/4$, $p_{\ne}=1/4$.
+For five different queries among these four terminals, the table gives
+the squared-loss gain $G$ and accuracy gain $H$ under this same prior.
+The last column optimizes separately for each loss with adaptive
+choices.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Omitted pair & 12 &13&14&23&24&34& Adaptive\\
+\midrule
+$\lfloor 10^9 G\rfloor$ &2946766&2962644&2382185&2792885&1565280&2912339&3023614\\
+$73728 H$ &3278&3268&3135&3191&2327&3260&3278\\
+\bottomrule
+\end{tabular}
+\end{center}
+The best fixed omission for squared loss is $13$. For accuracy it is
+$12$. Adaptation strictly improves squared loss, leaving accuracy
+unchanged in this example.
+
+For reproducibility, for each terminal history of the five reads let
+$a,b$ be its joint probabilities with equality and inequality of the
+roots, respectively, under the independent uniform reference law.
+Compute them by summing the tree transition products times the five
+read probabilities over the colors. Under the balanced prior, the two
+joint masses are $2a,2b/3$. Thus the history contributes
+$(3a-b)^2/(6(3a+b))$ to $G$ and $|3a-b|/3$ to $H$.
+Sum over all histories for a fixed schedule. To optimize adaptively,
+work backwards with the six entries each unread, zero or one.
+At each earlier state maximize, over the unread pairs, the sum of
+the values for the two possible continuations. The masses already
+include the history probabilities. The accompanying \texttt{verify.py}
+uses rational arithmetic for all $3^6-2^6=665$ states with at most
+five reads.
+\end{example}
+
+\section{Recovering many sites}\label{sec:recovery}
+
+Use a shared observation with independent uniform roots. Take a
+deterministic set of $k$ target sites, for example those surviving the
+chosen radius in Theorem~\ref{thm:radius}. Additional trees outside the
+set give no gain for partition recovery. Indeed, given named reports,
+the target colors depend only on their own trees, and the conditional
+partition law is invariant under common renaming. Thus one may take the
+$k$ sites alone. For the named single-site posterior set
+\[
+ e_i=1-\E\max_b p_i(b),\qquad
+ \operatorname{ov}(z,\widehat z)=
+ \max_{\pi\in S_q}\frac1k\sum_i\one_{\{\widehat z_i=\pi z_i\}}.
+\]
+The expected overlap of an uninformed estimator approaches $1/q$,
+whereas any attempt to guess a particular \emph{named} root from
+anonymous data has success exactly $1/q$ under this prior.
+With no informative observations, the optimal partition success
+is $q!/\big((q-\min(k,q))!\,q^k\big)$. Each partition into $j$ classes
+has $q!/(q-j)!$ namings.
+
+\begin{theorem}[Weak and exact recovery]\label{thm:many}
+For fixed $q$ and $k\to\infty$, allowing the trees to vary with $k$,
+the optimal expected overlap and optimal probability of the entire
+correct partition satisfy
+\begin{align}
+ \sup_{\widehat z}\E\operatorname{ov}(Z,\widehat z)
+   &=1-\frac1k\sum_i e_i+O_q(k^{-1/2}),\label{eq:overlap}\\
+ \sup_{\widehat\Pi}\prob(\widehat\Pi=\Pi(Z))
+   &=\prod_i(1-e_i)+o(1).\label{eq:exact}
+\end{align}
+The errors are uniform over these experiments. Overlap has a positive
+limiting lower improvement over $1/q$ exactly when
+$\liminf k^{-1}\sum_i\eta_i>0$. In four states this is equivalent
+to a positive limiting lower average finite capacity, averaged over
+observed shapes if necessary. Exact success tends to one exactly
+when $\sum_i e_i\to0$, and tends to zero exactly when
+$\sum_i e_i\to\infty$.
+\end{theorem}
+
+\begin{proof}
+Temporarily supply arbitrary consistent names to the reported colors.
+Maximize the coordinate posteriors and return their partition.
+For any true naming the selected colors can be aligned by a single
+permutation with coordinate maximizers, even in the presence of ties.
+Conditional on named reports, the roots are independent. Thus the
+average and the product on the right of \eqref{eq:overlap} and
+\eqref{eq:exact} are lower bounds after taking expectations.
+For any proposed labeling, each of the $q!$ aligned scores has
+conditional mean at most the average posterior maximum and conditional
+variance at most $1/(4k)$. The sum of their mean absolute fluctuations
+bounds the extra gain from taking the maximum. Also
+\[
+ \frac{q-1}{q}\eta_i
+ \le 1-e_i-1/q
+ \le \sqrt{\frac{q-1}{q}\eta_i}
+\]
+by $\sum p_i(b)^2\le\max_b p_i(b)$ and Cauchy--Schwarz.
+
+For the exact upper bound reveal the names of all reports and the
+true colors at the $r=\lfloor\sqrt k\rfloor$ sites with smallest $e_i$.
+Except with probability at most $q(1-1/q)^r$, these sites contain
+every color. A correct partition would then decode all remaining
+names, whose best joint success is $\prod_{i>r}(1-e_i)$ in this order.
+If $S=\sum_i e_i$ the difference between that product and the full
+product is at most
+\[
+ (rS/k)\exp(-(1-r/k)S)=O(k^{-1/2})
+\]
+uniformly. Finally $e_i\le1-1/q$ makes
+$-\log(1-e_i)$ comparable to $e_i$. This proves the criteria.
+\end{proof}
+
+At fixed $k\ge2$, exact success tends to one exactly when all $e_i\to0$.
+Sufficiency follows from the product bound. Necessity follows by
+applying \eqref{eq:pairgain} to every pair. Vanishing decision error
+forces the squared risk to vanish, so $\eta_i\eta_j\to1$.
+Here $\eta_i\to1$ is equivalent to $e_i\to0$, since
+$1-\max p_i\le1-\sum_b p_i(b)^2\le2(1-\max p_i)$ pointwise.
+On any fixed finite root split with all first edges strictly noisy and
+no direct root report, perfect consistency is impossible. The event
+that all first channels use their uniform part has positive probability
+and leaves the root independent of the data. If that probability has
+a common positive lower bound over growing sets of sites, exact success
+decays exponentially since each partition contains at most $q!$ words.
+
+\subsection{What a capacity near one guarantees}
+
+Here the environment is deterministic and $q=4$. Write
+$D(c)=c/\sqrt{1-c^2}$, with $D(1)=\infty$.
+This is the variable additive over independent branches in the finite
+recursion of Section~\ref{sec:boundary}.
+
+\begin{proposition}[Perfect single-site limit]\label{prop:perfect}
+For a finite tree of capacity $c=C(T,a)$ and named root error $e$,
+\begin{equation}\label{eq:perfbounds}
+ \frac18\exp(-20000D(c))\le e
+ \le\frac{3}{4(1+D(c)/600)} .
+\end{equation}
+In particular $e\to0$ exactly when $c\to1$. The constants are not
+optimized.
+\end{proposition}
+
+\begin{proof}
+Use $\eta=m/3$ and $v=\eta/(1-\eta)$. Under a conditional product
+$v$ is superadditive. Indeed take a centered unit-variance function
+$\phi$ of the input and let $Y_j$ be its conditional expectation from
+branch $j$. The covariance calculation of Theorem~\ref{thm:predict}
+gives $\E[Y_j\mid I]=\eta_j\phi(I)$ and $\E Y_j^2=\eta_j$.
+The residuals are uncorrelated by conditional independence. With
+$V=\sum_j v_j$, the linear score $\sum_j Y_j/(1-\eta_j)$ has covariance
+$V$ with $\phi$ and variance $V^2+V$. The full projection thus has
+squared norm at least $V/(1+V)$. Perfect and zero branches follow
+directly.
+
+We prove $v\ge D(c)/600$ inductively. It holds at terminals since
+$\eta=c$. A channel step of squared parameter $r$ sends
+\[
+ v\longmapsto \frac{r v}{1+(1-r)v},\qquad
+ D\longmapsto \frac{r D}{\sqrt{1+(1-r^2)D^2}}.
+\]
+For $D\ge1$ use $(1+(1-r)D/600)^2\le1+(1-r^2)D^2$.
+For $D\le1$ Theorem~\ref{thm:finite} gives
+$r\eta\ge r c/384\ge r D/(384\sqrt2)$. Combining the branches proves
+the induction, with endpoints understood by continuity.
+Since $e\le3(1-\eta)/4$ this proves the upper bound.
+
+For the other direction use the common affinity
+$\beta=4\E\sqrt{p_i p_j}$ for any two distinct input colors.
+It is the sum of the square roots of products of their report
+probabilities. It multiplies under branch products and after a channel
+of parameter $t$ it is at least $t\beta+1-t$ by concavity of the
+geometric mean. We show $\beta\ge F(c)=\exp(-10000D(c))$.
+If $D(c)\le1/400$, then
+\[
+ 1-\beta=2\E(\sqrt{p_i}-\sqrt{p_j})^2\le4m\le200c .
+\]
+The first bound follows by comparison with $1/2$ and
+$|\sqrt p-1/2|\le2|p-1/4|$.
+Thus $-\log\beta\le400c$ there. At a terminal with larger $D$,
+$\beta\ge8\E p_i p_j=(1-c)/2\ge 1/(4(1+D^2))\ge F(c)$.
+
+For an edge of parameter $t$ write its child capacity as $c'$
+and its new capacity as $c=t^2c'$. If $D(c)>1/400$, for $t\le s\le1$
+one has $s>1/25$ and $x=D(s^2c')\ge1/400$. Hence
+\[
+ \left|\frac{d}{ds} F(s^2c')\right|
+    = \frac{20000}{s}x(1+x^2)e^{-10000x}<1/2.
+\]
+For example $x(1+x^2)e^{-10000x}$ decreases in this range.
+The endpoint $s^2c'=1$ follows by continuity.
+As $F(c')\le1/2$, we obtain
+$F(c)\le F(c')+(1-t)/2\le t F(c')+1-t$.
+This proves preservation along an edge. Products preserve the
+bound by additivity of $D$ and multiplicativity of affinity.
+Finally the two chosen input colors contribute at least
+$(1-\sqrt{1-\beta^2})/4\ge\beta^2/8$ to the error, by the usual
+Cauchy--Schwarz bound on total variation of their two report laws.
+\end{proof}
+
+\begin{example}[Equal capacities and opposite metric outcomes]
+\label{ex:samecap}
+Take $k$ independent uniform four-state roots with all lifetimes $T$
+and let $j=\lceil k^{1/3}\rceil$. Give each root capacity
+$c_j=j/\sqrt{1+j^2}$ in two different ways. A single edge of parameter
+$\sqrt{c_j}$ with a revealed child has error
+$3(1-\sqrt{c_j})/4\asymp j^{-2}$. Alternatively give each root $j$
+independent children through parameter $2^{-1/4}$ and reveal them.
+Each branch contributes one to $D$, hence this has exactly the same
+capacity. The second error decays exponentially in $j$. For each
+competing color the affinity of one observation is a fixed number
+below one. Summing pairwise overlaps bounds the error by a constant
+times its $j$th power. By Theorems~\ref{thm:radius} and \ref{thm:many},
+the optimal probability of interleaving error below $T/2$ tends to zero in the
+first experiment and one in the second. The vector of capacities
+alone cannot decide exact recovery for growing systems.
+\end{example}
+
+\subsection{Companion thresholds and a different pair channel}
+
+For two independent regular or observed Poisson trees, the
+four-state noiseless-level prediction criterion in \eqref{eq:pairgain}
+is $d_i\lambda_i^2>1$ for both trees. Here the regular degree is
+the number of children, an integer at least two, and the Poisson
+mean can be any $d_i>0$. Use $0\le\lambda_i\le1$.
+Theorem 1.1 of \cite{O4} supplies nonreconstruction including equality.
+For three states \cite[Theorem 1.1]{O3} gives the same exact test on
+regular trees and Poisson trees of mean greater than one for
+$-1/2\le\lambda_i\le1$, including the coloring endpoint. In the
+Poisson cases the tree is observed, empty levels are included, and
+there is no survival conditioning. Providing levels below the observed
+one without additional spins changes no posterior by conditional
+independence. An ordering of siblings chosen independently of the
+spins gives no extra information since the posterior recursion
+multiplies the child likelihoods symmetrically.
+
+For clarity, the positive direction in either alphabet follows using
+a centered unit-variance color score $\phi$. With offspring count $J$
+and mean $d$, the variable
+$L_n=(d\lambda)^{-n}\sum_{|v|=n}\phi(I_v)$ has conditional mean
+$\phi(I_o)$ and
+$\E L_{n+1}^2=(d\lambda^2)^{-1}\E L_n^2+\E[J(J-1)]/d^2$.
+It is therefore bounded in second moment in the stated supercritical
+models. Projecting onto the observations gives a positive lower bound
+on $\eta$. A named score is only used to analyze the reference
+experiment. The actual prediction in \eqref{eq:pairgain} needs no names.
+
+\begin{proposition}[Independent sparse pair reads]\label{prop:sbm}
+Take $q=3$, independent uniform roots, all lifetimes $T$, and
+independently for each unordered pair conditional on the roots return
+one with probability $a/k$ for the equality value of
+\eqref{eq:tensortest} and $b/k$ otherwise. Let $a,b>0$ be fixed with
+$d=(a+2b)/3>1$. Overlap above chance by a fixed amount is possible
+exactly when $(a-b)^2>3(a+2b)$. For every such fixed pair of rates,
+including above threshold, the optimal probability of interleaving
+error strictly below $T/2$ tends to zero.
+\end{proposition}
+
+\begin{proof}
+This different experiment is precisely the symmetric three-class
+block model. The overlap statement is the direct transfer of
+\cite[Corollary 1.2, Section 7]{O3}, with expected overlap tending
+to $1/3$ at or below the threshold and a fixed improvement with high
+probability above it. For the metric claim, each color has
+$k e^{-d}/3+o_{\prob}(k)$ isolated vertices. Indeed the probability
+of a fixed color and isolation is $(1-d/k)^{k-1}/3$. For two distinct
+vertices of prescribed colors the probability both are so colored and
+isolated is
+$9^{-1}(1-O(k^{-1}))(1-2d/k+O(k^{-2}))^{k-2}$, by conditioning on each
+remaining color independently. This gives the concentration by a
+second moment bound. Even if the other labels and the isolated color
+counts are revealed, assignments on the isolated vertices remain
+uniform over a multinomial set by vertex exchangeability. Its size
+grows exponentially with high probability and at most six assignments
+give a fixed partition. Apply Theorem~\ref{thm:radius}.
+\end{proof}
+
+
+\section{Critical accuracy on random trees}\label{sec:critical}
+
+We now quantify the comparison gains near the four-state threshold.
+This section concerns homogeneous transmissions on an observed random
+tree. In particular it supplies examples where replacing the observed
+tree by a regular tree of the same mean gives the wrong critical rate.
+
+Let $J$ be the offspring count, of fixed finite mean $d>1$. Use
+independent offspring at every vertex, unconditioned on survival, and
+observe the tree and named spins at depth $n$. Write $m_n(\lambda)$
+for the quadratic information averaged over the tree and spins,
+$\lambda_*=d^{-1/2}$, and $r=d\lambda^2$. In the following asymptotics
+$\lambda$ is constant across the tree, but may depend on $n$.
+
+\begin{theorem}[Critical laws]\label{thm:critical}
+As $n\to\infty$ and $\lambda\to\lambda_*$, define
+\[
+ S_n(\gamma,r)=\sum_{j=0}^{n-1} r^{-\gamma j}.
+\]
+The following statements hold.
+\begin{enumerate}[label=(\roman*)]
+\item If $\E J^3<\infty$, write $f_i=\E[J(J-1)\cdots(J-i+1)]/d^i$
+and put
+\[
+ \kappa=\frac{7f_3}{27}
+     + f_2^2\left(\frac4{3(\sqrt d-1)}-\frac5{9(d-1)}\right)>0 .
+\]
+Then $m_n\sim (2\kappa S_n(2,r))^{-1/2}$.
+\item If $\prob(J\ge x)\sim A_0 x^{-\alpha}$ with $1<\alpha<3$
+and $A_0>0$, then, with $\gamma=\alpha-1$,
+\[
+ m_n\sim\big(\gamma\kappa_\alpha S_n(\gamma,r)\big)^{-1/\gamma}
+\]
+for the positive finite constant in \eqref{eq:heavydrift} below.
+\item If $\prob(J\ge x)\sim A_0 x^{-3}$ with $A_0>0$ and
+$\lambda=\lambda_*$, then
+$m_n\sim\big((7A_0/(9d^3))\,n\log n\big)^{-1/2}$.
+\end{enumerate}
+In all these cases let $W=\lim_{\ell\to\infty}|L_\ell|/d^\ell$,
+where $L_\ell$ is the level of the random tree. Under the joint law,
+with $G$ a standard three-dimensional normal independent of $W$,
+\begin{equation}\label{eq:limit}
+ \frac{Lp_o}{\sqrt{m_n}}\ \Longrightarrow\
+ \sqrt{W/3}\,G,\qquad
+ \E\TV(p_o,u)\sim\frac{\E\sqrt W}{\sqrt{2\pi}}\sqrt{m_n}.
+\end{equation}
+For two independent copies of the tree experiment, the uniform
+squared-loss gain in \eqref{eq:pairgain} is $m_n^2/48$ and the
+balanced accuracy gain in \eqref{eq:pairacc} is asymptotic to
+$4(\E\sqrt W)^2 m_n/(9\pi)$.
+\end{theorem}
+
+For earlier moment expansions see \cite[Sections IV.D and IV.H]{RT}.
+The cubic coefficient in (i) agrees with
+Mossel, Sly and Sohn \cite[Proposition 4.12 and equation (106)]{MSS}
+after their $x_n=m_n/4$ normalization at criticality. Their expansion
+uses a family with uniform exponential tails
+\cite[Assumption 1.10]{MSS}. Below we give the needed expansion
+directly under a third moment, derive the depth dependence, and
+treat power tails by separating large branch counts. At criticality
+$S_n(\gamma,1)=n$. If $n(r-1)\to x$ then
+$S_n(\gamma,r)/n\to\int_0^1 e^{-\gamma x t}\,dt$.
+
+\subsection{A drift estimate for every finite mean}
+
+Write $m=m_j(\lambda)$, $m'=m_{j+1}(\lambda)$, and let
+$\tau,F$ be the corresponding signed cubic and fourth moments at
+depth $j$. Set
+\[
+ b=\lambda^2m,\qquad
+ H_2(m)=\E\min\{(Jm)^2,1\},\qquad
+ H_3(m)=\E\min\{(Jm)^3,Jm\}.
+\]
+All limits involving $j$ below are along $j\to\infty$ and
+$\lambda\to\lambda_*$ jointly. The tree randomness can be treated as
+an observed mixture, as in \cite[Section 4]{O4}. Each child branch
+experiment has information $b$, signed cubic $\tau_b=\lambda^3\tau$
+and fourth moment $F_b=\lambda^4 F$. Let $m_l^*,\tau_l^*,F_l^*$ be
+the statistics of a raw product of $l$ such branches. Define
+$D_l=lb-m_l^*$ and $D_0=0$. Conditional products here are always at
+one input, with their correct likelihood weight. At finite depth the
+unconditional experiment can have countably many outputs. The local
+posterior calculations above apply verbatim by boundedness of the
+weighted moments and conditioning on the finite tree.
+
+\begin{lemma}\label{lem:drift}
+One has $m\to0$, $m'/m\to1$, and
+\[
+ |\tau|+F=O(H_2(m)),\qquad
+ r m-m'=\E D_J\asymp H_3(m).
+\]
+Constants may depend on the fixed offspring law.
+\end{lemma}
+
+\begin{proof}
+The input of \cite[Proposition 3.2]{O4} applies to every fixed
+number of children and to the observed count mixture. It yields
+$D_l\ge0$ and $D_l\ge 2b^3/1000$ for $l\ge2$ by combining the first
+two branches first. At $\lambda_*$ this implies $m_j\to0$ since
+$\prob(J\ge2)>0$. At each fixed depth the averaged information
+depends continuously on $\lambda$, by conditioning on the finite tree
+and bounded convergence. Monotonicity in depth now gives the joint
+limit. The information is positive at every finite depth near
+$\lambda_*$ since a nonempty level has positive probability.
+For fixed $l$ the raw version of the lower estimate in
+Lemma~\ref{lem:local} gives $D_l=O_l(m^2)$ using $h\le m/3$.
+The bound $D_l\le lb$ and finite mean imply $m'/m\to1$.
+
+The same local calculation and Proposition~\ref{prop:fourth}'s raw
+fourth moment bound give
+\begin{align}
+ |\tau_l^*|&\le l\lambda^3|\tau|+C l^2m^2,&
+ F_l^*&\le l\lambda^4 F+C l^2m^2,\label{eq:rawbounds}\\
+ 0\le D_l&\le C(l^2m|\tau|+l^3m^3).\label{eq:rawloss}
+\end{align}
+Indeed at step $a+1$ the current information is at most $ab$.
+Sum the pair errors for the first line, then insert the cubic estimate
+in the mixed loss bound \eqref{eq:mloss} before summing again.
+Truncating the error in the first line by a constant is legitimate
+by boundedness of both output statistics. After averaging, the leading
+coefficients $d\lambda^3,d\lambda^4$ are bounded strictly below one.
+Also $H_2(m')/H_2(m)\to1$ since its ratio lies between $1$ and
+$(m'/m)^2$ in either order. Dividing by $H_2$ gives contracting
+recurrences with bounded forcing. Their starting values at any fixed
+depth are bounded uniformly near $\lambda_*$. This proves the first
+estimate. In particular $H_2(m)=o(m)$ by dominated convergence.
+
+On $Jm\le1$ the first term of \eqref{eq:rawloss} costs in expectation
+at most $C H_2(m)^2/m\le C d H_3(m)$ by Cauchy--Schwarz. On $Jm>1$
+use $D_J\le Jb$. For the lower bound, the cubic correction of
+Section~\ref{sec:finite} gives
+$D_l\ge K((m_l^*)^3-lb^3)$. The linear projection argument of
+Proposition~\ref{prop:perfect} gives
+$m_l^*\ge lb/(1+(l-1)b/3)$. If $lb\le6$ and $l\ge8$, then
+$m_l^*\ge lb/3$, giving $D_l\gtrsim (lb)^3$.
+If $lb>6$ use $m_l^*\le3$. For $2\le l<8$ use the first-pair saving.
+Thus for $l\ge2$ the deficit dominates a fixed multiple of
+$\min((lb)^3,lb)$. Replacing $b$ by $m$ only changes constants and
+the $J=1$ contribution to $H_3$ is absorbed since $\prob(J\ge2)>0$.
+\end{proof}
+
+In particular at $\lambda_*$, $m_n=o(n^{-1/2})$ whenever
+$\E J^3=\infty$. Indeed $H_3(m)/m^3$ then tends to infinity, so
+the increments of $1/m_n^2$ diverge.
+
+\subsection{Small products}
+
+Assume for now $\E J^2<\infty$. Thus $|\tau|+F=O(m^2)$.
+Uniformly for $l\ge1$ with $lb\le1$, the product expansion is
+\begin{align}
+ \tau_l^*&=l\tau_b+\tfrac13 l(l-1)b^2+O((lb)^{5/2}),\label{eq:tauexp}\\
+ F_l^*&=lF_b+\tfrac53 l(l-1)b^2+O((lb)^{5/2}),\label{eq:fexp}\\
+ D_l&=l(l-1)b(4\tau_b-F_b/3)
+   +\tfrac7{27}l(l-1)(l-2)b^3+O((lb)^{7/2}).
+ \label{eq:dexp}
+\end{align}
+
+Here are details of the error estimates. At the step adding child
+$a+1$ to $a\ge1$ children, write $v=ab$, $B=m_a^*$ and
+$x,y$ for the independent marginal posterior coordinates of these
+two experiments. By \eqref{eq:rawbounds}--\eqref{eq:rawloss},
+$B=v+O(v^3)$, $|\tau_a^*|+F_a^*=O(v^2)$.
+Consequently
+\[
+ \E|x|^h=O_h(v^{\min(h/2,2)}),\qquad
+ \E|y|^h=O_h(b^{\min(h/2,2)}) \quad(h>0).
+\]
+In the expansions for the signed cubic and fourth moments in
+Sections~\ref{sec:finite}--\ref{sec:boundary}, retain polynomial
+terms through total degree four. Terms linear in either vector
+average to zero. Each omitted mixed term of degree at least five
+with degree at least two in both vectors costs $O(bv^{3/2})$.
+The rational remainders satisfy the same bound. Indeed $Z\ge1-\lambda$
+from the last edge, uniformly positive near $\lambda_*$, and they
+are bounded by a constant times
+$|x|^2|y|^2(|x|+|y|)^h$ for $h=3,4$ respectively.
+The mixed degree-four contribution to the cubic statistic is
+$2Bb/3$ from the three terms
+$R_i(x_j+y_j)(x_k+y_k)$ with $\{i,j,k\}=\{1,2,3\}$.
+For the fourth moment it is
+$2Bb+4\E s^2=10Bb/3$. Summing proves
+\eqref{eq:tauexp} and \eqref{eq:fexp}.
+
+In the exact formula for $m_*$ of Lemma~\ref{lem:local} the final
+expectation is
+\[
+ \E\frac{|N|^2s^2}{Z}
+   =\frac{F_a^* b+B F_b}{3}+O(bv^{5/2}).
+\]
+Indeed the pure norm terms follow by isotropy, while
+$\E s^3=6\tau_a^*\tau_b=O(v^2b^2)$.
+The error replacing $|N|^2/Z$ by $|x+y|^2$, after multiplication by
+$s^2$, is bounded by $C(|x|+|y|)|x|^3|y|^3$ since
+$|N_i|\le Z$ and $R=O(|x||y|)$. Its expectation is
+$O(v^2 b^{3/2}+v^{3/2}b^2)=O(bv^{5/2})$.
+Insert \eqref{eq:tauexp}--\eqref{eq:fexp} to get
+\[
+ D_{a+1}-D_a
+ =2ab(4\tau_b-F_b/3)+\tfrac79 a(a-1)b^3+O(bv^{5/2}).
+\]
+Summation proves \eqref{eq:dexp}.
+
+Average \eqref{eq:tauexp}--\eqref{eq:fexp} after division by $m^2$
+using the $O(l^2)$ dominator in \eqref{eq:rawbounds}.
+Since $m'/m\to1$, the normalized statistics satisfy recursions with
+coefficients tending to $\lambda_*$ and $\lambda_*^2$, respectively.
+Iteration, or summation of a geometric tail, gives
+\[
+ \frac{\tau}{m^2}\to\frac{f_2}{3(1-\lambda_*)},
+ \qquad
+ \frac{F}{m^2}\to\frac{5f_2}{3(1-\lambda_*^2)}.
+\]
+For $\E J^3<\infty$, use \eqref{eq:rawloss} for domination by $CJ^3$
+after dividing \eqref{eq:dexp} by $m^3$. Substitution gives
+$\E D_J\sim\kappa m^3$.
+If instead $\prob(J\ge x)\sim A_0x^{-3}$, truncate at $J\le1/b$.
+The first term of \eqref{eq:dexp} is $O(b^3)$ in mean and the second
+uses $\E[J^3\one_{\{J\le1/b\}}]\sim3A_0\log(1/b)$.
+The remainder and the discarded tail both cost $O(b^3)$ using the
+power bound and $D_J\le Jb$. These moment estimates follow by
+summing the tail probabilities against successive power differences.
+Thus $\E D_J\sim(7A_0/(9d^3))m^3\log(1/m)$ in this case.
+
+
+\subsection{Large products for a power tail}
+
+Assume $\prob(J\ge x)\sim A_0x^{-\alpha}$ for $1<\alpha<3$.
+Let $a_i$ denote column $i$ of $L$, take
+$G_t\sim N(0,t I_3/3)$, and put
+\[
+ Q_i=\exp(a_i\cdot G_t-t/2),\qquad
+ Z_t=\tfrac14\sum_i Q_i,\qquad
+ \mathcal M(t)=\E\left[Z_t\left|L\frac{Q}{4Z_t}\right|^2\right].
+\]
+We claim that
+\begin{equation}\label{eq:heavydrift}
+ r m-m'\sim \kappa_\alpha m^\alpha,\qquad
+ \kappa_\alpha=\frac{\alpha A_0}{d^\alpha}
+      \int_0^\infty (t-\mathcal M(t))\,t^{-1-\alpha}\,dt .
+\end{equation}
+A Gaussian likelihood limit also occurs in large-degree Potts
+analysis \cite[Section 4]{Sly}. Here it enters through rare large
+offspring counts of a single fixed distribution.
+
+Take any $l=l(j)$ with $lb\to t\in(0,\infty)$. Under the independent
+marginal product law the branch coordinates $x_h$ are centered with
+covariance $bI_3/3$ and fourth moment $F_b=o(b)$ by
+Lemma~\ref{lem:drift}. The input-$i$ likelihood ratio is
+$\prod_{h\le l}(1+a_i\cdot x_h)$. The sum $\sum_h x_h$ tends in law to
+$G_t$ by the triangular array central limit theorem, since the sum of
+fourth moments tends to zero. For every $i$,
+$\sum_h(a_i\cdot x_h)^2\to t$ in probability by the same fourth
+moment bound. The sum of expected absolute cubes is $o(1)$ by
+Cauchy--Schwarz. The factors are at least $1-\lambda$, so Taylor
+expansion of their logarithms gives joint convergence of the likelihood
+ratios to the $Q_i$. Each product has second moment $(1+b)^l=O_t(1)$.
+The true observation law weights this reference law by their average.
+Uniform integrability and bounded posterior information therefore give
+$m_l^*\to\mathcal M(t)$. This convergence as a function of $lb$ is
+uniform on compact subsets of $(0,\infty)$ by the sequential argument
+and continuity of $\mathcal M$.
+
+On such compact sets the measures
+$b^{-\alpha}\prob(bJ\in dt)$ converge weakly against continuous
+compactly supported functions to
+$\alpha A_0 t^{-\alpha-1}\,dt$, directly by differences of tail
+probabilities. To pass to the integral, the contribution from $bJ>R$
+is $O(R^{1-\alpha}b^\alpha)$ before normalization since $D_J\le Jb$.
+For $bJ<\delta<1$, \eqref{eq:rawloss} gives a bound by
+\[
+ C H_2(m)^2/m+C\delta^{3-\alpha}b^\alpha .
+\]
+Indeed $Jm$ is bounded there by a constant times $\delta$, and the
+truncated third moment is $O((\delta/b)^{3-\alpha})$.
+The first term is $o(m^\alpha)$, since summing the tails gives
+$H_2(m)=O(m^\alpha)$ for $\alpha<2$, $O(m^2\log(1/m))$ for
+$\alpha=2$, and $O(m^2)$ for $\alpha>2$. The integrand before the
+power weight is nonnegative by $D_l\ge0$, and it is strictly positive
+for $t>3$ since $\mathcal M(t)\le3$. The tail estimates give
+finiteness and prove \eqref{eq:heavydrift} using $b/m\to1/d$.
+
+\subsection{Iteration and the limiting law}
+
+For cases (i) and (ii) we have proved
+$m'=r m-\kappa' m^{1+\gamma}(1+o(1))$, with
+$(\gamma,\kappa')=(2,\kappa)$ or $(\alpha-1,\kappa_\alpha)$.
+It follows that
+\[
+ (m')^{-\gamma}=r^{-\gamma}m^{-\gamma}
+      +\gamma\kappa'+o(1)
+\]
+jointly as $j\to\infty$ and $\lambda\to\lambda_*$.
+Iterate with the same $\lambda$ at each depth through $n$.
+The geometric sum $S_n$ diverges and its largest summand divided by
+$S_n$ tends to zero, since any fixed number of neighboring terms at
+the maximum are asymptotically equal. The initial value and every
+fixed number of early terms thus contribute $o(S_n)$, while the later
+errors are uniformly small. This proves (i) and (ii). In (iii) put
+$u_j=m_j^{-2}$. We obtained
+$u_{j+1}-u_j\sim(7A_0/(9d^3))\log u_j$. Dividing by $\log u_j$ and
+summing, or integrating $1/\log x$ over each increment with
+$u_{j+1}/u_j\to1$, yields $u_n/\log u_n\sim(7A_0/(9d^3))n$.
+This proves (iii).
+
+We finish with the probability law in \eqref{eq:limit}. In all three
+cases choose $1<p\le3/2$ with $\E J^p<\infty$. Write $M_j(T)$ for the
+information conditional on the observed tree. The subadditivity input
+of \cite{O4} at fixed tree shape gives
+\[
+ M_{j+1}(T)\le\lambda^2\sum_{i=1}^J M_j(T_i)
+\]
+with independent subtree variables on the right conditional on $J$.
+For independent nonnegative variables of common mean $m$, the
+$p$th moment of their sum over $l$ terms is at most the sum of the
+$p$th moments plus $C_p(lm)^p$. Indeed,
+$(x+y)^p\le x^p+y^p+p x^{p-1}y$ by integrating subadditivity of
+the $(p-1)$st power. Add terms sequentially and apply Jensen.
+We get
+\[
+ \E M_{j+1}^p\le d\lambda^{2p}\E M_j^p+C_p\E J^p\,m^p.
+\]
+After division by $(m')^p$ the coefficient on $\E M_j^p/m^p$
+tends to $d^{1-p}<1$. Hence these ratios are uniformly bounded near
+criticality. Proposition~\ref{prop:fourth} conditionally on $T$ gives
+a uniform $2p$ moment bound for $X_j=Lp_o/\sqrt{m_j}$.
+The same elementary sum inequality applied to the branching recursion
+for $|L_\ell|/d^\ell$ gives a bounded $p$th moment there. This
+nonnegative martingale converges to $W$ with $\E W=1$.
+
+Write $\phi_j$ for the characteristic function of $X_j$. For every
+fixed $\ell$ and vector $z$ we have, as $n\to\infty$,
+\begin{equation}\label{eq:cf}
+ \phi_n(z)-
+ \E\!\left[\phi_{n-\ell}(d^{-\ell/2}z)^{|L_\ell|}\right]\to0 .
+\end{equation}
+To verify this, condition on the tree through depth $\ell$. Start
+with independent marginal observations from its boundary subtrees.
+If $x_v$ is the unnormalized posterior coordinate there, the density
+of the true law relative to that product is
+$\E_{\rm top}\prod_{v\in L_\ell}(1+a_{I_v}\cdot x_v)$, averaging the
+spins of the top tree. It tends to one in probability and is bounded
+for every fixed top tree. The root coordinate is the same expression
+with $a_{I_o}$ inserted in the expectation, divided by the density.
+Its linear term is $\lambda^\ell\sum_v x_v$ since
+$\E_{\rm top} a_{I_o}a_{I_v}^\top=\lambda^\ell I_3$.
+The Taylor error near zero is $O_{\rm top}(\sum_v |x_v|^2)$, uniformly
+in $\lambda$ near $\lambda_*$. Dividing by $\sqrt{m_n}$ sends this
+error to zero in probability, as $m_{n-\ell}/m_n\to1$. This proves
+\eqref{eq:cf} after bounded convergence over the top trees, including
+empty levels.
+
+The covariance of $X_j$ is $I_3/3$. The uniform $2p$ moment bound
+gives
+$\phi_j(y)=\exp(-|y|^2/6)+O(|y|^{2p})$ for small $y$.
+Replacing the characteristic function inside the expectation in
+\eqref{eq:cf} by this exponential costs at most
+$C_z d^{-p\ell}\E |L_\ell|=C_z d^{-(p-1)\ell}$.
+Letting $\ell$ grow proves convergence to the characteristic function
+$\E\exp(-W|z|^2/6)$. The total variation formula follows by uniform
+integrability and $p_o-u=L^\top Lp_o/4$.
+For independent copies $x,y$, the centered coincidence probability
+is $x\cdot y/4$. Two independent standard three-dimensional normals
+satisfy $\E|G_1\cdot G_2|=\sqrt{2/\pi}\,\E|G_1|=4/\pi$.
+The normalized products have bounded second moments. Applying
+\eqref{eq:pairgain} and \eqref{eq:pairacc} proves the two comparison
+formulas and completes the proof of Theorem~\ref{thm:critical}.
+
+
+\subsection{Conditioning on the tree}
+
+\begin{proposition}[Almost every fixed environment]\label{prop:quenched}
+In all three cases of Theorem~\ref{thm:critical} at
+$\lambda=\lambda_*$, for almost every observed tree $T$ one has
+\[
+ \frac{M_n(T)}{m_n}\longrightarrow W(T),\qquad
+ \mathcal L\!\left(\left.\frac{Lp_o}{\sqrt{m_n}}\right|T\right)
+ \Longrightarrow N\big(0,W(T)I_3/3\big).
+\]
+For $W=0$ the limiting law is the point mass at zero.
+\end{proposition}
+
+\begin{proof}
+For $\ell<n$, fixed-tree subadditivity gives
+\[
+ 0\le
+ d^{-\ell}\sum_{v\in L_\ell} M_{n-\ell}(T_v)-M_n(T).
+\]
+The expectation of this difference is $m_{n-\ell}-m_n$.
+For $\ell=O(\log n)$ this is $O(m_n\ell/n)$ by the one-step drift
+asymptotics and the rates already proved. In fact each successive
+relative decrement at depths between $n-\ell$ and $n$ is $O(1/n)$.
+Take $n=j^2$ and $\ell=\lceil 2(\log_d n)/(p-1)\rceil$,
+with $p>1$ as above and $j$ sufficiently large.
+By Markov and Borel--Cantelli the displayed difference divided by
+$m_n$ tends to zero almost surely along this subsequence.
+
+For the $p>1$ chosen above, conditional on the tree through level
+$\ell$, the normalized subtree variables $M_{n-\ell}(T_v)/m_{n-\ell}$
+are independent, mean one, with bounded $p$th moments. The $p$th
+moment of a sum of independent centered variables for $1<p\le2$ is
+bounded by $2^p$ times the sum of their $p$th moments. Indeed subtract
+independent copies by conditional Jensen, randomize the signs of
+the symmetric differences, bound the sign moment by the second
+moment to the power $p/2$, and use subadditivity of that power.
+Thus the $p$th moment of
+\[
+ d^{-\ell}\sum_{v\in L_\ell}
+       (M_{n-\ell}(T_v)/m_{n-\ell}-1)
+\]
+is $O(d^{-(p-1)\ell})$, summable on this subsequence.
+The martingale limit and $m_{n-\ell}/m_n\to1$ give
+$M_{j^2}(T)/m_{j^2}\to W(T)$. Monotonicity in depth of both numerator
+and denominator and $m_{(j+1)^2}/m_{j^2}\to1$ fill the gaps.
+
+Almost surely the first assertion holds at every descendant subtree.
+Now fix $\ell$ and repeat the fixed-top expansion for \eqref{eq:cf},
+conditioning also on all subtrees. Use their individual characteristic
+functions in the product. Their normalized second moments converge to
+$W(T_v)$, so the same linearization error vanishes at fixed $\ell$.
+By conditional symmetry their covariance matrices are scalar. The
+conditional fourth moment estimate in Proposition~\ref{prop:fourth}
+bounds the error of replacing each characteristic function by the
+Gaussian one with its own covariance. After taking $\limsup_n$, the
+total error for a given $z$ is at most
+\[
+ C_z d^{-p\ell}\sum_{v\in L_\ell} W(T_v)^p.
+\]
+Indeed the Taylor remainder is bounded by the $2p$ moment times
+$C_z d^{-p\ell}$, and the product error is bounded by the sum of
+the errors. The displayed bounds are summable in expectation over
+$\ell$ since $\E W^p<\infty$. The product of Gaussian characteristic
+functions tends at fixed $\ell$ to
+$\exp(-|z|^2 W(T)/6)$ since $d^{-\ell}\sum_{v\in L_\ell}W(T_v)=W(T)$.
+Let $\ell$ grow to conclude.
+\end{proof}
+
+\subsection{The leading term for a fixed prior}
+
+Here the number of roots is fixed and each has an independent copy
+of the tree experiment in Theorem~\ref{thm:critical} conditional on
+the root word. The observation is anonymous, with the comparison
+groups of Section~\ref{sec:anonymous}. Allow zero prior probabilities.
+
+\begin{corollary}[Order of the first surviving interaction]\label{cor:order}
+Use the notation of Theorem~\ref{thm:predict}. If $g\ne0$, put
+$l=\min\{|S|:g_S\ne0\}$. Under the hypotheses and limits of
+Theorem~\ref{thm:critical},
+\[
+ \Delta_\mu(f)\sim (m_n/3)^l\sum_{|S|=l}\|g_S\|_2^2 .
+\]
+If $f$ indicates an event of prior probability $1/2$, the optimal
+accuracy gain divided by $m_n^{l/2}$ converges to
+\[
+ \E\left|\sum_{|S|=l}
+  \E_{Z\sim\UU}\!\left[g(Z)\prod_{i\in S}
+        (a_{Z_i}\cdot G'_i)\right]\right|>0 ,
+\]
+where the $G'_i$ are independent copies of $\sqrt{W/3}\,G$ and
+the inner expectation is over an independent reference word.
+For $g=0$ both gains vanish identically.
+\end{corollary}
+
+\begin{proof}
+Write $m=m_n$, $x_i=Lp_i$, and $\delta_i(b)=a_b\cdot x_i$.
+The numerator $B=\post g$ of Theorem~\ref{thm:predict} equals
+$\E_{\UU}[g(Z)\prod_i(1+\delta_i(Z_i))]$ with the observed
+$x_i$ held fixed. The analogous expression for $A$ uses $w'=P_Hw$.
+In the expansion of $B$ every term of
+degree below $l$ vanishes. Thus $B/m^{l/2}$ converges in law to the
+polynomial inside the absolute value by \eqref{eq:limit}.
+Its $2p$ moments are bounded for the same $p>1$ as above, by
+independence under the reference law. Hence its first absolute and
+second moments converge. Its limiting second moment is positive by
+the exact identity $\E_{\UU}B^2=\Psi(g)$.
+
+To justify the same leading second moment for $B^2/A$, let
+$U=\{i:\|\delta_i\|_\infty>1/2\}$. On $U=\varnothing$, $A\ge2^{-k}$
+and $A\to1$ in probability, so uniform integrability suffices.
+For a nonempty fixed set $U$ on the event defining it put
+$A_U=\E_{\UU}[w'(Z)\prod_{i\in U}(1+\delta_i(Z_i))]$.
+Then $2^{-k} A_U\le A$ and $A_U\le4^k$.
+Expand $B$ only on the other coordinates. Terms indexed by $S$
+there vanish when $|S|+|U|<l$. The rest have magnitude at most
+$\|f_0\|_\infty A_U\prod_{i\in S}\|\delta_i\|_\infty$
+since $|g|\le\|f_0\|_\infty w'$. Hence the contribution to
+$\E_{\UU}B^2/A$ on this event is
+$O(m^{p|U|+\max(0,l-|U|)})=o(m^l)$, by independence and the bounded
+normalized $2p$ moments. This deals also with $A_U=0$ under the zero
+convention. The two conclusions now follow from the exact loss and
+classification formulas.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{AM}
+A.~G. Aksoy and B.~Maurizi.
+\href{https://arxiv.org/abs/math/0702125}{Hyperconvexity and metric trees}.
+Preprint, 2007.
+
+\bibitem{PIC}
+F.~P. Calmon, A.~Makhdoumi, M.~M\'edard, M.~Varia, M.~Christiansen
+and K.~R. Duffy.
+\href{https://arxiv.org/abs/1704.00820v1}{Principal inertia components and applications}.
+Preprint, 2017.
+
+\bibitem{KM}
+W.~Kim and F.~M\'emoli.
+\href{https://arxiv.org/abs/1810.11517v6}{Generalized persistence diagrams
+for persistence modules over posets}.
+\emph{Journal of Applied and Computational Topology}, 2021.
+
+\bibitem{Kinser}
+R.~Kinser.
+\href{https://arxiv.org/abs/0807.4496}{Rank functions on rooted tree quivers}.
+\emph{Duke Mathematical Journal} 152 (2010), 27--92.
+
+\bibitem{Lesnick}
+M.~Lesnick.
+\href{https://arxiv.org/abs/1106.5305v4}{The theory of the interleaving
+distance on multidimensional persistence modules}.
+\emph{Foundations of Computational Mathematics} 15 (2015), 613--650.
+
+\bibitem{Long}
+C.~D. Long.
+\href{https://github.com/long-mathematics/openai-math-extensions/blob/2d01d694ca241523b8563eadbb46dae9d076c5d6/output/pdf/heterogeneous-potts-capacity.pdf}{A sharp capacity criterion for heterogeneous four-state Potts broadcasting on trees}.
+Preprint, 11 October 2026. See
+\href{https://github.com/long-mathematics/openai-math-extensions/tree/2d01d694ca241523b8563eadbb46dae9d076c5d6/papers/01-heterogeneous-potts-capacity/sections}{Sections 3--6 of the pinned source}.
+
+\bibitem{MS}
+A.~Mazumdar and B.~Saha.
+\href{https://arxiv.org/abs/1706.07510}{Clustering with noisy queries}.
+Preprint, 2017.
+
+\bibitem{MSS}
+E.~Mossel, A.~Sly and Y.~Sohn.
+\href{https://arxiv.org/abs/2212.03362}{Exact phase transitions for
+stochastic block models and reconstruction on trees}.
+\emph{Annals of Probability} 53 (2025), 967--1018.
+Numbering follows the linked preprint.
+
+\bibitem{O4}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026/four-state-potts.pdf}{The reconstruction threshold for the ferromagnetic four-state Potts model}.
+Preprint, 5 October 2026.
+
+\bibitem{Ocap}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/A-Capacity-Criterion-for-Four-State-Potts-Reconstruction-on-Trees-October-5-2026/four-state-capacity.pdf}{A capacity criterion for four-state Potts reconstruction on trees}.
+Preprint, 5 October 2026.
+
+\bibitem{O3}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026/paper.pdf}{The exact reconstruction threshold for the three-state symmetric channel}.
+Preprint, 25 September 2026.
+See also the release's
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/229.md}{formalization scope}
+for the supercritical three-state direction.
+
+\bibitem{PP}
+R.~Pemantle and Y.~Peres.
+\href{https://arxiv.org/abs/math/0503137}{The critical Ising model on trees,
+concave recursions and nonlinear capacity}.
+\emph{Annals of Probability} 38 (2010), 184--206.
+
+\bibitem{R2}
+Persistent Tensor Geometry II.
+\emph{How many tensor factors erase a configuration of lines?}
+Internal research draft, 29 December 2026, Sections 2--3.
+
+\bibitem{RT}
+F.~Ricci-Tersenghi, G.~Semerjian and L.~Zdeborov\'a.
+\href{https://arxiv.org/abs/1806.11013v2}{Typology of phase transitions
+in Bayesian inference problems}.
+Preprint version, 2019.
+
+\bibitem{Sly}
+A.~Sly.
+\href{https://arxiv.org/abs/0811.1208}{Reconstruction for the Potts model}.
+\emph{Annals of Probability} 39 (2011), 1365--1406.
+\end{thebibliography}
+
+\end{document}

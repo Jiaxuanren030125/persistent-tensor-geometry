@@ -1,0 +1,335 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Integral witnesses and the space of interleavings}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R1}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\hsp}{\mathcal H}
+\newcommand{\Ccuts}{\mathcal C}
+\newcommand{\Sp}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf k}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Int}{Int}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\GG}{\mathbb G_m}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad ARITHMETIC AND PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Integral witnesses and the space of interleavings\par}
+\vspace{9pt}
+\noindent{\small AI-assisted proof draft for independent review. No claim of publication or priority.}
+\vspace{9pt}\hrule
+\begin{abstract}
+We encode systems of polynomial equations with integer coefficients into interleavings of bifiltered free abelian groups. The construction commutes with every change to a nonzero commutative coefficient ring. For finite sums of upset indicators, the entire space of interleavings in a specified scale range can realize any affine scheme of finite type over the integers, up to explicit factors of units. One may also make every chain restriction agree. As a consequence, deciding whether the integral distance is one or three is undecidable even with the promise that the distance is one over every field and every finite residue ring. A second construction keeps the two integral diagrams locally isomorphic at every prime, with one common stabilizing interval. Distinguishing distances one and two remains undecidable in that subclass.
+\end{abstract}
+
+\section{The scope of the reduction}
+Let $R$ be a nonzero commutative ring with identity. A finite grid diagram is extended to $\R^2$ by the left-closed, right-open convention along each coordinate. Write $p+t=p+t(1,1)$. Let $\Int_t(M,N)$ be the set of pairs of natural transformations $M\to N[t]$ and $N\to M[t]$ whose composites are the structure maps by $2t$. Put $d_I=\inf\{t\ge0:\Int_t\ne\varnothing\}$.
+
+Our input $X$ is a finite list of polynomial equations over $\Z$, possibly presented by an arithmetic circuit, with solution set $X(R)$. This is the functor of points of an affine scheme of finite type over $\Z$. We give explicit mutually inverse maps on points using integer polynomials and inverses of units. This ensures that the description retains nonreduced ring information. It is stronger than a comparison of nonemptiness over fields.
+
+\paragraph{Prior work.}
+The constrained invertibility problem prescribes zeros in a matrix and its inverse. Unspecified entries may vanish. The reduction from partial products to inverse patterns and the distance gap of one versus three are based on Bjerkevik, Botnan and Kerber \cite{BBK}. Shitov \cite[Theorem 7]{Shi} gives existential-theory completeness over fields. We do not claim the field decision problem as new. The point-line arithmetic below is in the tradition of incidence universality \cite{LV}. We keep track of all free parameters over rings, including nilpotents. The arithmetic tensor comparison in \cite{ATG} motivates testing all finite places separately. Our negative results are elementary reductions using a common integral witness. No statement about the validity of the number-theoretic applications of that preprint is needed.
+
+\section{From lattice inclusions to a prescribed space}
+Fix a free terminal module $V=\Z^r$. Choose a finite nonempty list of pairs of direct summands $(U_i,W_i)$ of $V$ with $U_i\ne0$, and one direction per pair. For $h$ pairs take anchors $a_i=(4(i-1),4(h-i))$. Where no anchor is dominated take zero. Where at least two are dominated take $V$ on both sides. At a point dominating just $a_i$ put $t=\min_j(p_j-a_{i,j})$. In the forward direction use the following table, and in the reverse direction exchange the two columns.
+\[
+\begin{array}{c|cc}
+ t & M(p)&N(p)\\ \hline
+ [0,1)& U_i &0\\
+ {}[1,2)& U_i &W_i\\
+ {}[2,3)& V &W_i\\
+ {}[3,\infty)& V &V
+\end{array}
+\]
+All maps are inclusions and split. They remain inclusions after base change, denoted by a subscript $R$.
+
+\begin{lemma}\label{lem:anchor}
+For $1\le\delta<3$,
+\begin{equation}\label{eq:anchor}
+ \Int_\delta(M_R,N_R)\simeq
+ \{G\in\GL_r(R):G U_i\subseteq W_i\text{ forward},\
+                     G^{-1} U_i\subseteq W_i\text{ reverse}\}.
+\end{equation}
+Here and below the inclusions on the right are after base change. There is no interleaving at shifts below one and there is always one at three.
+\end{lemma}
+\begin{proof}
+A late common quadrant is constant with value $V_R$ and identity maps. The two comparisons on it are constant inverse matrices. Naturality to that quadrant forces their restrictions at every other point. Each initial anchor stays in its own arm for shifts below three, giving the displayed constraints, or a nonzero module mapping into zero for shifts below one. Conversely, at a shift in the stated range the only possible comparisons between proper nonzero submodules are from $U_i$ to $W_i$ in the specified direction. Every nonzero $W_i$ point shifts into the other full region. The inclusions therefore suffice. At shift three use identity on the terminal module. Every nonzero source shifts into a full region.
+\end{proof}
+
+\begin{theorem}[A construction with only scalar endomorphisms]\label{thm:scalar}
+For each $X$ there are diagrams of this form with, naturally in $R$,
+\[
+        \Int_\delta(M_R,N_R)\simeq R^\times\times X(R)
+                  \quad(1\le\delta<3),\qquad
+        \End(M_R)=\End(N_R)=R .
+\]
+One can take entries of the integral structure maps in $\{0,1,-1\}$. Over a field both diagrams remain indecomposable under every field extension.
+\end{theorem}
+\begin{proof}
+Use a one-dimensional block $s$ and for each circuit variable a block
+$\left(\begin{smallmatrix}s&x\\0&s\end{smallmatrix}\right)$ of the desired matrix $G$. A variable $X_i$ is represented by $x=sX_i$. Force block diagonality and the displayed zero entries by forward constraints $\lambda G u=0$, with $U_i=\Z u,W_i=\ker\lambda$. For each multiplication gate $X_iX_j=X_k$ put a separate block
+\[
+               \begin{pmatrix}s&x&z\\0&s&y\\0&0&s\end{pmatrix}.
+\]
+Tie each entry to its variable or to $s$ by a linear equality. Products are enforced by requiring the $(1,3)$ entry of the inverse block to vanish, a reverse constraint. The entry equals $(xy-sz)/s^3$, since block diagonality forces $s$ to be a unit. Addition, subtraction, constants $0,1$ and zero outputs use linear equations.
+
+Here are details for the linear equations. Each equation can be required to read at most one entry per block. Copy a repeated variable into a fresh block with an equality if necessary, and build large constants by doubling and adding. A sum of signed entries, one per block, is $\lambda G u$ by taking $u$ the sum of the selected column vectors and $\lambda$ the signed sum of the selected coordinate rows. Cross terms vanish. Every such column and row has a unit coordinate, and the kernel of the row has a basis with entries $0,\pm1$ by elimination at that coordinate. Thus the constraints give the stated integral structure maps. Gate variables are uniquely determined after choosing the input and $s$, and every assignment gives invertible blocks. This proves the bijection.
+
+Ensure at least three diagonal blocks by padding with scalar blocks tied to $s$. For every coordinate vector and every sum of two adjacent coordinate vectors, add a forward and a reverse constraint with that vector as $u$ and a row outside the involved blocks. They impose no new condition on the interleaving matrices. For an endomorphism of either diagram, however, all these lines must be preserved at their initial anchors. The terminal map must be diagonal and all diagonal entries must agree. Conversely scalars work.
+\end{proof}
+
+\begin{remark}[Five fixed anchors]
+One can keep the anchor count fixed while increasing the rank. Let $L=V^h$ with the backward shift $J$ on the $h$ summands and let $D$ be the last summand. Use common terminal $L\oplus L$. At the first four anchors use the forward table with $U_i=W_i$ equal to the first coordinate, the second coordinate, the diagonal and the graph of $J$, respectively. For $1\le\delta<3$ the terminal matrix is then $\diag(B,B)$ with $BJ=JB$. At the fifth anchor take, for $0\le t<3$, the direct sum of all the original arm values in the first coordinate and $D$ in the second, then the whole terminal. At $t=0$ the constraint forces $BD\subset D$. Commuting with $J$ now forces $B$ to act by the same map $G$ on every summand, since they are the successive translates of $D$. The fifth anchor is exactly the original list of conditions. This also proves the scalar-endomorphism statement in this version. It does not assert a fixed rank for arbitrary circuits.
+\end{remark}
+\section{An exact construction using only zero patterns}
+\begin{theorem}\label{thm:torus}
+For every $X$ there are two finite direct sums of $r$ nonempty, pairwise incomparable upset indicators on $\R^2$ with
+\[
+           \Int_\delta(M_R,N_R)
+               \simeq X(R)\times(R^\times)^{2r-1}
+                      \qquad(1\le\delta<3).
+\]
+Every orbit under independent automorphisms of the two endpoints has a unique normalized representative indexed by $X(R)$. The stabilizer is the common scalar group. The distance is one or three according as $X(R)$ is nonempty or empty. Over any field, matching the upset summands has bottleneck cost three in both cases. A padded variant keeps the normalized orbits, distances and matching assertion, and makes the two restrictions to \emph{every} chain isomorphic. It has $r$ additional free units before normalization and $r$ additional stabilizer factors.
+\end{theorem}
+
+\subsection{Incidence constraints in three coordinates}
+We start with an $n$ by $3$ matrix $A$ and a $3$ by $n$ matrix $B$. We prescribe some entries of each to be zero, and impose $(AB)_{ij}=\one_{i=j}$ on a specified set $\mathcal F$ containing all diagonal entries. New labels are distinct even if two coordinate tuples coincide.
+
+For each point use a row of $A$ and a dummy column of $B$ supported only on a selected pivot index. The diagonal equation forces the pivot to be a unit and fixes the dummy column. For each line use a column of $B$ and a dummy row of $A$ with the same rule. Incidences are precisely zero off-diagonal products. Include two additional pairs supported on each of the three coordinate directions, each with just the diagonal equation. These six labels guarantee that even after deleting any one column of $B$, a unit multiple of each coordinate vector remains.
+
+Normalize the pivot of each label to one, retaining its unit parameter. A point $O=(u,v,1)$ is made incident to two lines $(*,0,1)$ and $(0,*,1)$, forcing $u,v$ to be units. Right multiply points by $\diag(u^{-1},v^{-1},1)$, left multiply line columns by its inverse, and normalize the pivots again. This leaves the required zero equations unchanged and makes $O=(1,1,1)$. The two units can be restored.
+
+In these normalized coordinates the following steps implement a circuit.
+\begin{enumerate}
+\item Take the line $D=(1,-1,0)$ through $O$ with first pivot and last entry zero, and the point $I=(1,1,0)$ on $D$ with the same pivot and zero.
+\item Represent a variable $x$ by $P_x=(x,0,1)$. The line through it of form $(1,0,*)$ is $L_x=(1,0,-x)$. This line and $D$ prescribe the finite point $(x,x,1)$, which prescribes $H_x=(0,1,-x)$. A finite point always has third pivot. Require $P_0$ to have first entry zero and $L_1$ to contain $O$.
+\item A point $(x,y,1)$ is obtained by the two incidences with $L_x,H_y$. A zero output is obtained by setting the first entry of its variable point to zero. An equality is another incidence.
+\item For $x+y=z$ use the line through $I,P_x$ with first pivot. It is $(1,-1,-x)$, and incidence with $(z,y,1)$ is the required equation.
+\item For $xy=z$ use the line through $(1,x,1)$ with second pivot and last entry zero. It is $(-x,1,0)$, and incidence with $(y,z,1)$ is the required equation.
+\end{enumerate}
+All these statements are identities of coordinates over $R$. We never infer uniqueness of a line through general points over a ring. Unspecified incidences are harmless. Every auxiliary coordinate is fixed by the original assignment after normalization, with additive inverses and large constants implemented by elementary gates. The solution set before normalization is naturally $X(R)\times(R^\times)^{n+2}$.
+
+\subsection{Recovering the entire inverse matrix}
+With $r=n+3$, use different row and column partitions of $G$:
+\[
+ G=\begin{pmatrix}A&D\\E&F\end{pmatrix},\qquad
+ G^{-1}=\begin{pmatrix}B&K\\H&L\end{pmatrix}.
+\]
+Keep just the zero prescriptions on $A,B$. Require $D$ and $K$ to be diagonal and $H_{ij}=0$ for $(i,j)\in\mathcal F$. The identity $AB+DH=I_n$ gives the desired products. Write $d_i=D_{ii}$. For $j\ne i$ we have $(AB)_{ij}=-d_iH_{ij}$. Using the surviving coordinate columns of $B$ shows each entry of row $A_i$ belongs to $d_iR$. Since $(AB)_{ii}=1$, $d_i$ is a unit. Thus $H=D^{-1}(I_n-AB)$.
+
+For any prescribed $A,B$ with these partial products, and any diagonal unit matrix $D$, set
+\[
+ G_0=\begin{pmatrix}A&D\\I_3-BA&-BD\end{pmatrix},\qquad
+ G_0^{-1}=\begin{pmatrix}B&I_3\\D^{-1}(I_n-AB)&-D^{-1}A\end{pmatrix}.
+\]
+Multiplication verifies both identities over the ring. Every solution $G$ has the top $n$ rows of $G_0$ and its inverse has the first $n$ columns of $G_0^{-1}$. Hence $GG_0^{-1}=\diag(I_n,J)$ with $J$ uniquely invertible. Since $K=J^{-1}$, $J$ must be diagonal. Conversely each such $J$ works. This adds $n+3$ independent units, giving $2n+5=2r-1$ in total. This computation also avoids any assumption that a general projective complement over $R$ is free.
+
+\subsection{Realization, orbits and matching}
+For every zero of $G_{ij}$ required by the construction use a forward anchor with $U=\langle e_j\rangle$, $W=\ker e_i^*$. Use the reverse version for each zero required in the inverse. Lemma~\ref{lem:anchor} gives the interleaving formula. Every value is a coordinate subspace with inclusion maps. Each coordinate therefore defines a nonempty upset. Its generators are the anchor points shifted by the corresponding entry times in $\{0,1,2,3\}$ and the joins of adjacent anchors, with redundant points removed. Every column of $G$ has a forced zero, by the extra marker rows and off-diagonal zeros of $D$. Similarly each column of $G^{-1}$ has a forced zero by $H_{ii}=0$ and the off-diagonal zeros of $K$. Thus each coordinate on each side is the sole active coordinate at some anchor, forcing incomparability of its upsets and forcing endomorphisms to be diagonal.
+
+Endpoint automorphisms act by $G\mapsto\diag(\alpha)G\diag(\beta)^{-1}$. Modulo common scaling let $\beta_3=1$. Use $\beta_1=u,\beta_2=v$ to normalize the frame. Then $\alpha_i$ for $1\le i\le n$ are uniquely set by the pivots of the incidence labels. Next $\beta_{3+i}=\alpha_i D_{ii}$ normalizes $D$, and $\alpha_{n+j}=\beta_j K_{jj}$ for $1\le j\le3$ normalizes $K$. Reversing these steps shows existence and uniqueness modulo the common unit. This proves the orbit claim.
+
+A matching at a shift below three would yield a permutation solution of the constraints by matching corresponding coordinate directions on the terminal spaces. For shifts in $[1,3)$ this would force every diagonal entry of $AB$ to be one, which is impossible: $A$ has only three columns in a permutation matrix and $n\ge6$. Smaller shifts do not admit interleavings. At three every matching works. Over a field, decomposing again cannot alter the answer since the endomorphism algebra is a product of fields and its primitive idempotents are precisely the coordinate projections. The identification with the common-refinement distance in the separated-upset setting is the existing result \cite[Proposition 2]{Ren}. It is not a new proof of that identification.
+
+\subsection{Keeping every chain unchanged}
+Take an auxiliary copy $V'$ of the terminal module and its first-coordinate flags $P_j\subseteq V'$, $0\le j\le r$. In the single-arm region replace the original coordinate values $E_i(t),F_i(t)$ by
+\[
+          E_i(t)\oplus P_{\rk F_i(t)},\qquad
+          F_i(t)\oplus P_{\rk E_i(t)} .
+\]
+Add further anchors, identically on both sides: one carrying $V\oplus0$ for $0\le t<3$ and one for each coordinate line of the auxiliary copy during that time. Re-enumerate all anchors at separation four. As before a multiple-anchor region is always full. On the new anchors a shift below three forces the terminal matrix to have form $G\oplus D'$ with $D'$ invertible diagonal. Thus no constraint on the original $G$ has been lost. For shifts at least one the auxiliary flags impose nothing further, since
+\[
+              \rk E_i(t)\le\rk F_i(t+1),\qquad
+              \rk F_i(t)\le\rk E_i(t+1)
+\]
+on every original arm. The extra $r$ units normalize independently, and the original and auxiliary coordinates still have private anchors. Each auxiliary pair can also be scaled by the same unit at the two endpoints without changing a normalized interleaving. Thus the stabilizer in the padded version is $(R^\times)^{r+1}$, including the common scalar on the original block. Every chain sees an increasing finite flag of coordinate submodules with identical ranks on the two sides. Match the coordinates added at each stage, then those never used. This gives an isomorphism on that chain. It also preserves the disproof of a matching at any shift below three, since a permutation solution would fix the auxiliary coordinates. This completes the proof of Theorem~\ref{thm:torus}.
+\section{Distance and arithmetic}
+\label{sec:decision}
+\begin{theorem}[An integral gap with every local distance fixed]\label{thm:dprm}
+There is no algorithm deciding between $d_I^\Z=1$ and $d_I^\Z=3$ on the preceding finite inputs, even under the promise
+\[
+         d_I^k=d_I^{\Z_p}=d_I^{\Z_{(p)}}=d_I^{\Z/m}=1
+\]
+for every field $k$, every prime $p$ and every $m>1$. One may choose either the scalar-endomorphism version or the version consisting of sums of upset indicators with isomorphic restrictions to every chain.
+\end{theorem}
+\begin{proof}
+By the Davis--Putnam--Robinson--Matiyasevich theorem \cite{DPRM}, solvability of equations $P(\mathbf x)=0$ in integers is undecidable. Replace the input by
+\[
+                    P(\mathbf x)(2t-1)(3t-1)=0 .
+\]
+The last factors have no integer roots. But either two or three is a unit at every local ring and every field. Each prime power admits a solution independently, so the Chinese remainder theorem gives solutions at every finite modulus as well. Apply Theorem~\ref{thm:scalar} or \ref{thm:torus}. This proves the assertion.
+\end{proof}
+One can even fix the number of conditions and ranks in a variant allowing unbounded integer entries. Take a fixed polynomial $P(n,\mathbf x)$ representing a recursively enumerable complete set of inputs $n\in\mathbb N$, replacing nonnegative variables by sums of four integer squares. The only varying equation is the assignment of a variable to $n$. In the first construction its row condition compares an entry in a variable block to $ns$. The coefficient row has a unit pivot, so the varying hyperplane has a basis depending affinely on $n$. All other flags and the time grid can be fixed. In this version the two diagrams need not be sums of upset indicators.
+
+There can be no total computable bound on the minimum maximum-entry size of a witnessing terminal matrix at distance one as a function of input length on the promised family: such a bound would decide existence by finite search. In particular separate local feasibility cannot stand in for a common height bound. The gap rules out uniform one-sided overestimates of factor below three and additive estimates of error strictly below one. It does not imply hardness at all approximation factors.
+
+\paragraph{Fields and completions.}
+Over $\mathbb Q$ the decision problem captures rational polynomial feasibility. The integer result alone does not decide the rational case. Applying the rational undecidability theorem \cite[Theorem 1.1]{OAI} to this reduction gives undecidability over $\mathbb Q$. For larger gaps on a different class of modules see the companion note on existential sets. Even the promise of solutions at all completions does not remove that problem. Multiply all input equations by the same factor
+\[
+                    (t^2-13)(t^2-17)(t^2-221).
+\]
+This classical locally soluble polynomial \cite{Loc} has real roots and no rational roots. At odd primes not dividing $221$, either $13$ or $17$ is a square or their product is, with a simple nonzero root modulo the prime, hence a lifted root. At $13$ use $17\equiv2^2$, and at $17$ use $13\equiv8^2$. At two use $17\equiv1\bmod8$, lifting an odd square root from modulus $2^j$ to $2^{j+1}$ by retaining it or adding $2^{j-1}$, $j\ge3$. The resulting sequence converges $2$-adically. These are completion statements. This factor has no root in a localization contained in $\mathbb Q$.
+
+\paragraph{Encoding size and converse.}
+The circuit incidence construction has polynomial size, including the list of prescribed zeros and the grid in fixed parameter dimension. Conversely a fixed rational shift on an explicitly given grid is tested by polynomial equations. For each axis let $C$ be the union of the two breakpoint lists. A natural transformation is constant in a cell of the grid cut by $C$ and $C-\delta$, using the canonical identifications: a cell is directed internally. Give each such cell two unknown matrices and impose naturality at comparable representative cells. Use $C,C-\delta,C-2\delta$ to test the return equations. The equation system has at most quadratic degree and polynomial size in fixed dimension.
+
+For this finite right-continuous model, feasibility at a shift is equivalent to distance at most that shift. To justify closedness, suppose $\delta_j\downarrow\delta$ are feasible. Use the fixed two- and three-layer grids just described for $\delta$. Choose left endpoints as representatives, using one sufficiently small value on each unbounded initial segment. At all finitely many required representatives $p$, the values at $p+\delta$ and $p+\delta_j$ coincide for large $j$, as do those at $p+2\delta,p+\delta+\delta_j,p+2\delta_j$. Naturality therefore identifies the two comparison components at $p+\delta_j$ with those at $p+\delta$. Restrict the $\delta_j$ solution to the two-layer representatives. At every three-layer representative the values needed there and at its translate agree by naturality with the corresponding two-layer representatives: these can be chosen weakly below the points, and the perturbed target cells still agree by the same finite right-continuity argument. Hence the restricted solution satisfies the equations for $\delta$. Larger shifts are automatic by composing with structure maps.
+
+This verifies the reduction in both directions for the rings in question. Over $\F_2$ the unit factors are trivial, so the counting construction is parsimonious: encode Boolean AND by multiplication and NOT by $1+x$, and impose output one. Each satisfying assignment has one extension to the gates. Conversely the finite-grid witness can be verified in polynomial time, yielding $\#\mathrm P$-completeness for counting the indicated interleavings. The ordinary field decision result has the direct antecedent \cite{Shi}. The algebraic tests over each fixed finite ring in \cite{Joint} do not contradict the impossibility of a single integer algorithm.
+
+\section{Undecidability inside a local isomorphism class}
+Here we give a different reduction. Distance one over all local rings in Theorem~\ref{thm:dprm} did not assert local isomorphism. We can require local isomorphism at the expense of a smaller numerical gap.
+
+\begin{theorem}\label{thm:genus}
+One can effectively associate to an integer polynomial $P$ a pair of indecomposable bifiltered finite free abelian groups, with split injective structure maps, such that
+\begin{itemize}
+\item they are isomorphic over every $\Z_p$, every field and every finite residue ring,
+\item adding one and the same upset indicator to both makes them isomorphic over $\Z$,
+\item the integral interleaving distance equals one if $P$ has an integer zero, and two otherwise.
+\end{itemize}
+Thus the promise of membership in the same genus does not make the integral threshold problem decidable. The pair of objects varies with $P$.
+\end{theorem}
+\begin{proof}
+Homogenize a circuit by adding $x_0=z$, scaling constants by $z$, keeping all additive identities homogeneous, and writing every multiplication gate as $x_i x_j=z x_k$. We seek $z=\pm1$.
+
+On a free lattice $X_0$ choose a block matrix $A$ subject to linear equations. It must be block diagonal with blocks
+\begin{align*}
+ B&=aI+zJ,\qquad J=\begin{pmatrix}2&1\\-5&-2\end{pmatrix},\\
+ (t)&,\qquad C_i=\begin{pmatrix}t&x_i\\0&t\end{pmatrix}\quad\text{for every variable including }z,\\
+ H(t,P_{ijk})&=\begin{pmatrix}tI_2&P_{ijk}\\3\adj P_{ijk}&tI_2\end{pmatrix},
+                  \qquad P_{ijk}=\begin{pmatrix}x_i&z\\x_k&x_j\end{pmatrix}
+\end{align*}
+for every multiplication gate. The letter $P_{ijk}$ denotes a matrix, distinct from the input polynomial. Add all homogeneous linear equations of the circuit.
+
+All requirements so far take the form $AL_i\subseteq W_i$ for saturated flags $L_i\subseteq W_i$ in $X_0$. To force diagonality across blocks use each coordinate block as both subgroups. For other conditions use $\lambda A v=0$ with $\lambda v=0$, taking $L_i$ the saturated line through $v$ and $W_i=\ker\lambda$. An off-diagonal zero and an equality between diagonal entries of separate blocks have this form. Reference any variable through the upper off-diagonal entry of its own $C_i$ when prescribing an entry of a different block or adding a linear equation. Repeated variables in one linear equation are combined. Each entry of the adjugate is linear. For the first block require $B_{12}=z$, $B_{21}=-5z$, and
+\[
+                  (1,-1)B(1,1)^t=10z.
+\]
+The last equality gives $B_{11}-B_{22}=4z$. All three left functionals have zero evaluation at the identity. The right side uses the $C_0$ block. This proves the flag assertion by summing the column selectors and the row selectors across the separate blocks.
+
+If $A$ is unimodular, $t=\pm1$, $a^2+z^2=1$, and
+\[
+                \det H=(t^2-3\det P_{ijk})^2=1 .
+\]
+The last equality forces $\det P_{ijk}=0$ over $\Z$, since $1-3d=-1$ has no integral solution. Require in addition
+\begin{equation}\label{eq:congruence}
+              A e_1\equiv 2b e_1\bmod 5X_0,\qquad b=\pm1 .
+\end{equation}
+Here $e_1$ is the first coordinate of $B$. This excludes $z=0$ and forces $z=\pm1$. Dividing variables by $z$ gives an integer zero. Conversely any such zero gives a solution with $a=0$, $t=z=b=1$. Its inverse satisfies the same flag inclusions: $B^{-1}=aI-zJ$, $C_i^{-1}$ replaces $x_i$ by $-x_i$, and $H^{-1}=H(t,-P_{ijk})$. This uses $J^2=-I$, $t^2=1$ and $\det P_{ijk}=0$.
+
+To realize the congruence put $V=X_0\oplus\Z f$ and $y_r=r e_1+5f$ for $r=1,2$. Take two diagrams indexed by $r$. Use the preceding flags inside $X_0$, the two constant flags $(X_0,X_0)$, $(\Z y_r,\Z y_r)$, and flags $(L,X_0)$ for every coordinate line of $X_0$ and every line through a sum of two distinct coordinate vectors. Give all flags separate anchors at spacing three. Where exactly one is active, use $L$ on $[0,1)$, $W$ on $[1,2)$ and $V$ thereafter. Use zero and $V$ in the remaining regions as before.
+
+A shift below two requires an invertible terminal map preserving $X_0$ and carrying $\Z y_1$ onto $\Z y_2$ by both directions. Its restriction is $A$ and it satisfies
+\[
+             y_1\mapsto b y_2,\qquad
+             f\mapsto(2b e_1-A e_1)/5+b f .
+\]
+This is integral exactly under \eqref{eq:congruence}. A shift below one forces $A$ to preserve all coordinate and sum lines, hence to be a unit scalar, impossible. At shifts from one to below two the original flag inclusions are necessary. The matrix from any integer zero and its inverse satisfy them, giving an interleaving at one. Two always suffices.
+
+The endomorphism ring of each diagram is $\Z\times_{\Z/5}\Z$. Indeed its restriction to $X_0$ is scalar and it multiplies $y_r$ by another scalar. Integrality on $f$ equates the residues, and these conditions suffice. Only the zero and identity idempotents occur. At $p=5$ multiply $X_0$ by two and fix $f$. At the other primes fix $X_0$ and send $f$ to $f+e_1/5$. These are isomorphisms matching all flags. Reduction, the Chinese remainder theorem, and the same changes of basis over fields give the claimed local statements.
+
+Finally add one generator $g$ on the union of the full region and the entire $y_r$ arm upset. This is the same upset in both diagrams. Fix $X_0$ and use
+\[
+                  f\mapsto e_1+3f+g,\qquad g\mapsto y_2+2g .
+\]
+Modulo $X_0$ its determinant is $6-5=1$, and $y_1\mapsto3y_2+5g$ gives determinant one on the enlarged special arm as well. All other flag values are preserved. This proves stable isomorphism.
+\end{proof}
+\section{From algebra to topological data}
+\subsection{A realization for the one-versus-three gap}
+Fix a homology degree $j\ge2$. Realize a rank-$a$ group by a wedge $S(a)$ of $a$ spheres of dimension $j$ with a common basepoint, taking $S(0)$ to be a point. Maps between such wedges up to based homotopy are classified by their integral matrices on $H_j$, by the Hurewicz theorem applied to the target and one map per source sphere. All required matrices can be realized effectively by pinching spheres and taking degrees.
+
+The uncompressed diagrams of Section 2 have just one proper nonzero space per arm and a common terminal space. Use one based mapping cylinder for each arm map, gluing the cylinders at the common target and identifying basepoint tracks. The free ends are the early arm spaces. The union retracts to the target and all maps are genuine inclusions. One may use finite simplicial models via simplicial approximation and the elementary simplicial cylinder described in the companion recovery note \cite{Rec}. A late-base homotopy equivalence and arm homotopy equivalences commuting up to based homotopy give a zigzag of objectwise homotopy equivalences: map a cylinder model to the second abstract diagram by the terminal equivalence on its core and the prescribed homotopy on each cylinder.
+
+If the integral problem admits $G$, identify the terminal wedges up to homotopy by that matrix. On each forward arm choose maps
+\[
+              S(\rk U_i)\longrightarrow S(\rk W_i)\longrightarrow S(r)
+\]
+realizing the inclusion of $G U_i$ into $W_i$ and the inclusion into the terminal. Use the actual composite for the map from the first arm. Do the reverse construction separately on the reverse arms, using the common terminal identification. These are allowed diagram replacements by the preceding cylinder construction. Comparisons on the proper steps are the chosen first maps, all remaining comparisons from nonzero objects land in the terminal and use the given maps. The two composites hold strictly. With no solution, shift three always compares through the common terminal. Integral homology supplies the reverse bounds. Thus the homotopy interleaving distance (allowing objectwise weak equivalences) and the interleaving distance in the homotopy category both have the same undecidable gap. This argument does not identify the strict space distance on arbitrary original models.
+
+In the upset version one can use actual subwedges, with each sphere present precisely on its upset. The chain isomorphisms of Section 3 become literal permutations of spheres. If one needs every simplex to have a single birth, use a finite indexing grid and the homotopy colimit over its lower ideals. More explicitly, for nested finite complexes $K_q$ take the union of
+\[
+           |K_{q_0}|\times[q_0,\ldots,q_b],
+           \qquad q_0<\cdots<q_b\le q.
+\]
+Projection to $K_q$ is natural and a homotopy equivalence by coning the second coordinate to the final vertex $q$ with the first coordinate unchanged. Triangulate the products by compatible staircase triangulations. Every resulting simplex has a largest indexing vertex as birth. A common basepoint segment can be kept at the initial nonnegative grade.
+
+\subsection{One finite rational point cloud with two heights}
+We make the decision obstruction explicit for ordinary positive-degree homology of sublevel--Rips bifiltrations. Use two connected single-birth filtered complexes $K_1,K_2$ as above, in the nonnegative quadrant, with pointed initial grades. Identify their basepoint vertices $o$. Choose an integer $H$ exceeding all birth coordinates and $4h+10$. For every nonempty face $\sigma$ other than the basepoint face, of birth $(a_\sigma,b_\sigma)$, take two points $x_\sigma,y_\sigma$. Include $o$ and one extra point $w$. Prescribe the first two coordinates by
+\[
+\begin{array}{c|cc}
+       &g_1&g_2\\ \hline
+ o&0&0\\
+ w&H&H\\
+ x_\sigma,\ \sigma\in K_1 &a_\sigma&H\\
+ y_\sigma,\ \sigma\in K_1 &H&a_\sigma\\
+ x_\sigma,\ \sigma\in K_2 &H&a_\sigma\\
+ y_\sigma,\ \sigma\in K_2 &a_\sigma&H
+\end{array}
+\]
+For $N$ points put $C=8NH$. Prescribe pair distances as follows:
+\begin{itemize}
+\item Distances from $w$ to other points are $C$.
+\item Within either model, for two comparable faces set the distance between their $x$ points to $C+\max(b_\sigma,b_\tau)$. Use $o$ for the basepoint face in both models.
+\item Set the distance from $y_\sigma$ to $o$ to $C+b_\sigma$.
+\item All remaining distances of different points are $C+H$.
+\end{itemize}
+These are Euclidean distances with rational coordinates. If $D$ is the squared distance matrix, $G$ the height matrix and $J$ orthogonal projection off the constants, consider
+$B=-JDJ/2-JGG^tJ$. On vectors orthogonal to constants,
+\[
+ -z^tDz\ge\big(C^2-N(2CH+H^2)\big)\|z\|^2,\qquad
+ \|G^tz\|^2\le2NH^2\|z\|^2.
+\]
+The first estimate compares with the matrix of a regular simplex and uses $\|z\|_1^2\le N\|z\|^2$. Therefore $B$ is positive semidefinite and rational. Rational symmetric elimination followed by the four-square theorem on the positive rational pivots gives $B=PP^t$ with rational $P$. Indeed write $ab$ as four squares for a pivot $a/b>0$ and divide their roots by $b$. The rows of $(G,P)$ give the desired points, as seen on each difference of coordinate vectors.
+
+Use the Vietoris--Rips complex at diameter threshold $r$ on the points with $g_i\le s$. In the region $0\le s<H$, $C\le r<C+H$ its main complex for $g_i$ is precisely the barycentric subdivision of $K_i(s,r-C)$, with extra leaves at $o$ and isolated vertices. The reason is that a clique of comparable faces is a chain. A selected face whose second birth has not been reached is isolated. This identification is natural on positive-degree homology, since the inclusions of the main complexes are isomorphisms there. For $r<C$ all points present are isolated. If $s\ge H$ and $r\ge C$ there is a cone vertex. For $r\ge C+H$ the complex on the selected vertices is a simplex. Thus the positive diagrams are exactly the previous ones in the indicated box, translated in the second variable and extended by zero.
+
+The algebra interleavings restrict to the common box and extend by zero, using order convexity. For the lower bounds take the shifted anchors and a common late point $(4h,C+4h)$, still in the full part of the box after two shifts below three. Naturality to this point forces the same terminal matrix and the same constraints. Hence the distances in Theorem~\ref{thm:dprm} are realized on the same cloud with the same height multiset along two orthogonal coordinate directions. This is an effective construction. Neither point count nor ambient dimension is bounded independently of the input. No polynomial bound on the point-cloud realization is needed.
+
+\section{Interpretation}
+The distinction between interpreting an integer map at each prime and using a common integral identification is essential. For Theorem~\ref{thm:genus} the two diagrams have identical local isomorphism classes, so every scalar observation factoring through those classes agrees. Even direct-sum additive invariants valued in a cancellative monoid agree by the common stabilizer. For Theorem~\ref{thm:dprm}, only the local \emph{distances} are asserted to be one. Full local diagrams across different inputs need not coincide. The numerical gaps in these two theorems come from different constructions. We do not conclude undecidability of isomorphism for a fixed finite grid of integral diagrams.
+
+\begin{thebibliography}{99}\small
+\bibitem{OAI} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026/main.pdf}{Hilbert's tenth problem over the rational numbers}, 6 October 2026.
+\bibitem{BBK} H. B. Bjerkevik, M. B. Botnan and M. Kerber, \href{https://arxiv.org/abs/1811.09165}{Computing the interleaving distance is NP-hard}, especially Lemma 2.
+\bibitem{Bje} H. B. Bjerkevik, \href{https://arxiv.org/abs/2305.15550}{Stabilizing decomposition of multiparameter persistence modules}, Section 6.
+\bibitem{Shi} Y. Shitov, \href{https://doi.org/10.13140/RG.2.2.19471.96162}{Detecting the zero-nonzero patterns of a matrix and its inverse with GPT-5.6 Sol}, August 2026 preprint, Theorem 7.
+\bibitem{LV} S. H. Lee and R. Vakil, \href{https://arxiv.org/abs/1202.3934}{Mn\"ev--Sturmfels universality for schemes}.
+\bibitem{DPRM} \href{https://isa-afp.org/entries/DPRM_Theorem.html}{Diophantine equations and the DPRM theorem}, Archive of Formal Proofs. The standard theorem is used as an input, together with the four-square theorem.
+\bibitem{Loc} \href{https://www.southampton.ac.uk/~wright/1001/modular-arithmetic.html}{University of Southampton, Modular arithmetic}, Section 5.3. See also \href{https://doi.org/10.1080/00029890.2022.2005408}{the local criterion for products of quadratic factors}.
+\bibitem{Ren} J. Ren, \href{https://doi.org/10.5281/zenodo.24545866}{No uniform weakening for constrained invertibility}. For the separated-upset matching and refinement equivalence see \href{https://github.com/Jiaxuanren030125/no-uniform-weakening-lean/blob/1e698aad2cc4253c87d641ed9b58f96c757203c2/TDA/Paper.lean}{the checked revision, Proposition 2}.
+\bibitem{ATG} OpenAI, \href{https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Arithmetic-tensor-geometry-December-11-2026}{Arithmetic tensor geometry}, Appendix A, December 2026.
+\bibitem{Joint} \emph{Reconstructing persistent operations over finite rings}, companion research note, R1.
+\bibitem{Rec} \emph{What Euclidean tensor prices recover in multiparameter persistence}, companion research note, R1.
+\end{thebibliography}
+\end{document}

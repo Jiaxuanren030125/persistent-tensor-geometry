@@ -1,0 +1,844 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Rank loss and repeated summands in two-parameter persistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad ADDITIVE GEOMETRY \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Rank loss and repeated summands\\in two-parameter persistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\di}{d_{\mathrm I}}
+\newcommand{\D}{\mathsf D}
+\newcommand{\Dn}{\overline{\mathsf D}}
+\newcommand{\mass}{\mathsf m}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\samp}{\mathcal S}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\wt}{\operatorname{wt}}
+
+\begin{abstract}
+Over every field there are modules on the unit $2\times5$ ladder with interleaving
+distance one and identical ranks on every comparable pair. After taking $n$ copies
+their two diagrams differ by a single rank-one change of one arrow. A common
+auxiliary module gives interleavings of arbitrarily small delay for which the
+total two-sided rank loss is at most eight throughout an open set of samples
+of limiting volume $1/6$. Even the largest adaptive additive observation that
+is monotone and controls dimension loss on subquotients tends to zero after
+integration. Taking multiplicity functors before measuring persistence gives
+a sharp lower bound on separated grids. It shows that the normalized
+stabilization distance of these examples grows linearly in $n$.
+Combining the two tests on independently chosen windows bounds the
+$(d+1)$st power of interleaving distance by a dimensional constant times
+the normalized distance times the square root of the largest fibre dimension.
+The subsequent paper \texttt{DirectInverse} gives a rank-independent bound using successive restrictions.
+\end{abstract}
+
+\section{Two places to measure rank}
+
+Fix a field $k$. All modules on $\R^d$ have bounded support, finite-dimensional
+fibres and left-closed steps on a finite rectangular grid. Write $a+t$ for
+$a+t\one$ and $jX$ for $X^{\oplus j}$. An $h$-interleaving consists of
+natural maps $X\to Y[h]$ and $Y\to X[h]$ whose two returns are the
+structure maps through $2h$. Use the notation of \cite{Stab}
+\[
+ \mass(X)=\int_{\R^d}\dim X(p)\,dp,\qquad
+ K_h(M,N)=\inf\{\mass(Z): M\oplus Z\simeq_h N\oplus Z\},
+\]
+\[
+ \D(M,N)=\lim_{h\downarrow0}hK_h(M,N),\qquad
+ \Dn(M,N)=\inf_{j\ge1}\frac{\D(jM,jN)}{j}.
+\]
+The lower bounds below hold with a lower limit in place of the first limit.
+We use the upper bound $\Dn\le \D\le(\mass(M)+\mass(N))\di(M,N)/2$
+from \cite{Stab}. Here $\di$ is the infimum of feasible delays.
+
+The centred image $E_tX(p)=\im X[p-t,p+t]$ has dimension $r_X(p,t)$.
+Write $S_zX$ for the restriction $i\mapsto X(i+z)$ to a translate of
+$\Z^2$. For a comparison $L\simeq_h R$ define its loss at radius $t$ and
+phase $z$ by
+\begin{equation}\label{loss}
+ \mathcal L_{h,t,z}(L,R)=\sum_{p\in z+\Z^2}
+ \big(r_L(p,t)-r_R(p,t+h)+r_R(p,t)-r_L(p,t+h)\big).
+\end{equation}
+Both cross differences are nonnegative by factorization. When all vanish,
+the two sampled images are isomorphic by the image comparison in \cite{Plan}.
+The question here concerns amplification of this lower bound on repeating
+the inputs.
+
+\begin{theorem}\label{main}
+For each $n\ge2$ there are planar modules $M_n,N_n$ on a fixed unit
+$2\times5$ grid, with largest fibre dimension $4n+2$, such that
+\begin{align}
+ \di(M_n,N_n)&=1,\qquad
+ \frac{24n+4}{3}\le\Dn(M_n,N_n)\le24n+4.\label{bounds}
+\end{align}
+They have equal ranks on all comparable pairs. For every $H\ge1$, set
+$h=(2H+1)^{-1}$. There exists a single $Z_H$ giving
+\[
+ L=nM_n\oplus Z_H\simeq_h nN_n\oplus Z_H=R.
+\]
+For all $t>0$ and $z\in(0,1)^2$ with
+$t+h<\rho(z)=\min(z_1,z_2,1-z_1,1-z_2)$ one has
+\[
+ S_zE_tM_n\not\simeq S_zE_tN_n,\qquad
+ \mathcal L_{h,t,z}(L,R)\le8.
+\]
+These phases and radii have volume $(1-2h)^3/6$.
+\end{theorem}
+
+Thus an estimate charging a constant times the copy number at each
+nonisomorphic sample fails even when the delay tends to zero for each
+fixed input pair. The positive lower bound in \eqref{bounds} requires
+tracking maps between samples. Section~\ref{sec:probes} gives a second,
+integrated obstruction for additive observations on individual samples.
+Theorem~\ref{sqrt} combines these tests to improve the linear dependence
+on fibre dimension in the inverse estimate of \cite{Plan}.
+
+\section{Persistence of multiplicities on a finite pattern}
+
+Let $P$ be a finite subposet of $\R^d$. For a $P$-diagram $T$ let
+$\size{T}=\sum_{p\in P}\dim T(p)$, and write $m_U(T)$ for the
+multiplicity of the indecomposable $U$. There is an additive functor
+\[
+ F_U(T)=\Hom_P(U,T)/\rad(U,T)
+\]
+to right vector spaces over the division ring
+$D_U=\End_P(U)/\rad\End_P(U)$. Its dimension over $D_U$ is $m_U(T)$.
+Indeed the radical here consists of maps $f$ for which $gf$ is a nonunit
+for every $g:T\to U$. The endomorphism ring of $U$ is local by Fitting's
+lemma. Decomposing $T$ into indecomposables, all components into other
+types lie in the radical, since a left inverse would split off $U$.
+Components into copies of $U$ are reduced modulo the maximal ideal.
+This also proves that the indicated subspaces are respected by
+postcomposition. In particular
+\[
+             \sum_U\size{U}\dim_{D_U}F_U(T)=\size{T}.
+\]
+No splitting-field hypothesis is needed.
+
+Given a module $X$, let $T_X(z)$ be $p\mapsto X(p+z)$ on $P$. For $t\ge0$
+write
+\[
+ R_U^X(z,t)=\rk_{D_U}\big(F_U(T_X(z-t))\longrightarrow
+                                  F_U(T_X(z+t))\big).
+\]
+The order of operations matters. We take the rank of the induced map on
+multiplicities. Taking multiplicities of the ordinary image first can
+give a different answer.
+
+\begin{theorem}\label{semisimple}
+Suppose $B\subset\R^d$ is a bounded measurable set for which the translates
+$p+B$, $p\in P$, are disjoint up to null sets. Then
+\begin{equation}\label{semibound}
+ \int_B\int_0^\infty
+   \sum_U\size{U}\,\big|R_U^M(z,t)-R_U^N(z,t)\big|\,dt\,dz
+ \ \le\ \Dn(M,N).
+\end{equation}
+The sum runs over isomorphism classes. Only finitely many contribute for
+each pair of inputs.
+\end{theorem}
+\begin{proof}
+Applying $F_U$ to the translated diagrams preserves the two interleaving
+identities. For $jM\oplus Z\simeq_h jN\oplus Z$, factor the longer
+centred map on either side through the shorter one on the other. With
+$\Delta_h R(t)=R(t)-R(t+h)$ and $z,U$ suppressed, this gives
+\[
+ j|R^M(t)-R^N(t)|
+ \le j\big(\Delta_h R^M(t)+\Delta_h R^N(t)\big)+\Delta_h R^Z(t).
+\]
+For example, if $R^M(t)\ge R^N(t)$ use
+$jR^M(t+h)+R^Z(t+h)\le jR^N(t)+R^Z(t)$.
+The ranks are nonincreasing with $t$ and vanish eventually. Each integrated
+drop is at most $hR(0)$. Multiplying by $\size{U}$ and summing gives at
+most $h\size{T_X(z)}$ for the terms involving any $X$. Integrating in $z$
+costs at most $h\mass(X)$ by disjointness. The diagrams and ranks have
+only finitely many patterns on the finite grid, so all these operations
+are measurable. Infimize over $Z$, let $h$ decrease to zero, divide by
+$j$ and take its infimum.
+\end{proof}
+
+\begin{corollary}[A sharp separated-grid bound]\label{grid}
+Suppose the two inputs are constant on all $p+[0,w)^d$, $p\in P$, with
+isomorphism arrows there, and these boxes are disjoint. For the restrictions
+$M_P,N_P$ one has
+\begin{equation}\label{gridbound}
+ \Dn(M,N)\ \ge\
+ \frac{w^{d+1}}{2(d+1)}
+ \sum_U\size{U}\,\big|m_U(M_P)-m_U(N_P)\big|.
+\end{equation}
+This applies to all lower corners on a common rectangular grid of minimum
+spacing $w$. The coefficient is sharp.
+\end{corollary}
+\begin{proof}
+Take $B=[0,w)^d$ in \eqref{semibound} and keep just $z,t$ with
+$t<\min_i(z_i,w-z_i)$. Every map of translated diagrams in that range
+is an isomorphism. The retained volume is
+$\int_0^{w/2}(w-2t)^d\,dt=w^{d+1}/(2(d+1))$.
+One cube of side $w$ against zero gives equality with $P$ a singleton.
+Indeed the chain of successively eroded cubes, with step $h$ until zero,
+gives a common auxiliary sum of mass
+$\sum_{i\ge1}(w-2ih)_+^d$. Adjacent cubes interleave by shifting the
+endpoints. Multiplying by $h$ and taking the limit gives the same integral.
+\end{proof}
+
+\section{A rank-one perturbation of one pencil coefficient}
+
+We give the linear algebra explicitly. Rank-one perturbations of matrix
+pencils have an extensive prior theory. In particular \cite[Theorem~6.1]{BR}
+classifies the possible changes of Kronecker structure over an arbitrary
+field, and \cite[Theorem~3.3]{BR2} studies changes of conjugate partitions
+for pencils with a common row deletion. We need a perturbation of a
+\emph{specified coefficient} and compatible subobject and quotient maps.
+
+A Kronecker representation is a pair of arrows $F,G:V\to W$.
+Let $P_s$ have spaces $k^s,k^{s+1}$ and arrows $e_i\mapsto e_i$,
+$e_i\mapsto e_{i+1}$. Put $X=P_{n+1}$, $Y=P_{n-1}$ and let $B=Y\oplus X$.
+On the same two spaces define
+\[
+ A(L,T)=
+ \left(
+ \begin{bmatrix}F_Y&L\\0&F_X\end{bmatrix},
+ \begin{bmatrix}G_Y&T\\0&G_X\end{bmatrix}
+ \right),
+ \qquad L,T\in k^{n\times(n+1)}.
+\]
+Let $A=A(E_{1,2},0)$, where $E_{i,j}$ denotes the matrix unit.
+
+\begin{lemma}\label{pencil}
+$A$ and $B$ have no common indecomposable summand. In suitable bases
+$nA$ and $nB$ have identical second arrows and their first arrows differ by
+a rank-one matrix.
+\end{lemma}
+\begin{proof}
+One has $\Hom(X,Y)=0$ and $\End P_s=k$ for $s\ge1$. To see both claims,
+in a map $P_a\to P_b$ write $v_i$ for the images of the $a$ source
+basis vectors. Then $G_bv_i=F_bv_{i+1}$. Each $v_{i+1}$ is the right
+shift of $v_i$ with the last entry of $v_i$ required to vanish. Thus
+$v_1$ has at most $\max(b-a+1,0)$ free initial coordinates and determines
+the map.
+
+Unit upper triangular changes of bases add to $(L,T)$ pairs of the form
+\[
+  (S F_X-F_Y R,\ S G_X-G_Y R),
+  \qquad R:k^{n+1}\to k^{n-1},\quad S:k^{n+2}\to k^n .
+\]
+This linear parametrization has trivial kernel by $\Hom(X,Y)=0$.
+Its image has dimension $(n-1)(n+1)+n(n+2)=2n(n+1)-1$.
+By cancellation of consecutive entries the image lies in the kernel of
+\[
+                  \ell(L,T)=\sum_{i=1}^n (L_{i,i+1}-T_{i,i}).
+\]
+The functional is nonzero, so its kernel is exactly the image. The
+sequence $0\to Y\to A\to X\to0$ cannot split, since a splitting would
+make the off-diagonal pair zero by such a basis change. Every map
+$X\to A$ composes to a scalar on $X$ and that scalar must vanish.
+The map then factors through $Y$ and vanishes. Likewise every map
+$A\to Y$ vanishes by restriction to $Y$. Thus neither summand of $B$
+occurs in $A$.
+
+For $n$ copies group the $Y$ spaces together and the $X$ spaces together.
+The changes above work independently on every block indexed by a pair
+of copies $(i,j)$. Replace the original block
+$(\delta_{ij} E_{1,2},0)$ by $(E_{i,j+1},0)$. Both have functional
+$\delta_{ij}$. The resulting combined first-arrow perturbation is
+\[
+       \alpha\beta,\qquad
+       \alpha=(e_1,\ldots,e_n)^{\mathsf T}_{\rm blocks},\qquad
+       \beta=(e_2^*,\ldots,e_{n+1}^*)_{\rm blocks}.
+\]
+Here $\alpha$ has a column $e_i$ in the $i$th $Y$ target and $\beta$
+has a row $e_{j+1}^*$ on the $j$th $X$ source. They are extended by
+zero on the other blocks. The product has rank one over every field.
+\end{proof}
+
+\section{A planar ladder with a single affected cover}
+
+Number columns $1,\ldots,5$ and rows $0,1$. Write $B_i,T_i$ for the
+bottom and top vertex in column $i$. Arrows point right and up.
+Intervals in this finite grid include both ends. Use the four intervals of
+Buchet and Escolar \cite[Section~3.1]{BE}, in the following order
+\[
+ I_1=[3,4],\quad I_2=[2,5],\qquad J_1=[2,3],\quad J_2=[1,4].
+\]
+Their construction uses the complete bipartite pattern of nonzero Hom
+spaces from the two bottom intervals to the two top intervals. For a
+pencil $C=(F,G:V\to W)$ we use the ladder $\mathcal A(C)$
+\[
+ I_1 V\oplus I_2 V\ \longrightarrow\ J_1 W\oplus J_2 V,
+ \qquad
+ \begin{bmatrix} F&G\\ 1&1\end{bmatrix}.
+\]
+Each block is the indicated linear map on the overlap and zero elsewhere.
+The interval Hom condition for $[a,b]\to[c,d]$ is $c\le a\le d\le b$.
+Thus the two intervals in either row have no maps between them in either
+direction. A morphism of ladders acts diagonally on each row. The two
+identity blocks force the same map on all three $V$ slots. The remaining
+condition is precisely commutation with both pencil arrows. Hence
+$\mathcal A$ is additive and fully faithful. In particular it preserves
+indecomposability and detects isomorphisms.
+
+Extend by zero outside the rectangle and replace $(i,y)$ by
+$[i-1,i)\times[y,y+1)$. This operation is again fully faithful by
+restriction to the lower corners. The resulting real modules for
+$\mathcal A(A)$ and $\mathcal A(B)$ are $M_n,N_n$. Each has mass
+$10(2n)+2(2n+2)=24n+4$, and the largest fibre has dimension $4n+2$.
+By Lemma~\ref{pencil} there are no common summands, so
+Corollary~\ref{grid} gives the lower bound of \eqref{bounds}.
+
+\begin{lemma}\label{exact}
+The two real modules have interleaving distance one.
+\end{lemma}
+\begin{proof}
+Their two-unit diagonal shifts vanish because the support has height two.
+Suppose there were an $h$-interleaving with $0\le h<1$. At heights zero
+and one its forward map gives horizontal morphisms to the shifted rows
+of the other ladder. Distinct nested intervals in each row still have
+zero Hom to each other's $h$-shift. Indeed for half-open intervals the
+condition is $c-h\le a<d-h\le b$, and one of the endpoint constraints
+fails by the unit gap. The diagonal blocks are constant on the overlaps.
+Commutativity with the upward arrows at the integer left corners forces
+these blocks to give a pencil map $(C,D):A\to B$. Denote the reverse
+blocks by $(C',D')$.
+
+At $(1,0)$ use the return on the $I_2$ slot. For $2h<1$ it gives
+$C'C=1$ within the bottom row. For $2h\ge1$ project to $J_2$ in the
+top row. The return uses the identity block $I_2\to J_2$ since
+$1+2h<3$. Naturality of the reverse map from height zero to $h$ at
+horizontal position $1+h$ gives $C'C=1$ again. Thus $C$ is invertible.
+In $B$ the images of the pencil arrows span the target, since both
+indices $n-1,n+1$ are positive. The identities $DF_A=F_BC$ and
+$DG_A=G_BC$ show that $D$ is surjective, hence invertible. This
+contradicts Lemma~\ref{pencil}.
+\end{proof}
+
+Work in the bases of Lemma~\ref{pencil} and denote the repeated finite
+ladders by $U\simeq n\mathcal A(A)$ and $V'\simeq n\mathcal A(B)$.
+They agree on every arrow except
+\[
+                      B_3\longrightarrow T_3.
+\]
+Indeed only $I_1\to J_1$ changes, and its overlap consists of column
+three alone. Incoming horizontal maps to $B_3$ miss $I_1$ and outgoing
+horizontal maps from $T_3$ kill $J_1$. The change on this cover is the
+map $\alpha\beta$ on those slots. In particular all arrow ranks in the
+original two modules coincide. Their differences multiplied by $n$ have
+absolute value at most one.
+
+Define $C_0$ by replacing the space at $B_3$ by $\ker\beta$ in the full
+fibre, leaving other spaces unchanged. Define $D_0$ by quotienting the
+full space at $T_3$ by $k\alpha$. These give a commuting diagram of
+finite ladders
+\begin{equation}\label{diamond}
+  C_0\lhook\joinrel\longrightarrow U\twoheadrightarrow D_0,\qquad
+  C_0\lhook\joinrel\longrightarrow V'\twoheadrightarrow D_0
+\end{equation}
+with the same composite. Every inclusion has total codimension one and
+every projection total kernel dimension one.
+
+\section{The auxiliary modules and their rank losses}
+
+Fix $H\ge1$, $h=1/(2H+1)$, and $a_\ell=(\ell+1/2)h$ for
+$0\le\ell\le H$. For $W=U,V'$ define a one-parameter diagram with
+values in finite ladders by
+\[
+    L_\ell^W(u)=
+      \begin{cases}
+       C_0&u<-a_\ell,\\
+       W&-a_\ell\le u<a_\ell,\\
+       D_0&u\ge a_\ell .
+      \end{cases}
+\]
+Use the maps in \eqref{diamond}. Regard all four ladders as diagrams on
+$\Z^2$ by extension by zero. Pull back to the plane by setting
+\[
+    P_\ell^W(x,y)=
+    L_\ell^W(x-5/2)\big(1+\lfloor x\rfloor,\lfloor y\rfloor\big).
+\]
+Both the ladder index and the real argument are nondecreasing in the
+product order. This gives bounded finite-grid modules.
+
+\begin{lemma}\label{profiles}
+Successive terms of the following list are $h$-interleaved
+\[
+ P_H^U,\ P_{H-1}^U,\ \ldots,\ P_0^U,\ P_0^{V'},\
+ \ldots,\ P_{H-1}^{V'},\ P_H^{V'}.
+\]
+The endpoints satisfy $P_H^U\simeq nM_n$ and $P_H^{V'}\simeq nN_n$.
+\end{lemma}
+\begin{proof}
+The middle interval for $\ell=H$ is the entire critical column $[2,3)$
+in $x$. Elsewhere the changed fibres are absent and the inclusions
+and quotients are identities there. For maps into the column use the
+subobject inclusion, and for maps out use the quotient. Their naturality
+recovers exactly the arrows of $W$.
+
+Order the four labels as a diamond with bottom $C_0$, top $D_0$ and
+incomparable middle elements $U,V'$. The arrows of \eqref{diamond}
+define a functor on this poset. For consecutive profiles, the label
+at any $u$ is at most the other label at $u+h$ in either direction.
+Along a single branch this follows from $a_{\ell+1}-a_\ell=h$.
+For the middle pair a point in either middle interval moves into the
+top interval since $2a_0=h$. The resulting comparison arrows are natural
+and both returns hold by functoriality of the diamond. After pullback,
+the shift by $h$ increases the real argument by $h$ and can only increase
+the ladder index. Append the ladder structure map in each comparison.
+Commutativity with those structure maps proves naturality and the same
+return identities on the plane.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{main}]
+Let
+\[
+             Z_H=\bigoplus_{\ell=0}^{H-1}(P_\ell^U\oplus P_\ell^{V'}).
+\]
+Adding the comparisons of Lemma~\ref{profiles} and permuting summands
+gives the asserted interleaving with exactly the same $Z_H$.
+The distance upper bound in \eqref{bounds} follows from Lemma~\ref{exact}
+and the mass of the inputs.
+
+If $t+h<\rho(z)$, every sampled window of radius at most $t+h$ stays in
+one original cell. Thus the two input images recover the full
+nonisomorphic ladders and their dimensions do not drop. In the
+auxiliary modules the only possible rank changes occur in the central
+column, where $u=z_1-1/2$. At the bottom vertex the only change of
+space is the inclusion of the hyperplane. At the top vertex the only
+change is the projection with one-dimensional kernel. At radius $b$ the
+ranks of either profile of index $\ell$ at these two vertices are
+\[
+ \dim U(B_3)-\one_{\{u-b<-a_\ell\}},\qquad
+ \dim U(T_3)-\one_{\{u+b\ge a_\ell\}}.
+\]
+When $b$ increases from $t$ to $t+h$, each of the two indicators can
+change for at most one $\ell$, since the thresholds are spaced by $h$
+and endpoint conventions agree. There are two branches. Thus the
+summed rank drop of $Z_H$ is at most four, giving at most eight in
+\eqref{loss}. Finally the volume in the theorem is
+$\int_0^{1/2-h}(1-2t-2h)^2\,dt$.
+\end{proof}
+
+\begin{remark}[Mass outside the local comparison]
+Each profile has mass within one of $n(24n+4)$, since at most one
+dimension is lost on disjoint parts of the critical column of total
+area at most one. Thus $h\mass(Z_H)/n$ is of order $n$, consistently with
+\eqref{bounds}. The upper bound of eight concerns a specified domain of
+integration. In particular it does not estimate the integral of the loss
+over all phases and radii.
+\end{remark}
+
+\begin{proposition}[Topological realizations]\label{cw}
+For each fixed $n,H$, all the individual planar modules in this construction
+are realizable as degree-two homology of finite CW bifiltrations, with
+the same bifiltrations valid over every coefficient field.
+\end{proposition}
+\begin{proof}
+The displayed pencils have integer entries. The hyperplane and quotient
+in \eqref{diamond} have integral bases compatible with scalar extension
+because each defining vector or covector has an entry one. Thus all
+grid arrows and commutativity equations can be taken over $\Z$ on free
+groups. Use a common finite grid including the upper cuts where the
+modules become zero. Beyond the last cut in each coordinate extend by
+flooring to that cut. At each grid point add a two-sphere at a common
+basepoint for every basis element there. For each cover $p\to q$ attach
+three-cells at $q$ imposing the relations identifying the generators at
+$p$ with their prescribed linear combinations at $q$. Maps from the
+two-sphere to the wedge with the required integer degrees are obtained
+by pinching and degree maps. At any grade the relations reduce all
+earlier generators to the generators at its floor. The diagram arrows
+back to that last fibre provide the inverse identification, by
+commutativity on all paths. Cellular homology now gives the stated
+modules over every field. The interleavings proved here are between
+homology modules. No homotopy interleaving of the spaces is required.
+\end{proof}
+
+\section{A sharp obstruction for additive observations}\label{sec:probes}
+
+On finite-support diagrams on $\Z^2$, consider all additive real
+observations $\varphi$ on isomorphism classes with
+\begin{equation}\label{lipschitz}
+ 0\le\varphi(B)-\varphi(A)\le\size{B}-\size{A}
+       \quad\text{whenever $A$ is a subquotient of $B$}.
+\end{equation}
+Here $\size{A}$ is again the sum of the fibre dimensions. Set
+$\sigma(A,B)=\sup_\varphi|\varphi(A)-\varphi(B)|$.
+For a measurable positive spacing rule $s(t)$ use
+$S_{s,z}X(i)=X(si+z)$ and define
+\[
+ \mathcal P_s(M,N)=
+ \int_0^\infty\int_{[0,s(t))^2}
+ \sigma(S_{s(t),z}E_tM,S_{s(t),z}E_tN)\,dz\,dt .
+\]
+Denote by $Q_s^2$ the same integral with the indicator of nonisomorphism
+in place of $\sigma$. Sampled finite-grid diagrams have at most countably
+many patterns, each with measurable preimage. This suffices for
+measurability of the supremum. No jointly measurable choice of probes
+is needed.
+
+\begin{proposition}\label{probeupper}
+One has $\mathcal P_s(M,N)\le\Dn(M,N)$. For the pair of
+Theorem~\ref{main}, every such spacing rule satisfies
+$\mathcal P_s(M_n,N_n)\le1/(2n)$.
+\end{proposition}
+\begin{proof}
+An interleaving gives $E_{t+h}L$ as a subquotient of $E_tR$ and the
+reverse relation with $L,R$ exchanged. Indeed the longer arrow factors
+naturally through the shorter one. The same applies on any sample, and
+$E_{t+h}L$ is a subquotient of $E_tL$ as well. Apply \eqref{lipschitz}
+to $L=jM\oplus Z$, $R=jN\oplus Z$. As in Theorem~\ref{semisimple},
+the absolute difference of the two observations times $j$ is at most
+the sum of the ordinary dimension drops of $jM,jN,Z$ on the sample.
+The bound is independent of the observation. Take the supremum, integrate
+phases at each $t$ to unfold the sum over all lattice points into the
+plane and then integrate in $t$. For any $X$ the resulting contribution
+is at most $h\mass(X)$ by telescoping. The limits give the first claim.
+
+For the second claim extend $C_0$ by unit cells, obtaining $C$.
+The repeated inputs contain $C$ with codimension one on the single cell
+$B_3$ and zero elsewhere. The images $E_tC$ embed in both repeated
+images. Their codimension at $p$ is at most the original codimension at
+$p-t$, by restriction of the source of the arrow. Thus, by monotonicity,
+\[
+ n\,\sigma(S_{s,z}E_tM_n,S_{s,z}E_tN_n)
+ \le \sum_{p\in z+s\Z^2}\one_{\{p-t\in[2,3)\times[0,1)\}} .
+\]
+For $t\ge 1/2$ all sampled images of the repeated modules agree in the
+chosen bases. Every map from $p-t$ to $q+t$ with $p\le q$ crosses
+at least one horizontal unit of distance, so it cannot be the changed
+cover at column three. These maps determine the image spaces and their
+induced maps. Additivity gives $\sigma=0$ there. Integrating the displayed
+bound for $0<t<1/2$ proves the claim.
+\end{proof}
+
+\begin{theorem}\label{sharp}
+For the constant unit spacing the two integrals are exactly
+\[
+                Q_1^2(M_n,N_n)=\frac16,\qquad
+                \mathcal P_1(M_n,N_n)=\frac1{6n}.
+\]
+In particular a factor linear in the maximum fibre dimension is
+necessary when comparing these two quantities.
+\end{theorem}
+\begin{proof}
+We first compute $\sigma$ on the original finite ladders. The common
+subobject gives the upper bound $1/n$. To attain it, define a block
+map on an arbitrary ladder using its arrows, denoted by brackets.
+Its source and target are
+\[
+ B_3^n\oplus T_1^n\oplus B_2^{n-1}
+       \longrightarrow T_3^n\oplus T_4^{n-1}\oplus B_5^{n-1}.
+\]
+In this display vertex symbols denote the respective vector spaces.
+On variables $(x_i,z_i,c_i)$ its three groups of outputs are
+\begin{align*}
+ [B_3,T_3]x_i+[T_1,T_3]z_i &\qquad (1\le i\le n),\\
+ [B_3,T_4]x_i+[B_2,T_4]c_i &\qquad (1\le i<n),\\
+ [B_3,B_5](x_i-x_{i+1})+[B_2,B_5]c_i &\qquad (1\le i<n).
+\end{align*}
+The rank divided by $n$ satisfies \eqref{lipschitz}. For a subobject
+the rank can drop by at most the loss of source dimension and for a
+quotient by at most the loss of target dimension. Each vertex occurs at
+most $n$ times on either side. The rank is additive and the construction
+uses only a fixed restriction, so it is allowed also on the full lattice.
+
+For $\mathcal A(F,G)$ write $x_i=(a_i,b_i)$. In the kernel,
+$Fa_i+Gb_i=0$, $z_i=-a_i-b_i$, $c_i=b_{i+1}-b_i$ and
+$a_i=-b_{i+1}$ for $i<n$. Put $b_{n+1}=-a_n$. The remaining equations
+are precisely $Gb_i=Fb_{i+1}$ for $1\le i\le n$. The kernel is
+$\Hom(P_{n+1},(F,G))$, of dimension zero on $A$ and one on $B$ by
+Lemma~\ref{pencil}. Source dimensions agree, giving $\sigma=1/n$.
+
+For almost every $z,t$ with $t<\rho(z)$ the two samples are the original
+ladders. If the horizontal phase falls outside $(t,1-t)$ then every
+sampled arrow from $p-t$ to $q+t$ misses the changed cover. The
+repeated samples agree and Krull--Schmidt cancels the copies. If only
+the vertical phase falls outside $(t,1-t)$ with $t<1/2$, the samples
+have at most one nonzero row. Their ranks agree on this row since the
+rank of the induced image map equals the rank from $p-t$ to $q+t$.
+Finite chain diagrams with identical ranks are isomorphic by interval
+decomposition and finite differences of the ranks. Radii at least
+$1/2$ were handled in Proposition~\ref{probeupper}. The remaining
+volume $\int_0^{1/2}(1-2t)^2\,dt$ gives both formulas.
+\end{proof}
+
+\section{A square-root dependence on fibre dimension}
+
+The preceding tests complement one another. The persistent multiplicity
+test charges the total dimension of the unmatched summands during a
+stable interval. The additive test on a single diagram charges at least
+the reciprocal of that dimension. To apply both tests to the same
+samples we allow different image radii at different lattice points.
+
+For any finite poset $P$ define $\sigma_P$ by \eqref{lipschitz} on
+$P$-diagrams and put
+\[
+ w(A,B)=\sum_U \size{U}\,\big|m_U(A)-m_U(B)\big|.
+\]
+\begin{lemma}\label{recip}
+For $A\not\simeq B$ one has $\sigma_P(A,B)\ge 1/w(A,B)$.
+\end{lemma}
+\begin{proof}
+Cancel common indecomposable summands, leaving $A',B'$ of combined
+dimension $w=w(A,B)$. Any discrepancy in a vertex dimension suffices.
+Otherwise use \cite[Proposition~3.2]{DKMV} on the finite-dimensional
+incidence algebra. There is a submodule $H$ of one of $A',B'$ whose
+Hom dimensions into the two differ. In particular $\size{H}\le w$.
+For any $T$, the kernel of the naturality map
+\[
+ \bigoplus_{v\in P}\Hom_k(H(v),T(v))
+ \longrightarrow\bigoplus_{u<v}\Hom_k(H(u),T(v)),
+ \quad
+ f\longmapsto \big(T[u,v]f_u-f_v H[u,v]\big)_{u<v}
+\]
+is $\Hom_P(H,T)$. The ranks differ by at least one, as the domain
+dimensions coincide. Each vertex $v$ occurs in the domain with
+multiplicity $\dim H(v)\le w$ and in the target with multiplicity
+$\sum_{u<v}\dim H(u)\le w$. Thus rank divided by $w$ satisfies
+\eqref{lipschitz} by restriction of sources and projection of targets,
+even if the poset has large indegrees. Additivity restores the cancelled
+summands without affecting the discrepancy.
+\end{proof}
+
+\begin{theorem}\label{sqrt}
+Suppose all fibres of $M,N$ on $\R^d$ have dimension at most the
+integer $r\ge1$. With $\delta=\di(M,N)$ one has
+\begin{equation}\label{rootbound}
+ \Dn(M,N)\ \ge\
+ \frac{1}{d\sqrt{20(d+1)r}}
+ \left(\frac{\delta}{2+2/d}\right)^{d+1}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Assume $\delta>0$ and choose $0<s<\delta/(2+2/d)$. Set
+$b=s/d$ and $\ell=b/(5r)$. Use the lattice $\Lambda=s\Z^d$,
+ordered by equality or strict increase in \emph{every} coordinate.
+For a phase $z\in[0,s)^d$ and numbers $0\le a_p\le b$ define
+\[
+ T_X(z,a)(p)=\im X[p+z-a_p,p+z+a_p],\qquad p\in\Lambda.
+\]
+Both endpoints are ordered for comparable lattice points. The same holds
+after increasing every radius by the same nonnegative amount. Fix a
+finite induced subposet $P$ including all possibly nonzero vertices for
+$M,N$ over all these choices. This is possible since each image factors
+through $X(p+z)$. Only the restriction to $P$ will be tested. Any
+isomorphism of the two restrictions would extend to the lattice by zeros.
+
+\smallskip\noindent\emph{All choices detect a discrepancy.}
+An isomorphism of the sampled images would give an interleaving at
+delay $D=2s+2b$. Given $x$, round $x+b$ up to $q(x)\in\Lambda+z$
+coordinatewise. The image window there lies between $x$ and $x+D$.
+Map into the image, apply the isomorphism and transport to the other
+module at $x+D$. For $x\le y$, both rounded points are strictly below
+$q(y)+s$ in the lattice order. The window at this latter point lies
+in $[x,y+D]$. Thus comparing through it shows naturality of the two
+choices, including when $q(x),q(y)$ themselves are incomparable in the
+strict order. For a return the two rounded points for $x$ and $x+D$
+are strictly ordered and the first window ends before or at the start
+of the second. The intermediate map is the sampled image arrow, so the
+isomorphism and its inverse cancel. This contradicts $D<\delta$.
+
+\smallskip\noindent\emph{Choice of radii on a phase box.}
+Partition $[0,s)^d$ into half-open cubes $B$ of side $\ell$ and centre
+$c_B$. For each $p\in P$ choose $a_p$ uniformly from the subset of
+$[\ell/2,b]$ where the two rank profiles
+$r_M(p+c_B,\cdot),r_N(p+c_B,\cdot)$ are each constant on
+$[a_p-\ell/2,a_p+\ell/2]$. The two profiles have at most $2r$
+drops in total. Thus the allowed length is at least
+$b-\ell/2-2r\ell\ge b/2$ and the marginal density is at most $2/b$.
+Use independent choices and write $\E_B$ for their expectation.
+The radii at unused points may be fixed arbitrarily.
+Throughout $B$ the two input patterns are constant up to isomorphism
+with isomorphism maps between comparable phases. Indeed each window
+and each arrow from the earlier start to the later end is sandwiched
+between the inner and outer windows at the centre. All these arrows
+therefore have the same rank at that vertex. Comparing through the
+lower corner handles incomparable phases. Write $w_B(a)>0$ for
+$w(T_M(z,a),T_N(z,a))$ on $P$. It is independent of $z\in B$.
+
+\smallskip\noindent\emph{First charge.}
+For fixed $B,a$, the diagrams $T_X(z,a)$ are functorial in $z$,
+carry interleavings to interleavings and satisfy
+$\size{T_X(z,a)}\le\sum_{p\in P}\dim X(p+z)$. Apply the rank argument
+of Theorem~\ref{semisimple} on this cube, keeping centred phase
+intervals inside it. As in Corollary~\ref{grid} their volume is
+$\size{B}\ell/(2(d+1))$, where $\size{B}$ now denotes Lebesgue
+volume. For any $jM\oplus Z\simeq_h jN\oplus Z$ this gives
+\[
+ \frac{j\size{B}\ell}{2(d+1)}\,w_B(a)
+ \le h\int_B\sum_{p\in P}
+    \big(j\dim M(p+z)+j\dim N(p+z)+\dim Z(p+z)\big)\,dz .
+\]
+Take expectation and sum over boxes \emph{before} infimizing over $Z$.
+All sets $p+B$ are disjoint up to null sets, jointly over $p$ and $B$.
+Passing to the limits gives
+\begin{equation}\label{charge1}
+ \Dn(M,N)\ge\frac{\ell}{2(d+1)}
+                 \sum_B\size{B}\E_B w_B(a).
+\end{equation}
+
+\smallskip\noindent\emph{Second charge.}
+For the very same comparison, $T_{jM\oplus Z}(z,a+h)$ is a subquotient
+of $T_{jN\oplus Z}(z,a)$ and conversely with the two inputs exchanged.
+This follows by factoring each longer arrow through the shorter one
+using the comparisons at its endpoints. All maps are natural on $P$
+because both lists of endpoints are ordered. Similarly $T_X(z,a+h)$
+is a subquotient of $T_X(z,a)$. Lemma~\ref{recip} and the argument of
+Proposition~\ref{probeupper} bound $j/w_B(a)$ by the sum, for
+$X=jM,jN,Z$, of
+\[
+ \sum_{p\in P}
+   \big(r_X(p+z,a_p)-r_X(p+z,a_p+h)\big).
+\]
+The expectation of each vertex term is at most
+$(2h/b)\dim X(p+z)$ by the marginal density bound and telescoping the
+nonnegative drop over all radii. No assertion that $a+h$ remains in
+the allowed set is needed. Integrate over $B$ and sum as above. The
+result is
+\begin{equation}\label{charge2}
+ \Dn(M,N)\ge\frac{b}{2}
+                 \sum_B\size{B}\E_B\frac{1}{w_B(a)}.
+\end{equation}
+All the functions here are measurable by the finite grid patterns.
+Cauchy--Schwarz bounds the product of the two sums from below by
+$s^{2d}$. Multiplying \eqref{charge1} and \eqref{charge2}, taking square
+roots and letting $s$ increase proves \eqref{rootbound}.
+\end{proof}
+
+\begin{corollary}\label{energy}
+Put $m=\mass(M)+\mass(N)$ and
+$L=\int_0^\infty(\mass(E_uM)+\mass(E_uN))\,du$. For $\delta>0$
+there is a positive dimensional constant $c_d$ such that
+\[
+ \Dn(M,N)\ge c_d\max\left\{
+     \frac{\delta^{\,1+3d/2}}{\sqrt m},
+     \frac{\delta^{\,3(d+1)/2}}{\sqrt L}
+                         \right\}.
+\]
+\end{corollary}
+\begin{proof}
+Take $u=\delta/4$. Erosion is additive, preserves interleavings,
+does not increase mass, and costs at most $u$ in interleaving distance
+by moving window endpoints. Hence it contracts $\Dn$ and the eroded
+pair has interleaving distance at least $\delta/2$.
+A rank $r'$ at radius $u$ forces rank at least $r'$ at all $(q,t)$
+with $\|p-q\|_\infty+t\le u$, by factorization. Thus
+$r'(2u)^d\le m$ and $r'2^d u^{d+1}/(d+1)\le L$. Apply
+Theorem~\ref{sqrt} to the eroded pair with its actual maximum rank.
+\end{proof}
+
+\begin{proposition}[A bound from the cut residues]\label{residues}
+For $0<s\le\delta$, let $q_i$ count the distinct residues modulo $s$ of
+the grid cuts of both inputs in coordinate $i$, including zero as a
+residue. Then
+\[
+ \Dn(M,N)\ \ge\
+   \int_0^\infty\prod_{i=1}^d (s-2q_i t)_+\,dt
+ \ \ge\ \frac{s^{d+1}}{2(d+1)\max_i q_i}.
+\]
+\end{proposition}
+\begin{proof}
+Use the ordinary product order on the translated lattice $s\Z^d+z$
+and sample without erosion. For $s<\delta$ the two restrictions are
+nonisomorphic at every phase. Indeed rounding each point up to a
+sample gives an $s$-interleaving from an isomorphism, by the same
+argument as in Theorem~\ref{sqrt} with no radii or extra step needed.
+For $s=\delta$ the same conclusion holds almost everywhere. At a phase
+avoiding all cut residues, shrinking $s$ slightly with $z$ fixed
+preserves the restricted diagrams, since only finitely many indices
+can meet the supports for spacings near $s$.
+
+Apply Theorem~\ref{semisimple} to a finite product-order subposet of
+$s\Z^d$ containing all potentially active indices for phases in
+$[0,s)^d$. Whenever each $z_i$ has distance greater than $t$ from all
+the residues in $[0,s]$, counting both endpoints, the centred map on
+each restriction is an isomorphism. Its weighted discrepancy is at
+least one. In coordinate $i$ the admissible lengths are obtained by
+removing $t$ from both ends of every gap and truncating at zero. The
+remaining total is at least $(s-2q_i t)_+$. Multiply these estimates
+and integrate. Replacing all $q_i$ by their maximum gives the last
+inequality.
+\end{proof}
+
+\paragraph{Scope.}
+These examples rule out both a pointwise copy-number charge using
+\eqref{loss} and a rank-independent inverse bound using $\mathcal P_s$,
+even when the choice of spacing may depend on the inputs.
+Theorem~\ref{semisimple} explains why the same examples cannot refute
+$\di^{d+1}\le C_d\Dn$. For a counterexample at fixed positive
+interleaving distance, the common minimum grid spacing after discarding
+irrelevant cuts must degenerate. More strongly, every disjoint collection
+of boxes supporting a nonisomorphic constant pattern as in
+Corollary~\ref{grid} must have its side length tend to zero. By
+Proposition~\ref{residues}, the maximum residue count must also diverge
+at every spacing comparable to and at most the interleaving distance.
+The later paper \texttt{DirectInverse}, Theorem~1.1, obtains the global inverse bound without these hypotheses by tracking changes along whole time intervals.
+
+\begin{thebibliography}{9}\small
+\bibitem{Stab}
+Persistent tensor geometry, \emph{The cost of stabilization in
+multiparameter persistence}, internal R2 research draft, 29 December
+2026, Sections 1--4.
+\bibitem{Plan}
+Persistent tensor geometry, \emph{Sampling, Hilbert and cancellation},
+internal R3 working note, 29 December 2026.
+\bibitem{BE}
+M. Buchet and E. G. Escolar,
+\href{https://doi.org/10.20382/jocg.v13i1a12}{Realizations of
+indecomposable persistence modules of arbitrarily large dimensions},
+Journal of Computational Geometry \textbf{13} (2022), 298--326,
+Section 3.1.
+\bibitem{BR}
+I. Baraga\~na and A. Roca,
+\href{https://arxiv.org/abs/1912.08540v1}{Rank-one perturbations of
+matrix pencils}, arXiv 1912.08540v1 (2019), Theorem 6.1.
+\bibitem{BR2}
+I. Baraga\~na and A. Roca,
+\href{https://arxiv.org/abs/2507.07152v1}{Bounds for the change of
+the Weyr characteristic of matrix pencils after 1-rank perturbations},
+arXiv 2507.07152v1 (2025), Theorem 3.3.
+\bibitem{DKMV}
+H. Derksen, I. Klep, V. Makam and J. Vol\v{c}i\v{c},
+\href{https://arxiv.org/pdf/2109.09418v2\#page=5}{Ranks of linear
+matrix pencils separate simultaneous similarity orbits},
+arXiv 2109.09418v2, Proposition 3.2, attributed there to T. A. Forbregd,
+N. M. Nornes and S. O. Smal{\o}.
+\end{thebibliography}
+\end{document}
+
+
+

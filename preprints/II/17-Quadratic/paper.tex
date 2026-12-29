@@ -1,0 +1,808 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Sharp quadratic loss for the pruning distance}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad MULTIPARAMETER PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Sharp quadratic loss for the pruning distance\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+\newcommand{\di}{d_{\mathrm{I}}}
+\newcommand{\dpd}{d_{\mathrm{P}}}
+\newcommand{\sd}{\operatorname{supdim}}
+\newcommand{\pru}{\operatorname{Pru}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\clim}{\operatorname{colim}}
+\newcommand{\ser}{\preceq}
+\newcommand{\La}{\mathcal{L}}
+\newcommand{\wt}{\widehat}
+\newcommand{\dlt}{\Delta}
+\newcommand{\pc}{\mathsf{P}}
+\newcommand{\ec}{\mathsf{E}}
+\newcommand{\vs}{\vspace{4pt}}
+\begin{abstract}
+For persistence modules on $\R^d$, with both fibre dimensions bounded by $r$, the largest ratio of interleaving distance to positive finite pruning distance is of order $r^2$ for every $d\ge2$. The lower bound uses bounded finite-grid diagrams on the plane over any field. They can have identical generalized ranks and isomorphic restrictions to all subposets of any prescribed finite width. The main construction uses a minimum of the two parameters as a local clock. Along its two exits we impose prefix projections and two successive difference operators of coprime lengths. For finite barcodes we prove the smaller sharp order $r^2/\log(2+r)$ under a bounded normalized support measure, and obtain a local criterion based on the endpoint spread of a single deficient matching component. If one barcode has no strict two-ended nesting the sharp order is linear. For two barcodes with $n\ge2$ bars in total the exact worst ratio is $2n-2$.
+\end{abstract}
+
+\section{The question}
+For a persistence module $X$ on the coordinate order of $\R^d$ over a field $k$, let $\sd X=\sup_p\dim_k X(p)$. Denote the interleaving and pruning distances by $\di$ and $\dpd$. Bjerkevik~\cite[Conjecture 4.20]{B} proposed, in particular, the reverse comparison $\di(M,N)\le2(\sd M)\dpd(M,N)$. An earlier internal study~\cite{R1} already gives counterexamples to the conjecture. Here we ask for the correct asymptotic order under the stronger assumption of a common dimension bound. Put
+\[
+ \cR_d(r)=\sup\left\{\frac{\di(M,N)}{\dpd(M,N)}:
+ \ \max(\sd M,\sd N)\le r,\quad 0<\dpd(M,N)<\infty\right\}.
+\]
+
+\begin{theorem}\label{thm:main}
+For every $d\ge2$ and every field, $\cR_d(r)=\Theta(r^2)$. More explicitly, for each power of two $T\ge4$ there are finite-grid modules with bounded support satisfying
+\[
+       \dpd=1,\qquad \di=20T^2,\qquad
+       \max(\sd M,\sd N)\le1000T.
+\]
+On the plane one may require in addition equality of all generalized ranks, and, for any fixed positive integer $w$, isomorphism upon restriction to every subposet of width at most $w$. The examples admit integral structure matrices and simultaneous realizations in ordinary second homology over all fields.
+\end{theorem}
+
+\begin{theorem}\label{thm:line}
+For finite barcodes of bounded half-open intervals with both fibre dimensions bounded by $r$ and $\dpd>0$, suppose that the measure of the union of their supports is at most $\lambda\di$. Then
+\[
+              \di/\dpd=O_\lambda\bigl(r^2/\log(2+r)\bigr).
+\]
+For a fixed sufficiently large $\lambda$ this order is attained up to constants. Joint bounds for dimension and interval counts are stated in Corollary~\ref{cor:joint}. A localized estimate is given in Corollary~\ref{cor:local}. For separate results in terms of the number and nesting of bars, see Theorems~\ref{thm:count} and~\ref{thm:linear}.
+\end{theorem}
+
+\paragraph{Provenance.}
+The upper bound in Theorem~\ref{thm:main} and a one-dimensional lower bound of order $r^2/\log(2+r)$ are from~\cite{R1}. A three-parameter dyadic construction there supplies the idea of changing, with scale, the location of a linear relation. We prove the planar result here and give the upper estimate of Theorem~\ref{thm:line}. The count and nesting estimates in Theorems~\ref{thm:count} and~\ref{thm:linear} are separate arguments. None of these statements implies the same growth rate for the restricted class of direct sums of upset modules studied by Nehme~\cite{N}. No additional resolution of the original conjecture is counted.
+
+\paragraph{Strategy.}
+The two modules differ only at one marked line. An actual interleaving at small delay would propagate a scalar automorphism along a chain of two-dimensional spaces and fail at that line. A pruning comparison can instead pass the obstruction through a subquotient of one indecomposable summand. The location at which this is possible depends on the scale. We arrange one region for each dyadic range along an antichain of the plane. This keeps the dimension cost of these regions from adding. The planar difficulty is implementing both the clock and all the necessary linear constraints using two axes. The proof gives the structure maps, calculates the full pruning, then checks the moving boundaries between regions.
+
+\section{Definitions and an upper bound}
+Write $X[a](p)=X(p+a\one)$ and $\rho_a:X\to X[a]$ for the structure comparison. For ordered grades $p\le q$ use $X[p,q]$ for the arrow. An $a$-interleaving consists of natural maps in both directions with shift $a$ whose composites are $\rho_{2a}$. The infimum of feasible $a\ge0$ is $\di$.
+
+At scale $t\ge0$ take the largest submodule $I\subseteq X$ and then the smallest $K\subseteq I$ with the respective conditions
+\[
+   f(I)\subseteq \rho_{2t}(I),\qquad
+   (\rho_{2t}|_I)^{-1}(f(K))\subseteq K
+               \qquad\text{for every } f:X\longrightarrow X[2t].
+\]
+Put $C_t(X)=I/K$ and $\pc_{t}X=C_t(X)[-t]$. Following~\cite[Definitions 4.15--4.17]{B}, write $Y\ser Z$ when $Y$ is isomorphic to a direct sum of subquotients, one possibly zero subquotient for each indecomposable summand of $Z$. A single such subquotient may itself split. A number $\beta\ge0$ is admissible for $M,N$ when
+\begin{equation}\label{eq:all}
+      \pc_{t+\beta}M\ser\pc_{t}N,\qquad
+      \pc_{t+\beta}N\ser\pc_{t}M
+                           \quad\text{for every real }t\ge0.
+\end{equation}
+The distance $\dpd$ is the infimum of the admissible numbers.
+
+\subsection{The local calculation}
+Fix a point. Write $D$ for its structure map through $2t$ and use $f$ also for the component of a shifted map. The condition on $K$ is equivalent to
+\begin{equation}\label{eq:local}
+             \ker(D|_I)\subseteq K,\qquad f(K)\subseteq DK
+                                      \quad\text{for all } f.
+\end{equation}
+Indeed $f(K)\subseteq DI$ by the first condition on $I$. One can calculate the two subspaces at the point. Starting with the full space, replace $I_0$ iteratively by $\bigcap_f f^{-1}(DI_0)$. Within the limiting $I$, start at zero and replace $K_0$ by $(D|_I)^{-1}(\sum_f f(K_0))$. These respectively decreasing and increasing iterations use submodules and stabilize pointwise, giving the two extrema. This is the calculation of~\cite[Lemmas 5.2--5.3]{B}.
+
+Any zero-delay endomorphism $e$ preserves both subspaces. For $I$, the subspace $I+eI$ is admissible by testing composite maps with $e$ before $f$. For $K$ use the ascending iteration and compose the tests after $f$ by the translated $e$. Thus a projection onto a direct summand always preserves these subspaces.
+
+If $D=D'Q$ and every test at this point is $f'Q$ with $Q$ surjective, compute with $D'$ and precisely the induced family of tests $f'$. The two answers pull back along $Q$. This follows by taking images and inverse images, since $\ker Q$ belongs to both pulled-back spaces. When a projection misses some target coordinates, this argument applies to the image only, and one must compare its calculation to that on the larger space.
+
+\subsection{A general comparison}
+For completeness we prove a quadratic upper bound by an elementary variant of the internal argument in~\cite{R1}. It uses only ordinary arrow ranks after the first pruning.
+
+\begin{proposition}\label{prop:upper}
+If $\max(\sd M,\sd N)\le r$, with $r\ge1$ an integer, then
+\[
+                    \di\le (4r+1)(2r-1)\dpd.
+\]
+\end{proposition}
+\begin{proof}
+Fix admissible $\beta$ and put $s=(2r-1)\beta$. Write $\ec_s X(p)=\im X[p-s,p+s]$, where a scalar shift of a grade is diagonal. At $p-\beta$, the estimates in~\cite[Lemma 5.3(i),(ii)]{B} give
+\[
+ \im X[p-s,p+\beta]\subseteq X[p-\beta,p+\beta] I(p-\beta),
+ \qquad X[p-\beta,p+s]K(p-\beta)=0.
+\]
+One can see the first estimate by iterating the spaces $DI$ from the whole target space. After $j$ steps they still contain the image from $2j\beta$ earlier, by naturality, and they stabilize after at most $r$ steps. For the second, after $j$ ascending steps the kernel space is killed by the structure shift $2j\beta$ by the same naturality. Thus $\pc_\beta X\to X[s]$ has image containing $\ec_s X$. The comparison at $t=0$ in~\eqref{eq:all} and composition of subquotients give $\ec_s M\simeq U/V$ with $V\subseteq U\subseteq N$, and likewise $\ec_s N$ a subquotient of $M$.
+
+Put $R_X(x,y)=\rk X[x,y]$. Subquotients cannot increase these ranks. Therefore
+\[
+   R_N(x,y)\ge R_{U/V}(x,y)
+        =R_M(x-s,y+s)\ge R_N(x-2s,y+2s).
+\]
+Let $a=4rs$. We have $\im N[p-a,p]\subseteq U(p)$ and $N[p,p+a]V(p)=0$. Otherwise there is a trajectory along an interval of length $a$ whose entries are all outside $U$, or a nonzero trajectory entirely in $V$. On every subinterval the first rank inequality is then strict. The $r+1$ intervals about the midpoint of radii $0,2s,\ldots,2rs$ give $r$ strict drops starting at rank at most $r$ and ending at rank at least one, an impossibility.
+
+The two containments give an $a$-interleaving of $N$ with $U/V$. Take the structure map followed by quotient in one direction and the map induced by the structure map in the other. The image factorization gives an $s$-interleaving of $\ec_s M$ with $M$. Compose and take infima.
+\end{proof}
+\section{Building the planar diagrams}\label{sec:construction}
+\paragraph{Units.}
+From this section onward use half coordinates. A point $(x,y)$ denotes ordinary grade $(2x,2y)$ and a bar $[a,b)$ denotes $[2a,2b)$ in ordinary units. Thus a physical comparison delay $\epsilon$ advances both coordinates by $\epsilon/2$. A test in the pruning at scale $t$ advances them by $t$. Passing from the core $C_t$ to the centred pruning $\pc_t$ translates its support by $(t/2,t/2)$.
+
+\paragraph{Parameters.}
+Fix $T=2^\kappa$, where $\kappa\ge2$ is an integer. Set
+\[
+\begin{aligned}
+    D_0&=10T^2, & L&=3D_0,& H&=9D_0,& E&=4D_0+4T^2,\\
+      q&=14D_0/T, &B_j&=jT,& W&=100D_0,& Z&=(q+10)W.
+\end{aligned}
+\]
+Take $n$ regions, called panels, numbered from one to $n$. Give them scales $S=1,2,4,\ldots,T/2$ in this order, allowing repetitions but requiring every scale to occur. Put $V_i=k^2$ for $0\le i\le n$. The two incident spaces of panel $i$ are identified by their given bases. In that panel write $F=V_{i-1}\oplus V_i$ and $\dlt v=(v,v)\in F$.
+
+\subsection{A square with a minimum clock}
+Use local coordinates $(x,y)=p-(iZ,-iZ)$. On $[0,W)^2$ use the pullback, by the clock $\min(x,y)$, of the time module
+\[
+                           B=U\oplus R\oplus\La.
+\]
+The list $U$ consists of $U_j=[0,B_j)\otimes F$, $1\le j\le q$, with coordinates $u_j$. The late group $\La$ has scalar intervals of birth $6D_0$ with deaths $H,H+T,\ldots,14D_0$. The private group $R$ contains the following intervals and some auxiliaries:
+\[
+\begin{array}{lll}
+  A   &[2D_0,5D_0)\otimes k^2 &\text{coordinate }v,\\
+  V'_j &[L,B_j)               & L<B_j\le5D_0,\\
+  W_j &[B_j,E)                & 2D_0\le B_j<E,\\
+  Z_j &[0,j)                  & 1\le j<T.
+\end{array}
+\]
+At each $h\in S\Z_{\ge0}$ with $h<q$ put one scalar auxiliary $[B_h,B_{h+1})$. In addition, for
+\[
+      2\le u\le\min(6S,q-h),\qquad
+      \sigma_u=\max(S,u/2-S),
+\]
+include all the auxiliary bars
+\begin{equation}\label{eq:aux}
+        [B_h,B_{h+u}-a\sigma_u),\qquad
+        a\in\Z_{\ge0},\quad a\sigma_u<T.
+\end{equation}
+Every auxiliary has length at most $6ST\le3T^2$. The deaths in the $u$th cell after the first cell have gaps at most $\sigma_u$, including the gap from the preceding boundary. The first cell contains just its right endpoint as a death.
+
+\subsection{Two chains of quotient maps}
+Let
+\[
+ a_h=\min(T,\max(0,(h-2S)/2)),\qquad
+ D_j=\bigoplus_{h=1}^j[0,a_h)\otimes F.
+\]
+Use $D_{\emptyset}$ for the empty list to avoid confusion with $D_0$. The map to $D_j$ reads the first $j$ entries of $U$ on the live rows. Along the rightward exit of the square place, in order,
+\[
+       R\oplus D_{q-1},\ R\oplus D_{q-2},\ \ldots,\ R\oplus D_1,\ R.
+\]
+These are the private parts of the strips $x\in[jW,(j+1)W)$ for $j=1,\ldots,q$, with clock $y$. Use the projection from $B$ and then deletion of the last row.
+
+Write $\partial_c u=(u_h-u_{h+c})_h$ on a finite list, using all existing pairs. Along the upward exit use
+\[
+     Q_1=\partial_S,\qquad Q_2=\partial_{S+1}\partial_S.
+\]
+These have $q-S$ and $q-2S-1$ rows respectively. Let $J_1,J_2$ be the corresponding lists, with row $h$ on $[0,a_h)\otimes F$. The three successive private outputs are
+\[
+                        \La\oplus J_1,\quad \La\oplus J_2,\quad \La.
+\]
+Place them on $y\in[jW,(j+1)W)$ for $j=1,2,3$ with clock $x$. The maps project to $\La$ and apply $Q_1,Q_2,0$ to $U$. Between the first two strips apply $\partial_{S+1}$ on the rows. Since $a_h$ is nondecreasing and $a_h\le B_h$, all entries in a live row exist. Each map onto its output is surjective by backward substitution, using the unit leading coefficient.
+
+There is also a public output in each direction. Together these outputs at $0\le p<L$ are
+\begin{equation}\label{eq:public}
+                       u_q+\dlt v\in V_{i-1}\oplus V_i ,
+\end{equation}
+with $v=0$ before birth. Send the first half upward and the second rightward. At $p\ge L$ the public output is zero. Each directional map onto its private part together with its public part is surjective at nonnegative clock times. For a prefix $u_q$ is free. For a difference list, first prescribe $u_q$ and then solve backwards. The $R$ and $\La$ projections impose no further conditions on these choices.
+
+\subsection{Junctions and markers}
+At junction $i$, $0\le i\le n$, use coordinates $(X,Y)=p-((i+1)Z,-iZ)$. Inside the cap $X,Y<L$ use one copy of $V_i$ on the union of the indicated rectangles:
+\begin{equation}\label{eq:arms}
+\begin{array}{lll}
+   \text{east from panel }i &X\ge W-Z,\quad Y\ge-L & (i\ge1),\\
+   \text{north from panel }i+1 &Y\ge W-Z,\quad X\ge-L & (i<n).
+\end{array}
+\end{equation}
+The same space is used where they overlap. The public arm starts at transverse clock $-L$, earlier than any private or ladder coordinate. At junction zero add the following three line generators at the displayed minima, each on its principal upset inside the cap:
+\begin{equation}\label{eq:markers}
+       (-4W,2D_0):e_1,\qquad (-3W,D_0):e_2,\qquad
+       (-2W,0):e_1+e_2.
+\end{equation}
+At junction $n$ add one generator at $(0,-2W)$, labelled $e_1$ for $M$ and $e_2$ for $N$. This is their only difference. The public value is the span of the active generators and the full value from~\eqref{eq:arms} if present. Use inclusion maps inside the cap.
+
+At each junction add independent scalar indicators $E_{i,j}$ for $0\le j<L/T$, $j$ integral. Use the union in~\eqref{eq:arms} with transverse lower bound $jT$ in place of $-L$, and the same cap. These indicators form a ladder of births. They are direct summands of the original module. In particular no map from the main square hits such a coordinate. They will force the public core to vanish at scale $L$ even though some public arms start at $-L$.
+
+\paragraph{Structure maps.}
+The private and public values are direct sums where both occur, with the independent ladders added. In the square and in each private strip use the time arrows. Across strips apply the next quotient and then advance the clock. A map out of the square to an incident strip is its directional quotient and public reading at the required time, after clock transport. Continue by the public structure arrows in that junction. Unspecified maps are zero. This is a functor. For example, a point of the square preceding an east output of transverse coordinate $y'<14D_0$ has clock at most $y'$. Immediately left of the exit at that height its clock is exactly $y'$. Every intermediate point along such a comparison has compatible clock and quotients. If a public output is nonzero all intervening points lie in the square, an incident strip or the continuing public arm. The final strip discards all private coordinates on exit. No further panel can be reached by a nonzero composition. Indeed different squares are mutually incomparable, consecutive junctions have oppositely ordered coordinates, and the distance between the private strips of two incident panels exceeds $W$ in the longitudinal direction before the arms overlap. The marker generators lie beyond all private strips. Within a cap the supports are upsets restricted to one downset, with inclusion maps. This also checks the endpoint conventions.
+
+\paragraph{Dimension.}
+The $U$ block uses at most $4q=560T$ coordinates. The late group uses at most $50T+1$, and $A,V',W_j,Z_j$ together at most $46T+4$. At most seven auxiliary starts can be active at one point. Each has at most $6T$ bars, since $S$ divides $T$ and $\sigma_u\ge S$. A strip sees at most $4q$ row coordinates, one other private group, one public space and at most $30T$ ladder coordinates. Thus the maximum dimension is at most $1000T$, independent of the number of panels. The data are constant on a bounded collection of half-open cells of a finite rectangular grid, and integral bases can be chosen for every value and arrow.
+\section{What shifted maps can do}
+Use $t$ for a half-coordinate shift. For an entry from bar $[a,b)$ into bar $[a',b')$ to be nonzero at $p$ the source and shifted target must be alive there and
+\begin{equation}\label{eq:entry}
+                         a'\le a+t,\qquad b'\le b+t.
+\end{equation}
+On a line these conditions suffice. Use a constant scalar on the overlap and zero elsewhere. The plane requires additional compatibility with the exit projections.
+
+\begin{lemma}\label{lem:maps}
+Let $0\le t<14D_0$. A shifted map between either of our two diagrams has the following properties.
+\begin{enumerate}[label={(\roman*)}]
+\item While both arguments stay in the same square, the map is a shifted map of the time diagrams. Likewise its strip components are time maps while both arguments stay in the same private strip. These restrictions commute with the successive spatial quotients. A crossing component factors through the unshifted spatial projection at the same transverse time.
+\item For $t<L$ the public-to-public map on every surviving arm at junction $i$ is induced by one matrix $C_i$ on $V_i$. No public input maps into a private or ladder coordinate, and no private input maps into a surviving public coordinate. For $t<D_0$ the left matrix preserves the three lines in~\eqref{eq:markers}. For $t<L$ the right matrix takes the marked line to its counterpart.
+\item For $t<L$ the only possible block directions inside $B$ are
+\[
+ U\to U,\qquad R\to R,U,\qquad \La\to\La,U.
+\]
+For $t\ge L$ an input invisible to a final private projection and its public part cannot yield an output in that private projection.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Every point of clock $z$ in the square is above $(z,z)$ with identity time transport. This remains true after shifting inside the square. Restriction to the diagonal thus gives the first assertion there, including every test in~\eqref{eq:entry} since $W$ leaves more than $14D_0$ of slack. In a strip choose the longitudinal coordinate far from the ends. Naturality along that axis gives independence of the choice until a boundary is crossed. At a crossing move the unshifted source to the next boundary while fixing the transverse coordinate. The shifted output arrow is an identity, so the shifted map equals the new comparison composed with that unshifted projection. At a square exit the clock really is the transverse coordinate whenever a nonzero output is possible, since $x\ge W-t$ and $y<14D_0$ imply $y<x$ at the east exit. Comparing across interior points gives compatibility with the same-clock projections.
+
+Two surviving public points have a common upper point still in the cap after the shift, with full public value and no private coordinate. Take their coordinatewise maximum with $(0,0)$ in junction coordinates. Naturality fixes their public components by the same matrix, and projection to that common point excludes private-to-public leakage. At the minimum of either native arm the shifted transverse coordinate is still negative if $t<L$. There are no private or ladder targets there. Propagate to all later points in the arm. At a marker minimum the shifted point, if still in the cap, is likewise away from all private and ladder parts. For $t<D_0$ the three left minima stay on their own lines, since both coordinate separations of successive incomparable minima are at least $D_0$. The sole right marker stays on its line for every $t<L$. The final rightward and upward private projections now force the $R$ and $\La$ outputs to depend only on the corresponding inputs. The last assertion follows by the same projections, even without the public non-leakage assertion.
+\end{proof}
+
+\begin{proposition}\label{prop:di}
+The interleaving distance of the constructed modules is $2D_0$.
+\end{proposition}
+\begin{proof}
+An interleaving at physical delay less than $2D_0$ would have half shift $t<D_0$. At $(0,0)$ in each junction the two shifts remain on full public values. Lemma~\ref{lem:maps} makes both public comparisons inverse matrices, with the forward $C_0$ a scalar. In a square an entry from $A$ to $U_q$ is impossible by~\eqref{eq:entry}, since $14D_0>5D_0+t$. At time $2D_0$ both shifted public outputs still exist. Equation~\eqref{eq:public} and naturality force
+\[
+            (C_{i-1}\oplus C_i)\dlt k^2\subseteq \dlt k^2,
+\]
+so every $C_i$ is the same nonzero scalar. This contradicts the right marker.
+
+At half shift $D_0$ interchange the two basis vectors at the right junction and perform this interchange on the corresponding half of every $U$ slot and every prefix and difference row in the last panel. Use identities elsewhere. Apply the permutations after structure transport. The only potential mismatch is in the public reading of $A$, which is zero after the shift on every grade where $A$ is active. All other arrows commute, including the marked line. The permutations are involutions on the corresponding coordinate blocks and the two returns are precisely the structure arrows.
+\end{proof}
+
+\section{The uncentred core inside a square}
+In this section input and shifted output stay in the same square. Unless explicitly called physical, time and endpoints are in half coordinates. Write $d_t(X)$ for a surviving slot's uncentred right endpoint, taking a vanished slot to end at its birth. We will first determine these endpoints at small scales, then describe all survivors at larger scales.
+
+\subsection{Small scales}
+Suppose $0\le t<T$. Births are multiples of $T$, hence cannot increase along an entry in~\eqref{eq:entry}. We have $I=B$ at each square point. Enlarge the tests at that point by allowing independent matrix units for every entry satisfying~\eqref{eq:entry} and the block directions of Lemma~\ref{lem:maps}. This enlargement can only increase $K$. We call this the relaxed calculation.
+
+Draw a directed graph on the labelled bars by putting an edge from $i$ to $j$ when the block directions are allowed, $a_j^{\rm birth}\le a_i^{\rm birth}$ and $b_j\le b_i+t$, without any overlap requirement. Write $m_t(j)$ for the minimum death on a path to $j$, including paths of length zero. In the relaxed calculation the uncentred endpoint is $m_t(j)-t$, truncated from below by the birth. To see this, the kernel iteration propagates from a death at most $p+t$ along edges that occur at $p$. Conversely if a path from such a death reaches a bar surviving $p+t$, start at the last vertex on it of death at most $p+t$. Its death exceeds $p$ by the next step bound. Its birth is at most $p$ since all positive births have lifetime at least $T$. Every subsequent birth is no later. The remaining path therefore uses actual overlapping entries of the relaxed model. This proves the formula. Its graph acquires edges as $t$ increases in this range.
+
+Inside $\La$ only the structure kernel contributes, since successive deaths are spaced by $T$. Inside $R$ the relaxed answer is exact. No other group feeds into it. Each allowed single entry in $R$ with target other than $A$ extends on the private copies by that same entry and zero elsewhere. It has no public, prefix or difference output. For an entry into $A$ from a different slot a source death of at least $5D_0-t$ is necessary. Such a source in $R$ is born at or after $L$, because $E<5D_0-T$ and earlier auxiliaries are short. The public constraint then vanishes, so the entry extends. Both coordinates of $A$ die together in the structure kernel and every usable external entry into them is available separately. Internal $A$ entries are unnecessary for the deletion calculation.
+
+\begin{lemma}\label{lem:small}
+For $S\le t<T$ let
+\[
+     r_t=\min(6S,2S+\lfloor 2t\rfloor),\qquad
+     h_t(j)=\min\{h\in S\Z_{\ge0}:h+r_t\ge j\}.
+\]
+For $U_j$ the actual and relaxed endpoints coincide and are given by
+\begin{equation}\label{eq:small}
+d_t(U_j)=
+\begin{cases}
+ B_j-t & 0\le t<1,\\
+ 0     & 1\le t<S,\ j=1,\\
+ B_j-t & 1\le t<S,\ j>1,\\
+ 0     & S\le t<T,\ h_t(j)=0,\\
+ B_{h_t(j)+1}-t & S\le t<T,\ h_t(j)>0.
+\end{cases}
+\end{equation}
+Also $d_t(A)=d_t(U_{5D_0/T})>L$ and $d_t(U_{q-1}),d_t(U_q)>H$.
+\end{lemma}
+\begin{proof}
+If $t<S$, no auxiliary death lies in $[B_j-t,B_j)$. The only other nonboundary deaths are those of the $Z_i$ in the first cell. Thus the only extra deletion is $U_1$ for $t\ge1$, realized by the successive $Z_i$ and an entry into $U_1$. The latter has no short-row contribution because $a_1=0$.
+
+For $t\ge S$ put $h=h_t(j)$. The auxiliary group born at $B_h$ reaches $B_j$: after its first death $B_{h+1}$ all intervening gaps are at most $t$ by~\eqref{eq:aux} and $j-h\le r_t$. For $h=0$ the $Z_i$ fill the first gap starting at one. The terminal auxiliary of death $B_j$ can then send to $U_j$ and, for $j=5D_0/T$, also to $A$, since in the latter case the start exceeds $L$.
+
+The final entries really extend to the plane. For $h=0$, all prefix and difference rows reading $u_j$ have lifetime at most $a_j\le t$. For $h>0$ the input is born at or after $T$, after all short rows end. In the cases of $U_q$ and $A$ its birth is beyond $L$. Thus no additional projection is required. The preceding auxiliary entries extend inside $R$ as above.
+
+For $h>0$ any path starting with a death below $B_{h+1}$ has all births below $B_h$. Among those births no death lies in $[B_j-t,B_j)$. Indeed an auxiliary start $h'<h$ either fails to reach the required cell or has $j-h'>r_t$ and $\sigma_{j-h'}>t$. Other deaths are boundaries or in the first cell. The gap cannot be crossed. This proves the lower bound in the relaxed computation and hence the equality for the actual one. The same proof applies to $A$. The numerical bounds follow from $r_t\le3T$.
+\end{proof}
+\subsection{Large scales}
+\begin{lemma}\label{lem:large}
+For $T\le t<L$ the surviving square has precisely
+\begin{equation}\label{eq:large}
+       U_q=[0,H-t)\otimes F,\qquad
+       \text{each slot of }\La\text{ on }[6D_0,H-t).
+\end{equation}
+For $t\ge L$ the square core vanishes.
+\end{lemma}
+\begin{proof}
+For $T\le t<L$ the $U$ and late coordinates together form an admissible subspace for $I$, by Lemma~\ref{lem:maps} and their birth order. For $j<q-1$ each single entry from $U_j$ to $U_{j+1}$ is available: the post-shift short rows are zero and neither slot supplies a public output. These entries kill $U_1,\ldots,U_{q-1}$ by propagating from a death at most $p+t$.
+
+We record the general form of this argument. In a group of common birth with gaps at most $t$ from that birth through its consecutive deaths, suppose the individual entries from each death to the next are available when live. If the whole active group belongs to $I$, start at its first live death, which is at most $p+t$. Propagate along the list, using the structure kernel for the other deaths by $p+t$. The argument also works when each coordinate seen in $I$ forces all its earlier live members into $I$ separately, for instance by zero-delay coordinate projections and entries to earlier deaths.
+
+The late group has no incoming entries from outside. Its own entries extend on its private copies, so every slot is shortened to $H-t$. The last late slot can send to $U_q$ since it is born after $L$, deleting $U_q$ from $H-t$ onwards. Before that time no $U_j$ with $j<q$ can send to $U_q$. At time zero the two public outputs jointly see every coordinate of shifted $U_q$ and none of these earlier $U_j$ or their images in $A$. An $R$ entry into $U_q$ would need death greater than $11D_0$, hence an auxiliary born after $H$. Thus before $H-t$ the kernel of projection onto the late group and $U_q$, intersected with $I$, satisfies~\eqref{eq:local}. This proves their exact survival.
+
+We check $R$ independently. Each common-birth group of $V'_j$, of $Z_j$, and of auxiliaries with a fixed start dies by the preceding argument. The requisite projections and single entries extend on the private copies. For a $W_j$ at $p+t<E$, follow the entries to successively later births with death $E$. The last birth $E-T$ exceeds $p$. The first birth after $p$ is at most $p+T\le p+t$, forcing exclusion from $I$ successively backwards. If $p+t\ge E$ the structure kernel suffices.
+
+For $A$ only $p\ge2D_0$ with $p+t<5D_0$ matters.
+\begin{itemize}
+\item If $p+t<E$, test each coordinate against the first $W$ to force exclusion from $I$.
+\item If $p+t\ge E$ and $t\ge D_0$, the entry into the last $V'$ is available. A nonzero $A$ coordinate in $I$ forces this $V'$ to be born, and to lie in $I$ by its coordinate projection. It is killed and can send back individually to both coordinates of $A$.
+\item If $p+t\ge E$ and $t<D_0$, then $p>3D_0$. The active $R$ coordinates born by $3D_0$ together with $U$ form an admissible subspace. A later $R$ output would have birth below $4D_0$ by~\eqref{eq:entry} and be a $W$ or a short auxiliary already dead by $E$. Thus the last $V'$ again belongs to $I$ and kills both coordinates of $A$.
+\end{itemize}
+The single entries into $A$ above start at $L$ and hence respect the public outputs.
+
+Now suppose $L\le t<14D_0$. Every $R$ slot has lifetime at most $L$. Every shifted public or short-row output from a square point vanishes. All single $U$-to-$U$ entries allowed by~\eqref{eq:entry} extend by zero on the strips. An input from $U_j$, $j<q$, cannot supply a shifted $R$ or late coordinate by the final private projections. We allow the possibility of other mixing from $U_q$.
+
+At $p<6D_0$, only $U$ can contribute to $DI$. For any $U_j$ coordinate occurring there, every live post-shift $U$ coordinate of no later death lies individually in $DI$ by the single entries. Let $\ell$ be the last index with $B_\ell\le p+t$. It exists, has $\ell<q$, and $B_\ell>p$, since $t\ge L$ and $j$ survives the shift. Every test on a vector of $U_\ell$ lands in $DI$: only $U$ targets are possible, and each such target can also be reached by a single entry from the chosen $j$ since $B_\ell\le B_j$. Hence adjoining $U_\ell$ would preserve admissibility, so it lies in $I$ and in the structure kernel there. Its successor survives the shift. Propagate by individual entries up to $j$, lifting a coordinate of $DK$ first to an element of $K$ and testing only that coordinate. This proves $DI=DK$. At $p\ge6D_0$ the unshifted public outputs have vanished as well. The living $U$ and late inputs together are admissible, and both groups die by the common-birth rule since $H-6D_0=L$. For $t\ge14D_0$ every structure arrow through the shift is zero, also on the strips and junctions.
+\end{proof}
+
+\section{Strips, junctions and boundaries}\label{sec:seams}
+We next calculate all points away from a crossing of longitudinal strip boundaries. For clarity the times in the table are still uncentred. A reduced cap means $X,Y<L-t$.
+\[
+\begin{array}{l|lll}
+ \text{part} &0\le t<T &T\le t<L &t\ge L\\ \hline
+ \text{private }R &\text{as in its square}&0&0\\
+ \text{private }\La&\text{as in its square}&[6D_0,H-t)&0\\
+ \text{row }h &[0,a_h-t)\otimes F&0&0\\
+ \text{public}&\text{reduced cap}&\text{reduced cap, rule below}&0\\
+ \text{ladder}&\text{reduced cap}&0&0
+\end{array}
+\]
+Empty intervals mean zero. The public rule for the middle column retains all original spans in the reduced cap except at the left junction when $t\ge D_0$. There retain precisely the full two-dimensional spans.
+
+\subsection{The public and ladder parts}
+The public component of any test at $t<L$ is as in Lemma~\ref{lem:maps}. Nor can a non-ladder strip input send to a shifted ladder output. At transverse time $p\ge0$ every non-ladder coordinate lies in the image of the main square there, which has zero ladder projection even after transport at shifted time. If $p<0$ only the early public input is present. The same assertion at the junction follows from the native minima and the markers. In particular whenever the cap survives and the whole old public span is invariant under these tests, it belongs to $I$, and private inputs cannot delete any of it.
+
+\paragraph{The change at the left markers.}
+For $t<D_0$ the three marked lines are preserved separately. For $D_0\le t<L$ the first minimum of~\eqref{eq:markers} leaves the shifted cap. The second, when it survives, reaches the first line as well as its own, and the third reaches the second. Therefore every surviving point with only one old left marker has full shifted public target. Every matrix on $V_0$ is now allowed. To verify this, use it on that public span, and on the $V_0$ half of $U_q$ of the incident panel, after structure transport. Use zero on the other coordinates. The shifted short rows are dead, and the public output on $A$ has vanished since its birth is $2D_0$ and $t\ge D_0$. These prescriptions commute with the projections. At each surviving old marker the required matrix has image in a full space. Consequently the largest admissible subspace on a lone old line is zero. At full old values the full space survives. The right marker stays on its own line for $t<L$. This separate calculation at $D_0$ is needed even though the spatial switch used below occurs at much smaller scales.
+
+For $0\le t<T$ no ladder input $E_{i,j}$ can supply a later ladder index. Test the first point of each incident arm, then propagate. Every earlier ladder index is present wherever $E_{i,j}$ occurs. A public target of a ladder input lies in an already full public space. In a strip the ladder interval has transverse birth $jT$ and death $L$. Its shifted private targets have births at most $jT+t$, hence have already been born, including any possible short rows of birth zero. At the crossing of the two arms a ladder is generated from at least one arm. Thus these inputs pass the $I$ test. The common upper cap prevents a dead ladder input from killing a public or ladder value surviving the shift.
+
+At $t\ge T$ a surviving ladder coordinate cannot occur in $I$. The individual maps from $E_{i,j}$ to the shift of $E_{i,j+1}$ are available: on the overlap use the identity, since shifting advances the threshold by at least $T$. At a point with surviving cap, both coordinates are below $L-t\le L-T$, whereas the last index requires at least one coordinate to be at least $L-T$. Thus there is a first unborn target. This excludes all earlier active indices. If the cap survives, no active ladder has a dead structure map. There is therefore no extra deletion of public values. If the cap dies, the public and ladder structure maps vanish together.
+
+For $t\ge L$, a public point with surviving structure has $X,Y<L-t\le0$. Only full native values of~\eqref{eq:arms} occur there. No ladder is active at the point, whereas after the shift $E_{i,0}$ is active. On that overlap every linear functional from the public space to the shifted first ladder extends by zero elsewhere. Indeed any public predecessor still in a native arm reaches that ladder after shifting. No main input or marker can precede such a point with nonzero image, since the corresponding transverse coordinate would have to be nonnegative. Once the shifted cap is left it cannot be re-entered. These functionals exclude all the indicated public inputs from $I$. This also explains why deleting the auxiliary ladder from the construction would change the proof.
+\subsection{Private groups and the short rows}
+For $t<T$ the private $R$ and late outputs from the non-ladder inputs are exactly the restrictions of the corresponding square actions. This follows by surjectivity and the final strip projections. The same independent entries realize all required deletions. The only extra deletion to check comes from a ladder input dead by the shift, so $L-t\le p<L$. A private target there has birth at most $(L-T)+t<L$ and death in $(L,L+t]$. Hence it is an auxiliary born at a start at most $L-T$. That group contains a bar ending at the boundary $L$, still active at $p$ and killed by the shift. Its single entry into the proposed target already puts that output in $DK$. No late output can occur there.
+
+For $T\le t<L$ all short-row structure maps vanish. Their unshifted inputs cannot supply a private $R$ or late output by projection to the last strip. The earlier calculation of $R$ works on the private copies. Indeed the $W_j$ exclusions and all same-birth chains use individual entries on those copies. The $V'$ entries into $A$ start at $L$. The last $V'$ is forced into $I$ by the test out of $A$, or belongs to the earlier admissible group in the third case of Lemma~\ref{lem:large}. Tests starting on ladders cannot affect the admissibility of that group. Thus no $R$ survives. At late times no public or ladder coordinate is present, and the computation on $\La$ is unchanged. For $t\ge L$ only the late group could have nonzero private structure, and it dies as in Lemma~\ref{lem:large}.
+
+To check the short rows suppose $p\ge0$, $p+t<T$ and $a_h>p+t$. On $U$ inputs the shifted $U_h$ output in the square takes input only from indices at most $h$ by the right projection to $D_h$ when $h<q$. The possible public projection of $u_q$ cannot supply a short row. But~\eqref{eq:entry} and the original $T$-spaced deaths require input index at least $h$, also when $h=q$. Write the resulting diagonal block as $G_h$.
+
+For a surviving first-difference row the shifted output restricted to $U$ is
+\[
+                         G_{h}u_h-G_{h+S}u_{h+S}.
+\]
+On all $S$-periodic inputs this must vanish, since the public and late inputs cannot supply these rows. Hence $G_h=G_{h+S}$. All larger indices also satisfy the row lifetime inequality. Thus $Q_1G$ acts by individual diagonal blocks on the surviving suffix of $Q_1u$. Prescribe $Q_1u$ freely and apply the same reasoning to $(S+1)$-periodic sequences in that output. This gives individual diagonal blocks on the surviving suffix for $Q_2$ as well. Therefore dead rows cannot delete a surviving row.
+
+A deleted $R$ entry hitting a surviving prefix row $h$ would give a relaxed deletion path in the square to $U_h$. But $a_h>p+t$ implies $d_t(U_h)>p$ by~\eqref{eq:small}. The same reasoning applies to every slot used in a surviving difference. No killed ladder can reach this range of times. Finally the whole input space passes the $I$ test at these strip times. On the non-ladder inputs this follows by lifting to the square, where $I$ is full, and using the surjection at the same time. On ladder inputs it was checked above. This proves the row entry of the table.
+
+\subsection{Centred geometry}
+At a boundary between two strips the unshifted projection is onto. Apply Lemma~\ref{lem:maps}(i) and the pullback calculation from Section 2. At the first crossing out of the square the image at nonnegative transverse time is exactly the non-ladder part of the new strip. No such input can reach a shifted ladder. Compute with that image first. The private and public calculations just given are unchanged with the ladder inputs omitted. In particular at $t\ge L$ a nonnegative transverse time leaves no surviving shifted public arm. The same argument applies when the last private part ends.
+
+We record the result in centred coordinates for $t<L$.
+\begin{enumerate}[label={(\roman*)}]
+\item In a square take $t/2\le x,y<W-t/2$ with minimum clock and all calculated endpoints moved forward by $t/2$.
+\item In each private strip move every longitudinal boundary backwards by $t/2$. Move the two calculated transverse endpoints forward by $t/2$. In particular row $h$ lives on $[t/2,a_h-t/2)$.
+\item At each junction use the cap $X,Y<L-t/2$. An east arm now has two generating minima
+\begin{equation}\label{eq:seam}
+                 (W-Z+t/2,-L+t/2),\qquad (W-Z-t/2,t/2).
+\end{equation}
+Use the transposed formula for a north arm. The second minimum comes from crossing the first boundary from the square. Translate each marker minimum by $(t/2,t/2)$. At $t\ge D_0$ on the left keep only full old spans, equivalently the full native arm together with the full spaces generated at the pairwise joins of the translated marker minima.
+\item The ladder summands remain separate at $t<T$, with both coordinates of each native minimum advanced by $t/2$ and cap as in (iii). At $t\ge T$ they are gone.
+\end{enumerate}
+The maps are the same projections, inclusions, differences and public readings, on the surviving coordinates. Indeed, before centring, project $I$ to the claimed surviving coordinates at each point, applying the same-clock projection first if a boundary has been crossed. The calculation above shows this is onto with kernel $K$. For a surviving public or row target the required inputs in the square persist wherever its reading is used. The successive same-clock projections compose, and an omitted coordinate can no longer contribute to a surviving target after a farther comparison. Thus these identifications commute with structure maps, also at the boundaries. At $t\ge L$ the entire core of the present construction is zero.
+
+\section{The summand carrying the constraints}
+For $0\le t<T$ call a slot $U_h$ high if $a_h>t$. These slots form a suffix. Every active row at the earliest clock reads only that suffix. By~\eqref{eq:small} each high slot survives at least through the whole range of required row times.
+
+\begin{lemma}\label{lem:period}
+Let $m\ge4S+2$. Suppose a lower triangular block matrix $G$ on $m$ copies of $F$ is supported at offsets $0,\ldots,S-1$ below the diagonal and preserves both $\ker\partial_S$ and $\ker(\partial_{S+1}\partial_S)$. Then it is block diagonal with equal diagonal blocks.
+\end{lemma}
+\begin{proof}
+Write $(Gx)_j=\sum_{a=0}^{S-1}C_{j,a}x_{j-a}$, taking the coefficient zero when $j-a<1$. On $\ker\partial_S$, the $S$ residues of a periodic input are free. Comparing outputs at $j$ and $j+S$ gives $C_{j,a}=C_{j+S,a}$. Thus $\partial_S G=G'\partial_S$ for the initial $(m-S)$-block truncation $G'$, including the early rows by the padding by zeros. By surjectivity of $\partial_S$, the second kernel condition makes $G'$ preserve $\ker\partial_{S+1}$. Comparing these periodic inputs gives $C_{j,a}=C_{j+S+1,a}$ when $j+S+1\le m-S$. For $1\le j\le S$,
+\[
+                    C_{j,a}=C_{j+S+1,a}=C_{j+1,a}.
+\]
+The period $S$ propagates equality throughout. Row one has only its offset-zero entry.
+\end{proof}
+
+\begin{lemma}\label{lem:indecomp}
+At $0\le t<T$ one indecomposable summand of the centred pruning consists of all public values and markers, every high $U$ slot, every $A$, all surviving prefix and difference rows, and all private copies of $A$. All remaining slots split as individual scalar summands with their private copies when present.
+\end{lemma}
+\begin{proof}
+These are direct pieces by the centred description. Each separate scalar piece is connected where nonzero. In the square every living point is above its diagonal minimum, and private copies are reached from the square. A nonempty ladder also has connected support, since both incident legs, when present, meet below the cap. Thus the scalar pieces are indecomposable.
+
+On the asserted main piece let an endomorphism be given. The early public minima precede the private clock, so there is no public leakage to private rows. At a first boundary reached earlier by~\eqref{eq:seam}, move longitudinally into the native arm at the same clock using the identity on these coordinates. Projection to a pure public region excludes the reverse leakage. At the left the three marked lines force a scalar. There is no component $A\to U_q$ by the endpoint estimates, and none from $U$ to the later-born $A$. At time $2D_0+t/2$ the two public outputs are alive, so~\eqref{eq:public} propagates the same scalar $\lambda$ to all public spaces and all $A$ slots.
+
+In a square consider the high slots at clock $t/2$. The prefix projections force a lower triangular matrix. The last row is $\lambda u_q$ by the joint public reading. The death endpoints in~\eqref{eq:small} are nondecreasing on the high suffix. By~\eqref{eq:entry} at zero delay, a strictly lower triangular entry must lie within an equal-death group. Each such group has size at most $S$ because $h_t(j)$ changes by steps of $S$ on blocks of at most $S$ successive surviving indices. At $t<S$ surviving deaths are distinct. The two upward outputs impose the two kernel conditions in Lemma~\ref{lem:period}, restricted to this suffix. Its length is at least $q-3T\ge4S+2$. Hence all the high slots carry that same scalar.
+
+All private actions are determined by the square projections, which remain onto at the row times, and by the public values. The only possible residual entries in a square go from $A$ to $U$. Thus each endomorphism is a scalar plus a square-zero operator. The only idempotents are zero and the identity, proving indecomposability.
+\end{proof}
+\section{A subquotient for every real scale}\label{sec:subquotient}
+We prove~\eqref{eq:all} with $\beta=1$. For a fixed $t\ge0$, call the pruning at $t$ the donor and the opposite pruning at $s=t+1$ the recipient. We construct a submodule of the donor with a surjection onto the recipient and then check the summand requirement. The construction is symmetric in the two diagrams.
+
+\subsection{The inequalities of endpoints}
+Every slot required at $s$ in the same square satisfies
+\begin{equation}\label{eq:shrink}
+                          d_s\le d_t-1.
+\end{equation}
+For $s<T$ the minimum reachable death in the relaxed graph can only decrease, and the calculation is exact. For $t<T\le s<L$, only the final $U$ and late slots are needed. Apply Lemmas~\ref{lem:small} and~\ref{lem:large}, using $H$ as the earliest late death. The remaining cases follow from~\eqref{eq:large} or are vacuous. A surviving slot after centring thus starts a half-unit later and ends at least a half-unit earlier. The short rows have the same property.
+
+For $s<T$ select one panel. If $t<1$ take $S=1$, otherwise take $S\le t<2S$. In this panel we have
+\begin{equation}\label{eq:shiftslot}
+                 d_s(U_j)\le d_t(U_{j-1})-1
+                          \quad\text{for each surviving recipient slot}.
+\end{equation}
+In particular $j\ge2$ and donor $j-1$ is high. For $t\ge S$ one has $r_s\ge r_t+1$ even at the cap $6S$, so $h_s(j)\le h_t(j-1)$. Survival requires $j>r_s$, implying $j-1>2S+\lfloor2t\rfloor$. For $t<1$ use $r_s\ge4$ and~\eqref{eq:small} directly. On the row lists we also have
+\begin{equation}\label{eq:shiftrow}
+                    a_h-s/2\le a_{h-1}-t/2
+\end{equation}
+by $a_h-a_{h-1}\le1/2$. Every surviving recipient row has $h>1$.
+
+\subsection{Changing the identification in one panel}
+For the moment keep the spatial boundaries fixed. Let $P_j$ on public space $V_j$ be the identity strictly to the left of the selected panel and the coordinate interchange from the right side of that panel onwards. Thus $P_0$ is the identity and $P_n$ the interchange. At panel $i$ put $P=P_{i-1}\oplus P_i$. In every other panel $P$ preserves the diagonal with the same permutation on both entries.
+
+Delay the beginning of every donor interval by $1/2$ in centred coordinates without changing its end. If the result is empty keep zero. This is a submodule within each clock. In the unselected panels apply $P^{-1}$ to $U$, the common corresponding permutation to $A$ and the identity elsewhere, projecting away intervals as the recipient ends are passed. This works by~\eqref{eq:shrink}.
+
+In the selected square impose also the relation
+\begin{equation}\label{eq:relation}
+                         u_q=u_{q-1}+(P\dlt-\dlt)v.
+\end{equation}
+Use $v=0$ before its delayed birth. Impose the relation from the first delayed $U$ birth until the first death of the already born $v$ or $u_{q-1}$. Then release it permanently. This defines a submodule, since a newly born coordinate receives zero. The relation holds throughout the clock range still visible to a public output, by Lemma~\ref{lem:small}. Supply the recipient's $U_j$ by $P^{-1}u_{j-1}$ whenever it is active. Copy $v$ and all other $R$ and late coordinates as required. These maps are natural by~\eqref{eq:shrink} and~\eqref{eq:shiftslot}. They are onto since the first $q-1$ entries can be chosen freely and $u_q$ then determined by~\eqref{eq:relation}. While the recipient public target is alive one has
+\[
+                P^{-1}(u_q+\dlt v)=P^{-1}u_{q-1}+\dlt v.
+\]
+This verifies both public readings.
+
+On a private strip keep the delayed intervals without a further relation. For prefix and difference outputs in the selected panel supply recipient row $h$ from donor row $h-1$ by $P^{-1}$. This is defined by~\eqref{eq:shiftrow}. Each requested index has moved back by one, so the two differences commute with this assignment. In particular an occurrence of index $q$ reads the donor at $q-1$. The $R$ and late outputs use the same assignments as their squares. These formulas commute with all successive projections at the same transverse clock.
+
+If $T\le s<L$ use instead only the delayed $U_q$ and the late group in each donor square. Include all their required images on the strips, allowing full delayed row spaces. Use $P^{-1}$ on $U_q$ and identity on the late group. At the public junctions use $P_j^{-1}$ with any one change from identity to interchange. These maps commute since $A$ is omitted, and there are no recipient short rows or ladders. If $s\ge L$ there is no recipient for the present construction.
+
+\subsection{Moving the spatial boundaries}
+We verify that these formulas yield a genuine planar subquotient. The difference between the two centred scales translates a native arm later by $1/2$, while the exit from a square to a private strip is earlier by $1/2$. For an east incidence use, in the donor, the full spaces generated by
+\begin{equation}\label{eq:restricted}
+                  (W-Z+s/2,-L+s/2),\qquad (W-Z-t/2,s/2)
+\end{equation}
+inside its old cap, and transpose for a north incidence. The first minimum delays the native arm. The second receives the delayed square at its old exit. For each marker impose the delayed minimum appropriate to the recipient, using its donor label. If $s\ge D_0$ keep on the left only the full-space contributions at joins of two delayed marker minima, in addition to the native full spaces. These are contained in the donor even if $t<D_0\le s$. Discard all excess at the new upper cap. Use the same delay of the lower minima and restriction of the upper cap on every required ladder.
+
+These choices first give a submodule. The selected square maps at the same transverse clock into the delayed private parts and the second minimum in~\eqref{eq:restricted}, and the delayed strip values map into their next delayed outputs. The new marker choices generate subspaces of the old ones by inclusion, and their upward closures in the old cap have been retained. Quotient by the excess only after making these selections.
+
+In the band where the recipient has already crossed a longitudinal boundary but the donor has not, project first to the donor's next strip at the same clock and then apply the next-strip formulas. Use the square-to-strip projection at the first boundary, on the selected subspace including~\eqref{eq:relation} when needed. In that band the square clock is the transverse clock whenever there is a requested output: the longitudinal coordinate is at least $W-s/2$. By the commutation at fixed clock, this map agrees with first comparing square values and then taking the recipient projection.
+
+To see surjectivity at the first crossing, lift a requested joint private and public value to the recipient square at that clock. The projection is still onto: each required prefix row has a live corresponding $U$ slot, and for differences prescribe the final vector and substitute backwards on the living suffix. With no rows only $U_q$ is required for the public part. Lift further to the selected donor square by its proved surjection. No ladder is needed at that crossing since its new native start is $W+s/2$. At a later crossing the private projection is onto by deletion or backward substitution, the public term continues unchanged and each required ladder continues by identity. At the final private exit keep just the continuing public or ladder term. For public values earlier than transverse clock $s/2$, only the new native minimum is required, and it has been included in~\eqref{eq:restricted}.
+
+At the first edge of each such band naturality is the fixed-clock commutation with the outgoing projection. At the second edge it is the commutation with the incoming projection on the next strip. Within each region the maps are constant on the indicated slots up to their upper cutoffs. On overlaps of the public arms the same matrix acts on both. These checks suffice for any comparable pair by subdividing a coordinatewise path at its finitely many region and clock changes. The common corner of the two possible exits has minimum larger than $14D_0$, so the two rules out of the square cannot conflict.
+
+\subsection{Checking the indecomposable summands}
+For $t<T$ use Lemma~\ref{lem:indecomp}. Every coordinate needed in~\eqref{eq:relation} or in a difference test comes from the main indecomposable piece. The donor index $j-1$ in the selected square is high by~\eqref{eq:shiftslot}. Elsewhere an index high at $s$ was high at $t$. A low recipient slot coming from an old high index can be included in the subquotient of that same donor piece. Separate scalar pieces, late slots and ladders do not mix. This also covers $t<T\le s$.
+
+At $T\le t<L$ split $U_q$ into its two independent halves incident to the two junctions. At each junction the attached halves are identified with $V_i$ by their public maps on a common nonempty clock range. Their supports are connected. Hence endomorphisms on that junction and its attached halves are exactly endomorphisms of $V_i$ preserving the surviving marked lines. At the left before $D_0$ there are three such lines and only scalars. At or after $D_0$ there are only full spans there. At the right there is one line. With at most one line, use a basis adapted to it and split the attached halves accordingly. As the scale increases the constraints on this basis can only weaken. The above quotient maps on these spaces are therefore componentwise after the prescribed permutations. Each late slot is separate with its own private copies. This finishes~\eqref{eq:all} at $\beta=1$, including the change of the left marker rule.
+
+\subsection{Sharp lower bound for pruning}
+Suppose $0\le\beta<1$ works. Already at $t=0$ it gives $\pc_\beta M$ as a subquotient of $N$, without needing the summand requirement. Use the square points at both coordinates
+\[
+                  p_0=2D_0+\tfrac12,\qquad
+                  p_1=14D_0-\tfrac12.
+\]
+At each junction use $(p_0,p_0)$ in the junction coordinates, and probe all terminal markers at their minima translated by $(1/2,1/2)$.
+
+The total dimensions at these junction and marker points agree in $\pc_\beta M$ and $N$. All relevant ladder thresholds are multiples of $T$, and each marker witness sees only its own line. A submodule of $N$ surjecting onto $\pc_\beta M$ must therefore be the entire space there, with zero kernel. To isolate the public part despite the ladders, also use the point $(-5W,-D_0)$ in an east incidence, or its transpose in a north incidence. This lies beyond the private strips on the pure arm and has just the full public value on both sides. Its image at $(p_0,p_0)$ identifies the two-dimensional public subspace. We obtain isomorphisms $C_i$ on public spaces with $C_0$ scalar and $C_n$ taking one terminal line to the other.
+
+At $p_1$ the square dimensions also agree. Only slots of final death $14D_0$ are present. Every earlier death lies at least one unit below this one, so no such slot has been lost. At $p_0$ the recipient's $A$ is present in full. Lift an arbitrary vector of that $A$ into the donor submodule. Its transport to $p_1$ must be zero by the isomorphism there. In particular the donor $u_q$ of the lift is zero. Its public images on both sides are thus the same vector by~\eqref{eq:public}. The invertible $C_{i-1}\oplus C_i$ carries the diagonal onto the diagonal, since all vectors of the latter are obtained in this way. Hence $C_{i-1}=C_i$ for every panel, contradicting the markers. We conclude $\dpd=1$.
+\section{Equal observations and geometric realization}
+A subposet of width at most $w$ contains no antichain of size $w+1$. Repeat panels until $n\ge w$. The $n+1$ junction regions, including marker-only parts, are pairwise incomparable. For consecutive junctions the extremal coordinate bounds in~\eqref{eq:arms} leave a gap of at least $W-L$ in opposite directions. Thus any such subposet misses an entire junction. Interchange the two basis vectors on all public spaces to its right, and keep identity on the left. Within a panel apply the same basis change on both $U$ halves, the rows and $A$. At an incident panel adjacent to the missing junction choose according to the other, retained junction. All the remaining arrows commute, including the right marker. If the right junction is missed there is no difference left. This gives the stated isomorphisms of restrictions.
+
+\subsection{An extra panel for generalized ranks}
+For a nonempty connected indexing subset the generalized rank is the rank of the canonical map from the limit to the colimit. To guarantee equality of these ranks for \emph{all} such subsets, append one final panel, never used for the switch. Move the right marker to the new last junction and let $n$ now include this panel. Give its square only the two slots
+\[
+             P=[0,7D_0)\otimes k^2,\qquad
+             Q=[0,L)\otimes k^2,
+\]
+with coordinates $u$ and $v$ and the same minimum clock. There are no private strips in this panel. At clock times below $L$ the public outputs on its left and right respectively are
+\begin{equation}\label{eq:last}
+                          (v,u+v).
+\end{equation}
+Keep the same public arms and ladders. The previous restriction argument applies with the same change of basis on both new slots.
+
+Here are the checks that the two distances are preserved.
+\begin{enumerate}[label={(\roman*)}]
+\item For half shift below $D_0$ a map from $Q$ to shifted $P$ is impossible by the death gap $4D_0$. The public readings on $Q$ then impose equality of the two incident matrices. For the upper bound put the interchange at the last ordinary panel and apply it uniformly on the new panel as well.
+\item For $t<L$ the uncentred square survivors are $P$ on $[0,7D_0-t)$ and $Q$ on $[0,L-t)$. The common birth gives the full upper subspace and a killed $Q$ cannot send to a shifted $P$. The projections onto each public output are still onto on its living range and the first-boundary argument applies. For $L\le t<4D_0$ only $P$ survives on $[0,7D_0-t)$. At $t\ge4D_0$ every $P$ surviving the shift has input time $p<7D_0-t\le L$. It can be hit individually by the $Q$ in the structure kernel. These entries extend by zero off the square because the shifted public targets of square inputs are dead.
+\item For $t<L$ an endomorphism of the new part has equal matrices on the incident public spaces by the zero-delay $Q$ test. The invertible joint reading~\eqref{eq:last} at the earliest clock forces that same action on both square coordinates. Thus at $t<T$ the main summand stays indecomposable. For $T\le t<L$ this last pair of junctions, including its attached half from the preceding ordinary square, splits in a basis adapted to the final line. The scale comparison uses the same permutation on both new slots for $s<L$. If $t<L\le s$, retain the delayed $P$ coordinates and all public images they generate, then kill those images by quotient. There are no arrows back into the square. When $t\ge L$ use direct interval containment or zero.
+\item At $\beta<1$ use $p_0$ as before and replace $p_1$ in the new square alone by $7D_0-1/2$. Every lift of $Q$ has zero $P$ component. Hence the two matrices still have to agree.
+\end{enumerate}
+
+Remove the independent ladders, whose generalized ranks already agree by finite additivity. A zero fibre on the indexing subset makes the comparison rank of the remainder zero on both sides, by factorization through that point. Suppose therefore that every fibre there is nonzero. Unless the subset contains a marker-only point of the final junction the diagrams agree literally. If it omits junction zero they are isomorphic by a simultaneous global interchange. In the remaining case choose a marker-only point of the final junction. Every vector $z$ there is the value of a section on the subset that vanishes at junction zero. Use $u=z$ on every live $P$ of the new panel, zero on $Q$, $z$ on every nonzero final public value and zero elsewhere.
+
+To check this section, every nonzero predecessor of a living point of the last square lies in that square. Earlier panels have second coordinate at least $-nZ+Z-L$, and the preceding junction's arm nearer to the last square lies at least $W$ above its origin. A nonzero predecessor of a final public point can only be in this square or that junction, since other regions have second coordinate at least $-nZ+W$. In the square such a predecessor has clock below $L$. Equation~\eqref{eq:last} then gives $z$ on the final arm and zero on the opposite arm. Any other successor with nonzero fibre in the subset has the stipulated value by inclusion or has zero image. Within the last junction $z$ belongs to every nonzero span because there is just one marker. This proves compatibility. In the colimit $z$ consequently represents zero, as it is linked by this section to zero at junction zero. The canonical map factors through that marker-only point and has rank zero on both sides.
+
+\subsection{Ordinary homology and higher parameters}
+Translate the finite grid to nonnegative grades and include upper zero cells. Give every basis element of every fibre a generator at its grade. For each covering arrow add a relation at the upper grade equating the older generator to its image in the new basis. At a grade these relations reduce every earlier generator to its unique value in the current basis, giving the prescribed diagram over every field. Realize generators by a wedge of two-spheres with a common early basepoint and relations by attaching three-cells of the prescribed integer degrees. Such maps are obtained by pinching disjoint disks and using signed degree-one maps. One can use simplicial approximations followed by mapping cylinders and cones, introduced at the same grades, for finite simplicial models. Before attaching cones the cylinders retract to the active wedge, and the pair sequence presents $H_2$ as the indicated cokernel. These identifications commute with the filtration. Bounded support is asserted for $H_2$.
+
+For $d>2$ take the external product with the indicator of $[0,b)^{d-2}$ in ordinary coordinates for $b>200D_0$. At a physical shift $e<b$ each map is determined on the common strip in the extra coordinates and is constant there by naturality. When $2e<b$ the two return identities on the inner strip are exactly the original ones. Each pruning is the original pruning tensored with the indicator of $[t,b-t)^{d-2}$, using zero when empty. Indeed the same pointwise test families act inside the strip and the structure map vanishes outside. This operation preserves indecomposability for each nonempty factor by the endomorphism description. Thus the upper comparisons tensor with the interval containments, and the lower tests restrict to the middle of the common strip.
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:main}]
+The preceding construction has $\di=20T^2$, $\dpd=1$ and both maximum dimensions at most $1000T$. For $r\ge4000$ take the largest power of two $T\le r/1000$. Then $20T^2>r^2/200000$. Apply Proposition~\ref{prop:upper}.
+\end{proof}
+\section{Barcodes and a logarithmic upper bound}
+We now work on the line with finite sums of bounded half-open bars. The labelled slots of a barcode remain labelled after pruning, even when two intervals coincide. We continue to use half coordinates.
+
+\begin{lemma}\label{lem:path}
+At a point $p$ of the uncentred core draw an arrow $i\to j$ if $i$ is alive at $p$, $j$ is alive at $p+t$ and~\eqref{eq:entry} holds. Then $I$ is spanned by the largest set of active slots closed under the arrows. Within that set $K$ is spanned by the smallest forward-closed set containing the slots dead by $p+t$. Each centred pruned slot is either empty or a half-open interval contained in its original interval $[a,b)$. It contains
+\[
+                  [a+(r+1/2)t,\ b-(r-1/2)t)
+\]
+if the maximum dimension is at most $r$.
+\end{lemma}
+\begin{proof}
+Every admissible entry is an available matrix unit, so the two iterations give the stated coordinate sets. Submodules in a single interval are tails and the finite set of relevant endpoints and their translates ensures the half-open convention. A missing active slot either has a path to a target unborn at $p$ or receives a path inside $I$ from a death by $p+t$. In the former case there is a simple path using at most $r$ active sources at $p$, so $p<a+rt$. In the latter case at most $r-1$ edges lead from the initial death to $b$, giving $b\le p+rt$. Centre by adding $t/2$. The structure kernel also implies that all survivors lie inside $[a+t/2,b-t/2)$.
+\end{proof}
+
+A subquotient of one bar is one contained interval or zero. By uniqueness of interval multiplicities, the comparisons~\eqref{eq:all} therefore give two injections of the pruned bars, each with containment in its assigned donor. For finite barcodes uniqueness follows, for example, by taking adjacent double differences of ranks on a common grid.
+
+Rescale ordinary coordinates by any positive admissible $\beta$, then use half coordinates. The comparison step is now one. Write $D=\di/(2\beta)$ for the infimal delay in these half coordinates before rescaling the numeric distances back. Write $V$ for the total length of all original bars, counting multiplicities on both sides, and $n_*$ for the number of such bars of length at least $D/4$. We can suppose $D>0$, which implies $n_*>0$ by the zero comparison.
+
+\begin{proposition}\label{prop:mass}
+If $D\ge64n_*$ and $D\ge16r$, then
+\begin{equation}\label{eq:mass}
+         D^2\bigl(1+\lfloor\log_2(D/(16r))\rfloor\bigr)
+                       \le4096\, n_* V.
+\end{equation}
+\end{proposition}
+\begin{proof}
+An original bar of length at least $D$ will be called long. For $t\le D/(16r)$ it survives, with each endpoint moving at most $3D/32$ by Lemma~\ref{lem:path}. Let $R_t(y)$ count all bars of $\pc_t M$ and $\pc_t N$ covering both $y$ and $y+D/4$. The two injections give $R_{t+1}(y)\le R_t(y)$. We first show that for every nonnegative integer $t$ with $t+1\le D/(16r)$,
+\begin{equation}\label{eq:loss}
+        \left|\{y:R_{t+1}(y)<R_t(y)\}\right|\ge D/4 ,
+\end{equation}
+where bars around a set denote Lebesgue measure.
+
+Choose the injections at this step. Draw their directed edges on the original labelled bars, from the later pruning into the earlier pruning. Keep only those out of long bars. If each edge has both pruned endpoint differences less than $D/2$, its original endpoints differ by less than $3D/4$. Indeed its donor has length at least $D-2r(t+1)>2rt$ by containment, so the same $3D/32$ movement estimate applies to the donor. Every long vertex has an outgoing edge and all indegrees and outdegrees are at most one. On each directed path take the first edge, then every other edge. This covers all vertices except possibly the terminal vertex, which is short. On the even cycles use alternate edges. This gives a partial matching covering every long bar with endpoint cost below $3D/4$. Matched intervals admit the corresponding interleavings and unmatched bars of length below $D$ admit the zero comparison at delay $3D/4$, contradicting $D$.
+
+Some edge therefore has an excess of at least $D/2$ on one side of its contained pruned source interval. On that side of the donor one can place both test points for a set of $y$ of measure at least $D/4$. No other source can use this donor. All covering sources still inject into covering donors, proving~\eqref{eq:loss}.
+
+For each dyadic integer $s$ with $1\le s\le D/(16r)$ put
+\[
+    F_s(y)=\sum_{t=0}^{s-1}{\bf1}_{R_{t+1}(y)<R_t(y)}.
+\]
+Then
+\begin{equation}\label{eq:integral}
+            \int F_s\ge sD/4,\qquad
+            F_s(y)\le\min(s,R_0(y)-R_s(y)).
+\end{equation}
+Let $\delta=sD/(32n_*)\ge2s$. Of the original bars covering both points count those whose birth lies within $\delta$ of $y$ or whose death lies within $\delta$ of $y+D/4$. Their number $H_s(y)$ has integral at most $2\delta n_*=sD/16$ since each qualifying bar has length at least $D/4$. Thus $F_s>H_s$ on a set of measure at least $D/8$, using $F_s\le s$. On that set at least one original covering bar is lost despite having birth below $y-\delta$ and death above $y+D/4+\delta$. Indeed each pruned slot lies in its own original bar, so $R_0-R_s$ counts exactly the lost slots.
+
+Choose a missing endpoint $w\in\{y,y+D/4\}$ of the tested pair for that slot, and put $p=w-s/2$. The original bar is alive at $p$. In the deletion case of Lemma~\ref{lem:path} follow a path from a death at most $p+s$ to the bar's death. The first death reaching $p+\delta/2$ lies in
+\[
+                  [p+\delta/2,\ p+\delta/2+s]
+\]
+and its bar has birth at most $p$. In the exclusion case the original birth lies below $p-\delta/2$. Follow the path to an unborn target. Some target has birth in
+\[
+                  [p-\delta/2,\ p-\delta/2+s]
+\]
+and death greater than $p+s$. Either witness has length at least $\delta/2$.
+
+For the two choices of $w$ and the two types of witness, a given bar accounts for at most $4s$ units of $y$. Consequently
+\[
+          D/8\le4s\,\#\{i:\ell_i\ge sD/(64n_*)\},
+\]
+where $\ell_i$ denotes an original length. Sum over dyadic $s$. The sum of the $s$ charged to a bar is at most $128n_*\ell_i/D$. This proves~\eqref{eq:mass}.
+\end{proof}
+
+\begin{proof}[Upper estimate in Theorem~\ref{thm:line}]
+The measure condition gives $V\le2r\lambda D$ and $n_*\le4V/D\le8r\lambda$. Failure of either hypothesis of Proposition~\ref{prop:mass} implies $D=O((1+\lambda)r)$. Otherwise
+\[
+         D\bigl(1+\lfloor\log_2(D/(16r))\rfloor\bigr)
+                                   \le65536\,r^2\lambda^2.
+\]
+For $D\le r^{3/2}$ the claimed estimate follows already. Above this threshold the logarithm is at least a fixed positive multiple of $\log r$ for sufficiently large $r$. Take the infimum over admissible $\beta$. In particular a sequence with ratio at least a fixed positive multiple of $r^2$ must have normalized support measure at least of order $\sqrt{\log r}$.
+\end{proof}
+
+\subsection{Localizing to a single matching component}
+Form the bipartite graph on original bars of length at least $D/2$, with edges between opposite sides when both endpoint differences are less than $3D/4$. A component is deficient if it has no internal matching covering all its long vertices. Some component is deficient by the direct-sum comparison in the preceding proof.
+
+\begin{corollary}\label{cor:local}
+For \emph{every} deficient component $C$, put
+\[
+ B_C=D^{-1}\max\left\{\max_{i\in C}a_i-\min_{i\in C}a_i,\
+                        \max_{i\in C}b_i-\min_{i\in C}b_i\right\}.
+\]
+Then $D\le c(1+B_C)^2r^2/\log(2+r)$ for an absolute constant $c$.
+\end{corollary}
+\begin{proof}
+Use just the directed edges out of long vertices of $C$ in the proof of~\eqref{eq:loss}. If all were close their images would lie in $C$ by the length and endpoint estimates. The path argument contradicts deficiency. In the excess segment take the length $D/2$ adjacent to the pruned source endpoint. Its distance from the original endpoint of the source is at most $D/2+3D/32<D$. Hence~\eqref{eq:loss} and the integrated lower bound in~\eqref{eq:integral} hold already on
+\[
+    J=[\min_C a-D,\max_C a+D]\ \cup\
+      [\min_C b-D,\max_C b+D].
+\]
+Let $J^{+u}$ denote its closed $u$-neighborhood. Replace $n_*$ by the maximum $n'$ of $r$ and the number of original bars of length at least $D/4$ with an endpoint in $J^{+D}$. Let $V'$ be the total length of all bars clipped to $J^{+2D}$. Every counted bar contributes at least $D/4$ there. Consequently
+\[
+                 V'\le4r(B_C+6)D,\qquad n'\le16r(B_C+6).
+\]
+Under $D\ge64n'$ the new $\delta=sD/(32n')$ satisfies $2s\le\delta\le D/512$. Both near-endpoint tests concern only the counted bars. Each deeper witness has length at least $\delta/2$ inside $J^{+2D}$. In the deletion case use the segment from $p$ to $p+\delta/2$ and in the exclusion case use $p-\delta/2+s$ to $p+s$. Here $p$ is within $D/4+s/2$ of $J$. Thus~\eqref{eq:mass} holds with $n',V'$, giving the bound as before. If the prerequisite fails, $D=O((1+B_C)r)$ already.
+\end{proof}
+\subsection{An exact constant for the total number of bars}
+Use half coordinates again, without dividing by the admissible step $\beta$. A test in the pruning at scale $\beta$ advances the uncentred point by $\beta$ in these coordinates.
+
+\begin{theorem}\label{thm:count}
+If the two finite barcodes together have $n\ge1$ bounded half-open intervals, counted with multiplicities, then
+\begin{equation}\label{eq:count}
+                    \di\le \max(1,2n-2)\,\dpd.
+\end{equation}
+This constant is optimal for every $n$. If one uses only the two comparisons $\pc_\beta M\ser N$ and $\pc_\beta N\ser M$, the sharp universal upper bound is instead $\di\le (2n-1)\beta$.
+\end{theorem}
+
+\begin{proof}
+First suppose the two comparisons at zero hold. In the ordered list of all distinct births on both sides join consecutive values at gap at most $\beta$. Do the same separately for deaths. Write $U(a)$ for the largest element in the birth component of $a$, and $L(b)$ for the smallest in the death component of $b$. Denote the largest diameters of the two kinds of components by $c_a,c_b$ respectively. Both are at most $(n-1)\beta$.
+
+At each uncentred point $p\ge U(a)$ of a bar $[a,b)$ there can be no path to an unborn index. Births increase by at most $\beta$ per edge and cannot pass the first larger gap. Hence this slot belongs to $I$ there. Similarly a deletion path into the slot at $p$ would imply $L(b)\le p+\beta$ since deaths increase by at most $\beta$ per edge. Thus
+\begin{align*}
+  \text{empty pruned slot} &\quad\Longrightarrow\quad L(b)\le U(a)+\beta,\\
+  \text{nonempty pruned slot }[a',b')
+                 &\quad\Longrightarrow\quad
+                 a'\le U(a)+\beta/2,\qquad b'\ge L(b)-\beta/2.
+\end{align*}
+For the second assertion, $I$ and $K$ restrict to tails on the original slot. If their difference is nonempty, its uncentred birth is the beginning of the first tail and its end the beginning of the second, taking a missing tail's beginning to be $b$. This proves the endpoint assertions even when the guaranteed central interval is empty.
+
+From each surviving pruned slot draw a directed edge to its donor in the opposite original barcode. Every vertex has indegree and outdegree at most one. Along an edge $i\to j$ the donor birth is at most $U(a_i)+\beta/2$, hence $U(a_j)\le U(a_i)$. Likewise $L(b_j)\ge L(b_i)$. On a directed cycle both quantities are constant. Match alternately around that cycle. Endpoint errors are bounded by $\max(c_a,c_b)$ in half coordinates, hence cost at most $2\max(c_a,c_b)$ in ordinary units.
+
+In each directed path the terminal slot has empty pruning. Thus at every vertex of the path, including an isolated vertex,
+\[
+                      b-a\le L(b)+c_b-U(a)+c_a
+                                      \le \beta+c_a+c_b.
+\]
+Leave such paths unmatched. Since the ordinary half-length of a bar is its length in half coordinates, this proves
+\[
+                 \di\le\max(2c_a,2c_b,\beta+c_a+c_b)
+                              \le (2n-1)\beta.
+\]
+
+Now impose all of~\eqref{eq:all} and let $n\ge2$. We may assume $\beta>0$. Only an unmatched path vertex of length greater than $(2n-2)\beta$ can prevent the improved estimate. If one exists then $c_a,c_b>(n-2)\beta$. Both lists must contain $n$ distinct entries, each list in one component. Writing $a_-,a_+$ and $b_-,b_+$ for the four extrema, the path terminal condition gives $b_--a_+\le\beta$. Every bar except a possible unique bar with both birth $a_-$ and death $b_+$ has length at most $(2n-2)\beta$. Indeed if $a_i>a_-$ then $a_+-a_i\le(n-2)\beta$, and similarly for $b_i<b_+$.
+
+If both sides are nonempty, match the exceptional bar to any bar of the opposite side, and leave all others unmatched. Each endpoint discrepancy in half coordinates is at most $(n-1)\beta$. If one side is empty, all other bars are strictly internal to the exceptional one. Choose $q<b_+$ sufficiently close to $b_+$ that $q$ is beyond every other death and $h=q-a_-\ge\beta$. At $a_-$ and $q$ only the exceptional bar lives, and its structure map is an isomorphism. Both pointwise spaces have dimension one, so the entire space passes the upper test and the lower kernel is zero. Thus $\pc_h$ is nonzero, violating~\eqref{eq:all} against zero. This proves~\eqref{eq:count} by taking infima.
+
+For sharpness when $n=m+1\ge2$, compare zero to one long bar $[0,2m)$ and the $m$ shorter bars
+\[
+                           [i,i+m),\qquad 0\le i<m.
+\]
+Then $\di=2m$. For $t<1$ the long bar survives in $\pc_t$ since neither birth nor death can increase along any arrow. For $t\ge1$ it suffices to consider $0\le p<q=p+t<2m$.
+\begin{itemize}
+\item If $p\ge m-1$ all bars are born. The consecutive deaths from $m$ through $2m$ give a deletion chain, starting at the first death after $p$. The final arrow goes to the long bar.
+\item If $p<m-1$ and $q<2m-1$, every shorter bar surviving the shift has an arrow path through increasing indices to the first unborn index $\lfloor p\rfloor+1$. The long bar can reach the shifted short slot of index $i_0=\max(0,\lfloor q-m\rfloor+1)$. Indeed $i_0\le t$, $i_0\le m-1$ and $q<i_0+m$. This slot is either unborn or already excluded. No structure survivor is in $I$.
+\item If $p<m-1$ and $q\ge2m-1$, the only shifted value is the long bar, so $I$ is full. The shorter bar of index zero is active at $p$ and killed by the shift. It can send to the long bar since $t>m$.
+\end{itemize}
+Hence $\dpd=1$. For $n=1$ one interval against zero gives equality.
+
+Finally, for the two comparisons at zero alone, take instead the nested bars $[j,2n-1-j)$ for $0\le j<n$, against zero. The longest gives $\di=2n-1$. At $t=1$ and $0\le p<n-1$, successive births lead to an unborn index, since $p+1<n$ is before every death. After all births, consecutive deaths give the deletion chain. Thus $\pc_1=0$. For $n\ge2$ these bars demonstrate the danger of using only one scale. At half shift $h<2n-1$ sufficiently close to $2n-1$, only the longest bar is present at both $0$ and $h$, giving a nonzero pruning. The full pruning distance to zero is $2n-1$.
+\end{proof}
+
+\begin{remark}[Decorations and essential intervals]
+The numerical bound in Theorem~\ref{thm:count} holds for any finite barcode, allowing independently open and closed ends, singleton intervals and infinite ends. Here is the modification to the proof. Work with infima and suprema of nonempty intervals. An available nonzero entry at a point still satisfies the weak numerical inequalities~\eqref{eq:entry}, by naturality from earlier points and towards later points. Each Hom space between individual shifted intervals has dimension at most one. The possible entries at a point are independent matrix units, so the coordinate iterations and the path test remain valid using the actual available edges. Submodule tails may have either decoration. Multiplicities are unique by passing to the finite ordered set of endpoint singletons and complementary open cells for the finite list of intervals under comparison.
+
+Use only finite ends when forming the clusters, and treat each infinite end as its own singleton component of zero diameter. A slot with birth $-\infty$ survives arbitrarily far to the left. Indeed no path can leave the birth component of $-\infty$ for a finite birth, and the finitely many finite deaths have a common lower bound. The argument for death $+\infty$ is the same at the right, using that no path from a finite death can reach $+\infty$. Thus a path ending in an empty slot contains only bounded bars. On a cycle, infinite ends must match in kind. For finite ends use strict interior points in the two path arguments and then take endpoint limits. The exceptional-bar argument still works since the two lists must both consist of $n$ distinct finite values in that case. For an exceptional open birth take a point just after it inside the interval. The interval interleavings in the upper bound may use arbitrarily small slack to account for endpoint decorations. This proves the assertion on infima.
+\end{remark}
+
+\subsection{A linear regime with few interior endpoints}
+There is a different restriction on a possible quadratic family. For a finite barcode $X$ write
+\[
+   \nu(X)=\max_{[a,b)\in X}
+         \#\{[c,d)\in X:a<c<d<b\},
+\]
+counting multiplicities. Let $\eta(X)$ be the corresponding maximum number of \emph{distinct endpoints} of those strictly interior bars, so $\eta(X)\le2\nu(X)$. Use zero for the empty barcode. These quantities do not change under a common affine rescaling.
+
+\begin{theorem}\label{thm:linear}
+Suppose $M,N$ are finite barcodes of bounded half-open intervals, both of dimension at most $r$. Then
+\[
+             \di(M,N)\le
+             \bigl(18r+6\min\{\eta(M),\eta(N)\}\bigr)\dpd(M,N).
+\]
+In particular the worst positive finite ratio has order $r$ if even one barcode has no strict nesting at both ends. The lower order holds with distinct births and distinct deaths and with neither barcode containing one interval in another.
+\end{theorem}
+
+\begin{proof}
+For an admissible step normalized to one, work in half coordinates as above. We may assume $D\ge8r$ with $r\ge1$. Use just the comparisons from pruning scale two to scale one and again call bars of original length at least $D$ long. Each long source survives at scale two with length at least $D-4r$. Its assigned scale-one donor therefore has original length at least $D-4r>2r$. The original endpoints of these two slots differ from their pruned endpoints by at most $2r+1$ and $r+1/2$ respectively.
+
+At least one directed edge out of a long bar has discrepancy at least $D$ between some pair of \emph{original} endpoints. Otherwise the alternating-path argument from Proposition~\ref{prop:mass} would give a partial matching covering all long bars at cost strictly less than $D$. There are only finitely many edges. The pruned donor in the specified edge therefore has an excess interval $J$ on one side of the pruned source, of length
+\[
+                           |J|\ge D-3r-3/2.
+\]
+The interval $J$ lies within an original bar on each side. On the donor side use its own original slot. On the other side use the containment of that entire scale-one donor in a scale-zero bar given by~\eqref{eq:all}.
+
+Write $A$ for the donor barcode, $B$ for the opposite barcode and $d_j^X(y)=\dim(\pc_{j}X)(y)$. On the whole excess interval, up to its endpoints, the scale-two to scale-one injection misses the indicated donor at that point. The comparisons at steps zero, one and two give
+\[
+ d_3^A(y)\ \le\ d_2^B(y)\ <\ d_1^A(y)\ \le\ d_0^B(y).
+\]
+Also $d_1^A(y)\le d_0^A(y)$ by labelled containment. Thus on $J$ an original slot of $A$ has been lost at scale three, and one of $B$ at scale two. The slots can vary with the point.
+
+If a labelled slot at $y$ is lost at scale $h$, some original endpoint lies within $h/2$ of $y$. Indeed at $p=y-h/2$ either the slot is unborn, or the path calculation of Lemma~\ref{lem:path} exhibits a death in $(p,p+h]$ or a birth in $(p,p+h]$. Thus for each barcode separately the whole interval $J$ is covered up to endpoints by the radius-$3/2$ neighborhoods of its original endpoints.
+
+Fix either barcode $X$ and an original bar $[a,b)$ containing $J$. Remove length $3/2$ from each end of $J$. Every endpoint needed to cover the remaining open interval is strictly inside $[a,b)$. Besides the $\eta(X)$ possible distinct endpoints of interior bars, there are at most $2(r-1)$ others. A bar with a death strictly inside and birth at most $a$ is active at $a$, and a bar with a birth strictly inside and death at least $b$ is active just before $b$. Finiteness allows a common point just before $b$. We obtain
+\[
+      D-3r-3/2\le |J|\le3+3\bigl(2(r-1)+\eta(X)\bigr).
+\]
+It follows that $D\le9r+3\eta(X)$ for both choices, also when $D<8r$. Restore ordinary units and take the infimum over admissible steps.
+
+For the lower order compare zero to the barcode
+\[
+                  X=\bigoplus_{j=1}^r[(j-1)/(2r),j)
+\]
+in half coordinates. All $r$ intervals coexist, their endpoints strictly increase, and $\di(X,0)=r$. For $t\ge1$ and a point $p$ with an unborn bar, suppose some active bar survives the structure shift. The successive arrows to the next index from it up to the first unborn index are present. Indeed all later deaths exceed $p+t$, the birth differences are less than one, and the first unborn birth is at most $p+t$. This excludes that survivor from $I$. If all bars are born, the earliest live death is at most $p+t$. Every active earlier-death coordinate belongs to $I$ whenever a later one does, by the available zero-delay entries. Consecutive death propagation kills all survivors in $I$. Thus $\pc_{t}X=0$ for $t\ge1$. For $t<1$ the final bar survives at any $p$ with all births passed and $p+t<r$. Such a point exists since the last birth is below $1/2$ for $r>1$, and is zero for $r=1$. No arrow increases a death at this scale. Hence $\dpd(X,0)=1$.
+\end{proof}
+
+\subsection{The matching lower order on a bounded span}
+We give the one-dimensional construction from the earlier internal draft~\cite{R1} to make the sharpness assertion independent of that draft.
+
+\begin{proof}[Sharpness in Theorem~\ref{thm:line}]
+Use new constants for this proof. Let $T=2^k$, $k\ge2$, $D=2kT^2$, $q=5D/T$, $B_j=jT$, and $E=4D+2T^2$. Use the following scalar intervals on both sides and one extra copy of $A$ on the second side:
+\[
+\begin{array}{lll}
+ U_j &[0,B_j)&1\le j\le q,\\
+ V_j &[3D,B_j)&3D<B_j\le5D,\\
+ W_j &[B_j,E)&2D\le B_j<E,\\
+ A &[2D,5D),\\
+ Z_i &[0,i)&1\le i<T.
+\end{array}
+\]
+For each dyadic $S=1,2,\ldots,T/2$ and each multiple $0\le h<q$ of $S$ include on both sides one interval $[B_h,B_{h+1})$ and all
+\[
+ [B_h,B_{h+u}-a\sigma),\qquad
+ 2\le u\le\min(4S-1,q-h),\qquad
+ \sigma=\max(S,u-2S),\quad a\in\Z_{\ge0},\ a\sigma<T.
+\]
+All these auxiliaries have length below $2T^2$. At most four groups at each dyadic scale overlap at a point, and each group has at most $4T$ intervals. With the initial list the maximum dimension is at most $40kT$.
+
+At $t\ge T$ the cores vanish. Each common-birth group of $U,V,Z$ and auxiliaries vanishes by the consecutive death argument of Lemma~\ref{lem:large}. The $W$ bars are excluded by their consecutive births when $p+t<E$, and otherwise die. For $A$ assume $p\ge2D$ and $p+t<5D$. If $p+t<E$ use the first $W$ to exclude it. If $p+t\ge E$ and $t\ge D$, use the two entries to and from the last $V$ as in Lemma~\ref{lem:large}. In the remaining case $p>3D$, and the active group of births at most $3D$ is admissible. Any later target would have birth below $4D$ and be a $W$ or an auxiliary dead by $E$. Thus the last $V$ is killed inside $I$ and kills $A$.
+
+For $t<T$ all births are nonincreasing along entries and the minimum reachable death formula applies with no block restrictions. Denote that minimum by $m_t$. All deaths here are integral, so for $t<1$ the minimum is the original death. For $1\le t<T$ write $s=\lfloor t\rfloor$ and choose $S\le s<2S$ dyadic. Put
+\[
+       R_s=2S+s,\qquad h_s(j)=\min\{h\in S\Z_{\ge0}:h+R_s\ge j\}.
+\]
+Then $m_t(U_j)$ is one if $h_s(j)=0$, otherwise $B_{h_s(j)+1}$. Also $m_t(A)\le B_{h_s(q)+1}$. Indeed the chosen group reaches $B_j$ from its first death by steps at most $s$. For start zero the $Z_i$ fill the initial gap, and for $j=q$ the start exceeds $2D$, so the final step to $A$ is available. For the lower bound set $H'=h_s(j)>0$. A path from a death below $B_{H'+1}$ has all births below $B_{H'}$. None of those earlier starts has a death in $[B_j-t,B_j)$. At a smaller scale the list ends by $B_{H'+2S-1}<B_{j-1}$, at the chosen scale its step there is greater than $s$, and at a larger scale its step is at least $2S$. The initial list has only boundary deaths outside the first cell. This proves the formula.
+
+Duplicating $A$ leaves the original graph calculation unchanged. At $t+1<T$, match the common labels to themselves from the smaller list at $t+1$ to the larger at $t$. In reverse assign the extra $A$ to $U_q$ and each surviving $U_j$ to $U_{j-1}$, leaving other labels fixed. The first $U_1$ is gone. This is containment because $h_{s+1}(j)\le h_s(j-1)$ for $s\ge1$. Within a dyadic range the reach increases by one, and on changing scale it increases by $2S+1$, compensating for rounding the earlier multiple down to one of $2S$. At $s=0$ use $h_1(j)=\max(0,j-3)$ directly. All other slots shrink by the minimum formula. Thus $\dpd\le1$. For $\beta<1$ every original slot survives at scale $\beta$ and the larger list has too many bars at $t=0$. Hence $\dpd=1$.
+
+Put $c=D-2T^2$. Each copy of $A$ must be matched below physical cost $2c$, and none of the other interval types is available at that cost. Indeed $U,V,Z$ differ in birth by at least $D$, $W$ in death by $c$, and a close auxiliary would have length greater than $3D-2c>2T^2$. There is only one copy of $A$ on the other side. Conversely match the extra $A$ to the first $W$, each $W$ to the next one, and leave the last unmatched. The one-parameter isometry theorem~\cite{L} gives $\di=2c=4(k-1)T^2$. The normalized span is $5k/(k-1)\le10$. Given large $r$, take $k$ maximal with $40k2^k\le r$. Then $r<80(k+1)T$ and $\log_2 r\ge k$, giving the stated lower order.
+\end{proof}
+
+\subsection{Simultaneous complexity bounds}
+Let $R(r)=r^2/\log(2+r)$. For a second restriction on complexity the preceding results give uniform orders.
+
+\begin{corollary}\label{cor:joint}
+Fix $\lambda\ge10$ and restrict to finite barcodes with both maximum dimensions at most $r$, positive pruning distance and union of supports of measure at most $\lambda\di$.
+\begin{enumerate}[label={(\roman*)}]
+\item With at most $n$ intervals in total, the worst ratio is $\Theta_\lambda(\min(n,R(r)))$.
+\item Under the further bound $u$ on $\min(\eta(M),\eta(N))$, the worst ratio is
+$\Theta_\lambda(\min(r+u,R(r)))$. The same order holds if $\eta$ is replaced by $\nu$, or if both barcodes satisfy the chosen bound.
+\end{enumerate}
+The parameter $r$ is at least one, $n\ge1$ and $u\ge0$.
+\end{corollary}
+\begin{proof}
+The upper bounds follow from Theorems~\ref{thm:line},~\ref{thm:count} and~\ref{thm:linear}. In the dyadic construction above the number of auxiliary starts per scale is at most $q/S$ and there are at most $4T$ intervals at each. Since $\sum_S1/S<2$, the entire pair has at most $Ck4^k$ bars for an absolute constant $C$, and $\eta,\nu$ on each side satisfy the same bound after increasing $C$. Its dimension is at most $40k2^k$ and its ratio at least $2k4^k$. Take the largest $k\ge2$ satisfying the dimension bound and $Ck4^k\le n$ or $Ck4^k\le u$ as appropriate. The next value of $k$ violates at least one bound. If the dimension bound fails then $R(r)=O(k4^k)$, by $r<80(k+1)2^k$ and $\log(2+r)\ge k\log 2$. Otherwise the second budget is $O(k4^k)$. This gives the desired lower order in (i), and in (ii) the contribution from $u$. If no such $k$ exists then at least one budget is bounded by an absolute constant. The example in Theorem~\ref{thm:linear} has no interior bars, ratio $r$ and normalized span below three. Using also its single-bar case finishes both estimates.
+\end{proof}
+
+\paragraph{Finite tests.}
+For the total-count comparison a separate enumeration of interval multisets with half-coordinate endpoints in $\{0,\ldots,7\}$ tests the two types of bounds at step one. With respectively one, two or three intervals in total, the largest ordinary costs among the pairs passing all scale comparisons are $1,2,4$. For the zero-scale comparisons alone they are $1,3,5$. Here the two coordinate iterations are performed at the original or translated endpoints, and the scale tests use the quarter mesh. This suffices for the finite grid because the ordered cut list changes only at integer scales. Each centred endpoint within an open piece has the form $x\pm t/2$ for an original integer endpoint $x$, so the containment tests between $t+1$ and $t$ can change only at half-integers. The checks are separate from the proof.
+
+\paragraph{Scope.}
+The argument on the line leaves open the unrestricted order for finite barcodes. Any quadratic sequence would require \emph{every} deficient component to have normalized endpoint spread of order at least $\sqrt{\log r}$. Theorem~\ref{thm:linear} also requires order $r^2$ distinct endpoints of strictly interior bars inside some original bar on each side of any quadratic family. The planar construction avoids these one-dimensional obstructions by using many incomparable regions, without making any assertion about how arbitrary plane diagrams decompose. The estimates concern the reverse ratio $\di/\dpd$. They do not provide a forward stability bound for the pruning distance.
+
+\begin{thebibliography}{9}\small
+\bibitem{B}
+H. B. Bjerkevik,
+\href{https://doi.org/10.1007/s10208-025-09695-w}{Stabilizing decomposition of multiparameter persistence modules},
+especially \href{https://arxiv.org/pdf/2305.15550v3\#page=21}{Definitions 4.15--4.17}, Conjecture 4.20 and Lemmas 5.2--5.3.
+\bibitem{N}
+R. N. Nehme,
+\href{https://arxiv.org/abs/2602.15243}{Pruning distance of upset-decomposable persistence modules}, 2026.
+\bibitem{L}
+M. Lesnick,
+\href{https://arxiv.org/abs/1106.5305}{The theory of the interleaving distance on multidimensional persistence modules}, Foundations of Computational Mathematics 15 (2015), Section 3.
+\bibitem{R1}
+Persistent tensor geometry, internal research drafts, round one, 2026. Paper 02 on pruning, Supplement S06 on growth of the reverse comparison, and the three-parameter dyadic construction. The results used for the bounds in this article are proved here.
+\end{thebibliography}
+\end{document}

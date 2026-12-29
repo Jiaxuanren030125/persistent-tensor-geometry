@@ -1,0 +1,1153 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Finite memory for Gaussian rank measurements}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\newcommand{\dI}{d_{\mathrm I}}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Dkl}{D_{\mathrm{KL}}}
+\newcommand{\diag}{\mathbf 1}
+\newcommand{\Gr}{\mathcal G}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\ang}{\operatorname{ang}}
+\newcommand{\Sph}{\mathbb S}
+\newcommand{\clamp}{\operatorname{clip}}
+\newcommand{\qop}{\mathcal Q}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad PERSISTENCE AND INFERENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Finite memory for Gaussian rank measurements\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\begin{abstract}
+A finite grid of bifiltrations can have identical generalized ranks, identical bigraded Betti numbers and isomorphic restrictions to every subposet of width at most two. We construct such a grid on Euclidean point clouds using two spatial cuts at one fixed Rips threshold and recover each of its $d$ coordinates by integrating one rank with three inputs. The maximum dimension is optimal at this arity among inclusion diagrams with the prescribed restrictions.
+
+For a digital Gaussian sensor with $O(p)$ bits per scalar and grid spacing $2^{-p}$, noiseless reconstruction from a fixed input takes order $d+dp/(1+M/d^2)$ observations with $M\ge Cdp$ retained bits and $p\ge2\log_2 d$. We determine the precision required to use only $t\le d/2$ observations. With the precision calibrated to $t$, the optimal memory is of order $dp$ at $t=1$ and $d^2p$ at every $2\le t\le d/2$. The proof combines a two-scale estimate for Gaussian projections with finite storage of residual equations. We also determine the extra cost of perturbations chosen before the fresh row. Perturbations chosen after the row can force $\exp((1/2+o(1))d\log d)$ samples. With exact real transmissions and no perturbations one observation suffices on the grid.
+\end{abstract}
+
+\section{The question}
+
+A sensor may report a linear combination of many topological measurements. Which part of a reconstruction cost comes from the observation itself, which part from retaining earlier readings, and which part from variation in the underlying filtration? These costs can differ even for one fixed simplicial complex.
+
+Our example has a coordinate grid
+\[
+ \rho=2^{-p},\qquad
+ \Gr=\{-1,-1+\rho,\ldots,1\},\qquad x\in\Gr^d.
+\]
+Distances between the modules $X_x$ are exactly the sup distances between their indices. A single real Gaussian row separates all these indices almost surely. Consequently a direct transfer of a continuous regression lower bound would be false. Two ways to recover a substantial lower bound are to transmit a rounded response or to allow a small fixed displacement of the vertex grades. A third possibility, allowing new displacements at different times, requires specifying when the current row becomes available.
+
+\subsection{Main conclusions}
+
+Theorem~\ref{th:grid} constructs a larger continuous family $X_x$, $x\in[-1,1]^d$, and fixed integrals $\theta_i$ with
+\[
+ \theta(X_x)=x,\qquad
+ \|\theta(N)-\theta(N')\|_\infty\le \dI(N,N').
+\]
+On a full neighbourhood of the family the integrals use ordinary matrix rank without any thresholding. On the discrete subfamily $x\in\Gr^d$ all generalized ranks agree. In fact for any prescribed $\ell\ge 2$ we can make all restrictions of width at most $\ell$ isomorphic. We need $\ell+1$ inputs in each rank measurement. The optimal maximum dimension in the inclusion model of Section~\ref{sec:geometry} is $\ell (|\Gr|-1)+1$, independent of $d$ in the stated field range. Theorem~\ref{th:topology} realizes the construction in degree one on one graph with varying grades on its vertices.
+
+The probabilistic results have the following form. The precise observation law and conventions appear in Section~\ref{sec:model}. Write
+\[
+ L_M=d+\frac{dp}{1+M/d^2}.
+\]
+A row is standard Gaussian and the response is its inner product with $\theta(N)$ plus independent centred Gaussian noise of standard deviation $\sigma$. Both are rounded. Each input $N$ lies within interleaving distance $\delta$ of the unknown $X_x$. Success means returning any module at distance at most $\rho/8$ from $X_x$, with probability at least $2/3$ on every permissible instance. All bounds concern one pass with a deterministic horizon and $M$ bits retained between observations. We use natural logarithms except where a base is displayed.
+
+\begin{theorem}[Sample counts]\label{th:main}
+There are absolute constants $C_0,d_0$ with the following property. For $d\ge d_0$, integral $p\ge 2\log_2 d$, $M\ge C_0dp$, $0\le\delta\le\rho/1024$ and $0\le\sigma\le\sqrt d\,\rho$, the least sufficient horizon has order
+\begin{equation}\label{eq:trade}
+\begin{array}{ll}
+ L_M+(\sigma/\rho)^2\log d
+       &\text{for a single fixed }N,\\[2pt]
+ L_M+\big((\sigma/\rho)^2+d(\delta/\rho)^2\big)\log d
+       &\text{for predictable }N_t.
+\end{array}
+\end{equation}
+Predictable choices may depend on the past but precede the new row and noise. All lower bounds in~\eqref{eq:trade} hold for every $M$. Every successful learner must also satisfy
+\[
+ M+\log_2(T+1)\ \ge\ d\log_2|\Gr|+\log_2(2/3).
+\]
+The upper bounds return the exact grid module. For the lower bounds it suffices to allow changes of vertex grades by at most $\delta$ in sup norm. These changes can be realized by displacements of actual Euclidean points. By Theorem~\ref{th:cloud} the upper bounds allow arbitrary finite clouds within the same Hausdorff tolerance, and more generally any pointwise finite-dimensional modules within interleaving tolerance.
+\end{theorem}
+
+Thus retaining $O(dp)$ bits is sufficient for an order-optimal horizon at that memory scale. The term $dp/(1+M/d^2)$ describes the gain from storing larger blocks when $M$ exceeds $d^2$. If $p$ itself exceeds $d$, one must also respect the output capacity constraint.
+
+Section~\ref{sec:lower} proves a lower bound for varying precision using a finite set of centres and balls of uncertainty. In particular the same order in~\eqref{eq:trade} holds if either transmitted quantity is exact and the other has a sufficiently fine mesh equal to a fixed power of $\rho$, with constants depending on that power. Section~\ref{sec:analogue} identifies the sharp joint precision scale at $1\le T\le d/2$. With $P_*=|\Gr|^d$ grid modules the transition for a single fixed displacement occurs at order $P_*^{-1/T}$ when the sensor otherwise has no error. At a sufficiently small fixed multiple of that displacement the necessary and sufficient memory is of order $d^2p$ for every $2\le T\le d/2$. At $T=1$ it is of order $dp$. The precision changes with $T$ in this comparison. Section~\ref{sec:side} checks which results persist when the learner also receives the lower-arity observations on the perturbed modules themselves.
+
+Section~\ref{sec:adaptive} treats changes chosen after seeing the Gaussian row. For polynomially bounded $p$ the sample count stays polynomial through $\delta/\rho=O(\sqrt{\log d}/d)$ and becomes superpolynomial when the ratio is $\omega(\sqrt{\log d}/d)$. A fixed positive ratio within the allowed range gives the leading logarithm $\tfrac12d\log d$. Section~\ref{sec:analogue} treats exact transmissions and very fine response precision.
+
+\subsection{Relation to earlier work}
+
+The multirank uses blocks of structure maps. See Kim and Moore~\cite[Definition A.7]{KM}, and Chindris, Kang and Kline~\cite[Theorem 2]{CKK} for stability of Jordan filtered ranks. Vipond's local equivalence for finitely presented modules~\cite[Theorem 4.1]{Vipond} is consistent with the distinction here between a finite grid in one fibre and a continuous interpolation that leaves it.
+
+The second-round paper~\cite[Sections 6, 7, 9 and 10]{R2} gives finite metric embeddings, an arity bound, recovery by eroded tests and a construction for integer distances. We use its geometry and its dimension obstruction. Independent groups there already give a product construction when one allows more inputs. The generic-position argument also handles width two over an infinite field. Here one system of fixed markers works for all the coordinates at the prescribed arity, including over small prime fields. We obtain simultaneous agreement of restrictions of any prescribed width and determine a sharp finite-field limit in the three-input flag model. We also realize these modules by varying only vertex grades on a fixed graph.
+
+Sharan, Sidford and Valiant~\cite[Theorem 1 and Section 1.1]{SSV} study an isotropic stream with small uniform noise. They discuss the first-order benchmark and separately ask about ill-conditioned covariates. The Gaussian regression series~\cite{MP,Replicas,Projection,Subsphere} already supplies precision lower bounds for continuous spherical signals. In particular the denominator $1+M/d^2$ for constant success appears in~\cite[Corollary 2.5]{Projection}. Our grid proof uses the Gaussian identity and duality in~\cite[Lemmas 3.3 and 3.5]{MP}. It modifies the projection and backward estimates of~\cite[Sections 3--5]{MP} to treat short blocks at very fine precision. We use the paper statements as dependencies. The present arguments have no formal verification claim. The different observation laws, the finite-state upper bound across memory budgets and the effects of moving vertex grades require further arguments. The ill-conditioned problem of~\cite{SSV} remains outside this setting.
+
+\section{A Cartesian grid in one generalized-rank fibre}\label{sec:geometry}
+
+A module is a functor from the coordinate order on $\R^2$ to finite-dimensional vector spaces over a field $K$. Write $v+a$ for $v+a(1,1)$ and $N[v,w]$ for a structure map. An $a$-interleaving consists of natural transformations in both directions shifted by $a\ge0$, with composites the structure maps of delay $2a$. The distance $\dI$ is the infimum of the feasible delays. For a nonempty connected subposet $J$ the generalized rank is the rank of the canonical map from the limit to the colimit on $J$. Connectedness means connectedness by finite zigzags of comparisons.
+
+For a list $v=(v_1,\ldots,v_k)$ with common upper bound $P$, let
+\[
+ R_N(v,P)=\rk\left[\begin{array}{ccc}
+ N[v_1,P]&\cdots&N[v_k,P]
+ \end{array}\right].
+\]
+For $a\ge0$ the eroded rank $R_N(v-a,P+a)$ is nonincreasing. Given a $b$-interleaving, each block $N[v_j-a-b,P+a+b]$ factors through $N'[v_j-a,P+a]$ with the same output map for all $j$. This follows from naturality and the return identity. Consequently
+\begin{equation}\label{eq:erosion}
+ R_N(v-a-b,P+a+b)\le R_{N'}(v-a,P+a)
+\end{equation}
+and likewise with the modules exchanged. Denote by $d_k$ the infimum of $b$ for which these inequalities hold at $a=0$ for all lists of length at most $k$ in both directions. Allowing $a\ge0$ gives the same condition, and $d_k\le\dI$.
+
+\begin{theorem}[Independent coordinates at fixed dimension]\label{th:grid}
+Let $n,d,\ell$ be integers with $n\ge1$, $d,\ell\ge2$. In this section take $\rho=2/n$ and $|\Gr|=n+1$. Assume characteristic zero or characteristic $q>0$ with $q^n+1\ge d+\ell$. There exist constructible bifiltrations of subspaces $X_x$ for $x\in[-1,1]^d$, in a common space of dimension
+\[
+ r=\ell n+1,
+\]
+and $d$ fixed one-output tests with $\ell+1$ inputs each, with the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item On the grid $\Gr^d$ the modules have common generalized ranks on every connected subposet, isomorphic restrictions to every subposet of width at most $\ell$ and the same bigraded Betti numbers on every common finite product grid. All endomorphisms are scalar after any field extension.
+\item On the whole cube
+\[
+ d_{\ell+1}(X_x,X_y)=\dI(X_x,X_y)=\|x-y\|_\infty.
+\]
+A map $\theta$ defined on arbitrary modules satisfies $\theta(X_x)=x$ and is $1$-Lipschitz from $d_{\ell+1}$ to the sup norm. For every $N$ with $\dI(N,X_x)<1$,
+\begin{equation}\label{eq:integral}
+ \theta_i(N)=2r-1-\int_0^2 R_N(v^i-a,P+a)\,\dd a.
+\end{equation}
+\item Among diagrams of inclusions with isomorphic restrictions of width at most $\ell$, the dimension $r$ is minimal for realizing the grid distances by $d_{\ell+1}$. The lower bound uses only equality of ranks with at most $\ell$ inputs.
+\end{enumerate}
+\end{theorem}
+
+\subsection{An arrangement of subspaces}
+
+Take $W=B_1\oplus\cdots\oplus B_\ell$ with $\dim B_j=n$, and set $E=Ke\oplus W$. Choose $n$-spaces $L_1,\ldots,L_d$ in $W$ so that any $\ell$ members of the list of the $B_j$ and $L_i$ sum directly. In characteristic $q$ use $d+\ell$ distinct nodes in $\F_{q^n}\cup\{\infty\}$. The Vandermonde columns of height $\ell$ span lines, of which any $\ell$ form a basis of the ambient space. Here the column at infinity is the last coordinate vector, so expanding along it reduces to the usual Vandermonde determinant. Send the first $\ell$ lines to the coordinate axes. Restrict scalars to $\F_q$ and then extend to $K$. Direct sums and dimensions have the required values. In characteristic zero take distinct rational nodes, send the first $\ell$ columns to coordinate vectors and tensor with a rational space of dimension $n$ before extending scalars.
+
+For every $i$ choose a basis $f_{i1},\ldots,f_{in}$ of $L_i$ over the prime field in this model. Add the vector
+\[
+ f_{i0}=e-\sum_{j=1}^n f_{ij}.
+\]
+These $n+1$ vectors form a basis of $U_i=Ke\oplus L_i$. The vector $e$ is their sum. This common expression permits independent permutations without changing the effect on the only line shared by any two of the $U_i$.
+
+There are fixed markers for the whole spaces $B_j$, their chosen basis lines and the line of the sum of each chosen basis. Also take the marker $K(e+w)$ for a fixed basis vector $w\in B_1$. Repeated markers, if any, occupy different positions. All vectors can be chosen over the prime field.
+
+For each $i$ there is one moving flag, in $U_i$. At time $t$ the flag contains the span of the basis vectors with entry times at most $t$. Given $s=x_i+1\in[0,2]$, set
+\begin{equation}\label{eq:times}
+ b_0(s)=s,\qquad
+ b_j(s)=j\rho-\min\{\rho,\max\{0,s-(j-1)\rho\}\}\quad(1\le j\le n).
+\end{equation}
+Each time is $1$-Lipschitz. At $s=k\rho$, the order inserts $f_{i0}$ at position $k$ counting from zero, keeping the other vectors in their given order. The entry times then consist of $0,\rho,\ldots,n\rho$ once each. Between grid points two entry times may coincide.
+
+\subsection{Placement and the inverse observation}
+
+Give all markers and flags separate anchors
+\[
+ A_j=(10j,10(H-1-j)),\qquad 0\le j<H,
+\]
+where $H$ is their total number. An anchor is active below a grade $v$ if $A_j\le v$. With none active use zero. With two or more active use $E$. With a unique active anchor, its time is the first coordinate of $v-A_j$. At time at least $8$ use $E$. At earlier times use the prescribed marker or moving flag. The structure maps are inclusions. Two grades with different unique active anchors are incomparable. The set of full grades is fixed and is an upset. This defines a finite-grid module even at the intermediate real values of $x$.
+
+Increasing a grade diagonally advances its unique time by the same amount until the full region is reached. By~\eqref{eq:times}, putting $c=\|x-y\|_\infty$ gives
+\[
+ X_x(v)\subseteq X_y(v+c),\qquad X_y(v)\subseteq X_x(v+c).
+\]
+These inclusions are a $c$-interleaving.
+
+Write $A(B_j)$ for the marker anchor for $B_j$ and $A(i)$ for the moving anchor for $U_i$. Take $P$ above every anchor by at least $20$ in both coordinates and set
+\[
+ v^i=(A(B_1)+4,\ldots,A(B_\ell)+4,A(i)+2),\qquad
+ R_i(N,a)=R_N(v^i-a,P+a).
+\]
+On the entire extended range $-1\le a\le3$ the first $\ell$ inputs span $W$. The last input contributes a further direction precisely when $f_{i0}$ has entered. Thus
+\begin{equation}\label{eq:step}
+ R_i(X_x,a)=r-1+\one_{\{a\le 1-x_i\}}.
+\end{equation}
+In particular this remains true when the moving input has become zero.
+
+For an arbitrary output module put
+\begin{equation}\label{eq:decoder}
+ \theta_i(N)=1-\int_0^2 \one_{\{R_i(N,a)\ge r\}}\,\dd a.
+\end{equation}
+The indicator is monotone, so the integral is the length of an initial interval, allowing either endpoint convention. Formula~\eqref{eq:erosion} shows that these lengths differ by at most any feasible $b$ for $d_{\ell+1}$. Equation~\eqref{eq:step} gives $\theta_i(X_x)=x_i$. This proves the two isometries and the Lipschitz assertion. If $N$ is $b$-interleaved with $X_x$ for $b<1$, then for $0\le a\le2$,
+\[
+ R_i(X_x,a+b)\le R_i(N,a)\le R_i(X_x,a-b).
+\]
+Both outside values belong to $\{r-1,r\}$. Subtracting $r-1$ inside the integral now gives~\eqref{eq:integral}. Keeping the marker inputs away from the ends of their constant regions is essential to this linear formula.
+
+\subsection{What stays invisible}
+
+On a subposet of width at most $\ell$, the nonfull grades with one active anchor use at most $\ell$ different anchors. Map the basis of each encountered moving flag in order of entry to the other flag's basis in order of entry. This fixes $e$ and induces an isomorphism on each $U_i$. For the encountered $B_j$ markers or their subspaces prescribe the identity on the entire $B_j$. If $K(e+w)$ is encountered, include $B_1$ among these prescriptions. The number of distinct spaces $L_i$ and $B_j$ involved is at most $\ell$. Their sum in $W$ is direct. The specified images of bases of the $L_i$ may have $e$-components, but modulo $Ke$ they still give bases of the same $L_i$. The maps therefore extend to an isomorphism of $E$ fixing $e$ and respecting this entire restriction. All uses of the order here are on the discrete grid.
+
+On a connected subposet the generalized rank of an inclusion diagram is the dimension of the intersection of its spaces. A compatible tuple equals a single common vector, and the comparison map is injective on this space by mapping its colimit to $E$. Intersecting proper values on one moving flag gives its smallest involved space. Intersections on distinct moving flags lie in $Ke$ and contain $e$ precisely when all involved flags have reached $U_i$, a condition fixed on the grid. Every moving space intersects each $B_j$ and $K(e+w)$ trivially. These facts give equality of all generalized ranks, including those on nonconvex restrictions.
+
+For bigraded Betti numbers use the two-variable Koszul complex at a grid vertex with spaces $D$ there, $V,V'$ at its immediate predecessors, and $A$ at their meet. Relabel each factor by consecutive integers, supply zero below the grid and extend constantly above its upper indices. The dimensions in degrees $0,1,2$ are
+\[
+ \dim D-\dim(V+V'),\qquad
+ \dim(V\cap V')-\dim A,\qquad 0.
+\]
+Indeed the differential into $D$ is the sum of the inclusions and the incoming differential embeds $A$ with opposite signs. These numbers agree by the width-two result.
+
+Every endomorphism is induced by a single endomorphism of $E$, since every grade maps into a common full region. Preserving the basis and sum lines gives a scalar on each $B_j$. Preserving $U_1\cap W=L_1$ makes these scalars equal, since $L_1$ projects isomorphically onto every $B_j$. The line $Ke=U_1\cap U_2$ is preserved. The marker $K(e+w)$ forces its scalar to agree with the one on $W$. This argument works after any field extension.
+
+\subsection{The dimension lower bound}
+
+Here is the equally spaced case of the arity argument in~\cite[Section 7]{R2}. For inclusion diagrams in fixed ambient spaces within each diagram, the rank of an input list is the dimension of its sum, independent of the common output. Feasibility at $b$ for $d_k$ means that every such sum rank on one diagram is bounded by that on the other with inputs advanced by $b$, in both directions. This follows from~\eqref{eq:erosion} by taking sufficiently late outputs.
+
+Take $n+1$ consecutive points on one grid line and suppose all dimensions are bounded by $r'\le\ell n$. Each adjacent distance being $\rho$, use $b>\rho$ at each step. We show that the endpoint comparison already holds at $(n-1)b$. Fix an input list of length at most $\ell+1$ and initial sum rank $R$. If there are at most $\ell$ nonzero inputs the rank is known across the chain. Otherwise all $\ell+1$ inputs are nonzero. For each index $j$, extend a basis of its initial space to a basis of the sum by selecting vectors from the other inputs. Some other input supplies at most
+\[
+ \left\lfloor\frac{R-1}{\ell}\right\rfloor\le n-1
+\]
+vectors. Omit that input to obtain a sublist $A_j$ of size $\ell$ containing $j$, of rank at least $R-(n-1)$.
+
+Suppose the final rank after the common advance $(n-1)b$ were less than $R$. In every diagram each $A_j$ would then have rank less than $R$ at every choice of individual advances through $(n-1)b$, by the common smaller ranks. Start all advances at zero. At each step try to increase each advance by $b$. Retain the increase for $j$ only if it strictly increases the rank on $A_j$ with the other entries of $A_j$ at their original grades. This test has the same answer in every diagram. A discarded increase adds only vectors lying in the sum of the previous space and the other original inputs of $A_j$. Thus after the step the full sum equals the one with every increase made, in the new diagram. Its rank stays at least $R$ by feasibility.
+
+No input can acquire $n-1$ retained increases, since its $A_j$ would then reach rank $R$ in the forbidden range. For $n=1$ the contradiction already holds at advance zero. Monotonicity now contradicts the supposed final rank. Reversing the chain and taking $b$ down to $\rho$ gives endpoint cost at most $(n-1)\rho$, impossible for the grid. This completes the proof of Theorem~\ref{th:grid}.
+
+\subsection{A field-size obstruction for these tests}
+
+The number of moving flags can be limited by the field when their length is fixed. Here we specify the geometry needed for a converse. This restriction is stronger than the hypotheses of Theorem~\ref{th:grid}(iii).
+
+\begin{proposition}[Sharp flag count for three inputs]\label{prop:flags}
+Let $K=\F_q$ for a prime $q$. In a space of dimension $\ell n+1$ take $\ell$ fixed marker spaces of dimension $n$ summing directly to a hyperplane $W$. Suppose coordinate $i$ has a nested flag $F_i(0),\ldots,F_i(n)$ of dimensions $1,\ldots,n+1$ at fixed test grades, allowed to vary with the input. Assume the following on the full grid $\{0,\ldots,n\}^d$.
+\begin{enumerate}
+\item $F_i(t)$ lies in $W$ exactly when $t<x_i$.
+\item The ranks of sums of any at most $\ell$ of the listed spaces at fixed grades are the same for all grid inputs.
+\end{enumerate}
+Then $d\le q^n-1$. When $\ell=2$ equality is attained by Theorem~\ref{th:grid} whenever $q^n-1\ge2$.
+\end{proposition}
+\begin{proof}
+Work at the input where all coordinates equal $n$. Set $L_i=F_i(n-1)\subset W$. Fix one $i$ and choose at most $\ell-1$ other $L_j$ or markers, with sum denoted by $B$. For $0\le t<n$ change only $x_i$ to $t$. The current sum $B$ still lies in $W$, and $F_i(t)$ adds a direction outside $W$ to $B+F_i(t-1)$, taking $F_i(-1)=0$. The increment in rank is exactly one by the flag dimensions. It is the same on the original input by the second hypothesis. Summing gives $\dim(B+L_i)=\dim B+n$. Hence any $\ell$ of the markers and the $L_i$ sum directly. Quotient $W$ by $\ell-2$ marker spaces. The remaining $d+2$ projected $n$-spaces in dimension $2n$ have pairwise disjoint nonzero vectors, so
+\[
+ (d+2)(q^n-1)\le q^{2n}-1.
+\]
+The construction at $\ell=2$ uses all the allowable nodes, after identifying the grid indices with the ordered elements of $\Gr$.
+\end{proof}
+
+\begin{example}[A five-dimensional test over the binary field]
+Take $n=\ell=2$. Write $W=\F_4\oplus\F_4$ as a four-dimensional binary space with markers its two coordinate summands. If $t^2+t+1=0$ in $\F_4$, take the three spaces
+\[
+ L_c=\{(z,cz):z\in\F_4\},
+ \qquad c\in\{1,t,t+1\}.
+\]
+Any two of these five binary planes sum to $W$. In the moving space $\F_2 e\oplus L_c$ the three entry vectors can be taken as $u=(1,c)$, $v=(t,ct)$ and $e+u+v$. In each arm place the last vector first, second or third, at times $0,1,2$, with $u,v$ in order in the other slots. The $27$ diagrams have isomorphic restrictions of width two. With both coordinate summands present, a moving arm raises the rank from four to five exactly when $e+u+v$ enters. Thus its integrated score takes the three values $-1,0,1$. This is the maximum number of arms from Proposition~\ref{prop:flags} in this model.
+\end{example}
+
+\section{Vertex grades on a single flag complex}
+
+A graph with vertex grades in $\R^2$ defines a filtration. At $v$ take the clique complex of the induced subgraph on vertices of grades at most $v$. This convention is also called a lower-star filtration. Distances between grade assignments below compare the same labelled vertices.
+
+\begin{theorem}[Realization with moving grades]\label{th:topology}
+For each field and choice of parameters in Theorem~\ref{th:grid} one finite graph with grade assignments $a_x$ realizes all $X_x$ as first homology. For every $x,y\in[-1,1]^d$,
+\[
+ \max_v\|a_x(v)-a_y(v)\|_\infty
+   =\dI(H_1(a_x),H_1(a_y))=\|x-y\|_\infty.
+\]
+All other reduced homology groups in nonnegative degrees vanish at every grade. The assignments on $\Gr^d$ are rational. Over $\F_2$ the number of vertices is polynomial in $d,n,\ell$.
+\end{theorem}
+
+\begin{proof}
+First allow each simplex to enter on a finite union of principal upsets. For every marker choose one basis of it. For a moving flag use the $n+1$ vectors $f_{ij}$ with times~\eqref{eq:times}. Give every listed vector its own polygonal loop, with at least three edges, in a bouquet with a common base vertex. Distinct occurrences, even of the same vector, have different loops. For entry time $b$ at anchor $A_j$, insert this loop at $A_j+(b,0)$. A marker uses entry time zero. Include the base vertex at $(0,0)$, below every such entry. Before reaching the full region only a single basis or part of one basis can be present. The resulting $H_1$ embeds in $E$ by the labels of the loops.
+
+The full region is generated by the fixed grades $A_j+(8,0)$. Indeed when two anchors are active the leftmost one has first coordinate increment at least $10$. There insert every remaining loop, $r$ additional standard loops giving the chosen basis of $E$, and one disk relation for each listed vector $v$. The homology relation identifies its private loop $l_v$ with the specified linear combination of the standard loops. Over a prime field of positive characteristic lift the coordinates to integers. Over the rationals clear denominators, using a relation
+\[
+ c_v l_v-\sum_j c_{vj}l_j^{\rm std},\qquad
+ c_v\ne0\text{ in }K,\qquad c_{vj}/c_v=v_j.
+\]
+Use the corresponding edge word as attaching path. This construction takes place over the prime field before scalar extension. All relations are independent by their private pivots. The cellular boundary is therefore injective on degree two, and the quotient in degree one is $E$ with exactly the desired inclusions. The spaces are connected whenever nonempty.
+
+For a simplicial implementation write an attaching word as successive oriented edges $u_j u_{j+1}$ with cyclic indices. Add distinct private vertices $z_j$ and the triangles
+\[
+ \{u_j,u_{j+1},z_j\},\qquad \{z_j,u_{j+1},z_{j+1}\}.
+\]
+Cone the cycle of the $z_j$ to a new private vertex. This is a triangulated collar and disk with the prescribed identifications only on the attaching cycle. Each $z_j$ meets the old graph at the two distinct endpoints of its own edge. Repeated edges of the word introduce no other identifications. All the new simplices enter on the full region.
+
+It remains to realize a union of entrance upsets by single vertex grades. Let $K_*$ be this fixed terminal simplicial complex. For each nonempty simplex $\tau$, make one vertex for every listed entrance grade of $\tau$, retaining redundant entries. The list has fixed length as $x$ varies. Join two distinct vertices whenever their underlying simplices are comparable by inclusion, allowing equality. At any grade the projection from the active clique complex to the barycentric subdivision of the original active subcomplex is simplicial. It is a homotopy equivalence. Choose one active copy of every active simplex for a section. Its composite with the projection is contiguous to the identity because the union of both images of any clique is still a clique. The projections commute with every filtration inclusion, giving natural homology isomorphisms without a coherent choice of sections.
+
+The moving vertex grades are of the form $A(i)+(b_j(x_i+1),0)$, hence vary by at most $\|x-y\|_\infty$. Grade-wise inclusions prove the same bound on the interleaving distance and Theorem~\ref{th:grid} gives the reverse inequality. Over $\F_2$ each disk needs $O(r)$ edges in its word, there are $O(dm+\ell n)$ listed vectors with $m=n+1$, and each simplex has $O(H)$ listed entrance grades. This bounds the number of vertices as claimed.
+\end{proof}
+
+\begin{remark}\label{rem:grades}
+Moving every vertex grade by at most $\delta$ gives $\delta$-interleavings by inclusions. Conversely every displacement $x\mapsto x+e$ staying in the cube with $\|e\|_\infty\le\delta$ is realized by such a grade change. Away from the grid, a change of order in~\eqref{eq:times} can alter even ordinary dimensions. We claim equality of the coarse invariants only for the unperturbed grid family.
+\end{remark}
+
+\begin{theorem}[Finite Euclidean clouds]\label{th:cloud}
+There are point clouds $P_x$ in a common Euclidean space and one fixed distance threshold $D_*$ with the following property. For an arbitrary finite nonempty cloud $P$, take the Vietoris--Rips complex at edge threshold $D_*$ of the points satisfying the two cuts $z_1\le u_1$, $z_2\le u_2$ in the first two spatial coordinates. Denote the resulting degree-one module by $Y(P)$. Then
+\begin{align*}
+ Y(P_x)&\simeq X_x,\\
+ d_{\mathrm H}(P_x,P_y)&=\dI(Y(P_x),Y(P_y))=\|x-y\|_\infty,\\
+ \dI(Y(P_x),Y(P))&\le d_{\mathrm H}(P_x,P)
+                    \quad\text{if } d_{\mathrm H}(P_x,P)\le1.
+\end{align*}
+Here $d_{\mathrm H}$ is ambient Euclidean Hausdorff distance. The grid clouds and the threshold can be rational. The last bound allows both adding and deleting points within the stated tolerance.
+\end{theorem}
+\begin{proof}
+We use shared and private coordinates as in the rational distance construction of~\cite[Section 4]{R1cloud}. Here the extra coordinates preserve a fixed graph under displacement of the first two coordinates. Write $N$ for the number of vertices of the fixed graph of Theorem~\ref{th:topology} and let $B$ be a common positive integer bound on the absolute values of both grades. Use $S=16N(B+1)$. Make one coordinate for each edge and $N-\deg(v)$ private coordinates for each vertex $v$. Let $b_v$ have entry $S$ on the incident edges and on its private coordinates, and zero elsewhere. Take
+\[
+ P_x=\{(a_x(v),b_v):v\text{ a vertex}\}.
+\]
+The auxiliary vector has squared norm $NS^2$. Two distinct ones have inner product $S^2$ on edges and zero on nonedges. Thus an edge has length at most $U=\sqrt{2(N-1)S^2+8B^2}$, and a nonedge length at least $V=\sqrt{2N}S$. We have
+\[
+ V-U=\frac{2S^2-8B^2}{V+U}>4.
+\]
+Take any rational $D_*$ between $U+2$ and $V-2$. This recovers the graph at the fixed threshold. Points of different vertices are more than four units apart even in different clouds of the family. At a given vertex only the first coordinate can move, by at most two. Thus corresponding vertices are nearest and Theorem~\ref{th:topology} gives the claimed Hausdorff equality.
+
+Let $h=d_{\mathrm H}(P_x,P)\le1$. Each point of $P$ is within $h$ of a unique point of $P_x$. Every point of $P_x$ has a nonempty group of such points. Each group is a clique, and groups are completely joined or completely unjoined according to the original edge, by the strict margins about $D_*$. Projection to the original vertices and a choice of one representative per group define simplicial maps between the cut complexes in both directions at delay $h$. They commute with the cut inclusions. At delay $2h$ one composite is the inclusion. The other is contiguous to it because adding the selected representatives of a clique preserves the clique and all added vertices have entered by that delay. Taking homology gives the two return identities.
+\end{proof}
+
+The clouds use at most $N^2+2$ ambient coordinates. There is no bound independent of $N$ on the dimension in this argument. The two filtration parameters are spatial cuts at a fixed Rips threshold. Both changes to the threshold itself and point clouds taken up to rigid motion would require separate models.
+
+\section{Observation model}\label{sec:model}
+
+Return to $\rho=2^{-p}$ and $n=2/\rho$. Any fixed $\ell\ge2$ is allowed in Theorem~\ref{th:main}. The case $\ell=2$ already works over $\F_2$ in its parameter range. The estimates are uniform in all choices of the construction satisfying Theorem~\ref{th:grid}.
+
+Draw independent pairs
+\[
+ g_t\sim N(0,I_d),\qquad \xi_t\sim N(0,1).
+\]
+At index $t$ the analogue scalar and the transmitted pair are
+\begin{equation}\label{eq:model}
+ Y_t=\langle g_t,\theta(N_t)\rangle+\sigma\xi_t,
+ \qquad (\widetilde g_t,\widetilde Y_t)
+       =(\qop_\alpha(g_t),\qop_\beta(Y_t)).
+\end{equation}
+Here the standard meshes are
+\[
+ \alpha_*=2^{-20-\lceil(\log_2 d)/2\rceil}\rho,\qquad
+ \beta_*=2^{-20}\rho,\qquad (\alpha,\beta)=(\alpha_*,\beta_*).
+\] The operation $\qop_h$ rounds each scalar to a nearest multiple of $h$, breaking ties symmetrically, then uses a separate overflow symbol for rounded magnitudes exceeding $\rho^{-4}$. Every transmitted scalar uses $O(p)$ bits. The contraction is formed before rounding. In particular no rounded coefficient is used in forming $Y_t$. On all permissible inputs~\eqref{eq:integral} expresses its signal as a known offset and a linear combination of rank integrals.
+
+The grid, graph with its family of possible assignments, tolerances, meshes and scalar noise level are known. One sample means one such pair. It charges neither a separate sample for every rank evaluation inside the sensor nor computation of the integrals from an explicit filtration. On constructible inputs the latter are finite sums over changes of the participating grades. The experiment gives the learner no list of vertices with their unknown grades, no separate integrals and no freedom to design the rows.
+
+The learner reads the pairs once in order and uses at most $2^M$ states at each index. Transitions, stopping and output may use a data-independent shared seed choosing the rules and fresh independent randomness. The initial state and shared seed are jointly independent of the unknown parameter and all rows and noises. All rules are Borel with a jointly measurable experiment. Stopping is allowed from index zero up to a prescribed finite horizon $T$. Conditional on the seed, the terminal output uses only the final state, stopping index and fresh randomness. Per-transition computation is unrestricted. An output may be any pointwise finite-dimensional module for which the success event and~\eqref{eq:decoder} are measurable. In particular finite descriptions on finite real grids with measurable data are permitted.
+
+The target is $X_x$, with $x\in\Gr^d$. A fixed input uses one $N$ independent of the rows and noises given $x$. Predictable inputs can depend on $x$, earlier observations and past randomness, with $(g_t,\xi_t)$ independent of all information available when $N_t$ is chosen. In both cases $\dI(N_t,X_x)\le\delta$. We require the guarantee for every admissible choice. With one fixed input the output of our upper bound is also within $\delta$ of the measured module. Conversely an estimate within $\rho/8$ of this fixed measured module is within $\rho/8+\delta<\rho/2$ of the grid target. Thus the same nearest-grid decoding lower bounds apply to that loss.
+
+\begin{lemma}[Decoding and capacity]\label{lem:capacity}
+If $\dI(\widehat X,X_x)\le \rho/8$, rounding $\theta(\widehat X)$ to the nearest grid point gives $x$. The output capacity bound in Theorem~\ref{th:main} follows.
+\end{lemma}
+\begin{proof}
+The first assertion follows from Theorem~\ref{th:grid}. Draw $x$ uniformly on the grid. Conditional on a shared seed, each index and terminal state has a prescribed distribution on decoded grid points. Its contribution to the average probability of exact decoding is at most $|\Gr|^{-d}$, by bounding every probability of reaching it by one. Sum over the $(T+1)2^M$ possibilities and average over the seed. This finite counting argument parallels the spherical cap estimate of~\cite[Lemma 2.9]{Replicas}.
+\end{proof}
+
+\section{Finite precision on a rational grid}\label{sec:lower}
+
+The smallest resolved spacing of the sensor may be far below the spacing of the grid. A continuum lower bound for constant success does not directly apply. We thicken each grid centre by a small ball and ask the learner to name the centre. The key is to use two controls on mass near affine planes. At large radii we propagate a bound on successful mass backwards. At small radii the number and size of the balls themselves control the mass. This permits a high moment even when the observation blocks must be short.
+
+\subsection{The projection input}
+
+We use the Gaussian difference identity of OpenAI~\cite[Lemma 3.3, p.~9]{MP}. Write $\gamma_m$ for the law of an $m$ by $d$ matrix $A$ of independent standard normals and $\varphi_s$ for the density of $N(0,s^2 I_m)$ for $s>0$. For $d,m\ge1$, $q\ge2$ and $v_1,\ldots,v_q\in\R^d$, set $V=[v_2-v_1,\ldots,v_q-v_1]$. Then
+\begin{equation}\label{eq:external}
+ \E_A\int_{\R^m}\prod_{i=1}^q\varphi_s(y-Av_i)\,\dd y
+ = (2\pi)^{-m(q-1)/2}
+ \det\big(V^{\mathsf T}V+s^2(I+\one\one^{\mathsf T})\big)^{-m/2}.
+\end{equation}
+The common first noise gives the rank-one term. For full column rank $V$ this is at most the expression with $s=0$. We also use the compact-test duality in~\cite[Lemma 3.5, p.~10]{MP}. Theorem 3.1 and the backward argument in Sections 4--5 of that paper use ball estimates at all radii. Below, the propagated estimate holds only above a cutoff. In particular one cannot simply assume that the same local bound continues down to the much smaller measurement scale.
+
+\subsection{A grid thickened by small balls}
+
+Fix $0<\omega\le1/4$ and take $d$ sufficiently large depending on $\omega$. Choose centres $x_j$ from all the grid points in $[1/4,1/2]^d$, with
+\[
+ P=(1+\lfloor 1/(4\rho)\rfloor)^d.
+\]
+Take $0<r_0\le\rho/8$, choose an index $J$ uniformly among the $P$ centres, and choose $S$ uniformly on the Euclidean ball $B(x_J,r_0)$. Write $\pi$ for the joint law of $(J,S)$. Put
+\begin{equation}\label{eq:exponents}
+ \kappa=\frac{\log(1/r_0)}{\log(1/\rho)},\quad
+ a=\omega d,\quad q=\lfloor a/4\rfloor,\quad
+ b=\max\{1,\lfloor a/(4\kappa)\rfloor\},\quad R_0=\rho^\omega.
+\end{equation}
+For the block estimate we impose
+\begin{equation}\label{eq:kappacond}
+ \kappa\le (1-2\omega)d.
+\end{equation}
+Thus $q$ is proportional to $d$, whereas the block length $b$ is proportional to $d/\kappa$ with constants depending on $\omega$.
+
+\begin{lemma}[Two scales for tubes]\label{lem:twoscales}
+Let $\mu$ be a measure on $\R^d$ bounded by the $S$-marginal of $\pi$ and supported on $B(z,R)$ with $R\ge R_0$. Suppose
+\[
+ \mu(B(v,t))\le Ht^a\quad(t\ge R_0,\ v\in\R^d),
+ \qquad H\ge H_0=\rho^{a/2}.
+\]
+For $1\le m\le b$ and every affine $j$-plane $L$ with $0\le j\le q-2$,
+\begin{equation}\label{eq:inverse}
+ \int\operatorname{dist}(s,L)^{-m}\,\dd\mu(s)
+    \le C_\omega^m H R^{a-m}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $U(t)$ for the mass within distance $t$ of $L$. For $t\ge\rho$, a ball of radius $2t$ meets at most $(Ct/\rho)^d$ centre balls by packing disjoint balls of radius $\rho/2$ at the centres. Since $P\ge(1/(4\rho))^d$, the prior mass there is at most $(Ct)^d$. When $2t<R_0$ this is bounded by $C^d H_0 t^a$ because
+\[
+ t^{d-a}\le \rho^{\omega(d-a)}\le \rho^{a/2}.
+\]
+For $2t\ge R_0$ use the hypothesis on $\mu$. A $t$-net in the orthogonal projection of $B(z,R)$ to $L$ needs at most $(3R/t)^j$ points for $t\le R$, by disjoint $j$-balls of radius $t/2$. Each point of the tube in $B(z,R)$ is within $2t$ of a net point. Hence
+\begin{equation}\label{eq:largescale}
+ U(t)\le HR^a\min\{1,C^d(t/R)^{a-j}\}
+ \qquad(\rho\le t\le R).
+\end{equation}
+Here $a-j\ge3a/4$. Choose $c_\omega>0$ so that $C^d(t/R)^{a-j}\le(t/R)^{a/2}$ when $t\le c_\omega R$. Integrating~\eqref{eq:largescale} against $m t^{-m-1}\,\dd t$ gives at most $C_\omega^m H R^{a-m}$, since $m\le a/4$. Splitting at the fixed fraction of $R$ keeps the cost exponential in $m$ even for $m\ll d$.
+
+For $0<t<\rho$, use the same net at spacing $\rho$. Each of its $O((3R/\rho)^j)$ balls of radius $2\rho$ meets at most $C^d$ centre balls. In a single centre ball the fraction within distance $t$ of $L$ is at most
+$2^{d/2}\min\{1,(t/r_0)^{d-j}\}$. Indeed split into parallel and perpendicular coordinates and compare the product of two unit balls to the ball of radius $\sqrt2$ in dimension $d$. It follows that
+\begin{equation}\label{eq:smallscale}
+ U(t)\le C^d\rho^d(R/\rho)^j
+                 \min\{1,(t/r_0)^{d-j}\}.
+\end{equation}
+The integral against $m t^{-m-1}\,\dd t$ up to $\rho$ is then at most $C^d\rho^d(R/\rho)^j r_0^{-m}$, as $d-j-m\ge d/2$. Divide by $HR^{a-m}$. Because $j+m<a$, $R\ge\rho^\omega$ and $H\ge\rho^{a/2}$, the quotient is at most
+\[
+ C^d\rho^{d-j-\kappa m-a/2+\omega(j-a+m)}
+ \le C^d\rho^{\omega d}\le 1.
+\]
+For the middle inequality use
+$\kappa m\le\max\{\kappa,a/4\}\le(1-2\omega)d$ and
+$j+a/2+\omega a\le a$.
+The final inequality holds in sufficiently large dimension because $\rho\le d^{-2}$. Adding the integral from $R$ to infinity with $U(t)\le HR^a$ proves~\eqref{eq:inverse} by the layer-cake formula.
+\end{proof}
+
+\begin{lemma}[Decoding the centre]\label{lem:small}
+Under~\eqref{eq:kappacond} a learner with the conventions of Section~\ref{sec:model} observing exact fresh pairs $(g,\langle g,S\rangle)$ has probability of naming $J$ at most
+\begin{equation}\label{eq:thick}
+ \rho^{a/4}\exp\left(C_\omega\left\lceil T/b\right\rceil
+       \left(b\log(ed/b)+M/d\right)\right).
+\end{equation}
+For $T<d$ a further upper bound valid for all $\kappa$ and unlimited storage is
+\begin{equation}\label{eq:full}
+ \frac{1}{P}\left(\frac{C d}{r_0}\right)^T.
+\end{equation}
+\end{lemma}
+\begin{proof}
+We first derive a density bound for any $\mu$ in Lemma~\ref{lem:twoscales}. Let $\lambda_m(\dd A,\dd y)=\gamma_m(\dd A)\,\dd y$. The image of $\gamma_m\otimes\mu$ under $(A,v)\mapsto(A,Av)$ has an $L^q(\lambda_m)$ density $f$ satisfying
+\begin{equation}\label{eq:density}
+ \|f\|_q\le C_\omega^m H R^{a-m(1-1/q)}.
+\end{equation}
+Indeed expand the $q$th moment of $\int\varphi_s(y-Av)\,\dd\mu(v)$ by Tonelli. By~\eqref{eq:external} it is bounded by the integral of $\det(V^{\mathsf T}V)^{-m/2}$ against $\mu^{\otimes q}$. The prior has a Lebesgue density, so rank-deficient tuples are null. The determinant is the product, for $i=2,\ldots,q$, of squared distances from $v_i$ to the affine span of the preceding points. Integrate from $q$ down to $2$ using~\eqref{eq:inverse} at each step, then use $\mu(\R^d)\le HR^a$. This gives
+\[
+ HR^a\big(C_\omega^m H R^{a-m}\big)^{q-1}.
+\]
+As $s\downarrow0$ the smoothed measures converge on continuous compactly supported tests by bounded convergence. H\"older's inequality and~\cite[Lemma 3.5]{MP} yield~\eqref{eq:density}, since $\lambda_m$ is locally finite and sigma-finite and the image measure is finite. We can take the density to vanish off $\mathcal D=\{(A,y): y\in A B(z,R)\}$.
+
+Fix a rule seed. For any prescribed state and index define the continuation success $h(j,s)$ using fresh future rows and randomness, including at states unreachable in an actual run. Say it has coefficient $H$ if
+\[
+ \int_{\{s\in B(v,t)\}} h(j,s)\,\dd\pi(j,s)\le Ht^a
+ \qquad(v\in\R^d,\ t\ge R_0).
+\]
+At a terminal state and stopping index the output distribution is independent of $(J,S)$, so the left side is at most $1/P$. This is at most $H_0R_0^a$ because
+\[
+ 1/P\le (4\rho)^d\le\rho^{a/2+\omega a}.
+\]
+
+A block of $1\le m\le b$ rows entered at a prescribed state has as destinations either continuing states or stopped states with their within-block stopping indices. Include a possible immediate stop. There are at most $N=(m+2)2^M$ destinations. A Borel routing law $k_i(A,y)$ for these depends only on the block data from the prescribed state, with $\sum_i k_i\le1$. One may generate unused rows in advance when stopping early. By the output and freshness conventions the continuation at entry is
+\[
+ h(j,s)=\sum_i h_i(j,s)\int k_i(A,As)\,\dd\gamma_m(A)
+\]
+where $h_i$ is the suffix or terminal success probability at destination $i$.
+
+Assume all $h_i$ have coefficient $H\ge H_0$. For $R\ge R_0$ restrict each $h_i\pi$ to $s$ in $B(z,R)$ and project onto the $s$ coordinate. The measures satisfy Lemma~\ref{lem:twoscales} since $0\le h_i\le1$. Use~\eqref{eq:density} with common support $\mathcal D$. With $q'=q/(q-1)$, two applications of H\"older give
+\begin{align*}
+ \int_{\{s\in B(z,R)\}} h\,\dd\pi
+ &=\sum_i\int_{\mathcal D} f_i k_i\,\dd\lambda_m\\
+ &\le C_\omega^m HR^{a-m/q'} N^{1/q}
+       \left(\int_{\mathcal D}\sum_i k_i^{q'}\,\dd\lambda_m\right)^{1/q'}\\
+ &\le C_\omega^m HR^{a-m/q'}N^{1/q}\lambda_m(\mathcal D)^{1/q'}.
+\end{align*}
+Write $v_j$ for unit ball volume in dimension $j$. The image of a ball by a full row rank matrix has volume $v_mR^m\sqrt{\det(AA^{\mathsf T})}$. Bounding the determinant by the product of squared row lengths and using independence gives
+\[
+ \lambda_m(\mathcal D)\le v_m R^m d^{m/2}\le (CR\sqrt{d/m})^m.
+\]
+The volume estimate follows by integrating the Gaussian over a ball of radius $\sqrt m$. Thus the radius powers cancel apart from $R^a$. Since $q\ge a/8$ and $m\log(ed/m)\le b\log(ed/b)$, the coefficient is multiplied by at most
+$\exp(C_\omega(b\log(ed/b)+M/d))$.
+
+Iterate backwards, beginning with the terminal coefficient. Early stops have the original terminal bound. The ball $B(0,\sqrt d)$ contains the prior and $H_0(\sqrt d)^a=(d\rho)^{a/2}\le\rho^{a/4}$. Average over initialization and the independent seed. This proves~\eqref{eq:thick}.
+
+For~\eqref{eq:full}, conditional on all $T$ rows, the data are equivalent to the orthogonal projection of $S$ on their span, of dimension $T$ almost surely. Given $J$, its density is bounded by $(v_{d-T}/v_d)r_0^{-T}$ by slicing the ball. Each ratio $v_{k-1}/v_k$ is at most $C\sqrt k$ by integrating sections within $1/\sqrt k$ of the centre, using $v_0=1$. Every label has support in a ball of volume at most $(2\sqrt d)^T$. Summing over disjoint decoding regions and averaging proves~\eqref{eq:full}. Randomized decoding is a mixture of such rules.
+\end{proof}
+
+\subsection{Simulation of the transmitted pair}
+
+In this section a zero mesh transmits the corresponding scalar exactly. For a stronger lower bound we can always omit clipping. We first quantify the uncertainty left by a rounded row.
+
+\begin{lemma}[Density given a rounded row]\label{lem:rowdensity}
+Suppose $0<\alpha\le1/4$ and $\widetilde g$ is obtained by rounding $g$ at mesh $\alpha$ without clipping. Let $\|v\|_\infty\le1$ and $f_{\widetilde g}$ be the conditional density of $\langle g,v\rangle+\sigma\xi$. If at least $d/8$ indices satisfy both $|v_i|\ge1/8$ and $|\widetilde g_i|\le2$, then
+\[
+ \|f_{\widetilde g}\|_\infty\le C/(\alpha\sqrt d).
+\]
+If $|v_i|\ge1/8$ for every index, then
+$\E_{\widetilde g}\log\|f_{\widetilde g}\|_\infty\le-\log(\alpha\sqrt d)+C$.
+\end{lemma}
+\begin{proof}
+The raw coordinates are conditionally independent truncated Gaussians. At each indicated index the density of $(g_i-\widetilde g_i)v_i$ is bounded by $C/\alpha$ and is at least $c/\alpha$ on $[-\alpha/16,\alpha/16]$. This uses upper and lower bounds for the normal density in the rounding interval. Each such variable is a mixture with a common fixed positive probability of a uniform draw on that interval and a remaining density bounded by $C/\alpha$. Use independent mixture indicators. Except with probability $e^{-cd}$ at least $cd$ uniform terms are present. The sum of $k\ge2$ independent such terms has density bounded by $C/(\alpha\sqrt k)$ by Fourier inversion, using
+\[
+ \int_{\R}|\sin t/t|^k\,\dd t\le C/\sqrt k.
+\]
+Indeed on $|t|\le1$ use $\exp(-ct^2)$ for the absolute sinc function, on $1\le |t|\le2$ use a constant below one, and on the tail use $1/|t|$. For exceptional indicator choices a single bounded density suffices. Convolution with the other independent terms cannot increase a density supremum.
+
+If all coordinates of $v$ have magnitude at least $1/8$, the condition on their number holds except with probability $e^{-cd}$ by a binomial bound. For any rounded row, using only its first bin gives density at most $C\alpha^{-1}\exp(C\alpha|\widetilde g_1|)$ by the ratio of maximum and minimum normal densities there. The logarithm of this fallback bound loses only $O(1+\log d+\alpha|\widetilde g_1|)$ compared with the first bound. Cauchy--Schwarz on the exceptional rows proves the expectation claim.
+\end{proof}
+
+\begin{proposition}[Precision transfer]\label{prop:transfer}
+Fix $0<\omega\le1/4$. Allow $0\le\alpha\le1/4$, $\beta\ge0$ and the fixed perturbation range of Theorem~\ref{th:main}. Put
+\begin{equation}\label{eq:kappa}
+ \tau=\max\{\sigma,\beta,\sqrt d\,\alpha\},\quad
+ r_0=\min\{\rho/8,\max(\delta,\tau)\},\quad
+ \kappa=\frac{\log(1/r_0)}{\log(1/\rho)}.
+\end{equation}
+If $r_0>0$ and $\kappa\le (1-2\omega)d$, any successful learner needs
+\begin{equation}\label{eq:wide}
+ T\ \ge\ c_\omega\left(1+\frac{d}{\kappa}
+      +\frac{dp}{\log(e\kappa)+M\kappa/d^2}\right).
+\end{equation}
+For all $r_0>0$ we retain $T\ge c(1+d/\kappa)$. In particular for each fixed $B>0$, if $\max(\delta,\tau)\ge\rho^B$, the bound is $\Omega_B(L_M)$ for large $d$. This includes the standard noiseless digital experiment even when either the row or the response alone is upgraded to exact transmission.
+\end{proposition}
+
+\begin{proof}
+Under the prior of Lemma~\ref{lem:small} let $Z=x_J$ be the chosen centre and $S$ the perturbed signal in $B(Z,r_0)$. All entries are between $1/8$ and $7/8$. Simulate a learner on the raw pairs $(g,\langle g,S\rangle)$, then decode a centre by Lemma~\ref{lem:capacity} with a default for guesses outside the list.
+
+When $r_0\le\delta$, apply the specified rounding and noise directly to the signal $S$. This simulates a legitimate fixed input $X_S$ with vertex displacement at most $\delta$ from the target $X_Z$ of index $J$. The probability of naming $J$ is at least $2/3$.
+
+In the remaining case $r_0\le\tau$ and $\tau>0$. Compare two laws with the same $(J,S)$. Under the true law $\mathbb P$ use $X_Z$ without perturbation and transmit the prescribed pair. Under the simulated law $\mathbb Q$ form the pair with response $\langle g,S\rangle+\tau\xi$ and the same rounding rules. Conditional on $J,S$, we bound the relative entropy of a single transmitted pair under $\mathbb P$ from its law under $\mathbb Q$. Write $\mu=\langle g,Z\rangle$, $\nu=\langle g,S\rangle$, so that
+\[
+ \E_g(\mu-\nu)^2=\|Z-S\|^2\le\tau^2.
+\]
+When $\tau$ is attained by $\sigma$ or $\beta$, retain the exact row in the comparison. If $\tau=\sigma>0$, relative entropy between the two Gaussian labels is $(\mu-\nu)^2/(2\tau^2)$ before quantization. If $\tau=\beta\ge\sigma$, for every realized $y=\mu+\sigma\xi$, the rounding bin containing $y$ has length $\beta$ and every point in it has distance at most $\beta$ from $y$. Its probability under the second normal density with mean $\nu$ and deviation $\beta$ is at least
+\[
+ \frac{1}{\sqrt{2\pi}}
+ \exp\left(-\frac{(|\mu-\nu|+\sigma|\xi|+\beta)^2}{2\beta^2}\right).
+\]
+The expected negative logarithm bounds relative entropy from above since discrete entropy is nonnegative. Averaging gives a constant, also when $\sigma=0$.
+
+If $\tau=\sqrt d\,\alpha$, retain only the rounded row but give the comparison access to the analogue response. The expected logarithm of the conditional density under $\mathbb P$ is at most $-\log\tau+C$ by Lemma~\ref{lem:rowdensity} with $v=Z$. Under $\mathbb Q$, conditional on the rounded row, the response density is a mixture of normals of deviation $\tau$ and means $\langle g',S\rangle$, where $g'$ is an independent draw from the conditional raw row law in that bin. By Jensen's inequality its expected negative log density at a $\mathbb P$ response is at most
+\[
+ \log(\sqrt{2\pi}\tau)+
+ \frac{\E(\langle g,Z\rangle+\sigma\xi-\langle g',S\rangle)^2}{2\tau^2}
+ \le \log\tau+C.
+\]
+Indeed $\E\langle g,Z-S\rangle^2\le\tau^2$ and the differences $g_i-g'_i$ are independent across coordinates, centred and bounded by $\alpha$. This proves a uniform constant bound in all cases.
+
+Use independence of the full samples given $(J,S)$ and data processing through the learner. For the event $A$ of naming $J$, $\mathbb P(A)\ge2/3$, so the relative entropy inequality for its indicator gives
+\[
+ CT\ge \tfrac23\log(1/\mathbb Q(A))-\log 2.
+\]
+Hence in every case there is a learner on the exact pairs with success at least $\exp(-C(T+1))$. Its transitions use only the current exact pair, fresh randomness and the original states. Its output is computed solely at the allowed terminal state and index. All these operations are Borel.
+
+Since $\kappa\ge1$,~\eqref{eq:full} and $\log(Cd/r_0)\le C'\kappa p$ imply $T\ge c d/\kappa$ when $T<d$. The same is automatic for longer runs. Also $T\ge1$ by counting. Under~\eqref{eq:kappacond}, $b$ is comparable to $d/\kappa$ up to constants depending on $\omega$. Hence $\lceil T/b\rceil\le C_\omega T/b$. Comparing~\eqref{eq:thick} with the simulated success gives
+\[
+ dp\le C_\omega T\left(\log(e\kappa)+M\kappa/d^2\right).
+\]
+Finally $\max(\delta,\tau)\ge\rho^B$ implies $\kappa=O(1+B)$. This proves the proposition.
+\end{proof}
+
+\begin{remark}
+The length $b$ decreases as the effective precision increases. The moment $q$ stays proportional to $d$. Tying the moment to $b$ would charge $M/b$ per block instead of $O_\omega(M/d)$ and lose a factor of order $\kappa$ in the memory term. Section~\ref{sec:analogue} gives a consequence for the memory required at the fewest possible samples.
+\end{remark}
+
+\section{The cost of fresh perturbations}\label{sec:noise}
+
+A fixed displacement of the module changes the signal once. If the displacement is renewed, its inner product with the new Gaussian row can act like additional scalar noise. We need a lower bound even when the displacement is bounded coordinate by coordinate and chosen before the row. The following estimate supplies it.
+
+\begin{lemma}[Circular perturbations]\label{lem:circle}
+Put $m=\lfloor d/2\rfloor$. Form a random vector $E$ by taking $m$ independent coordinate pairs $\delta(\cos\phi_j,\sin\phi_j)$ with angles uniform on the circle, and a last zero if necessary. Independently take $g\sim N(0,I_d)$ and $\xi\sim N(0,1)$. Write
+\[
+ V=m\delta^2+\sigma^2>0,\qquad
+ Z=\langle g,E\rangle+\sigma\xi,\qquad
+ Q=N(0,I_d)\otimes N(0,V).
+\]
+For sufficiently large $d$ and every $u\in\R^d$,
+\begin{equation}\label{eq:circle}
+ \Dkl\big(\mathcal L(g,Z+\langle g,u\rangle)\,\|\,Q\big)
+ \le \frac{C}{d}+\frac{\|u\|^2}{2V}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Suppose first that $\sigma>0$. Write $f_g$ for the conditional density of $Z$ and $\varphi_V$ for the centred normal density of variance $V$. Squaring the mixture defining $f_g$ introduces independent copies $E,E'$ with a common row $g$. Conditional on the copies, generating the two labels with independent Gaussian noises and integrating over $g$ gives a bivariate normal with marginal variance $V$ and correlation
+\[
+ tC_m,\qquad t=m\delta^2/V,\qquad
+ C_m=\frac1m\sum_{j=1}^m \cos(\phi_j-\phi'_j).
+\]
+For correlation $a\in(-1,1)$ the joint density on the diagonal is
+\[
+ \frac{1}{2\pi V\sqrt{1-a^2}}\exp\!\left(-\frac{y^2}{V(1+a)}\right).
+\]
+Dividing by $\varphi_V(y)$ and integrating in $y$ gives $1/(1-a)$. The Gaussian densities with $\sigma>0$ are continuous, so their convolution gives this identity on the diagonal itself. Tonelli's theorem therefore yields
+\[
+ \E_g\int_{\R}\frac{f_g(y)^2}{\varphi_V(y)}\,\dd y
+   =\E\frac{1}{1-tC_m}=1+O(1/m).
+\]
+For the last estimate use $\E C_m=0$, $\E C_m^2=1/(2m)$ and
+\[
+ (1-tc)^{-1}=1+tc+t^2c^2/(1-tc).
+\]
+The remainder on $c\le1/2$ is bounded by $2c^2$. The event $C_m>1/2$ has probability at most $\exp(-cm)$ for a positive absolute $c$ by the exponential bound for sums of bounded independent variables. Moreover $\E(1-C_m)^{-2}\le C m^2$. To see this keep just the first five terms in $\sum_j(1-\cos(\phi_j-\phi'_j))$. Modulo $2\pi$ their angle differences are uniform on $[-\pi,\pi]^5$, and the inverse square of that partial sum is bounded by a constant times $\|v\|^{-4}$ there. This is integrable in dimension five. Cauchy--Schwarz now bounds the exceptional contribution.
+
+The left side of the mixture identity minus one is the chi-squared divergence from $Q$. It bounds relative entropy by $\log x\le x-1$. The extra shift contributes exactly $\E_g\langle g,u\rangle^2/(2V)$ by the Gaussian log density and $\E[Z\mid g]=0$. For $\sigma=0$ pass to the limit from positive noise. Both laws converge weakly and relative entropy is lower semicontinuous in the pair, for example from its supremum formula using bounded continuous test functions. This proves~\eqref{eq:circle}.
+\end{proof}
+
+\begin{proposition}[Noise lower bounds]\label{prop:noise}
+Even with exact transmissions and unbounded storage, predictable changes force
+\[
+ T\ge c\,\frac{\sigma^2+d\delta^2}{\rho^2}\log d.
+\]
+For a fixed input the same bound with $\delta$ replaced by zero holds.
+\end{proposition}
+\begin{proof}
+Except when both parameters vanish, draw a uniform index $J$ among $1,\ldots,d$ and take $x=\rho e_J$ with $e_J$ a coordinate vector. Use fresh independent perturbations $N_t=X_{x+E_t}$ from Lemma~\ref{lem:circle}. The indices stay in the continuous cube and the perturbations are induced by vertex displacements of at most $\delta$. A guarantee for every deterministic sequence also applies to this random sequence by averaging. Conditional on $J$ the unrounded pairs are independent. Their total mutual information with $J$ is bounded by their mean relative entropy from $Q^{\otimes T}$, hence by
+\[
+ T\left(\frac C d+\frac{\rho^2}{2V}\right)\le C'T\rho^2/V,
+\]
+where $V\le2d\rho^2$ in the stated range. To see the information bound, expand each log likelihood ratio through the mixture of the $d$ data laws and discard the nonnegative divergence of the mixture from the reference. Any output recovering $J$ with probability $2/3$ has conditional entropy of $J$ at most $\log 2+(\log d)/3$, by first recording the error indicator. Lemma~\ref{lem:capacity} ensures this recovery. Data processing gives the required bound. For fixed input, set each $E_t=0$.
+\end{proof}
+
+The use of two draws in Lemma~\ref{lem:circle} is related to equal-label comparisons in Gaussian regression~\cite{Replicas}. The random angles give a different use of paired coordinates from~\cite[Section 8]{MP}. They vary independently from row to row and create noise while keeping every grade change bounded. In particular a perturbation with independent unbounded Gaussian coordinates would not by itself justify the lower bound for bounded displacements.
+
+\section{A finite-state decoder at all the indicated memory budgets}\label{sec:upper}
+
+For a single fixed input let $u=\theta(N)$ and put $e_t=0$ and $\delta_*=0$. For predictable inputs let $u=x$, $e_t=\theta(N_t)-x$ and $\delta_*=\delta$. In both cases
+\begin{equation}\label{eq:residual}
+ Y_t=\langle g_t,u\rangle+\nu_t,\qquad
+ \nu_t=\langle g_t,e_t\rangle+\sigma\xi_t,\qquad
+ s^2=\rho^2+d\delta_*^2+\sigma^2.
+\end{equation}
+Here $u\in[-1,1]^d$, $\|u-x\|_\infty\le\delta$, and $\|e_t\|_\infty\le\delta_*$. Given the past and the choice of $e_t$, the variable $\nu_t$ is centred Gaussian with variance at most $s^2$, potentially correlated with $g_t$. In the fixed case all calculations can be made conditional on the fixed input.
+
+We prove this upper bound also if either transmission has a smaller mesh, including zero. Round internally once more at $\alpha_*,\beta_*$ if necessary, retaining coordinatewise sign symmetry. Write
+\[
+ a_g=2^{-19}\rho/\sqrt d,\qquad a_y=2^{-19}\rho,\qquad \gamma=\rho^{16}.
+\]
+The resulting absolute errors per scalar are at most $a_g,a_y$, and estimates kept in the state use mesh $\gamma$. Each row error coordinate is centred and independent of the others before clipping. Define
+\[
+ \zeta_t=\widetilde Y_t-\langle\widetilde g_t,u\rangle
+   =\nu_t+\langle g_t-\widetilde g_t,u\rangle+(\widetilde Y_t-Y_t).
+\]
+For the moment ignore overflows. Conditional on the past and $e_t$, the middle term has tail bounded by $2\exp(-v^2/(2d a_g^2))$ at magnitude $v$, by the exponential bound for sums of independent centred bounded variables. Together with the Gaussian tail of $\nu_t$ this gives, for an absolute $C$,
+\begin{equation}\label{eq:zetatail}
+ \E[\exp(\zeta_t^2/(Cs^2))\mid\text{past},e_t]\le 2.
+\end{equation}
+This follows by a union bound for the three terms and integration of the tail, without assuming independence of $\zeta_t$ and the row.
+
+The learner first gets an estimate to Euclidean error $O(s)$. A second set of fresh samples then supplies the necessary coordinate precision. For accounting we may analyse unsaturated rounding on both the rows and responses, aborting on any actual overflow. All horizons below are at most $Cdp$ since $s^2/\rho^2\le1+2d$ and $p\ge2\log_2 d$. With probability $1-o(1)$ every raw Gaussian scalar $g_{ti},\xi_t$ used has magnitude at most $\rho^{-1}$. This follows from the normal tail bound and a union bound, uniformly over these $p,d$. On that event every response has magnitude less than $\rho^{-4}$. If the inputs react to past data, one can extend the predictable rule arbitrarily within its tolerance after the first overflow. This gives the same comparison up to the first overflow.
+
+\begin{lemma}[Coarse estimate]\label{lem:coarse}
+For $M\ge C_0dp$ there is a learner with horizon at most $C L_M$ returning $z\in[-1,1]^d$ on the $\gamma$-lattice with
+\[
+ \Prb\{\|u-z\|\le C_3 s\}\ge 9/10.
+\]
+\end{lemma}
+
+\begin{proof}
+The letter $C$ denotes positive absolute constants which may increase. We give two implementations and then allocate the memory.
+
+\paragraph{Individual projections.}
+Start at zero. Given the current $z$, if $\|\widetilde g\|\ge\sqrt d/3$ form
+\[
+ z^+=z+\frac{\widetilde Y-\langle\widetilde g,z\rangle}{\|\widetilde g\|^2}\widetilde g.
+\]
+Otherwise keep $z^+=z$. Project onto the cube and round to the $\gamma$-lattice there. This is a rounded Kaczmarz step, related to the real-register benchmark in~\cite[Section 1.2]{MP} and the fixed-system method in~\cite{SV}.
+
+On acceptance write $v=\widetilde g/\|\widetilde g\|$. The exact identity
+\[
+ \|z^+-u\|^2=\|z-u\|^2-\langle v,z-u\rangle^2+
+ \frac{(\widetilde Y-\langle\widetilde g,u\rangle)^2}{\|\widetilde g\|^2}
+\]
+uses orthogonality, requiring no independence between the two terms on the right. The last numerator is $\zeta^2$ and has conditional expectation at most $Cs^2$ by~\eqref{eq:zetatail}. Signed permutation symmetry gives
+$\E[\one_{\rm accept}vv^{\mathsf T}]=(\Prb(\text{accept})/d)I_d$. Acceptance has probability at least $1/2$ for large $d$ by concentration of $\|g\|^2$ and $\|\widetilde g-g\|\le\sqrt d\,a_g$. Conditional on the past, the expected squared error is thus at most
+\[
+ (1-1/(2d))\|z-u\|^2+Cs^2/d
+\]
+before the final projection and rounding. Projection cannot increase the error. Rounding adds at most $\sqrt d\,\gamma$ in norm, so the squared bound is multiplied by at most $1+1/(8d)$ with an added $C d^2\gamma^2\le Cs^2/d$. Starting with error squared at most $d$, iteration for $\lceil Cdp\rceil$ steps and Markov's inequality prove the claim with room for overflow. The state uses $O(dp)$ bits.
+
+\paragraph{Compressed blocks.}
+Choose an integer $1\le k\le p$ with $p/k=O(d)$. Use
+\[
+ b=\lceil C_b d\rceil,\qquad h=2^{-k-C_h},\qquad
+ J=\lceil 2p/k\rceil
+\]
+where $C_b,C_h$ are sufficiently large absolute constants. Each of $J$ successive blocks has $b$ rows. The estimate $z$ is frozen within a block, with $z=0$ initially. Use deterministic radii
+\[
+ R_0=\sqrt d,\qquad R_j=2^{-k}R_{j-1}+C_R s.
+\]
+In block $j$ write $R=R_{j-1}$. Assume $\|u-z\|\le R$. The following storage is used for each row.
+\begin{enumerate}
+\item Round every entry of $\widetilde g$ to one of the neighbouring multiples of $h$, independently with probabilities giving its original value in expectation. Store the rounded row $\bar g$ by its index among lattice points of norm at most $3\sqrt d$. Abort on excess.
+\item Compute the residual $\widetilde Y-\langle\widetilde g,z\rangle$ using the incoming pair. Store it rounded to a multiple of $hR$, within the range $[-C_5\sqrt d\,R,C_5\sqrt d\,R]$, aborting on excess. Here $C_5$ is a sufficiently large absolute constant.
+\end{enumerate}
+Denote the stored matrix and residual by $\bar G,\bar w$. At the block end add the least-squares solution of $\bar Gv=\bar w$ to $z$, project to the cube and round to the $\gamma$-lattice. Abort on rank failure. An abort is one fixed failure state.
+
+Here are the estimates for a block with index set $I$, with $G$ the raw Gaussian matrix and $\widetilde G$ the digitally transmitted matrix. With conditional probability at least $1-Ce^{-cd}$ we have
+\begin{align}
+ &s_{\min}(G)\ge\sqrt b/2,\qquad
+  \max_{t\in I}\|g_t\|\le2\sqrt d,\qquad
+  \|\bar G-\widetilde G\|_{\op}\le C h\sqrt b,\label{eq:matrix}\\
+ &\|(\zeta_t)_{t\in I}\|\le C\sqrt b\,s,\qquad
+  \max_{t\in I}|\zeta_t|\le C\sqrt d\,s.\label{eq:noises}
+\end{align}
+For completeness, on a $1/8$-net of the unit sphere in dimension $d$ each $\|Gv\|/\sqrt b$ lies in $[3/4,5/4]$ except with probability $2e^{-cb}$ per net point by the chi-squared exponential bound. A maximal separated set has size at most $17^d$ by disjoint balls. The operator norm is at most $(5/4)\sqrt b/(1-1/8)$ on the net event, giving the stated least singular value by approximation. The same chi-squared bound applies to row norms. Conditional on the transmitted rows the rounding errors are independent, centred and bounded by $h$. A fixed bilinear form between unit vectors has tail at level $u$ bounded by $2\exp(-u^2/(2h^2))$ by the exponential inequality for bounded sums. Nets of mesh $1/4$ of sizes at most $9^b,9^d$ and a factor of two for approximation prove the last bound in~\eqref{eq:matrix}. The rounding coins can be generated freshly and independently of the external stream. The Gaussian covariate rows remain independent of all such coins also for predictable changes to the modules. Finally iterate~\eqref{eq:zetatail}, use Markov's inequality for the sum and use the single-variable tail for the maximum to get~\eqref{eq:noises}.
+
+Since $\|\widetilde G-G\|_{\op}\le\sqrt{bd}\,a_g$, these estimates give $s_{\min}(\bar G)\ge\sqrt b/4$ upon taking $C_h$ large. The storage bounds hold because $R\ge s$, $\|\widetilde g\|\le 2\sqrt d+\sqrt d\,a_g$ and the residual equals $\langle\widetilde g,u-z\rangle+\zeta$. In norm,
+\[
+ \|\bar w-\bar G(u-z)\|
+     \le C\sqrt b(s+hR).
+\]
+Multiplying by the least-squares left inverse and then projecting and rounding gives error at most
+\[
+ C(s+hR)+\sqrt d\,\gamma\le C_Rs+2^{-k}R.
+\]
+Choose $C_h$ before $C_R$ to make the last inequality hold uniformly. By induction and $J=O(d)$ the good events hold throughout with probability $1-o(1)$. The final radius obeys $R_J\le\sqrt d\,2^{-2p}+2C_Rs$.
+
+To count states, cubes of side $h$ centred on the possible row values are disjoint up to their boundaries and lie in a ball of radius $4\sqrt d$. This ball has volume at most $C^d$ by integrating $\exp(-\|v\|^2/2)$ over it. Thus each row needs $O(d(1+k))$ bits, even for $k$ much smaller than $\log d$. Each residual needs $O(k+\log d)$ bits. The radii and block schedule are part of the index-dependent rules. The state count over all $b$ rows and the frozen estimate costs at most
+\begin{equation}\label{eq:storage}
+ C_4(dp+d^2 k)
+\end{equation}
+bits. This uses finite indexing of lattice points and unrestricted transitions, with no storage of hidden exact rows.
+
+\paragraph{Allocation.}
+Take $C_0$ large enough to cover the single-step state, subsequent refinement and at least $2C_4dp$ bits. For $M<4C_4d^2$ use individual projections, since then $dp=O(L_M)$. Otherwise take
+\[
+ k=\min\{p,\lfloor M/(2C_4d^2)\rfloor\}.
+\]
+This makes~\eqref{eq:storage} at most $M$, ensures $p/k=O(d)$ and gives $bJ=O(L_M)$. This proves the lemma.
+\end{proof}
+
+\begin{lemma}[Coordinate refinement]\label{lem:refine}
+With $z$ as in Lemma~\ref{lem:coarse}, a further $\lceil C(s/\rho)^2\log d\rceil$ rows suffice for exact grid recovery with probability at least $2/3$. This step uses $O(dp)$ bits.
+\end{lemma}
+\begin{proof}
+Freeze $z$ and form
+\begin{equation}\label{eq:refine}
+ \widehat u_i=z_i+\frac1N\sum_{t=1}^N
+ \widetilde g_{ti}\big(\widetilde Y_t-\langle\widetilde g_t,z\rangle\big)
+\end{equation}
+on the new rows. Conditional on the coarse success and the history up to the current choice of $e_t$, the unrounded summand
+\[
+ W_{ti}=g_{ti}\big(\langle g_t,u-z+e_t\rangle+\sigma\xi_t\big)
+\]
+has conditional mean $u_i-z_i+e_{ti}$. Its factors are centred Gaussian with standard deviations $1$ and at most $Cs$. For integer $j\ge2$ the conditional $j$th absolute moment of its centred version is at most $j!(Cs)^j$ by Cauchy--Schwarz and the even normal moments. Expanding the exponential thus gives a conditional moment generating function bounded by $\exp(C\lambda^2s^2)$ for $|\lambda|\le c/s$. Iterating and optimizing yields
+\[
+ \Prb\left\{\left|\frac1N\sum_t
+   (W_{ti}-(u_i-z_i+e_{ti}))\right|>\rho/32\right\}
+     \le 2\exp(-cN\rho^2/s^2)
+\]
+under the successful initial history. A union bound gives simultaneous success with probability at least $0.98$ for sufficiently large $C$.
+
+With probability at least $0.98$ also $N^{-1}\sum_t |g_{ti}|\le2$ for all $i$, by the chi-squared bound and Cauchy--Schwarz. Use also $N^{-1}\sum_t g_{ti}^2\le4$ on the same chi-squared event. The digital residual differs from the raw residual $V_t=Y_t-\langle g_t,z\rangle$ by at most $a_y+|\langle\widetilde g_t-g_t,z\rangle|$. The second term has conditional second moment at most $d a_g^2$ since the frozen $z$ lies in the cube. Also $\E[V_t^2\mid\text{past},e_t]\le C s^2$. By Markov's inequality the root mean squares of these two random terms over the $N$ rows are at most $10\sqrt d\,a_g$ and $C' s$ except with probability $0.02$. They are common to all coordinates. By Cauchy--Schwarz the change in each average is at most
+\[
+ (2+a_g)(a_y+10\sqrt d\,a_g)+C'a_gs<\rho/64
+\]
+for large $d$. The average bias from the $e_t$ is at most $\delta_*$ in sup norm and $\|u-x\|_\infty\le\delta$. Thus $\|\widehat u-x\|_\infty<\rho/4$ on the combined events. Round each estimate to the nearest grid value.
+
+All terms in the digital sum are dyadic with $O(p)$ fractional bits. Their magnitudes and $N$ have $O(p)$ bits before the binary point by the clipping bound and $s^2/\rho^2\le1+2d$. Integer accumulators and the frozen estimate need $O(dp)$ bits. The success probabilities, including the coarse estimate, give the claim.
+\end{proof}
+
+The upper bounds in Lemma~\ref{lem:coarse} and Lemma~\ref{lem:refine}, together with the obstruction in Lemma~\ref{lem:capacity}, Proposition~\ref{prop:transfer} and Proposition~\ref{prop:noise}, prove Theorem~\ref{th:main}. Maxima and sums of the stated nonnegative terms differ by absolute factors.
+
+\section{If the perturbation can use the row}\label{sec:adaptive}
+
+Now let $N_t$ be chosen after the current raw $g_t$ is known, still with $\dI(N_t,X_x)\le\delta$. The sensor readings are~\eqref{eq:model}. The row distribution remains fixed. All randomness of the Gaussian pairs is independent across indices. Denote the least sufficient horizon by $T_{\rm row}$ and put
+\[
+ a=\delta/\rho,\qquad z=d a^2.
+\]
+
+\begin{theorem}[Dependence on when the row is seen]\label{th:adaptive}
+Under the numerical assumptions of Theorem~\ref{th:main}, with the absolute memory constant increased if necessary,
+\begin{equation}\label{eq:adapt}
+ c\exp(c d\log(1+z))
+ \le T_{\rm row}\le
+ C d^3(p+1)\log(d(p+1))\exp(C d\log(1+z)).
+\end{equation}
+When $z\ge1$ the sharper conclusion is
+\begin{equation}\label{eq:sharpadapt}
+ \frac{d-1}{2}\log z-Cd
+ \ \le\ \log T_{\rm row}\
+ \le\ \frac{d-1}{2}\log z+Cd+C\log(d(p+1)).
+\end{equation}
+The lower bounds apply even with exact real transmission, unlimited memory and perturbations confined to vertex grades. The upper bounds allow arbitrary interleaving perturbations and use $O(dp)$ bits.
+\end{theorem}
+
+\begin{proof}
+\textit{Lower bound.}
+Compare the two grid points $x=0$ and $x'=\rho e_1$. For a given $g$ the permissible scalar signals at each centre include the entire interval of radius $\delta\|g\|_1$ about its unperturbed label. Indeed, by Remark~\ref{rem:grades} we can add a multiple of $(\operatorname{sign}(g_j))_j$ to either centre, with multiplier of absolute value at most $\delta$. Both boxes stay inside the cube. Choose both labels equal to their midpoint whenever
+\[
+ \rho |g_1|\le 2\delta\|g\|_1.
+\]
+This is a measurable row-dependent choice. Couple the two experiments with the same noise, rows and learner coins. Their transcripts agree unless some row violates this inequality. The two success events for a common output are disjoint. It follows that
+\begin{equation}\label{eq:rare}
+ T_{\rm row}\Prb\{|g_1|>2a\|g\|_1\}\ge 1/3.
+\end{equation}
+
+Put $m=d-1$. The sum of the last $m$ absolute coordinates is at least $cm$ except with probability $e^{-cm}$, for instance by counting those exceeding $1/2$. A Gaussian tail then bounds the probability in~\eqref{eq:rare} by $C\exp(-c\min\{d,d^2a^2\})$. For $a>0$ an additional estimate comes from conditioning on $g_1$. The remaining vector must belong to the $\ell_1$ ball of radius $|g_1|/(2a)$. Its volume, by splitting into orthants, gives
+\[
+ \Prb\{|g_1|>2a\|g\|_1\}
+ \le (2\pi)^{-m/2}\frac{\E|g_1|^m}{a^m m!}
+ \le (C/\sqrt z)^m.
+\]
+The last step uses $\E|g_1|^m\le(C\sqrt m)^m$ and $m!\ge(m/e)^m$. The first estimate suffices on every bounded interval of $z$. Using the second above a large absolute constant gives both lower bounds.
+
+\paragraph{Selecting rows.}
+For coordinate $i$ define
+\[
+ K=\max\{1,\min\{1024 a d,\sqrt d\}\},\qquad
+ D=\min\{2,K/(256 a d)\}
+\]
+with $D=2$ at $a=0$. Retain rows with no row overflow satisfying
+\begin{equation}\label{eq:select}
+ K\le\widetilde g_i\le2K,\qquad
+ \sum_{j\ne i}|\widetilde g_j|\le Dd.
+\end{equation}
+Call the retention probability $\pi$. The first coordinate condition has probability at least $c e^{-CK^2}$, by integrating on $[5K/4,7K/4]$. If $K$ is below $\sqrt d$, then $D=2$ and the second condition including no overflow on the other coordinates has probability bounded below by an absolute constant. Use Markov's inequality on the sum of their absolute values, or its exponential tail. When $K=\sqrt d$, requiring $|g_j|\le D/2$ for $j\ne i$ has probability at least $(cD)^{d-1}$. Rounding does not spoil the condition since $D\ge c/\sqrt d$. These bounds imply
+\begin{equation}\label{eq:piselect}
+ \pi^{-1}\le C\exp(Cd\log(1+z)),\qquad
+ \pi^{-1}\le e^{Cd} z^{(d-1)/2}\quad(z\ge1).
+\end{equation}
+For the first estimate in the capped case use $z\ge1024^{-2}$. In the uncapped case $K^2\le 1+1024^2dz$ and $z\le1024^{-2}$.
+
+For every selected row, with $u_t=\theta(N_t)$, the deterministic error satisfies
+\begin{align}
+ \frac{|\widetilde Y_t-\langle g_t,x\rangle-\sigma\xi_t|}
+ {\widetilde g_{ti}}
+ &\le \delta\left(1+\frac{Dd+d\alpha}{K}\right)
+       +\frac{\beta}{K}
+ <\rho/100.\label{eq:adaptbias}
+\end{align}
+We use unsaturated response rounding in this inequality and address clipping below. The crucial bound is $\delta Dd/K\le\rho/256$. No independence between the perturbation and the row is used here.
+
+\paragraph{Refinement on selected rows.}
+Start with $w=0$ and use stages $j=0,\ldots,p+2$ with desired initial error $R_j=2^{-j}$ in sup norm. Freeze $w$ during the stage. For each coordinate use a separate fresh segment of rows, retaining the first
+\[
+ N=\lceil C d^2\log(d(p+1))\rceil
+\]
+satisfying~\eqref{eq:select}. Add to $w_i$ the average of
+\[
+ \frac{\widetilde Y_t-\langle\widetilde g_t,w\rangle}
+      {\widetilde g_{ti}}.
+\]
+Round these ratios to the $\gamma$-lattice before summation. After all coordinates are updated project to the cube and round to that lattice again.
+
+Take a deterministic segment length at least $4N/\pi$ and at most $C N/\pi$, using the nonuniform index convention. A binomial tail bounds the probability of too few selected rows by $e^{-cN}$. One can analyse the first $N$ successes in an infinite continuation of each fresh segment and charge this failure separately. Conditional on the initial history, the selected rows are independent draws from the row law conditioned on~\eqref{eq:select}. The noises at their indices remain independent standard normals. The selection ignores the responses.
+
+Suppose $\|x-w\|_\infty\le R_j$. In each ratio the intended term is $x_i-w_i$. The remaining term from the other coordinates, including row rounding,
+\[
+ \frac{\sum_{k\ne i}\big(\widetilde g_{tk}(x_k-w_k)+(g_{tk}-\widetilde g_{tk})x_k\big)}
+      {\widetilde g_{ti}},
+\]
+has conditional mean zero by sign symmetry and absolute value at most $2dR_j+d\alpha\le3dR_j$. The bound for independent bounded averages gives an error at most $R_j/8$ except with probability $2e^{-cN/d^2}$. The Gaussian average has standard deviation at most $\sqrt d\,\rho/\sqrt N$ conditional on the rows, and magnitude at most $\rho/100$ except with probability $2e^{-cN/d}$. On these events~\eqref{eq:adaptbias}, including the axis error at most $\alpha/K$ and the two arithmetic roundings with total error at most $2\gamma$, gives a new error at most $R_j/8+\rho/20\le R_j/2$ since $R_j\ge\rho/4$.
+
+On the selected rows the raw row norm in $\ell_1$ is bounded by $2K+Dd+d\alpha=O(d)$. The probability of response clipping among the at most $d(p+3)N$ used rows is negligible by a Gaussian tail at $|\xi_t|=\rho^{-1}$. Overflow on discarded responses can be ignored. With $C$ large a union bound over all coordinates and stages gives probability at least $2/3$ of error at most $\rho/8$, hence exact recovery by rounding. Two vectors, a count up to $N$ and a dyadic sum of the rounded ratios fit in $O(dp)$ bits. The current index determines the segment. Multiplying its length by $d(p+3)$ and applying~\eqref{eq:piselect} proves both upper bounds.
+\end{proof}
+
+\begin{corollary}\label{cor:threshold}
+For polynomially bounded $p$ under the same hypotheses, the least horizon is polynomial in $d$ if and only if $a=O(\sqrt{\log d}/d)$. For $a=\omega(\sqrt{\log d}/d)$ it grows superpolynomially. For every fixed $0<a\le1/1024$,
+\[
+ \log T_{\rm row}=\tfrac12d\log d+O_a(d).
+\]
+\end{corollary}
+\begin{proof}
+Polynomial growth is equivalent by~\eqref{eq:adapt} to $d\log(1+d a^2)=O(\log d)$, giving the threshold. Use~\eqref{eq:sharpadapt} for the last assertion.
+\end{proof}
+
+\begin{example}[One grade tolerance, three sample orders]
+Let $p=\lceil 2\log_2 d\rceil$, $\delta=\rho/1024$, $\sigma=0$ and use the standard digital instrument. For memory $M=C d^2p$ with a sufficiently large absolute $C$, the three timings give
+\[
+\begin{array}{ll}
+ \Theta(d) &\text{one fixed perturbation},\\
+ \Theta(d\log d) &\text{new perturbations before the rows},\\
+ \exp\big(\tfrac12 d\log d+O(d)\big)&\text{new perturbations after the rows}.
+\end{array}
+\]
+Even in the first case reducing storage to $d^2$ bits changes the order to $d\log d$. This separation holds on a family of graphs of polynomial size in $d$ when $\ell=2$ over $\F_2$.
+\end{example}
+
+\section{Exact arithmetic and the precision of a short stream}\label{sec:analogue}
+
+In this section the row and response may be exact ($\alpha=0$ or $\beta=0$, respectively) or rounded with arbitrary positive meshes $\alpha\le 1/4$ and $\beta>0$, without clipping. The contraction is still formed with the raw row. The input is fixed across the stream. Write $P_*=|\Gr|^d$ for the number of grid modules.
+
+\begin{proposition}[Exact collapse and its failure]\label{prop:collapse}The following three regimes distinguish exact and perturbed recovery.
+\begin{enumerate}[label=(\roman*)]
+\item With $\sigma=\delta=\alpha=\beta=0$, one row and $\lceil\log_2 P_*\rceil$ bits suffice for exact reconstruction. The same separation by one row holds almost surely on any given countable set of distinct score vectors.
+\item With exact transmissions, $\sigma=0$ and
+any fixed $B>1$ with $\rho^B\le\delta\le\rho/1024$, the optimal horizon is of order $L_M$ with constants depending on $B$ for $M\ge C_0dp$. This already holds for fixed perturbations of the vertex grades.
+\item With $\sigma=\delta=\alpha=\beta=0$ and $x$ now ranging over the entire continuous cube, the analogous $L_M$ bound holds for approximation to $\rho/8$ in interleaving distance.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Any given difference of two distinct vectors is orthogonal to a Gaussian row with probability zero. The union of the exceptional hyperplanes over a countable family is null. In the finite case a Borel transition tests all candidates and stores the unique matching index, using a default on ties or failure. Countable separation alone asserts no finite-memory guarantee for an unbounded index. This elementary case also fits the almost-everywhere exact linear decoding theorem of Alberti et al.~\cite[Theorem II.1]{LAC}. A countable support is a countable union of singleton sets and has lower modified Minkowski dimension zero.
+
+For (ii) use the fixed-exponent consequence of Proposition~\ref{prop:transfer}. For (iii) one may use the spherical bound directly. Take $S$ uniform on $\Sph^{d-1}$ and $x=S/2$, simulate the observations from $(g,\langle g,S\rangle)$ and normalize $2\theta(\widehat X)$ with a default at zero. On success its angular error is at most $\sqrt d\,\rho$, since an estimate within Euclidean distance $v<1$ of a unit vector has angular error at most $\arcsin v$ by the distance to its ray. For large $d$, $\sqrt d\,\rho\le1/10$ and $\log(1/(\sqrt d\,\rho))\ge 3p(\log 2)/4$. The arbitrary-memory bound of~\cite[Corollary 2.5]{Projection} therefore gives $T\ge cdp/(1+M/d^2)$. The reflection estimate of~\cite[Lemma 6.1]{MP} gives $T>d/4$. More explicitly, when $M=o(d^2)$, \cite[Theorem 1.2]{Subsphere} gives $T\ge 2^{-16}d(p-\tfrac12\log_2 d)$ in all sufficiently large dimensions. These applications use the uniform spherical prior and success $2/3$ with the original stopping and output conventions. None is a direct assertion for the discrete prior.
+
+The upper bounds follow from the decoder of Section~\ref{sec:upper} by rounding the transmissions internally. In (iii) return $X_{\widehat u}$ after projection of the estimate in~\eqref{eq:refine} to the cube, omitting final grid rounding. With $\sigma=\delta=0$ its error is less than $\rho/8$ by that proof.
+\end{proof}
+
+\paragraph{A restriction that restores one-observation recovery.}
+The fixed-displacement lower bound in Proposition~\ref{prop:collapse}(ii) allows genuinely real coordinates. Suppose instead that every possible measured score vector belongs to one known countable set. Finite rational clouds in a fixed ambient dimension satisfy this condition, even with varying cardinalities. With exact row and response and $\sigma=0$, the single exceptional null set in (i) excludes collisions simultaneously for \emph{all} these scores. One transition can therefore recover the score by a Borel lookup and store only the rounded grid index, using $O(dp)$ bits. This still works if the adversary chooses a score in that set after seeing the row, provided the interleaving tolerance is less than $\rho/2$. The earlier exact-transmission lower bound with changes chosen after the row also uses real displacements. In the digital or noisy experiments equality against an exact analogue scalar is unavailable.
+
+The assertion about the continuous cube does not impose the common generalized ranks away from the grid. The next result keeps the finite grid as the target, and determines how many reliable digits are needed to profit from having far fewer than $d$ observations.
+
+\begin{theorem}[Precision for $T\le d/2$]\label{th:short}
+Let $1\le T\le d/2$, $p\ge2\log_2 d$ and use the perturbation and noise ranges of Theorem~\ref{th:main}. Set
+\[
+ \eta=P_*^{-1/T},\qquad \lambda=\delta+\alpha+\frac{\sigma+\beta}{\sqrt d}.
+\]
+There are absolute $0<c<C$ such that the following hold for all sufficiently large $d$.
+\begin{enumerate}[label=(\roman*)]
+\item Success on every grid point with every fixed allowed perturbation requires $\lambda\le C\eta$, even with unlimited storage and computation.
+\item If $\lambda\le c\eta$, success is possible with $O(d^2p)$ bits. At $T=1$ only $O(dp)$ bits are needed. The decoder in this direction permits all pointwise finite-dimensional interleaving perturbations in the fixed-input model.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textit{Necessary precision.}
+Draw $x$ uniformly on the grid. We may pad after stopping. For the label mesh and displacement bounds give the learner the exact $T$-row matrix $G$. For the label mesh bound use no displacement. With probability at least $0.99$ the vector of raw responses belongs to the ball of radius $C_5\sqrt{Td}$ by its second moment. At positive mesh $\beta$ the number of rounded vectors arising from this ball is at most
+\[
+ \big[C(1+\sqrt d/\beta)\big]^T.
+\]
+Indeed place disjoint cubes of side $\beta$ around the rounded vectors and enlarge the ball by $\sqrt T\,\beta$. Its volume in dimension $T$ is at most $[C(\sqrt d+\beta)]^T$. For each $G$ the average contribution of any given label vector to exact decoding is at most $1/P_*$. Therefore the count is at least $(2/3-0.01)P_*$. Since $\eta$ tends uniformly to zero this implies $\beta/\sqrt d\le C\eta$.
+
+For the displacement and Gaussian noise bounds give access to unrounded responses. At each grid point translate its centre inward by at most $\delta/2$ in each coordinate to a point $x'$ whose box of radius $\delta/2$ lies in the cube. Independently draw $D$ uniform in $[-\delta/2,\delta/2]^d$ and use the single input $X_{x'+D}$ for all rows. This uses only fixed grade displacements by Remark~\ref{rem:grades}. Put $s_0=\max\{\sqrt d\,\delta,\sigma\}$ and suppose $s_0>0$. Conditional on $G$ the label laws are translates of the density $f_G$ of $GD+\sigma\xi$, where $\xi$ is now a $T$-vector. We claim
+\begin{equation}\label{eq:l2}
+ \E_G\int f_G^2\le (C/s_0)^T.
+\end{equation}
+For $\sigma>0$ introduce an independent copy $D'$. Integrating two normal densities and averaging over $G$ gives
+\[
+ \E_G\int f_G^2
+ = (2\pi)^{-T/2}\E(\|D-D'\|^2+2\sigma^2)^{-T/2}.
+\]
+For $\delta>0$ the density of $D-D'$ is bounded by $\delta^{-d}$, whence
+\[
+ \Prb(\|D-D'\|\le t\delta\sqrt d)\le \min\{1,(Ct)^d\}.
+\]
+Integration of this bound against $T t^{-T-1}\,\dd t$ gives a negative moment at most $C^T d/(d-T)$ of the scaled norm. This proves~\eqref{eq:l2}, including the pure Gaussian case directly from the displayed identity. At $\sigma=0$, for almost every $G$ a nonsingular $T$-column minor gives a bounded compactly supported density by conditioning on the other columns' input coordinates. Gaussian smoothing converges to this density in $L^2$. Fatou's lemma gives~\eqref{eq:l2} also in that case.
+
+Restrict responses to the ball of radius $C_5\sqrt{Td}$ as before, increasing $C_5$ if needed. Its volume is at most $(C\sqrt d)^T$. Conditional on $G$ and the learner coins the decoding regions partition this ball after assigning failures arbitrarily. Cauchy--Schwarz first on the regions and then over $G$ bounds the total success by
+\[
+ 0.01+\left(
+    \frac{(C\sqrt d)^T}{P_*}\E_G\int f_G^2
+ \right)^{1/2}.
+\]
+Indeed each region contributes at most the square root of its volume times $\|f_G\|_2/P_*$. Thus $s_0/\sqrt d\le C\eta$.
+
+\paragraph{The precision of the row.}
+For $\alpha>0$ keep only the transmitted rounded matrix $\widetilde G$, give the exact noisy scalar responses and use $N=X_x$. With probability $1-o(1)$ at least $0.4d$ coordinates satisfy $|x_i|\ge1/2$ and in every row at least $0.8d$ satisfy $|\widetilde g_i|\le 2$. This follows from the binomial tail and $T\le d/2$. Fix such $x,\widetilde G$. At least $0.2d$ indices satisfy both inequalities in each row. By Lemma~\ref{lem:rowdensity} the conditional density of each response is at most $C/(\alpha\sqrt d)$. The product density is thus at most $(C/(\alpha\sqrt d))^T$. For fixed $\widetilde G$ the decoding regions are disjoint, so restricting to the same response ball bounds success by $0.01+o(1)+(C/\alpha)^T/P_*$. Hence $\alpha\le C\eta$, proving (i).
+
+\paragraph{Sufficient precision.}
+For fixed $x$ and $N$, the displacement $u=\theta(N)-x$ has $\|u\|\le\sqrt d\,\delta$. With probability at least $0.98$ the measured response vector differs from $\widetilde Gx$ by at most $C\lambda\sqrt{Td}$ in norm, by the second moment of $Gu+\sigma\xi$ and the rounding errors. In particular the entries of $G-\widetilde G$ are independent and centred by symmetry, giving $\E\|(G-\widetilde G)x\|^2\le Td\alpha^2$. To justify finite storage, further round every incoming row coefficient at mesh at most $c\eta/\sqrt d$ and every response at mesh at most $c\eta\sqrt d$. Use dyadic meshes within a factor of two of these bounds and abort beyond magnitude $d^3$. The abort probability is $o(1)$ uniformly by Gaussian tails. The additional error in comparing a candidate dot product with a response is at most $2c\eta\sqrt d$ per row, uniformly on the cube. Each number requires $O(\log(1/\eta)+\log d)$ bits. Across all rows and labels this uses $O(d^2p)$ bits since $\log(1/\eta)=(d/T)\log|\Gr|$. At the last transition choose a grid vector minimizing the Euclidean residual with the stored values. When $T=1$ perform this choice directly on the current pair and store only the answer.
+
+If another grid vector $y$ beats or ties $x$ on the good error event, then
+$\|\widetilde G(y-x)\|\le C c\eta\sqrt{Td}$. Here we must control small balls for the rounded rows. For fixed $v=y-x$ and any observed matrix with entries of magnitude at most $d^3$, each conditional raw rounding error has variance at most $\alpha^2$ and mean of magnitude at most $C\alpha^2 d^3$. For the mean, compare the maximum and minimum of the normal density on its bin, whose ratio is at most $\exp(C\alpha d^3)$. Since $\alpha\le c\eta\le c\rho^2\le cd^{-4}$, the squared conditional mean of each row error applied to $v$ is at most $C\alpha^4 d^8\le C\alpha^2 d$. By conditional independence and Markov's inequality,
+\[
+ \Prb\{\|(G-\widetilde G)v\|\le C c\eta\sqrt{Td}
+             \mid\widetilde G\}\ge1/2.
+\]
+This includes the exact-row case trivially. Consequently the rounded small-ball event on matrices within range has probability at most twice that of the corresponding raw small ball with an enlarged constant, hence at most
+\[
+ 2\left(\frac{C c\eta\sqrt d}{\|y-x\|}\right)^T
+\]
+by bounding the standard $T$-dimensional Gaussian density on a ball. We record the discrete estimate
+\begin{equation}\label{eq:negative}
+ \frac1{P_*}\sum_{y\ne x}\left(\frac{\sqrt d}{\|y-x\|}\right)^T
+ \le C^T.
+\end{equation}
+For $t\ge\rho$, disjoint $\rho$-cubes about the grid points bound the fraction with $\|y-x\|/\sqrt d\le t$ by $\min\{1,(Ct)^d\}$, using a containing ball of radius $\sqrt d(t+\rho)$. Integration as above bounds the contribution from distances at least $\rho$ in this normalized metric. Below $\rho$ the nonzero normalized distances are at least $\rho/\sqrt d$, so the remaining contribution is at most
+\[
+ (C\rho)^d(\sqrt d/\rho)^T\le 1
+\]
+for large $d$ since $T\le d/2$ and $\rho\le d^{-2}$. This proves~\eqref{eq:negative}. The union bound for a competing candidate is now at most $(C'c)^T$ because $P_*\eta^T=1$. Choose $c$ sufficiently small. The proof uses an exponentially large search and gives no running-time guarantee.
+\end{proof}
+
+\begin{example}[One sample]
+For noiseless exact transmissions the largest tolerable fixed displacement allowing one sample is of order $|\Gr|^{-d}$. With no displacement and no additive noise, the largest response mesh has order $\sqrt d\,|\Gr|^{-d}$ when the row is exact. With the response exact the largest admissible row mesh has order $|\Gr|^{-d}$. Thus separation by a single algebraic equality on the finite family does not imply reliable separation at a resolution comparable with the grid.
+\end{example}
+
+\begin{corollary}[Memory at the short-stream threshold]\label{cor:shortmemory}
+Fix $1\le t\le d/2$ and take $\eta=P_*^{-1/t}$. Use any one of the following sources of imprecision, setting the other three to zero,
+\[
+ \delta=c_*\eta,\quad \alpha=c_*\eta,\quad
+ \beta=c_*\sqrt d\,\eta,\quad \sigma=c_*\sqrt d\,\eta ,
+\]
+where $c_*>0$ is a sufficiently small fixed constant. At horizon $t$ the necessary and sufficient numbers of persistent bits, up to absolute factors for fixed $c_*$, are
+\[
+ \begin{cases}
+ dp & t=1,\\
+ d^2p & 2\le t\le d/2.
+ \end{cases}
+\]
+The lower bounds persist if the learner is allowed a horizon at most $A t$ for any fixed $A\ge1$, with constants depending on $A$. At these precisions $o(t)$ samples do not suffice for unbounded $t$ even with unlimited memory.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{th:short} gives sufficiency and the order lower bound on the horizon by taking logarithms. At $t=1$ the storage lower bound follows from Lemma~\ref{lem:capacity}. For $t\ge2$, in all four experiments $r_0$ from~\eqref{eq:kappa} equals $c_*\eta$ or $c_*\sqrt d\,\eta$ for large $d$. In particular
+\[
+ \kappa=\frac{d\log|\Gr|}{t\log(1/\rho)}+O(1)
+     \asymp d/t,\qquad \kappa\le 3d/4,
+\]
+uniformly, since $\log d/(2\log(1/\rho))\le1/4$ and $\log|\Gr|/\log(1/\rho)\to1$. Apply Proposition~\ref{prop:transfer} with $\omega=1/8$ and horizon at most $At$. We get
+\[
+ \log(e\kappa)+M\kappa/d^2\ge c_A dp/t\ge c'_A\kappa p.
+\]
+As $\log(e\kappa)\le \kappa$, this forces $M\ge c''_A d^2p$ for large $d$.
+\end{proof}
+
+The two cases vary the precision with $t$. With a sensor already accurate enough for a single observation, the learner can of course stop after one observation at any longer allowed horizon.
+
+\begin{corollary}[Sufficient storage across precision levels]\label{cor:high}
+In the fixed-input model, allow $0\le\alpha\le\alpha_*$ and $0\le\beta\le\beta_*$, including exact transmissions. For $M\ge C_6 d^2p$ the optimal horizon has order
+\begin{equation}\label{eq:allprecision}
+ 1+\frac{d\log|\Gr|}{\log(1/\lambda)}
+   +\frac{\sigma^2}{\rho^2}\log d ,
+\end{equation}
+where the middle term is zero at $\lambda=0$. We keep the other ranges of Theorem~\ref{th:main}.
+\end{corollary}
+\begin{proof}
+Put $H=\log(1/\lambda)$ for $\lambda>0$. Since $\lambda\le 2\rho$, $H\ge c\log|\Gr|$ for large $d$. Any horizon larger than $d/2$ already bounds the middle term from below up to absolute constants. For smaller horizons Theorem~\ref{th:short}(i) yields the bound on rearranging. The last lower bound is Proposition~\ref{prop:noise}, and a data-independent output cannot succeed on all grid points.
+
+For $H\ge 8\log|\Gr|$, take $T=\lceil 2d\log|\Gr|/H\rceil$. Then $T\le d/2$ and $P_*^{-1/T}\ge\sqrt\lambda$, so Theorem~\ref{th:short}(ii) applies for large $d$. For the remaining $H$ the middle term has order $d$. The upper bound of Section~\ref{sec:upper} with internal rounding gives~\eqref{eq:allprecision}. At $\lambda=0$ use Proposition~\ref{prop:collapse}.
+\end{proof}
+
+Thus there is a substantial difference between rounding after contraction and supplying an exact contraction against an already rounded row. In the latter experiment the residual uncertainty in the proof of Lemma~\ref{lem:rowdensity} is absent. The sample lower bounds proved through that lemma should not be carried over to such a device.
+
+\section{Which equalities survive actual displacements?}\label{sec:side}
+
+The stable estimate for $\theta$ is uniform on interleaving balls. Equality of other invariants need not share this stability. As an example, in~\eqref{eq:times} displace every grid coordinate except the last endpoint by a known $v\in(0,\rho/2)$ in the positive direction, leaving the last endpoint fixed. At a moving arm with $x_i+1=k\rho<2$ the two entries at $k\rho,(k+1)\rho$ are replaced by $k\rho+v,(k+1)\rho-v$. The dimension function alone detects the altered gap and hence the original coordinate. The unchanged endpoint is also identified. This uses genuine movements of the vertex grades by at most $v$.
+
+For the following statements, \emph{extra observations} means the complete generalized ranks, the grid Betti data and the individual isomorphism classes on all subposets of width at most $\ell$, supplied both for the target and for every module actually observed. No compatible choices of the separate isomorphisms or labels on vertices are supplied. All scalar block ranks using a source set of width at most $\ell$ can be included. Indeed, on a diagram of inclusions one can include every output into its own copy of the late ambient space $E$ without changing rank. A restriction to the sources and one common late grade determines all those inclusions up to simultaneous change of basis. This handles arbitrary output lists, zero patterns, repetitions and scalar block coefficients.
+
+\begin{theorem}[Additional observations with varying grades]\label{th:side}
+The following variants have the indicated lower bounds even with the extra observations.
+\begin{enumerate}[label=(\roman*)]
+\item In the standard digital experiment of Theorem~\ref{th:main}, both sample counts in~\eqref{eq:trade} hold, up to absolute constants, for a family with $O(\ell d^5/\rho)$ maximum dimension. All target and perturbed modules can be required to lie in \emph{one} common generalized-rank fibre, with the same extra observations throughout. The displacements can be made on the vertices of a fixed graph.
+\item In Theorem~\ref{th:adaptive} the row-dependent lower bounds hold on a family of maximum dimension $\ell(2n+1)+1$, where $n=2/\rho$, also with exact analogue transmission. The extra observations on the two competing instances agree with each other at every time, though they may vary with time.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For (i) use Theorem~\ref{th:grid} with spacing
+\[
+ h=\rho\,2^{-\lceil 5\log_2 d\rceil}
+\]
+and the same target set indexed by the coarser grid $\Gr^d$ of spacing $\rho$. The probes use the corresponding larger ambient dimension. Every input indexed by the fine grid has the same extra observations. The unperturbed lower bound follows as in Proposition~\ref{prop:transfer}, with the prior on the original coarse grid. All extra observations are constants available in advance. The upper bounds still use just the probes and the coarser final rounding. They therefore hold also if the adversary is restricted to coordinate displacements on the fine grid.
+
+For the remaining predictable noise bound start with the experiment of Proposition~\ref{prop:noise}. Round every coordinate of $E_t$ towards zero to a multiple of $h$, obtaining $E'_t$. The actual perturbed module has index $x+E'_t$ on the fine grid. All shifts of the underlying grades are at most $\delta$. We compare the digital pairs with the ideal continuous-perturbation pairs, in both cases ignoring the extra observations.
+
+Suppose $T\le C d\log d$ for an absolute $C$. Conditional on $J,E_t$, the unrounded scalar $Y_t$ has a centred Gaussian law with standard deviation at least $\rho/2$ because $x=\rho e_J$ and $|E_{tJ}|\le\delta$. Consequently for $0<u<1/2$ the probability it lies within $u\beta_*$ of a rounding boundary is at most $C'u$. Indeed on each half-line the sum of the density suprema over successive mesh intervals is at most $C/\beta_*$ by monotonicity and the bound on the central density. Couple using the same rows and noises. The chance of changing a rounded response is at most
+\[
+ C'u+\Prb\{|\langle g_t,E'_t-E_t\rangle|>u\beta_*\}
+ \le C'u+\frac{d h^2}{u^2\beta_*^2}.
+\]
+This also suffices with overflow, which is decided after rounding. Taking $u=d^{-2}$ and summing over all $T$ rows gives $o(1)$. The identical extra observations in the discrete experiment can be hard-coded in a learner on the ideal pairs. Its probability of recovering $J$ is at least $2/3-o(1)$. The same entropy proof gives the order lower bound in Proposition~\ref{prop:noise}. Longer horizons already satisfy that bound since $\sigma^2+d\delta^2\le 2d\rho^2$.
+
+For (ii) use the subspace arrangement of Section~\ref{sec:geometry} with $2n+1$ in place of $n$. Give each moving flag two entry slots at each time $1+k\rho$, $0\le k\le n$. At a target $x$ put $f_{i0}$ in the first slot at time $1+(x_i+1)$ and fill the other slots by the remaining basis vectors in their fixed order. Use moving source time $3$ in the test, keeping the marker times $4$. This gives exactly~\eqref{eq:step} on the grid. The dimensions at the targets and their individual restrictions have the asserted agreement by the independent flag permutations in Section~\ref{sec:geometry}. The graph construction uses these new entry lists without any change to the attaching maps. The Euclidean construction of Theorem~\ref{th:cloud} also applies.
+
+For any shift $e_i$ of magnitude at most $\delta$ split \emph{every} double time in this arm into $1+k\rho-|e_i|$ and $1+k\rho+|e_i|$. At the designated double time put $f_{i0}$ at its original time plus $e_i$, with the other vector in the remaining slot. Every vertex moves by at most $\delta$. For $x_i+e_i$ in $[-1,1]$, the integrated score is $x_i+e_i$. For two target indices and shifts $e,e'$ with $|e_i|=|e'_i|$ for all $i$, each arm has the same multiset of entrance times. The proof of Section~\ref{sec:geometry} therefore gives equality of all extra observations on the two perturbed diagrams too.
+
+Use the two targets and coupling in~\eqref{eq:rare}. Whenever simultaneous midpoint labels are possible, the required changes are opposite vectors of equal coordinate magnitudes. At all other rows use zero changes for both. This preserves the coupling of extra observations, and the entire lower bound remains valid. The argument uses only first-coordinate displacements on one fixed graph and therefore also works with Hausdorff perturbations of the Euclidean clouds.
+\end{proof}
+
+\section{Boundaries of the conclusions}
+
+The grid can be read with $d$ chosen coordinate integrals, or with elementary rank queries that locate each step of~\eqref{eq:step} by bisection. For a finite grid, even one suitably designed exact integral combination suffices. For example the digits $(x_i+1)/\rho$ are in $\{0,\ldots,|\Gr|-1\}$, so weighting by consecutive powers of $|\Gr|$ gives an exact positional representation. Such a response has of order $dp$ significant bits. An exact presentation or vertex list is a different source of information again. No lower bound here concerns the computation of persistent homology from those inputs.
+
+The reconstruction problem for a Gaussian persistence curve~\cite{R1} uses deterministic evaluations of a smoothed interval statistic. In the present model Gaussian randomness enters through the coefficients of a linear combination of rank measurements. Likewise the precision estimates for the tensor observations of~\cite{R2precision} allow designed placements in a different scalar family. Neither result supplies the missing analogue pairs in the present experiment.
+
+The data reduction charges the number of fresh pairs, the transmitted precision and persistent storage. The maximum homology dimension in the basic construction is $\ell 2^{p+1}+1$, exponential in $p$. The proof uses the number of possible states and places no polynomial running-time restriction on transitions or terminal decoding. It does not lower-bound the cost of preparing rank integrals, and it gives no universal decoder for arbitrary modules outside the neighbourhoods of this family. In particular the discrete rank agreement and the continuum of true grade perturbations have distinct roles.
+
+The high-memory result and the standard digital result leave a gap in optimal sample counts for intermediate storage when the number of precision bits grows faster than $p$. The polynomial factors in Theorem~\ref{th:adaptive} are also not sharp. We make no claim of a previously open problem solved by the present transfer.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{LAC}
+G. Alberti, H. B\"olcskei, C. De Lellis, G. Koliander and E. Riegler,
+\href{https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Lossless_compression_2.pdf}{\emph{Lossless analog compression}},
+20 March 2018 draft. Theorem II.1 on page 8.
+
+\bibitem{CKK}
+C. Chindris, M. H. Kang and D. Kline,
+\emph{The Jordan type of a multiparameter persistence module},
+\href{https://arxiv.org/abs/2510.22116v1}{arXiv 2510.22116v1}, 2025.
+
+\bibitem{KM}
+W. Kim and S. Moore,
+\emph{Bigraded Betti numbers and generalized persistence diagrams},
+\href{https://arxiv.org/abs/2111.02551v4}{arXiv 2111.02551v4}, 2024.
+
+\bibitem{MP}
+OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Memory-and-precision-in-noiseless-Gaussian-regression-September-27-2026/paper.pdf}{\emph{Memory and precision in noiseless Gaussian regression}},
+27 September 2026. Lemmas 3.3 and 3.5, equation (15), Sections 3--5, Lemma 6.1 and Section 8.
+
+\bibitem{Replicas}
+OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Posterior-replicas-and-conditional-information-in-Gaussian-regression-September-27-2026/paper.pdf}{\emph{Posterior replicas and conditional information in Gaussian regression}},
+27 September 2026. Theorem 1.1 and Lemma 2.9.
+
+\bibitem{Projection}
+OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Projection-moments-positive-cap-domination-and-Riesz-estimates-on-the-sphere-September-27-2026/paper.pdf}{\emph{Projection moments, positive cap domination, and Riesz estimates on the sphere}},
+27 September 2026. Lemma 2.1 and Corollary 2.5.
+
+\bibitem{Subsphere}
+OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Subsphere-methods-for-memory-sample-lower-bounds-in-noiseless-Gaussian-regression-September-27-2026/paper.pdf}{\emph{Subsphere methods for memory--sample lower bounds in noiseless Gaussian regression}},
+27 September 2026. Definition 1.1 and Theorem 1.2.
+
+\bibitem{R1}
+Persistent Tensor Geometry,
+\emph{Reconstruction from Gaussian persistence curves},
+internal research draft, 2026. Section 1 in \texttt{manuscript/Gaussian.tex}.
+
+\bibitem{R1cloud}
+Persistent Tensor Geometry,
+\emph{Approximation hardness for degree-Rips components},
+internal research draft, 2026. Section 4 in \texttt{english/DegreeRips.tex}.
+
+\bibitem{R2}
+Persistent Tensor Geometry II,
+\emph{Sharp chain bounds and observation costs on rank fibres},
+internal research draft, 2026. Sections 6, 7, 9 and 10 in \texttt{english/RankFibres.tex}.
+
+\bibitem{R2precision}
+Persistent Tensor Geometry II,
+\emph{Finite precision and sharp query counts for Euclidean tensor measurements},
+internal research draft, 2026. Section 1 in \texttt{english/Precision.tex}.
+
+\bibitem{SSV}
+V. Sharan, A. Sidford and G. Valiant,
+\emph{Memory-sample tradeoffs for linear regression with small error},
+\href{https://arxiv.org/abs/1904.08544v1}{arXiv 1904.08544v1}, 2019.
+
+\bibitem{SV}
+T. Strohmer and R. Vershynin,
+\emph{A randomized Kaczmarz algorithm with exponential convergence},
+\href{https://arxiv.org/abs/math/0702226v1}{arXiv math/0702226v1}, 2007.
+
+\bibitem{Vipond}
+O. Vipond, \emph{Local equivalence of metrics for multiparameter persistence modules},
+\href{https://arxiv.org/abs/2004.11926v1}{arXiv 2004.11926v1}, 2020.
+
+\end{thebibliography}
+\end{document}

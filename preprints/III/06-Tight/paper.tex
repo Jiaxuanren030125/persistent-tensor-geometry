@@ -1,0 +1,344 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Comparing all windows of equal rank in multiparameter persistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad A POLYNOMIAL METRIC \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Comparing all windows of equal rank\\in multiparameter persistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\di}{d_{\mathrm I}}
+\newcommand{\dw}{d_{\rm eq}}
+\newcommand{\de}{d_{\rm er}}
+\newcommand{\Win}{\mathcal W}
+\newcommand{\dd}{\mathbf{1}}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Y}{\mathcal Y}
+\begin{abstract}
+We construct a globally $1$-Lipschitz distance on multiparameter persistence modules. Given a delay, compare the ranks of all nested windows differing by that delay. On the windows where equality holds the interleaving equations force a single isomorphism of image diagrams. Retaining all these equalities gives a triangle inequality by interpolation of the two endpoints. The resulting distance is bounded below by the ordinary rank erosion distance. It controls interleaving distance within $3r+1+(r\bmod 2)$ when just one of the two modules has maximum fibre dimension $r$. The linear dependence cannot in general be removed. On explicit rational grids over a fixed finite field its exact value is computable in polynomial bit time, including with the parameter dimension as part of a full product-grid input. A breakpoint may be one third of a cut difference. An example separates three different distances on sums of rectangles. The construction addresses the algorithmic question of Ali, Needham, Stefanou and Zhou for this input model.
+\end{abstract}
+
+\section{What a rank equality forces}
+
+Take the coordinate order on $\R^d$ and a fixed coefficient field $k$. An interval of grades $[x,y]$ means $x\le y$. We use $x+h=x+h\dd$ and the ordinary interleaving distance $\di$~\cite{Lesnick}. All modules in the main statements are pointwise finite-dimensional. A window of $X$ has rank and image
+\[
+           r_X(x,y)=\rk X[x,y],\qquad
+           I_X(x,y)=\im X[x,y]\ \subseteq X(y).
+\]
+If both endpoints increase, restrict the map between the upper endpoints to obtain a map of images. Such maps compose.
+
+Fix $h\ge0$. At a triple $w=(x,y,e)$ with $x\le y$, $e\in\{0,1\}$, give the two modules the windows
+\begin{equation}\label{eq:windows}
+       [l_X,u_X]=[x-eh,y+eh],\qquad
+       [l_Y,u_Y]=[x-(1-e)h,y+(1-e)h].
+\end{equation}
+Thus $e=0$ means $X$ is inner, and $e=1$ means $Y$ is inner. Order the triples by simultaneous increase of all four endpoints. For $h>0$ this is a poset. At $h=0$ one may identify the two copies of each interval or use the preorder, with both arrows between its copies. Equivalently,
+\begin{equation}\label{eq:order}
+    (x,y,e)\preceq(x',y',e')
+    \quad\Longleftrightarrow\quad
+       x+|e-e'|h\le x',\qquad y+|e-e'|h\le y'.
+\end{equation}
+We call a triple tight if the ranks of its two windows are equal.
+
+\begin{definition}[The comparison]\label{def:comparison}
+Say that $X,Y$ pass at $h$ if the following conditions hold.
+\begin{enumerate}[label=(\roman*)]
+\item On every triple the rank on the outer window is at most the rank on the inner one.
+\item On the full subpreorder of tight triples, the two image diagrams in~\eqref{eq:windows} are naturally isomorphic.
+\end{enumerate}
+Let $\dw(X,Y)$ be the infimum of passing delays, with $\inf\varnothing=\infty$. Let $\de$ be the same infimum using (i) alone.
+\end{definition}
+
+The subpreorder in (ii) is determined by the two inputs and the delay. It is essential to use a single isomorphism on both orientations, including the cross arrows. Merely matching image dimensions on individual windows would add nothing to (i). All the tests are invariant under natural isomorphism, since natural isomorphisms induce natural isomorphisms of every image diagram.
+
+\begin{theorem}\label{thm:main}
+The function $\dw$ is an extended pseudometric, and
+\begin{equation}\label{eq:bounds}
+              \de\le\dw\le\di.
+\end{equation}
+If $\dim X(p)\le r$ for every $p$, then
+\begin{equation}\label{eq:inverse}
+              \di(X,Y)\le C_r\dw(X,Y),\qquad
+                 C_r=3r+1+(r\bmod 2).
+\end{equation}
+There is no dimension hypothesis on $Y$ beyond pointwise finiteness. In particular $\dw$ is an extended metric on isomorphism classes of finite rectangular grid modules with the half-open convention. It is unchanged under any scalar extension on these modules.
+\end{theorem}
+
+\begin{theorem}\label{thm:algorithm}
+Give each of $X,Y$ by its full rectangular grid of rational cuts, including any constant tails, with explicitly listed coordinate bases and matrices on covers. Over a fixed finite field the exact value of $\dw$ is computable in polynomial bit time. The dimension can be part of this input. Each finite positive value is a positive difference of cuts on one common axis divided by one, two or three. The infimum is attained at finite distance.
+\end{theorem}
+
+On a fixed number of parameters an explicitly listed finite barcode of order-convex intervals specified by unions of half-open boxes gives such a grid in polynomial size, provided multiplicities are expanded. One may likewise compute the persistent homology grid of an explicitly graded finite simplicial complex by linear algebra. This gives a scoped affirmative construction for the polynomial and Lipschitz requirements on page one of~\cite{Ali}. We do not require that a decomposition be found if the grid is already supplied. This is a new distance candidate. It does not establish a bound for the ordinary bottleneck distance or promise a constant approximation on unbounded ranks.
+
+\section{Actual interleavings and interpolated comparisons}
+
+\begin{lemma}\label{lem:inter}
+An $h$-interleaving implies passage at $h$.
+\end{lemma}
+\begin{proof}
+Denote the crossings by $f:X\to Y[h]$ and $g:Y\to X[h]$. When $X$ is inner, the longer arrow factors as
+\[
+          Y(x-h)\xrightarrow{g}X(x)\xrightarrow{X[x,y]}X(y)
+                   \xrightarrow{f}Y(y+h).
+\]
+This proves the rank inequality. In case of equality, restriction of $f_y$ gives an isomorphism from the inner image onto the outer image, since the latter is contained in the image of this restriction and their dimensions are equal. When $Y$ is inner use the inverse of the analogous map induced by $g_y$. Write $G_w$ for the resulting isomorphism from the $X$ image to the $Y$ image.
+
+For comparable tight triples of the same orientation naturality is immediate from $f$ or $g$. If $X$ is inner at the first triple and $Y$ at the second, then $y+h\le y'$. On the full spaces the composite
+\[
+             X(y)\xrightarrow{f}Y(y+h)\longrightarrow
+                         Y(y')\xrightarrow{g}X(y'+h)
+\]
+equals $X[y,y'+h]$ by naturality and the return. Restrict to the indicated images. This says exactly that passing to $Y$ by $G_w$, transporting there and coming back by $G_{w'}^{-1}$ equals transport on $X$. The other mixed case follows by exchanging the two modules. This treats both orientations even at $h=0$.
+\end{proof}
+
+\begin{lemma}[Interpolation of tight triples]\label{lem:triangle}
+If the comparisons of $X,Y$ at $a$ and $Y,Z$ at $b$ pass, so does that of $X,Z$ at $a+b$.
+\end{lemma}
+\begin{proof}
+For $a+b>0$, interpolate the two left endpoints and the two right endpoints separately, placing the $Y$ endpoint at the convex combination with weight $b/(a+b)$ on $X$ and $a/(a+b)$ on $Z$. In an $X$-inner triple the three windows are
+\[
+           [x,y],\qquad [x-a,y+a],\qquad [x-a-b,y+a+b].
+\]
+In a $Z$-inner triple they are $[x-a-b,y+a+b]$, $[x-b,y+b]$, $[x,y]$ in that same module order. Both shorter comparisons are exactly of the stipulated form. Their rank inequalities compose. If the outside ranks agree then the intermediate rank agrees with both.
+
+Crucially, on the tight triples in the longer comparison both shorter triples vary monotonically. This is because the two new endpoints are convex combinations with fixed weights, even across changes of orientation. Pull back the first and second natural isomorphisms along these two order-preserving assignments, and compose them on the common intermediate image. At zero total delay just use the same window throughout.
+\end{proof}
+
+Comparison is symmetric by interchanging the labels. The last two lemmas imply that success is upward closed, by comparison of a module with itself, and that taking infima gives the triangle inequality. Equation~\eqref{eq:bounds} follows immediately. In particular $\dw$ is $1$-Lipschitz in each argument for $\di$ by the triangle inequality. Variation of both inputs costs at most the sum of their two changes.
+\section{An inverse bound with a one-sided hypothesis}
+
+The image selection in the next proof is from the earlier approximation test~\cite[Section 2]{Prior}. That test selected a single pair of windows at each grade. Its acceptance predicate alone did not give a triangle inequality. We include the argument so that the use of the earlier result is explicit.
+
+\begin{proof}[Inverse bound of Theorem~\ref{thm:main}]
+Suppose the comparison passes at $h>0$. At every grade $p$ list the ranks of $[p-jh,p+jh]$, alternating $X,Y$ starting with $X$ and using $j=0,\ldots,r+1$. These ranks are nonincreasing by (i). Since the first is at most $r$, some consecutive pair agrees. Keep the first such pair. Let its radii be $a_X(p)$ and $a_Y(p)$ in the respective modules. This is a tight triple. Write $U_X(p),U_Y(p)$ for its images and $G_p$ for the isomorphism obtained by restriction of (ii).
+
+Put
+\[
+ A_X=2\lfloor(r+1)/2\rfloor h,\qquad
+ A_Y=(2\lfloor r/2\rfloor+1)h,\qquad
+ B=\max(A_X,A_Y-h),\qquad D=A_X+A_Y+B.
+\]
+The selected radii lie in $[0,A_X]$ and $[h,A_Y]$, respectively. Thus $p+B\le q$ implies that the selected triple at $p$ precedes that at $q$. The maps $G_p$ are natural for every such comparison, including where the selected orientation changes.
+
+For $t\le p-a_X(p)$ and $p+a_Y(p)\le v$ write the composite
+\[
+               X(t)\longrightarrow U_X(p)\xrightarrow{G_p}
+                        U_Y(p)\longrightarrow Y(v)
+\]
+using the arrows through the two windows. For two comparable choices that both fit these endpoints, the composites agree by naturality. Take $v=t+D$ and $p=t+A_X$ to define a forward map. Reverse using $p=t+A_Y$ and the inverse isomorphism. To check forward naturality for $t\le t'$, compare the two choices $t+A_X,t'+A_X$ inside the interval from $t$ to $t'+D$. The choice $t'+A_X+B$ also fits and its selected triple is above both. This proves naturality, and the reverse proof exchanges $X,Y$. For a return, the two selected grades $t+A_X$ and $t+D+A_Y$ are ordered in the comparison, and the first $Y$ window ends no later than $t+D$ while the second begins no earlier. Thus the intervening transport is the image arrow. The isomorphisms cancel, leaving $X[t,t+2D]$. The second return follows in the same manner. Since $D=C_r h$, taking infima proves~\eqref{eq:inverse}.
+\end{proof}
+
+\begin{corollary}[Moving the initial radius]\label{cor:profile}
+If $\sup_p r_X(p-u,p+u)\le r(u)$ at $u\ge0$, then
+\[
+                \di(X,Y)\le 2u+C_{r(u)}\dw(X,Y).
+\]
+Hence for $\alpha>0$ a common bound $r(u)\le L u^{-\alpha}$, $0<u\le1$, gives a uniform inverse H\"older bound of exponent $1/(1+\alpha)$ for small distances, without a bound on the dimensions at delay zero.
+\end{corollary}
+\begin{proof}
+Start the alternating list at radius $u$ and add $u$ to both of the radius maxima. Their ranges have unchanged lengths, so $B$ is unchanged and $D$ increases by $2u$. For positive $v=\dw(X,Y)\le1$ take $u=v^{1/(1+\alpha)}$, using $C_r\le 3r+2$. At $v=0$ let $u$ decrease to zero.
+\end{proof}
+
+\begin{proposition}[Local recovery without a rank bound]\label{prop:local}
+Let $X$ be constant by left-closed steps on a finite rectangular grid with minimum cut spacing $\gamma$ on each axis. Use $\gamma=\infty$ if no axis has two cuts. For any pointwise finite-dimensional $Y$,
+\[
+           \dw(X,Y)<\gamma/4
+                \quad\Longrightarrow\quad
+             \di(X,Y)\le3\dw(X,Y).
+\]
+There is no requirement that $Y$ respect this grid.
+\end{proposition}
+\begin{proof}
+Take a passing delay $0<h<\gamma/4$ and $0<\epsilon<\gamma-4h$. Inside each cell $[a,b)$ on each axis, clamp that coordinate to $[a+2h,b-2h-\epsilon]$, omitting any infinite endpoint. This gives an order-preserving product map $R$ with $\|R(p)-p\|_\infty\le2h+\epsilon$. It stays in the same cell, so $X\circ R=X$ as diagrams in grid coordinates. At each retained centre $q$,
+\[
+        \dim X(q)=r_X(q-2h,q+2h)
+                   \le r_Y(q-h,q+h)\le\dim X(q).
+\]
+The two inequalities use the two orientations. By passage there is a natural isomorphism $G_q:X(q)\to I_Y(q-h,q+h)$ on all retained centres.
+
+Set $D=3h+\epsilon$. For the forward comparison at $p$ use the cell identification $X(p)=X(R(p))$, cross by $G_{R(p)}$ and transport to $Y(p+D)$. For the reverse comparison at $p$ transport from $Y(p)$ into the image with centre $R(p+D)$ and radius $h$, then use $G^{-1}_{R(p+D)}$ to reach $X(p+D)$. This works since $R(p)+h\le p+D$ and $p\le R(p+D)-h$. Both choices are monotone. In the first return the two $Y$ windows are separated by $p+D$, so the intervening map is the image arrow. In the second return the same centre $R(p+D)$ occurs twice. Naturality gives both identities. Let $\epsilon$ decrease to zero and then $h$ decrease to the infimum.
+\end{proof}
+
+The proposition gives the full interleaving topology on finite grids and a local comparison with a constant independent of the number of parameters. It separates the isomorphism classes because at any delay below half the minimum spacing on a common finite grid the two return equations give isomorphisms at the lower corners of all cells. In a cell unbounded below choose any representative coordinate with enough room above it. The product of these representatives gives the original grid diagram, which extends to the whole space by the constant-cell convention.
+
+\begin{example}[Sharpness with a fixed interval]\label{ex:local}
+Fix $L>0$ and take $a=(0,L)$, $b=(L,0)$, $c=(L,L)$. Let $X$ be the interval on the union of the principal upsets of $a,b$. For $0<h<L/4$ give $Y$ two generators at $a+h,b+h$, identifying them first at $c+3h$. Then $\dw(X,Y)=h$ and $\di(X,Y)=3h$.
+\end{example}
+\begin{proof}
+When $X$ is inner, an active outer generator of $Y$ forces the inner $X$ image to be nonzero. If both generators contribute from the lower endpoint, then $x\ge c+2h$, so their images agree at $y+h$. When $Y$ is inner, every active outer generator of $X$ has a matching inner generator in $Y$, and merging never kills a single generator. These are both rank inequalities. Every positive tight image has a canonical generator, preserved by every image arrow between two positive tight triples. Sending each generator to its counterpart proves passage. Smaller delays violate the rank inequality at the first anchor, taking $X$ outer with lower endpoint $a$.
+
+In an interleaving of delay below $3h$, both generators of $X$ must map to nonzero multiples of the corresponding generators by the returns. Their images cannot agree in $Y$ at the shifted join, contradicting naturality. At $3h$ the assignments in both directions sending generators to the corresponding generators respect both relations and the returns.
+\end{proof}
+
+\section{Exact computation and field independence}
+
+Fix $h$ and the orientation $e$. Record the grid cells containing the four endpoints $l_X,u_X,l_Y,u_Y$. The lower endpoint constraints are a rectangular region in $x$ and the upper endpoint constraints are one in $y$. In each coordinate write them
+\begin{equation}\label{eq:cell}
+               A\le x<B,\qquad C\le y<D,\qquad x\le y ,
+\end{equation}
+suppressing dimension indices. Each bound is a maximum or minimum of a pair of cut values plus multiples of $h$. Allow infinite bounds. The cell is feasible exactly when $A<B,C<D,A<D$ on every axis. It is closed under componentwise maxima. All ranks and image spaces are constant on such a cell in grid coordinates, and every image arrow between comparable indices in the cell is the identity. Hence a natural isomorphism there is constant, since any two indices have a common upper bound within the cell.
+
+Retain the feasible cells of equal ranks. Before doing so reject any violation of the rank inequalities. On the retained cells use a finite quiver with an arrow from the first cell to the second when a comparison is possible. Its assigned image arrow depends only on the four grid indices, not on the realizing pair of windows. For two feasible cells with bounds as in~\eqref{eq:cell} and primed bounds, let $s=|e-e'|h$. Existence is equivalent to
+\begin{equation}\label{eq:edge}
+                A+s<B',\qquad \max(A,C)+s<D'
+\end{equation}
+in each coordinate. Indeed use the least first pair $(A,\max(A,C))$, then increase the second pair as needed while respecting the primed lower bounds and $x'\le y'$. Infinite lower endpoints can be replaced by sufficiently negative finite values. This proves necessity and sufficiency, and shows that a single isomorphism of the quivers is exactly test (ii). At $h=0$ duplicate orientations have identity comparisons, as required.
+
+For any fixed $h$ the number of possible four-cell records is at most $2n_X^2n_Y^2$ if $n_X,n_Y$ count all cells of the two explicitly supplied grids. The runtime for comparing all pairs includes a factor polynomial in $d$. The module-isomorphism test~\cite{BL} is polynomial in the matrix data. Alternatively use~\cite{Radical} on the doubled image representations of the two quivers after padding the endpoint dimensions. For any field extension a finite pair of these quivers is isomorphic over the extension if and only if it is isomorphic over the base field. One proof takes a maximal ideal of the nonzero finitely generated coordinate algebra for an isomorphism and its inverse, specializes to a finite extension and then restricts scalars. Krull--Schmidt cancels the equal repetition counts. Since rank does not change, this proves field independence at every tested delay.
+
+The transitions as $h$ varies are controlled by the same fixed records. The left-endpoint bounds have slopes zero or one and the right-endpoint bounds zero or minus one. Expanding each maximum and minimum in~\eqref{eq:cell} and~\eqref{eq:edge} into pairwise inequalities gives strict affine inequalities with slope differences of absolute value at most three. The only finite positive critical values therefore belong to
+\[
+   \mathcal S=\{(\xi-\xi')/j:\ 
+       \xi,\xi'\text{ are finite cuts on the same axis},\
+                        \xi>\xi',\quad j=1,2,3\}.
+\]
+For all noncritical positive delays in the same complementary interval the finite quiver data agree. Failure at any delay persists on a relative neighbourhood of it. Indeed a violated inequality of ranks persists together with its feasible cell. For an isomorphism obstruction, all its finitely many feasible tight cells and comparison arrows persist by the strict inequalities just proved. Additional cells or arrows cannot remove the obstruction on this subquiver. Thus success is closed in $[0,\infty)$. The critical set augmented by zero contains every finite minimum, and if all those tests fail the distance is infinite. Testing in increasing order, or by binary search using monotonicity, proves Theorem~\ref{thm:algorithm}. No search across all subposets is involved.
+\section{Strict comparisons and the cost of the reverse estimate}
+
+\begin{example}[A third of a cut difference]\label{ex:third}
+Over every field, take
+\[
+              A=k_{[0,4)}\oplus k_{[2,5)},\qquad B=k_{[1,6)},
+             \qquad M=A\boxtimes k_{[0,5)},\quad
+                    N=B\boxtimes k_{[0,5)} .
+\]
+Then
+\begin{equation}\label{eq:example}
+                  \de(M,N)=1,\qquad \dw(M,N)=5/3,
+                                 \qquad \di(M,N)=2 .
+\end{equation}
+\end{example}
+\begin{proof}
+For $h<1$ use $B$ outer and the inner first-coordinate interval $[1+h,5]$, with the inner second coordinate fixed at $h$. The outer rank is one and the inner zero. At delay one the two possible contributions to the outer $A$ rank require $x_1\ge1,y_1<3$ or $x_1\ge3,y_1<4$, respectively. They are disjoint and both imply inner $B$ activity. An active outer $B$ requires $x_1\ge2,y_1<5$, so the second $A$ summand is active. The common vertical factor preserves both inequalities. This proves the erosion value.
+
+For $1\le h<3/2$ take $M$ outer at both triples. Use inner point windows at $(h,h)$ and $(2+h,h)$ in succession. At each triple both ranks are one, but the first $M$ image uses the first summand and the next uses the second. The $M$ image arrow is zero and the $N$ arrow is nonzero. For $3/2\le h<5/3$ keep the first triple and take $N$ outer at the inner point $(4,2h)$. The two triples compare by~\eqref{eq:order} and exhibit the same discrepancy. In particular the new vertical outer endpoint $3h$ is strictly below five. This obstruction uses the change of orientation.
+
+At $h=5/3$ the rank inequalities hold by monotonicity of erosion. Every positive tight triple with $M$ outer uses the first summand of $A$, since the second then has insufficient length. A positive tight triple with $N$ outer must have $x_1\ge1+h$ and $y_1<6-h$. Thus the second $A$ summand is active and tightness forces the first to be absent. Each orientation alone therefore has a single common scalar identification on all its nonzero images. The vertical inner endpoints of any positive tight triple lie in $[h,5-h)$, of length exactly $h$, so no mixed arrow between two positive triples occurs. All other arrows with a zero endpoint pose no constraint. This proves the middle value. The same argument gives $3/2$ if one omits the mixed comparisons, since already at $3/2$ the second summand has insufficient length for an outer $M$ window.
+
+Finally the one-dimensional bottleneck distance is two. Pair the second summand with $B$ at cost one and leave the first unmatched at cost two. Matching the first with $B$ costs two as well. This gives the upper interleaving bound after tensoring with the common vertical structure maps. Any comparison at $h<2$ would restrict at vertical coordinate zero to a one-dimensional comparison. Indeed at vertical coordinates $0,h,2h$ the vertical factor is unchanged and naturality identifies all the restrictions used for the returns. This contradicts the one-dimensional isometry theorem.
+\end{proof}
+
+\begin{proposition}[An obstruction to uniform distortion]
+For fixed finite-grid modules over any given field and all integers $j>0$,
+\[
+                  \dw(X^{\oplus j},Y^{\oplus j})=\dw(X,Y).
+\]
+Over a fixed field with a nontrivial finite cyclic Galois extension the worst ratio $\di/\dw$ on two-parameter modules of fibre dimensions at most $r$ has order $\Theta(r)$ as $r\to\infty$, using the cyclic-extension family of~\cite[Section 4]{Prior}. This includes each fixed finite field.
+\end{proposition}
+\begin{proof}
+Each rank is multiplied by $j$, preserving both the inequalities and all the tight labels. The finite quivers of images are replicated, and Krull--Schmidt reflects isomorphism. For the distortion claim recall the precise input of~\cite{Prior}. Given a cyclic extension of degree $l>1$ and an integer $c\ge1$, the flag construction uses four copies of the algebra
+\[
+           B=K[t,t^{-1}]/(t^{l(4c+1)}-1)
+\]
+over the ground field, with $K$ the given extension. The maximum dimension is $4l^2(4c+1)$. Its two modules have interleaving distance $c+1$ over the ground field and one over $K$. By field invariance and~\eqref{eq:bounds}, $\dw$ is at most one before extension as well as after. Taking the largest $c$ with the displayed dimension at most $r$ gives the linear lower order. The upper bound is~\eqref{eq:inverse}. The use of the cyclic family is separate from the proof of the metric and its algorithm.
+\end{proof}
+
+The new distance is invariant under simultaneous replication. They do not give cancellation of an arbitrary common summand. Such a cancellation property together with the global upper bound by $\di$ would force a metric to vanish on all bounded-support modules, by adjoining the successive erosions on a path to zero~\cite{Cost}.
+
+\section{Sharp distortion for embeddings and quotients}
+
+\begin{theorem}\label{thm:monic}
+Suppose all structure maps on both sides are injective and the fibre bound on one side is $r\ge1$. Then
+\[
+                  \di\le g(r)\dw,\qquad
+          g(r)=2\left\lfloor\frac{r-1}{2}\right\rfloor+1 .
+\]
+The same bound holds for surjective maps by duality. The coefficient is optimal over every field in at least two parameters, even on direct sums of upset indicators in the injective case.
+\end{theorem}
+\begin{proof}
+At a passing positive delay $h$, identify the fibres with subspaces of the two directed colimits. Comparing an outer window starting at $p$ to its inner point gives $\dim X(p)\le \dim Y(p+h)$ and conversely. Both colimits thus have the same dimension $m\le r$, attained on a common final quadrant. In case $m=0$ there is nothing to prove. Otherwise all tight windows high enough give a single ambient isomorphism $A$ by naturality and directedness. Every tight window can be compared with such a high one. Consequently $A$ carries each visible $X$ subspace at its lower endpoint exactly onto the paired $Y$ subspace.
+
+Given $X(p)\ne0$ follow the weakly increasing dimension list
+\[
+      X(p),\ Y(p+h),\ X(p+2h),\ Y(p+3h),\ldots .
+\]
+The first entry has dimension at least one and the maximum is $m$. Some consecutive dimensions agree at positions $j,j+1$ with $j\le m-1$, numbering from zero. These starting points give a tight triple with the inner point the later one. The odd position in that pair is at most $g(m)$. Hence $A X(p)\subseteq Y(p+g(m)h)$. Exchanging the roles gives the analogous inclusion using $A^{-1}$. These restrictions define an interleaving. Taking infima proves the first assertion. For surjections use $X^\vee(p)=X(-p)^*$, reversing the order of the window endpoints. The dual of an image identifies naturally with the image of the dual map. Thus the two distances are preserved.
+
+For sharpness take $m=g(r)$, basis $e_1,\ldots,e_m$ and anchors $(0,L),(L,0)$ with $L>m$. Give zero before either anchor, full space when both are active and the same line $ke_1$ when only the first is active. At the second alone put $t$ equal to the minimum of the two coordinate increments from the anchor. Use the first $a(t)$ basis directions in $X$, and the last $b(t)$ in $Y$, where
+\[
+   a(t)=\min(m,1+2\lfloor t/2\rfloor),\qquad
+   b(t)=\min(m,2\lfloor(t+1)/2\rfloor).
+\]
+Use inclusions, giving direct sums of upset indicators. After a unit shift the opposite dimension dominates on each arm. An equality between successive dimensions on the moving arm is possible only at saturation, and the other cases of equality also identify equal subspaces. One ambient identity therefore supplies the comparison. A smaller shift violates the dimension inequality at the second anchor. Any interleaving at delay below $m$ would induce an invertible ambient map preserving $ke_1$ at the first anchor, yet the same line at the second would have to land in a proper final coordinate space missing $e_1$. This is impossible. The upper bound gives equality.
+\end{proof}
+
+\begin{proposition}[One-sided general lower bounds]\label{prop:two}
+For every odd $r\ge1$ there are two plane modules, sums of intervals, with maximum fibre dimensions $r,r+2$ and
+\[
+                        \dw=1,\qquad \di=2r+3 .
+\]
+In particular $C_1=5$ in the one-sided global bound is optimal. This does not conflict with the local constant three.
+\end{proposition}
+\begin{proof}
+Put $r=2k-1$, $D=4k$, $L>2(D+1)$ and $a=(0,L), b=(L,0)$, $c=(L,L)$. Write $\uparrow a$ for its principal upset. Set
+\[
+  R_i=[L+i,L+D-i)\times[0,\infty),\qquad
+  S_i=[L+i,L+D-i)\times[1,\infty).
+\]
+Use
+\begin{align*}
+ X&=k_{(\uparrow a\cup\uparrow b)\cap\{p_1<L+D\}}
+                      \oplus\bigoplus_{i=1}^{k-1} k_{R_{2i}}^{\oplus2},\\
+ Y&=k_{\uparrow(a+1)\cap\{p_1<L+D+1\}}
+                      \oplus\bigoplus_{i=1}^{k} k_{S_{2i-1}}^{\oplus2}.
+\end{align*}
+Call the first terms principal. At delay one, with $X$ inner, the $i$th duplicate pair of $Y$ is active in the outer window exactly when the $i$th $X$ pair is active inside and $x_2\ge2$, for $i<k$. The last $Y$ pair has width two and cannot contribute outside. Outer principal activity implies inner principal activity. Consequently equality forces identical labels.
+
+With $Y$ inner, the outer $X$ duplicate pair at $i$ corresponds to the inner $Y$ pair at $i+1$. The inner duplicate list is an initial segment, so if nonempty it gives exactly two more labels than the outer duplicates, forcing strict inequality regardless of principal activity. With no duplicates the $b$ arm cannot contribute to the outer principal image, as that would force the first $Y$ pair. The $a$ arm forces inner principal activity. Thus tight windows in this orientation are either zero or principal only. The same fixed matching of labels gives a natural isomorphism, including on mixed arrows, since the original maps act by label preservation or death. Rank comparison fails below one at $a$.
+
+At a delay $s<D+1$, the return at $a$ forces the image of the principal generator to be nonzero in the $Y$ principal summand. That image remains nonzero at $c+s$, whereas $Y(b+s)$ has no principal component. The two naturality equations for the principal generator at $c$ are inconsistent. At $s=D+1$ map principal generators by the identity on their shifted overlaps and use zero on all duplicate summands. In the forward direction the overlap on the principal source consists of $p_1<L$. In reverse it consists of $p_1<L-1$ on the principal $Y$ source. Each is initial in its respective source so the maps are natural, and their returns are exactly the structure arrows. All other summands and the extra arm are killed by the doubled delay. This yields the claimed values.
+\end{proof}
+
+\section{Relation to prior questions}
+
+The input representation matters. At fixed parameter dimension the construction produces an exactly computable metric of the type asked for in~\cite{Ali}, separating barcodes and allowing multiplicities. The quiver test can also be used for arbitrary dimension with all grid cells listed. This last model can be exponentially larger than a compressed collection of boxes, even when the number of generators is small. A separate averaging construction in the companion work treats other input models.
+
+There are three points of comparison. First, condition~(i) is the familiar erosion comparison on ranks, see~\cite{B}. The extra data are maps between \emph{forced equalities}, which strictly increase the distance in Example~\ref{ex:third}. Second, an arbitrary pair-specific choice of image windows is not known merely from its definition to satisfy a triangle inequality. The interpolation lemma is the additional argument. Third, the exact critical set comes from inequalities for a pair of comparable windows. With only the rank inequalities the third denominators do not occur. No result on the complexity of deciding the ordinary interleaving threshold at delay one is contradicted by this new metric.
+
+\begin{thebibliography}{9}
+\bibitem{Ali} M.~Ali, T.~Needham, A.~Stefanou and L.~Zhou. \href{https://arxiv.org/pdf/2601.16947v1\#page=1}{On the Hausdorff stability of barcodes over posets}. Introduction.
+\bibitem{B} H.~B.~Bjerkevik. \href{https://arxiv.org/abs/2305.15550}{Stabilizing decomposition of multiparameter persistence modules}. Section 4.
+\bibitem{BL} P.~A.~Brooksbank and E.~M.~Luks. \href{https://ix.cs.uoregon.edu/~luks/ModIso.pdf}{Testing isomorphism of modules}.
+\bibitem{Lesnick} M.~Lesnick. \href{https://arxiv.org/abs/1106.5305}{The theory of the interleaving distance on multidimensional persistence modules}.
+\bibitem{Prior} PTG II. \emph{Linear approximation and coefficient distortion by local images}. Sections 2 and 4. The cyclic-family result is an internal proof input.
+\bibitem{Cost} PTG II. \emph{The cost of stabilization in multiparameter persistence}. Section 1.
+\bibitem{Radical} PTG III. \emph{Comparing persistence modules with a constant number of matrix ranks}.
+\end{thebibliography}
+\end{document}

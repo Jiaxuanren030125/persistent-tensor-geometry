@@ -1,0 +1,530 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={What Euclidean tensor prices recover in multiparameter persistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Multiparameter persistence}\rhead{\small Research draft \quad R1}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\hsp}{\mathcal H}
+\newcommand{\Ccuts}{\mathcal C}
+\newcommand{\Sp}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf k}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\ar}{ar}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\GL}{GL}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad TENSOR GEOMETRY AND TDA \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries What Euclidean tensor prices recover\\[4pt] in multiparameter persistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted working draft for independent review. No claim of publication or priority.}
+\vspace{9pt}
+\hrule
+\begin{abstract}
+A multiparameter filtration can give identical rings on every chain while pairing the surviving classes on different branches in different ways. We study this pairing through products whose inputs come from distinct grades. For finite direct sums of abelian code tensors we characterize the information in all Euclidean spectral values. They recover the distribution of the vectors of cut ranks of the summands, modulo a precise scaling rule. For products of independent shared labels of size at most $k$ on $m$ legs, the least uniform placement dimension is $\min(m-1,2\lfloor k/2\rfloor+1)$. In particular, three dimensions suffice for graph tensors on any number of legs and two fail from four legs on. The proof uses analytic continuation of mean width at a flat simplex. We apply this to finite bifiltrations, where a bounded number of grades recovers the full marked multiset and its interleaving distance. We quantify both the number of grades and the loss from direct scalar erosion. Here placement dimension and the number of filtration parameters are different quantities.
+\end{abstract}
+\section{Questions and evidence}
+\label{sec:status}
+At a single cut a tensor is a matrix. At all cuts one has several ranks. For a block sum, each cut reports a sum of ranks and loses which ranks belong to the same block. Can one recover that joint information without being given the decomposition? For persistence, there is a second question. Which blocks visible on one branch of a filtration correspond to those seen on another?
+
+We use the ordinary Euclidean spectral theorem of OpenAI \cite[Theorems 1.1, 5.3]{ETG} and its abelian code formula \cite[Appendix A, Theorem A.1]{ATG} as specified inputs. No conjecture about numbers, periods, or $L$-functions is needed. We give proofs of the inverse problem for the resulting functions, of the persistence construction and of its metric claims. The inverse argument also stands on its own for the explicit Gaussian functions defined below. The interpretation as values of a restriction-monotone spectral point on all tensors invokes the stated inputs. The geometric construction in the persistence example needs only the edge law and additivity. An independent algebraic argument identifies its blocks without using any spectral existence claim.
+
+\paragraph{Reading order.}
+Section~\ref{sec:window} proves the transport statement. Sections~\ref{sec:cut}--\ref{sec:sharp} are independent of persistence. Section~\ref{sec:space} returns to actual bifiltrations. The baseline comparisons concern precisely specified outputs. Complete cohomology algebra diagrams already contain all their cup products. In particular, we do not assert an improvement on the full algebra or an isometry for general multiparameter modules.
+\section{A stability lemma with several input grades}
+\label{sec:window}
+Write $P=\R^d$ with coordinate order, $s+\epsilon=s+\epsilon\one$. All vector spaces in a fiber are finite-dimensional over one field $K$. An operation is a list of covariant diagrams $V_1,\ldots,V_l,Z$ and a pointwise multilinear map $\mu_s:\prod_i V_i(s)\to Z(s)$ commuting with the structure maps. A morphism intertwines all these maps. In particular, let $A(s)=H^*(X_{-s};K)$ for a filtration $X$ by spaces, with its induced covariant structure. Products in fixed degrees are operations. Reversing the index and applying cohomology to an interleaving reverses its arrows and gives an interleaving with the same shift.
+
+For a window $w=(a_1,\dots,a_l;c)$ with $a_i\le c$ put
+\[
+ T_A(w)(x_1,\dots,x_l)=\mu_c\big(V_i(a_i\le c)x_i\big)_{i=1}^l .
+\]
+Here and below this denotes evaluation on the displayed list. We view the result as a tensor with $l$ input duals and one output. In cohomology this is an existing transported product \cite[\S4]{BLLW}. Write $S\preceq T$ if $S$ is obtained by precomposing the inputs of $T$ by independent linear maps and postcomposing its output by a linear map. This order permits zero padding in either direction.
+
+\begin{lemma}[Transport]\label{lem:transport}
+For an $\epsilon$-interleaving of operations $A,B$ and $w'=(b_1,\ldots,b_l;e)$ with $a_i+\epsilon\le b_i\le e$ and $e+\epsilon\le c$,
+\[
+             T_A(w)\preceq T_B(w'), \qquad T_B(w)\preceq T_A(w').
+\]
+\end{lemma}
+\begin{proof}
+Write the interleaving maps as $f:A\to B[\epsilon]$, $g:B\to A[\epsilon]$. Map input $i$ by $f_{i,a_i}$ and then forward to $b_i$. Map the output by $g_{Z,e}$ and then forward to $c$. Moving $g$ through the operation and back along the input maps by naturality gives $g_{i,a_i+\epsilon}f_{i,a_i}=V_i(a_i\le a_i+2\epsilon)$. Composition of the remaining structure maps is exactly the defining evaluation at $w$. Interchange $f$ and $g$.
+\end{proof}
+For a family of restriction-monotone tests $\Phi$, order all answers componentwise. Define $d_E$ to be the infimum of the $\epsilon\ge0$ giving the two inequalities of the lemma for their values at every such pair of windows. The infimum of the empty set is infinity. The extremal inner window $(a_i+\epsilon;c-\epsilon)$ suffices whenever valid. Nested windows give monotonicity, and a window inside by $\epsilon+\eta$ has the extremal $\epsilon$-inside window as an intermediate one. Thus the triangle inequality holds and
+\[
+                 d_E(\Phi T_A,\Phi T_B)\le d_I(A,B).
+\]
+This argument also applies if several grades supply one leg by a direct sum, followed by adding the transported entries. Use the direct sum of the input maps in the proof. Empty lists used later are replaced by a separately specified ordinary input, never by an unspecified scalar. Isomorphisms give equality at the same windows. An isomorphism in the graded algebra category must use the same map on repeated degrees, whereas restriction tests may forget that constraint.
+
+\paragraph{Scope.}
+A single arrow considered as a two-leg tensor is classified by its rank. Independent tensor products of such arrows with grouped common sites have prices obtained by adding edge lengths times logarithmic ranks. They cannot detect whether two arrows use the same subspace. Multilinear operations and the shared target of several linear constraints supply additional information. Ordinary persistent homology as a diagram of vector spaces does not determine a cup product.
+\section{The inverse problem for direct sums}
+\label{sec:cut}
+Fix $m\ge2$ labeled tensor legs with index set $I=[m]$. Write $\Ccuts$ for the unordered nontrivial cuts $A\mid A^c$ of $I$. A placement $p=(p_i)$ in $\R^D$ is nonconstant, and coincident sites are grouped. For a nonempty subset $S$ put
+\[
+ W_S(p)=\sqrt{2\pi}\,\E\max_{i\in S}\langle g,p_i\rangle,\qquad
+ W=W_I,\qquad g\sim N(0,I_D).
+\]
+This gives distance on a pair. By Gaussian symmetry it is $\sqrt{2\pi}/2$ times the expected projection range. For $C\in\Ccuts$, let $\omega_C$ be $\sqrt{2\pi}/(2W)$ times the expected length of thresholds producing $C$ in this projection. These weights are nonnegative and sum to one. If $s_S(C)$ indicates that $C$ splits $S$, then
+\begin{equation}\label{eq:width}
+                  W_S/W=\sum_C s_S(C)\omega_C.
+\end{equation}
+For any cut, $\omega_C>0$ precisely when the two vertex sets admit a strictly separating affine hyperplane. Strict inequalities persist on an open set of directions and thresholds. Positive expected length conversely supplies such a direction.
+
+\paragraph{Specified external inputs.}
+For each placement choose the normalized spectral point $F_p$ in a compatible Euclidean system. On nonzero tensors the price is $W\log_2 F_p$ and $F_p(0)=0$. By \cite{ETG}, $F_p$ is restriction-monotone, multiplicative on tensor products and additive on direct sums with separate blocks at \emph{every} site. A shared index $\Delta_S(q)$ is a sum over one common label $1,\dots,q$ on $S$, with trivial factors off $S$. Its value is $q^{W_S/W}$. We always take the direct sum over all labeled legs before merging sites. On merging, the off-diagonal blocks have zero coefficients and can be dropped by projection and restored by inclusion. The same convention applies to zero padding. The operation is not addition of tensors in common, unsplit local spaces.
+
+A code tensor for a coset $B$ of a subgroup of $\prod_{i=1}^m A_i$ of finite abelian groups is
+$T_B=\sum_{x\in B}\bigotimes_i e_{x_i}$ over $K$. For the cut $C=A\mid A^c$ its matrix rank is
+\[
+        r_C(B)=\frac{|\pi_A B|\,|\pi_{A^c} B|}{|B|}.
+\]
+Indeed, row supports are identical or disjoint cosets of the same subgroup, giving that many nonzero all-ones blocks over every field. The input from \cite[Theorem A.1, pp.~92--96]{ATG} is the following formula for any ordinary spectral system on the whole Euclidean flat,
+\begin{equation}\label{eq:atg}
+       F_p(T_B)=\exp\left(\sum_C\omega_C(p)\log r_C(B)\right).
+\end{equation}
+Here $\log$ denotes natural logarithm. This formula is used on each summand \emph{before} adding spectral values. Applying it to the cut ranks of a general block sum would invalidate the argument.
+
+\begin{definition}
+For a finite multiset $\mathcal B$ of blocks with positive cut vectors $r(B)$ fix one cut $C_0$ and put
+\[
+ \nu(\mathcal B)=\sum_{B\in\mathcal B} r_{C_0}(B)
+                   \,\delta_{r(B)/r_{C_0}(B)} .
+\]
+Coincident atoms are added. A change of $C_0$ rescales each atom and its weight by a known rule. We call a product of shared indices on sets of size at most $k$ a hypergraph block of order at most $k$. A graph block $G(d)$ has one independent index of size $d_{ij}\ge1$ for each unordered pair. Factors of size one are allowed.
+\end{definition}
+
+\begin{theorem}[Recovery and dimension]\label{thm:recover}
+For finite direct sums of abelian code tensors on $m$ legs, equality of $F_p$ at all placements in $\R^{m-1}$ is equivalent to equality of $\nu$. It is then equivalent to equality at all Euclidean placements of any dimension. The least positive placement dimension sufficient uniformly for these data is $m-1$.
+
+For hypergraph blocks of order at most $k$, $2\le k\le m$, the least sufficient dimension is
+\begin{equation}\label{eq:dim}
+                 D_*=\min\{m-1,\,2\lfloor k/2\rfloor+1\}.
+\end{equation}
+In particular, for $m\ge4$ the three-dimensional prices of a sum of graph blocks determine the entire multiset of \emph{labeled} vectors $d$. In general the two-dimensional prices do not.
+\end{theorem}
+
+By \eqref{eq:atg}, equal $\nu$ gives equality in every dimension, since scaling all ranks by $c$ multiplies that summand's value by $c$. Realizing each shared label by a cyclic group shows that hypergraph blocks are code tensors. The main issue is whether different sums of exponentials can agree on the restricted set of Gaussian weights. It is not enough that those weights span an affine space.
+
+\subsection{Cut coordinates}
+Let $\mathcal E$ be the nonempty even subsets of $I$. The $s_S$, $S\in\mathcal E$, form a basis of $\R^{\Ccuts}$ over the reals with a rational change of coordinates. To see this, represent a cut by signs $\sigma_i\in\{-1,1\}$ and include both constant sign patterns for the moment. Then
+\begin{equation}\label{eq:walsh}
+ s_S=1-2^{1-|S|}\sum_{\substack{T\subseteq S\\ |T|\ {\rm even}}}\prod_{i\in T}\sigma_i.
+\end{equation}
+All these functions vanish at the two constant patterns. The highest term for even $S$ is unique and nonzero, and $|\mathcal E|=|\Ccuts|$. For odd $S$, only even subsets strictly inside $S$ are needed. In particular $\one=s_I$ on nontrivial cuts. In its basis expansion the coefficient of any maximal even $R$ is $1$ if $m$ is even and $1/2$ if $m$ is odd. These cut identities have prior forms in the theory of diversities, in particular \cite[Propositions 9--11]{BTold} and \cite{BT}. We use them as a change of coordinates.
+
+Write $r=2\lfloor k/2\rfloor$. For a hypergraph block, $\log r_C(B)$ is a linear combination of $s_S(C)$ for even $|S|\le r$, because an index crossing a cut contributes its dimension. For unrestricted code blocks use the entire basis. We set up two cases with the same argument.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Full basis.} Let $R$ be a maximal even set, $h=|R|$, $D=m-1$. Use as coordinates $\one$ and all even $s_S$ except $s_R$.
+\item \emph{Bounded order with $r+2\le m$.} Let $h=r+2$ and $D=h-1$. Take $R$ of size $h$. Use $\one$ and all even $s_S$ with $2\le |S|\le r$. These are independent by the nonzero maximal coefficients above. The coefficient of $\one$ is zero for the indicated hypergraph blocks.
+\end{enumerate}
+In both cases use $\mathcal J$ for the even sets used in addition to $\one$. By \eqref{eq:width}, each term of \eqref{eq:atg} becomes
+\begin{equation}\label{eq:exp}
+             e^{b_0}\exp(L_b/W), \qquad L_b=\sum_{S\in\mathcal J}b_S W_S.
+\end{equation}
+Two blocks have the same vector $b=(b_S)_{S\in\mathcal J}$ exactly when their cut vectors are proportional. For a fixed $b$, $r_{C_0}/e^{b_0}$ is fixed. Hence linear independence of the functions $\exp(L_b/W)$ for distinct $b$ proves the recovery assertion.
+
+For $m=2$ this is immediate. For $m=3$ triangle placements give weights ranging over an open subset of the probability plane. Indeed $d_{ij}/W=\omega_i+\omega_j$ where cut $i$ isolates $i$, and $W$ is the semiperimeter. Restrict to a short generic line in that plane and differentiate at a point to get a nonsingular Vandermonde system. In what follows $h\ge4$ is even.
+\subsection{Analytic continuation of a width}
+\label{sec:reflection}
+A width of affinely independent points is real analytic in their coordinates. After subtracting a common projection, the remaining Gaussian differences have positive definite covariance. Integrate their maximum with zero against the Gaussian density. Locally in the complexified covariance entries this density is holomorphic and bounded by $C\exp(-c\|y\|^2)$, with $c>0$, by continuity of the inverse and a local branch of the determinant square root. This justifies the assertion.
+
+\begin{lemma}[Crossing a facet]\label{lem:crossing}
+Let $h\ge4$ be even. In a real analytic family of $h$ vertices, $h-1$ of them form a nondegenerate simplex $J$ of dimension $h-2$. The remaining vertex crosses its affine hull transversely at a point strictly inside $J$, in the $(h-1)$-space of the family. On analytic continuation through that parameter, the branch for $W_R$ becomes $2W_J-W_R$, where $R$ comprises all $h$ vertices. Widths on the right are ordinary positive-side geometric quantities evaluated at the new point.
+\end{lemma}
+\begin{proof}
+Use a moving analytic orthonormal frame, obtained locally by Gram--Schmidt. Let $z$ be the signed height, $v$ the projection of the crossing vertex and $D_0=h-2$. In the parallel space put $G(y)=\max_{j\in J}\langle p_j-v,y\rangle$. The projection is strictly interior, so $G$ bounds a positive multiple of $\|y\|$ locally. Subtracting the two Gaussian maxima gives
+\[
+ W_R-W_J=\sqrt{2\pi}\,\E (|z|u-G(y))_+,
+ \qquad (y,u)\sim N(0,I_{D_0+1}).
+\]
+On $u>0$ substitute $y=|z|u\,w$ and integrate $u$. With $c_h>0$ depending only on $h$, this is
+\begin{equation}\label{eq:reflection}
+    c_h |z|^{h-1}\int_{G(w)<1}
+           (1-G(w))(1+z^2\|w\|^2)^{-h/2}\,dw .
+\end{equation}
+The integral is analytic through the crossing, including when $v$ and the base move. Indeed $(1-G)_+=\int_0^1\one_{\{G<\tau\}}\,d\tau$ and $\{G<\tau\}$ is $\tau$ times the polar simplex with analytic vertices. Pull back to a fixed simplex and the unit interval. All denominators stay away from zero on a common small complex neighborhood, and the nonzero Jacobian of the vertex normalization has fixed sign. The remaining factor $|z|^{h-1}$ changes branch by a sign since $h-1$ is odd. This proves the formula.
+\end{proof}
+
+\begin{lemma}[Separation of exponents]\label{lem:exp}
+In either case (a) or (b), a finite family of functions $\exp(L_b/W)$ with distinct $b$ is linearly independent over $\R$.
+\end{lemma}
+\begin{proof}
+We first arrange a loop for which every numerator is single-valued, whereas continuation of the denominator adds a nonzero amount.
+
+Work in $\R^{h-1}$, with an extra orthogonal coordinate in case (a) when $m=h+1$. Place $h-2$ vertices of $R$ at a simplex $B$ in $\R^{h-3}$, with two zero final coordinates. Put the other two at
+\[
+ a=(u,\rho,0),\qquad
+ b(t)=\big(v,s(t)\cos(\theta\sin t),s(t)\sin(\theta\sin t)\big),
+ \quad s(t)=s(1+\tfrac12\cos t).
+\]
+Here the letter $b(t)$ is a vertex, unrelated to the vector of coefficients. Take $u,v$ close to the same interior point of $B$, $\rho$ close to $1$, $s$ close to $0.95$, and $0<\theta<1/4$. These choices have open ranges. At $t=\pi$ the vertex $b(t)$ is interior to the simplex on $J_1=B\cup\{a\}$. At $t=2\pi$ the vertex $a$ is interior to the simplex on $J_2=B\cup\{b(t)\}$. These are transverse crossings and repeat every $2\pi$. All proper subsets of $R$ are affinely independent even at the crossings, since the single affine dependence there has no zero coefficient.
+
+In case (a), put the one extra vertex, if present, at any fixed point with nonzero extra coordinate. All even widths used in the numerator are analytic and periodic. The denominator has the form
+\[
+              W=\gamma W_R+U,\qquad
+              \gamma=1\ \text{or}\ 1/2 ,
+\]
+with $U$ analytic and periodic by the cut identities. In case (b) put the extra vertices at fixed, generic, strictly positive barycentric combinations of $R$. Then $W=W_R$. All subsets in the numerator are independent away from the crossings by generic independence of their barycentric rows. Independence also holds at the crossings for generic rows. To check the latter, fix either crossing and any sublist of at most $h-2$ points. The already chosen anchor points are independent and the extra points can range over an open subset of the $(h-2)$-dimensional hull. Failure for the sublist is a proper algebraic condition. There are just two crossing configurations and finitely many lists. In both cases $W_{J_1},W_{J_2}$ are analytic and periodic.
+
+Start at $t_0=\pi/2$. By Lemma~\ref{lem:crossing} continuation first replaces $W_R$ by $2W_{J_1}-W_R$ and subsequently by
+$W_R+2W_{J_1}-2W_{J_2}$. Thus after $n$ circuits the denominator at the starting configuration is
+\begin{equation}\label{eq:period}
+          W+n\Delta,\qquad
+          \Delta=2\gamma(W_{J_1}-W_{J_2})(t_0).
+\end{equation}
+Here $\gamma=1$ in case (b). We may take $\Delta>0$. At $u=v$ and $\rho>s$, the shorter apex above $B$ lies strictly inside the taller simplex after a rotation fixing $B$. The support functions differ strictly on an open set, and the strict width inequality persists nearby.
+
+The starting configurations fill an open region up to rigid motions. Indeed $B$ is arbitrary, $\rho,s$ give the two heights from its affine span and $\theta$ their relative angle. The projections $u,v$ are variable. The extra vertex of case (a) is free, and positive barycentric rows give open choices in case (b). On a dense subset of this region distinct coefficient vectors give distinct $L_b(t_0)$. Here is a justification, to exclude an implicit genericity assumption. In case (a) the space of affinely independent labeled simplices of $m$ vertices in dimension $m-1$ is connected up to reflection: after translation its Gram matrices range over the positive definite cone. In case (b) the space on which all numerator subsets are independent is connected. Indeed each forbidden affine dependence on $j\le h-2$ points is a determinantal set of codimension $D-j+2\ge3$. A path between two allowed configurations can be made of two segments through a generic intermediate point. For a fixed endpoint the cone of rays through a forbidden set has dimension at most the dimension of that set plus one, by the usual rank strata of matrices. Thus finitely many such cones cannot fill an open set. In both cases a linear identity among numerator widths on any open region extends to the indicated domain by analyticity and then to all configurations by continuity. Collapsing the vertices onto the two ends of a unit segment tests each cut separately. The basis calculation rules out that identity. A finite union of the exceptional zero sets therefore has empty interior.
+
+Now assume a linear relation $\sum_b c_b\exp(L_b/W)=0$ for every placement. Choose the starting configuration as above. Its identity of analytic germs can be continued along each finite number of circuits. If a continued denominator vanishes en route, it is a nonzero analytic germ along the path, since it started positive. Its zeros on a compact path are isolated and finite. Work in small complex disks extending the real analytic germs and bypass each zero by a short semicircle in its disk. The numerators and the continued width branch are holomorphic there, so the bypass has no effect on their terminal germs. This argument continues the \emph{identity}, without asserting that a pole of a reciprocal is removable.
+
+At the return times we therefore have
+\[
+      \sum_b c_b\exp\big(z_n L_b(t_0)\big)=0,\qquad z_n=(W(t_0)+n\Delta)^{-1}.
+\]
+The numbers $z_n$ are distinct and tend to zero. The left side as a function of $z$ is entire. Its derivatives at zero give a Vandermonde system in the pairwise distinct $L_b(t_0)$, so every $c_b=0$.
+\end{proof}
+\subsection{Why fewer dimensions can fail}
+\label{sec:sharp}
+\begin{proof}[Completion of Theorem~\ref{thm:recover}]
+The upper bounds follow from Lemma~\ref{lem:exp} and \eqref{eq:exp}. We construct identities for lower dimensions. Use variables $Y_S=2^{W_S/W}$ indexed by the allowed even sets. A Laurent polynomial with integer coefficients can be multiplied by one monomial to clear negative exponents. Its positive and negative parts then represent direct sums of hypergraph blocks with power-of-two label sizes, interpreting the constant monomial as a simple tensor. The construction needs a polynomial that vanishes on the smaller placements but is not identically zero on the larger ones.
+
+In case (a), every placement in dimension at most $m-2$ has an affinely dependent list. A dependence with coefficients summing to zero gives a cut whose two hulls intersect, by separating positive from negative coefficients and assigning zeros arbitrarily. Thus some $\omega_C=0$. Invert the rational cut basis to write $D_0\omega_C=\sum_{S\in\mathcal E}n_{CS}W_S/W$ with integers $n_{CS}$ and one positive common denominator $D_0$. The polynomial
+\[
+                 \prod_{C\in\Ccuts}\left(\prod_{S\in\mathcal E}Y_S^{n_{CS}}-1\right)
+\]
+vanishes there. On an affinely independent simplex every cut is strictly separable, so every factor is positive. For two legs the least positive dimension is already one.
+
+In case (b) suppose the placement has dimension at most $r$. For every even subset $S$ of size at least $r+2$, the subconfiguration has a missing cut $C$ by the same dependence argument. On signs of $S$, the indicator of the two patterns of $C$ expands in the rational even split basis of $S$. Its coefficient on $s_S$ is nonzero: its full Walsh coefficient is $2^{1-|S|}$ times the product of its representative signs. Integrate this identity against the threshold measure on the whole configuration. Constant patterns on $S$ contribute zero to both sides. The missing cut has weight zero, so $W_S$ is a rational combination of widths for smaller even subsets. Apply this recursively, starting with the expansion of $s_I$, to obtain
+\[
+                     W=\sum_{2\le |S|\le r,\ |S|\ {\rm even}} q_S W_S
+\]
+for one of finitely many rational lists $q$, since each missing cut has finitely many choices. For each possible list clear denominators by $D_q\ge1$. The product of
+$\prod_S Y_S^{D_q q_S}-2^{D_q}$ over the lists vanishes on every such placement. Every factor is a nonzero formal Laurent polynomial. Their product remains nonzero, and by Lemma~\ref{lem:exp} distinct monomials here are linearly independent on the larger placements. This proves sharpness.
+
+Finally, for a graph block
+\[
+             r_A=\prod_{i\in A,\ j\notin A} d_{ij},\qquad
+             d_{ij}^2=\frac{r_{\{i\}} r_{\{j\}}}{r_{\{i,j\}}}.
+\]
+Scaling all nontrivial cuts by $c$ would scale each $d_{ij}$ by $\sqrt c$, thus each singleton rank by $c^{(m-1)/2}$. For $m\ge4$ this forces $c=1$. The mass in $\nu$ divided by the distinguished cut rank now gives the exact multiplicity.
+\end{proof}
+
+\begin{corollary}[Finite and generic recovery]\label{cor:finite}
+On any known finite list of $b$-vectors, at most the size of the list in placements suffices for linear inversion. On a suitable open region of placements at the sufficient dimension, almost every single placement separates all finite sums of the given type up to $\nu$, with exact real answers.
+\end{corollary}
+\begin{proof}
+The evaluation vectors span by independence. The proof by continuation applies to identities on the open region of starting configurations itself, or its connected chart with fixed interior choices, since the width functions there are analytic. In case (b) we may choose such a chart where all non-anchor points are interior. Nonidentical analytic functions have zero sets of Lebesgue measure zero. There are countably many pairs of finite lists of positive integer cut ranks. Take their countable union of exceptional sets.
+\end{proof}
+The generic single evaluation is an exact-information assertion. It gives no uniform numerical conditioning. With a known rank bound one can enumerate candidate vectors, use a finite evaluation matrix and certify inversion by interval bounds. There is also a direct algorithm for graph blocks in Section~\ref{sec:space}.
+
+\begin{example}[What the formula forgets]\label{ex:triangle}
+On three parties, $\Delta_{123}(4)$ and the product of three binary edge wires have identical cut vectors. Their prices therefore agree everywhere, also with any number of extra trivial legs. They are inequivalent. Contracting the first leg of the diagonal can produce a rank-one matrix. In the triangle every nonzero contraction is, up to rearrangement, a matrix tensored with the binary wire between the other two legs, so its rank is at least two. This familiar diagonal versus triangle comparison makes the projective-rank conclusion a genuine boundary.
+\end{example}
+
+\begin{remark}[Four legs in the plane]\label{rem:plane}
+For the six edges of four labels there is a short certificate of failure. Write $X_{ij}=2^{\|p_i-p_j\|/W}$. Take the four triangles and the three undirected Hamilton cycles of the complete graph, and form
+\begin{equation}\label{eq:plane}
+                   P(X)=\prod_C\left(\prod_{ij\in C}X_{ij}-4\right).
+\end{equation}
+One cycle traces the planar hull, with a third point on the segment in the collinear case. Its perimeter is $2W$, by the planar width formula \cite{ETG}. This holds by continuity also at coincidences. The product is a nonzero polynomial. It has a nonzero evaluation at three-dimensional placements by the theorem. The certificate is distinct from the smaller matching comparison of \cite{H4}, where the plane already suffices to distinguish two specific sums.
+\end{remark}
+\section{From tensors to finite filtrations}
+\label{sec:space}
+This section uses $m\ge4$, $l=m-1$ and $2\le d\le l$. The main examples have $d=2$, $m=4$. We realize the probes in a finite space and prove a distance formula. No particular decomposition of a persistence diagram is supplied to an isomorphism.
+
+\subsection{A realization and intrinsic blocks}
+Let $e_j=2^j$ for $1\le j\le l$ and $N=\sum e_j$. Suppose an integral multilinear map from free groups of ranks $n_j$ has output rank parameter $n_m$ (the dimension of its target). Take $P=\prod_{j=1}^l P_j$ where $P_j=\bigvee^{n_j}S^{e_j}$ with chosen basepoints. Let $F$ be its fat wedge, the union where at least one coordinate is the basepoint. It is the subcomplex with just the $N$-cells omitted.
+
+\begin{lemma}[Realization]\label{lem:realize}
+There is a finite based CW complex $Y$ and a map $Y\to P$ inducing the stated product in degree $N$, with all proper subproducts the usual ones on the fat wedge. There are maps $Y\to P_j$ realizing the inclusions of the individual input groups in cohomology. The assertion remains true after any change of coefficients from $\Z$ to a field.
+\end{lemma}
+\begin{proof}
+A product top cell gives a characteristic class in $\pi_N(P,F)$. For each output basis vector form the sum of these classes with the corresponding coefficients of the map. These are based relative classes, with basepoints on the boundary, and addition is available since $N\ge3$. Attach an $N$-cell using the boundary of a representative of each sum. The same representatives extend the identity on $F$ to $Y\to P$. Their relative homology matrix has the stated rows after transposing, by the homomorphism from relative homotopy to relative homology and the characteristic degrees. Since $F$ has dimension at most $N-2$, the absolute and relative top groups agree. The cohomological map is the transpose of the cellular homology map. The top products in $P$ are the dual product cells, so naturality gives the claimed table. All lower groups restrict isomorphically to $F$ in degrees below $N-1$, and the degree $N-1$ groups vanish. Compose with coordinate projections. The cell groups here are free with zero differentials.
+\end{proof}
+
+Use this construction for a graph tensor $G(d_{ij})$, written as an array of zeros and ones in the wire bases, with the last leg as output. Denote the space by $Y_\lambda$ for color $\lambda=(d_{ij})_{i<j}$. A wedge of such spaces realizes the direct sum in positive degrees. Within each block the proper subproducts are free on distinct input degrees. Binary expansion of the degrees prevents additional generators in those degrees.
+
+\begin{lemma}[Rigid summands]\label{lem:centroid}
+Any independent-leg isomorphism of two such graph tensor sums permutes the local blocks simultaneously, preserving all six edge sizes for $m=4$, or all $\binom m2$ for general $m$. The multiset can be recovered by linear equations and matrix ranks over any field.
+\end{lemma}
+\begin{proof}
+For a tensor $T$ on spaces $E_i$ use its centroid, the tuples $A_i\in\End(E_i)$ for which acting on $T$ in one leg gives the same tensor whichever leg is used. This construction is equivariant under changes of basis \cite{CENT}. For a graph block every single-leg flattening has full rank, by the cut formula. Consequently the action in that leg determines $A_i$. Regroup all local factors by edges. The subspace obtained by acting at $i$ is arbitrary on incident edge pairs and is the line of the original wire on every other edge. This follows from the matrix units on the incident registers. In a basis of each edge-pair space starting with its wire, the intersection over all $i$ is just the original line, since every edge omits a vertex. Thus the centroid of one block is scalar.
+
+On several blocks a component sending leg $i$ from block $b$ to a different block $c$ gives a pattern with a single exceptional leg. Acting on another leg cannot produce this pattern, since $m\ge3$. Full local rank forces that component to be zero. Hence the centroid is the product of copies of $K$, one per block, whose primitive idempotents give the simultaneous projections. A tensor isomorphism transports these projections. The individual cut formula in Theorem~\ref{thm:recover} recovers the graph. On the input duals this statement transports the corresponding primal blocks by inverse duality.
+
+Concretely, first solve the linear equations. In the resulting split diagonal algebra, recursively split simultaneous eigenspaces by a basis of solutions. All eigenvalues lie in $K$ since the algebra is split, and a basis separates the different idempotents. This algorithm, using standard split polynomial or eigenspace operations over the field, does not require evaluation of irrational powers.
+\end{proof}
+
+\subsection{The indexing regions}
+Fix $H>0$ and use reversed parameters $s=-t$ for a physical filtration at time $t$. In the box $Q=\{s:s_i\le H\ \forall i\}$ call the region with at least two strictly positive coordinates the central region. Write $P_j'$ for the region with just coordinate $j$ strictly positive. The remaining region has $s\le0$. For each occurrence $b$ of a color $\lambda_b$, choose an upset $D_{bj}\subseteq P_j'$ in that region, called its active set on arm $j$. We allow the empty and full sets. We use finite lists of colors and, for constructible examples, finite unions of regions on coordinate grids.
+
+In cohomology the diagram has the following positive parts, with a common unit.
+\begin{center}
+\begin{tabular}{@{}p{.36\linewidth}p{.55\linewidth}@{}}
+\toprule
+Reversed parameter $s$ & Positive part of the algebra\\
+\midrule
+Central region & $\bigoplus_b H^{>0}(Y_{\lambda_b};K)$\\
+Arm $P_j'$ & $\bigoplus_{b:\,s\in D_{bj}} H^{e_j}(Y_{\lambda_b};K)$\\
+$s\le0$ or $s\notin Q$ & Zero\\
+\bottomrule
+\end{tabular}
+\end{center}
+Within $Q$ all arrows are inclusions into the common algebra. Maps leaving $Q$ use the augmentation. Define $E_{bj}$ to be the union of $D_{bj}$ with the central region. This is the support within $Q$ of input $j$ from block $b$.
+
+For actual spaces fix one realization per color. At central grades use the wedge of all $Y_\lambda$. On arm $j$, for each block use the mapping cylinder of $Y_\lambda\to P_j$ if active, and the cone on that cylinder otherwise. The base $Y_\lambda$ is a subspace of each cylinder. For $s\le0$ use in each block the cone on the union of all arm cones glued along $Y_\lambda$. Outside $Q$ use the basepoint. Take wedges throughout. These are inclusions in physical time. Mapping cylinders retract to their ends and their base restrictions induce exactly the claimed cohomology maps. The resulting filtration has a finite collection of finite CW spaces. Here $P_j$ refers to a bouquet, $P_j'$ to an indexing region.
+
+One can also use finite simplicial complexes. Replace the finite CW model by a homotopy equivalent finite polyhedron and simultaneously simplicially approximate its finitely many projections after subdivision \cite{Hatcher}. For a simplicial map $f:K_0\to K_1$ take disjoint vertex sets and all simplices $\sigma\cup\tau$ with $\sigma\in K_0$, $\tau\in K_1$, $f(\sigma)\cup\tau\in K_1$, allowing empty faces. This contains both ends and retracts simplicially by $f$ on the first and identity on the second. The composite with the end inclusion is contiguous to the identity, as is seen on each displayed simplex. Glue these models along the same base and use simplicial cones. The same fixed choices of model are made for every occurrence of a given color.
+\subsection{An exact matching theorem}
+For two occurrences $b,b'$ of the same color define $\rho(b,b')$ to be the infimum of shifts $\epsilon\ge0$ such that, for all $j$ and $s+\epsilon\in Q$,
+\begin{equation}\label{eq:active}
+ s\in E_{bj}\ \Longrightarrow\ s+\epsilon\in E'_{b'j},
+ \qquad
+ s\in E'_{b'j}\ \Longrightarrow\ s+\epsilon\in E_{bj}.
+\end{equation}
+Shifts $\epsilon\ge H$ work vacuously. This is precisely the interleaving test for the indicators of the upsets $E_{bj}\cup Q^c$ and $E'_{b'j}\cup Q^c$, simultaneously over $j$. For upset indicators a nonzero fiber must survive the composite and inclusions suffice in the reverse direction. Define
+\[
+ D_{\rm match}=\min_{\pi}\max_b \rho(b,\pi b)
+\]
+over color-preserving bijections, with value $\infty$ if none exists and zero for two empty lists.
+
+\begin{theorem}[Exact distance]\label{thm:matching}
+Write $d_{\rm alg}$ for the interleaving distance of the graded algebra diagrams, $d_{\rm hc}$ for interleaving in the homotopy category of spaces, and $d_{\rm HI}$ for interleaving after objectwise weak equivalences of diagrams. Then
+\begin{equation}\label{eq:distance}
+ d_{\rm alg}=d_{\rm hc}=d_{\rm HI}=\min\{H/2,D_{\rm match}\}.
+\end{equation}
+For the actual inclusion diagrams above, if a matching exists, strict interleaving of spaces has distance $D_{\rm match}$. For $d=2$, $D_{b1}=\{s\in P_1':s_1>u_b\}$ and $D_{b2}=\{s\in P_2':s_2>v_b\}$ with $0\le u_b,v_b\le H$, $\rho$ is exactly the sup distance of the pairs $(u_b,v_b)$.
+\end{theorem}
+\begin{proof}
+Let $0\le\epsilon<H/2$ and take an algebra interleaving $f,g$. Put $q=(H-\epsilon)\one$. At $q-\epsilon,q,q+\epsilon$ both diagrams have the full algebra with identity maps in between. The intertwining equations and naturality force $f_q$ and $g_q$ to be inverse algebra isomorphisms. The top product and Lemma~\ref{lem:centroid} therefore give a single color-preserving bijection. For every $s\le q$, naturality against the inclusion into $q$ asserts that this same isomorphism sends the subalgebra at $s$ into the other one at $s+\epsilon$. Apply the inverse as well. Looking separately at the degree $e_j$ of each block gives \eqref{eq:active}, including all multiplicities. Thus $D_{\rm match}\le\epsilon$.
+
+For any matching and any shift satisfying \eqref{eq:active} use the fixed common models to identify the two terminal ambient spaces by the block permutation. In reversed coordinates the physical inclusion needed is $X(-s)\subseteq X'(-(s-\epsilon))$ after this identification. If the source is a cone on an arm cylinder, it cannot be sent to the bare cylinder on that arm: the reverse implication in \eqref{eq:active} precludes this. The other cases follow from nesting, including the basepoint and terminal cone. The inverse permutation works in the other direction. This is a strict interleaving. Passing to infima is valid because the shift conditions are upward closed.
+
+To get the $H/2$ cutoff, collapse the terminal region $s\le0$ to a point throughout both diagrams, keeping the other entries. This is a natural objectwise weak equivalence in physical time. Every transition of length $H$ now factors through the basepoint as a constant map. Indeed a point of $Q$ moves to $s-H\le0$ and the part outside $Q$ is already a point. The constant maps give an $H/2$-interleaving of the replacements. The usual inequalities $d_{\rm alg}\le d_{\rm hc}\le d_{\rm HI}$ follow by applying cohomology and localization \cite{LS}. This proves \eqref{eq:distance}.
+
+For the strict lower bound let $\epsilon<H$. The spaces are nested in a fixed terminal space in each diagram. At the terminal region a strict interleaving gives mutually inverse homeomorphisms, and naturality forces every component to be a restriction of the same homeomorphism or its inverse. The central fiber at physical time $-H\one$ maps into the corresponding central fiber, since $-H+\epsilon<0$. The inverse gives the reverse inclusion. Hence there is again a common central isomorphism. For $s,s+\epsilon\in Q$, restricting the induced cohomology maps to the central fiber gives \eqref{eq:active}, with directions interchanged as necessary. Concretely the inclusions of the central fiber into every later fiber induce the subalgebras above by pullback. The ambient maps carry these inclusions to the shifted inclusions. This proves the lower bound for all shifts below $H$.
+
+For two thresholds, a sup distance at most $\epsilon$ implies \eqref{eq:active}. Conversely, if $u_b+\epsilon<u'_{b'}$, choose $u_b<x\le u'_{b'}-\epsilon$ and $s=(x,-\epsilon)$. This violates the first implication. The reverse and the second arm give the remaining inequalities.
+\end{proof}
+
+\begin{remark}
+For different lists of colors the strict distance depends also on the chosen terminal models. If there is no matching, the argument rules out all shifts below $H$. A finite strict interleaving forces a basepoint-preserving homeomorphism between terminal spaces, by naturality from the initial point. Such a homeomorphism suffices at shift $H$. We do not use this dependence on terminal models to separate the cohomology invariants.
+\end{remark}
+\section{How many grades are necessary?}
+\label{sec:grades}
+For this section take $2\le d\le l-1$, leaving at least one input that occurs only in the center. In particular four tensor legs suffice for the plane. For each $j\le d$ choose a finite list $S_j$ of grades. An empty list is replaced by the single auxiliary grade $w$, also used for all inputs with $j>d$. At an output grade $c$ above all inputs, take
+\begin{equation}\label{eq:sum}
+ \left(\sum_{s\in S_1^+}A_{s,c}x_{1,s}\right)
+ \cdots
+ \left(\sum_{s\in S_d^+}A_{s,c}x_{d,s}\right)
+ \cdot\prod_{j>d}A_{w,c}x_j ,
+\end{equation}
+where $A_{s,c}$ denotes the corresponding structure map. Each factor occupies one leg even when its domain is a direct sum. The observation order is $\sum_{j\le d}|S_j|$. It excludes $w,c$. In a nonzero observation both $w,c$ must be central. Record independent spectral values for all placements in $\R^3$. One can alternatively take for each graph sum $Q_0$ the Boolean value of $Q_0\preceq T$. These values distinguish graph sums since mutual restrictions imply isomorphism on the minimal local supports: each flattening rank is forced to agree and each local map must have full rank. We call either choice a separating family. For one fixed color the output flattening rank suffices. Let $e_r$ be the joint erosion distance using all observations of order at most $r$ and the chosen family, with all inputs shifted forward and $c$ backward as in Lemma~\ref{lem:transport}.
+
+\begin{theorem}[Optimal observation order]\label{thm:order}
+Suppose each color occurs at most $N\ge1$ times. Then
+\[
+                    r_*=1+\lfloor\log_2 N\rfloor
+\]
+suffices to recover the entire multiset of colors with their active sets, hence the distance in \eqref{eq:distance}. For each $N$ there are two bifiltrations with one color, $N$ blocks each and any prescribed $L>0$, for which $e_{r_*-1}=0$ and $e_{r_*}=d_{\rm alg}=D_{\rm match}=L$. If the two arms are thresholds, one sample per arm suffices irrespective of $N$.
+\end{theorem}
+\begin{proof}
+Choose $w=c=H\one$ for recovery. A list $S_j$ on arm $j$ selects the blocks active at one or more of its points. An empty list selects them all. On each selected block the input sum is surjective with a linear section. All unused output or input directions are zero padding. Thus the tensor in \eqref{eq:sum} is equivalent under mutual restrictions to the sum of the blocks selected in every tested arm. By Theorem~\ref{thm:recover} the values recover their color counts.
+
+Fix one color. Each occurrence gives a binary function on the disjoint union of the arms. For any $r$ positions, inclusion-exclusion over the arms gives the number vanishing at every position: subtract unions of the arm-hit events using the counts of their intersections. Inclusion-exclusion on positions then recovers the number with every specified binary pattern. This works for all orders up to $r$.
+
+The minimum support estimate here is a classical fact about trades \cite{Trades,FP}. We include the argument for multiplicities. If two distinct finite multisets agree on all projections of size at most $r$, cancel coincident rows. Each remaining side has at least $2^r$ rows. At $r=0$ this follows from equality of total masses. Otherwise choose a coordinate that differs between a positive and a negative row. Both slices have nonzero difference and have equal projections through order $r-1$. Induction gives the bound on summing the slices. Only finitely many coordinates are needed even for an infinite ground set, by choosing one distinguishing coordinate per pair of distinct rows. Since $N<2^{r_*}$, recovery follows. On a finite grid one can find a row by repeatedly splitting on a variable bit and following the smaller nonempty group. This uses at most $\lfloor\log_2 N\rfloor$ splits and one extra coordinate to read any remaining bit. Subtract that row with its multiplicity and continue.
+
+For tightness put $r=r_*$ and $H=(r+4)L$. Distribute the $r$ bits as evenly as possible on the first and second arms. On the first use the consecutive anchors $(jL,-jL)$ starting at $j=1$ and on the other use $(-jL,jL)$. For a binary string define a block active at an arm point if it strictly dominates, in both coordinates, at least two local anchors, or if it strictly dominates exactly one whose bit is one. These are upsets. Take all even strings on one side and all odd strings on the other. Pad both by $N-2^{r-1}$ copies of the all-zero string. Whenever an observation misses one bit, flip that bit to match the parity blocks and match the padding separately. For central auxiliary grades the entire diagrams restricted to the observed grades are isomorphic. A noncentral auxiliary grade in this model gives zero in both tests, up to zero padding. A single point on an arm tests at most one bit. Consequently even observing the full isomorphism class of each small window separately does not help when the uncharged auxiliary grades are central. If auxiliary grades on the arms themselves are supplied as part of the diagram, they must be counted as observations. Without this restriction an extra bit can be visible in the dimension even when the operation is zero.
+
+For $\epsilon<L$ take at each anchor its translate by $(L-\epsilon)\one/2$. Before and after shifting by $\epsilon$ each such point reads just its own bit. A common block matching would have to preserve every bit, which is impossible. In \eqref{eq:sum} use those points, $w=L\one$, $c=H\one$. Every input is at least $2\epsilon$ below $c$. The parity counts of blocks hitting every nonempty arm differ by one. Indeed, in the alternating sum all terms of inclusion-exclusion except the all-zero condition cancel. The selected numbers are unchanged under erosion of that window. Conversely after shifting by $L$, any active singleton region either exits the box, becomes central or acquires another dominated anchor (use $j-1$ for $j>1$). Hence any matching works at $L$. This proves the asserted sharpness. For $r\ge2$ both arms carry bits. Each chain then sees only one arm, and the full space diagrams on every chain are isomorphic. The degreewise diagrams and the positive cup and partition images also agree: the two variable input degrees can use different flips, and all higher products live only at the center.
+
+In the threshold model the mixed counts for each color are just
+\[
+          N_\lambda(x,y)=\#\{b:\lambda_b=\lambda,\ u_b<x,\ v_b<y\}.
+\]
+Include the values $x=\infty$ or $y=\infty$ via empty lists. Ordinary rectangular differences recover all multiplicities, including thresholds at $H$. Nestedness means that each nonempty list reduces to its largest effective threshold coordinate.
+\end{proof}
+
+\begin{theorem}[Loss from taking erosion before inversion]\label{thm:distortion}
+Let both diagrams have $n\ge2$ blocks. Use $e=e_r$ at an order sufficient for Theorem~\ref{thm:order}, or just the one-query-per-arm variant for thresholds. Say the counts agree if every point on each arm activates the same number of blocks in both objects, ignoring colors. Say activation is early if on arm $j$ every block is active for $s_j>H/2$. Then $e\le d_{\rm alg}\le C e$, with the sharp constants
+\[
+\begin{array}{lcc}
+  &\text{arbitrary activation}&\text{early activation}\\ \hline
+  \text{arbitrary counts}&2n&2n-1\\
+  \text{equal counts}&n&n-1.
+\end{array}
+\]
+All four worst cases already occur with a single color and two thresholds.
+\end{theorem}
+\begin{proof}
+Take an admissible $\epsilon>0$ and put $\lambda=C\epsilon$. It suffices to treat $\lambda<H/2$. Use $w=(H-2\epsilon)\one$, $c=H\one$. Testing empty lists yields equality of the central colors. Consider only starts $s$ of arm $j$ with $s+\lambda\in Q$ which constrain \eqref{eq:active}: at least one bit is active initially and at least one bit is absent at the end, across both diagrams. The segment remains on the same arm. Among $2n$ bits at most $2n-2$ can change. With equal counts there are at most $n-2$ strict increases in the joint count along any subdivision. Thus a step $[z_s,z_s+\epsilon]$ with no change exists among the first $2n-1$ steps, or the first $n-1$ steps for equal counts. We also have $z_s+2\epsilon\le c$. Without early activation this uses the extra step in the constant. With early activation $s_j+\lambda\le H/2$, which supplies the margin directly.
+
+Apply both erosion inequalities to lists of these representatives. On each side its own inner tensor is equivalent to its outer one. We get equality of the observations. Reconstruction on the set of representatives gives one color-preserving matching there. In the threshold case all hit events on each arm are nested, so the reduced observation family suffices too. Monotonicity from $s$ to $z_s$ and then to $s+\lambda$ proves both implications in \eqref{eq:active}. Pass to the infimum.
+
+Here are the witnesses. Each uses $H=4L$, one color, and $n$ points in each threshold multiset. A test with effective coordinates $x,y\in(0,H-2]\cup\{\infty\}$ at scale one is controlled by
+\begin{equation}\label{eq:counter}
+    N_A(x,y)\le N_B(x+1,y+1),\qquad N_B(x,y)\le N_A(x+1,y+1).
+\end{equation}
+Indeed, an inner shift into the center can only add blocks. Fewer copies are restrictions of more copies. A window requiring a previously absent factor makes the outer test zero. The condition covers all windows, even with repeated inputs.
+
+For equal counts take $L=n-1,t=L$ in the early case, and $L=n,t=H-L$ otherwise. With $J=\{(t+i,0):1\le i\le n-2\}$ take
+\[
+ A=J\sqcup\{(t,t),(t+L,t+L)\},\qquad
+ B=J\sqcup\{(t,t+L),(t+L,t)\}.
+\]
+The matching cost is $L$ by the point $(t,t)$ and the indicated pairing. The difference $N_A-N_B$ is one precisely when $t<x,y\le t+L$ and zero elsewhere. Moving by one includes $(\lceil x\rceil,0)$ if $\lceil x\rceil\le t+n-2$. Otherwise the early example gains $(t+L,t)$ and the other example excludes this case by $x\le H-2$. This proves \eqref{eq:counter}. At shift $\epsilon<1$ use $x=y=t+(1-\epsilon)/2$ to see a count of one against zero after shifting, keeping the other coordinate of each arm point equal to $-H$, $w=(H-2\epsilon)\one$, $c=H\one$.
+
+For arbitrary counts take $L=2n-1,t=0$ in the early case and $L=2n,t=H-L$ otherwise. Translate the following two lists by $(t,t)$:
+\begin{align*}
+ A_0&=\{(2i-1,1):1\le i\le n-1\}\sqcup\{(L,L)\},\\
+ B_0&=\{(2i,0):1\le i\le n-1\}\sqcup\{(0,2n-2)\}.
+\end{align*}
+The extreme point has distance $L$ from every partner. In the forward comparison, pair the indexed points and then the extremes. In the reverse comparison subtract $t$ from the test coordinates. If the last point of $B_0$ is absent, the ordinary points match back. If present together with $k<n-1$ ordinary points, the first coordinate exceeds $2k$ and the second exceeds $2n-2$. After shifting, at least $k+1$ ordinary points of $A_0$ appear. If all $n$ points were present, the shifted test includes the extreme point in the early case. In the other case both test coordinates must be infinite. Finally $x=y=t+1+(1-\epsilon)/2$ witnesses failure for $\epsilon<1$. Thus $e=1$ in all four examples, with matching and algebra distance $L$ as required.
+\end{proof}
+\section{One planar observation can recover an arbitrary finite metric}
+\label{sec:metricfiber}
+We give a different construction to test information gain against strong, but precisely delimited, alternatives. The smaller matching example in \cite{H4} motivates the search for indistinguishable mergers. The construction below also controls contractions by a common output covector, which will let us handle products involving units. Here a \emph{large block} is one space from Lemma~\ref{lem:realize} whose top tensor is itself a sum of graph tensors. Its lower products are free across that entire sum.
+
+\subsection{A polynomial and an output contraction}
+Number the input legs $1,2,3$ and the output $4$. For an integer $g\ge2$ represent a graph block with edge sizes $g^{b_{ij}}$ by $\prod X_{ij}^{b_{ij}}$. Positive integer coefficients mean repetitions in direct sum. The value at a placement is evaluation at $X_{ij}=g^{\|p_i-p_j\|/W}$. Set $x=X_{12}, y=X_{13}, z=X_{23}$ and $u=X_{14}, v=X_{24}, w=X_{34}$. Consider
+\begin{align}
+ \Phi(t)&=(t-1)(t-x)(t-y)(t-z),\nonumber\\
+ Q&=(xy-z)(xz-y)(yz-x)\big(\Phi(u)-\Phi(v)\big).
+ \label{eq:Q}
+\end{align}
+Write $T_+$ and $T_-$ for the positive and negative parts after collecting like monomials, using the direct-sum convention.
+
+\begin{lemma}\label{lem:polypair}
+The two tensors have the following properties, over every field.
+\begin{enumerate}[label=(\alph*)]
+\item They have identical leg dimensions. Every proper grouping of the legs gives isomorphic tensors. Their values agree for every collinear placement.
+\item There is a fixed linear identification of the two output dual spaces under which contraction by \emph{each} covector gives equivalent three-leg tensors by independent changes of input bases, possibly depending on the covector.
+\item For the four points $p_1=(0,0)$, $p_2=(1,0)$, $p_3=(1/2,\sqrt3/2)$, $p_4=(2,0)$, we have $F_p(T_+)>F_p(T_-)$. Given $n\ge1$, $g=(256n)^3$ gives $F_p(T_+)>nF_p(T_-)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+If three input points are collinear then one triangle equality holds, annihilating a factor of $Q$. For a merger identify edge variables from coinciding endpoints, and put their common internal edge variable equal to one. A merger of two inputs annihilates the triangle factor. A merger of $4$ with any input makes each of $u,v$ one of $1,x,y,z$, annihilating the difference. This is a formal polynomial identity. At the tensor level a merged internal wire is a nonzero vector at one site, and parallel wires become a single wire of product size. Discarding inactive directions therefore gives identical block multisets for the grouped tensors. Each original single-leg flattening has full rank, and these ranks agree by the two-site evaluations. The ambient dimensions after merging consequently agree, so a minimal-support isomorphism extends to a full one. Two successive mergers cover the remaining cuts.
+
+For (b), write $Q$ as a sum of terms
+\[
+          c\,x^\alpha y^\beta z^\gamma (u^k-v^k),\qquad k\ge1.
+\]
+The coefficient $c$ is an integer. The two parts match block by block keeping the three input edges fixed and attaching just one output edge, of dimension $g^k$, to either input $1$ or input $2$. Identify the output coordinates in these pairs. For each block, contraction by a nonzero output covector leaves the same input triangle with one extra nonzero local vector, located on one of the two inputs. Its effective tensor is independent of where that vector sits. A zero covector on a block kills the block in both tensors. The remaining effective sums therefore agree. Since ambient input dimensions agree, the maps extend to invertible maps on all three legs. They need not work simultaneously for two distinct covectors.
+
+For (c) put $a=g^{1/W}>1$. At the indicated placement $W=(3+\sqrt3)/2<3$, $x=y=z=v=a$, $u=a^2$. The difference is
+\[
+             (a^2-a)^3(a^2-1)(a^2-a)^3>0.
+\]
+Before cancellation the leading monomial in $a$ has degree $14$, is positive and occurs just once. The entire expansion has at most $8\cdot32=256$ signed terms, and all negative terms have degree at most $13$. Thus $F_p(T_+)\ge a^{14}$ and $F_p(T_-)\le256a^{13}$. The given $g$ has $a>256n$.
+\end{proof}
+
+\begin{theorem}[A finite metric in a common fiber]\label{thm:common}
+For any finite metric space $(Z,d_Z)$ there are finite simplicial bifiltrations $X^b$, $b\in Z$, such that one fixed four-site planar spectral value of a mixed threefold cup product has erosion distance $d_Z(b,b')$. The algebra, homotopy and strict interleaving distances all equal this number. Nevertheless all the following observations agree.
+\begin{enumerate}[label=(\roman*)]
+\item Each restriction of the entire space diagram to one totally ordered subset, up to its own isomorphism.
+\item The graded vector space diagrams, the cup powers, the partition modules and their linear inclusions, even the linear spans of mixed homogeneous products in the common target grades with their induced arrows.
+\item Each top product with the original three degrees, evaluated at arbitrary grades, after any proper grouping of its four legs, up to independent changes of bases for that observation. All collinear Euclidean values of these products agree.
+\item Over any finite field, the analytic ranks of individual mixed products of arbitrary positive arity, even with each input restricted to an arbitrary sum of whole degree spaces, including degree zero, and the output projected to any such sum. The choice of input grades is arbitrary subject to transport to a common output.
+\end{enumerate}
+\end{theorem}
+Here agreement in (ii) is for subspace diagrams. A distinguished multiplication map into each image supplies strictly more data. In (iv) a vector-valued product is paired with a freely varying covector on its projected output. The analytic rank is $-\log_q$ of the probability that the projected product of independent uniform inputs is zero, by character orthogonality \cite{Lov}. This is a precise family of individual operations. It does not include arbitrary simultaneous linear substitutions mixing the different queries.
+
+\begin{proof}
+Number the $n$ elements of $Z$ by $1,\ldots,n$. Take $B>\mathrm{diam}(Z)$, $g=(256n)^3$, $K=5B$, and $H=(n+3)K$. Use the same central diagram shape as in Section~\ref{sec:space}. For each pair $(i,j)$ install two large blocks, respectively the spaces of $T_+$ and $T_-$ at degrees $2,4,8$ and $14$. Write
+\[
+                 a_i=(iK,-iK),\quad b_i=(-iK,iK),\quad h_{ij}=d_Z(i,j).
+\]
+For object $X^b$ select the positive block of $(i,j)$ on the first arm if $j=b$ and the negative one otherwise. The selected block is active at $s$ on this arm exactly when $s$ strictly exceeds $a_i$ in both coordinates. The other block is never active there. On the second arm \emph{both} blocks are active exactly when $s$ strictly exceeds $b_i+h_{ij}\one$. This is independent of $b$. The central and terminal models are fixed for all objects. A chain can meet only one arm. If it meets the first, exchanging the two column labels $b,b'$ in every row matches the two diagrams by a common permutation of equal-sign blocks. If it meets the second, use the identity. This proves (i).
+
+The same permutation of columns preserves the first arm globally and moves each second-arm threshold by at most $\delta=d_Z(b,b')$. As in Theorem~\ref{thm:matching}, this gives a strict $\delta$-interleaving by ambient maps. For $\epsilon<\delta$ take row $i=b$ and use first and second input grades $a_i+\eta\one,b_i+\eta\one$ with $\eta=(\delta-\epsilon)/2$, third input $B\one$, and output $H\one$. These remain legal under erosion by $\epsilon$. The large anchor gaps isolate exactly this row on both arms. Before erosion at least the positive block in column $b$ is hit on both arms in $X^b$. In $X^{b'}$ at the inner grades the column $b'$ with a selected positive block has threshold $\delta>\eta+\epsilon$. Thus only negative blocks, at most $n-1$ of them, contribute. By Lemma~\ref{lem:polypair}(c) the outer value strictly exceeds the inner one. Lemma~\ref{lem:transport} and the upper bound give all the distance assertions.
+
+For (ii), within each pair $(i,j)$ identify the selected block with the selected block and the other with the other, ignoring their signs. This preserves both activation sets. On individual degrees all dimensions agree. In each central block proper products of disjoint input degrees span the whole corresponding lower group, whereas repeated factors from the same original degree have zero product. The top product spans the entire top group, since the output flattening is full. The same statements hold with transported inputs whenever their required degrees are present. Thus each indicated homogeneous image is a direct sum of matching full groups. Unit inputs simply use the unit action. This proves simultaneous compatibility of the image subspaces and their inclusions and arrows. In particular it covers the conventional positive cup and partition submodules \cite{MSZ,DR}.
+
+A top mixed tensor is the sum over blocks hit on its relevant arms, plus zero directions. On each matched pair of contributing blocks use Lemma~\ref{lem:polypair}(a). This proves (iii).
+
+To prove (iv), noncentral outputs have only scalar or single positive-degree groups with square-zero positive part. They match directly. At a central output split off the degree $14$ condition by averaging over its dual variable $\lambda$ using the additive character. Leave the other requested zero conditions as indicators. If degree $14$ is omitted fix $\lambda=0$. Match its components by the fixed blockwise dual identification in (b). For each fixed $\lambda$, use the corresponding three input changes of bases within every matched large block. On a lower product group use their tensor product. On the degree $14$ group use the primal map transporting $\lambda$ to its chosen counterpart. All these maps preserve the active degrees on the arms. They identify the lower-degree multiplication tables, and after evaluation by $\lambda$ they identify every top product. Indeed a contribution there is a top input times scalars, or three distinct generating degrees multiplied with any grouping, times scalars. Products on distinct wedge summands vanish in positive degrees. These are degree-preserving bijections of each full input sample space, for this fixed covector. The lower zero conditions and the top character are therefore unchanged. Averaging proves (iv) without requiring a simultaneous equivalence of all $\lambda$ slices.
+\end{proof}
+
+\paragraph{Boundaries.}
+The planar separation is measured on three inputs transported from different grades. It is compatible with the necessity of three placement dimensions for \emph{uniform} graph recovery. The proof of (iv) also identifies the entire contracted table for one common output frequency at a time. Tests that demand several frequencies with the same input substitutions can recover more. In particular, no statement here rules out a different complete invariant. The construction is finite, with potentially very large ranks. It does not yield an efficient point-cloud algorithm.
+\subsection{Keeping all compatible normalized cut tests fixed}
+The preceding polynomial need not defeat all weighted combinations of one-leg cut ranks. We now strengthen the comparison. For a probability distribution $\theta$ on bipartitions, let $d^\theta_{ij}$ be the probability that the cut separates $i,j$. On a graph block take the geometric mean of its cut ranks with weights $\theta$, then add the results over direct summands. This is polynomial evaluation at $X_{ij}=g^{d^\theta_{ij}}$. Cuts are called compatible if one of the four intersections of their two sides is empty. All singleton cuts are compatible.
+
+\begin{proposition}\label{prop:laminar}
+One may require in Theorem~\ref{thm:common} that these additive evaluations on the graph expansions of all the indicated top tensors agree whenever the support of $\theta$ is pairwise compatible. The distinguishing placement may be chosen with integer coordinates in the plane and pairwise distances forming a tree metric.
+\end{proposition}
+\begin{proof}
+Use the alternative polynomial
+\[
+ Q^*=(xy-z)(xz-y)(yz-x)(uv-x)(u-v)(zu-yv)(yu-zv)(yzuv-g^2).
+\]
+The constant $g^2$ counts repeated direct summands. On merging any two inputs the triangle factors still suffice. Merging $14$ or $24$ gives $uv=x$. Merging $34$ gives $zu=yv$. For fixed input edges the polynomial is antisymmetric under $u,v$ interchange, since the next two factors are exchanged with two sign changes. After collection it pairs output edge sizes $(g^i,g^j)$ with $(g^j,g^i)$. Identify covectors on their matrix spaces by transposition. Contracting a block with a matrix of rank $s>0$ now adds one effective wire of size $s$ between inputs one and two. A zero matrix kills the block on both sides. Thus the common-covector proof and the entire finite-field comparison including units still apply, with all lower products taken in each large block as before.
+
+A compatible system on four labels contains at most one two-versus-two split. If its mass is $s$, the sums of the two distances on the three perfect matchings are $1-s,1+s,1+s$ in some order. Consequently either $zu=yv$ or $yzuv=g^2$. This proves agreement of all the normalized tests.
+
+Use the points $(-8,0),(0,6),(8,0),(0,15)$ in that order. Their distances for $x,y,z,u,v,w$ are $10,16,10,17,9,17$, respectively. They form a tree metric with pendant lengths $8,1,8,8$ and one internal edge of length one for split $13|24$. The tree length is $26$, whereas the Euclidean width in our normalization is the half-perimeter $25$ of the outer triangle. At $a=g^{1/25}$ the eight leading exponents in the factors exceed their partners by $16,4,16,16,8,2,14,2$, respectively. The term of largest degree is positive and unique. Every negative term has degree at most that degree minus two, and there are at most $128$ negative terms before collection. The leading monomial cannot cancel upon collection: it carries no factor $g^2$, so a term with the same variables and a factor $g^2$ would have strictly larger evaluated degree. Choosing $g=(256n)^{13}$ therefore makes the positive value greater than $n$ times the negative one. The construction and distance proof of Theorem~\ref{thm:common} apply without further changes.
+\end{proof}
+This comparison fixes the sum of the cut weights to one. Arbitrarily rescaling those weights before taking the exponential operation is a different test. The proposition specifies an explicit family of numerical functionals. Identifying this family with any additional named spectral functional requires its own evaluation theorem.
+
+\section{Boundaries of the claims}
+\paragraph{Earlier results and what is tested here.}
+Multigrade transport of cup products appears in \cite{BLLW}. Comparing images and derived ranks is standard \cite{MSZ,DR}. The stability lemma is an application of this functorial mechanism. The asymptotic spectrum, the wire and shared-label laws, and the Gaussian code formula are inputs \cite{ETG,ATG}. Houlberg \cite{H4} exhibits a four-party separation after all proper groupings and uses a rectangle, with edge sizes based on permutations of $(1,q,q^2)$ on opposite edges. His work on five parties \cite{H5} gives a free semiring example. Our inverse statement treats a prescribed class of all finite sums and proves a dimension threshold. The polynomial in \eqref{eq:Q} makes a different demand on the covector slices. We claim no priority for use of a polynomial to encode a block sum.
+
+\paragraph{What arbitrary analytic-rank tests would see.}
+Let $T$ be an $m$-linear form on finite vector spaces $V_i$ over $\F_q$ and take arbitrary auxiliary spaces $W_i$. For $S\in\bigotimes W_i$, the tensor product with legs grouped defines a form $T\boxtimes S$ on $\Hom(W_i,V_i)$, with value $\langle S,L^*T\rangle$ at $(L_i)$. Thus for a fixed nontrivial character $\chi$,
+\[
+             q^{-\ar(T\boxtimes S)}=\E_L\chi(\langle S,L^*T\rangle).
+\]
+This is the ordinary finite Fourier transform of the law of the random restriction. Knowing these numbers for every $S$ permits exact inversion, since the pairing is perfect. We learn whether each tensor on the $W_i$ is a restriction. Taking test dimensions at least the effective dimensions of both tensors being compared gives mutual restriction and hence an isomorphism on their minimal supports when all answers agree. This stronger, unbounded family already determines every single-window Euclidean price over finite fields. Static inversion need not preserve inequalities or distances. In particular (iv) of Theorem~\ref{thm:common} does not apply to this amplified family.
+
+\paragraph{Objects outside the reconstruction class.}
+An unused positive-degree generator that never enters the specified multiplication is invisible to tests on that operation. Independent changes of basis on different copies of the same degree also forget power operations. For example the mod-two pairings on the torus and Klein bottle are both nondegenerate of size two, hence equivalent with two independent input bases. The zero or nonzero square operation distinguishes them. Theorems~\ref{thm:matching} and \ref{thm:order} rely on the labeled degrees, the uniform central region and the block hypotheses. The recovery proofs do not extend to arbitrary filtrations by dropping these hypotheses.
+
+\begin{thebibliography}{99}\small
+\bibitem{ATG} OpenAI, \href{https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Arithmetic-tensor-geometry-December-11-2026}{Arithmetic tensor geometry}, December 2026 release, Appendix~A.
+\bibitem{ETG} OpenAI, \href{https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Euclidean geometry in the asymptotic spectrum of tensors}, November 2026 release, fixed source snapshot as in \cite{ATG}.
+\bibitem{BLLW} W. Bi, J. Li, J. Liu and J. Wu, \href{https://arxiv.org/abs/2205.10796v4}{On the Cayley-persistence algebra}, \S4.
+\bibitem{BTold} D. Bryant and P. Tupper, \href{https://arxiv.org/abs/1312.5408}{Diversities and the geometry of hypergraphs}, Propositions 9--11.
+\bibitem{BT} D. Bryant and P. Tupper, \href{https://arxiv.org/abs/2612.34058}{Euclidean tensor geometry and diversity theory}, preprint, 2026.
+\bibitem{CENT} H.-L. Huang, H. Lu, Y. Ye and C. Zhang, \href{https://arxiv.org/abs/2110.07915}{Centers of multilinear forms and applications}. For independent local spaces see also the \href{https://docs.magma-maths.org/Modules/MultilinearAlgebra/Linear-invariants-of-tensors.html}{Magma handbook, linear invariants of tensors}. We proved the needed instance directly.
+\bibitem{DR} T. K. Dey and A. Rathod, \href{https://doi.org/10.4230/LIPIcs.SoCG.2024.50}{Cup product persistence and its efficient computation}, SoCG 2024, Article 50.
+\bibitem{FP} P. Frankl and J. Pach, \href{https://www.renyi.hu/~pfrankl/1983-4.pdf}{On the number of sets in a null $t$-design}, 1983, Proposition 2.
+\bibitem{Trades} E. Ghorbani, S. Kamali, G. B. Khosrovshahi and D. S. Krotov,
+\href{https://arxiv.org/abs/1810.02296}{On the volumes and affine types of trades}, Lemma 4.
+\bibitem{Hatcher} A. Hatcher, \href{https://pi.math.cornell.edu/~hatcher/AT/AT.pdf}{Algebraic Topology}, Cambridge University Press, 2002. See in particular Theorem 2C.5 and the simplicial approximation theorem.
+\bibitem{H4} A. Houlberg, \href{https://aixiv.online/pdf/2612.06590}{Four-party tensors indistinguishable under every proper grouping have limiting asymptotic conversion rate $13/14$}, aiXiv 2612.06590, version 1.1.0, 2026. See also \href{https://aixiv.online/pdf/2612.06599}{The projective geometry of four-party wire prices and exact tensor restriction rates}.
+\bibitem{H5} A. Houlberg, \href{https://aixiv.online/pdf/2612.06591}{Five-party golden-ratio pentagram law, metric-tree blindness, and free semiring generation in tensor restriction}, aiXiv 2612.06591, 2026.
+\bibitem{LS} E. Lanari and L. Scoccola, \href{https://arxiv.org/abs/2010.05378}{Rectification of interleavings and a persistent Whitehead theorem}, \S2.
+\bibitem{Lov} S. Lovett, \href{https://arxiv.org/abs/1806.09179}{The analytic rank of tensors and its applications}, \S1.2.
+\bibitem{MSZ} F. M\'emoli, A. Stefanou and L. Zhou, \href{https://arxiv.org/abs/2211.16642}{Persistent cup product structures and related invariants}.
+\end{thebibliography}
+\end{document}

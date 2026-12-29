@@ -1,0 +1,962 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Spectral scalar curvature and persistent cup products}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad SPECTRAL GEOMETRY \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Spectral scalar curvature and persistent cup products\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\begin{abstract}
+In a proper geodesic space of Urysohn $1$-width at most $W$, suppose all loops of length at most $3R$ die under maps to graphs. For finite samples the Rips arrow from $r\le R$ to $r+W$ factors up to homotopy through a graph. Surviving degree-one classes must lift simultaneously with zero pairwise products on larger samples. We derive an intrinsic \v Cech version and a quantitative inverse bound. Two finite Rips bifiltrations agree as graded vector diagrams and as rings on every chain, yet their ring interleaving distance can be any prescribed positive integer. We compute the distance from one to a class with prescribed width and short-loop bounds.
+
+Every finite metric satisfying strict triangle inequalities embeds isometrically in a closed three-manifold of arbitrarily large positive scalar curvature. We determine sharp worst-case approximation errors and prove a sharp Gromov--Hausdorff stability constant of four for every positive-order width of the tight span. Finally, using specified geometric inputs from a spectral width preprint, we derive a uniform graph width bound for complete boundaryless three-manifolds with $-\theta\Delta+\mathrm{Scal}\ge\lambda>0$ for $0\le\theta<6$. At $\theta=6$ an explicit contractible example has infinite width.
+\end{abstract}
+
+\section{What an inverse bound must measure}\label{sec:question}
+
+Let $X_a\subset M$ be finite, with $X_a\subseteq X_b$ for $a\le b$ in a partially ordered set. Use the ambient distance induced on each sample. Write
+\[
+ K_{(a,r)}=\operatorname{VR}_r(X_a),\qquad
+ E^j_{(a,r)}=H^j(|K_{(a,r)}|;\kw).
+\]
+The field $\kw$ is arbitrary. A Rips simplex has diameter at most $r$. In the intrinsic \v Cech variant a simplex has a witness in $M$ at distance at most $r$ from every vertex. All scales are closed, negative scales give the empty complex and $E$ is contravariant. We use $E(x,y)$ for restriction from $y$ to $x\le y$.
+
+Consider a corner with $p\le q$ and $p\le u$. The comparison is between the two maps
+\begin{equation}\label{eq:corner}
+ E_q^1\longrightarrow E_p^1\longleftarrow E_u^1.
+\end{equation}
+Think of $q$ as using a large distance threshold and $u$ as adding points at a small threshold. In general $q$ and $u$ are incomparable. Set $S=\im E^1(p,q)$ and $\rho=E^1(p,u)$. Our test asks for a subspace $V\subset E_u^1$ satisfying
+\begin{equation}\label{eq:lift}
+  S\subseteq \rho V,\qquad v\smile w=0\quad(v,w\in V).
+\end{equation}
+A failure can involve a product in $E_u^2$ even when $E_p^2=0$ and the inclusion from $p$ to $q$ factors through a graph. Several corners with common $u$ will require the same $V$.
+
+For a connected geodesic space $M$, let $\operatorname{UW}_d(M)$ be the infimum, over continuous maps $f$ to simplicial complexes of dimension at most $d$, of the supremum of the diameters of entire fibers in $M$. Use the usual weak polyhedral topology. Put
+\[
+ s_{\rm gr}(M)=\inf\{\operatorname{length}(\gamma)\mid
+  f\circ\gamma\text{ is essential in a graph for some continuous }f:M\to G\}.
+\]
+Here $\gamma$ ranges over rectifiable closed curves and the empty infimum is infinity. In particular $s_{\rm gr}$ is at least the ordinary homotopy systole. It is infinite if $H^1(M;\Z)=0$. Indeed any nontrivial image in a free group is free and has a quotient $\Z$. The quantity $c(M)$ denotes the supremum of the finite ranks of free quotients of $\pi_1 M$.
+
+\begin{theorem}[Common graph and simultaneous lifts]\label{thm:main}
+Let $M$ be a proper geodesic space with $\operatorname{UW}_1(M)\le W<\infty$. Use either Rips complexes with $\kappa=3$ or intrinsic \v Cech complexes with $\kappa=4$. Take finitely many corners
+\[
+ p_i=(a_i,r_i)\le q_i=(b_i,t_i),\qquad
+ p_i\le u=(c,R),\qquad 0\le r_i\le R,\quad t_i\ge r_i+W .
+\]
+Suppose every loop of length at most $\kappa R$ dies under every continuous map from $M$ to a graph. In particular $s_{\rm gr}(M)>\kappa R$ suffices. Then the following assertions hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item There is a single continuous $\phi:|K_u|\to G$ to a finite graph, subgraphs $G_i\subset G$ containing $\phi(|K_{p_i}|)$, and maps $b_i':G_i\to |K_{q_i}|$ with
+\[
+ \iota_{p_i,q_i}\ \simeq\ b_i'\circ\phi|_{|K_{p_i}|}
+ \qquad\text{for the inclusion }\iota_{p_i,q_i}:|K_{p_i}|\hookrightarrow |K_{q_i}|.
+\]
+Consequently the arrows in degrees at least two vanish and the positive-degree cup-length of each image is at most one.
+\item One subspace $V\subset E_u^1$ of dimension at most $c(M)$ works in \eqref{eq:lift} for all $i$. It may be taken to be $\phi^*H^1(G;\kw)$.
+\item Without the loop hypothesis one still has $\rk E^1(p_i,q_i)\le c(M)$ for every $i$. If $c(M)=0$, every such arrow of spaces is nullhomotopic on each connected component of its source.
+\end{enumerate}
+\end{theorem}
+
+The loop hypothesis can be checked just on the particular geodesic triangles used in the proof, for a chosen approximating width map. No density or lower bound on a convexity radius is needed. The thresholds $3$ and $4$ are optimal as uniform short-loop constants even on smooth closed three-manifolds with positive scalar curvature (Corollary~\ref{thm:sharp}). For Rips complexes the additive threshold $r+W$ is optimal in the proper geodesic category.
+
+\paragraph{Spectral input.}
+For a connected complete smooth boundaryless Riemannian manifold let
+\begin{equation}\label{eq:spec}
+ \int_M (4|\nabla\psi|^2+\mathrm{Scal}_g\psi^2)\,d\mathrm{vol}_g
+ \ \ge\ \lambda\int_M\psi^2\,d\mathrm{vol}_g
+ \qquad(\psi\in C_c^\infty(M;\R)),\quad \lambda>0.
+\end{equation}
+We write $\Delta=\operatorname{div}\nabla$. Theorem~1.1 of \cite{three} gives $W=500/\sqrt\lambda$ in dimension three. Formula (6.9) there already permits $(444+4\pi)/\sqrt\lambda$. Section~\ref{sec:constant} derives the smaller admissible width
+\begin{equation}\label{eq:lambda}
+ W=C_*/\sqrt\lambda,\qquad
+ C_*=2\pi\big(1+(1+2^{2/3})^{3/2}\big)<32.44.
+\end{equation}
+This refinement uses intermediate analytic inputs of \cite{three}. Theorem~\ref{prop:optimized} also treats a variable coefficient in place of $4$. For the original coefficient the conclusions with constant $500$ can use \cite[Theorem 1.1]{three} alone. These are dependencies on specific manuscripts, with no claim of formal verification. Completeness gives the proper geodesic metric by Hopf--Rinow. In dimensions $n\ge4$ the spectral theorem of \cite{high} supplies an $(n-2)$-complex, leading to a different statement in Section~\ref{sec:higher}.
+
+\paragraph{Antecedents and scope.}
+Gromov's stabilized width argument \cite[\S3.10.1, Theorem (G)]{gromov} and the width--filling comparison have a long history. Virk's length quotients for the entire geodesic space already exhibit the factors $3$ and $4$ \cite[Propositions 5.6 and 10.5]{virk}. The free quotient bound by the isotropy index is classical in the study of Reeb graphs \cite[Proposition 2.6]{gel}. The contribution pursued here is the common extension constraint for finite samples and its quantitative force across incomparable parameters. It is tested against persistent cup-length \cite{cl}, cup modules \cite{cm} and partition images \cite{partition}. In Section~\ref{sec:pair} even all chain restrictions as rings agree. Section~\ref{sec:thick} explains why width or spectral control alone cannot support such a conclusion.
+
+\paragraph{Reading the quantitative bounds.}
+The following gaps $t_i-r_i$ suffice under $s_{\rm gr}(M)>\kappa R$. The same small target scale $R$ of the larger sample controls every row. The degree-dependent \v Cech estimates are proved in Proposition~\ref{prop:cech}.
+\begin{center}
+\begin{tabular}{@{}lcll@{}}
+\toprule
+Complex & $\kappa$ & Sufficient gap & Conclusion\\
+\midrule
+Rips & $3$ & $W$ & Homotopy factorization\\
+Intrinsic \v Cech & $4$ & $W$ & Homotopy factorization\\
+Intrinsic \v Cech & $4$ & $3W/4$ & Simultaneous degree-one lifts\\
+Intrinsic \v Cech & $4$ & $(1-2^{-k-1})W$ & Degree $k\ge2$ vanishes\\
+\bottomrule
+\end{tabular}
+\end{center}
+Section~\ref{sec:profile} gives exact distances to model classes, and Section~\ref{sec:hull} computes sharp stability constants for tight-span widths. The general metric arguments through Section~\ref{sec:hull} use spectral results only where a curvature class is specified.
+
+\section{Proof of the graph theorem}\label{sec:graph}
+
+Here is the elementary approximation argument used throughout. The use of a carrier vertex chosen near an edge point will save one source radius in the Rips estimate.
+
+\begin{lemma}[Choosing vertices near a fiber]\label{lem:carrier}
+Let $K$ be a finite complex on points of $M$ and let $K_i\subseteq K$. Let $C\subset M$ be compact and $f:M\to P$ continuous into a simplicial complex of dimension $d$, with fibers of diameter at most $D$. Suppose $\phi:|K|\to P$ is continuous. For each $x\in |K_i|$ suppose that a vertex $v$ in its minimal simplex and a point $z\in C$ can be chosen with
+\[
+       f(z)=\phi(x),\qquad d_M(v,z)\le e_i .
+\]
+No continuity of these choices is required. For finitely many $i$ and any $\eta>0$, there are a finite subdivided subcomplex $P_0$ containing both images $\phi(|K|)$ and $f(C)$, subcomplexes $P_i$ containing $\phi(|K_i|)$ and continuous maps back to samples on the vertices of $K_i$. Composed with $\phi|_{|K_i|}$ they are homotopic to inclusion in either target below, provided it contains $K_i$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The Rips complex at $D+2e_i+\eta$.
+\item The intrinsic \v Cech complex at $D+e_i+\eta$.
+\end{enumerate}
+In each case the threshold can be increased and the target sample enlarged.
+\end{lemma}
+
+\begin{proof}
+Compact subsets of a CW complex lie in finite subcomplexes. Take one such complex for the two images and give it any compatible metric. By compactness of $C$ there exists $\tau>0$ such that
+\[
+ z,z'\in C,\quad d_P(f(z),f(z'))<\tau
+ \quad\Longrightarrow\quad d_M(z,z')<D+\eta .
+\]
+Indeed a sequence of violating pairs with image distances tending to zero would give two points in one fiber at distance at least $D+\eta$. Subdivide until the mesh is less than $\tau/4$. Take $P_i$ to be the smallest subcomplex containing $\phi(|K_i|)$. Each vertex $a$ of $P_i$ has positive coordinate at some $\phi(x_a)$ with $x_a\in|K_i|$. Give $a$ the sample label $v_a$ and witness $z_a$ supplied at $x_a$.
+
+Whenever the vertices $a$ span a simplex, their witnesses have images pairwise within $3\tau/4$. Thus their labels have diameter less than $D+2e_i+\eta$ and lie in a ball of radius $D+e_i+\eta$ centered at any one witness. This defines the simplicial return maps. At any $x$ the labels used by the return map at $\phi(x)$ have witnesses with images within $\tau/2$ of $\phi(x)$, and pairwise within $\tau$.
+
+For the homotopy, cover $|K_i|$ by neighborhoods of points $x$ on which the chosen vertex $v(x)$ retains positive coordinate and $\phi$ stays within $\tau/4$ of $\phi(x)$. Use a partition of unity on a finite subcover to average the chosen vertices as barycentric vectors. This map $h$ is homotopic to the identity inside $|K_i|$ by straight interpolation in each carrier. At $y$ the active labels of $h(y)$ and of the return map at $\phi(y)$ have witnesses with pairwise image distances less than $\tau$. The same two estimates give a simplex on their union. A second straight interpolation in the target proves the assertion.
+\end{proof}
+
+\begin{remark}[Closed endpoints]\label{rem:end}
+When $\operatorname{UW}_d(M)\le W$, one can take $D<W+\eta$. For a prescribed finite list of finite target samples, Rips and intrinsic \v Cech complexes at any given threshold agree with those at all sufficiently small positive increases. For \v Cech complexes this uses attainment of every finite circumradius, which follows from properness. Thus the estimates of Lemma~\ref{lem:carrier} apply at $W+2e_i$ and $W+e_i$ respectively, including when no optimal width map exists. Choose $\eta$ small before choosing $f$. This argument gives no simultaneous choice for infinitely many unrelated thresholds.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $f:M\to G'$ with width within $\eta$ of $W$ as above. Realize the one-skeleton $L=K_u^{(1)}$ by a map $j:|L|\to M$ taking every edge to one fixed minimizing segment. Let $C=j(|L|)$. On $|L|$ put $\phi=fj$.
+
+In the Rips case the boundary of every triangle goes to a loop of length at most $3R$ before applying $f$. For \v Cech choose a common witness of a triangle and join it by minimizing segments to its vertices. Each edge combined with two such segments has length at most $4R$. The three loops die under $f$, so cancellation of the radial paths shows that the triangle boundary also dies. Use a finite subgraph containing $f(C)$. Its inclusion is injective on fundamental groups on each component, so the same nullhomotopies exist there.
+
+Extend $\phi$ over the triangles and then over every higher simplex without adding any value outside its boundary image. Indeed the boundary lifts to a covering tree, by the preceding argument for triangles and by simple connectivity in higher dimensions. Its lifted image is a compact connected subtree and contracts inside itself. Project a cone filling. Induction over dimensions shows that any $\phi(x)$ is attained on the one-skeleton of the carrier of $x$. A nearest endpoint of that edge is at distance at most $r_i/2$ from the chosen point of $C$ for Rips, and at most $r_i$ for \v Cech. At vertices use the vertex itself. Lemma~\ref{lem:carrier} and Remark~\ref{rem:end} now prove (i), using a common subdivided graph $G$. This proof uses no metric regularity of $f$ beyond continuity on a compact set.
+
+For a subgraph the restriction $H^1(G)\to H^1(G_i)$ is onto, since cellular one-cochains extend and there are no two-cells. Pulling back the factorizations proves (ii) with $V=\phi^*H^1(G)$. Every product of two elements of $V$ vanishes. To bound its dimension, first restrict to $L$, which induces an injection on $H^1$. Classes on the finite graph extend to $G'$ by the same cellular argument, undoing subdivision. Hence the restricted image lies in
+\[
+ j^*\im\big(f^*:H^1(G')\to H^1(M)\big).
+\]
+The image subgroup of $f_*$ is free. Every character pulled back from $G'$ factors through this free quotient of $\pi_1 M$, proving the bound by $c(M)$ over every field, including in positive characteristic.
+
+For (iii) apply the vertex argument only to the one-skeleton of $K_{p_i}$, with $\phi=fj$ there. Restriction of $H^1(K_{p_i})$ to that skeleton is injective, so the preceding rank argument still works. If $c(M)=0$, no loop can map essentially to a graph, so the loop hypothesis holds at all scales. In (i) the map on each component induces a trivial map on $\pi_1$, since the one-skeleton generates $\pi_1$ and subgraphs inject on $\pi_1$. Lift to a tree and contract.
+\end{proof}
+
+\begin{corollary}[Inverse bounds]\label{cor:inverse}
+For a fixed choice of complexes, failure of the common lift test or a nonzero arrow in degree at least two among the given corners forces
+\begin{equation}\label{eq:inverse}
+ s_{\rm gr}(M)\le \kappa R
+ \qquad\text{or}\qquad
+ \operatorname{UW}_1(M)>\min_i(t_i-r_i).
+\end{equation}
+For a three-manifold satisfying \eqref{eq:spec}, if $s_{\rm gr}(M)>\kappa R$ and the minimum gap $g$ is positive, failure implies $\lambda<(C_*/g)^2$ under the inputs of Section~\ref{sec:constant}. One may replace $C_*$ by $500$ with the single input \cite[Theorem 1.1]{three}. A rank exceeding a known upper bound on $c(M)$ gives the corresponding width obstruction with no systole promise.
+\end{corollary}
+
+\begin{proof}
+If both alternatives in \eqref{eq:inverse} fail, apply Theorem~\ref{thm:main} with $W=g$. For the last assertion use (iii).
+\end{proof}
+
+\begin{proposition}[Smaller \v Cech scales for a fixed degree]\label{prop:cech}
+In the intrinsic \v Cech case of Theorem~\ref{thm:main}, put
+\[
+         \chi_j=1-2^{-(j+1)}\qquad(j\ge1).
+\]
+For $t_i\ge r_i+\chi_j W$, the common lift conclusion and rank bound in degree one still hold, and the arrows in degrees $2,\ldots,j$ vanish. In particular for simultaneous degree-one lifts one can take $\chi_1=3/4$, and for vanishing of a degree-two arrow one can take $\chi_2=7/8$. This statement does not claim a full homotopy factorization at the smaller scales.
+\end{proposition}
+
+\begin{proof}
+Any set of $l$ points of diameter at most $D$ in a geodesic space has a center of radius at most $(1-2^{1-l})D$. Start at the first point. Given radius $a$ for the first $l-1$ points, stay at that center if the last point is within $a$. Otherwise move along a shortest path to the last point by half the excess of its distance over $a$. The new radius is at most $(a+D)/2$.
+
+In Lemma~\ref{lem:carrier} let $Z_i$ consist of simplices of labels admitting one witness per vertex within $e_i$ of it, with all witnesses of diameter at most $D+\eta$. The return maps and the second interpolation land in $Z_i$, and the first interpolation stays in $K_i$. Let $L_i$ be the desired \v Cech target at $e_i+\chi_j(D+\eta)$ or a larger scale. In the present application $e_i=r_i$ and $K_i\subset L_i$. Every simplex of $Z_i$ of dimension at most $j+1$ lies in $L_i$ by the center estimate. Thus $L_i\subset L_i\cup Z_i$ induces isomorphisms on cohomology in all degrees through $j$ by relative cellular cochains. Lift each target class to the union and apply the homotopy factorization there. The graph restrictions in degree one are still surjective, giving the same $V$ as before. For the rank bound alone use only source one-skeleta, as in part (iii). The finite closed-endpoint argument removes both the width approximation and $\eta$.
+\end{proof}
+
+\section{Testing the lifts and transporting a failure}\label{sec:test}
+
+Let $A=E_u^1$, $B=E_u^2$, and $\mu:A\otimes A\to B$ be the cup tensor. Denote by $\rho_i$ and $S_i$ the restrictions and long images at $p_i$. The common lift test is precisely the existence of linear maps $T_i:S_i\to A$ with
+\begin{equation}\label{eq:system}
+ \rho_i T_i=\operatorname{incl}_{S_i},\qquad
+ \mu(T_i x,T_j y)=0
+ \quad\text{for all basis pairs, including }i=j.
+\end{equation}
+Indeed choose linear liftings into $V$ in one direction and use the sum of the images in the other. To impose a dimension bound, require the concatenation of the $T_i$ to satisfy that rank bound. For a single corner with $u=p$, naturality alone forces the product test whenever the degree-two arrow vanishes. With $\ell\in B^*$ and $b=\ell\mu$, an isotropic subspace of dimension $m$ satisfies
+\[
+ 2m+\rk b\le 2\dim A .
+\]
+For example take a basis beginning with that subspace. The upper left $m\times m$ block of the matrix is zero. This argument covers nonalternating cup forms in characteristic two as well. The full restriction $\rho$ in a corner contains more information.
+
+\begin{proposition}[Exact calculation for one alternating form]\label{prop:scalar}
+Assume $S\subseteq\im\rho$. Write $P=\rho^{-1}S$, $N=\ker\rho$ and suppose $b$ restricted to $P$ is alternating. Put $D=\operatorname{rad}(b|_P)$, $2g=\dim(P/D)$ and $d=\dim((N+D)/D)$. Then
+\[
+ \max_{V\subset P,\ b(V,V)=0}\dim\rho V
+    = \dim S-\max(0,g-d).
+\]
+Thus $d\ge g$ is necessary and sufficient for lifting $S$ isotropically for $b$.
+\end{proposition}
+
+\begin{proof}
+Enlarge $V$ to include $D$ and to project to a Lagrangian in $P/D$. A Lagrangian in a $2g$-dimensional symplectic space meets a fixed $d$-plane $J$ in dimension at least $\max(0,d-g)$. To attain this bound choose a symplectic basis $e_i,f_i$ such that $J$ consists of $a$ full pairs and the next $b_0$ single $e_i$'s. This follows by splitting the nondegenerate part of $J$ and extending a basis of its radical. There are $c=g-a-b_0$ unused pairs. Match $\min(a,c)$ full pairs $i$ with unused pairs $j$ and take the two vectors $e_i+e_j$ and $f_i-f_j$ for each match. Take $f_i$ for every remaining pair. This gives a Lagrangian meeting $J$ in dimension $\max(0,a-c)=\max(0,d-g)$ over any field. Apply this to $J=(N+D)/D$ and subtract the intersection dimension in $N$ from the lifted dimension $\dim D+g$.
+\end{proof}
+
+\begin{example}[All scalar forms can pass]\label{ex:all}
+Take $A=\kw^4$ and $\rho$ the projection to the first two coordinates, with $S=\kw^2$. Set
+\[
+ \mu(x,y)=[x\wedge y]\in
+ \bigwedge\nolimits^2 A\big/\langle e_1\wedge e_2+e_3\wedge e_4\rangle .
+\]
+For a scalar slice, rank four gives $g=d=2$. In rank two $d=0$ would force the slice to be supported on the first two coordinates, which the displayed relation precludes. Thus each scalar slice admits a lifting. But the relation vector is not decomposable, since its Pl\"ucker equation has value $1$, also in characteristic two. No independent pair has zero product for the full tensor.
+
+This example occurs for actual finite complexes. Start with four circles joined at a point and attach two-cells along the four cross commutators $[x_i,x_j]$ for $i\le2<j$ and along $[x_1,x_2][x_3,x_4]^{-1}$. Their cellular boundaries vanish. For each cross cell a torus maps onto its presentation using the two indicated loops. A genus-two surface maps onto the last presentation, reversing the second handle in the word. Their fundamental classes hit the individual cellular basis vectors in degree two. Pulling back the degree-one classes gives the four cross determinants and the difference of the two remaining determinants. These are the asserted products. Restricting to the first two circles gives $\rho$, and the identity there gives $S$. This illustrates a tensor test on a corner of spaces. The metric examples below are separate.
+\end{example}
+
+
+\begin{definition}[Ring interleavings]
+For diagrams over $\R^{m+1}$ use the shift $x+\delta=x+\delta\one$ in the chosen units. A $\delta$-interleaving consists of natural maps $\alpha_x:E_{x+\delta}\to F_x$ and $\beta_x:F_{x+\delta}\to E_x$ of graded $\kw$-algebras whose two shifted composites are the $2\delta$ restrictions. Write $d_{\rm alg}$ for the infimum. We take the empty cohomology ring to be zero. For a fixed degree one may instead use linear maps and the usual $d_I$.
+\end{definition}
+
+\begin{lemma}[Transport of a corner]\label{lem:transport}
+Suppose $p_i+2\delta\le q_i$ for all $i$. If $E,F$ are $\delta$-interleaved and $F$ admits common lifts at
+\[
+   (p_i+\delta,\ q_i-\delta,\ u+\delta),
+\]
+then $E$ admits common lifts at $(p_i,q_i,u)$ with no greater dimension bound.
+\end{lemma}
+\begin{proof}
+The long arrow of $E$ factors as
+\[
+ E_{q_i}\xrightarrow{\alpha_{q_i-\delta}}F_{q_i-\delta}
+ \longrightarrow F_{p_i+\delta}\xrightarrow{\beta_{p_i}}E_{p_i}.
+\]
+If $V'$ works for the shifted corners, take $V=\beta_u(V')$. Naturality of $\beta$ gives the required restrictions. Its multiplicativity at $u$ gives the zero products.
+\end{proof}
+
+\begin{corollary}[A noise margin]\label{cor:distance}
+Suppose $E$ fails \eqref{eq:system} at finitely many corners with common $u$. Every model $F$ of Theorem~\ref{thm:main} with $\operatorname{UW}_1(M)\le W$ and $s_{\rm gr}(M)\ge s$ satisfies
+\begin{equation}\label{eq:margin}
+ d_{\rm alg}(E,F)\ \ge\
+ \max\left\{0,\min\left\{\frac{s}{\kappa}-R,\
+        \min_i\frac{t_i-r_i-W}{2},\
+        \min_{i,j}\frac{b_{ij}-a_{ij}}2\right\}\right\}.
+\end{equation}
+Here $j$ runs only over sample parameters, and the minimum over an empty set is infinity. The same lower bound holds for a linear interleaving in any fixed degree at least two if a corresponding long arrow is nonzero. For intrinsic \v Cech, replace $W$ by $3W/4$ in the lift test or by $\chi_k W$ for a nonzero degree-$k$ arrow.
+\end{corollary}
+\begin{proof}
+Any nonnegative shift strictly smaller than the right side meets the hypotheses at the shifted corners, with $R+\delta<s/\kappa$. Apply Lemma~\ref{lem:transport} and for \v Cech also Proposition~\ref{prop:cech}. In higher degree just use the displayed factorization of a long arrow. There is no margin term from $u-p_i$, because both of those indices move in the same direction.
+\end{proof}
+
+\section{An exact distance invisible on every chain}\label{sec:pair}
+
+\begin{theorem}[Two finite Rips bifiltrations]\label{thm:pair}
+For every pair of integers $h\ge2$ and $m\ge1$ there exist finite nested samples with one sample coordinate and one Rips coordinate giving cohomology ring diagrams $E,F$ over any field with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Their full graded vector diagrams are isomorphic, with the isomorphism carrying every embedded image of a cup product of prescribed positive degrees to its counterpart. In particular the degreewise generalized ranks and partition-image modules agree.
+\item The ring diagrams restricted to any chain are isomorphic. In particular every persistent cup-length computed on an arrow agrees.
+\item Their ring interleaving distance is exactly $h-1$. At one corner the largest dimension of an isotropically liftable subspace of the $2m$-dimensional long image is $m$ for $E$ and $2m$ for $F$.
+\item For $E$ the distance to any finite Rips model with width at most $h-1$ and $s_{\rm gr}\ge3h$ is at least $h-1$ in $d_{\rm alg}$. All of its individual arrows in degrees at least two across scale gaps at least $h-1$ vanish.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Samples and their cohomology}
+
+Put $L=3h$. Give the integer grid in $[0,L]^2$ the maximum metric. Let $V$ consist of the boundary grid points and $I$ of the grid points in $[h,L-h]^2$. Set $D=V\cup I$ and $o=(0,0)$. Make $2m$ copies of $D\times D$ with the maximum product distance, wedged at $(o,o)$. Distances between copies are sums of distances to the wedge point. Call the resulting finite metric space $J$. In each copy use the two coordinate axes $D\times\{o\}$ and $\{o\}\times D$.
+
+A smaller sample $B$ consists of both axes in every copy, retaining $V$ in every axis and retaining the interior grid $I$ in exactly $2m$ axes. Call an axis \emph{open} if only $V$ is retained. There are two choices.
+\begin{itemize}
+\item For $E$ both axes of each of the first $m$ copies are open. The other axes are full.
+\item For $F$ exactly the first axis in each copy is open.
+\end{itemize}
+At sample coordinate $a<0$ take the corresponding $B$, and at $a\ge0$ take $J$.
+
+We give the details of the computation to keep track of restriction maps. For a finite set in a maximum norm, its closed Rips complex at $r$ is the nerve of closed coordinate boxes of radius $r/2$. Indeed a collection of equal-radius coordinate intervals has a common point exactly when all pairs intersect. For these boxes the nerve equivalences can be used naturally on cohomology. One justification uses the space of pairs $(x,w)$ with $w$ a probability vector on the boxes containing $x$. Its projections to the union and the nerve have simplex and convex box fibers respectively. They induce cohomology isomorphisms by the Vietoris--Begle theorem for compact polyhedra. Equivalently subdivide the unions along box faces and apply the finite subcomplex nerve theorem. The pair construction commutes with adding labels and enlarging boxes.
+
+Write $V_r,I_r,D_r$ for the corresponding unions of planar boxes. For $1\le r<L$ one has
+\[
+ V_r=[-r/2,L+r/2]^2\setminus(r/2,L-r/2)^2,
+ \qquad I_r=[h-r/2,L-h+r/2]^2.
+\]
+The unit spacing covers each strip. The two sets are disjoint for $r<h$ and their union is a solid square for $r\ge h$. For $r\ge L$, $V_r$ itself is solid. The collars before $L$ all have the same generating circle, the boundary of the original square. The product of two point sets gives the product of their box unions. For the two axes let $O_r$ be the box at $o$. Their two unions are of the form $P_r\times O_r$ and $O_r\times Q_r$, with $P,Q$ each $D$ or $V$. The intersection $O_r\times O_r$ is contractible.
+
+Taking the wedge introduces no extra cohomology. The union of the separate Rips complexes and the closed star of the common vertex cover the whole complex. Every mixed simplex lies in this star by the formula for cross distances. The intersection is the union of the corresponding stars, a cone. Hence the natural inclusion of the separate wedge induces a ring isomorphism by Mayer--Vietoris. It commutes with all sample and scale inclusions.
+
+For $0\le r<1$ all samples are discrete. For $1\le r<h$ the component at the common point of $J$ has the cohomology of a wedge of $2m$ tori. In each copy there are also two circle components $I_r\times V_r$, $V_r\times I_r$ and one contractible component $I_r\times I_r$. The component at the common point of $B$ has the cohomology of a wedge of $4m$ circles, with one additional contractible component per full axis. For $r\ge h$ the complex on $J$ has trivial reduced cohomology. At $h\le r<L$ the complex on $B$ has the cohomology of the wedge of just its $2m$ open circles. From $L$ on, its reduced cohomology vanishes.
+
+At a low scale $1\le r<h$, restriction from $J$ to $B$ identifies the $4m$ coordinate classes of the base component with the $4m$ circle classes and kills the extra degree-one classes. It kills degree two. In the base component of $J$ the two classes in each coordinate pair multiply to their own nonzero orientation class. Different pairs multiply to zero. All these formulas are valid over any field. Restriction from $B$ at a scale in $[h,L)$ back to $B$ at a low scale selects exactly the open coordinates.
+
+\subsection{Proof of the separation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pair}]
+Choose a permutation of the $4m$ axes taking the open coordinates of $E$ to those of $F$. It identifies the linear diagrams in degree one, acting on the base coordinates of $J$ and on the circles of $B$. Permute the two extra circle components per copy of $J$ according to the corresponding axes, and permute the extra components of $B$ accordingly. In degree zero this is realized at discrete scales by bijections of the vertices. Within the base component they send the axis points to the corresponding axis points, and within the extra circle components they send the retained interior grids to their counterparts. Extend by arbitrary bijections on the remaining points in matching components. From scale $1$ on, use the induced permutation of components, compatible with their merger at $h$. In degree two use the identity on the vector spaces of orientation classes. All degree-two spaces are spanned by products of two degree-one classes, and the other product images of length at least two are zero. This proves (i).
+
+The linear isomorphism is multiplicative except possibly on $J$ at low scales. A chain meeting this exceptional range cannot meet $B$ at any scale at least $h$. On such a chain use the identity on the base degree-one coordinates of $J$ and $B$, retaining the permutations on the off-base components. This preserves products and commutes with the maps because no loss of full-axis circles in $B$ is seen. At discrete scales the positive degrees vanish. On chains missing the exceptional range use the initial isomorphism. This proves (ii).
+
+Take the corner
+\[
+  p=(-3h-1,1),\qquad q=(-1,3h-1),\qquad u=(0,1).
+\]
+The long image is the span of the open coordinates. Its lifts are unique on the base component of $J$ and arbitrary on the extra circles. These extra circles cannot change any degree-two product. For $E$, the projection of an isotropically liftable subspace to each open pair has dimension at most one. Taking one line in each such pair attains $m$. For $F$ all $2m$ open classes lift at once with zero products.
+
+For every $0\le\delta<h-1$ the shifted corner of $F$ in Lemma~\ref{lem:transport} still sees the same three regimes. A low scale of $B$ and a low scale of $J$ both become $1+\delta$, and the long scale of $B$ becomes $3h-1-\delta\in[h,L)$. Thus $E$ and $F$ cannot be $\delta$-interleaved as rings. For the upper bound take the graded vector isomorphism $\theta:E\to F$ from (i). With $\delta=h-1$ form
+\[
+ \alpha_x=\theta_x E(x,x+\delta),\qquad
+ \beta_x=\theta_x^{-1} F(x,x+\delta).
+\]
+The linear interleaving identities follow from naturality. Where $\theta_x$ may fail to preserve products, $x$ is a low scale of $J$. Then $x+\delta$ is a scale at least $h$ of $J$, so only constants restrict, and both maps preserve products there as well. This proves (iii).
+
+For (iv) substitute $W=h-1$, $s=3h$ in Corollary~\ref{cor:distance}. The three margins are $h-1,h-1/2,3h/2$, respectively. The only nonzero degree-two spaces occur on $J$ at scales in $[1,h)$. No gap at least $h-1$ has both endpoints in this range.
+\end{proof}
+
+\begin{remark}
+The comparison in (iv) concerns the class of width-constrained models with a short-loop promise. We do not assert that $F$ itself has such a realization. The equality in (iii) concerns the two actual finite metric bifiltrations. It does not identify any stronger homotopy distance. In the example one can compute the obstruction from the base pairings and the two restrictions in \eqref{eq:corner}. The obstruction uses compatibility of multiplication across the corner.
+\end{remark}
+
+\section{Arbitrary finite data at high scalar curvature}\label{sec:thick}
+
+We now drop every short-loop and topology promise. Approximation of metric graphs by small spherical pieces and tubes of positive scalar curvature is familiar. See, for instance, the discussion in \cite[\S1]{lee}. We include the metric estimates because preservation of all marked distances, the lower bound on loop length and the behavior of ambient \v Cech witnesses matter here.
+
+\begin{lemma}[Thin realization of a graph]\label{lem:tube}
+Let $\Gamma$ be a finite connected simple graph with positive edge lengths. For every $\Lambda>0$ and $\epsilon>0$ there is a smooth closed connected Riemannian three-manifold $M$ with $\mathrm{Scal}\ge\Lambda$, points $x_v$ and a $1$-Lipschitz projection $P:M\to\Gamma$ such that $P(x_v)=v$ and
+\begin{equation}\label{eq:projection}
+ d_\Gamma(v,w)\le d_M(x_v,x_w)\le d_\Gamma(v,w)+\epsilon .
+\end{equation}
+The projection induces an isomorphism of fundamental groups. The same vertex pieces work for all positive lengths, with continuous dependence of the marked distances on the vector of lengths. The diameters of entire projection fibers can also be made less than $\epsilon$.
+\end{lemma}
+
+\begin{proof}
+For a block with $k$ ports, remove $k$ disjoint small balls in a round unit $S^3$, using one common radius $b\in(0,\pi/2)$ small enough for all degrees needed. We describe the replacement end at each cut. With increasing coordinate $s$ directed toward the retained round part, use $ds^2+f(s)^2g_{S^2}$, with the unit sphere metric. The scalar curvature is
+\[
+ 2(1-(f')^2-2ff'')/f^2.
+\]
+Match $f(b)=\sin b$, $f'(b)=\cos b$ to the round part and solve backwards with $f''=(1-(f')^2)/(4f)$. The first integral
+\[
+ (1-(f')^2)\sqrt f=(\sin b)^{5/2}
+\]
+shows that $f'=0$ at $f=(\sin b)^5>0$, reached in finite distance since the separated integral has an inverse square root singularity there. Extend by a positive constant on a collar toward the port. Along the curved transition $1-(f')^2-2ff''=(1-(f')^2)/2>0$.
+
+The concatenation is $C^1$, piecewise smooth and has bounded second derivative and a strictly positive lower bound on $1-(f')^2-2ff''$ near both joins on either side. Convolve with a small positive mollifier near each join and blend with the unchanged function in fixed smooth subintervals away from the join. On the convolved part $f,f'$ converge uniformly and the second derivative is an average of the bounded one-sided values, without a singular term. Replacing the coefficients in the averaged inequality by the smoothed coefficients costs $o(1)$. On the cutoff intervals convergence is $C^2$. Thus strict positivity remains, the port stays a product and every port has the same radius. The block is simply connected.
+
+Scale all blocks in length by $\tau$ and glue their paired ports by round product cylinders of the prescribed edge lengths and the scaled radius. The common positive lower curvature bound on the unscaled pieces and cross-sectional cylinders scales by $\tau^{-2}$. For small $\tau$ it exceeds $\Lambda$. Collapsing blocks to vertices and projecting cylinders to their axes decreases lengths. A shortest simple graph path joins the chosen marks with added cost at most $|V(\Gamma)|\tau D_0$, where $D_0$ bounds the unscaled intrinsic block diameters. This proves \eqref{eq:projection} and the fiber estimate, uniformly in the lengths. Van Kampen applied first along a spanning tree and then to the remaining cylinders gives one free generator per remaining edge, mapped to the corresponding graph generator. Finally, between nearby length choices the identity on blocks and linear rescaling on each cylinder are bilipschitz with constants tending to one. This gives the stated continuity.
+\end{proof}
+
+\newpage
+\begin{theorem}[Exact Rips realization and simultaneous approximation]\label{thm:dense}
+Fix any $\Lambda>0$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Every finite metric satisfying strict triangle inequalities on distinct triples embeds isometrically into a smooth closed connected three-manifold with $\mathrm{Scal}\ge\Lambda$. Its ambient graph width can be made arbitrarily small.
+\item Every finite metric, with all of its sample subsets at once, has Rips filtrations arbitrarily close by direct inclusions to such examples. The complete distance array may in fact be changed by adding the same prescribed positive constant to every off-diagonal entry.
+\item For a finite marked set in any proper geodesic space, both its Rips and intrinsic \v Cech filtrations on all subsets admit simultaneous approximation in such three-manifolds. For any $\epsilon>0$, the identity on labels gives inclusions both ways with scale shift $\epsilon$, also compatible with the usual comparisons between these two complexes.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i) take the complete graph with one vertex per mark. For a small $\epsilon>0$ all vectors $l$ in the compact box $\prod_{v<w}[d_{vw}-\epsilon,d_{vw}]$ are positive and still satisfy strict triangle inequalities. Hence the graph distances equal the individual edge lengths. Let $D(l)$ be the marked distance vector given by Lemma~\ref{lem:tube} with fixed suitably small blocks. Then
+\[
+            l\le D(l)\le l+\epsilon\one .
+\]
+The continuous self-map $l\mapsto d+l-D(l)$ of the box has a Brouwer fixed point. There $D(l)=d$. The fiber bound is independent of the edge lengths. A single mark needs only a sufficiently small round sphere. Adding $\epsilon$ to distinct-point distances gives strict triangles and proves (ii). An unperturbed finite metric can have equality obstructions. For example, three unit legs of a metric tripod cannot have their center and endpoints realized isometrically in a complete smooth Riemannian manifold. Pairwise concatenations of the minimizing legs would all be minimizing and hence smooth at the center, forcing three directions to be pairwise opposite.
+
+For (iii) augment the original set by one minimizing circumcenter for every nonempty subset, identifying repeated points. Properness gives these centers. Join all distinct augmented points by edges of their original lengths in a complete metric graph. A choice of a minimizing geodesic for each edge defines a $1$-Lipschitz map from that graph into the original space fixing the augmented labels. Apply Lemma~\ref{lem:tube}, without altering the lengths. Projection to the graph followed by this map sends every new witness to a valid old witness at the same radius. Conversely the marked lift of each chosen center works at an added cost of at most $\epsilon$. The pair distances satisfy the same one-sided error bound. Every inclusion uses the identity on sample labels, so all defined comparison squares commute, including after enlarging a scale on the two sides to a common upper bound.
+\end{proof}
+
+In particular, for nested subsets of one finite universe the infimal ring interleaving distance to the class of unrestricted models at \emph{every} prescribed positive spectral lower bound is zero. The label maps already give the required inclusions of complexes. The auxiliary centers in (iii) need never be sample vertices. In this statement the topology of the ambient manifold is allowed to vary.
+
+\begin{corollary}[A threshold from the distance array]\label{cor:perim}
+Let $P$ be the minimum perimeter of a triangle on three distinct sample labels, with $P=\infty$ for fewer than three labels. Given a finite lower bound $s$ on $s_{\rm gr}$, the infimal maximum absolute distance error for realizations in closed three-manifolds with $\mathrm{Scal}\ge\Lambda$ and $s_{\rm gr}\ge s$ is at most $(s-P)_+/3$. If the triangles are strict and $P>s$, one can realize the array exactly in this class.
+\end{corollary}
+\begin{proof}
+In a complete graph with metric edge lengths a shortest cycle is a triangle by shortcutting. Under the strict hypotheses choose the box in Theorem~\ref{thm:dense}(i) small enough that every perimeter stays above $s$. Projection and the isomorphism on fundamental groups exclude shorter essential loops. In general add any constant strictly larger than $(s-P)_+/3$ to every nonzero distance and take an infimum. A graph on fewer than three labels has no cycles.
+\end{proof}
+
+\section{Exact distances to ambient model classes}\label{sec:profile}
+
+Write the distance to a class for the infimum over that class. Let $\mathcal G(W,s)$ consist of Rips diagrams of nested finite samples in proper geodesic spaces with $\operatorname{UW}_1\le W$ and $s_{\rm gr}\ge s$. The index set will be either the scale line or the bifiltration plane. Both spaces and samples may vary. For $0<b\le D$ put
+\begin{equation}\label{eq:bounds}
+ A_\kappa(s,b)=(s/\kappa-b)_+,\qquad
+ B(W,b,D)=\tfrac12(D-b-W)_+,\qquad z_+=\max(z,0).
+\end{equation}
+
+\begin{lemma}[Two ambient constructions]\label{lem:two}
+Let a finite metric have minimum nonzero distance $b$ and diameter $D$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For finite $s$ one can increase all nonzero distances by exactly $A_3(s,b)$ and realize the resulting array in a compact metric graph with $s_{\rm gr}\ge s$.
+\item One can change the distances by at most $B(W,b,D)$ in absolute value and realize the new array in a compact contractible geodesic space of graph width at most $W$. The marked points can be chosen with singleton fibers of the width map. In particular width $D-b$ allows the original array exactly.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i) take the complete graph on the labels with the indicated increased lengths. Triangles still hold and every essential loop has length at least $3(b+A_3(s,b))$.
+
+For (ii) assume first $D>b$. Put
+\[
+ w=\min(W,D-b),\qquad a=w/(D-b),\qquad
+ \delta=(D-b-w)/2,\qquad c=b+\delta .
+\]
+Use as core the solid cube $C=[0,w]^X$ with maximum metric, where $X$ is the label set. For each $x\in X$ define a closed box
+\[
+ Q_x=\prod_{z\in X}
+ \big([a(d(x,z)-b),a d(x,z)]\cap[0,w]\big).
+\]
+The intervals are nonempty. Their lengths are at most $ab$ and
+\begin{equation}\label{eq:boxes}
+          \operatorname{dist}_C(Q_x,Q_y)=a(d(x,y)-b)\qquad (x\ne y).
+\end{equation}
+Indeed distance of product boxes in the maximum metric is the maximum of their coordinate gaps. Clipping two intervals meeting $[0,w]$ does not change their gap. The triangle inequality bounds every gap by the right side and the coordinate $z=x$ attains it.
+
+Attach to each $Q_x$ a separate solid pyramid with that base and apex $(m_x,c/2)$, where $m_x$ is the coordinate midpoint of $Q_x$. Give the convex hull in $C\times\R$ the maximum metric, glue along the base only and use the induced path metric. Every apex is at distance exactly $c/2$ from every point of its base since $ab\le c$. This is a compact geodesic space. For example paths between pieces can be minimized over the compact bases, and horizontal projection onto $C$ rules out shortcuts between base points. Vertical contraction retracts all pieces onto $C$. The map collapsing $C$ to the center of a star and using height on a separate arm for each pyramid has fibers of diameter at most $w$, with singleton fibers at the apices.
+
+By \eqref{eq:boxes} the distance between distinct apices is $c+a(d(x,y)-b)$. Its difference from $d(x,y)$ varies linearly from $\delta$ to $-\delta$ as $d(x,y)$ runs from $b$ to $D$. This includes $w=0$, with a point core and ordinary segments. When $D=b$ a star with arm lengths $b/2$ already realizes the metric.
+\end{proof}
+
+\begin{theorem}[Exact formula for the bifiltration]\label{thm:profile}
+For the diagram $E$ of Theorem~\ref{thm:pair}, every $W\ge0$ and $0\le s\le\infty$,
+\begin{equation}\label{eq:profile}
+ d_{\rm alg}(E,\mathcal G(W,s))
+     =\min\{A_3(s,1),B(W,1,3h)\}.
+\end{equation}
+The same equality holds on retaining only positive degrees and their multiplication. There is a minimizing model in the proper geodesic class.
+\end{theorem}
+
+\begin{proof}
+Take the corner in Theorem~\ref{thm:pair}, replacing the large scale by $L-\xi$ for $0<\xi<1$. Corollary~\ref{cor:distance} as $\xi\downarrow0$ gives the lower bound since the sample margin $3h/2$ never limits $B(W,1,3h)$. Only positive degrees and their products enter that proof.
+
+For the first upper bound apply Lemma~\ref{lem:two}(i) to the entire metric sample $J$. For the second, apply part (ii) to each separate product copy in $J$. Each copy has minimum distance $1$ and diameter $L=3h$. Wedge the new ambient spaces at the marked common point. The resulting compact geodesic space is contractible, and wedging the width targets at the images of the common point preserves the width bound by the singleton-fiber property.
+
+Within a copy, changing the distance array by at most $\delta$ induces a $\delta$-interleaving of all subset filtrations by the identity on labels. Cross distances in the wedge could change by $2\delta$. Instead take the union of the separate Rips complexes at the common point. These unions are still $\delta$-interleaved, and they induce natural ring isomorphisms to the cohomology diagrams of the whole Rips complexes by the star argument of Section~\ref{sec:pair}. Increasing the sample coordinate for the diagonal shift uses the given inclusions. This proves both upper bounds with actual models.
+\end{proof}
+
+\begin{remark}
+The cross-distance issue explains why the second bound uses $3h$ even though the diameter of $J$ is $6h$. For the full algebra metric in \eqref{eq:profile} the signal producing the lower bound is a degree-one image at a corner. Degree-two arrows across the corresponding large gaps can all be zero.
+\end{remark}
+
+\begin{lemma}[A sample with a prescribed degree-two interval]\label{lem:shell}
+For every $0<b<D$ there is a finite metric with minimum distance $b$ and diameter $D$ whose degree-two Rips module is one interval $[b,D)$ over any field.
+\end{lemma}
+\begin{proof}
+Choose an integer $N\ge D/b$ and use all integer boundary points of $[0,N]^3$. On distinct points use the metric
+\[
+             b+\frac{D-b}{N-1}\big(\|x-y\|_\infty-1\big).
+\]
+This is a nonnegative combination of the maximum and discrete metrics. As the Rips scale traverses $[b,D)$, the original maximum-metric Rips scale traverses $[1,N)$. Boxes of half that scale cover the corresponding cubic shell, with inner open cube removed. Their nerves have the persistent boundary class throughout by the natural box argument of Section~\ref{sec:pair}. Below $b$ the sample is discrete and at $D$ the complex is a simplex.
+\end{proof}
+
+\begin{theorem}[A sharp worst-case error]\label{thm:minimax}
+Fix $0<b\le D$, $W\ge0$ and $s\in[0,\infty]$. Among finite metrics with minimum nonzero distance $b$ and diameter $D$, the worst possible best approximation error by finite samples in the ambient class defining $\mathcal G(W,s)$ is
+\[
+              \min\{A_3(s,b),B(W,b,D)\}.
+\]
+This holds for each of the following errors.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Maximum absolute change in the distance array with all labels retained.
+\item Ring interleaving distance for the Rips scale filtration.
+\item Ordinary degree-two interleaving distance alone.
+\end{enumerate}
+For the last two errors the competing sample may have any finite cardinality. The same extremizer works for all three.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:two} gives the upper bound in (i), which implies it in (ii) and (iii). If $D>b$ use Lemma~\ref{lem:shell} in (iii), with source scale $b$, long scale $D-\xi$ and $R=b$ in Corollary~\ref{cor:distance}. Let $\xi\downarrow0$. This lower bound implies those for (i) and (ii). For $D=b$ the asserted value is zero.
+\end{proof}
+
+\begin{corollary}[Exact Rips threshold]\label{cor:ripssharp}
+For any $W,r>0$ there is a compact contractible geodesic space of graph width exactly $W$ with a finite sample whose degree-two Rips class lives on $[r,r+W)$.
+\end{corollary}
+\begin{proof}
+Use Lemma~\ref{lem:shell} with $b=r$ and $D=r+W$. Lemma~\ref{lem:two}(ii) gives an isometric realization with width at most $W$. Any strictly smaller width contradicts Theorem~\ref{thm:main}.
+\end{proof}
+
+\subsection{Consequences under a spectral lower bound}
+
+Let $\mathcal M(\lambda,s)$ use connected complete smooth boundaryless three-manifolds satisfying \eqref{eq:spec} and $s_{\rm gr}\ge s$. Each result below also holds with the smaller class of closed manifolds with $\mathrm{Scal}\ge\lambda$ and the same loop bound. Write $W_\lambda=C/\sqrt\lambda$, where $C=500$ suffices by \cite[Theorem 1.1]{three} and $C=C_*$ is allowed under Theorem~\ref{prop:optimized}.
+
+\begin{corollary}[Distance at high scalar curvature]\label{cor:limit}
+For the bifiltration of Theorem~\ref{thm:pair} one has
+\[
+ \min\{A_3(s,1),B(W_\lambda,1,3h)\}\ \le\
+ d_{\rm alg}(E,\mathcal M(\lambda,s))\ \le\
+ \min\{A_3(s,1),B(0,1,3h)\}.
+\]
+The upper bound is the limit as $\lambda\to\infty$. For $s=3h$ and $\lambda\ge(C/(h-1))^2$ the infimum is exactly $h-1$.
+\end{corollary}
+\begin{proof}
+The lower bound follows from \eqref{eq:profile}. Both upper models from its proof with $W=0$ are finite metric graphs. Apply Lemma~\ref{lem:tube} with arbitrarily small error. The isomorphism on fundamental groups and length-decreasing projection preserve the lower bound on essential loop lengths. We make no assertion of attainment in the smooth class.
+\end{proof}
+
+\begin{example}
+Take $h=2$ and $m=1$. A single product copy has $33^2$ points. The samples have $111$ and $2177$ points, respectively. At $p=(-7,1)$, $q=(-1,5)$ and $u=(0,1)$ the two-dimensional image lifts in full for $F$, but only one dimension can lift isotropically for $E$. All chain ring diagrams agree. Nevertheless $d_{\rm alg}(E,F)=1$, and the distance from $E$ to the class with width at most one and $s_{\rm gr}\ge6$ is also one. Corollary~\ref{cor:limit} gives the same infimum with $\lambda=1100$ and $s=6$ using $C_*^2<1100$, or with $\lambda=250000$ using the original constant $500$.
+\end{example}
+
+\begin{theorem}[High-curvature approximation for both filtrations]\label{thm:both}
+For a finite marked set with at least two points in a proper geodesic space take $b$ to be the first edge scale and $D$ the first scale of the full simplex. Use either Rips with $\kappa=3$ or intrinsic \v Cech with $\kappa=4$. For fixed $b,D$ consider the worst best approximation by $\mathcal M(\lambda,s)$, using either the maximum absolute change of simplex entry times on the same labels, $d_{\rm alg}$ or $d_I$ in degree two. For each such error $e_\lambda$,
+\begin{equation}\label{eq:asym}
+ \min\{A_\kappa(s,b),B(W_\lambda,b,D)\}
+ \ \le\ e_\lambda\ \le\
+ \min\{A_\kappa(s,b),B(0,b,D)\}.
+\end{equation}
+Thus the limit is the right side and the error from that limit is at most $W_\lambda/2$.
+In the intrinsic \v Cech case one may replace $W_\lambda$ in the lower bound by $7W_\lambda/8$ for degree two, and by $3W_\lambda/4$ for rings and simplex arrays.
+\end{theorem}
+
+\begin{proof}
+For Rips use Theorem~\ref{thm:minimax} and thicken the upper graph models for $W=0$. For \v Cech, realize the array from Lemma~\ref{lem:shell} at $2b,2D$ by the finite distance-coordinate embedding in a maximum-norm space. Ambient boxes of radius $r$ give Rips at $2r$, hence the desired \v Cech interval $[b,D)$. Corollary~\ref{cor:distance} gives the degree-two lower bound. The case $b=D$ is immediate for the lower bound.
+
+For the stronger ring lower bound, use the same transformed metric with parameters $2b,2D$ on the maximum product of two boundary grids of $[0,N]^2$. In its distance-coordinate embedding the \v Cech filtration again coincides with Rips at twice the scale. For every scale in $[b,D)$ the box model on the original product grid is a product of two square collars by the calculation of Section~\ref{sec:pair}. Both coordinate classes and their nonzero product persist throughout this interval. The corner with $p=u=b$ and $q=D-\xi$ therefore fails the lift test, since $\rho$ is the identity. Let $\xi\downarrow0$ in Corollary~\ref{cor:distance}. A bound for the ring error also bounds the best entry-time error from below.
+
+For the first \v Cech upper bound let $\rho(S)$ be the original circumradius of a subset of at least two labels. Form a bipartite graph with the sample labels and one additional node for each such $S$. Join its node to each element of $S$ by an edge of length $\rho(S)+A_4(s,b)$ for finite $s$. Every cycle has length at least $4(b+A_4(s,b))\ge s$. Map the graph into the original space by taking the new nodes to minimizing witnesses and the edges to minimizing paths of speed at most one. The map is $1$-Lipschitz, so every graph circumradius is at least the original one, and the corresponding node gives an increase of at most $A_4(s,b)$. In a thickening, projection supplies the lower comparison and the lifted nodes give the upper comparison to arbitrarily small added error.
+
+For the other upper bound use a star with one leaf per mark and each arm of length $(D+b)/2$. All nonsingleton \v Cech thresholds become $(D+b)/2$, within $(D-b)/2$ of the given values. The star has infinite $s_{\rm gr}$, as does its smooth thickening. Again use projection and the lifted center. This proves the inequalities.
+\end{proof}
+
+\begin{remark}[Joint data]
+In the \v Cech upper constructions, the same error bound controls Rips simplex entry times if Rips is parametrized by half the diameter. Indeed the original half-distances lie in $[b,D]$ and each pair has a node with original radius exactly its half-distance. Consequently the high-curvature limit in the \v Cech case is also sharp for the maximum of the two arrays of errors using those joint units.
+\end{remark}
+
+\begin{corollary}[Sharp short-loop coefficients]\label{thm:sharp}
+For $\kappa=3$ in Rips or $\kappa=4$ in intrinsic \v Cech, every $0<c<\kappa$, every $A>1$ and every $\Lambda>0$, there are smooth closed connected three-manifolds with $\mathrm{Scal}\ge\Lambda$, arbitrarily small graph width and a finite sample with
+\[
+ s_{\rm gr}>cr,\qquad t>Ar,\qquad
+ H^2(K_t;\kw)\longrightarrow H^2(K_r;\kw)\ \text{nonzero}.
+\]
+\end{corollary}
+\begin{proof}
+Choose $\epsilon>0$ with $c(1+\epsilon)<\kappa$, put $r=1+\epsilon$, choose $t>Ar$ and set $D>t$. Use the extremal interval $[1,D)$ in Theorem~\ref{thm:both}. At $s=\kappa$ its first upper graph construction increases every entry time by zero before thickening. After thickening, projection and the lifted witnesses give increases in $[0,\epsilon]$. The old inclusion from $1$ to $t$ factors through the new inclusion from $r$ to $t$ by identity maps on labels. Thus the new arrow is nonzero. Lemma~\ref{lem:tube} gives the stated geometry and $s_{\rm gr}\ge\kappa$.
+\end{proof}
+
+Corollary~\ref{cor:ripssharp} concerns general geodesic spaces. We have no sharp constant claim for \eqref{eq:lambda} or for the coefficient of $W$ in the intrinsic \v Cech estimate.
+
+\section{Sharp stability for widths of tight spans}\label{sec:hull}
+
+The examples also determine an optimal stability constant for a metric invariant that appears in the lifespan bounds of \cite{bcm}. Denote the injective hull, or tight span, of $X$ by $T(X)$ and put $w_k(X)=\operatorname{UW}_k(T(X))$. Lang, Pav\'on and Z\"ust prove the sharp bound $d_{\rm GH}(T(X),T(Y))\le2d_{\rm GH}(X,Y)$ in \cite[Theorem 3.1, Proposition 3.3 and Example 3.4]{lpz}. To compare continuous widths we give a direct continuous map. This matters because a general correspondence need not give a continuous map of either space.
+
+\begin{theorem}\label{thm:hull}
+For nonempty compact metric spaces and any map $j:X\to Y$ of distortion at most $\epsilon$,
+\[
+        w_k(X)\le w_k(Y)+2\epsilon,\qquad
+        |w_k(X)-w_k(Y)|\le4d_{\rm GH}(X,Y).
+\]
+For each $k\ge1$ both constants are optimal on finite metric spaces. For every finite $X$ with minimum nonzero distance $b$ and diameter $D$,
+\[
+                      w_k(X)\le D-b\qquad(k\ge1).
+\]
+Given any positive integer $m$, a single pair of finite spaces can attain all three inequalities with equality for $k=1,\ldots,m$, with positive widths on both sides.
+\end{theorem}
+
+\begin{proof}
+We use the standard facts about injective hulls reviewed in \cite[\S3]{lpz} and \cite[\S2]{bcm}. For compact $X$, $T(X)$ is compact, geodesic and injective. Its points are bounded functions satisfying $p(x)=\sup_{z\in X}(d_X(x,z)-p(z))$, with the supremum distance, and $x$ is represented by its distance function. In particular
+\begin{equation}\label{eq:extremal}
+ d_{T(X)}(p,q)=\sup_{x,x'\in X}\big(d_X(x,x')-p(x)-q(x')\big).
+\end{equation}
+Indeed the supremum first in $x'$ gives $\sup_x(q(x)-p(x))$, and by symmetry it equally gives the opposite one-sided supremum. Also $d_{T(X)}(p,x)=p(x)$.
+
+For $p\in T(X)$ let
+\[
+ v_p(y)=\inf_{x\in X}\big(p(x)+\epsilon/2+d_Y(jx,y)\big).
+\]
+This gives a $1$-Lipschitz map into $\ell^\infty(Y)$. For every $x$,
+\[
+          \|v_p-d_Y(jx,\cdot)\|_\infty\le p(x)+\epsilon/2.
+\]
+The upper estimate uses $x$ in the infimum. The lower follows from $d_Y(jx,jz)\le p(x)+p(z)+\epsilon$ for every $z$. Injectivity extends the identity on $T(Y)$ to a $1$-Lipschitz retraction of $\ell^\infty(Y)$. Compose with $p\mapsto v_p$ to obtain $F:T(X)\to T(Y)$. For every $x,x'$ we have
+\begin{align*}
+ d(Fp,Fq)
+ &\ge d_Y(jx,jx')-p(x)-q(x')-\epsilon\\
+ &\ge d_X(x,x')-p(x)-q(x')-2\epsilon.
+\end{align*}
+Equation~\eqref{eq:extremal} gives $d(Fp,Fq)\ge d(p,q)-2\epsilon$. Composing $F$ with a width map on $T(Y)$ proves the first inequality. Choose maps both ways from a correspondence with distortion arbitrarily close to $2d_{\rm GH}(X,Y)$ to obtain the second.
+
+For the finite bound, replace every nonzero distance by $(b+D)/2$. The identity on labels has distortion at most $(D-b)/2$. The new tight span is a metric star, of zero width for $k\ge1$. This proves $w_k(X)\le D-b$.
+
+We record the lower estimate used for equality. For finite $X$ an arrow in Rips cohomology in degree $>k$ from scale $r$ to scale $t$ vanishes whenever $t\ge r+w_k(X)$. This is in the direction of \cite[Corollary 3.18]{bcm}. To see the closed-endpoint statement directly, realize the barycenter of each source face in $T(X)$ within $r/2$ of all its vertices. Such a point exists since injective spaces are hyperconvex and the pair distances are at most $r$. Interpolate on the barycentric subdivision inside $\ell^\infty(X)$ and retract to $T(X)$ by injectivity. Over a chain of faces each center was within $r/2$ of any vertex of the smallest face. The bound persists after interpolation and retraction. Lemma~\ref{lem:carrier} with $e=r/2$ applied after a width map of $T(X)$ now gives factorization through a $k$-complex, with Remark~\ref{rem:end} at equality.
+
+For sharpness use Lemma~\ref{lem:shell} with the boundary grid of $[0,N]^{m+2}$ in place of the three-dimensional cube. The same boxes give a shell with a single degree-$(m+1)$ interval $[b,D)$. Hence $w_k=D-b$ for every $1\le k\le m$. On the same labels repeat the metric formula with $b'=b+\tau$, $D'=D-\tau$, where $0<\tau<(D-b)/2$. The new widths are $D-b-2\tau$, and the identity has distortion $\tau$ since the distances change affinely between errors $\tau$ and $-\tau$. The Gromov--Hausdorff distance is $\tau/2$, by the identity upper bound and the diameter difference. This proves simultaneous equality.
+\end{proof}
+
+For comparison $w_0(X)=\operatorname{diam}X$, since the tight span is connected and has the same diameter. Its optimal Gromov--Hausdorff constant is $2$.
+
+\section{A higher-dimensional version and filling radii}\label{sec:higher}
+
+\begin{theorem}[Top-degree lifts]\label{thm:high}
+Let $M$ be a complete connected smooth Riemannian manifold with $\operatorname{UW}_d(M)\le W$, $d\ge1$. Use the corners of Theorem~\ref{thm:main} with every closed ball of radius at most $R$ strongly convex. Require $t_i\ge W+2r_i$ for Rips, or $t_i\ge W+r_i$ for intrinsic \v Cech. All the inclusions factor on the source side through one map from $|K_u|$ to a finite complex of dimension at most $d$, as in Theorem~\ref{thm:main}(i). The images of the long arrows vanish in degree $>d$. Every product of positive-degree image classes of total degree $>d$ vanishes, so the image cup-length is at most $d$. The degree-$d$ images admit simultaneous lifts with pairwise zero products to $E_u^d$.
+\end{theorem}
+
+\begin{proof}
+In the Rips case construct $j:|K_u|\to M$ inductively over faces, sending each face into the geodesically convex hull of its vertices. The hull is contained in each closed ball about one of the vertices with radius the face diameter. Such hulls can be taken as intersections of the strongly convex balls of radii at most $R$ containing the face vertices. They are nested on subfaces and contract to any one vertex by the unique minimizing geodesics. Continuous dependence follows from uniqueness and compactness of bounded closed balls by taking limits of constant-speed segments. Coning the already constructed boundary inside that intersection gives the induction. In particular for $x$ in a source simplex there is a vertex in its carrier within $r_i$ of $j(x)$.
+
+For \v Cech subdivide barycentrically. At each face barycenter use a minimizing ambient circumcenter. In a chain $\sigma_0\subsetneq\cdots\subsetneq\sigma_k$ all chosen centers are within the circumradius of $\sigma_k$ of every vertex of $\sigma_0$. Extend over chains by geodesic coning in the intersection of those closed balls. On a subchain the smallest face can only increase and the largest circumradius can only decrease. Thus these choices agree with the indicated containment on every boundary. On the minimal chain of $x$ a vertex of $\sigma_0$ belongs to the original carrier of $x$.
+
+Now use $\phi=fj$ for a near-optimal width map $f$ and $C=j(|K_u|)$. Lemma~\ref{lem:carrier} and the closed-endpoint argument give the factorizations. Restriction in degree $d$ to a subcomplex of a $d$-complex is surjective by the cochain argument, yielding the asserted simultaneous lifts. We do not use surjectivity in lower degrees.
+\end{proof}
+
+For \eqref{eq:spec} in dimension $n\ge4$ one can take $d=n-2$ and $W=C_n/\sqrt\lambda$ by \cite[Theorem 1.1]{high}. In that paper $C_n=4W_{\rm src}R_0+2$ with the stretching parameter from Lemma~5.1 and scale chosen in (6.5). This is a dimension-dependent expression. We have no evaluated numerical bound in those dimensions. The use of the pointwise paper \cite{point} in the spectral proof is the partition result for stretched data, as described in \cite[Theorem 2.1]{high}. A pointwise lower bound on the original metric is not an additional hypothesis in the spectral theorem. The construction \cite[\S7.3, (7.12)--(7.14)]{point} has locally finite coordinate support, which is sufficient for the stated polyhedral topology. Scaling $g$ to $\lambda g$ divides the quadratic-form lower bound by $\lambda$ and multiplies distances by $\sqrt\lambda$.
+
+\paragraph{Comparison with filling radii.}
+For compact $M$ the classical width argument gives death of the classes of $M$ in degree $>d$ by radius $\operatorname{UW}_d(M)/2$ in its Kuratowski thickening, interpreting death as an infimum. Here is a direct check. For a map $f$ of width $D$ cover its compact image by neighborhoods having preimages of diameter less than $D+\epsilon$. Subdivide a finite target until each relevant open star has this property. In $\ell^\infty(M)$ send a vertex to the coordinatewise midrange of the Kuratowski vectors over its star. For every $x$ each active vertex is then within $(D+\epsilon)/2$ of the Kuratowski image of $x$. Interpolate on the subcomplex generated by the simplices whose relative interiors meet $f(M)$. Each such simplex maps inside one ball of that radius, using any preimage of an interior point. Its faces have the same bound. Straight interpolation from $M$ stays in the thickening, so the map into any slightly larger open thickening factors up to homotopy through a $d$-complex. The argument also applies to integral homology. In particular, for closed three-manifolds under the inputs of Section~\ref{sec:constant} it gives
+\[
+  \operatorname{FillRad}(M)\le C_*/(2\sqrt{\lambda})
+\]
+with integral fundamental class in the orientable case and mod-two class otherwise.
+
+The pointwise result \cite[Corollary 1.2]{point} gives the corresponding closed-manifold comparison in dimensions at least four. The rational noncompact result \cite[Theorem 1.2]{wang} assumes spin, bounded geometry, finite asymptotic dimension with a control function, and a uniform pointwise bound. Its noncompact filling convention differs from the compact argument above. Lim, M\'emoli and Okutan identify the bar born at zero in top degree for the entire closed manifold in the open Rips convention by twice the field filling radius \cite[Proposition 9.5]{lmo}. Balitskiy, Co\c skun\"uzer and M\'emoli treat individual classes and bound Rips lifespans via widths of neighborhoods in the injective hull \cite[Theorem 3.3 and Corollary 3.18]{bcm}. A finite sample has width zero by itself. Substitution of the ambient manifold width for the relevant neighborhood width would need a further argument. The short-loop condition, the common lifts and the counterexamples above address this distinction.
+
+\section{The three-dimensional spectral range}\label{sec:constant}
+
+The coefficient of the Dirichlet term can also be varied. In this section an unqualified formula or lemma number from the source refers to the pinned three-dimensional manuscript \cite{three}. The new range needs intermediate arguments from that manuscript. Quoting its Theorem~1.1 alone suffices at coefficient $4$ if one uses the constant $500$.
+
+\begin{theorem}[Critical coefficient]\label{prop:optimized}
+Let $(M^3,g)$ be connected, complete, smooth and without boundary. Suppose
+\begin{equation}\label{eq:spectrala}
+ \int_M\big(\theta|\nabla\psi|^2+\mathrm{Scal}_g\psi^2\big)\,d\mathrm{vol}_g
+ \ \ge\ \lambda\int_M\psi^2\,d\mathrm{vol}_g
+ \quad(\psi\in C^\infty_c(M;\R)),\qquad \lambda>0 .
+\end{equation}
+For $0\le\theta<6$ the graph width satisfies
+\[
+        \operatorname{UW}_1(M)\le
+        \frac{C_*}{\sqrt{\lambda}}\sqrt{\frac{8-\theta}{12-2\theta}},
+        \qquad C_*=2\pi\big(1+(1+2^{2/3})^{3/2}\big).
+\]
+This bounds the infimum, and the argument constructs maps with every strictly larger bound. For every $\theta\ge6$ and every $\lambda>0$ there is a complete contractible example satisfying \eqref{eq:spectrala} with infinite graph width.
+\end{theorem}
+
+\paragraph{Related coefficients.}
+The threshold already occurs in spectral \emph{band} estimates. Hirsch, Kazaras, Khuri and Zhang \cite[Theorem 1.1]{hkkz} consider $-\Delta+c\,\mathrm{Scal}$ with $c>1/6$ on oriented open three-manifolds with separated ends, no spherical homology classes and a scalar lower bound. In our notation $\theta=1/c$. Chai and Sun \cite[Theorem 1.4]{chai} treat torical bands via warped bubbles. Their coefficient multiplying $-\Delta$ with $\mathrm{Scal}/2$ is $\theta/2$, with threshold $3$ in dimension three. Their pressure equation also appears in \cite[\S1.3]{rigid}. After adjusting units the associated length factor is the square root above. Those results concern separations between ends or boundaries. Here the target is a uniform whole-fiber graph map, allowing nonorientability and no pointwise scalar bound. We keep track of the surface exit estimate, smoothing across a cut and the graph attachment cost.
+
+\subsection{The weighted surface calculation}
+
+Normalize to $\lambda=1$ by scaling the metric. For $0<\theta<6$ put
+\[
+ \beta=4/\theta-1> -1/3,\qquad
+ \mathcal D_\beta(k,T)=\mathrm{Scal}_k+2\Delta_kT-(1+\beta)|dT|_k^2 .
+\]
+There is a smooth $t$ with $\mathcal D_\beta(g,t)\ge1$. Indeed the positive supersolution argument of Lemma~2.1 works with $-\theta\Delta+\mathrm{Scal}$. On a closed manifold use the first eigenfunction. On an exhaustion by connected relatively compact smooth domains take the first Dirichlet eigenfunctions, normalized to one at a common interior point. The eigenvalues decrease and are bounded below by one and above by the first one. Local Harnack bounds and interior estimates give a positive smooth subsequential limit $v$ with $(-\theta\Delta+\mathrm{Scal})v\ge v$. The potential and all coefficients are bounded on each compact chart. Substitution of $t=-(\theta/2)\log v$ gives the assertion.
+
+Define
+\[
+ \alpha=\frac{1+2\beta}{1+\beta}>\tfrac12,\qquad
+ \gamma=\frac{1+3\beta}{1+2\beta}>0,\qquad
+ R_*=\frac{2\pi}{\sqrt{\gamma}}.
+\]
+Here $\alpha/(2\alpha-1)=1/\gamma=(8-\theta)/(12-2\theta)$. We use the following adaptation of the source estimates, including on sheets that are not known to be complete.
+
+\begin{lemma}\label{lem:exit}
+Let $\Sigma$ be a smooth two-sided surface in a smooth weighted three-manifold $(M,k,e^{-T})$, stationary and stable under unrestricted compactly supported interior normal variations for weighted area minus the weighted pressure volume, with equation $H-\nu T=\mu$. Suppose along $\Sigma$
+\[
+            \mathcal D_\beta(k,T)+\gamma\mu^2-2|d\mu|_k\ge c>0 .
+\]
+If $\Sigma$ is closed and connected, it is a sphere or projective plane and has intrinsic diameter at most $R_*/\sqrt c$. On nested connected smooth domains $\Omega_0\Subset\Omega_1\Subset\operatorname{int}\Sigma$ with nonempty $\partial\Omega_0$, every point of $\Omega_0$ can reach $\partial\Omega_0$ inside its closure by a path of induced length at most $R_*/\sqrt c$.
+\end{lemma}
+
+\begin{proof}
+Use the positive first stability eigenfunction on the closed surface or on $\Omega_1$ with Dirichlet boundary. Denote its logarithm by $p$ and put $U=T|_\Sigma-p$. The local second variation and Gauss identity (2.7) of Lemma~2.2, which make no ambient positivity assumption, give
+\[
+ 2K+2\Delta_\Sigma U-|dU|^2
+ \ge \mathcal D_\beta(k,T)+\beta|dT|_k^2+\mu^2+|\mathrm{II}|^2
+           +2\nu\mu+|dp|^2 .
+\]
+We distinguish the normal derivative $x=\nu T$ from the tangential differential $z=d_\Sigma T$. The trace bound gives $|\mathrm{II}|^2\ge(x+\mu)^2/2$. The two completions
+\begin{align*}
+ \beta x^2+\tfrac12(x+\mu)^2
+   &\ge \frac{\beta}{1+2\beta}\mu^2,\\
+ \beta |z|^2+|dp|^2
+   &\ge \frac{\beta}{1+\beta}|z-dp|^2
+\end{align*}
+are valid even for $\beta<0$, since $1+2\beta$ and $1+\beta$ are positive. Thus
+\begin{equation}\label{eq:indexreserve}
+            2K+2\Delta_\Sigma U-\alpha|dU|^2\ge c .
+\end{equation}
+On a closed surface integration and Gauss--Bonnet imply positive Euler characteristic.
+
+Use a minimizing path in the conformal metric $e^{-2U}k|_\Sigma$ between the chosen points, or from the interior point to the boundary of $\Omega_0$, stopped at first contact. In the latter case $U$ is smooth past $\overline{\Omega}_0$. Parameterize by induced $k$-arclength on $[0,l]$. As in (2.11)--(2.12), conformal Gauss curvature and the nonnegative index form give, for compactly supported interior test functions $\phi$,
+\[
+ 0\le\int_0^l e^U\left((\phi')^2-\tfrac12(c+\alpha|dU|^2)\phi^2\right).
+\]
+On setting $\phi=e^{-U/2}\psi$, the integrand is bounded above by
+\[
+ (\psi')^2-U'\psi\psi'-\tfrac{2\alpha-1}{4}(U'\psi)^2-\tfrac c2\psi^2
+ \le\frac{2\alpha}{2\alpha-1}(\psi')^2-\tfrac c2\psi^2.
+\]
+Approximate $\sin(\pi s/l)$ in $H^1_0$ in this last inequality. It yields $l\le2\pi/\sqrt{\gamma c}$, proving both assertions.
+\end{proof}
+
+\subsection{Separation and the doubled metric}
+
+\begin{lemma}\label{lem:cut}
+For the original $(g,t)$ there is a locally finite disjoint family of closed embedded connected two-sided stable weighted minimal surfaces whose intrinsic diameters are at most $R_*$. Cutting along this family gives proper components $P$ with their intrinsic metrics. Each compact connected two-sided neatly embedded hypersurface in $P$ separates. The map $q$ gluing the cuts back to $M$ is a proper quotient map.
+\end{lemma}
+\begin{proof}
+We specify the changes in the proof of Proposition~3.1, since $\mathcal D_0\ge1$ does not follow from our hypothesis when $\beta<0$. Throughout this paragraph use Lemma~\ref{lem:exit} with $\mu=0,c=1$. Choose a maximal family for which no finite subfamily disconnects $M$, using inclusion and the union of chains. Every member meeting a given compact set lies in its compact closed $R_*$-neighborhood. Any finite subfamily is independent in mod-two homology by crossing loops meeting exactly one member once. A compact smooth neighborhood of the enlarged set has finite-dimensional second homology. This proves local finiteness and yields proper cutting and intrinsic properness as in \S3.1. Boundary copies have finite fundamental group by Lemma~\ref{lem:exit}.
+
+If an interior closed two-sided hypersurface did not separate, use the localized minimization in \S3.2 with the number $10$ there replaced everywhere by $R_*+1$. A crossing loop can be doubled if necessary and put in general position as an embedded orientation-preserving loop with nonzero algebraic crossing. On the orientation double cover take a compactly supported closed Thom form of a lift. The cooriented hypersurface lifts to an antisymmetric integral cycle with nonzero evaluation. Minimize mass in $e^{-t}g$ among antisymmetric cycles retaining this evaluation, supported over a compact neighborhood whose interior relative to $P$ contains the original surface and the intrinsic closed $(R_*+1)$-neighborhood of the projected form support. Properness gives the compact set. The mass has the required lower semicontinuity and compactness by the same integral current argument as on p.~9.
+
+For clarity about regularity, compactly supported changes in a sufficiently small interior ball can be paired with their opposite deck translates. They have zero evaluation on the form by local exactness. At a boundary contact use the full-neighborhood comparison (3.3) on pp.~9--10. The boundary is minimal in $e^{-t}g$. A local foliation by minimal disks gives a unit divergence-free field, whose contraction with the volume form is a calibration preserved along its flow. Projection from the exterior to the central disk along that flow therefore has area Jacobian at most one. Retracting a putative cheaper competitor before making the paired change excludes such competitors even across the seam. This uses smooth local data and boundary minimality, independently of $\beta$.
+
+In an oriented chart the minimizing current decomposes locally into nested minimizing boundaries with additive masses \cite[Ch.~6, Corollary 3.16 and Ch.~7, \S5]{simon}. Theorem~5.8 there in Chapter~7 gives regularity of these boundaries in dimension two. Local finiteness near a point follows from the uniform local monotonicity lower bound for each sheet meeting a smaller ball and the finite mass in a larger one. Nested sheets which touch coincide locally by the maximum principle. Hence the support is smooth, with locally constant multiplicities. Antisymmetry descends to coorientation since the deck transformation reverses the ambient orientation as well. Compactly supported ambient variations of a projected interior sheet lift to preserve the cycle conditions, so the projected sheet is stable for the original weighted area.
+
+Any component over the relatively open minimizing region meeting the projected form support is disjoint from the boundary by the maximum principle. Its intersection with the closed $(R_*+1)$-ball about a contact point is compact because the projected support is relatively closed there and components are closed in it. If noncompact, enclose this intersection in a relatively compact smooth domain, and take a slightly larger such domain. Lemma~\ref{lem:exit} gives an exit of length at most $R_*$, a contradiction. Only finitely many sheets meet the compact form support by local regularity. At least one is nonseparating since otherwise Stokes on the lifted sides gives zero evaluation. Adding it contradicts maximality, as its two sides can still be joined away from every cut. This proves separation for closed interior surfaces.
+
+Finally a nonseparating neat hypersurface gives a circle map of nonzero degree on a crossing loop, constant off its compact bicollar. Only finitely many boundary collars are involved. Finite fundamental groups allow real lifts there, so cutoffs homotope the map to the outside constant near the boundary. A regular level different from that constant gives a closed interior component with nonzero crossing, a contradiction as in \S3.3.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{prop:optimized} for $0<\theta<6$]
+Take a cut component $P$ as above. Fix $0<a<1$ and $\epsilon>0$ sufficiently small that $c=1-\epsilon-a^2>0$. On the reflected double take smooth invariant data $(k,T)$ with
+\begin{equation}\label{eq:smooth}
+ \mathcal D_\beta(k,T)\ge1-\epsilon,\qquad
+ (1+\epsilon)^{-2}g\le k\le(1+\epsilon)^2g
+\end{equation}
+on either copy, writing $g$ also for its pullback. To justify this adaptation of Lemma~4.1 use the normal form $g=ds^2+k_s$, $A=k_s'/2$ and $m=\log(d\mathrm{vol}_{k_s}/d\mathrm{vol}_{k_0})-t$. Then $\partial_st=\operatorname{tr}_{k_s} A-m'$ and weighted minimality gives $m'(0)=0$. Formula (4.4) becomes
+\[
+ \mathcal D_\beta(g,t)=\mathcal D_\beta(k_s,t|_s)
+ -\big(|A|^2+\beta(\operatorname{tr} A-m')^2\big)-(m')^2-2m'' .
+\]
+The bracket is convex in $A$ for fixed $k_s,m'$ since $(\operatorname{tr}A)^2\le2|A|^2$ and $\beta>-1/2$. Under even reflection $m$ is $C^2$ and $k_s$ is locally Lipschitz. Mollify both in $s$ with an even kernel and blend to the original data away from the seam, reconstructing $T$ by the log-density formula. All terms outside the bracket converge at the seam, including tangential derivatives through order two. Within the bracket the metric and $m'$ converge, while the normal derivative averages bounded matrices tending to the two one-sided values. The latter differ by sign and $m'(0)=0$, so the bracket has the same value on both. Convexity bounds its upper limit by that value. Away from the seam the convergence is smooth. Thus on every compact collar the lower limit of the minimum of $\mathcal D_\beta$ is at least one and the metric converges uniformly. Choose the smoothing scales separately on the locally finite collars to obtain \eqref{eq:smooth}.
+
+Let $d$ be the length distance of $k|_P$, $o\in P$ an interior point and $r=d(o,\cdot)$. The even extension of $r$ to the double is $1$-Lipschitz, by folding. Approximate it by an even smooth proper function $\rho$ with $|\rho-r|<\epsilon$ and $|d\rho|_k\le1+\epsilon$. In the chart smoothing argument at (4.8), choose charts with local smoothing gradient bound $1+\epsilon/2$ and errors smaller than $\epsilon 2^{-j-2}/(1+\|d\psi_j\|_\infty)$ on the compact supports of the partition functions $\psi_j$, $j\ge1$. The derivative of the partition costs at most $\epsilon/2$. Reflection averaging preserves the bounds.
+
+\paragraph{Separating surfaces and slabs.}
+Set $L=R_*(1+\epsilon)/a$. For $\ell\ge L+10\epsilon$ with $\{r>\ell\}$ nonempty choose regular values
+\[
+ u_-\in(\ell-L-5\epsilon,\ell-L-4\epsilon),\qquad
+ u_+\in(\ell-3\epsilon,\ell-2\epsilon).
+\]
+Then $\rho(o)<u_-$, $\rho>u_+$ on $\{r>\ell\}$ and $u_+-u_->L$. In that band use
+\[
+ \mu=\frac{a}{\sqrt\gamma}\cot\!\left(\frac{\pi(\rho-u_-)}{u_+-u_-}\right),
+ \qquad
+ 2|d\mu|_k\le
+   \frac{R_*(1+\epsilon)}{a(u_+-u_-)}(a^2+\gamma\mu^2)
+   \le a^2+\gamma\mu^2 .
+\]
+Thus $\mathcal D_\beta(k,T)+\gamma\mu^2-2|d\mu|_k\ge c$.
+
+For clarity, the local existence argument of Proposition~4.2 applies with these data for the following reasons. Impose the inner and outer constraints at $u_-+\delta$ and $u_+-\delta$, where $\delta>0$ can depend on the band. Extend the pressure smoothly with compact support and reflection symmetry, agreeing on a neighborhood of the constrained transition interval. Compactness and lower semicontinuity on the compact sublevel give a minimizer of weighted perimeter minus weighted pressure volume. Submodularity permits taking the union with its reflection. At each regular end the weighted divergence of a unit level normal field is bounded on a fixed compact collar. Since the pressure tends to $+\infty$ at $u_-$ and $-\infty$ at $u_+$, for small $\delta$ comparison with the inner sublevel at $u_-+2\delta$ and the complementary outer superlevel at $u_+-2\delta$ removes contact with both constraints, as in (4.14)--(4.16). This gives unrestricted local variations close to the interface. Here the two coefficients in \cite[Theorem 4.3 and Remarks 4.4]{kemper} are $e^{-T}$ and $\mu e^{-T}$. They are smooth locally at the interface and the perimeter weight is positive. The singular-set dimension bound is the ambient dimension minus eight, so the interface is regular in dimension three and the prescribed curvature equation bootstraps it to smoothness.
+
+Each closed connected interface on the double is smooth, two-sided and stable, with equation $H-\nu T=\mu$. Lemma~\ref{lem:exit} now gives intrinsic diameter at most $R_*/\sqrt c$. Reflection preserves the outward normal, giving transversality to the seam. Fold paths back to $P$ as in (4.6). The resulting finitely many neat components are in
+\[
+            \ell-L-6\epsilon<r<\ell-\epsilon
+\]
+and have ambient $d$-diameter at most $R_*/\sqrt c$. Each separates by Lemma~\ref{lem:cut}.
+
+A connected component of $\ell<r<\ell+2\epsilon$ is in the exterior phase and $o$ is in the interior phase. By the complementary-region tree of Lemma~5.1 one interface separates the whole component from $o$. Minimizing paths from $o$ to its points therefore meet this common interface with remaining length less than $L+8\epsilon$. For $\ell<L+10\epsilon$ use the triangle inequality through $o$. In either case the projected $g$-diameter of the slab component is bounded by
+\begin{equation}\label{eq:slab}
+ D_\epsilon=(1+\epsilon)\left(2L+24\epsilon+\frac{R_*}{\sqrt c}\right).
+\end{equation}
+
+\paragraph{Gluing using half the cut diameter.}
+As in (5.4) use slab components with intervals centered at $j\epsilon$, $j\ge0$, of radius $3\epsilon/4$. Their multiplicity is at most two and closures are compact. Group a locally finite smooth subordinate partition by the assigned cover set. The supports in each group meet one compact closure and so only finitely many are nonempty. This yields a map $F_P$ to a locally finite graph by (6.1)--(6.3). Each old graph point has a vertex with positive coordinate there, hence its unchanged preimages lie in a common set satisfying \eqref{eq:slab}.
+
+Take disjoint locally finite normal collars of $g$-length at most $\epsilon$. On the inner end of the collar of a boundary component $B$ let $h_B:B\to G_P$ be the old map, parameterized by normal projection. Its image lies in a finite connected subgraph. Since $\pi_1 B$ is finite, lift $h_B$ to the covering tree, writing $\widetilde h_B$ for this lift. In the intrinsic metric of $B$ the closed balls of radius $R_*/2$ are connected and intersect pairwise, by the diameter bound and existence of minimizing geodesics. The compact subtrees
+\[
+             \widetilde h_B(\overline B_B(x,R_*/2)),\qquad x\in B,
+\]
+therefore have a common point $z_B$. Indeed finite pairwise-intersecting subtrees have common intersection by rooting the tree and taking the farthest of the nearest points to the root. Compactness gives the assertion for the full family.
+
+Contract the lift along segments to $z_B$ and project back. For every $x$ the entire contracting path stays inside the image of its own ball of radius $R_*/2$, since the lifted image is a subtree containing both endpoints. Thus a moved collar point maps to an old value also attained on the inner collar end above a point within intrinsic distance $R_*/2$ of its normal projection. Its projected $g$-distance to this unchanged representative is at most $R_*/2+2\epsilon$.
+
+Use this homotopy on the half of each collar nearest the inner end. Join the two constant values for each cut by a fresh subdivided edge path, using half the path on each remaining half-collar, so they agree on the seam. The gluing is continuous by the quotient property. Attachment points lie in the original inner-end images. Subdividing at them is locally finite because a compact old edge meets values from only finitely many collars, by the compact partition supports at its endpoints. Distinct new paths have disjoint interiors. A new interior value has preimages within the paired collars, of diameter at most $R_*+2\epsilon$. Any old value has its whole fiber within distance $R_*/2+2\epsilon$ of the one projected cover set above. This proves a global bound $D_\epsilon+R_*+4\epsilon$.
+
+Letting $\epsilon\downarrow0$ gives
+\[
+ \operatorname{UW}_1(M)\le
+ R_*\left(\frac{2}{a}+\frac1{\sqrt{1-a^2}}+1\right).
+\]
+The minimum occurs at $a^2/(1-a^2)=2^{2/3}$. Substitution and rescaling give the asserted bound.
+\end{proof}
+
+\begin{proof}[Pointwise limit and obstruction at the endpoint]
+For $\theta=0$ the hypothesis implies \eqref{eq:spectrala} for every positive $\theta$, so the width follows by taking $\theta\downarrow0$.
+
+For $\theta\ge6$ take $\R^3$ with
+\[
+ g=ds^2+e^{2f(s)}(dx^2+dy^2),\qquad f(s)=A s^2,\quad A>0 .
+\]
+It is complete since it dominates the Euclidean metric. The warped-product formulas give $\mathrm{Scal}=-4f''-6(f')^2$ and $\Delta v=v''+2f'v'$ for a radial function. Thus $v=e^{-f}>0$ satisfies
+\[
+  \frac{(-\theta\Delta+\mathrm{Scal})v}{v}
+        =(\theta-4)f''+(\theta-6)(f')^2\ge4A .
+\]
+For compactly supported $\psi$, integration by parts rewrites the quadratic form as the integral of this potential times $\psi^2$ plus $\theta\int v^2|\nabla(\psi/v)|^2$. Choose $4A\ge\lambda$.
+
+Projection to $(x,y)$ is distance-nonincreasing, and $s=0$ is an isometric Euclidean plane. For any $t>1$ place a regular polygon of circumradius greater than $t$ and edge length at most $1$ there. Its cycle is present in Rips at scale $1$. The affine vertex map at scale $t$ misses the center since every point of each simplex is within $t$ of any of its vertices. The cycle therefore persists in degree one through $t$. Since $c(M)=0$, Theorem~\ref{thm:main}(iii) rules out every finite graph width. This example has scalar curvature unbounded below. It addresses the complete class without an extra scalar lower bound.
+\end{proof}
+
+\begin{corollary}\label{cor:range}
+For \eqref{eq:spectrala} with $0\le\theta<6$ set $C_\theta=C_*\sqrt{(8-\theta)/(12-2\theta)}$. The inverse bounds, filling estimate and high-curvature comparisons above use $W_\lambda=C_\theta/\sqrt\lambda$ in the corresponding three-dimensional model class, with $C_\theta$ substituted throughout for the old coefficient. In particular the high-curvature limits are unchanged for each fixed $\theta<6$.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{prop:optimized} for the width bounds. The upper constructions have pointwise $\mathrm{Scal}\ge\lambda$, hence meet every one of these spectral inequalities.
+\end{proof}
+
+\begin{corollary}[With a scalar lower bound at the endpoint]\label{cor:endpoint}
+If $\theta=6$ in \eqref{eq:spectrala} and $\mathrm{Scal}_g\ge-K$ for $K\ge0$, then
+\[
+       \operatorname{UW}_1(M)\le C_*\sqrt{\frac{5\lambda+2K}{3\lambda^2}}.
+\]
+For $\theta>6$, even constant negative scalar curvature allows examples of infinite graph width satisfying \eqref{eq:spectrala}.
+\end{corollary}
+\begin{proof}
+Set $e=\lambda/(2(\lambda+K))$. Taking $1-e$ times the given form and $e$ times the scalar bound gives coefficient $6(1-e)$ with lower bound $\lambda/2$. Substitute in Theorem~\ref{prop:optimized}.
+
+For $\theta>6$ take $f(s)=As$ in the warped metric above, with $(\theta-6)A^2\ge\lambda$. It is hyperbolic three-space of sectional curvature $-A^2$ in horospherical coordinates. The same positive function calculation gives \eqref{eq:spectrala}. In a totally geodesic hyperbolic plane take a circle of radius greater than $t>1$ and inscribe a polygon of edge lengths at most one going around its center. The Rips complex of its vertices at scale $t$ maps into the punctured plane by taking straight simplices in the Klein disk. Each simplex lies in the hyperbolic $t$-ball about any of its vertices by geodesic convexity. This ball misses the center. Hence the polygon gives nonzero degree-one persistence from $1$ to $t$. The ambient manifold is contractible, and Theorem~\ref{thm:main}(iii) again excludes finite width.
+\end{proof}
+
+
+\begin{proposition}[A higher-dimensional obstruction]\label{prop:negative}
+For $n\ge4$, replacing $4$ by $\theta\ge4n/(n-1)$ in \eqref{eq:spec} allows complete contractible $n$-manifolds of infinite $(n-2)$-width, for any prescribed $\lambda>0$.
+\end{proposition}
+\begin{proof}
+Use $ds^2+e^{2f(s)}g_{\R^{n-1}}$ with $f(s)=As^2$, and set $m=n-1$ and $v=e^{-mf/2}$. The same warped calculation gives
+\[
+ \frac{(-\theta\Delta+\mathrm{Scal})v}{v}
+  =m(\theta/2-2)f''+m(\theta m/4-n)(f')^2.
+\]
+The second coefficient is nonnegative and the first positive. Take $A$ large and use the ground-state calculation above. The slice at zero contains isometric Euclidean $m$-cubes of every side length. A map of an $m$-cube of side $L$ to an $(m-1)$-complex with all fibers of diameter strictly below $L$ would, by compactness and subdivision as in Lemma~\ref{lem:carrier}, induce an open cover of multiplicity at most $m$ whose members miss at least one face from each opposite pair. This contradicts the Lebesgue covering theorem for the cube.
+\end{proof}
+
+For $\theta\le4$ the higher-dimensional spectral bound follows directly by increasing the coefficient to $4$. We do not establish a width estimate or counterexample in dimension $n\ge4$ for $4<\theta<4n/(n-1)$. In particular the reserve bound (3.2) of \cite{high} has $\mathcal D_0$ on its right. For negative $\beta$ an uncontrolled difference $\beta|dt|^2$ remains when comparing to $\mathcal D_\beta$.
+
+\section{Limits and reproducible checks}\label{sec:limits}
+
+The graph criterion is necessary. We give no converse from an isotropic lifting to a geometric realization. For example, even among maps of spaces, take the circle bundle over the torus with Euler class one. The projection is an isomorphism on first cohomology and kills the degree-two torus class by the Gysin sequence. The image satisfies the ordinary product test. Yet the fundamental group of the total space is the integer Heisenberg group, a central extension of $\Z^2$ by $\Z$ with commutator equal to a fiber generator. Its image in any free group is cyclic or trivial, since a nontrivial nilpotent subgroup has nontrivial center and a nonabelian free group has trivial center. A factorization through a graph cannot induce rank two. Restricting $u=p$ shows the limitation of the product criterion already at one corner.
+
+The companion program \texttt{verify.py} computes the cup products on a $576$-vertex Rips torus over $\F_2$, checks the two-axis restrictions for all four choices of full axes at six integer scales and checks linear relabelings on the finite parameter ranges. It checks a common nonbounding cycle on a $56$-point cube shell, enumerates the scalar and simultaneous tests in Section~\ref{sec:test} on small fields, and verifies the distance identities of the pyramid construction on $10130$ cases. It also tests a weighted \v Cech incidence graph and rational specializations of the spectral square completions. Enumeration cannot establish the smooth existence arguments, exact interleaving distances over arbitrary fields or priority.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{bcm}
+A.~Balitskiy, B.~Coskunuzer and F.~M\'emoli.
+\emph{Geometric bounds for persistence}.
+Trans.\ Amer.\ Math.\ Soc.\ 378 (2025), 8437--8486.
+\href{https://arxiv.org/abs/2403.13980v3}{arXiv 2403.13980v3}.
+
+\bibitem{chai}
+X.~Chai and Y.~Sun.
+\emph{Band width estimates with lower spectral curvature bounds}.
+\href{https://arxiv.org/abs/2504.10142v2}{arXiv 2504.10142v2}, 2026.
+
+\bibitem{rigid}
+X.~Chai and Y.~Sun.
+\emph{Some rigidity theorems for spectral curvature bounds}.
+\href{https://arxiv.org/abs/2604.04052v1}{arXiv 2604.04052v1}, 2026.
+
+\bibitem{cl}
+M.~Contessoto, F.~M\'emoli, A.~Stefanou and L.~Zhou.
+\emph{Persistent cup-length}.
+\href{https://arxiv.org/abs/2107.01553v4}{arXiv 2107.01553v4}, 2022.
+
+\bibitem{partition}
+T.~K.~Dey and A.~Rathod.
+\emph{Cup product persistence and its efficient computation}.
+\href{https://arxiv.org/abs/2212.01633v3}{arXiv 2212.01633v3}, 2024, \S5.
+
+\bibitem{gel}
+I.~Gelbukh.
+\emph{Approximation of metric spaces by Reeb graphs}.
+\href{https://arxiv.org/abs/1903.00777v1}{arXiv 1903.00777v1}, 2019, \S2.3.
+
+\bibitem{gromov}
+M.~Gromov.
+\emph{Four lectures on scalar curvature}.
+\href{https://arxiv.org/abs/1908.10612v6}{arXiv 1908.10612v6}, 2021, \S3.10.1.
+
+\bibitem{hkkz}
+S.~Hirsch, D.~Kazaras, M.~Khuri and Y.~Zhang.
+\emph{Spectral torical band inequalities and generalizations of the Schoen--Yau black hole existence theorem}.
+Int.\ Math.\ Res.\ Not.\ IMRN (2024), 3139--3175.
+\href{https://doi.org/10.1093/imrn/rnad129}{doi 10.1093/imrn/rnad129}.
+
+\bibitem{kemper}
+M.~Kemper.
+\emph{Gromov hyperbolic manifolds, weighted isoperimetry and bubbles}.
+\href{https://noah.nrw/ulbmshsnoah/download/pdf/6294363}{Doctoral thesis, University of M\"unster}, 2020, \S4.1.
+
+\bibitem{lpz}
+U.~Lang, M.~Pav\'on and R.~Z\"ust.
+\emph{Metric stability of trees and tight spans}.
+\href{https://arxiv.org/abs/1303.6826v1}{arXiv 1303.6826v1}, 2013.
+
+\bibitem{lee}
+M.-C.~Lee and P.~M.~Topping.
+\emph{Metric limits of manifolds with positive scalar curvature}.
+\href{https://arxiv.org/abs/2203.01223v3}{arXiv 2203.01223v3}, 2024.
+
+\bibitem{lmo}
+S.~Lim, F.~M\'emoli and O.~B.~Okutan.
+\emph{Vietoris--Rips persistent homology, injective metric spaces, and the filling radius}.
+Algebr.\ Geom.\ Topol.\ 24 (2024), 1019--1100.
+\href{https://arxiv.org/abs/2001.07588v8}{arXiv 2001.07588v8}.
+
+\bibitem{cm}
+F.~M\'emoli, A.~Stefanou and L.~Zhou.
+\emph{Persistent cup product structures and related invariants}.
+\href{https://arxiv.org/abs/2211.16642v3}{arXiv 2211.16642v3}, 2023, \S4.
+
+\bibitem{high}
+OpenAI.
+\emph{Spectral scalar curvature and uniform Urysohn width}.
+Manuscript, 5 October 2026.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Spectral-scalar-curvature-and-uniform-Urysohn-width-October-5-2026/main.pdf}{F336-01, revision \texttt{0364b3e06d1c}}.
+
+\bibitem{three}
+OpenAI.
+\emph{Spectral scalar curvature and Urysohn width in dimension three}.
+Manuscript, 5 October 2026.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Spectral-scalar-curvature-and-Urysohn-width-in-dimension-three-October-5-2026/spectral-urysohn-three-manifolds.pdf}{F336-02, revision \texttt{0364b3e06d1c}}.
+
+\bibitem{point}
+OpenAI.
+\emph{Positive scalar curvature and uniform codimension-two width}.
+Manuscript, 23 September 2026.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Positive-scalar-curvature-and-uniform-codimension-two-width-September-23-2026/paper.pdf}{F336-03, revision \texttt{0364b3e06d1c}}.
+
+\bibitem{simon}
+L.~Simon.
+\emph{Introduction to geometric measure theory}.
+\href{https://web.stanford.edu/class/math285/ts-gmt.pdf}{Tsinghua lectures}, 2014, Chapters 6--7.
+
+\bibitem{virk}
+\v Z.~Virk.
+\emph{1-dimensional intrinsic persistence of geodesic spaces}.
+\href{https://arxiv.org/abs/1709.05164v4}{arXiv 1709.05164v4}, 2024.
+
+\bibitem{wang}
+J.~Wang, Z.~Xie, G.~Yu and B.~Zhu.
+\emph{Filling radius, quantitative $K$-theory and positive scalar curvature}.
+\href{https://arxiv.org/abs/2311.15347v2}{arXiv 2311.15347v2}, 2024.
+\end{thebibliography}
+\end{document}
+

@@ -1,0 +1,850 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={The cost of detecting patterns in local persistence data}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad LOCAL RANK TESTS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries The cost of detecting patterns in\\local persistence data\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\newcommand{\dI}{d_{\mathrm I}}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\bits}{\mathsf B}
+\newcommand{\kk}{\mathbb F_5}
+
+\begin{abstract}
+How many grades of a bipersistence module must be observed before they certify a forbidden configuration? At resolution of order $(\log n)^{-2}$ we give a promise problem requiring $\Theta(\sqrt n)$ nonadaptive local rank queries or $\Theta(\log n)$ adaptive queries for one-sided testing. Requiring the individual entries of a witness raises the nonadaptive entry cost to $\Theta(n/\log n)$. We also give sharp costs for sampling labels and for joint grade observations under both error conventions. The modules realize normalized Hamming distance isometrically for integrated return errors and stay far from arbitrary pattern-free competitors. Their generalized ranks agree even on external powers, and their pointwise tensor powers of each order above one are isomorphic. For any fixed finite family of ordered binary patterns, polynomial removal is equivalent to polynomial nonadaptive one-sided testing. The sharp rates use an ordered matrix construction of OpenAI.
+\end{abstract}
+
+\section{Question and results}
+
+A local rank measurement can compare several arrows with a common target. We ask what one can infer if observations at different grades are expensive, and the maps of the module are hidden. We distinguish paying once for each grade from paying separately for each rank calculation.
+
+Use finite-dimensional $\kk$-vector spaces and bounded real bipersistence modules that are constant on the half-open cells of some finite product grid, with arrows directed upwards in the product order. The grid may depend on the module. All shifts are diagonal. A \emph{grade observation} gives the isomorphism class of the restriction to all grades visited so far. This is a strong oracle. In particular it permits arbitrary invariant tensor calculations on the sampled diagram. A \emph{local rank query} uses at most $b$ grades and returns one block rank. A block may be a linear combination of tensor products of structure arrows, with permutations of the tensor factors allowed. The source and target lists are finite and repeated entries are allowed. The grade budget includes every endpoint in every factor. Each query is evaluated separately. Its scalar answer supplies no bases shared with another query. The bounds below concern sample and query counts. Expanded dimension, running time and bit complexity are separate questions.
+
+Our property uses an $n$ by $n$ array $\bits(N)$ of binary measurements of a module $N$. Each entry uses three ranks on at most eleven grades. It compares five incoming subspaces and tests survival modulo a sum of images. A label is a specified group of three grades on one axis of the array. Five other grades are shared by all labels. A uniform sample of size $q$ gives the joint restriction at these five grades and at independent uniform $q$-subsets of row and column labels. The entire induced array is then available.
+
+Two features of the construction explain the different costs. One can obtain a full diagram on selected grades without learning any entries outside a small rectangle. Conversely, observations spread over several rectangles may already force a pattern even when some entries of every potential witness are unknown. We exhibit a design that uses just such a partial certificate.
+
+\newpage
+\begin{theorem}[Sampling costs]\label{thm:table}
+For each integer $h\ge2$ put $m=2^h$, $K=\lfloor h/2\rfloor+1$ and $n=(388h+128K+3)m$. There is a fixed ordered binary pattern $H$ of size $66$, a property
+\[
+        \calP_n=\{N:\bits(N)\text{ contains no ordered copy of }H\},
+\]
+and an explicit finite list of modules, called centres, for this testing problem. Accept every member of $\calP_n$. Reject every module at interleaving distance less than $1/4$ from any centre. These two classes are separated by at least $(m/n)^2/192$ in the normalized return distance of Section~\ref{sec:geometry}. The distance from each centre to $\calP_n$ is at most $(m/n)^2$.
+
+Use worst-case budgets with success probability at least $2/3$ on each promised input. One-sided tests must always accept members of $\calP_n$. The entries below are sharp up to constant factors, for each fixed $b\ge11$.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Observations charged & One-sided & Two-sided\\
+\midrule
+Uniform labels per axis & $h m^{2/3}$ & $h\log h$\\
+Grades selected in advance & $\sqrt m$ & $h$\\
+Adaptive grades & $h$ & $h$\\
+Local rank queries selected in advance & $\sqrt{hm}$ & $h^2$\\
+Adaptive local rank queries & $h$ & $h$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $q\sim c n m^{-1/3}$ with fixed $c>0$, optimal one-sided rejection on the centres under uniform sampling tends to $1-\exp(-2c^3)$. With direct entry queries to $\bits$, the fourth and fifth rows still apply. In the fourth row requiring all entries of an actual copy to have been queried before rejection changes the one-sided order to $m$.
+\end{theorem}
+
+The upper bounds use only order-one block ranks once the grades are chosen. The lower bounds hold with additional free information. One may give all the generalized ranks on all external powers, all ranks of sums of incoming images of the module, and the individual isomorphism classes of all pointwise tensor powers of order at least two. No identifications between these objects are supplied. For the local query lower bounds one may even return the entire isomorphism class on each separate query.
+
+The theorem has a specified rejection class. Its lower bounds also constrain a test that must reject \emph{all} inputs far from avoidance at the displayed separation. The matching upper bounds are for the promise in the theorem. A two-sided algorithm can learn a proposed centre and check it against fresh data. A one-sided test has to exclude every pattern-free completion.
+
+Theorem~\ref{thm:equiv} gives a general criterion for nonadaptive one-sided testing, beyond this particular promise. Section~\ref{sec:recover} treats reconstruction. For all sufficiently large $n$ the sharp number of jointly observed grades for identifying an arbitrary encoded input, even with adaptive queries and error $1/3$, is $2\lfloor n/2\rfloor+6$.
+
+Our examples start from the ordered construction of~\cite{OAI}, which refutes the polynomial removal assertions of~\cite[Problem 1.4]{ABE} and~\cite[Conjecture 4.5]{GS}. Qualitative removal holds~\cite[Theorem 1.8]{ABEF}. Wang~\cite[Theorem 1.1]{Wang} obtains a smaller pattern and exact counts for a different family. We use the original $66$ by $66$ frame because its rigidity survives several edits needed below. We prove an exact sampling limit even on the original hosts. The comparison between testing and extendability in~\cite[Lemma 3.2]{TT} concerns relabelling-invariant metric families. Independent row and column orders prevent that symmetrization here.
+
+\section{A geometric realization and a robust decoder}\label{sec:geometry}
+
+\subsection{The modules}
+
+Index the summands of an ambient space $W$ by $((i,u),(j,v))$ with $1\le i,j\le n$ and $u,v\in\{0,1\}$. Each summand is a copy of $\kk^3$ with basis $e,f,g$. Call $(i,u)$ and $(j,v)$ its row and column. Given a binary array $A$, define five lines in each summand by their displayed generators
+\begin{equation}\label{eq:five}
+     e,\quad f,\quad g,\quad e+f+g,\quad e+\lambda f+4g,
+     \qquad
+     \lambda=\begin{cases}2& A_{ij}\mathbin{\oplus}u\mathbin{\oplus}v=1,\\
+                            3&\text{otherwise}.\end{cases}
+\end{equation}
+Here $\oplus$ means addition modulo two on the bits. Every three generators are independent because $1,\lambda,4$ are distinct and nonzero.
+
+Put $r=20n$ and $L=5r$. In $[0,2L)^2$ take five incomparable half-open squares
+\[
+    B_t=[(t-1)r,tr)\times[(5-t)r,(6-t)r),\qquad 1\le t\le5 .
+\]
+In $B_1$ use a mark for each row $(i,u)$, carrying the $e$ line of precisely the summands with that row. In $B_2$ use column marks carrying the last line of~\eqref{eq:five} in the corresponding columns. The central marks of $B_3,B_4,B_5$ carry respectively the lines of $f,g,e+f+g$ in every summand. Denote them by $P,Q,D$.
+
+The following choice of row and column locations equalizes mass over each group of four summands. In either square let $c$ be its upper right corner and put
+\[
+ \alpha_i=8n-4(i-1),\qquad \beta_i=(8n)^2/\alpha_i,\qquad
+ b_{iu}=c-(\alpha_i,\beta_i)+(u-\tfrac12,\tfrac12-u).
+\]
+Read $j,v$ for columns. These marks lie inside the square, with room for a unit diagonal shift. They form an antichain, with successive coordinates separated by at least one on both axes, since $\beta_{i+1}-\beta_i\ge4$. A paired set of marks differs by $(1,-1)$.
+
+A mark is active at $p$ when it is at or below $p$. Inside $[0,2L)^2$ use zero when no mark is active. With at least one active mark, take the sum of the active subspaces if $p$ lies in one of the five squares, and all of $W$ otherwise. Use inclusions inside the large box and zero at exits, with zero values outside. This defines $M_A$ because the five squares are pairwise incomparable and order convex. In particular a full fibre remains full until an exit.
+
+A grade inside $B_1$ sees an interval of physical rows, possibly empty. Say it touches $i$ when exactly one of the two marks for $i$ is active. Use the same convention in $B_2$ and declare that other grades touch no labels. A grade touches at most two labels.
+
+\begin{lemma}[What a restriction can see]\label{lem:local}
+For any set of grades, let $I,J$ be its touched row and column labels. The isomorphism class of the restriction of $M_A$ is determined by $A[I,J]$. A set of at most five grades has the same restriction up to isomorphism for all $A$. Six grades suffice to recover any specified bit.
+\end{lemma}
+\begin{proof}
+Suppose $A,B$ agree on $I\times J$. For each other cell on which they differ, exchange the two row indices $u$ inside its four summands if $i\notin I$. Otherwise exchange the two column indices $v$ there. This matches the last lines and all observed mark memberships. The exchanges can be chosen separately in every cell, including cells in a common row. Their direct sum identifies all the observed arrows.
+
+If a full fibre is present among five grades, at most four marked directions occur in each summand. Any two ordered lists of at most four such distinct projective points in general position are equivalent. For four, rescale representatives of three basis points so that the fourth is their sum. If no full fibre is present, distinct squares are incomparable. Within one square each summand sees only a single line or zero, so it can be identified separately on that square. The six-grade measurement is given in the next lemma.
+\end{proof}
+
+\subsection{Measuring a bit on an arbitrary module}
+
+Write $\one=(1,1)$. For each row label $i$ use three grades $X_i^0,X_i^-,X_i^+$ obtained from the singleton $(i,0)$, all rows preceding it and all rows following it, in lexicographic order. In each case take the coordinatewise maximum of the indicated marks plus $\tfrac12\one$. For an empty list use the lower left corner of the square. Define $Y_j^0,Y_j^-,Y_j^+$ in the same way for columns. Each triple touches only its own label. Crucially, every other primary row grade $X_k^0$ lies below $X_i^-$ or $X_i^+$, and similarly for columns. Use the central marks $P,Q,D$ displaced by $\tfrac12\one$ and two late grades
+\[
+        T=(L+1)\one,\qquad T'=(2L-1)\one.
+\]
+For an arbitrary module $N$, use the mark names for the images from the specified grades at $T$ and primes for the corresponding images at $T'$. Write $\tau=N[T,T']$. Set
+\begin{align}
+ Z_{ij}={}&\{x\in X_i^0:\ \exists y\in P,\ z\in Q,\ 
+          x+y+z\in D,\ x+2y+4z\in Y_j^0\},\label{eq:z}\\
+ O_{ij}={}&P'+Q'+(X_i^-)' +(X_i^+)'+(Y_j^-)' +(Y_j^+)',\label{eq:o}\\
+ \bits(N)_{ij}={}&\one_{\{\dim((\tau Z_{ij}+O_{ij})/O_{ij})>0\}}.\label{eq:b}
+\end{align}
+Here and below the bold one in an indicator denotes its scalar value. The quotient forgets solutions supported by other labels. This feature will be essential for competitors with additional summands.
+
+\begin{lemma}[Local block ranks]\label{lem:decode}
+Each bit in~\eqref{eq:b} is obtainable from three ordinary block ranks supported on the eleven stated grades. For the centres of the construction, and indeed for every $M_A$, one has $\bits(M_A)=A$. On these encoded inputs one rank supported on six grades suffices.
+\end{lemma}
+\begin{proof}
+Write $a,p,q,d,c$ for the arrows into $N(T)$ indicated, in order, by $X_i^0,P,Q,D,Y_j^0$. Let $o$ be the horizontal concatenation of the six arrows into $N(T')$ defining $O_{ij}$. Use
+\[
+   F=\begin{pmatrix}
+     a&p&q&-d&0\\
+     a&2p&4q&0&-c
+   \end{pmatrix},
+   \qquad J=\begin{pmatrix}\tau a&0&0&0&0\end{pmatrix}.
+\]
+Projecting the image of the larger matrix onto its first two block rows gives
+\[
+  \dim((\tau Z_{ij}+O_{ij})/O_{ij})
+   =\rk\begin{pmatrix}F&0\\ J&o\end{pmatrix}-\rk F-\rk o.
+\]
+Indeed $J(\ker F)=\tau Z_{ij}$. These matrices are tensor contractions with fixed coefficient matrices on the block indices. No hidden change of basis is required.
+
+On $M_A$ the first constraint $x+y+z\in D$ forces the coefficients of $e,f,g$ to agree separately in every summand. The last constraint then leaves only the summand with row $(i,0)$, column $(j,0)$, and only when its $\lambda$ is two. In that case $Z_{ij}$ is its $e$ line and misses $O_{ij}$ except at zero. In all cases projection to $x$ identifies $\ker F$ with $Z_{ij}$ because the marks inject into $W$ and the other coefficients are forced. The source dimension is known, so $\rk F$ alone recovers the bit.
+\end{proof}
+
+The external tensor power of order $d$ at $(p_1,\ldots,p_d)$ is the tensor product of the $d$ fibres at these grades, with the corresponding products of arrows. Restricting it to $p_1=\cdots=p_d$ gives the pointwise power.
+
+\begin{proposition}[Invariants common to the entire family]\label{prop:blind}
+All $M_A$ have identical ranks of sums of incoming images and identical generalized ranks on every connected restriction of every external tensor power. At each fixed $d\ge2$ the pointwise tensor powers $M_A^{\otimes d}$ are mutually isomorphic.
+\end{proposition}
+\begin{proof}
+Within a summand, the dimension of a sum of distinct marked lines is their number capped at three. A zero image adds nothing and a full image gives dimension three. An intersection of marked lines depends only on whether their names coincide.
+
+For a connected poset use the rank of the map from limit to colimit~\cite[Definition 3.2]{KM}. A zero fibre forces rank zero. Otherwise the restricted diagram consists of inclusions inside a fixed space. Its limit is the intersection of the fibres, and the canonical map to the colimit is injective on this intersection because its composite into the ambient space is inclusion. For external powers use
+\[
+       \bigcap_\alpha\bigotimes_{s=1}^d U_{\alpha s}
+            =\bigotimes_{s=1}^d\bigcap_\alpha U_{\alpha s}.
+\]
+Indeed membership can be imposed one tensor position at a time, as is seen by choosing bases in the other positions. This proves the rank assertion by the previous intersection calculation.
+
+For the pointwise power split the ambient tensor product over tuples of summands. At any grade in the five squares, each tuple gives zero or the span of one of the five pure tensors indexed by the five directions of~\eqref{eq:five}. These five tensors are independent, including on a tuple of repeated summands. To separate one, annihilate two of the other directions in the first factor and the remaining two in the second. The linear forms can be chosen nonzero on the desired direction by three-point independence. Take nonvanishing evaluations there in every remaining factor. Thus an isomorphism can match the five tensors on every tuple, giving an isomorphism of diagrams.
+\end{proof}
+
+\begin{remark}
+Pairing the physical rows and columns prevents an aggregate measurement from revealing unvisited cells. For example, with undoubled indices the matrix $F$ using two prefix grades in place of $X_i^0,Y_j^0$ has nullity equal to the number of ones in the corresponding prefix rectangle. That would supply aggregate data about unvisited labels.
+\end{remark}
+
+\subsection{Integrated return errors}
+
+For a module $M$ put $\operatorname{mass}(M)=\int_{\R^2}\dim M(p)\,dp$. Let $W_0$ be the mean mass per summand in any logical cell $(i,j)$, averaging over $u,v$. This value is independent of the cell. Each row contributes its upper rectangle inside $B_1$. Averaging the areas for $u=0,1$ gives
+\[
+   \tfrac12\sum_{u=0}^1(\alpha_i+\tfrac12-u)(\beta_i-\tfrac12+u)
+                  =(8n)^2-\tfrac14 .
+\]
+The columns give the same average and all other contributions are common. In particular
+\[
+     3L^2\le W_0\le12L^2,\qquad \operatorname{mass}(M_A)=4n^2 W_0.
+\]
+Use the integrated return error of~\cite{R2}. For natural transformations $u:M\to N[a]$ and $v:N\to M[a]$ of delay $a\ge0$ put
+\begin{align*}
+   U_a(u,v)&=\int_{\R^2}\big(
+    \rk(M[p,p+2a]-v_{p+a}u_p)
+     +\rk(N[p,p+2a]-u_{p+a}v_p)\big)\,dp,\\
+   D_n(M,N)&=\inf_{a,u,v}\left(a+\frac{U_a(u,v)}{8n^2W_0}\right).
+\end{align*}
+The normalization is fixed for the whole testing problem, including competitors of any dimension. On a finite step grid the rank functions in the integral are measurable by refining at all shifted boundaries. As usual $p+a$ abbreviates $p+a\one$. The interleaving distance $\dI$ is the infimum of delays permitting both errors to vanish identically~\cite{Lesnick}. Olave and Munch~\cite[Section 3]{OM} study a different loss based on how long equalities take to hold.
+
+\begin{lemma}[Composition]\label{lem:composition}
+Composing comparison pairs adds their delays and incurs at most the sum of their integrated errors. Hence $D_n$ obeys the triangle inequality and $D_n\le\dI$. Composing with an exact interleaving incurs no increase in integrated error.
+\end{lemma}
+\begin{proof}
+For comparisons of $M,N$ and $N,B$ with delays $a,b$, the new return at $M(p)$ factors through the second comparison's return at $N(p+a)$. Replace the latter by its structure arrow, paying at most its error rank. Naturality then leaves the old return at $M(p)$ followed by transport. At $B(p)$ use the first comparison's return at $N(p+b)$ in the same way. Subadditivity of rank and translation invariance of integration give the claim.
+\end{proof}
+
+\begin{theorem}[An isometric embedding]\label{thm:iso}
+For the number $\Ham(A,B)$ of differing entries,
+\[
+      D_n(M_A,M_B)=\frac{\Ham(A,B)}{n^2},
+       \qquad
+      \dI(M_A,M_B)=1\quad\text{if }A\ne B.
+\]
+\end{theorem}
+\begin{proof}
+For $a<1$ a map $M_A\to M_B[a]$ has a common ambient matrix on full fibres whose shifts are inside the box. Take coordinatewise maxima to see this. Naturality from each mark forces that matrix to preserve its image since a shift by $a$ still sees just that mark. A block between two summands preserves the lines of $f,g,e+f+g$. If the row indices differ, one row mark forces $e$ to go to zero, so the block is zero. Otherwise it preserves the $e$ line and is scalar. If the column indices or last lines differ, that scalar must vanish. This computation also applies at any grade with surviving return by comparison to its maximum with $L\one$.
+
+There are $4\Ham(A,B)$ unmatched summands on each side. Both comparisons vanish on them wherever the return survives. On matched summands use the ordinary shift arrows. The minimum integrated error at delay $a<1$ is therefore $8\Ham(A,B)W_a$, where $W_a$ is the corresponding mean mass per summand inside $[0,2L-2a)^2$. Cropping the two outer strips gives
+\[
+      W_0-W_a\le24La,\qquad W_a/W_0\ge1-8a/L\ge1-a .
+\]
+The zero-delay cost is thus optimal, since a delay of at least one already costs one. No exact interleaving below one is possible on a mismatched pair. At delay one use the ambient isomorphism exchanging $u=0,1$ in every differing cell. It matches the last lines and preserves columns. Each active row mark has acquired its partner after this shift. Restrict the isomorphism and its inverse to define the two maps, using zero at exits. They are natural and have the required returns.
+\end{proof}
+
+\begin{theorem}[Separation from arbitrary competitors]\label{thm:lower}
+If $\dI(M,M_A)<1/4$, then $\bits(M)=A$ and for every module $N$ in the stated category,
+\[
+           D_n(M,N)\ \ge\ \frac{\Ham(A,\bits(N))}{192 n^2}.
+\]
+In particular, if $d$ is the normalized edit distance of $A$ to ordered $H$-freeness, then $d/192\le D_n(M_A,\calP_n)\le d$.
+\end{theorem}
+\begin{proof}
+First compare $M_A,N$ at delay $a<1/2$ by $u,v$. The map $u_{T-a}$ takes the primary and central subspaces of $M_A$ into their namesakes in $N(T)$ by naturality from the undisplaced marks. The specified grades are displaced by $1/2$. The map $v$ at $T$ or $T'$ takes all the marked images, including the prefix and suffix images, back into their namesakes in $W$ since a further shift by $a$ includes no additional marks.
+
+Consider a change from one to zero. Apply $u_{T-a}$ to the solution of~\eqref{eq:z} with $x$ the distinguished $e$ of this cell. At $T'$ its transported first vector belongs to $O_{ij}$ by~\eqref{eq:b}. After applying $v_{T'}$ it belongs to the corresponding sum in $W$. It also solves the original constraints in $W$ by naturality of the three solution vectors. The original solution line meets that sum trivially, so the return kills $e$. Indeed at $T'-a$ this is exactly the return applied to $e$, since $u$ is natural. The structure maps on the full fibres of $M_A$ are identities. By transporting each return up to $T'+a$, the same conclusion holds throughout the square
+\[
+                 [L+1,2L-2]^2.
+\]
+All those $e$ vectors are independent. Hence their count is a lower bound on the first defect rank throughout this square.
+
+For a change from zero to one choose $x\in Z_{ij}$ with $\tau x\notin O_{ij}$. The map $v_T$ kills $x$ since the corresponding equation in $W$ has only the zero solution. The chosen $\tau x$ are independent over all such changes. Indeed a vector for another row lies in an excluded row image, and a vector for the same row but another column lies in the sum of an excluded column image and $P'+Q'$, by the second linear constraint. The required containments follow from the grade inequalities defining the prefix and suffix, even in $N$. Each vector survives up to $T'$ and independence at $T'$ forces independence earlier. The two-step return stays at or below $T'$ on this square. Throughout it the transported vectors are killed by $v$, so they give the corresponding lower bound on the second defect rank.
+
+We have proved $U_a\ge (L-3)^2\Ham(A,\bits(N))$ whenever $a<1/2$. In particular an exact interleaving of that size forces equality of the decoded arrays. For $M$ as in the theorem, compose a comparison of $M,N$ of delay less than $1/4$ with an exact interleaving of $M_A,M$ of delay less than $1/4$. Lemma~\ref{lem:composition} passes the same lower bound to its integrated error. Larger delays already cost at least $1/4$. Now use $(L-3)^2/(8W_0)\ge1/192$. For the upper bound choose an encoded optimal repair and apply Theorem~\ref{thm:iso}.
+\end{proof}
+
+\begin{example}[Why the quotient is needed]\label{ex:quotient}
+If one tested only $\tau Z_{ij}\ne0$, add one interval summand on $[0,2L)^2$. Its basis vector solves every equation with $y=z=0$. Thus all bits become one, making the new array $H$-free for the pattern below. Projection and inclusion cost at most $4L^2/(8n^2W_0)=O(n^{-2})$. On the centres this is much smaller than the distance in Theorem~\ref{thm:table}. The extra summand disappears in~\eqref{eq:o}.
+\end{example}
+
+\begin{proposition}[Realization by bifiltrations]\label{prop:top}
+Every $M_A$ is the first homology over $\kk$ of a finite bifiltered CW complex.
+\end{proposition}
+\begin{proof}
+Choose a finite product grid recording all changes up to the two exit lines. At each grid grade inside the large box attach a loop at a common basepoint for each vector of a basis there. At each comparable pair of distinct such grades $p\le q$ attach at $q$ a two-cell for each basis loop at $p$. Its word identifies that loop in homology with the linear combination given by its image at $q$, using integer lifts of the coefficients. At either exit, kill each generator by a disk at the coordinatewise maximum of its birth and the corresponding exit grade on the axis. Start the basepoint at the origin. At any grid grade before exit the relations identify all earlier generators with their images in the current basis. Evaluation in the given module gives the inverse and commutes with transport. After exit all present generators have been killed. Extension by constant steps gives the assertion.
+\end{proof}
+
+\section{Ordered hosts with unknown locations}\label{sec:hosts}
+
+We give the details of the construction from~\cite[Section 2]{OAI} needed to specify the changes to it. An ordered copy uses increasing choices independently on the two axes and agrees in every entry, including zeros.
+
+\subsection{The frame and the two trees}
+
+Let $S$ be the $64$ by $64$ complement of the identity matrix, except that rows 33 through 64 on the last five columns are replaced by the list of all five-bit words in lexicographic order. With $e_1,e_2$ the first two coordinate vectors of length 64, set
+\[
+     H=\begin{pmatrix}
+          S & e_1 & e_2\\
+          e_1^{\mathsf T} &1&0\\
+          e_2^{\mathsf T} &1&1
+        \end{pmatrix},
+      \qquad P_0=\begin{pmatrix}1&0\\1&1\end{pmatrix}.
+\]
+All rows of $H$ are distinct, and all columns are distinct. We call $S$ its frame and $P_0$ its body.
+
+Each axis has a full binary tree of depth $h$. At depth $i<h$ give node $p\in\{0,\ldots,2^i-1\}$ two row blocks $R_i^\pm(p)$ and two column blocks $C_i^\pm(p)$, each of size $m/2^i$. At a leaf identify the two signs in a single position on each axis. The row order at an internal node is minus block, child subtrees $2p,2p+1$, plus block. The column order exchanges the signs and keeps the child order. Denote all rows of the same depth and sign by $R_i^\pm$, and their parity-$d$ part by $R_{i,d}^\pm$ for $d=0,1$, taking the parity of the node index. Use similar column notation. Put $m$ dummy rows $R_*$ after the row tree and $m$ dummy columns $C_*$ before the column tree.
+
+A \emph{mode} specifies two row and two column roles. For $1\le i\le h$ use this table, with both choices of $d$ in the last two rows.
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Mode & First row & Second row & First column & Second column\\
+\midrule
+$V_i^+$ & $R_i^+$ & $R_{i-1}^+$ & $C_*$ & $C_{i-1}^+$\\
+$V_i^-$ & $R_{i-1}^-$ & $R_i^-$ & $C_*$ & $C_{i-1}^-$\\
+$W_{i,d}^+$ & $R_{i,d}^+$ & $R_*$ & $C_{i-1}^+$ & $C_{i,d}^+$\\
+$W_{i,d}^-$ & $R_{i,d}^-$ & $R_*$ & $C_{i,d}^-$ & $C_{i-1}^-$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A mode has a group of $m$ identical positions for each of the 64 frame rows, and likewise for columns. All frame groups precede the trees and dummies. Start with modes ordered by depth, then $V^+,V^-,W^+_0,W^+_1,W^-_0,W^-_1$ at a depth, where the subscripts here give parity. Between the groups of one mode put $S$, and between different modes put zero. A nonframe position has trace $e_j$ on the opposite frame of a mode if it belongs to its $j$th role, and zero otherwise.
+
+On nonframe positions set all dummy incidences to one. With $\pi(p)=\lfloor p/2\rfloor$, the remaining nonzero entries are prescribed by the following rules.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Rows & Columns & Depths & Entry\\
+\midrule
+$R_i^+(p)$ & $C_i^+(q)$ & $0\le i\le h$ & $\one_{\{p\le q\}}$\\
+$R_i^-(p)$ & $C_i^-(q)$ & $0\le i<h$ & $\one_{\{p<q\}}$\\
+$R_i^+(p)$ & $C_{i-1}^+(q)$ & $1\le i\le h$ & $\one_{\{\pi(p)\le q\}}$\\
+$R_i^-(p)$ & $C_{i-1}^-(q)$ & $1\le i\le h$ & $\one_{\{\pi(p)<q\}}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The common leaf block uses the first rule. Other pairs of tree positions have value zero. This is the host of order $(386h+2)m$ from~\cite{OAI}.
+
+\subsection{Two unknown locations}
+
+The following two modifications define the list of centres. All added padding is zero on the whole opposite axis.
+\begin{enumerate}
+\item Write $\calT=\{\lceil h/2\rceil,\ldots,h-1\}$. For each $t\in\calT$, combine the two \emph{row} frames $W_{t,0}^+,W_{t,1}^+$ into one ordered pair of frames. Make a final such pair from $W_{h,0}^-,W_{h,1}^-$. There are $K=|\calT|+1$ pairs. After the remaining row frames, set aside $2K$ slots of length $128m$. Place the $K$ pairs in any $K$ distinct slots, one pair per slot, padding the rest. Denote this injection by $\sigma$ and the final pair by $\dagger$. Leave column frames in the original order.
+\item For height $j$ measured from the leaves, the length of a subtree is
+\[
+          w_j=(2j+1)2^j,\qquad w_0=1,\qquad w_j=2^{j+1}+2w_{j-1}.
+\]
+Give the row tree a region of length $2w_h$, with local positions numbered from zero. Its first position is displaced to
+\begin{equation}\label{eq:offset}
+      a=\sum_{j=0}^{h-1}\epsilon_j w_j,\qquad \epsilon_j\in\{0,1\}.
+\end{equation}
+Pad the unused positions. A leaf $p$ with binary digits $p_j$ now has row coordinate
+\begin{equation}\label{eq:leaf}
+       x_p=a+b_0+\sum_{j=0}^{h-1}p_jw_j,\qquad b_0=\sum_{j=1}^h 2^j .
+\end{equation}
+The formula follows by descending the tree, counting one initial block at each node and a left subtree for each right turn. The $m$ displacements are distinct because each $w_j$ exceeds the sum of its predecessors. They lie in $[0,w_h)$.
+\end{enumerate}
+Pad columns at the end to make the matrix square. The final order is $(386h+2)m+128Km+w_h=n$. Denote the host by $A_{a,\sigma}$. The centres in Theorem~\ref{thm:table} are all $M_{A_{a,\sigma}}$. All locations other than $a,\sigma$ are public.
+
+\subsection{Locating copies and changing the host}
+
+\begin{lemma}[Rigidity under the edits used below]\label{lem:rigid}
+In the hosts, every $H$ uses the full frame of a single mode, with one position from each group, and has the indicated body roles. This conclusion still holds after any of the following changes or their combinations.
+\begin{enumerate}
+\item Erase whole pairs of row frames by replacing their rows with zeros, or zero out any leaf rows.
+\item Delete nonframe columns' unit traces against specified row frames, always erasing a whole trace.
+\item Change any of the non-strict tree comparisons to strict ones, uniformly on a whole line of the entry table at a chosen depth.
+\item Change the dummy rows' ones to zeros against a common subset of tree columns.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We check the argument of~\cite[Lemmas 4.1--4.4 and Corollary 4.5]{OAI}. Discard whole zero rows or columns since $H$ uses none. Frame positions in a group remain identical. A group contributes at most one position to an $S$ copy because all rows and columns of $S$ are distinct. The same holds for dummies.
+
+Five nonframe columns cannot realize all 32 words on nonframe rows. When all five are tree columns, order them by node index within each depth and sign class, counting the leaf class once. The ones of a tree row form suffixes in at most three classes. There are at most five possible nonempty suffixes in total, so at most $\sum_{i=0}^3\bin5i=26$ traces, plus one for the dummy row. If a dummy column is used, all tree rows have one there and dummy rows do too. Thus the last 32 rows and five columns of $S$ force more than 32 selected frames on at least one axis.
+
+If these are rows, the first 32 are frame rows. A tree column meets at most four selected frame rows in ones, by the mode table and group uniqueness. Every column of $S$ has at least 31 ones on these rows. Thus at least 63 selected columns are frames and any two of them share a one on the first 32 rows. They belong to a common mode. Every selected frame row must be in that mode because all rows and columns of $S$ have at least 48 ones. A dummy column now has at most one one on those first rows, and is impossible. With all columns in the mode, every selected row must be in it as well. Interchanging the axes proves the other case, since the same bounds hold on the first 32 columns. The forced order within a mode and the two required unit traces give the claim about bodies. Deleting a trace only removes its eligibility.
+\end{proof}
+
+\begin{proposition}[Exact terminal description]\label{prop:terminal}
+An $H$ in the host is specified by a leaf $p$, its row and column, one of the two columns of $C_{h-1}^-(\pi(p))$, one dummy row and an arbitrary frame for $W_{h,p\bmod 2}^-$. In particular there are exactly $2m^{130}$ copies.
+\end{proposition}
+\begin{proof}
+The proof of~\cite[Proposition 4.6]{OAI} puts the first body entry on the leaf diagonal. We record the remaining restriction and its converse. For a $V^+$ body with child row $p$, parent row $u$ and parent column $b$, the order and lower right entry give $\pi(p)\le u\le b$, contradicting the upper right zero. For $V^-$ they give $\pi(p)\ge u\ge b$, contradicting the lower right one. In $W^+$ with child row $p$, child column $q$ and parent column $b$, one needs $\pi(p)\le b\le\pi(q)$. Equal parity gives $p\le q$, contradicting the upper right zero. In $W^-$ one needs $\pi(p)\ge b\ge\pi(q)$. Now $p\ge q$, impossible for the upper left one except at the shared leaves with $p=q$. Hence $b=\pi(p)$, with exactly two choices of physical column. Every displayed choice works. Multiplying $m\cdot2\cdot m\cdot m^{128}$ proves the formula.
+\end{proof}
+
+
+\begin{lemma}[A repair at each deep level]\label{lem:edits}
+Erasing the row frames in slot $\sigma(\dagger)$ makes the host $H$-free. For each $t\in\calT$ there is also an $H$-free repair obtained by erasing slot $\sigma(t)$ and changing at most $4m^2 2^{-t}$ tree entries. For a fixed column the number of changed tree rows is at most $2m\,2^{-t}$, before the row translation.
+\end{lemma}
+\begin{proof}
+The first assertion follows from Proposition~\ref{prop:terminal} and Lemma~\ref{lem:rigid}. For the second, switch the plus comparisons on the same depth to strict comparisons for $i\ge t$. Switch the plus comparisons between adjacent depths to strict comparisons for $i>t$. In particular the leaf diagonal is now zero. The $V$ contradictions still apply since the two tests there use the same strictness. In $W^+$ below the cut in the tree, $\pi(p)< b\le\pi(q)$ forces $p<q$. Above the cut the original contradiction holds. At the cut itself the two $W^+$ modes have lost their frames. All $W^-$ modes now have a strict same-depth comparison even at the leaf, so none works.
+
+At depth $i$ the matched node pairs use $m^2/2^i$ cells. The child to parent changes use $2m^2/2^i$ cells for $i>t$. The two geometric sums give the bound. For a column at depth $i\ge t$ the changes use only its own row block and possibly its two child blocks, of total size at most $2m/2^i$.
+\end{proof}
+
+\begin{lemma}[Protected choices]\label{lem:protect}
+Fix any path to a leaf $p$. Choose one position from each signed block along this path on each axis, sharing the leaf choices between signs. Choose one position in each frame group and one dummy on each axis. The following entries alone force an $H$ in every completion, even if all other entries can change.
+\begin{enumerate}
+\item Keep the selected frames and the unit traces of the selected positions for every mode in which they are used on the path.
+\item Keep the selected tree incidences with the opposite dummy, and the two selected same-sign root entries.
+\end{enumerate}
+Consequently the minimum number of edits to reach $H$-freeness is exactly $m^2$. For every $H$-free competitor $B$ there is a probability distribution $\mu$ on differing cells such that
+\begin{equation}\label{eq:mu}
+    \max_i\sum_j\mu_{ij}\le m^{-1},\qquad
+    \max_j\sum_i\mu_{ij}\le m^{-1},\qquad
+    \max_{ij}\mu_{ij}\le m^{-2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+This is the propagation and sampling argument of~\cite[Proposition 3.1]{OAI}, with the needed entries specified. At the root the plus entry is one and the minus entry zero. If a parent has these values, the $V^+$ and $V^-$ bodies, using the dummy column, force the child row against its parent column to have value one and zero respectively. Otherwise a body $P_0$ is present. Using those two values, the $W^+$ and $W^-$ bodies with the appropriate parity and the dummy row force the same two values at the child pair. All orders hold for a parent and its child. The two entries at the leaf are the same cell, a contradiction.
+
+Take a uniform leaf and, conditionally, independent uniform positions inside the required blocks. Each position in a depth and sign class has selection probability $1/m$, since a specified node at depth $i$ is chosen with probability $2^{-i}$. Each frame or dummy choice is independent of opposite positions. The root choices are also independent. Thus each needed cell has selection probability at most $m^{-2}$. For any $H$-free $B$ select the first disagreement in a fixed order among the required entries. Its distribution satisfies~\eqref{eq:mu}. In particular there must be at least $m^2$ disagreements.
+
+For equality, zero the dummy rows against every column of $C_{h-1}^-$. This costs $m^2$ flips. By Lemma~\ref{lem:rigid}, only an indicated body could work. The edit leaves $V$ bodies unchanged and can only remove $W$ bodies because their dummy row must have two ones. It removes every terminal copy.
+\end{proof}
+
+Together with Theorem~\ref{thm:lower}, this proves the geometric separation and the upper distance statement in Theorem~\ref{thm:table}. The exact copy and distance calculations also apply before padding and moving frames.
+
+\section{One-sided tests}\label{sec:onesided}
+
+We first give a general observation that applies even to unlimited processing of the sampled data.
+
+\begin{lemma}[Completion]\label{lem:complete}
+On encoded modules, a one-sided tester can reject only when the array entries determining its transcript admit no $H$-free completion, up to a null set of coins. For a joint restriction at grades touching $I,J$, this requires an ordered $H$ on $I\times J$.
+\end{lemma}
+\begin{proof}
+Fix coins on which every encoded $H$-free input is accepted, possible outside one null set since there are finitely many such arrays. A completion agreeing on the determining entries would reproduce the entire transcript by Lemma~\ref{lem:local} and Proposition~\ref{prop:blind}. For separate queries it suffices to agree on the union of the corresponding rectangles of touched labels. In the joint case a free subarray extends to a free matrix by repeating rows and columns into the gaps in order, since the rows and columns of $H$ are distinct. If an axis is empty take the zero matrix.
+\end{proof}
+
+\subsection{Uniform sampling}
+
+\begin{proposition}[Sharp sampling limit]\label{prop:poisson}
+At $q\sim cnm^{-1/3}$ the optimal one-sided probability of rejection on a fixed centre tends to $1-\exp(-2c^3)$. The limit is uniform in the two unknown locations.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:complete}, looking for $H$ on the induced array is optimal. For each leaf and each of its two parent-column choices mark the triple consisting of the leaf row, the leaf column and that parent column. By Proposition~\ref{prop:terminal}, a sampled triple is necessary. It suffices as soon as the dummy rows and every frame group of both terminal modes are hit. Each of these finitely many groups has $m$ positions and miss probability at most $\exp(-qm/n)=o(1)$.
+
+Let $Z$ count sampled triples. The $2m$ triples fall into $m/2$ disjoint families of four, according to the parent. Write $(s)_k=s(s-1)\cdots(s-k+1)$. In $\E(Z)_k$, for fixed $k$, ordered choices from distinct families contribute
+\[
+       (m/2)_k\,4^k\,
+       \frac{(q)_k}{(n)_k}\frac{(q)_{2k}}{(n)_{2k}}
+                      \ \longrightarrow\ (2c^3)^k.
+\]
+Choices from $j<k$ families use at least $3j+1$ distinct positions since two different triples in one family require at least four. Their total contribution is $O_k(m^j(q/n)^{3j+1})=o(1)$. The alternating inclusion-exclusion bounds for $\Pr(Z=0)$ now give $\exp(-2c^3)$ by letting the truncation order grow. For smaller budgets the union bound $2m(q/n)^3$ suffices. Monotonicity gives the claimed order for constant success.
+\end{proof}
+
+This improves the necessary order $n m^{-1/2}$ in~\cite[Corollary 5.1]{OAI} on its original hosts and gives a matching upper bound there. The additional column in the triple is essential. The conclusion also holds in the presence of arbitrary side calculations on the sampled restriction.
+
+\subsection{Choosing grades in advance}
+
+Choose the translation $a$ uniformly from~\eqref{eq:offset}. A fixed leaf column has one partner row, translated to $m$ distinct locations. Since $q$ grades touch at most $2q$ labels, the chance of even one matching row and column is at most $4q^2/m$. Lemma~\ref{lem:complete} gives the lower bound $\Omega(\sqrt m)$ for fixed designs, averaged over the input and hence valid also for randomized designs.
+
+Here is a deterministic covering construction that will be useful a second time. Partition the digit positions $\{0,\ldots,h-1\}$ into $E,F$. Select the leaf columns whose indices have ones only in $E$, and the row positions
+\begin{equation}\label{eq:targets}
+     b_0+\sum_{j\in E}w_j+\sum_{j\in F}\delta_j w_j,
+                   \qquad \delta_j\in\{0,1\}.
+\end{equation}
+For every $a$ take the leaf with digits $1-\epsilon_j$ on $E$ and zero elsewhere. Its row~\eqref{eq:leaf} is in~\eqref{eq:targets}. With $E$ the even positions each set has size $O(\sqrt m)$. Include one parent column for each selected leaf column, one dummy row, all 64 terminal frame columns for each parity, and a representative from every group of each possible terminal row frame in every slot. This costs $O(\sqrt m+h)$ labels. The induced array contains $H$ by Proposition~\ref{prop:terminal}. Each label uses only three grades.
+
+\subsection{The cost of separate local queries}
+
+The lower bound for separate queries uses more than the existence of a matching row and column somewhere among the labels.
+
+\begin{lemma}[A necessary frame incidence]\label{lem:incidence}
+Suppose a list of observed cells forces $H$ in every binary completion of a host. There is a leaf $p$ whose row occurs in the list and whose column occurs there against group one of the row frame $W_{h,p\bmod 2}^-$.
+\end{lemma}
+\begin{proof}
+If there is no such leaf, zero all leaf rows absent from the list. For each remaining leaf column whose corresponding row occurs, erase its entire unit trace against the stated terminal frame. No observed cell is affected. Lemma~\ref{lem:rigid} and the body analysis in Proposition~\ref{prop:terminal} allow only the original terminal roles. Every such copy has lost a row or a required unit trace. This constructs a free completion.
+\end{proof}
+
+For $q$ nonadaptive queries on at most $b$ grades each, the determining rectangles of Lemma~\ref{lem:complete} cover at most $4b^2q$ cells using at most $2bq$ row labels. Choose $a$ and $\sigma$ independently and uniformly. For each cell involving a leaf column, its row is in the required frame group with probability at most $1/(2K)$. Independently, the partner leaf row is among the touched labels with probability at most $2bq/m$. The union bound and Lemma~\ref{lem:incidence} give rejection probability $O_b(q^2/(hm))$. This proves the lower bound for decision with one-sided error.
+
+\begin{proposition}[Forcing a pattern without observing it]\label{prop:forcing}
+A deterministic nonadaptive list of $O(\sqrt{hm})$ entry queries to $\bits$ forces rejection at every centre by excluding all $H$-free completions. It need not query a single leaf against a leaf.
+\end{proposition}
+\begin{proof}
+Put $\ell=h-\lfloor\log_2 h\rfloor$. Use~\eqref{eq:targets} with $E$ the even positions strictly below $\ell$ and $F$ the rest. The counts of selected leaves and row targets are respectively
+\[
+   s=2^{|E|}=\Theta(\sqrt{m/h}),\qquad
+   t=2^{|F|}=\Theta(\sqrt{hm}).
+\]
+We cover the ancestor blocks on the two axes before choosing any cells.
+
+On the column axis take one representative from each signed block on the paths to the selected leaves. At height $j$ the number of distinct nodes is $2^{|E\cap[j,h)|}$. Up to height $\ell$ this is at most $s\,2^{-\lfloor j/2\rfloor}$, and thereafter it is one. Thus there are $O(s+h)$ column representatives.
+
+On the row axis the ancestors of a target depend on $a$. At height $j$, omit the variable terms with indices below $j$ in~\eqref{eq:targets}, keeping the entire fixed sum over $E$. This gives at most $2^{|F\cap[j,h)|}$ partial sums $z$. A target with this partial sum lies between $z$ and $z+w_j$, since the omitted weights sum to less than $w_j$. Every ancestor block at this height lies in $[z-w_j,z+2w_j]$ when the target is its descendant leaf. Take all multiples of $2^j$ there within the row tree region, recording the height for each choice. This meets each needed block of length $2^j$. The total number of choices with their recorded heights is bounded by
+\[
+       O\left(\sum_{j=0}^h (j+1)\,t\,2^{-\lfloor j/2\rfloor}\right)=O(t),
+\]
+since $F$ includes all the odd digits.
+
+Take one representative per row frame group at all possible locations, and one per column frame group. There are $O(h)$ on each axis. Also fix a dummy on each axis. Query the following cells.
+\begin{enumerate}
+\item Query their entire frame rectangle, including the two dummies, using $O(h^2)$ entries.
+\item For each selected tree column query every candidate row frame representative and the dummy row. This costs $O(h(s+h))$ entries.
+\item For each row choice at height $j$ query the dummy column and the 64 representatives for every column frame in whose mode a tree row of height $j$ can participate. The table gives a bounded number of modes, even allowing both signs and both parities. This costs $O(t)$ entries.
+\item Query the two root column representatives against all row choices of height $h$. These are $O(h)$ further entries.
+\end{enumerate}
+The cost is $O(\sqrt{hm})$. For the actual translation choose the matched leaf supplied by~\eqref{eq:targets}. The row choices meet both signed ancestor blocks at every level and the column representatives include the whole path. The actual locations of the indicated frames occur among the candidates. All entries required in Lemma~\ref{lem:protect} have been queried. Hence every completion contains $H$. Reject only when this holds, for example by finite enumeration. This rule is valid on every member of $\calP_n$ and does not require any unrecorded inputs.
+\end{proof}
+
+For comparison, explicitly seeing a copy among individual bit queries requires seeing a matching leaf cell. With random $a$, the probability that a given queried cell is such a match is at most $1/m$. Conversely fix a leaf, its parent column and the dummy row. Take the $m$ possible leaf rows, the $O(h)$ possible terminal row frame representatives, and the 66 fixed columns of this prospective copy. Querying their product costs $O(m)$ and exhibits a copy for every host.
+
+
+\section{Two-sided tests and adaptation}\label{sec:twosided}
+
+\subsection{Recovery of the displacement}
+
+The shift of the row tree can be recognized using only $O(h)$ row probes in parallel against $O(h)$ fixed columns. One cannot assume that the many repeated depth labels in the tree are independently placed. We use their exact arithmetic.
+
+\begin{lemma}[Overlap of translates]\label{lem:overlap}
+For $0\le j<h$, let $U_j$ be the set of positions in the minus row blocks at height $j$ in an untranslated tree, counting leaves at height zero. For each integer $d\ge 2^j$,
+\[
+                  |U_j\cap(U_j+d)|\le m/2 .
+\]
+\end{lemma}
+\begin{proof}
+Each block has length $2^j$. Its initial coordinate is a fixed number plus
+$\sum_{k=j+1}^{h-1}u_k w_k$, where the digits $u_k$ of its ancestors range independently over $\{0,1\}$. A pair of blocks meeting after translation must have a difference of starts in the open interval $(d-2^j,d+2^j)$. There is at most one such multiple $D$ of $2^{j+1}$, and it is positive.
+
+Choose the source block by independent fair digits $u_k$. The equation
+$\sum_{k=j+1}^{h-1}(u'_k-u_k)w_k=D$ for a possible partner can be read from low to high. Start at $z_{j+1}=D/2^{j+1}$. At step $k$ parity forces $u'_k=u_k$ if $z_k$ is even, and $u'_k=1-u_k$ otherwise. Update
+\[
+               z_{k+1}=\frac{z_k-(u'_k-u_k)(2k+1)}{2}.
+\]
+Success requires $z_h=0$. It can first reach zero only from $|z_k|=2k+1$. A nonzero value of smaller absolute size stays nonzero and strictly below the next threshold by the recursion. At the first equality the current bit is still fair, and exactly one choice gives zero. The other leaves absolute value $2k+1$, now below the next threshold. Thus at most half of all starts can have a partner, which proves the assertion.
+\end{proof}
+
+\begin{lemma}[Identifying the host]\label{lem:identify}
+On the exact array of a host, with probability at least $11/12$ one can identify $a,\sigma$ using $O(h)$ chosen row and column labels in a single design, or $O(h\log h)$ uniform labels per axis. For separate bit queries the first design costs $O(h^2)$.
+\end{lemma}
+\begin{proof}
+Use one representative in each of the first two column groups of every vertical mode $V_i^\pm$. Their traces on the row tree distinguish depth and sign, including the shared leaf class. Indeed every role in these modes specifies a single class, each class has a role and the padding has no role. For any displacements differing by $d\ge1$, Lemma~\ref{lem:overlap} gives at least
+\[
+       \frac{m}{2}\min\{h,1+\lfloor\log_2 d\rfloor\}
+\]
+positions of disagreement in the padded tree region, counting disjoint minus classes of the first placement. Sample $q$ uniform rows. The probability that another displacement agrees on every sampled trace is bounded by
+\[
+  \sum_{j=0}^{h-1}2^{j+1}\exp\big(-qm(j+1)/(2n)\big)
+       + 2w_h\exp\big(-qmh/(2n)\big).
+\]
+This is less than $1/24$ for $q=C h$ and a sufficiently large absolute $C$ for large $h$, since $n/m=O(h)$.
+
+For the slots use a row in group one of the first frame in each possible slot, including blank slots. Query against group two of the first column frame of every possible pair. Exactly the matching pair gives one, since $S(1,2)=1$. This identifies the injection. All these additional choices are fixed in advance.
+
+For uniform sampling, each required group of representatives has size $m$, including the named regions in blank slots. The probability of omitting any of the $O(h)$ groups is bounded by $O(h)\exp(-qm/n)$. Thus $O(h\log h)$ sampled labels suffice for both purposes, with the stated success probability.
+\end{proof}
+
+\subsection{Checking a proposed host}
+
+\begin{lemma}[Validation against arbitrary free arrays]\label{lem:validate}
+For any fixed host and any $H$-free binary array $B$, independent uniform samples of $q=O(h)$ labels on each axis reveal a disagreement with probability at least $11/12$.
+\end{lemma}
+\begin{proof}
+Use the distribution $\mu$ from Lemma~\ref{lem:protect}. Put $p=q/n$ and let $X$ be the mass of $\mu$ on the sampled rectangle divided by $p^2$. Then $\E X=1$. Two different positions on one axis have joint sampling probability at most $p^2$. Expanding the second moment and grouping pairs of cells according as they share a row, a column, both or neither gives
+\[
+      \operatorname{Var} X
+        \le \frac{\sum_i(\sum_j\mu_{ij})^2+\sum_j(\sum_i\mu_{ij})^2}{p}
+              +\frac{\sum_{ij}\mu_{ij}^2}{p^2}
+        \le \frac{2}{pm}+\frac{1}{p^2m^2}.
+\]
+For $q$ a sufficiently large multiple of $n/m$ this is at most $1/12$. A positive $X$ certifies a disagreement.
+\end{proof}
+
+Run the identification and validation designs independently, both specified in advance. Reject if identification proposes a host and the validation agrees everywhere. A true host is rejected with probability at least $11/12$. Against a free array, condition on identification and apply Lemma~\ref{lem:validate}. This proves all the nonadaptive two-sided upper bounds. To use two independent subsamples within a single uniform sample, the joint law can be generated by taking independent subsets first and padding their union uniformly to the sum of their sizes. The padded set is uniform by symmetry. Conditional sampling given that set implements the same experiment.
+
+\subsection{Adaptive tests and lower bounds for chosen observations}
+
+\begin{proposition}[Adaptive cost]\label{prop:adaptive}
+With either error convention, adaptive grades and adaptive bounded-grade rank queries cost $\Theta(h)$.
+\end{proposition}
+\begin{proof}
+A deterministic one-sided strategy uses a binary search. Against one fixed dummy column, the first $w_h$ positions of the padded row tree region have values $\one_{\{x\ge a\}}$ on a host. Thus $O(\log w_h)=O(h)$ bit queries recover the translation. Locate the final pair by testing all slots against the known terminal column frame as in Lemma~\ref{lem:identify}. Query a complete proposed copy for leaf zero and reject only upon confirming every entry. On data inconsistent with the search one may accept. Lemma~\ref{lem:decode} implements the bit queries. With joint grade access even two batches suffice at order $h$. Use Lemma~\ref{lem:identify} in the first and confirm one proposed witness in the second.
+
+For a two-sided lower bound take fixed $a$ and uniform $\sigma$. Couple each host to its free repair erasing the terminal slot. Until the terminal slot is touched by a row label the local transcripts agree. This holds even for the joint oracle, by Lemma~\ref{lem:local}. For the analysis expose the occupants of entire slots on their first touch. Conditional on prior exposures, the terminal slot, if unvisited, is uniform among the remaining slots. The chance of seeing it in $s$ slot visits is at most $s/(2K)$. This bound remains valid when several slots are visited by one query, by processing its labels successively. A grade touches at most two labels and a query at most $2b$. The two rejection probabilities must differ by at least $1/3$, proving the lower bound.
+\end{proof}
+
+\begin{proposition}[Separate two-sided queries]\label{prop:scalar}
+Nonadaptive separate local queries require $\Omega_b(h^2)$ even with two-sided error.
+\end{proposition}
+\begin{proof}
+Take independent uniform $a,\sigma$ and a uniform $t\in\calT$. Couple the host to the repair of Lemma~\ref{lem:edits} at $t$. For a fixed cell, its tree entry changes with probability at most $2\cdot2^{-\lceil h/2\rceil}$, since the row shifts are distinct and the given column meets at most $2m\,2^{-t}$ changed rows before translation.
+
+For a fixed cell to change by frame deletion, its column must admit a one from the removed row frame. A frame column specifies only one possible mode. A tree column participates in at most four modes by the role table, and a dummy column never participates in the removed $W^+$ modes. For each possible $t$ the probability that the slot is the specified one is at most $1/(2K)$. The probability of this second type of change is at most $4/(2K|\calT|)$. Union over at most $4b^2q$ determining cells gives a transcript disagreement probability $O_b(q/h^2)$. The required rejection gap proves the bound.
+\end{proof}
+
+\subsection{Why passive sampling loses a logarithm}
+
+\begin{proposition}[Uniform two-sided lower bound]\label{prop:occupancy}
+For a sufficiently small constant $c_0>0$, $q\le c_0 h\log h$ uniform labels per axis give asymptotically vanishing distinguishing advantage between suitable mixtures of the two promised classes.
+\end{proposition}
+\begin{proof}
+Fix $a=0$ and take the same uniform frame placement and cut $t$ as in Proposition~\ref{prop:scalar}. Under uniform sampling the probability of touching a changed tree cell anywhere in the sampled rectangle is at most
+\[
+                  4m^2\,2^{-\lceil h/2\rceil}(q/n)^2=o(1).
+\]
+For the remaining comparison we may therefore erase just the randomly chosen pair of frames, incurring $o(1)$ in total variation. This intermediate array need not be free.
+
+Give the observer the terminal slot location and the full occupant labels of all slots touched by its row sample, with a common symbol for blanks. These data and the sampled indices suffice to compute the sampled subarray before any tree changes, and hence its entire grade restriction up to isomorphism. The extra information of Proposition~\ref{prop:blind} is constant. Among the $U=2K-1$ slots excluding the terminal slot there are $M=K-1$ distinct labels and $Z=K$ blanks. Their placement is uniform. Under erasure, one uniform label has disappeared and there is one extra blank.
+
+Condition on the index sample and terminal location. If $r$ ordinary slots remain unobserved and $x$ labels are unseen under the original law, then the likelihood ratio of the erasure law to that law on a supported observation is
+\begin{equation}\label{eq:lr}
+                    \frac{x}{M}\frac{Z+1}{r-x+1}.
+\end{equation}
+Indeed erasure must choose an unseen label. For each such choice the probability of the prescribed distinct labels and blanks in the observed slots changes by the ratio $(Z+1)_{Z-r+x}/(Z)_{Z-r+x}$. The variable $x$ is hypergeometric under the original law, with mean $rM/U$ and variance at most $r$. If $r\to\infty$ in probability,~\eqref{eq:lr} tends to one in probability. Total variation is the expectation under the original law of the positive part of one minus the ratio. This bounded expression tends to zero, even if the erasure law also has observations outside the original support.
+
+To check the premise, a specified slot of length $128m$ is missed with probability
+\[
+       \prod_{i=0}^{q-1}\left(1-\frac{128m}{n-i}\right)
+                \ge \exp(-512qm/n)
+\]
+for sufficiently large $h$. For $c_0$ small enough the expected number of missed slots tends to infinity. The miss indicators for disjoint slots have nonpositive covariance, as conditioning on missing one leaves a uniform sample from a smaller population containing the entire other slot. Thus the variance of the count is at most its mean. Removing the terminal slot changes the count by at most one. This proves the premise and the proposition.
+\end{proof}
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:table}]
+The geometric assertion follows from Theorem~\ref{thm:lower} and Lemma~\ref{lem:protect}. Every promised rejection input has its centre's decoded array, so all upper bounds from Sections~\ref{sec:onesided} and~\ref{sec:twosided} apply throughout the interleaving neighbourhood. The lower bounds only used the centres and encoded free arrays. In particular they allow all the additional global information of Proposition~\ref{prop:blind}.
+\end{proof}
+
+
+\section{Consequences for other budgets}\label{sec:budget}
+
+\begin{corollary}[Trading grades for queries]\label{cor:trade}
+For one-sided nonadaptive tests let $s$ cap the number of grades used in total and $q$ the number of separate bounded-grade queries. Necessarily
+\[
+          s=\Omega(\sqrt m),\qquad q=\Omega_b(\sqrt{hm}),
+                     \qquad sq=\Omega_b(hm).
+\]
+These inequalities give the budget region up to constants depending on $b$.
+\end{corollary}
+\begin{proof}
+In the incidence bound after Lemma~\ref{lem:incidence} replace $2bq$ touched rows by $2s$. This gives the product bound. For any $S$ between $\sqrt m$ and $\sqrt{hm}$, take $\ell$ in Proposition~\ref{prop:forcing} so that $2^{|F|}$ is within a constant factor of $S$. Varying $\ell$ from $h$ to $h-\lfloor\log_2h\rfloor$ suffices. The same counts give $O(S+h)$ grades and $O(S+hm/S+h^2)=O(hm/S)$ queries. For larger grade budgets use the last choice.
+\end{proof}
+
+\begin{corollary}[Expanded dimensions]\label{cor:expanded}
+On restricting both promised classes to modules of maximum fibre dimension at most $12n^2$, the optimal total expanded source and target dimension for bounded-grade rank queries is the corresponding query count in Theorem~\ref{thm:table} multiplied by $\Theta_b(n^2)$.
+\end{corollary}
+\begin{proof}
+All encoded modules have maximum dimension $12n^2$. On this family a query involving only nonfull grades has constant answer, as in the proof of Lemma~\ref{lem:local}. Zero factors can be omitted using the common dimensions. Every query that can be informative therefore uses a full fibre in a nonzero tensor product, costing at least $12n^2$. The lower bounds still hold after simulating all constant queries for free on this family. Lemma~\ref{lem:decode} uses a bounded number of ordinary source and target summands per bit, proving the upper bound.
+\end{proof}
+
+\begin{corollary}[Testing beyond the list of hosts]\label{cor:unbounded}
+For the fixed pattern $H$ above, a one-sided nonadaptive entry tester for ordered $H$-freeness on all binary matrices, required to reject every $\varepsilon$-far matrix, has query complexity at least $\exp(\Omega(\varepsilon^{-1/2}))$. The lower bound holds for all sufficiently small $\varepsilon$ and all sufficiently large orders depending on $\varepsilon$. The same statement holds for bounded-grade rank queries to test $\calP_n$ against all inputs at return distance at least $\varepsilon$, with the normalization for the actual order.
+\end{corollary}
+\begin{proof}
+Let $n_h$ be the order in Theorem~\ref{thm:table}. For any $N\ge n_h$, repeat every row and column $d=\lfloor N/n_h\rfloor$ times consecutively, then pad with zero rows and columns. Copies cannot use padding or two identical rows or columns. The normalized edit distance is at least $(dm/N)^2$ by taking one independent random representative per original row and column in any free repair. This is at least $(m/n_h)^2/4$. Any entry algorithm on the enlarged inputs can be simulated on the original entries by projection. For local probes apply Lemma~\ref{lem:local} at order $N$ and project the determining rectangles. One query still requires only $O_b(1)$ original entries. The rejection separation follows from Theorem~\ref{thm:lower}. Choose $h=\Theta(\varepsilon^{-1/2})$ with sufficiently small leading constant and apply the fourth row of Theorem~\ref{thm:table}.
+\end{proof}
+
+\begin{remark}[A transfer to smaller patterns]\label{rem:small}
+There is also a general reduction for a fixed pattern without repeated rows or columns and without a zero row or column. Suppose every copy in a host of order $n$ meets a specified set of $t$ cells. Translate the host independently on each axis by a uniform integer from zero to $n-1$ and pad with zeros to order $2n$. The normalized repair distance drops by at most a factor of four. A rectangle of $q$ labels per axis meets the translated set with probability at most $q^2t/n^2$. Lemma~\ref{lem:complete} thus forces $\Omega(n/\sqrt t)$ nonadaptive one-sided queries. For example, the written construction of Shea~\cite[Sections 5--6]{Shea} for the three by three complement of the identity gives $n=(8h+2)m$, $t=2m$ and at least $m^2$ edits. Subject to that separate input, the same exponential lower bound follows for that pattern, also after the size extension above. The exact rates of Theorem~\ref{thm:table} concern the specified larger frame.
+\end{remark}
+
+\section{When nonadaptive testing is polynomial}\label{sec:equiv}
+
+The previous lower bounds used a special family of arrays. We now give a criterion for all finite forbidden families of binary matrices. This section concerns ordered copies with both zeros and ones prescribed.
+
+Let $\mathcal F$ be a nonempty finite collection of binary rectangles, each with positive dimensions. For square hosts $A$ of order $n$, let $d_{\mathcal F}(A)$ be normalized edit distance to $\mathcal F$-freeness and $\rho_Q(A)$ the number of ordered copies of an $s$ by $t$ pattern $Q$ divided by $n^{s+t}$. Use distance one if no free array of that order exists. Write $\calP_n(\mathcal F)$ for the modules with $\mathcal F$-free decoded array. Say $\mathcal F$ has \emph{polynomial removal} if there exist $c,C>0$ such that
+\[
+   d_{\mathcal F}(A)\ge\varepsilon
+     \quad\Longrightarrow\quad
+   \max_{Q\in\mathcal F}\rho_Q(A)\ge c\varepsilon^C
+              \qquad(0<\varepsilon\le1).
+\]
+
+\begin{theorem}[Equivalence for finite families]\label{thm:equiv}
+The following are equivalent, with all polynomial budgets independent of $n$.
+\begin{enumerate}
+\item $\mathcal F$ has polynomial removal.
+\item There is a nonadaptive one-sided $\operatorname{poly}(1/\varepsilon)$ entry tester for $\mathcal F$-freeness against every array at edit distance at least $\varepsilon$.
+\item For any fixed $b\ge11$ there is a nonadaptive one-sided $\operatorname{poly}(1/\varepsilon)$ local rank tester accepting $\calP_n(\mathcal F)$ and rejecting every \emph{encoded} module $M_A$ at $D_n$ distance at least $\varepsilon$ from this property.
+\end{enumerate}
+The third statement can equivalently use the joint grade oracle with grades chosen in advance. Testers here accept free inputs with probability one and reject each required input with probability at least $2/3$. The binary hypothesis enters through the entry-disjoint removal theorem of Alon and Ben-Eliezer~\cite[Theorem 1.2]{ABE}.
+\end{theorem}
+
+\begin{proof}
+Polynomial removal gives the entry test by repeating uniform samples of the dimensions of each forbidden rectangle and looking for the indicated pattern. Each trial for a pattern of density $\rho$ succeeds with probability at least $\rho$ when the dimensions fit. The same test applies to the decoded array in the third statement because $D_n(M_A,\calP_n(\mathcal F))\le d_{\mathcal F}(A)$ when a free array exists. If none exists, every array is at distance one in the binary convention. Conversely a module tester gives an entry tester by Theorem~\ref{thm:lower} with parameter $\varepsilon/192$. For an encoded input, simulate the rank answers using Lemma~\ref{lem:local} on each separate support. For a joint observation at $q$ grades use at most $4q^2$ entries. These designs are nonadaptive. The additional information of Proposition~\ref{prop:blind} costs nothing in this simulation.
+
+It remains to deduce polynomial removal from the entry test. We first do so for a family $\mathcal G$ in which no member has two equal consecutive rows or two equal consecutive columns. Such free arrays stay free when rows or columns are repeated consecutively. If $\mathcal G$ has no free square of some order $N$, every larger square has a forbidden pattern of density bounded below by a positive constant. Indeed sample $N$ labels on each axis and sum the expected copy counts, which total at least one and are bounded by $\sum_Q N^{s_Q+t_Q}\rho_Q(A)$. The finitely many smaller sizes are immediate. We can thus assume free arrays exist at every size.
+
+\smallskip
+\noindent\emph{Spreading a fixed design.}
+Fix an $\varepsilon$-far $A$ and a set $E$ of cells meeting all its copies of members of $\mathcal G$. Put $k=\lfloor\varepsilon n/8\rfloor$. Independently delete a uniform number from zero to $k$ of positions at each end of each axis. Embed the retained rectangle in a square of order $2n$, using independent uniform offsets in $\{0,\ldots,n-1\}$. Fill the margins by repeating the extreme retained rows and columns. Every result is at least $\varepsilon/8$-far. Otherwise restrict a free repair to the retained rectangle, then repeat back to the original order. The discarded positions cost at most $4kn\le\varepsilon n^2/2$ additional changes.
+
+For a fixed enlarged row position the probability of projecting to a specified original row is at most
+\[
+        \frac1n+\frac{2}{k+1}\le\frac{17}{\varepsilon n}.
+\]
+The first term comes from the offset conditional on the trimming. The other two cover landing on a repeated extreme. The axes project independently. A design reading at most $q$ entries can reject only if the rectangle of its touched positions contains a forbidden copy, by extension as in Lemma~\ref{lem:complete}. Such a copy projects to a copy in $A$, since consecutive twins cannot be used. Hence the projected rectangle must meet $E$. The union bound, also averaged over the tester's coins, gives
+\[
+              2/3 \le q^2 |E|\left(\frac{17}{\varepsilon n}\right)^2 .
+\]
+Here $q$ is the budget at tolerance $\varepsilon/8$. Use as $E$ the union of a maximal collection of entry-disjoint forbidden copies. Since their sizes and the family are fixed, some member has at least $c_{\mathcal G}\varepsilon^2 n^2/q^2$ entry-disjoint copies. Theorem 1.2 of~\cite{ABE} gives the required polynomial lower bound on its density.
+
+\smallskip
+\noindent\emph{Removing consecutive repetitions.}
+For general $\mathcal F$, collapse each maximal consecutive run of identical rows or columns of each pattern to a single position. Removing a duplicate on one axis does not remove distinctions on the other. Let $\mathcal G$ be the family of resulting rectangles. We need two facts about repetition. In the following argument, let $b$ be the largest side length of any original pattern and $d=b^{2b}$. We use the elementary inequality that if a subset of a product of $j\le2b$ probability spaces has probability $p$, then $b$ independent draws per coordinate have probability at least $p^{b^j}\ge p^d$ of placing their entire Cartesian product inside the subset. To see this, replicate one coordinate at a time. Condition on the other draws and apply convexity of $x^b$ at each step.
+
+First a polynomial tester for $\mathcal F$ gives one for $\mathcal G$. Replace each position of $A$ on each axis by $B$ consecutive copies. A $\mathcal G$-free input gives an $\mathcal F$-free enlargement by projection of the run representatives. Conversely, from any $\mathcal F$-free repair of the enlargement, sample one independent uniform representative in each block on each axis. Fix a tuple of blocks for a compressed pattern and let $p$ be its probability of matching. If the entire Cartesian product of $b$ draws per block matches and the draws within each block are distinct, the repair contains the original expanded pattern by sorting the draws and using the required multiplicities. Thus $p^d\le 2b\bin b2/B$ by the collision bound. Choose $B$ so large that the sum of the bounds $(2b\bin b2/B)^{1/d}$ on $p$ over the at most $|\mathcal F|n^{2b}$ tuples is below $1/2$. Then the sampled square is $\mathcal G$-free with probability at least $1/2$. Its expected fraction of edits equals the normalized cost of the enlarged repair. In particular enlargement preserves at least half the original distance to $\mathcal G$-freeness. Run the $\mathcal F$ tester at half tolerance, simulating each enlarged cell by its original cell. Only the order of the simulated test has increased. The query bound is uniform in that order.
+
+Second, polynomial removal for $\mathcal G$ implies it for $\mathcal F$. Every $\mathcal G$-free array is $\mathcal F$-free. On an $\varepsilon$-far input for $\mathcal F$, some compressed pattern has density $\delta\ge c\varepsilon^C$. Apply the Cartesian product inequality to the ordered copies, using independent uniform positions in $[n]$ for the coordinates. With probability at least $\delta^d-O_b(1/n)$, all choices work and there are no repeated positions on either axis. The groups of draws then occur in strict order, as every transversal is ordered. Choose a pattern $Q$ of size $s$ by $t$ yielding that compression. Taking the required number of designated draws inside each group and sorting gives $Q$. Thus this event has probability at most $s!t!\rho_Q(A)$, using only the designated draws. If $n$ exceeds a suitable constant times $\delta^{-d}$ we obtain a polynomial lower bound. Otherwise the existence of at least one forbidden pattern already gives density at least $n^{-2b}$ for some member of $\mathcal F$, also sufficient. This proves the theorem.
+\end{proof}
+
+Thus failure of polynomial removal rules out every polynomial nonadaptive one-sided strategy, including those that infer rejection from partial data. A tester with adaptive access may correlate its choice of labels with the random embedding.
+
+\begin{corollary}[Single square patterns]\label{cor:size}
+Using the respective small-pattern inputs of Ziqian Wang~\cite[Corollary 2]{WangCorner} and Shea~\cite[Sections 5--8]{Shea}, three is the smallest side length of a single square binary pattern admitting no polynomial nonadaptive one-sided tester in the second or third model of Theorem~\ref{thm:equiv}.
+\end{corollary}
+\begin{proof}
+For size two the stated input gives $\rho_Q\ge(d_Q/14)^{16}$ for every pattern on hosts of order at least two. Size one is immediate. The obstruction at size three also follows directly from the translated transversal argument in Remark~\ref{rem:small}.
+\end{proof}
+
+
+\section{Recovering the whole module}\label{sec:recover}
+
+The same construction gives a distinct answer to a reconstruction question. Here all binary arrays of order $n$ are possible, with $n$ arbitrary. All free information of Proposition~\ref{prop:blind} is permitted.
+
+\begin{theorem}[Exact minimax loss]\label{thm:loss}
+For unknown $M_A$, allowing any module as the output, the minimax expected $D_n$ loss under uniform sampling of $q$ labels per axis is
+\[
+                      \tfrac12(1-q^2/n^2).
+\]
+For a budget of $t\le n^2$ individual decoded entries it is $\tfrac12(1-t/n^2)$, also for adaptive randomized estimates.
+\end{theorem}
+\begin{proof}
+Complete unseen entries by independent fair bits and apply Theorem~\ref{thm:iso}. Conversely take a uniform input array. Conditional on all sampled entries and coins, the remaining bits are still independent fair bits. In the uniform label model the restriction gives no additional information by Lemma~\ref{lem:local}. Pair each admissible completion with its complement on the unseen entries only. Their distance is the unseen fraction, so by Lemma~\ref{lem:composition} any output incurs average loss at least half of that fraction. The Bayes lower bound applies to worst-case loss.
+\end{proof}
+
+\begin{corollary}[Success probabilities]\label{cor:success}
+Under the hypotheses of Theorem~\ref{thm:loss}, the minimax probabilities of exact identification are $2^{-(n^2-q^2)}$ and $2^{-(n^2-t)}$ respectively. For $t$ adaptive local rank queries on at most $b$ grades each the probability is at most $2^{-(n^2-4b^2t)_+}$.
+\end{corollary}
+\begin{proof}
+Random completion gives the first two guarantees. The uniform prior gives matching bounds as above. Each local rank query is determined by at most $4b^2$ entries, so give the observer all those entries for the last bound.
+\end{proof}
+
+Choosing grades allows one to extract information about two labels with a single interval. The exact recovery threshold depends on how the endpoints of the intervals are arranged.
+
+\begin{theorem}[Threshold for joint observations]\label{thm:recover}
+For all sufficiently large $n$ the exact number of grades needed to identify $M_A$ with probability at least $2/3$ on every input is
+\[
+                       2\lfloor n/2\rfloor+6.
+\]
+For deterministic identification without errors this threshold holds for every $n$, and the upper bound uses a fixed design. The lower bound permits adaptive randomized designs. It also holds for reconstruction with arbitrary output and $D_n$ error strictly less than $1/(2n^2)$, or $\dI$ error strictly less than $1/2$.
+\end{theorem}
+\begin{proof}
+For each row $(i,u)$ record the binary membership vector $\rho_{iu}$ in the chosen grades of $B_1$. Define column membership vectors $\gamma_{jv}$ from $B_2$. Let $N_{\rho\gamma}$ count the summands having these two vectors and $\lambda=2$. With $\delta_\rho$ denoting the coordinate vector indexed by $\rho$, put
+\[
+    R_i=\delta_{\rho_{i0}}-\delta_{\rho_{i1}},\qquad
+    C_j=\delta_{\gamma_{j0}}-\delta_{\gamma_{j1}} .
+\]
+Use these as columns of integer matrices $R,C$. By~\eqref{eq:five}, the table of counts satisfies
+\begin{equation}\label{eq:counts}
+               N(A)-N(0)=R A C^{\mathsf T}.
+\end{equation}
+Equal tables suffice for isomorphic restrictions. Within each membership pair simply match summands with the same last line. The total number of summands with a given pair of membership vectors is known independently of $A$.
+
+Include $P,Q,D$ and a full grade. Then the table can be recovered. For two nonempty lists of row and column grades, impose~\eqref{eq:z} using the intersection of the indicated row images for $x$ and the intersection of column images for $x+2y+4z$. The solution dimension counts exactly the summands with $\lambda=2$ belonging to every indicated grade on the respective axis. Inclusion-exclusion recovers all entries having both membership vectors nonzero. The missing margin entries follow because every physical row and every physical column contains exactly $n$ summands with $\lambda=2$.
+
+Set $k=\lfloor n/2\rfloor$. For $i=1,\ldots,k$ select the row interval from $(i,1)$ through $(n-k+i,0)$, inclusive. Add a suffix beginning at $(k+1,0)$ for even $n$ or $(k+1,1)$ for odd $n$. All intervals are realized by the joins of their marks. As one scans the physical rows, the first $k$ intervals open in order and close in the same order. The suffix opens between these two sequences. Thus the successive distinct membership vectors follow a path without repetition. The edges joining the two vectors for each logical label form a subgraph of that path. They give independent columns of $R$ over the rationals by successively removing a leaf. The same construction gives $C$ of full column rank. Equation~\eqref{eq:counts} now recovers $A$.
+
+We now prove necessity. For deterministic exact identification follow the transcript on the zero array. One must observe all four additional types of grade, as explained below. If a label is untouched one can flip a bit there. Otherwise a smaller budget forces all grades of one axis to split two labels each. The telescoping identity below then permits flipping an entire column or row with no change of transcript.
+
+For the randomized lower bound distinguish the four additional types. If a final restriction lacks any of the three central directions or a full grade, it is independent of $A$ by the projective argument of Lemma~\ref{lem:local}, for any number of row and column grades. All grades of any one of those four types carry the same subspace on encoded inputs. On a branch omitting a type every earlier observation is also independent of $A$. We bound success on such a branch by the largest atom of the input distribution below.
+
+A grade inside a row or column square splits at most two labels. With $n$ odd and fewer than the asserted number of grades, at most $n$ grades remain after obtaining all four types. Some entire label is untouched. For a uniform input, its $n$ entries are independent fair bits conditional on the transcript by Lemma~\ref{lem:local}. Success is at most $2^{-n}$.
+
+Suppose $n$ is even. At most $n+1$ grades remain after obtaining all four types. Call a row or column grade \emph{paired} if it splits two labels. Its interval starts at a second mark and ends at a first mark. If every row grade so far is paired, membership vectors start and end at zero and can change only within a logical pair. Hence $R\one=0$ by telescoping, where $\one$ here denotes the all-ones column of length $n$. Likewise $C\one=0$ when all column grades are paired.
+
+Take independent uniform sets $I,J$ of $r=\lceil\log_2 n\rceil$ exceptional rows and columns. Fill the complement rectangle $I^c\times J^c$ with independent fair bits and leave all other cells zero. With equal probabilities choose one of the following types.
+\begin{itemize}
+\item Give each exceptional row a single independent fair bit repeated across the entire row.
+\item Give each exceptional column a single independent fair bit repeated across the entire column.
+\end{itemize}
+By~\eqref{eq:counts}, until the first unpaired grade on either axis the transcript is independent of the type and all repeated bits, conditional on the exceptional sets and the complement rectangle. In particular the choice of the first such axis is independent of the type.
+
+We bound the success contribution from transcripts missing at least one label. If any missed label is nonexceptional, at least $n-r$ independent fair bits of the complement rectangle are unobserved. This remains true conditional on the exceptional sets and the sampled data. If only exceptional labels are missed, the probability is at most $2r/n$. Indeed order the labels on each axis by first touch, resolving ties deterministically and appending unvisited labels in order. Even if every touched label's exceptional status is revealed, the unvisited labels remain exchangeable since by Lemma~\ref{lem:local} the data depend only on touched rows and columns. The last label of this extended order is exceptional with probability $r/n$ per axis.
+
+Finally fix the exceptional sets, complement rectangle and tester coins before drawing the type. The first unpaired grade, if reached, is the same for both types. Count all inputs of one type as successes, at cost $1/2$ in the original mixture. Choose this type so that for the other type the bits are hidden whenever the opposite axis stays paired. Indeed paired columns hide repeated row bits, and paired rows hide repeated column bits. On a branch obtaining all four required types of grade and touching all labels, the opposite axis \emph{must} stay paired. Otherwise each axis would need at least $n/2+1$ grades. By~\eqref{eq:counts}, all choices of the hidden bits follow the same branch as long as that opposite axis stays paired. Hence the additional probability of success on such branches is at most $2^{-r}$. If no unpaired grade occurs both types are hidden.
+
+Adding the contributions bounds the overall success probability by
+\[
+       \tfrac12+2^{-r}+2r/n+2^{-(n-r)}+2^{-(n-r)^2}.
+\]
+The last term bounds the largest atom when a central or full grade is missing. The sum is below $2/3$ for large $n$. Averaging over coins preserves the bound. The error versions follow from the disjoint balls in Theorem~\ref{thm:iso} and the respective triangle inequalities.
+\end{proof}
+
+
+\section{A fixed ordinary interleaving tolerance}\label{sec:ordinary}
+
+There is a stronger obstruction if the testing tolerance is measured in ordinary interleaving distance. Keep the $66$ by $66$ pattern of Section~\ref{sec:hosts} and the corresponding property $\calP_n$, now for every $n\ge66$.
+
+\begin{theorem}[Exact radius and testing in interleaving distance]\label{thm:ordinary}
+For every binary array $A$ containing $H$,
+\[
+              \dI(M_A,\calP_n)=\tfrac12 .
+\]
+The infimum is attained. For any fixed $0<\varepsilon\le1/2$, accepting $\calP_n$ and rejecting every module at interleaving distance at least $\varepsilon$ from $\calP_n$ costs $\Theta_b(n^2)$ separate local rank queries or $\Theta(n)$ jointly observed grades, also with adaptation and two-sided error. Uniform sampling costs $\Theta(n)$ labels per axis.
+\end{theorem}
+\begin{proof}
+The proof of Theorem~\ref{thm:lower} gives $\bits(N)=A$ whenever $\dI(M_A,N)<1/2$, proving the lower distance bound. For the opposite inequality take $N=M_A[1/2]$. It is $1/2$-interleaved with $M_A$ by the structure maps through one and the identity in the other direction. In $N$, the primary row grade for $i$ sees both marks of the pair. The suffix grade sees the same two marks and all later row marks. Indeed the first suffix mark has second coordinate one below that of the primary mark. The displacement by $1/2$ in the definition of the grade and the further shift by $1/2$ exactly close that gap. Both grades remain inside the row square. Thus $\tau X_i^0\subseteq(X_i^+)'$ in the notation of~\eqref{eq:z}--\eqref{eq:b}, so every bit vanishes. The zero array is $H$-free.
+
+For the query lower bound, compare the all-zero array with an array in which one uniformly chosen block of a fixed $\lfloor n/66\rfloor$ by $\lfloor n/66\rfloor$ array of disjoint $66$ by $66$ blocks is replaced by $H$. Both distributions are encoded. Fix the coins and follow the zero transcript. The two transcripts agree until a determining rectangle from Lemma~\ref{lem:local} meets the chosen block. With $q$ separate local queries their union uses at most $4b^2q$ cells. With $q$ joint grades there are at most $4q^2$ cells in the final rectangle. Divide each bound by the number of blocks to bound the distinguishing advantage. This also gives the uniform lower bound by converting labels to grades. Reading the entire decoded array gives the matching deterministic upper bounds even on arbitrary unencoded modules.
+\end{proof}
+
+The grid diameter and the maximum dimension grow with $n$ here. On encoded inputs and at a fixed positive tolerance in $D_n$, qualitative removal~\cite[Theorem 1.8]{ABEF} gives an order-independent sample bound by Theorem~\ref{thm:lower}. For the ordinary interleaving tolerance above even one isolated copy suffices for rejection.
+
+
+\section{Scope}
+
+Subspace configurations are classical in multidimensional persistence~\cite{CZ}. The use of ranks of linear pencils has precedents in orbit separation~\cite[Theorem 1.1]{DKMV}. The companion study~\cite{Orbit} compares tensor orders for a different subspace family under expanded-dimension cost. The present examples control which labels a local observation can address, including observations on unscheduled grades. The integrated estimate against arbitrary competitors uses the survival quotient in~\eqref{eq:b}. Removing that quotient invalidates the estimate as shown in Example~\ref{ex:quotient}.
+
+The count of grades treats a whole restricted diagram as observable. Even the deterministic reconstruction in Theorem~\ref{thm:recover} may require many subsequent linear calculations. None of the sample upper bounds is an assertion of optimal running time. The adaptive complexity of testing against \emph{all} far arrays remains unresolved here.
+
+The published Lean source for~\cite{OAI} records a counterexample sequence and its nonpolynomial consequence, together with intermediate repair and leaf results. We use its written host and check the needed variants above. No Lean verification is claimed for these transfers or for the new sampling assertions.
+
+\begin{thebibliography}{99}
+\bibitem{ABE} N.~Alon and O.~Ben-Eliezer.
+\href{https://arxiv.org/abs/1609.04235v3}{Efficient removal lemmas for matrices}.
+Version 3, Theorem 1.2 and Problem 1.4.
+\bibitem{ABEF} N.~Alon, O.~Ben-Eliezer and E.~Fischer.
+\href{https://arxiv.org/abs/1704.02367v1}{Testing hereditary properties of ordered graphs and matrices}.
+Full version, Theorem 1.8.
+\bibitem{CZ} G.~Carlsson and A.~Zomorodian.
+\href{https://doi.org/10.1007/s00454-009-9176-0}{The theory of multidimensional persistence}.
+Discrete and Computational Geometry 42 (2009), 71--93.
+\bibitem{DKMV} H.~Derksen, I.~Klep, V.~Makam and J.~Vol\v{c}i\v{c}.
+\href{https://arxiv.org/abs/2109.09418v2}{Ranks of linear matrix pencils separate simultaneous similarity orbits}.
+Version 2.
+\bibitem{GS} L.~Gishboliner and A.~Shapira.
+\href{https://arxiv.org/abs/2508.16878v1}{Polynomial property testing}.
+Version 1, Conjecture 4.5.
+\bibitem{KM} W.~Kim and F.~M\'emoli.
+\href{https://arxiv.org/abs/1810.11517v6}{Generalized persistence diagrams for persistence modules over posets}.
+Version 6, Definitions 3.2 and 3.5.
+\bibitem{Lesnick} M.~Lesnick.
+\href{https://arxiv.org/abs/1106.5305}{The theory of the interleaving distance on multidimensional persistence modules}.
+\bibitem{OM} A.~A.~Olave and E.~Munch.
+\href{https://arxiv.org/abs/2601.09034v1}{Bounding the interleaving distance on concrete categories using a loss function}.
+Version 1.
+\bibitem{OAI} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Polynomial-removal-fails-for-ordered-binary-matrices-September-25-2026/paper.pdf}{Polynomial removal fails for ordered binary matrices}.
+Manuscript of 25 September 2026, Sections 2--5.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Combinatorics/MatrixRemoval/Main.lean}{Lean source at the same revision}.
+\bibitem{R2} Persistent Tensor Geometry II.
+\emph{Integrated return errors in multiparameter persistence}.
+Internal research draft, Section 2.
+\bibitem{Orbit} Persistent Tensor Geometry III.
+\emph{How tensor order changes the cost of reconstructing a persistence module}.
+Companion research draft, Section 1.
+\bibitem{Shea} R.~Shea.
+\href{https://github.com/shea256/ordered-binary-matrix-removal/blob/527bffa3e3798594738efe3dc1afc22a8ef2ce32/manuscript.md}{A $3\times3$ ordered binary matrix removal obstruction}.
+Manuscript of 12 October 2026, Sections 5--8.
+\bibitem{TT} Z.~Tan and T.~Teske.
+\href{https://arxiv.org/abs/2611.01346v1}{Metric Testing: A Characterization of One-Sided Testability}.
+Version 1, Lemma 3.2.
+\bibitem{Wang} Zinan Wang.
+\href{https://arxiv.org/abs/2610.15370v1}{A four-by-four obstruction to polynomial removal for ordered binary matrices}.
+Version 1, Theorem 1.1.
+\bibitem{WangCorner} Ziqian Wang.
+\href{https://hexagonmath.org/pdf/2612.00090v2}{Polynomial removal for the ordered binary corner}.
+Revision of 3 December 2026, Corollary 2.
+\end{thebibliography}
+
+\end{document}
+

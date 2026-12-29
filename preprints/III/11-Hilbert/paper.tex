@@ -1,0 +1,466 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={A computable Hilbert embedding of multiparameter persistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad STABLE RECONSTRUCTION \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries A computable Hilbert embedding\\of multiparameter persistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\di}{d_{\mathrm I}}
+\newcommand{\dist}{\mathsf D}
+\newcommand{\nD}{\overline{\mathsf D}}
+\newcommand{\mass}{\mathsf m}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\kk}{\mathcal K}
+\newcommand{\bad}{\mathbf 1}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\lat}{\Lambda}
+\newcommand{\Hc}{\mathcal H}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diff}{\,\mathrm d}
+\newcommand{\kl}{K}
+\begin{abstract}
+We compare two persistence modules by testing isomorphism after erosion and restriction to randomly translated lattices. The integrated disagreement is a metric of negative type. Its square root is an isometric Hilbert distance. On bounded-support finite-grid modules in $d$ parameters the metric lies between $c_d d_{\mathrm I}^{d+1}$ and the sum of the integrated dimensions times $d_{\mathrm I}$. Neither estimate uses a bound on the number of critical grades or on the fibre dimensions. A dyadic choice makes the metric exactly computable in polynomial bit time on explicit rational grids over a fixed finite field with $d$ fixed. A second application improves an inverse estimate for direct-sum stabilization. The unnormalized cost needs no rank bound at all. For the normalized cost a block-rank argument loses only one factor of the maximum fibre dimension. We give examples, discuss completeness and distinguish the use of a whole sampled diagram from the use of its ranks alone.
+\end{abstract}
+
+\section{Statement and model}
+
+Let $k$ be a field and $d\ge1$. A module $X$ is a functor from the product order on $\R^d$ to finite-dimensional $k$-vector spaces. Throughout Sections 1--5 we assume bounded support and a finite rectangular grid with left-closed, right-open cells on which $X$ is constant up to coherent isomorphism. We work on isomorphism classes. Write $p+a$ for $p+a\one$ and use the usual diagonal interleaving distance $\di$~\cite{Lesnick}. Write
+\[
+       \mass(X)=\int_{\R^d}\dim X(p)\diff p,\qquad
+       E_t X(p)=\im X[p-t,p+t],\qquad
+       r_X(p,t)=\dim E_t X(p),\quad t\ge0 .
+\]
+In the image diagram both endpoints are transported. The ranks decrease weakly in $t$ since a longer arrow factors through a shorter one.
+
+\begin{theorem}\label{thm:front}
+There is an explicit Hilbert feature map $\Phi$ for which
+\[
+     H(X,Y)=\|\Phi(X)-\Phi(Y)\|^2
+\]
+is a metric. It satisfies, for all modules in the stated class,
+\begin{equation}\label{eq:front}
+    c_d\,\di(X,Y)^{d+1}\le H(X,Y)
+                \le \big(\mass(X)+\mass(Y)\big)\di(X,Y),
+       \qquad c_d=\frac{d^d}{(d+1)(2d+2)^{d+1}}.
+\end{equation}
+The metric is translation invariant under direct sum, unchanged by simultaneous positive integer replication and unchanged under every field extension. For fixed $d$ over a fixed finite field, $H$ is exactly computable in deterministic polynomial bit time from explicit finite grids with rational cut coordinates. In particular the Hilbert inner product of any two feature vectors is exactly computable.
+\end{theorem}
+
+The exponent $d+1$ for the squared distance cannot be decreased near zero for this construction. In fact it cannot be decreased in a uniform inverse bound for any comparison with the upper estimate in~\eqref{eq:front} on a class containing all sufficiently small single cubes and zero. The upper estimate is meaningful on sets of bounded \emph{integrated} dimension. It is not a uniform upper bound for all finite modules with unbounded mass. This is consistent with the coarse nonembedding result for bottleneck distance on unrestricted persistence diagrams~\cite{BW}.
+
+\section{The sampling construction}
+
+A schedule $s(t)>0$ specifies the spacing of a lattice at erosion time $t>0$. For now take it to be piecewise constant or piecewise affine, with countably many pieces, each bounded away from zero on compact subintervals of its interior. Write
+\[
+       Z_t=[0,s(t))^d,\qquad
+       G_X(t,z)(u)=E_t X\big(z+s(t)u\big),\quad u\in\Z^d,\quad z\in Z_t.
+\]
+Retain \emph{all} arrows on the sampled lattice. Isomorphisms must keep the lattice indices fixed. Each diagram has finite support. Define
+\begin{equation}\label{eq:Hs}
+ H_s(X,Y)=\int_0^\infty\int_{Z_t}
+     \bad\{G_X(t,z)\not\simeq G_Y(t,z)\}\diff z\diff t.
+\end{equation}
+There is deliberately no division by $s(t)^d$. Equivalently one can use uniform random phases at fixed $t$ with integration weight $s(t)^d$. The default choice for $H$ is
+\begin{equation}\label{eq:step}
+          s(t)=2d\,2^j\qquad (2^j\le t<2^{j+1},\quad j\in\Z).
+\end{equation}
+
+\begin{lemma}\label{lem:hilbert}
+Each $H_s$ is a finite pseudometric whose square root is a Hilbert distance. For any module $Z$ and positive integer $b$,
+\begin{align*}
+          H_s(X\oplus Z,Y\oplus Z)&=H_s(X,Y),\\
+          H_s(X^{\oplus b},Y^{\oplus b})&=H_s(X,Y).
+\end{align*}
+An arbitrary scalar extension preserves $H_s$.
+\end{lemma}
+\begin{proof}
+Index an orthonormal basis by the possible isomorphism classes of finite-support diagrams on $\Z^d$. Use a common set of representatives, for instance by taking coordinate spaces at each vertex. Write $e_{[U]}$ for a basis vector and set
+\[
+       \Phi_s(X)(t,z)=\frac{e_{[G_X(t,z)]}-e_{[0]}}{\sqrt2}.
+\]
+For a fixed $X$ there are only countably many possible sampled classes. On compact pieces with $s$ bounded below the lattice points that could be nonzero lie in a fixed finite rectangle. The cuts at either endpoint then determine the diagram by finitely many measurable comparisons. Exhaust the domain by such pieces. The map is strongly measurable even if the full Hilbert space is nonseparable. Its squared norm is bounded pointwise by $\sum_{u}r_X(z+s(t)u,t)$. Integrating first in the phase gives the useful identity
+\begin{equation}\label{eq:unfold}
+ \int_{Z_t}\sum_{u\in\Z^d} f(z+s(t)u)\diff z
+                   =\int_{\R^d}f(p)\diff p
+\end{equation}
+for every nonnegative measurable $f$. The integral of our majorant over all times is
+\[
+                     \EE(X)=\int_0^\infty \mass(E_tX)\diff t<\infty
+\]
+by bounded support. Thus $\Phi_s(X)$ belongs to the corresponding $L^2$ space. The squared pointwise distance is exactly the indicator in~\eqref{eq:Hs}. That indicator satisfies the triangle inequality, proving the pseudometric assertion as well.
+
+Restricted image diagrams commute with finite direct sums. Place the supports of all sampled inputs inside one finite rectangle. Krull--Schmidt there gives cancellation and reflection of equality after replication. An isomorphism on the rectangle extends by zero. Scalar extension preserves and reflects isomorphism on the same rectangle. Indeed if the finite system for an isomorphism and its inverse has a solution over an extension, a maximal ideal in its nonzero coordinate algebra gives a solution over a finite extension. Restriction of scalars then yields an isomorphism of equal positive multiples. Apply cancellation of multiplicities. This argument is at each sample and needs no measurable selection of isomorphisms.
+\end{proof}
+\section{Stability and the inverse inequality}
+
+\begin{lemma}[Cost of disagreement]\label{lem:cost}
+If $X,Y$ admit an $h$-interleaving, then for every $s$
+\begin{align}
+ H_s(X,Y)&\le \int_0^h \big(\mass(E_tX)+\mass(E_tY)\big)\diff t
+                       \label{eq:upper}\\
+          &\le h\big(\mass(X)+\mass(Y)\big).\nonumber
+\end{align}
+\end{lemma}
+\begin{proof}
+For each $p,t$ the two numbers
+\[
+      r_X(p,t)-r_Y(p,t+h),\qquad
+      r_Y(p,t)-r_X(p,t+h)
+\]
+are nonnegative. For example the longer arrow of $Y$ factors as a comparison to $X(p-t)$ followed by its arrow to $X(p+t)$ and the comparison out of that space. If both differences vanish, monotonicity forces all four ranks to be equal. In that case the comparison $X(p+t)\to Y(p+t+h)$ maps $E_tX(p)$ isomorphically onto $E_{t+h}Y(p)$, by containment and equal dimensions. The structure map $Y(p+t)\to Y(p+t+h)$ likewise identifies $E_tY(p)$ with $E_{t+h}Y(p)$. The identifications are natural wherever the equalities hold.
+
+In particular if both differences vanish on the entire sampled lattice, one has a single isomorphism on it. Otherwise the sum of the differences there is at least one. This proves the pointwise bound, with $p=z+s(t)u$ inside the sum and the two inputs counted with multiplicity,
+\[
+  \bad\{G_X\not\simeq G_Y\}
+     \le\sum_u\sum_{W\in\{X,Y\}}
+                     \big(r_W(p,t)-r_W(p,t+h)\big).
+\]
+Using~\eqref{eq:unfold} at the \emph{same} lattice spacing on both sides of each rank drop, then integrating in $t$, gives~\eqref{eq:upper} by telescoping. This argument does not compare the labels of different lattices.
+\end{proof}
+
+\begin{lemma}[One sample with all its maps]\label{lem:round}
+If $G_X(t,z)\simeq G_Y(t,z)$, then $\di(X,Y)\le 2t+s(t)$.
+\end{lemma}
+\begin{proof}
+Write $b=s(t)$ and $D=2t+b$. Round $p+t$ upwards in each coordinate to the next point $a(p)$ of $z+b\Z^d$, allowing equality. Then $a(p)$ is order preserving and
+\[
+        p\le a(p)-t\le a(p)+t\le p+D.
+\]
+Use the arrow from $X(p)$ into $E_tX(a(p))$, apply the given isomorphism, then go from $E_tY(a(p))$ into $Y(p+D)$. This is natural by monotonicity of the rounding. Reverse using the inverse isomorphism. The successive windows for $p$ and $p+D$ are ordered, and the first ends no later than the second begins. The intervening passage through $Y(p+D)$ is precisely the image-diagram arrow between those windows. Naturality cancels the chosen isomorphisms and yields the full return of $X$. The other return is identical with the roles exchanged.
+\end{proof}
+
+Writing $\delta=\di(X,Y)$, Lemma~\ref{lem:round} gives for every schedule
+\begin{equation}\label{eq:lb}
+                 H_s(X,Y)\ \ge\
+                    \int_{2t+s(t)<\delta} s(t)^d\diff t.
+\end{equation}
+For~\eqref{eq:step} one has $d\cdot t\le s(t)\le2d\cdot t$. Integrate $(d t)^d$ from zero to $\delta/(2d+2)$ to obtain~\eqref{eq:front}. Interleaving distance separates the finite-grid classes. For example if the least positive separation of the combined cuts on any axis is $\gamma$, an interleaving of delay $h<\gamma/2$ induces a natural isomorphism at all lower corners by the two returns. Flooring extends it to the modules. This proves all geometric claims of Theorem~\ref{thm:front}.
+
+\begin{example}[Small cubes and short translations]
+For the indicator of a half-open cube of side $2a$, distance to zero is $a$ and mass is $(2a)^d$. The upper bound on the squared distance is then $2^d a^{d+1}$, proving the claimed obstruction to improving the inverse exponent. In the other direction translate $[0,1)^d$ by $\epsilon\one$ for $0<\epsilon<1/4$. The ordinary distance is $\epsilon$ by the lower corner test and the translation maps. Choose a fixed dyadic shell $[2^j,2^{j+1})$ so small that $s(t)<1-2t$ throughout that shell. If $\epsilon<s(t)$ then a set of phases of measure $\epsilon s(t)^{d-1}$ sees a lattice point on the first coordinate in $[t,t+\epsilon)$ and in every other coordinate inside $[t,1-t)$. It is active only in the first eroded cube. Consequently $H$ is bounded below by a positive constant times $\epsilon$ on this example. Thus the exponent $1/2$ in the forward estimate for the Hilbert norm is sharp for this particular feature map.
+\end{example}
+
+\section{A finite algorithm with no dependence on the aspect ratio in unary}
+
+Assume a fixed number of parameters, explicitly listed rational cuts and arrow matrices over a fixed finite field. Add zero boundary cells as needed. The numbers of grid cells and of comparable pairs are polynomial in the input length. Let $R>0$ be a rational upper bound on all support side lengths, large enough that $E_R$ is zero on both inputs. For identically zero inputs there is nothing to do.
+
+\begin{proposition}\label{prop:algorithm}
+For the schedule~\eqref{eq:step} the value $H(X,Y)$ is rational and can be computed exactly in polynomial bit time. Exact inner products follow by polarization with $\Phi(0)=0$.
+\end{proposition}
+\begin{proof}
+First test isomorphism on the common input grid. For unequal modules with combined spacing $\gamma>0$, we have $\delta\ge\gamma/2$. Choose integers $j_-,j_+$ with
+\[
+             2^{j_-}\le \frac{\gamma}{2(2d+2)},\qquad
+             2^{j_+}\ge R ,
+\]
+by rounding the two base-two logarithms outwards. Only polynomially many dyadic shells occur between them since cut coordinates are given in binary. For $t<2^{j_-}$ every sample disagrees by Lemma~\ref{lem:round}. The exact contribution at this end is
+\[
+      (2d)^d\sum_{j<j_-}2^{j(d+1)}
+         =\frac{(2d)^d\,2^{j_-(d+1)}}{2^{d+1}-1}.
+\]
+Above $2^{j_+}$ both diagrams vanish.
+
+Fix a remaining shell $a\le t<2a$ with $b=2da$. In $(z,t)\in[0,b)^d\times[a,2a)$ draw the hyperplanes
+\[
+                 z_i+b u_i\pm t=\xi
+\]
+for each cut $\xi$ of either module on axis $i$ and only those integers $u_i$ for which this is possible in the closed box. For each cut and sign there are at most three such integers because the possible variation of $z_i\pm t$ has length $b+a\le 3b/2$. Their bit lengths are polynomial even when their magnitudes are large. In every full-dimensional chamber the cut indices of all endpoints on the entire lattice are constant. This suffices for the whole image diagrams, including their maps. The walls have measure zero.
+
+One does not enumerate the lattice between widely separated walls. At a rational interior point of the chamber, partition the integers on each axis by the combined endpoint indices for both modules. These indices increase weakly and have only linearly many distinct runs. The boundaries can be computed by ceilings of rational numbers. Select one representative in each nonempty run, including the two tails. On the product grid of representatives the image diagrams determine the full sampled diagrams by pullback along the run maps. The reason is that all endpoint indices and all structure arrows in the chosen coordinates agree under this pullback. In particular isomorphism on the compressed grid is equivalent to isomorphism on the full lattice, in both directions.
+
+Test the resulting diagrams by the module-isomorphism algorithm of~\cite{BL}, or by the doubled image test of~\cite{Radical}. In the latter construction copy sources and targets of every sampled arrow, with that arrow between them, and add the long arrows from each source to every later target. Pad the sources and targets by zero to common dimensions before comparing. Kernels and cokernels split as vertex simples. The remaining doubled diagrams have identity diagonal arrows and reflect exactly the sought isomorphism.
+
+In fixed dimension, the arrangement of $N$ hyperplanes has $O_d((N+1)^{d+1})$ chambers. One elementary implementation successively clips convex polyhedra in the bounded box. Enumerate intersections of at most $d+1$ walls for their vertices and retain full-dimensional pieces. The average of the vertices is an interior rational point. Triangulating by flags of faces gives rational volumes by determinants of fixed size. In fixed dimension the face and flag counts are polynomial, and intersections, face averages and volumes have polynomial bit lengths by determinant bounds. Adding polynomially many rational volumes still has polynomial bit cost. Summing the volumes of precisely the disagreeing chambers proves the assertion.
+\end{proof}
+
+Precomputed distance to zero and pairwise evaluations give
+\[
+      \langle\Phi(X),\Phi(Y)\rangle
+          =\tfrac12\big(H(X,0)+H(Y,0)-H(X,Y)\big).
+\]
+This is an implicit kernel computation. It prints neither a list of all possible modules nor an orthonormal basis of the target space.
+\subsection{The continuous schedule can require exponentially many output bits}
+
+The use of dyadic shells is substantive. Replace the default rule by $s(t)=2t$ in one dimension. Even the two bars $X=[0,1)$ and $Y=[D,D+1)$, with $D\ge2$ integral, give
+\begin{equation}\label{eq:denominator}
+ H_s(X,Y)=\frac3{16}-\frac1{16(2D+1)}
+          -\frac12\sum_{k=D+1}^{2D-1}\frac{(k-D)^2}{k(k^2-1)}.
+\end{equation}
+Every prime $D+1<p<2D-1$ divides the reduced denominator. Hence the usual reduced rational representation requires $\Omega(D)$ bits by the prime number theorem, on inputs of length $O(\log D)$.
+
+To see the formula, use $u=2t$, $w=1-u$ and $dt=du/2$. At least one eroded bar being sampled is necessary and sufficient for disagreement, by disjoint supports and fixed lattice labels. For $u\le1/2$ the phase length is $u$. Above $1/2$ it is $2w$ minus the overlap of two arcs of length $w$ on a circle of circumference $u$. The total before the subtractions is $3/16$. On $D/(k+1)<u<D/k$ for $D\le k<2D$, the overlap is
+\[
+          (1-D+(k-1)u)_+ +(1+D-(k+2)u)_+ .
+\]
+The two triangles have heights $1-D/k$ and $1-D/(k+1)$ with slope magnitudes $k-1$ and $k+2$. Sum their areas, combining adjacent terms and keeping the final endpoint at $2D$. This gives~\eqref{eq:denominator}. In the decomposition
+\[
+      \frac{(k-D)^2}{k(k^2-1)}
+       =-\frac{D^2}{k}+\frac{(D-1)^2}{2(k-1)}
+                        +\frac{(D+1)^2}{2(k+1)}
+\]
+the three contributions whose denominator is $p$ give $1/p$ in total. All other terms are integral at $p$, including the extra endpoint term. This proves the denominator assertion. It excludes neither fast approximation nor symbolic representations.
+
+\section{Stabilization by common summands}
+
+To state the next estimates without assuming the whole theory of~\cite{Cost}, define
+\begin{align*}
+ \kk_h(X,Y)&=\inf\{\mass(Z):X\oplus Z,\ Y\oplus Z
+                              \text{ admit an }h\text{-interleaving}\},\\
+ \dist(X,Y)&=\liminf_{h\downarrow0} h\kk_h(X,Y),\\
+ \nD(X,Y)&=\inf_{b\ge1}\frac{\dist(X^{\oplus b},Y^{\oplus b})}{b},
+                                      \qquad b\text{ integral}.
+\end{align*}
+The earlier paper identifies the first lower limit with a limit and the second quantity with a seminorm on the split group. None of those results is needed for the following lower bounds.
+
+\begin{theorem}[Universal inverse estimate]\label{thm:universal}
+For every schedule $s$ and $\delta=\di(X,Y)$ one has
+\[
+                H_s(X,Y)\le \dist(X,Y),\qquad
+                \dist(X,Y)\ge\frac{\delta^{d+1}}{2(d+1)}.
+\]
+Moreover $\dist(X,Y)\le\delta(\mass(X)+\mass(Y))/2$ by the interpolation estimate in~\cite{Cost}. Thus no fibre bound is required in the inverse inequality. The power of $\delta$ is optimal.
+\end{theorem}
+\begin{proof}
+For any admissible $Z$, use cancellation at each sample and the pointwise estimate of Lemma~\ref{lem:cost}. Write $L_W$ for the sum of the nonnegative integers $r_W(p,t)-r_W(p,t+h)$ over that lattice. The disagreement indicator for $X,Y$ is bounded by $L_X+L_Y+2L_Z$. Since the indicator takes values zero and one and the three counts are integers, it is already bounded by $L_X+L_Y+L_Z$. Unfolding the lattice and integrating gives
+\[
+         H_s(X,Y)\le h(\mass(X)+\mass(Y)+\mass(Z)).
+\]
+Take the infimum and then the lower limit. For $0<u<\delta$ choose $s(t)=u-2t$ on $0<t<u/2$, and any positive constant later. The sampling estimate~\eqref{eq:lb} gives
+\[
+                  \dist(X,Y)\ge\int_0^{u/2}(u-2t)^d\diff t
+                       =\frac{u^{d+1}}{2(d+1)} .
+\]
+Let $u$ increase to $\delta$. The small cubes exhibit the exponent using the quoted upper estimate. The choice of schedule for this bound can depend on the distance. The feature map of Theorem~\ref{thm:front} is fixed in advance.
+\end{proof}
+
+Replication leaves an indicator of disagreement unchanged. Consequently dividing the last argument by the number of copies does not prove an inequality for $\nD$. We next quantify how much of a discrepancy must remain after replication. We use the following finite-dimensional input from Forbregd, Nornes and Smal{\o}, in the form of~\cite[Proposition 3.2]{DKMV}. Nonisomorphic representations $U,V$ of a finite poset can be distinguished by $\dim\Hom(P,-)$ for a submodule $P$ of one of the two representations. In particular, the pointwise dimensions of the test can be bounded.
+
+\begin{lemma}[A rank test of controlled multiplicity]\label{lem:rankloss}
+Let $U,V$ be nonisomorphic diagrams on a product of $d$ finite chains, both of pointwise dimension at most $r$. There is a nonnegative integer observation $R$ on diagrams on that grid which is additive, separates $U,V$ and satisfies
+\begin{equation}\label{eq:loss}
+         0\le R(B)-R(A)
+               \le (d+1)r\sum_v\big(\dim B(v)-\dim A(v)\big)
+\end{equation}
+whenever $A$ is isomorphic to a subquotient of $B$.
+\end{lemma}
+\begin{proof}
+If any dimensions differ, use that dimension. Otherwise choose $P$ by the cited result. For variable $B$ take the rank of the map
+\[
+    \bigoplus_v\Hom_k(P(v),B(v))
+       \longrightarrow \bigoplus_{a:v\lessdot w}\Hom_k(P(v),B(w)),
+       \quad (\phi_v)_v\longmapsto (B(a)\phi_v-\phi_wP(a))_a .
+\]
+The kernel is $\Hom(P,B)$. Source dimensions agree for $U,V$, so the ranks differ. This is a natural map of two exact functors to vector spaces. On passing from a diagram to a subdiagram the rank can only decrease, by at most the loss of source dimension. On passing to a quotient the decrease is at most the loss of target dimension. Each vertex occurs with multiplicity at most $r$ in the source and at most $dr$ in the target, since there are at most $d$ immediate predecessors. This proves~\eqref{eq:loss}. In fact the coefficient can be replaced by $dr$, because the dimension losses on the two steps add to the total loss.
+\end{proof}
+
+\begin{theorem}[The normalized cost]\label{thm:normalized}
+If both fibre dimensions are bounded by $r\ge1$, then
+\begin{equation}\label{eq:better}
+           H_s(X,Y)\le dr\,\nD(X,Y),\qquad
+           \nD(X,Y)\ge\frac{\delta^{d+1}}{2d(d+1)r}.
+\end{equation}
+In the first inequality the integration may be restricted to any measurable set of times and phases at which the \emph{sampled} fibre dimensions are bounded by $r$. No global rank bound is then needed.
+\end{theorem}
+\begin{proof}
+Fix $b\ge1$ and a common summand $Z$ giving an $h$-interleaving after $b$ repetitions. At a fixed $t,z$ write $X_0$ and $X_1$ for the samples of $E_t X$ and $E_{t+h}X$ on the \emph{same} lattice of spacing $s(t)$. Use analogous notation for $Y,Z$. Work on a finite rectangular index set containing all these supports. We have subquotient relations
+\[
+   X_1^{\oplus b}\oplus Z_1\ \preceq\ Y_0^{\oplus b}\oplus Z_0,
+          \qquad
+   Y_1^{\oplus b}\oplus Z_1\ \preceq\ X_0^{\oplus b}\oplus Z_0 .
+\]
+Indeed the longer structure arrow of one augmented module factors naturally through the shorter arrow of the other. The image of a composite through an arrow is a quotient of a subobject of its image diagram. In the same way $W_1\preceq W_0$ for $W=X,Y,Z$.
+
+At a disagreeing sample choose the rank $R$ of Lemma~\ref{lem:rankloss} so that, after a possible exchange, $R(X_0)\ge R(Y_0)+1$. The first subquotient inequality gives
+\[
+   b\le b\big(R(X_0)-R(X_1)\big)+R(Z_0)-R(Z_1).
+\]
+This step uses the integer difference \emph{before} replication. Apply the improved coefficient $dr$ of Lemma~\ref{lem:rankloss}. Adding the dimension drop on the other side permits either orientation. With
+\[
+        L_W(t,z)=\sum_{u\in\Z^d}
+              \big(r_W(z+s(t)u,t)-r_W(z+s(t)u,t+h)\big),
+\]
+we obtain throughout the indicated integration set
+\[
+       b\,\bad\{X_0\not\simeq Y_0\}
+                \le dr\big(b L_X+b L_Y+L_Z\big).
+\]
+No measurable choice of $P$ or $R$ is required. The right side is nonnegative and independent of these choices. Integrating over the specified set and using~\eqref{eq:unfold} over the whole domain on the right bounds the integral of each $L_W$ by $h\mass(W)$. Take the infimum over $Z$, then the lower limit in $h$, divide by $b$ and take the infimum in $b$. Finally use the schedule from Theorem~\ref{thm:universal} to obtain the lower bound.
+\end{proof}
+\begin{corollary}[Mass or energy alone]\label{cor:energy}
+For $\delta>0$ put $m=\max(\mass(X),\mass(Y))$ and $L=\max(\EE(X),\EE(Y))$. Then
+\begin{align*}
+              \nD(X,Y)&\ge
+              \frac{\delta^{2d+1}}{2d(d+1) 2^{2d+1} m},\\
+              \nD(X,Y)&\ge
+              \frac{\delta^{2d+2}}{2d(d+1)^2 2^{2d+3} L}.
+\end{align*}
+\end{corollary}
+\begin{proof}
+If $r_W(p,t)=a$, the dimension on the whole cube of side $2t$ about $p$ is at least $a$. At each radius $v\in[0,t]$ the centred rank is at least $a$ on the cube of side $2(t-v)$. Thus
+\[
+              (2t)^d a\le\mass(W),\qquad
+              2^d t^{d+1} a/(d+1)\le\EE(W).
+\]
+Take $\delta/2<u<\delta$ and the schedule in Theorem~\ref{thm:universal}. On the interval $[\delta/4,u/2)$ one may use the respective fibre bounds
+\[
+               r\le 2^d m/\delta^d,\qquad
+               r\le (d+1)2^{d+2}L/\delta^{d+1}.
+\]
+All phases on that interval disagree. Their volume tends to $\delta^{d+1}/(2^{d+2}(d+1))$ as $u\uparrow\delta$. Apply the localized inequality of Theorem~\ref{thm:normalized}.
+\end{proof}
+
+These estimates improve the exponent $(d+1)(d+3)$ in the energy argument of~\cite{Cost} to $2d+2$. They do not establish the optimal exponents for the normalized metric. A direct improvement is available when a positive measurable function $r(t,z)$ bounds the required test dimension on each disagreeing sample. Divide by this bound before integration to obtain
+\[
+   \int_0^\infty\int_{Z_t}
+       \frac{\bad\{G_X(t,z)\not\simeq G_Y(t,z)\}}{d\cdot r(t,z)}
+                          \diff z\diff t\le \nD(X,Y).
+\]
+Using $r(t,z)=m/(2t)^d$ or $(d+1)L/(2^d t^{d+1})$ and the schedule $u-2t$ for $t<u/2$ yields respectively
+\[
+ \nD(X,Y)\ge\frac{\mathrm B(d+1,d+1)}{2dm}\delta^{2d+1},
+ \qquad
+ \nD(X,Y)\ge\frac{\mathrm B(d+2,d+1)}{4d(d+1)L}\delta^{2d+2},
+\]
+where $\mathrm B$ is the beta integral. A summand-wise version and further estimates are considered in the companion studies of normalization. The common-summand argument for $\dist$ does not presume homogeneity of that metric.
+
+\section{An extension and a limitation}
+
+Let $\widehat{\mathcal B}$ be the interleaving completion of the finite-grid classes. A point $x\in\widehat{\mathcal B}$ can be given by a Cauchy sequence $(X_i)$. For $a>0$ the quantities $\mass(E_aX_i)$ are uniformly bounded in $i$. Indeed any sufficiently late $X_i$ has an interleaving of delay less than $a$ with one fixed member, and the rank factorization from Lemma~\ref{lem:cost} applies. The resulting bound may depend on $a$.
+
+\begin{theorem}[The topology of the feature image]\label{thm:completion}
+The map $\Phi$ for the dyadic schedule extends uniquely to $\widehat{\mathcal B}$, continuously in the interleaving distance. It is a homeomorphism onto a closed subset of Hilbert space. No uniform bound on mass or energy is imposed for this assertion. On the completion the lower bound in~\eqref{eq:front} is unchanged.
+\end{theorem}
+\begin{proof}
+For any $a>0$ drop all samples with $t<a$. The remaining squared distance is at most
+\begin{equation}\label{eq:tail}
+       \int_a^{a+h}\big(\mass(E_tX)+\mass(E_tY)\big)\diff t
+       \le h\big(\mass(E_aX)+\mass(E_aY)\big)
+\end{equation}
+for any $h$-interleaving, by the same telescoping argument. The discarded part is at most $\int_0^a(2d\cdot t)^d\diff t=(2d)^d a^{d+1}/(d+1)$, independently of the inputs. On a Cauchy sequence first choose $a$ so that this last term is small. Then let $h$ decrease using the bound at the fixed $a$. The feature sequence is Cauchy. Interlacing equivalent sequences shows independence of the chosen approximation.
+
+The resulting map is continuous on the completion. For example, for $x_i\to x$ choose a finite-grid approximation $Y_i$ to $x_i$ within $1/i$ both in interleaving distance and in feature norm, using the definition of the extension. Then $Y_i\to x$ and the feature sequence converges to $\Phi(x)$. The lower bound passes to limits, proving injectivity and uniform continuity of the inverse on the image. If a sequence of features converges in Hilbert space, the lower bound forces its preimages to be Cauchy. Their limit maps to the asserted limit. This proves closedness.
+\end{proof}
+
+The conclusion concerns the metric completion of the stated class. It does not rely on an identification with all pointwise finite-dimensional modules or all q-tame modules. Compare the ambient completeness results of Bauer, Gusel and Scoccola~\cite{BGS}. On a fixed compact support, continuity of the forward map at each input need not be uniform over the whole class.
+
+\begin{proposition}\label{prop:nonuniform}
+The dyadic feature has no uniform forward modulus even for modules supported on $[0,1)^d$.
+\end{proposition}
+\begin{proof}
+Take $X_n$ to be a sum of $n$ cube indicators $[0,r_i)^d$, where $r_i=3/4+i/(8n)$ for $1\le i\le n$. Let $Y_n$ use the same cubes with all side lengths increased by $\epsilon=1/(16n)$. Then $\di(X_n,Y_n)\le\epsilon$ by the individual comparisons.
+
+Choose a fixed shell with $2^{j+1}<1/16$ and $b=2d\,2^j<1/16$. For each fixed $t$ in the shell select $p_1$ in the disjoint union of the intervals $[r_i-t,r_i+\epsilon-t)$, of total length $1/16$. In the other coordinates choose any point of the translated lattice in $[1/4,1/2]$, possible for every phase. The covered phase measure on the first axis is bounded below by
+\[
+                 \frac{1/16}{1+\lceil1/b\rceil},
+\]
+since at most $1+\lceil1/b\rceil$ points in the unit interval have the same phase. At every such sample the eroded dimensions differ, by nesting and the strict upper endpoints. Multiplying by $b^{d-1}$ and the shell length gives a fixed positive lower bound on $H(X_n,Y_n)$.
+\end{proof}
+
+This is one distinction from the topology of convergence in energy. For instance $X_n$ consisting of $n^{d+2}$ copies of a cube of side $1/n$ converges to zero for $\di$ and for $H$, by replication invariance. Its energy equals $n/(2(d+1))$. Cancellation makes transport of a common direct summand harmless. It does not make separate variations of arbitrarily many different critical grades harmless.
+\section{Probability laws and finite samples}
+
+There is a bounded version whose mean vectors distinguish probability laws. We use the dyadic schedule and weight shell $j$ by
+\[
+                   w(t)=\min\{1,2^{-(d+2)j}\}.
+\]
+Let $\Psi=\sqrt w\,\Phi$ pointwise. Its squared norm is at most $\int_0^\infty w(t)s(t)^d\diff t<\infty$, by summing two geometric series. It is continuous by Theorem~\ref{thm:completion}. The bounded kernel is still exactly computable by the same finite algorithm, splitting the two geometric series at $j=0$ where necessary.
+
+\begin{theorem}[A characteristic kernel]\label{thm:characteristic}
+For a countable coefficient field, on the interleaving completion of the finite-grid classes the distance
+\[
+      \mathcal D(\mu,\nu)=
+        \left\|\int \Psi(X)\diff\mu(X)-\int \Psi(X)\diff\nu(X)\right\|
+\]
+on Borel probability measures metrizes weak convergence for the interleaving topology. In particular it distinguishes any two such laws. For empirical measures of finite-grid modules of equal sample size $N$ let
+\[
+ d_*=\min_{\pi\in S_N}\max_i\di(X_i,Y_{\pi(i)}).
+\]
+Then
+\begin{equation}\label{eq:empirical}
+ \frac{c_d}{N^2}\min(1,d_*)^{d+1}
+        \le \mathcal D(\mu,\nu)^2
+        \le d_*\int\mass(X)\diff(\mu+\nu)(X).
+\end{equation}
+For the unweighted feature the same empirical bound holds with $d_*$ in place of $\min(1,d_*)$. No power $N^{-2+\eta}$ with $\eta>0$ and a uniform positive coefficient can replace $N^{-2}$ in the lower estimate.
+\end{theorem}
+\begin{proof}
+The completed interleaving space is separable for countable $k$. Approximate the finite real grids by rational coordinates, keeping strict orders and coincidences on each axis. The original and moved grids have interleaving distance at most the maximum displacement, using the original structure maps between the old and new indices at shifted points. There are countably many rational grids with numerical matrix data. At each sample the finite lattice diagrams likewise range over countably many classes.
+
+Here are the measurability details behind the probabilistic interpretation. For an individual finite-grid input the sample label is measurable in $(t,z)$ by Lemma~\ref{lem:hilbert}. A jointly measurable version suffices for each countable list of laws. Indeed approximate each $X$ by the first member of the countable dense family within $2^{-l}$ of it. These are Borel maps. The corresponding feature vectors converge in the Hilbert norm pointwise in $X$ and are uniformly bounded. For the convex combination with strictly positive coefficients of the given laws, dominated convergence gives convergence in the product $L^2$ space. Take an almost everywhere convergent subsequence. At every fixed sample the possible vectors are uniformly separated by $\sqrt{w(t)}$, hence the corresponding labels are eventually constant almost everywhere. For almost every $X$ this construction gives a representative of the extended feature vector by uniqueness of the $L^2$ limit. Crucially, even where evaluation at a fixed sample is discontinuous in $X$, the limiting label still determines an approximation to $X$ at the same accuracy: the approximating inputs converge to $X$.
+
+In detail, decode a lattice diagram by extending it constantly from the lower lattice corner of each cell. The decoded diagram is at distance at most $t+s(t)$ from the original module. First, $E_tX$ and $X$ are $t$-interleaved by factoring the structure arrows. Second, flooring moves each grade down by at most $s(t)$ in each coordinate. Arrows between the original and rounded grades at that shift give the required comparisons by monotonicity. The same error bound therefore holds for the limiting label by the triangle inequality. Fubini gives a single full-measure set of samples where this holds almost surely under each law in the list.
+
+Write $P_{t,z}$ and $Q_{t,z}$ for the two distributions of the sampled labels, using such versions. Orthogonality gives
+\begin{equation}\label{eq:law}
+   \mathcal D(\mu,\nu)^2
+        =\frac12\int_0^\infty w(t)\int_{Z_t}
+                    \|P_{t,z}-Q_{t,z}\|_{\ell^2}^2\diff z\diff t.
+\end{equation}
+Suppose $\mathcal D(\mu_i,\mu)\to0$. From any subsequence extract a further subsequence with convergence in $\ell^2$ of the label laws for almost every sample. At such a sample, pointwise convergence of probability masses to a probability mass function implies total variation convergence, by retaining a finite set of arbitrarily large limiting mass. For any function bounded by one with Lipschitz constant at most one, compare the two integrals by decoding at this fixed sample. The difference is bounded by $2(t+s(t))$ plus twice the total variation distance. There are good samples with $t$ arbitrarily small. This proves convergence in the bounded Lipschitz metric along the further subsequence and hence weak convergence of the original sequence. The same argument with a constant sequence proves separation. Conversely a bounded continuous Hilbert feature has convergent means in norm under weak convergence, by applying weak convergence of the product laws to its bounded continuous inner product kernel. This proves the equivalence.
+
+For empirical measures, if the two label multisets agree then some permutation pairs equal labels. Lemma~\ref{lem:round} gives $d_*\le2t+s(t)$. Thus below the threshold used in Theorem~\ref{thm:front} the two empirical frequency vectors differ in at least two coordinates by at least $1/N$ in absolute value. Use~\eqref{eq:law}, restricting to $t<\min(1,d_*)/(2d+2)$ where $w=1$. For the upper estimate apply convexity of the squared Hilbert norm to the differences under an optimal permutation and use~\eqref{eq:front}. If $N-1$ entries on each side are zero, and the last entry is a fixed nonzero cube on one side and zero on the other, the squared mean difference is exactly $1/N^2$ times the squared single-input difference.
+\end{proof}
+
+The moment computation here uses the whole sampled isomorphism class. It does not identify arbitrary distributions by first moments of additive rank features. For instance the law assigning equal mass to $0$ and $X\oplus X$ agrees with the point mass at $X$ on the means of all additive integrable scalar statistics. For $X\ne0$ the two laws have positive distance in Theorem~\ref{thm:characteristic}.
+\section{A baseline comparison and provenance}
+
+Fix $n\ge2$ so that two distinct degree-$n$ irreducibles over a prime field are available. Use the four transverse subspaces and the finite CW realization in~\cite{Orbit}. For both bifiltrations every generalized rank agrees. The positive-degree cup products vanish, hence so do the higher cup images, their partition refinements and the analytic ranks of these zero tensors. All pointwise tensor powers of the homology modules of order at least two agree up to isomorphism. Nevertheless the distance in Theorem~\ref{thm:front} is at least $c_2$ on that pair since its interleaving distance is one. The value can be computed exactly with exit coordinate six as in~\cite{Orbit}. Translate the sampled lattice by $-t$ so that the lower endpoints are its sites. Before exit all arrows are inclusions, hence erosion just changes the upper cap to $6-2t$ in these coordinates. Two inequivalent labelled transverse quadruples of the same dimensions disagree exactly when all four arm types occur. A sampled common upper point then forces equivalence, while any three of the labelled subspaces are simultaneously equivalent by a single ambient isomorphism. The product lattice must on each axis meet all four intervals
+\[
+                   [0,1),\quad [1,2),\quad[2,3),\quad[3,6-2t).
+\]
+For the dyadic schedule with $d=2$ this occurs for all phases below $t=1/2$, up to null boundaries, and for none above. Thus $H=16\sum_{j<-1}2^{3j}=2/7$. For $s(t)=4t$ the phase length on each axis is $4t$ up to $t=1/4$, then $3-8t$ up to $3/8$, then zero. Indeed, once the spacing exceeds one the first three intervals require three consecutive lattice points. The final interval is then still sufficiently long. Integration of the squared lengths gives $1/8$. The geometric reason for the separation is that a sufficiently fine sample sees the compatibility of the four images at the same time. A sufficiently large scalar block test can also distinguish a specified pair. The advantage claimed here is the simultaneous quantitative comparison, the computable kernel and the law-level conclusion, not exclusivity of detection.
+
+Earlier work includes Hilbert representations of persistence diagrams and their limitations~\cite{BW}, signature and moment methods for paths of diagrams~\cite{GL}, sequence representations of signed diagrams~\cite{BR}, and the use of discretized modules to test precompactness~\cite{BGS}. We retain the sampled representation with its maps. Assigning orthonormal vectors to discrete classes and integrating is elementary. The substantive estimates rely on the double use of a common lattice at different radii in Lemma~\ref{lem:cost}, the phase integral, dimensional control of repeated comparisons, and run compression in Proposition~\ref{prop:algorithm}. The estimates are independent of the arithmetic tensor price formulas. The mixed tensor test of~\cite{Radical} is one implementation of the sampling predicate, not a required assumption in the existence proof.
+
+\begin{thebibliography}{99}
+\bibitem{BGS} U.~Bauer, C.~Gusel and L.~Scoccola. \href{https://arxiv.org/abs/2603.12049}{A metrically complete and Krull--Schmidt space of multiparameter persistence modules}.
+\bibitem{BL} P.~A.~Brooksbank and E.~M.~Luks. \href{https://ix.cs.uoregon.edu/~luks/ModIso.pdf}{Testing isomorphism of modules}.
+\bibitem{BR} P.~Bubenik and Z.~Ross. \href{https://arxiv.org/abs/2510.10347}{A Schauder basis for multiparameter persistence}.
+\bibitem{BW} P.~Bubenik and A.~Wagner. \href{https://arxiv.org/abs/1905.05604}{Embeddings of persistence diagrams into Hilbert spaces}.
+\bibitem{DKMV} H.~Derksen, I.~Klep, V.~Makam and J.~Vol\v{c}i\v{c}. \href{https://arxiv.org/pdf/2109.09418v2\#page=5}{Ranks of linear matrix pencils separate simultaneous similarity orbits}. Proposition~3.2 after T.~A.~Forbregd, N.~M.~Nornes and S.~O.~Smal{\o}.
+\bibitem{GL} C.~Giusti and D.~Lee. \href{https://arxiv.org/abs/2108.02727}{Signatures, Lipschitz-free spaces, and paths of persistence diagrams}.
+\bibitem{Lesnick} M.~Lesnick. \href{https://arxiv.org/abs/1106.5305}{The theory of the interleaving distance on multidimensional persistence modules}.
+\bibitem{Cost} PTG II. \emph{The cost of stabilization in multiparameter persistence}. Article 32.
+\bibitem{Orbit} PTG III. \emph{How tensor order changes the cost of reconstructing a persistence module}.
+\bibitem{Radical} PTG III. \emph{Comparing persistence modules with a constant number of matrix ranks}.
+\end{thebibliography}
+\end{document}

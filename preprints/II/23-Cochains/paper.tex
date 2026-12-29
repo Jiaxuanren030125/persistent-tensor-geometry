@@ -1,0 +1,984 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Finite tests and exact distances for multiplicative persistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\DeclareMathOperator{\Tot}{Tot}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\Cof}{Cof}
+\DeclareMathOperator{\coim}{coim}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\colim}{colim}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\Ho}{\operatorname{Ho}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\II}{\mathcal{I}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\J}{\mathcal{J}}
+\newcommand{\dg}{\mathsf{DGA}}
+\newcommand{\Top}{\mathsf{Top}}
+\newcommand{\lift}{\mathsf{L}}
+\newcommand{\wh}{\widehat}
+\newcommand{\st}{\mathrm{str}}
+\newcommand{\dH}{d_{\rm HC}}
+\newcommand{\dW}{d_{\rm IHC}}
+\newcommand{\dR}{d_{\rm HI}}
+\newcommand{\dB}{d_{\rm B}}
+\newcommand{\alg}{\mathrm{as}}
+\newcommand{\cov}{\mathsf{C}}
+\newcommand{\dec}{\mathsf{D}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\barc}{\mathsf{B}}
+\newcommand{\sm}{\smallsetminus}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\ttest}{\mathsf{T}}
+\newcommand{\sis}{\simeq}
+\newcommand{\simp}{\mathsf{S}}
+\newcommand{\scat}{\mathsf{C}}
+\newcommand{\bfam}{\mathsf{B}}
+\newcommand{\filt}{\mathrm{F}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad PERSISTENT COCHAINS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Finite tests and exact distances\\for multiplicative persistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\begin{abstract}
+We give a finite list of scalar observations that recovers a diagram of associative differential graded algebras with bounded, simply connected cohomology over any finite field, up to quasi-isomorphism of diagrams. No augmentation is needed. The optimal weights of the tests for objects and for maps depend on the open intervals of the index poset. On real parameter spaces they are bounded by the number of axes and the cohomological range, although no uniform bound on the number of sampled vertices is possible. We give matching lower bounds on each finite poset, using finite spaces and iterated Whitehead products. For diagrams over real parameter spaces we construct three families of ordinary ray barcodes. Supremal bottleneck distance recovers the respective interleaving distance exactly, including the distance defined by strict interleavings after replacing both diagrams. A separate small barcode detects a gap on a pair of real filtrations. We prove strict inequalities between all three homotopy distances on one pair of simply connected filtrations and give a finite reduction for homotopy interleavings on finite product grids.
+\end{abstract}
+
+\section{Questions and results}\label{sec:intro}
+Put $k=\F_q$ and let $I$ be a finite nonempty poset. We use cohomological grading. A diagram means a covariant functor from $I$ to unital associative differential graded $k$-algebras. Morphisms preserve units. Denote the localization at objectwise quasi-isomorphisms by $\HH_I$. In particular, isomorphism in $\HH_I$ retains coherence across the entire diagram. A diagram of spaces on $J$ gives a cochain diagram on $I=J^{\op}$. Reversal of order has no effect on the number $g$ below.
+
+Fix $2\le a\le N$ and $b\ge1$. Our inputs satisfy
+\begin{equation}\label{eq:range}
+ H^0 A_i=k\cdot1,\qquad
+ H^j A_i=0\quad(j\notin\{0,a,a+1,\ldots,N\}),\qquad
+ \dim H^j A_i\le b\quad(j\ge a).
+\end{equation}
+The underlying cochains can be unbounded. For $i<j$ let $\Delta(i,j)$ be the order complex of the open interval. Use reduced cohomology in degree $-1$ of the empty complex, with value $k$. Define
+\begin{equation}\label{eq:g}
+ g=g_k(I)=\max\big(\{0\}\cup
+ \{p\ge1:\widetilde H^{p-2}(\Delta(i,j);k)\ne0
+                    \text{ for some }i<j\}\big).
+\end{equation}
+This familiar invariant is the global dimension of the finite incidence algebra. We will use its explicit formula only. It is at most the height $h$ (number of strict steps in a longest chain). It is one on every nonsingleton finite chain and $h$ on the Boolean $h$-cube.
+
+\begin{theorem}[Sharp finite detection]\label{thm:detect}
+Use the weighted triangular tensor-algebra tests of Definition~\ref{def:test}. Write
+\[
+  r=\max\left\{1,\left\lfloor\frac{N+g-2}{a-1}\right\rfloor\right\},
+  \qquad s=\left\lfloor\frac{N+g-1}{a-1}\right\rfloor.
+\]
+\begin{enumerate}[label={(\roman*)}]
+\item The individual normalized counts~\eqref{eq:count} on a fixed finite list of tests of weight at most $r$ determine the isomorphism class of $A$ in $\HH_I$.
+\item A morphism $A\to B$ in $\HH_I$ is determined by its postcomposition functions on maps from a fixed finite list of tests of weight at most $s$.
+\item For each $I$ both thresholds are optimal, even if lower weights may use arbitrarily many generators of arbitrary degrees. The bounds hold sharply for $b=1$ in the algebraic category. For $b=2$ both lower bounds can be witnessed on cochains of diagrams of finite simply connected spaces.
+\end{enumerate}
+If the inputs admit compatible augmentations, a list with no constant terms in the test differentials suffices, even though the localization and the observations are unital and need not preserve any augmentation.
+\end{theorem}
+
+Theorem~\ref{thm:first} shows that allowing $H^1\ne0$ destroys both uniform bounds even on a point. The test weight bounds total word length after repeated substitution in the differential. Counting only the arity of one operation would be a different observation model. The map statement uses more information than the object statement. For instance, when $a=2$ and $g+N\ge3$, object recovery needs weight $N+g-2$ and distinguishing maps needs weight $N+g-1$.
+
+For real diagrams we compare three conventions. Write $\dH$ for interleavings of diagrams in the vertex homotopy category, $\dW$ for interleavings in the homotopy category of whole diagrams, and $\dR$ for strict interleavings after replacing both diagrams by zigzags of objectwise equivalences. These are the conventions of Lanari and Scoccola~\cite[Section 2.2]{LS}. The same subscripts with superscript $\alg$ refer to associative algebras with quasi-isomorphisms. We give complete definitions in Section~\ref{sec:panels}.
+
+\begin{theorem}[Bottleneck formulas]\label{thm:distance}
+For each of the three algebraic conventions there is a family of ordinary one-bar observations $B_P(X)$ such that
+\[
+       d^\alg(X,Y)=\sup_P\dB\big(B_P(X),B_P(Y)\big).
+\]
+Here $X,Y$ are diagrams on $\R^d$ with finite cohomology in each degree at each point. Each label uses finite templates. Testing its defining feasibility condition at a candidate scale uses finite restrictions and two boundary conditions, or a finite extension problem for strict replacements. No global distance enters the definition. Under~\eqref{eq:range} finitely many counts suffice per test, and on finite rational grids all three distances admit terminating exact algorithms.
+\end{theorem}
+
+In fact Corollary~\ref{cor:global} gives sharp weight bounds for arbitrary real diagrams by replacing $g$ with the number of axes. Theorem~\ref{thm:width} shows that there is no corresponding uniform bound on the number of sampled grades, even on a line. The family of bars can be very large. The construction provides an exact characterization by finite comparisons. It gives no general efficient matching algorithm or reduction in worst-case complexity. Section~\ref{sec:cheap} gives smaller functorial probes with a loss depending on the number of grid cuts.
+
+\begin{theorem}[A gap on spaces]\label{thm:gap}
+There is a real filtration $Z$ of finite simply connected CW complexes with
+\[
+              \dH(Z,*)=1 < \dW(Z,*)=6/5 <\dR(Z,*)=5/4.
+\]
+The first gap has a detector on a single arrow of associative cochains. A pair of finite Euclidean Vietoris--Rips filtrations realizes the same three numbers with the edge threshold convention.
+\end{theorem}
+
+\paragraph{Provenance and scope.}
+OpenAI's \emph{Synthetic arithmetic cohomology II}~\cite[Definition 52.14, Lemma 52.15 and Corollary 52.16]{SAC} uses projective tests for linear diagrams, recovers a presheaf including precomposition, and counts maps injective in cohomology by excluding kernels. We use representables and that exclusion principle. The normalization of nonlinear counts, the bound~\eqref{eq:g} for the weighted resolution, and the lower bounds require separate arguments. No arithmetic comparison is assumed. Strictly unital bar constructions have a substantial history, including~\cite{Burke}. We give the normalization used here explicitly.
+
+Ginot and Leray~\cite[Introduction and Proposition 51]{GL} develop multiplicative distances and propose a bottleneck approach. Our formulas address this direction under specified algebra, coefficient and finiteness conventions. In particular we fix the unital associative category throughout. Lanari and Scoccola~\cite[Proposition 3.12 and Remark 3.13]{LS} separated the two outer space distances and asked about the two intermediate comparisons. Theorem~\ref{thm:gap} answers both comparisons on one pair. We use their idea of an obstruction to choosing nullhomotopies, with different witnesses for the two comparisons. Results about chain complexes over a field, such as~\cite{KNWY}, do not assert these space equalities. Mathematical arguments below have been checked within the project and await external scrutiny.
+
+\section{What is counted}
+For $i\in I$, the vector-space representable $P_i$ has one basis element at each $j\ge i$ and zero elsewhere, with identity maps on the support. Evaluation at $i$ represents maps out of $P_i$. A shifted copy lets us put a generator of any integer degree at $i$ and propagate it to all successors.
+
+\begin{definition}\label{def:test}
+A test $P$ has a finite ordered list of generators $e$, with births $i_e$, degrees $d_e\in\Z$ and weights $w_e\in\Z_{\ge1}$. Take the unital tensor algebra on their shifted representables. At $i_e$ prescribe $de$ as a homogeneous polynomial of degree $d_e+1$ in preceding available generators. Every monomial has total weight at most $w_e$, including a possible scalar of weight zero. Require $d^2=0$. The weight of the test is $\max_e w_e$, or zero for the empty test. For finite cochain groups define
+\begin{equation}\label{eq:count}
+        c(P,A)=\frac{|\Hom_{\st}(P,A)|}
+                       {\prod_e |B^{d_e}(A_{i_e})|},
+        \qquad B^j=\im(d:A^{j-1}\to A^j).
+\end{equation}
+The observation is this single rational number. A closed generator of degree $j$ at $i$ measures $|H^j(A_i)|$.
+\end{definition}
+
+\subsection{Maps in the localization}
+Let $\mathcal{L}=N^*(\Delta^1;k)$ be normalized cochains with the Alexander--Whitney product, and use the graded tensor product of algebras. A path from $f$ to $g$ is a map into $A\otimes\mathcal{L}$ with these endpoint maps. We first allow zigzags of paths and denote the quotient by $[P,A]$.
+
+\begin{lemma}\label{lem:maps}
+For a test, or an exhaustive triangular free diagram with arbitrarily many ordered cells, $[P,A]=\Hom_{\HH_I}(P,A)$. A finite zigzag of paths can be replaced by a single path with the prescribed endpoints. The same assertions hold on arbitrary small index posets for triangular free diagrams there.
+\end{lemma}
+\begin{proof}
+A degreewise surjective quasi-isomorphism $D\to E$ lifts any map out of $P$. At the next generator lift its value tentatively. The differential error is a cycle in the acyclic kernel and can be corrected there. This argument at the birth vertex suffices by representability. The map
+\[
+      D\otimes\mathcal{L}\ \longrightarrow\
+          D\times_E(E\otimes\mathcal{L})\times_E D
+\]
+is a surjective quasi-isomorphism. Its kernel is the original kernel tensored with the degree-one edge cochain. Hence paths with specified endpoints lift as well. Any quasi-isomorphism $D\to E$ factors through $D\times_{E,\mathrm{ev}_0}(E\otimes\mathcal{L})$, with the constant section and the other evaluation. The projections to both $D$ and $E$ are surjective quasi-isomorphisms. Thus $[P,-]$ inverts all quasi-isomorphisms.
+
+In the localization the endpoint evaluations are equal, since both invert the constant inclusion. To invert the resulting map $[P,A]\to\Hom_{\HH_I}(P,A)$, apply the descended functor $[P,-]$ to a localized morphism and evaluate on $[1_P]$. Naturality for strict maps and inverse quasi-isomorphisms proves the two identities. Finally the two composable edges of $\Delta^2$ form a contractible horn. Extending a pair of composable paths from it uses the surjective quasi-isomorphism on cochains from the full simplex, tensored with $A$. The last edge gives the composite. A horn with one constant edge similarly reverses a path. These lifting arguments work over any number of successive stages by taking unions.
+\end{proof}
+
+\subsection{The normalization and the exclusion principle}
+Suppose $P'=P\langle e\rangle$ with $|e|=d$, $de=z$, born at $i$. A class $[f]\in[P,A]$ extends precisely when $[f(z)]=0$ in $H^{d+1}(A_i)$. Every extension class has a representative over each specified representative of $[f]$, by extending a path from either endpoint using the acyclic evaluation kernel. Adding a cycle of degree $d$ to the new value preserves paths by adding the same constant cycle along the interval. It acts transitively over a fixed representative. A boundary change gives a path fixing the preceding data, as is seen by adding $d(u\otimes t_1)$ for a primitive $u$ and the endpoint cochain $t_1$. Thus a nonempty fibre of $[P',A]\to[P,A]$ has size at most $|H^d(A_i)|$.
+
+For finite cochain groups give a class its number of strict representatives divided by the denominator in~\eqref{eq:count}. Over a class of weight $\lambda$ with $l>0$ extension classes, each extension class has weight
+\begin{equation}\label{eq:weight}
+                          \lambda\, |H^d(A_i)|/l.
+\end{equation}
+Indeed each old representative has $|Z^d(A_i)|$ choices split equally among the $l$ classes by the cycle action, and the extra denominator is $|B^d(A_i)|$. Starting with weight one on the empty test,~\eqref{eq:weight} defines all the weights also for arbitrary representatives with finite cohomology groups. Define $c$ as their sum, zero for an empty mapping set. Lemma~\ref{lem:maps} for every prefix proves invariance under all quasi-isomorphisms. Positive class weights can differ. The argument does not require uniform stabilizers.
+
+Take finitely many cycles $z_u$ in $P$, in positive degrees $j_u$ at specified vertices $i_u$. For a subset $T$ adjoin independently $dv_u=z_u$ for $u\in T$, giving $P_T$. Equation~\eqref{eq:weight} gives
+\begin{equation}\label{eq:exclude}
+ \frac{c(P_T,A)}{\prod_{u\in T}|H^{j_u-1}(A_{i_u})|}
+  =\sum_{\substack{[f]\in[P,A]\\{}[f(z_u)]=0\ \forall u\in T}}
+                          \operatorname{weight}([f]).
+\end{equation}
+Inclusion--exclusion computes the total weight avoiding every such vanishing. A positive value detects existence. For simultaneous exclusions of nonzero linear combinations of marked vectors, a basis of the span of any subcollection imposes exactly the same vanishing conditions. This bounds the number of new cells needed in any one count.
+\section{A resolution with a poset-dependent cutoff}\label{sec:resolution}
+We prove the upper bounds of Theorem~\ref{thm:detect}. The degree shifts are included to cover positive characteristic other than two. Write $\sigma$ for lowering a cochain degree by one and $\tau$ for raising it by one. Use the Koszul rule for tensor products of graded maps.
+
+\subsection{Words, index chains and the unit}
+First ignore the unit, using all of $A_i$ as letters. Let $\barc A_i$ be the noncounital coalgebra of nonempty tensor words on $\sigma A_i$ with coproduct deconcatenation into two nonempty words. The differential has internal term $\sigma u\mapsto-\sigma du$ and adjacent merge
+\[
+                 \sigma u\otimes\sigma v
+                     \longmapsto {(-1)}^{|u|}\sigma(uv),
+\]
+applied with the sign of the preceding suspended letters. Its square vanishes by the Leibniz rule and associativity.
+
+At $x\in I$, form a coalgebra $D_x$ on symbols $(i_0<\cdots<i_p\le x\,;c)$, where $c\in\barc A_{i_0}$ and the degree is $|c|-p$. The chain is recorded once and propagated from $i_p$. Take the usual alternating boundary on the index simplex, transporting $c$ forward on deletion of the first index, with no boundary at $p=0$. Add ${(-1)}^p$ times the bar differential. For each split $c'\otimes c''$ of $c$ use the coproduct terms
+\begin{equation}\label{eq:diagonal}
+ \sum_{v=0}^p(-1)^{(p-v)|c'|}
+ (i_0<\cdots<i_v\,;c')\otimes
+ (i_v<\cdots<i_p\,;\barc A(i_0\to i_v)c'').
+\end{equation}
+The sign crosses the second index chain with the first word. The iterated diagonals split into three consecutive nonempty words at two weakly ordered index vertices, with the same permutations of homogeneous factors. For the boundary, deleting off the cutting vertex matches that face before splitting. The two terms deleting the adjacent ends at neighbouring cuts cancel by transport and alternating signs. This is the Alexander--Whitney diagonal with coefficients transported from the first vertex. The remaining coderivation identities follow from the bar identities.
+
+Use the free unital tensor algebra on $\tau D$ with cobar differential
+\begin{equation}\label{eq:cobar}
+       d(\tau c)=-\tau(dc)
+                  +\sum_{(c)}{(-1)}^{|c'|+1}(\tau c')(\tau c''),
+        \qquad \Delta c=\sum_{(c)}c'\otimes c''.
+\end{equation}
+Here $c$ in~\eqref{eq:cobar} denotes a symbol including its index chain, with the coefficients of~\eqref{eq:diagonal} included in the sum. The two coderivation terms cancel, and the two iterated splits have opposite signs, so $d^2=0$.
+
+Impose the following normalization. A one-letter symbol of the unit at index length zero is the algebra unit. Every other generator with a unit letter is zero. These are differential relations. For a word of length at least two, an internal unit has two cancelling adjacent merges. A left end unit has one merge of sign $-{(-1)}^p$, cancelled by splitting it off at index cut zero. A right end unit has the analogous cancellation with the final cut in~\eqref{eq:diagonal}. More explicitly, if the preceding word has suspended degree $u$, the merge has sign $-{(-1)}^{p+u+1}$ and the split sign ${(-1)}^{u-p+1}$. Other splits still have a unit in a vanishing generator. These calculations also cover multiple unit letters, with the two-letter all-unit word at index length zero using just one merge and one surviving split. At positive index length both of these contributions vanish. In the one-letter case the only potentially nonzero boundary at positive index length is the difference of two units, hence zero.
+
+Call the result $Q$. A graded splitting of $A_i\to A_i/k1$ at each vertex makes $Q$ free on the corresponding words in the complements, without demanding compatible splittings. Under~\eqref{eq:range} the units are nonboundaries. If there is a compatible augmentation one can instead take its kernels throughout, in which case no differential uses a constant term.
+
+\subsection{The comparison with the input}
+Send a one-letter generator of index length zero to its letter, transported to the evaluation vertex, and all other generators to zero. The merge and split of two letters cancel under this map. The two faces of an index edge agree after transport. Thus the assignment gives a map $Q\to A$.
+
+Filter by the total number of letters, giving $A$ filtration zero on the unit and filtration one on $A$ itself. In fixed associated weight the letters become those of $\bar A=A/k1$ with their induced differentials, and merges disappear. Augment the index chains by transport on the zero-simplices and by zero elsewhere. At each fixed positive word length and evaluation vertex $x$, this augmentation on a single generator complex is a quasi-isomorphism. Indeed adjoining $x$ to a chain, with alternating last-face sign and value zero when the chain already ends there, contracts the augmented index complex. Transport at the first face makes the contraction valid for the coefficient complex. For a fixed total letter weight $w$, use also the finite decreasing filtration by number of cobar factors. On its associated graded the augmentation of chains is a sum of tensor products of these quasi-isomorphisms. It therefore remains a quasi-isomorphism after restoring the splitting differential.
+
+After this augmentation, the positive weight $w$ part consists of a base word of $w$ letters with all possible sets of cuts at the $w-1$ gaps. The extra differential inserts one missing cut. For $w\ge2$ remove the first gap's cut if present, with coefficient inverse to its insertion coefficient, and use zero otherwise. This is a contraction. All other cut insertions and internal letter differentials anticommute with the distinguished insertion, by~\eqref{eq:cobar} or the two-cut and internal terms of $d^2=0$. Weights zero and one give respectively the unit and the quotient $\bar A$. Finite filtration stages and then their exact filtered union show that $Q\to A$ is a quasi-isomorphism. The proof needs no boundedness of the original cochain groups.
+
+\subsection{Cancelling at the same birth}
+Filter generators first by letter length $\ell$, then by the last vertex $j=i_p$ in a linear extension of $I$. Modulo the preceding algebra, the generators in each block have a linear differential. It uses internal differentiation and all index faces except deletion of the terminal vertex. Merges shorten the word and splits use strictly shorter words, of total weight at most $\ell$. A unit arising from normalization lowers the weight or kills a term.
+
+For a vector-space diagram $F$ the complex of coefficients on chains ending at $j$ is
+\[
+            K_p(j,F)=\bigoplus_{i_0<\cdots<i_p=j} F(i_0)
+\]
+with the same faces except the last. For the simple diagram $\simp_i$ supported just at $i$, it is concentrated in length zero if $i=j$, zero if $i\nleq j$, and for $i<j$ it is the reduced chain complex of $\Delta(i,j)$ shifted by two degrees, up to signs. Consequently its homology vanishes at $p>g$. The construction is exact in $F$. Every finite-dimensional $F$ has a finite filtration by simples, obtained by removing one-dimensional summands at maximal occupied vertices. The same vanishing follows for $F$. This also explains the usual incidence algebra interpretation of~\eqref{eq:g} via the resolution by chains of representables.
+
+For our block take internal cohomology first in its bounded index direction. The remaining coefficient diagrams are the graded parts of $(\sigma H^{>0} A)^{\otimes\ell}$, by the field K\"unneth formula. After taking their $K$-homology only index lengths through $g$ can contribute. Including the cobar degree, every surviving degree lies in
+\begin{equation}\label{eq:degree}
+                    [\,1+\ell(a-1)-g,\ 1+\ell(N-1)\,].
+\end{equation}
+If $c_p$ counts strict chains of $p$ steps and $B_+=(N-a+1)b$, there are at most $(\sum_{p=0}^h c_p)B_+^\ell$ survivors over all births at weight $\ell$.
+
+To carry out the cancellations choose at each block a homogeneous basis for its linear complex consisting of cohomology representatives and pairs $u\mapsto v$. Extend the choices on the representable. The differential of a survivor is in the preceding algebra, and $du=v+$ an earlier polynomial. Replace $v$ by $du$ and kill the free pair $u,du$. The substitution never increases total weight. To see that this preserves the quasi-isomorphism type, adjoin the survivors to the earlier quasi-isomorphic algebras, filtering by the number of new occurrences. The associated quotients are tensor products of the earlier complexes interspersed with the new graded generators. The comparison is a quasi-isomorphism on every quotient. Then the free pairs split off by projection, since every summand with a positive number of occurrences of the pair complex has a contractible factor. Proceed inductively and take unions. Infinite bases cause no completion, since each element is a finite sum of finite words.
+
+Write $Q_H$ for the surviving triangular resolution in the zigzag
+\[
+                             A\ \longleftarrow Q\ \longrightarrow Q_H.
+\]
+At vertex $i$, represent a basis of each $H^{>0}A_i$ by actual cycles. Their one-letter symbols at the zero-simplex $i$ give closed elements of $Q$ mapping to that basis. Their images in $Q_H$ are cycles of weight at most one, thus linear combinations of available generators, possibly born earlier than $i$. They have positive degree and hence no scalar part. Call these the marks. They still represent a basis. Using only generators born exactly at $i$ here could lose a propagated class.
+
+\subsection{Objects and maps}
+Let $P_l(A)$ consist of the surviving blocks through length $l$. Every missing generator beyond $r$ has degree at least $N$, by~\eqref{eq:degree}. A map $P_r(A)\to B$ extends over $Q_H$ since the obstruction for a generator of degree $d$ lies in $H^{d+1}(B_{i_e})=0$. Beyond $s$ all missing degrees are strictly above $N$. Paths with specified endpoints extend too, since the additional obstruction, from the relative edge cochain, lies in $H^d(B_{i_e})$. Hence
+\begin{equation}\label{eq:class}
+           [Q_H,B]\ \xrightarrow{\ \sim\ }\ [P_s(A),B].
+\end{equation}
+This proves the detection of morphisms by postcomposition, upon evaluating on the class $P_s(A)\to A$ furnished by the zigzag.
+
+For the counts use all allowed ordered tests up to weight $r$ with generator degrees in
+\[
+ [\,\min(a-1,a-g),\ 1+r(N-1)\,]
+\quad\text{and number of generators at most}\quad
+ \left(\sum_{p=0}^h c_p\right)\sum_{\ell=1}^r B_+^\ell+|I|B_+.
+\]
+There are finitely many since $k$ is finite and positive weights bound each word length, including when some generators have nonpositive degree. One-generator tests give the Betti numbers. Use $P_r(A)$ and exclude the vanishing of every nonzero combination of the marks separately at each vertex and degree. In~\eqref{eq:exclude} taking a basis of a subcollection at each position uses at most $|I|B_+$ additional cells, each of weight one. A map to $A$ passes, since the comparison given by the zigzag has a strict representative on this test by Lemma~\ref{lem:maps}. If $A,B$ have equal counts, some map to $B$ passes too. Any extension over $Q_H$ is a cohomology isomorphism by the marks, the Betti numbers and the unit. This proves the two upper bounds. The same list bound with $s$ in place of $r$ suffices for~\eqref{eq:class}.
+\section{Optimality on every finite poset}\label{sec:optimal}
+We first give the topology of the witnesses. Two elementary reductions let the lower bound use $g$ even if the realizing interval contains much longer chains.
+
+\begin{lemma}\label{lem:interval}
+For every $1\le p\le g$ there is $i<j$ whose open interval has highest nonzero reduced $k$-cohomology in degree $p-2$.
+\end{lemma}
+\begin{proof}
+Choose a minimal closed interval under containment among those with some nonzero reduced cohomology in degree at least $p-2$. If it has a nonzero group in degree $u>p-2$, build its open-interval complex in order of a linear extension, adding each vertex $v$ with the cone on the vertices strictly below it. A nonzero reduced homology class in degree $u\ge0$ requires a nonzero relative group somewhere in the filtration, hence $\widetilde H_{u-1}(\Delta(i,v);k)\ne0$. The same assertion in degree zero uses the empty complex convention. Duality over a field contradicts minimality.
+\end{proof}
+
+\begin{lemma}[A spherical class]\label{lem:sphere}
+Let $L$ have the homotopy type of a finite suspension, with highest nonzero reduced $k$-cohomology in degree $d\ge2$. There is a map $L\to S^d$ nonzero on $H^d(-;k)$.
+\end{lemma}
+\begin{proof}
+Write $\ell_0$ for the characteristic of $k$. It suffices to work over the prime field. By the universal coefficient theorem, the integral homology groups above $d$ are finite of order prime to $\ell_0$, and the torsion of $H_d(L;\Z)$ has order prime to $\ell_0$. Thus for $u>d$ and any abelian group $G$, $H^u(L;G)$ is killed by some positive integer prime to $\ell_0$. Indeed its two universal coefficient terms are killed by the orders of $H_u$ and the torsion of $H_{u-1}$. In particular a nonzero mod-$\ell_0$ class in degree $d$ lifts integrally by the coefficient sequence.
+
+Start with its map to $K(\Z,d)$ and lift through the Postnikov tower of $S^d$, which has principal stages by simple connectivity~\cite[Theorem 4.69]{Hat}. Each obstruction is in a group $H^u(L;G)$ with $u>d$. Before taking that lift, precompose with the suspension self-map which is the sum of the identity the required number of times. It multiplies reduced cohomology with every coefficient group by this number, hence kills the obstruction and preserves nonvanishing modulo $\ell_0$. Only finitely many lifts are needed for a finite complex, by cellular obstruction theory or the dimension bound for the final connected cover. The resulting sphere map has the stated property. We may use based representatives.
+\end{proof}
+
+\subsection{One high-order attaching map}
+Fix $m\ge2$, put $d=1+m(a-1)$ and take $B=S^a\vee S^a$. Let $f_m:S^d\to B$ be the iterated Whitehead product with $m-1$ copies of the first inclusion acting on the second. Compare it with the constant map $f_0$. Use normalized cochains with Alexander--Whitney product. A sphere and the wedge have respective models $k\oplus W$, $k\oplus V$, with square-zero positive ideals, $W$ one-dimensional in degree $d$ and $V$ two-dimensional in degree $a$. These follow by taking the simplicial spheres $\Delta^u/\partial\Delta^u$ and the natural multiplicative comparison with singular cochains on realizations. No simplicial representation of $f_m$ between these smallest models is required.
+
+Write $R$ for the one-vertex bar-cobar resolution of $k\oplus V$ on its positive ideal. A generator $\langle w\rangle$ occurs for each nonempty word in the two letters of a basis of $V$. Its degree is $1+|w|(a-1)$ and its differential sums the two-factor splits with the signs of~\eqref{eq:cobar}. An augmented representative of $f_m^*$ from $R$ to $k\oplus W$ is zero except on words of length $m$. Its coefficient on $x^{m-1}y$ is nonzero.
+
+Here are details of the last assertion. In the reduced bar of $R$ a bar word of the original positive ideal lifts by summing over all dissections into consecutive blocks, using one cobar generator per block. For the displayed sign convention each internal split cancels the corresponding adjacent merge. For a prefix of suspended degree $u$, the internal bar differential on that letter contributes $-{(-1)}^{u+1}$ and the corresponding merge contributes ${(-1)}^{u+1}$, up to the common preceding Koszul sign. The counit maps the lift to the original word. Applying the bar of the representative and taking its one-letter term reads the indicated generator coefficient. The bar preserves augmented quasi-isomorphisms by finite length filtration and exact union.
+
+For these simply connected finite spaces, the graded dual of bar cohomology is naturally the Pontryagin algebra of the based loop space. One justification uses Rivera~\cite[Corollary 8 and Theorem 9]{Rivera}. In the singular complex use the subcomplex sending all vertices and edges to the basepoint. It is Kan, since horns in dimensions at least three contain all edges and low horns have constant fillers. It is a weak equivalence to the singular complex by the usual simplex representatives of higher homotopy groups, and simple connectivity in degree one. The cobar of its normalized chains pairs with the dual of the bar of reduced cochains, compatibly with multiplication by deconcatenation. In each total degree only finitely many lengths can contribute, since positive normalized chains begin in degree two. At internal homology the pairings are perfect by K\"unneth and finite-type homology. This gives the comparison without finite-dimensional singular chain groups. The nonnegative free chain comparisons in the cobar theorem also apply after change of coefficients to $k$.
+
+The two one-letter duals are the bottom loop classes by the sphere inclusions and projections. The adjoint of a Whitehead product is a Samelson product up to sign, and its Hurewicz image is the graded commutator~\cite[Chapter 3]{Whitehead}. Equivalently expand the loop commutator on the two primitive sphere classes. In the iterated graded commutator $\operatorname{ad}_x^{m-1}(y)$, the word $x^{m-1}y$ occurs with coefficient one, since right multiplication by $x$ cannot contribute that word. This proves nonvanishing in every characteristic.
+
+Use the subtest $\ttest_m$ on
+\[
+  u_j=\langle x^j\rangle\quad(1\le j<m),\qquad
+  v_j=\langle x^{j-1}y\rangle\quad(1\le j\le m).
+\]
+Assign weight $j$ to each and degree $1+j(a-1)$. With $\varepsilon_l={(-1)}^{l(a-1)+1}$ its differentials are
+\begin{equation}\label{eq:Tm}
+ du_j=\sum_{l=1}^{j-1}\varepsilon_l u_{l}u_{j-l},
+ \qquad
+ dv_j=\sum_{l=1}^{j-1}\varepsilon_l u_{l}v_{j-l}.
+\end{equation}
+The unital mapping sets to the cochains on $B$ and on $S^d$ have $q^4$ and $q$ elements, respectively. In the first square-zero model only $u_1,v_1$ can be nonzero, and in the second only $v_m$ can. A path cannot change these choices. All generators have degree at least two, so even their edge components land in the positive square-zero ideal. The choice of the two ordered basis vectors on $B$ pulls back nontrivially. Scaling the second vector realizes all $q$ values, by scaling all $v_j$ in the test. Every factorization through $k$ gives the zero-on-generators class.
+
+For any pointed finite suspension $L$ and $\rho:L\to S^d$ as in Lemma~\ref{lem:sphere}, $\phi=f_m\rho$ retains this nonvanishing. Indeed a reduced suspension has a square-zero cochain model for its positive ideal. Model it by the simplicial smash of a pointed simplicial set with $\Delta^1/\partial\Delta^1$. A positive Alexander--Whitney product vanishes, since both pieces of the cut would require the interval coordinate to change from zero to one. There is only one transition. This model has one vertex, and its positive complex can be replaced by its cohomology with zero differential. Thus a solution with only $v_m$ nonzero and representing a nonzero class remains nonzero. More directly its maps factor through the test on the single closed generator $v_m$ by killing all other generators. The resulting class in any model is determined by that top cohomology class, which pulls back nontrivially.
+
+\begin{lemma}[All lower weights agree]\label{lem:blind}
+Let $P$ be any one-vertex test of weight $<m$, allowing constants and all generator degrees. For every $a_0:P\to C^*B$, postcomposition by $f_m^*$ or $f_0^*$ gives the same localized class. The equality holds relative to the induced augmentation, and persists on pulling back along $\rho$.
+\end{lemma}
+\begin{proof}
+The composite to $k$ via the basepoint supplies an augmentation on $P$. Subtracting each generator's scalar value gives a triangular presentation with no constants in the differentials, without increasing the weights. We may work on augmentation ideals, using the proof of Lemma~\ref{lem:maps} for nonunital maps of ideals. These paths, after adjoining a unit, are paths fixing the augmentation. Represent the map in $k\oplus V$ and lift it to $R$ with total word length at most $w$ on every generator of weight $w$. First lift the generator value by one-letter terms. The differential error is a cycle in the kernel of the counit and has total length at most $w$. Here the contraction by cuts in Section~\ref{sec:resolution} preserves length exactly because the ideal is square-zero. It gives the required correction. The representative of $f_m^*$ kills every positive-length term occurring in the result. This proves equality in the augmented localization and hence the claimed paths in any common model.
+\end{proof}
+
+\subsection{A cone on the proper interval}
+We give an explicit homotopy-invariant restriction of a diagram. On a finite poset $J$, let $\Tot(A)$ be the complex of natural transformations
+\[
+            N_*(\Delta J_{\le u};k)\longrightarrow A_u
+                         \quad (u\in J),
+\]
+where chains have negative cohomological degree. Use convolution with the Alexander--Whitney coproduct and the pointwise product. The chain augmentation supplies its unit. A strict cone gives a map to this algebra. The chain complex of diagrams is bounded with terms sums of representables, one per string born at its last vertex. Term filtration therefore proves invariance under objectwise quasi-isomorphisms. The totalization of a constant diagram on a poset with a terminal vertex is equivalent to the constant value.
+
+Let $i<j$ realize the interval in Lemma~\ref{lem:interval} for $p\ge1$. For an integer $n\ge a$ form the following spaces on the proper part $J=(i,j]$, in reversed order:
+\begin{equation}\label{eq:proper}
+ K_u=S^n *\Delta([u,j)),\qquad
+ K_j=S^n,\qquad
+ L=\bigcup_{u\in J}K_u=S^n *\Delta((i,j)).
+\end{equation}
+We use the empty-face convention. Every $K_u$ for $u<j$ is contractible, since the interval in its nerve has a minimum. The union is a finite suspension with top reduced cohomology in degree $n+p-1$. This follows from the join formula, also when $p=1$ and $L=S^n$.
+
+The map
+\[
+                   C^*L\ \longrightarrow\ \Tot(C^*K_u)
+\]
+is a quasi-isomorphism. Use ordered simplicial cochains on a common triangulation. At each cochain degree split the index complex by simplex. Labels containing a given simplex form a lower ideal with terminal vertex, namely the first vertex of its interval chain, or $j$ if the simplex lies on the original sphere. Its augmented nerve cochains are exact. The bounded index direction proves the claim. The same proof works after compatible barycentric subdivisions, or one can use the natural singular comparisons.
+
+\subsection{The object threshold}
+Suppose $m=r\ge2$. Put
+\[
+       d=1+m(a-1),\qquad p=\max(0,d+1-N),
+                \qquad n=d+1-p.
+\]
+Then $p\le g$ and $a\le n\le N$. For $p>0$ use~\eqref{eq:proper} and at $i$ put $B$. Maps into $B$ are the restrictions of $\phi=f_m\rho:L\to B$ or the constant map. These give two diagrams of spaces on $[i,j]^{\op}$. Use the same basepoint in $S^n$ and based representatives. Extend to the remaining vertices of $I^{\op}$ by points and maps through the basepoint. Order convexity of the interval makes this a diagram. Its cochains satisfy~\eqref{eq:range} with $b=2$. The induced arrow from the value at $i$ to the totalization of the proper part is, up to equivalence, the attaching arrow on cochains. One of these arrows factors through $k$ and one does not, by~\eqref{eq:Tm}. Thus the objects are distinct.
+
+We verify equality of every count of smaller weight. Use finite simplicial models, with common subdivisions and based simplicial approximations of the two maps. The ordering of source vertices can follow the images under the nonconstant map, breaking ties, and works for the constant map too. Equivalently use the naturality of singular comparisons after applying the nerve of face posets. Order test generators by birth, preserving necessary dependencies. First fix the values at vertices outside the upper set of $i$, which is possible independently of the attaching choice. At $i$ the inherited generator images are scalars. Set them to those scalars in the available presentation. The differential descends because the choices constitute a map at the preceding vertices. This leaves a one-vertex triangular presentation, possibly with constants. Fix its map to $C^*B$.
+
+By Lemma~\ref{lem:blind} the prescribed restrictions for the two choices are connected by paths on the entire union. They give compatible paths on all proper stages. Extend to any exterior successors by evaluating at the common basepoint. The fixed scalar assignments remain constant. At the next generator the possible extensions over one endpoint of a path and over the other are either both empty or both affine spaces on the cycles at its birth. Indeed a given extension lifts along the acyclic endpoint evaluation kernel. Adding the same constant cycle then pairs all choices by a bijection accompanied by paths. Iterate over the remaining generators. Summing over the initial choices gives equal strict counts, and the denominators agree since the individual cochain groups and differentials agree. This proof uses no bound on the number of tested generators.
+
+For $p=0$ place at one vertex the cofiber of $f_m$ or $f_0$, with $n=d+1$. Put points elsewhere. Its cochains are modeled by the pullback
+\begin{equation}\label{eq:pull}
+            C^*B\times_{C^*S^d} C^*(CS^d)
+\end{equation}
+using a simplicial pushout, with surjective restriction from the cone. At each fixed map to $C^*B$ the remaining choices are lifts into cone cochains. The same bijection argument works along paths downstairs, using the surjective quasi-isomorphism $D\otimes\mathcal{L}\to D\times_E(E\otimes\mathcal{L})$ fixing the starting endpoint for a surjection $D\to E$. Its kernel is $\ker(D\to E)\otimes\ker(\mathrm{ev}_0)$, which is acyclic. Differences at a generator are cycles in the restriction kernel. For any exterior basepoint prescriptions use the point on $B$ so this bijection preserves them. The pullbacks have the same dimensions in each degree by surjectivity and the same Betti numbers by the cofiber sequence. Starting at degree zero these determine equal boundary dimensions. If the pullbacks were equivalent, the constant cofiber's retraction onto $B$ would give a map from $C^*B$ to the other pullback inducing an isomorphism in degree $a$. Its restriction back to $C^*B$ is an equivalence, but further composition by $f_m^*$ factors through the contractible cone. This is impossible by~\eqref{eq:Tm}. For $r=1$ a weight-zero count cannot even detect a positive Betti number.
+\subsection{The morphism threshold}
+Now set $m=s\ge2$, $d=1+m(a-1)$, $p=\max(0,d-N)$ and $n=d-p$. Again $0\le p\le g$ and $a\le n\le N$. For $p=0$ use $f_m^*,f_0^*$ at one vertex. For $p>0$ take the proper stages~\eqref{eq:proper}, put the cone $CL$ at $i$, and use the evident inclusions into the cone. The second space diagram has $B$ at $i$ and points elsewhere. Map the former to the latter at $i$ by
+\[
+            CL\longrightarrow CL/L\simeq\Sigma L
+                        \xrightarrow{\rho} S^d
+                        \xrightarrow{ f_m\ \mathrm{or}\ f_0 } B,
+\]
+where $\rho$ is as in Lemma~\ref{lem:sphere}. Extend by points outside the interval, using a basepoint in $L$. These are natural maps. Write $A$ for the cochains of the diagram supported at $i$ apart from its units, and $D$ for those of the cone diagram.
+
+The two induced morphisms $A\to D$ are distinct in $\HH_I$. To check this restrict to the interval and apply the homotopy pullback
+\begin{equation}\label{eq:fibre}
+             F(X)= X_i\times^h_{\Tot(X|_J)} k.
+\end{equation}
+Explicitly insert paths in $\Tot(X|_J)$ between the cone map and the unit, with both endpoints prescribed. Projection of the underlying complex to $X_i\oplus k$ has kernel the totalization tensored with the edge cochain. Hence this functor inverts objectwise quasi-isomorphisms after localization. The totalization at the proper stages can be replaced by $k$ for $A$ and $C^*L$ for $D$, by the preceding natural comparisons. As $C^*(CL)\to C^*L$ is surjective, the ordinary pullback maps by constant paths quasi-isomorphically to~\eqref{eq:fibre}. This follows from the exact kernel sequences, or by comparison of the fibres of that surjection. Use the simplicial quotient model for $CL/L$. Thus the induced maps between the pullbacks are the two maps on cochains of $\Sigma L$ just displayed. They differ by~\eqref{eq:Tm}.
+
+For an arbitrary test of weight $<m$ take a strict representative into $A$. At $i$ substitute the already prescribed scalars as before. Lemma~\ref{lem:blind} gives equality after passage to $\Sigma L$, with the path zigzag constant on the augmentation. Pull it back to the cone and use constant paths at all other vertices. On $L$ these prescriptions agree because the quotient collapses $L$ and the path fixes the augmentation. This proves equality of the two postcomposition functions on the entire diagram. When $s=1$ the identity and the basepoint endomorphism on a sphere suffice.
+
+\subsection{Betti bound one and realizations}
+Here are details to separate the algebraic and geometric lower bounds. With just one letter $x$ in degree $a$, use the same free resolution $R$ of the square-zero model and two strict maps to $k\oplus W$, sending only $\langle x^m\rangle$ to the top class or zero. They are differential algebra maps because all positive products vanish in the target. The one-letter test on the first $m$ generators detects them, while Lemma~\ref{lem:blind} applies unchanged to shorter tests. Compose with the map in the augmented localization induced by $\rho$ and represent strictly from $R$ by the augmented lifting argument. These choices substitute for $C^*B$ and the attaching arrow in both constructions. The models can use finite simplicial cochains for $L$ or $CL/L$. The source $R$ is finite in each degree. The same equality of shorter counts holds by the paths argument. In~\eqref{eq:pull} the positive cohomology now consists of single classes in degrees $a,d+1$, by the pullback exact sequence. The zero choice has a section from $R$ using the augmentation, and an equivalence of pullbacks would again contradict detection after restriction. This proves sharpness for $b=1$ without claiming realization of the one-letter witness by spaces.
+
+The space witnesses for $b=2$ can be replaced by diagrams of inclusions, by taking the simplicial replacement over each lower ideal in the space index poset. Each inclusion of ideals is a subcomplex inclusion after using cellular models. The map to the value at its terminal object is a natural homotopy equivalence, as is seen by appending this terminal vertex to strings. There are finitely many nondegenerate index chains. One can triangulate the finite pieces by common subdivision or use finite CW complexes and their mapping cylinders. This completes the lower bounds of Theorem~\ref{thm:detect}.
+
+\paragraph{A comparison with linear tests.}
+Take $a=2$ and $m=N+h-2\ge2$ in the Boolean $h$-cube. Its open extreme interval is the subdivided boundary of the $(h-1)$-simplex. For $h>0$ the proper spaces above may equally be taken as $K_S=S^N*\Delta^S$ for proper subsets $S\subsetneq[h]$, with $K_\varnothing=S^N$. The union is $S^{m+1}$. For the two object witnesses the reduced linear cochain diagrams in the derived category split as
+\[
+                   (\simp_i[-2])^{\oplus 2}\oplus \simp_j[-N],
+\]
+where $i$ is the full subset and $j$ the empty one in reversed order. For $N>2$ the truncation extension from the class at $j$ vanishes since $\simp_j$ is projective. For $N=2$ the endpoint arrow is zero since it factors through a contractible intermediate vertex. The unit splits by the common basepoint. Taking only the differential and the structure maps therefore loses the distinction, even with every linear projective test and all precompositions.
+
+Moreover the pointwise tensor product of the two different endpoint simples vanishes. There are no positive self-extensions of either, and $\Ext^l(\simp_i,\simp_j)$ is $k$ for $l=h$ and zero otherwise, using the chain resolution in Section~\ref{sec:resolution}. The only possible reduced multiplicative component belongs to $\Ext^{4-N}(\simp_i,\simp_j)$, requiring $m=2$. For $h=0$ use the same degree comparison over the field. Thus for $m\ge3$ the two inputs agree even as unital algebra objects in the linear derived category. For $h\ge2$ they agree already as diagrams in the homotopy category of spaces. Every arrow into the final wedge from a proper stage is nullhomotopic, including the bottom arrow through an intermediate stage. These comparisons explain what the nonlinear observation detects beyond ordinary ranks, cohomology products and the linear tests on this family.
+\section{A sharp failure when first cohomology is allowed}\label{sec:first}
+The lower cohomological cutoff in~\eqref{eq:range} is essential. The relation between degree-one defining systems and unitriangular representations goes back to Dwyer~\cite{Dwyer}. Cyclic groups have long been a source of higher multiplications. We use a direct truncated power series computation. The additional issue here is agreement of \emph{all} smaller-weight observations, including tests with unrelated degrees and many auxiliary variables.
+
+\begin{theorem}\label{thm:first}
+Fix a finite field $k$ of characteristic $p$. For every $m=p^l\ge3$, at a single vertex the following hold.
+\begin{enumerate}[label={(\roman*)}]
+\item The two finite two-dimensional spaces $X_m=S^1\cup_m e^2$ and $Y=S^1\vee S^2$ have identical individual counts on every test of weight $<m$. Their cochains are distinguished by weight $m$.
+\item On the circle, the degree-$m$ map and the constant map act identically by cochain postcomposition on maps from every test of weight $<m$. Weight $m$ distinguishes the two morphisms.
+\end{enumerate}
+In (i) each positive Betti number is at most one and the ordinary cohomology rings agree. Thus permitting $H^1\ne0$ rules out any finite universal cutoff even for fixed dimension, amplitude and Betti bounds.
+\end{theorem}
+
+\begin{proof}
+Use finite two-dimensional simplicial models, taking a simplicial mapping cone for the degree map. With $j$ now a word length, define the test $T_l$ on degree-one generators $u_j$ of weight $j$, $1\le j\le l$, with
+\[
+                           du_j=-\sum_{i=1}^{j-1}u_i u_{j-i}.
+\]
+This is the one-letter version of~\eqref{eq:cobar} for $a=1$. An assignment of their images gives a group element
+\[
+              U(e)=1+\sum_{j=1}^l u_j(e)t^j
+                    \quad\text{in }G_l=1+t k[t]/(t^{l+1})
+\]
+at each directed edge, taking the inverse on reversal. The differential equations on a triangle are exactly $U(02)=U(01)U(12)$. A solution therefore gives a homomorphism $\pi_1\to G_l$ with linear coefficient the cohomology class of $u_1$. Conversely prescribe the homomorphism, use identity on a spanning tree, and assign each remaining edge the value on its fundamental loop. The triangle equations follow from the edge presentation of the fundamental group.
+
+On $X_m$ a generator has order $m$. In $G_m$ the $m$th power of a series with first coefficient $\lambda$ is $1+\lambda^m t^m$. It cannot be one if $\lambda\ne0$. In $G_{m-1}$ the same power is always one. On $Y$ the generator has infinite order, permitting every value. Thus $T_{m-1}$ has a solution on both spaces with nonzero first cohomology class, while only $Y$ has one on $T_m$. The latter distinction is visible from counts by~\eqref{eq:exclude} applied to $u_1$ (the correcting cell has degree zero). Both spaces have positive cohomology $k$ in degrees one and two, by cellular cohomology. The product of the degree-one class with itself vanishes by the equation for $u_2$.
+
+For the agreement of shorter counts, put $D=k\oplus kx\oplus ky$ with square-zero positive ideal in degrees one and two. Take the positive-ideal bar-cobar resolution $R_D$ and its subalgebra on generators of weights $\le m-1$. There is a map $\theta$ from this subalgebra to each space's two-dimensional cochain model, sending the pure $x$ words to the chosen solution on $T_{m-1}$, the one-letter $y$ to a top cocycle, and other words to zero. Every differential involving a $y$ in a longer word would have degree at least three in the target. Hence these are well-defined maps. They identify the unit and the two one-letter cohomology classes.
+
+Take any test of weight $<m$. For each partial map to $D$, lift its values into $R_D$ within the weights as in Lemma~\ref{lem:blind}, and compose with $\theta$. For the next generator, the differential obstruction is represented by a cycle of total length $\le m-1$ in $R_D$. All terms of length at least two reduce to boundaries by the cut contraction within this bound. Hence the obstruction vanishes in $D$ exactly when it vanishes after $\theta$. When it vanishes, lift one of the choices, and lift the other choices by adding their differences as scalars or one-letter cycles. Their images under $\theta$ represent all choices modulo boundaries, without repetitions, since $D$ has zero differential and the indicated basis maps to a cohomology basis. Within each boundary coset the numbers of possible later extensions agree by the path-lifting bijection used in Section~\ref{sec:optimal}. The extra multiplicity is $|B^{d_e}|$, exactly the extra denominator in~\eqref{eq:count}. Induction over all remaining generators gives the same normalized count as for $D$ in both models. This proves (i) without assuming that a truncated resolution is itself quasi-isomorphic to the target.
+
+For (ii), a path of $T_l$ assignments is a change of edge labels by vertex elements of $G_l$. Indeed the interval edge components of the assignments have degree zero on the space. Writing their series with constant one as $H(v)$, the edge equation on $e:v\to w$ is
+\[
+                       U_0(e)H(w)=H(v)U_1(e).
+\]
+It follows by expanding the Alexander--Whitney product in $\mathcal{L}$. Conversely these equations and the two endpoint assignments give a path. Therefore the holonomy homomorphism to the abelian group $G_l$ is path invariant, and equality of holonomy gives a path by transporting vertex values from one basepoint along a spanning tree.
+
+Choose a degree-one cocycle supported on a single edge of a polygon model of the target circle, with the coefficient chosen so its evaluation on the oriented circuit is one. It gives a square-zero model $k\oplus kx\to C^*S^1$ by dimension. Precompose with the bar-cobar resolution of this model. On $T_l$ the resulting holonomy is $(1+\lambda t)^{\pm1}$ for some $\lambda=\pm1$. Pullback by a degree-$m$ map raises this series to the $m$th power. It is one through length $m-1$ and nontrivial through length $m$. Use a common subdivision of the source for the two maps. This proves distinction at $m$. For an arbitrary shorter test factor a representative through the square-zero model up to homotopy and then lift within weight to its one-letter resolution, as in Lemma~\ref{lem:blind}. The lift only uses $T_{m-1}$, where the pullbacks are joined by a path. Thus their postcompositions agree.
+\end{proof}
+
+\section{Finite search in the localized category}\label{sec:finite}
+The counts are initially a recognition criterion. To reconstruct a representative and perform operations we give explicit finite bounds. Complexity estimates below only concern evaluating a single written test.
+
+\begin{lemma}\label{lem:model}
+Every diagram satisfying~\eqref{eq:range} has a quasi-isomorphic diagram with finite total dimension at every vertex, bounded effectively in $I,N,b$.
+\end{lemma}
+\begin{proof}
+Take a surjective quasi-isomorphism $P\to A$ with $P$ triangular free, allowing an infinite list of cells. To construct it, first add pairs $u,du$ on representables hitting a spanning set of every cochain group and their differentials, adjoining the closed member first. Then kill every kernel cycle by a new cell mapping to zero at each successive stage. Any cycle of the union occurs at a finite stage.
+
+At a single vertex there is a positive free model $S\to P_i$ with generators in degrees at least two, finitely many per degree. Starting with the unit, at stage $d\ge2$ add closed degree-$d$ generators to complete a cohomology basis there. Then add degree-$d$ generators killing a basis of the kernel in degree $d+1$, with primitives chosen in $P_i$. Products of a new generator with a positive generator have degree at least $d+2$, so this gives an isomorphism through $d$ and injection at $d+1$ inductively. Bounds on generator numbers are
+\[
+   b_d=b\,\mathbf1_{d\le N}+
+       [z^{d+1}]\left(1-\sum_{j=2}^{d-1} b_j z^j\right)^{-1},
+    \qquad
+   U(D)=\sum_{j=0}^D[z^j]\left(1-\sum_{l=2}^D b_l z^l\right)^{-1}.
+\]
+The latter bounds total dimension through degree $D$.
+
+Construct $P\to R$ by descending induction on $I$. At $i$ put $M=\lim_{j>i}R_j$, using the zero algebra as the terminal algebra in the empty case. There is a prescribed $P_i\to M$. If $h_i$ is the greatest number of steps above $i$, set $D=N+h_i$. Inductively $M$ vanishes above $D-1$. The composite $S\to P_i\to M$ factors through the quotient $V$ of $S$ by everything above $D$ and a complement of the cycles in degree $D$. This is a differential ideal since the degree-zero part is just $k$, and the quotient is a quasi-isomorphism since $D\ge N$. Use
+\[
+      R_i=V\times_{M,\mathrm{ev}_0}(M\otimes\mathcal{L})
+                     \xrightarrow{\mathrm{ev}_1} M.
+\]
+The second evaluation is surjective and the constant section from $V$ is a quasi-isomorphism. This gives degrees $0,\ldots,D$ and the recursive dimension bound
+\[
+                   D_i=U(N+h_i)+3\sum_{j>i}D_j.
+\]
+To choose a comparison over $M$, first represent $P_i\leftarrow S\to R_i$ strictly by Lemma~\ref{lem:maps}. Its composite to $M$ and the prescribed map are joined by a path. The map $R_i\otimes\mathcal{L}\to R_i\times_M(M\otimes\mathcal{L})$ is a surjective quasi-isomorphism, by the contractible kernel of one endpoint evaluation tensored with the surjection kernel. Lift the path fixing the start. Its other end is a quasi-isomorphism with exactly the prescribed composite. This proves the induction.
+\end{proof}
+
+Here and in the sequel, an equivalence of objects in a localization of algebra diagrams can be implemented by a zigzag of objectwise quasi-isomorphisms. Indeed use a triangular replacement of the source as in the proof and Lemma~\ref{lem:maps}. A strict representative of an isomorphism induces cohomology isomorphisms. This also works on any small index poset.
+
+\paragraph{Reconstruction and composition.}
+Enumerate all finite diagrams satisfying the stated bounds, testing units, differential, multiplication, naturality, cohomology, and finally the individual counts. Lemma~\ref{lem:model} ensures termination and Theorem~\ref{thm:detect} shows any match is valid. For each reconstructed model, compute $Q_H$ in increasing blocks. Choose $q_A:Q_H(A)\to A$ by taking a passing map on $P_r(A)$ and extending by successive linear equations. Equation~\eqref{eq:class} computes the morphism sets by enumerating strict images and taking components of the finite path graph. For composition lift a representative on $P_s(A)$ along $q_B$ up to homotopy. Enumerate finite polynomials in the generators of $Q_H(B)$ by increasing bounds, testing the equations and the class of their composite into $B$. The enumeration terminates by Lemma~\ref{lem:maps}, since $q_B$ is a quasi-isomorphism. Evaluate the second extended representative $Q_H(B)\to C$ on the finitely many polynomials so obtained. This computes the composite on $P_s(A)$ and determines its class by~\eqref{eq:class}. After a restriction to a smaller shape, use the restricted $q_B$, which is still an objectwise quasi-isomorphism, and a triangular source on that smaller shape. This computes the restriction of morphisms as well. In a vertexwise homotopy category use one-vertex computations and enumerate ordinary naturality equations.
+
+\paragraph{Strict comparison after replacement.}
+A finite extension problem asks for a diagram on a finite poset with specified isomorphism classes of restrictions to subposets covering its vertices. A solution satisfies the same pointwise cohomology bounds and can be replaced on the entire poset by Lemma~\ref{lem:model}. Thus finite enumeration and the preceding comparisons decide existence. The same procedure applies to finite preorders by identifying mutually comparable objects and checking the restrictions up to isomorphism.
+
+\paragraph{Cost of one test on a finite model.}
+With $D_i^j=\dim A_i^j$, direct evaluation of~\eqref{eq:count} uses at most $q^{\sum_e D_{i_e}^{d_e}}$ assignments, with boundary orders by matrix ranks. Paths require at most $q^{\sum_e(2D_{i_e}^{d_e}+D_{i_e}^{d_e-1})}$ assignments. Each trial takes polynomially many field operations in the dense structure tables and the explicitly written polynomials. These exponents can change on replacing a diagram by an equivalent one. We claim termination, without a polynomial complexity bound for reconstruction or comparison.
+\section{Finite comparisons and exact ray barcodes}\label{sec:panels}
+Fix a real parameter space $\R^d$ with coordinate order. Write $t$ in a shift for $t\one$. An $e$-interleaving has crossings $\phi:X\to Y^e$ and $\psi:Y\to X^e$ with $X^e(u)=X(u+e)$, and shifted composites equal to the two structure transformations through $2e$. Distances are infima over $e\ge0$, with $\inf\varnothing=\infty$. There are three conventions.
+\begin{enumerate}[label={(\roman*)}]
+\item $\dH$ uses natural transformations in the ordinary diagram category on the homotopy category of the values.
+\item $\dW$ uses morphisms of the localization of the entire diagram category at objectwise equivalences. Both return equations hold there.
+\item $\dR$ uses strict crossings and returns after replacing both entire diagrams by zigzags of objectwise equivalences.
+\end{enumerate}
+For spaces we use weak homotopy equivalences. For algebras use quasi-isomorphisms and add the superscript $\alg$. To accommodate contravariant cochains use $\HH_{I^\op}^{\op}$ for the second convention on shape $I$ and the corresponding opposites in the other two. Then all formulas below can be read covariantly. In each convention a monotone restriction of index posets preserves equivalences. An inequality between monotone restriction maps induces a natural transformation of restriction functors, also after localization, since naturality for an invertible arrow implies naturality for its inverse. We will use this fact in comparing entire morphisms, where equality at every single vertex would not suffice.
+
+\subsection{The unit convention}
+For the first convention there is a useful comparison to formulations in which the operad of associative algebras omits units.
+
+\begin{proposition}\label{prop:nonunit}
+On diagrams of unital algebras with unit-preserving structure maps and $H^0=k$ via the unit, the vertex homotopy interleaving distance $\dH^\alg$ is unchanged on forgetting units and permitting all nonunital comparisons.
+\end{proposition}
+\begin{proof}
+We use two external rectification results for this comparison only. Hinich~\cite[Theorem 4.1.1]{Hin} identifies the localizations of strict associative algebras, respectively their nonunital counterparts, with the corresponding algebra $\infty$-categories in the derived monoidal category of complexes. Here the two operads are discrete associative operads with and without the nullary operation. In each arity their chain collections are free over the symmetric group or zero. The ordinary transferred model structures exist over a field, with surjective fibrations and quasi-isomorphisms as weak equivalences. In this case the acyclicity check for transfer is the filtration by occurrences of a freely adjoined contractible pair, as in Section~\ref{sec:resolution}. Thus the operads satisfy the admissibility and symmetric cofibrancy requirements, and the comparison commutes with dropping the nullary operation.
+
+Lurie~\cite[Remark 5.4.3.4 and Theorem 5.4.3.5]{HA} identifies the unital category with the quasi-unital subcategory, retaining the morphisms preserving quasi-units. The condition is checked in the underlying homotopy category. On strict unital inputs the unit is a quasi-unit. Its image in the derived category is a map out of $k$, determined exactly by the corresponding $H^0$ class. Consequently forgetting units identifies unital localized Hom sets with the subset preserving that class. In any nonunital interleaving on the indicated inputs, the induced degree-zero maps are linear multiplicative endomorphisms of $k$. Their shifted composites are identities. Each therefore sends one to one. All crossings lift uniquely as homotopy classes, and faithfulness gives naturality and both returns.
+\end{proof}
+
+This proposition applies to the corresponding vertex convention in~\cite[Proposition 51]{GL} under its other hypotheses. We do not use it to identify arbitrary strict nonunital replacements with unital replacements. Independently, the pointed detectors~\eqref{eq:Tm} and their arrow version below survive forgetting units. Restrict a free test without constants to its ideal of positive words. Maps of this nonunital ideal into the underlying algebra are precisely the unital maps from the full test, by adjoining the unit. The correspondence respects paths and the map zero on generators. The resulting pointed construction is functorial even for nonunital postcomposition.
+
+\subsection{The two boundary conditions}
+Choose a nonempty finite subset $S\subset\R^d$ and a template $P$ on $S$. In the first two conventions, for a diagram $X$ ask at $t\ge0$ for two morphisms on $S$:
+\begin{equation}\label{eq:panel}
+                 u:P\to X_{S+t},\qquad v:X_{S-t}\to P.
+\end{equation}
+The notation means pullback to $S$ by the indicated translations. Require $uv$ to equal the structure map $X_{S-t}\to X_{S+t}$. Put
+\[
+       E_t=\{(i,j)\in S^2:i+2t\le j\}
+\]
+with the product order. On this finite shape require also
+\begin{equation}\label{eq:boundary}
+      P_i\xrightarrow{u_i}X_{i+t}\longrightarrow X_{j-t}
+                  \xrightarrow{v_j}P_j
+                      \quad=\quad P[i,j].
+\end{equation}
+In the second convention this is one equality on $E_t$ of the composites of the restricted morphisms and structure transformations. The arrows in the display are notation for that equality. It includes the coherence in the edge labels.
+
+Let $\beta_P(X)$ be the infimum of feasible $t$. Use as observation the ordinary one-bar barcode $B_P(X)=[\beta_P(X),\infty)$, or the empty barcode for infinity. Use the closed birth even when the infimum is not attained. The cost between rays is absolute birth discrepancy, zero for two empty outputs and infinite for exactly one.
+
+\begin{lemma}\label{lem:panelstable}
+Each observation is nonexpanding for its convention. Its feasibility predicate is nondecreasing in $t$.
+\end{lemma}
+\begin{proof}
+An $e$-interleaving gives $u'=\phi_{S+t}u$ and $v'=v\psi_{S-t-e}$ at $t+e$. The composite $u'v'$ is the required $Y$-structure transformation by naturality and the $Y$-return. On $E_{t+e}\subseteq E_t$ the intervening composite
+\[
+           X_{i+t}\to Y_{i+t+e}\to Y_{j-t-e}\to X_{j-t}
+\]
+is the $X$-structure transformation by the other return and naturality. This proves~\eqref{eq:boundary}. Reverse the comparison for the opposite inequality and take infima. For monotonicity use the structure interleaving of $X$ with itself.
+\end{proof}
+
+\subsection{The strict replacement version}
+Let $R_t$ be the finite product grid whose coordinates on each axis are all coordinates of $S+t$ and $S-t$ on that axis. On the disjoint union of the $S$ and $R_t$ lanes keep each order, and include an arrow across lanes from grade $i$ to grade $j$ exactly when $i+t\le j$. At $t=0$ use the resulting preorder. For the third convention feasibility means a strict diagram on this finite shape whose restrictions are equivalent by zigzags to $P$ and $X|_{R_t}$. Use the same infimum and ray convention.
+
+\begin{lemma}\label{lem:strictstable}
+This strict replacement observation is nonexpanding for $\dR^\alg$. The same statement holds for spaces and $\dR$.
+\end{lemma}
+\begin{proof}
+Take a witness at $t$ and an $e$-interleaving after replacement of $X,Y$. Restrict the latter diagram to its first lane at $R_t$ and its second at $R_{t+e}$. The two occurrences of the $R_t$ lane are equivalent by zigzags. They admit a common diagram mapping to both by objectwise surjective quasi-isomorphisms in the algebra direction. In fact each quasi-isomorphism gives such a span by the path factorization of Lemma~\ref{lem:maps}, and pullback along a surjective quasi-isomorphism preserves that property. For spaces use path fibrations and trivial Serre fibrations instead.
+
+We can change the shared lane in both diagrams to this one exactly. In the actual direction of the category, let $j$ include the shared lane, let $D$ be either full diagram, and let $V\to j^*D$ be its given replacement. Use
+\[
+               D' =D\times_{\operatorname{Ran}_j j^*D}
+                                     \operatorname{Ran}_j V.
+\]
+The right Kan extension is here an elementary pointwise limit. At any vertex the shared vertices above it form an empty set or a set with a least element. Indeed a cross-lane inequality cuts out a rectangular upper set of the product grid. In reversed variance the corresponding lower set has a greatest element. Thus every limit used is a terminal object or evaluation at a single grade. The map of right Kan extensions is an objectwise trivial fibration and its pullback is one as well. Since $j$ is full, the new restriction is $V$. This argument explains the use of the product grid rather than just the union of the two translated point sets.
+
+With the common lane in place, for $i\in S$ use the composites through $i+t$ for arrows from $P_i$ to the final lane, and through $i-t$ for arrows to $P_i$. The necessary grades lie in $R_t$. The two original strict diagrams give all required equations at $t+e$. In a two-crossing composite with ends in the final lane, the excursion through $P_i$ reduces to the structure map from $i-t$ to $i+t$ on the common lane. With ends in $S$, the excursion through the final lane reduces to the common-lane structure map from $i+t$ to $j-t$. Within-lane naturality follows from the same order relations. This proves stability and, by the self-interleaving, monotonicity.
+\end{proof}
+
+\subsection{Passing from finite to arbitrary index sets}
+The finite field matters here. For any family of algebra diagrams form degreewise ultraproducts of their vector spaces, differentials, products and maps. All algebra and commutativity equations persist. Cohomology commutes with this construction, as equality, being a cycle, and admitting a primitive are witnessed coordinatewise on a set in the ultrafilter. Surjections and quasi-isomorphisms are preserved. For a constant family of algebras with finite cohomology in each degree, the diagonal into the ultrapower is a quasi-isomorphism, since each cohomology ultraclass is constant on a set in the ultrafilter. Tensor with the finite interval algebra $\mathcal{L}$ also commutes with ultraproducts.
+
+\begin{lemma}[Finite witnesses suffice]\label{lem:compactness}
+Suppose that $X,Y$ have finite cohomology groups in each degree at each point. Fix $\delta\ge0$. For every finite $S\subset\R^d$ use the template $P=X|_S$ in the convention under consideration. If the test on $Y$ is feasible at $\delta$ for every such $S$, then a global $\delta$-interleaving exists in that convention.
+\end{lemma}
+\begin{proof}
+We give the details because the assertion for localized diagrams does not follow just by taking ultraproducts of cohomology groups. For a finite set $F$ use $S=F\cup(F+\delta)\cup(F+2\delta)$. Choose an ultrafilter on finite $F$ containing every set of supersets of a given finite subset. Each fixed vertex, arrow or finite relation discussed below is present on a set in this ultrafilter. Partial data elsewhere can be filled by zero spaces or maps when forming the products, since all required equations hold on the relevant sets.
+
+For strict replacements the finite two-lane witnesses include both lanes on $F$, since $F\subset R_\delta$. Replace the two restriction zigzags by spans of surjective quasi-isomorphisms as in Lemma~\ref{lem:strictstable}. Form the ultraproduct of the strict diagrams and both spans. This gives a strict two-lane diagram over the entire order, with restrictions equivalent to the ultrapowers of $X,Y$, hence to $X,Y$. The cross arrows at the least allowed shift give the required strict comparisons.
+
+For the middle convention put $F'=F\cup(F+\delta)$. Restrict $u$ of~\eqref{eq:panel} to $F'$ and $v$ along the translation of $F'$ by $\delta$. These are crossings of delay $\delta$ on $F'$. Their returns hold on $F$, the $X$-return by restriction of~\eqref{eq:boundary} along $i\mapsto(i,i+2\delta)$, the $Y$-return by restriction of $uv$ along $i\mapsto i+\delta$.
+
+In the actual algebra direction each localized crossing can be recorded by a roof
+\[
+                      A\ \xleftarrow{\ \sim\ }\ D\ \longrightarrow B
+\]
+whose left arrow is a surjective quasi-isomorphism on the finite shape. Use a triangular replacement and Lemma~\ref{lem:maps}. After restriction to the return shape, the composite roof is given by pulling the second left arrow back along the first right arrow. Its left arrow is still a surjective quasi-isomorphism. To assert equality to the structure transformation, pull the two maps from the composite roof's middle object back once more to a triangular replacement of that object. They are there joined by a single path, by Lemma~\ref{lem:maps}. This is a record of fixed form, consisting of the two roofs, pullback projections, a quasi-isomorphism and a path for each equality. The record is legitimate also in reversed variance by performing the compositions in the actual arrow direction.
+
+Take ultraproducts of those records. Finite pullbacks are preserved degreewise, and interval paths remain paths. The extra triangular replacements need not remain triangular, since their maps remain quasi-isomorphisms and the paths still certify equality in the localization. We obtain a genuine interleaving of the two ultrapowers. The natural diagonal equivalences give the conclusion.
+
+For the first convention use the same argument on each vertex for each crossing, recording each naturality equation on a comparable pair by the composite-roof and path test just described. The resulting maps commute in the vertex homotopy category and have both returns. This proves the claim without imposing a uniform bound on the cochain groups or on the number of index vertices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:distance}, equality]
+The preceding stability lemmas give the upper bound on the supremum. At any finite $\delta$ strictly below the distance, some finite $S$ fails the feasibility test on $Y$ with $P=X|_S$ by Lemma~\ref{lem:compactness}. That label has birth zero on $X$. On $Y$ its birth is at least $\delta$ by monotonicity. This proves the reverse bound, including infinite distances. Under~\eqref{eq:range}, all restrictions can be reconstructed by Theorem~\ref{thm:detect} and the searches of Section~\ref{sec:finite}. Up to equivalence the templates needed on any one finite shape are a finite list. The formula permits all shapes and all real sample offsets.
+\end{proof}
+
+\begin{remark}[Information retained]
+At a fixed candidate scale this formula is a comparison of finite restrictions with a fixed template, using shared variables in two return conditions. It can require substantial searches over compatible maps. It is different from measuring only the dimensions of the separate images of each structural arrow. The bars record a feasibility threshold, so this theorem alone gives no speedup over a direct finite comparison. The smaller probes in Sections~\ref{sec:cheap} and~\ref{sec:arrow} use a single diagram at evaluation time and no search for interleavings with a template.
+\end{remark}
+\section{Uniform weight in real parameter spaces}\label{sec:globalweight}
+The finite theory and the finite-witness argument have a joint consequence. Even when no grid is specified, the number of parameter axes can replace the height of any sampled poset. The number of sampled vertices behaves differently.
+
+\begin{corollary}\label{cor:global}
+For diagrams satisfying~\eqref{eq:range} on $\R^d$, $d\ge1$, the optimal universal weights in Theorem~\ref{thm:detect} are obtained by substituting $g=d$. All finite tests up to the first weight determine the localized object. Postcomposition on all finite tests up to the second weight distinguishes every localized morphism. These assertions also hold with reversed indexing. The lower bounds already hold for finite grids, and for $b=2$ on cochains of space diagrams. Consequently all three algebraic distances in Theorem~\ref{thm:distance} are determined by the individual counts at the first weight.
+\end{corollary}
+\begin{proof}
+A finite product of $d$ nonempty chains has $g\le d$. For a chain each simple has a resolution of length at most one by the representable at its vertex and that of its immediate successor if present. Exterior tensoring yields a resolution of every product simple of length at most $d$, computing the interval groups of~\eqref{eq:g} via the chain resolution. The Boolean cube attains equality.
+
+For a finite test, its equations and counts on a diagram depend only on the restriction to its finite set of births, with the same order and all comparable arrows. The same holds for mapping sets and paths by Lemma~\ref{lem:maps}. Indeed each generator requires just one value at birth, and every equation at another birth transports those values by the prescribed arrows. A test on any finite sample can conversely be used on the full diagram by propagating the generators from the same birth grades. Every finite collection of grades is contained in a finite product grid. Equal counts thus imply equivalent restrictions on every finite set. Choose common spans of surjective quasi-isomorphisms on those restrictions and take their ultraproducts as in Lemma~\ref{lem:compactness}. The natural diagonal comparisons give an equivalence of the entire diagrams.
+
+For maps, for each finite product grid the tested postcompositions detect the restriction by Theorem~\ref{thm:detect}. If two global morphisms have equal restrictions there, take a global triangular replacement $Q\to A$ and write both morphisms by maps $Q\to B$. On every finite set the two restricted maps agree after localization, so they become joined by a single path after precomposing with one more triangular replacement of the restricted $Q$. Take the ultraproduct of the replacements and paths. The diagonal of $Q$ is a quasi-isomorphism because its cohomology agrees with that of $A$ at each point. Cancelling the quasi-isomorphisms proves equality of the original morphisms.
+
+For sharpness pull the Boolean $d$-cube witnesses back along the map selecting the coordinates at least one. This map has an order-preserving section, which reflects distinctness by restriction. A test on the real diagram can be read on the cube by relabelling each generator with the image of its birth. All dependencies still hold and all weights are unchanged. Giving values at the new births is exactly giving the old values, for strict maps and for paths. This proves the lower bounds, including all lower-weight observations on arbitrary samples.
+\end{proof}
+
+\begin{theorem}[No uniform bound on sample size]\label{thm:width}
+Fix $L\ge1$. Already for one parameter there are diagrams of simply connected finite complexes with cohomology concentrated in degrees $0,2,4$ and Betti numbers at most four, whose restrictions to \emph{every} set of at most $L$ grades are isomorphic as space diagrams, yet the three space distances and the three associative cochain distances between them all equal one. We can require inclusion filtrations if isomorphism of restrictions is replaced by equivalence. In particular even unrestricted weights and generator degrees on a bounded number of birth vertices cannot suffice.
+\end{theorem}
+\begin{proof}
+Use a wedge of four two-spheres, named $u_1,u_2,v_1,v_2$. Attach two four-cells, one via a representative of $[u_1,v_1]+[u_2,v_2]$ and one via its image under simultaneous interchange of indices $1,2$. Call the result $M$. The swap extends to a based involution exchanging the cells. In degree two, write $U,V$ for the two coordinate planes in the dual basis, respectively. The span of products in $H^4(M;k)$ is a line $kz$, and
+\[
+                    U^2=V^2=0,\qquad u\,v=(u^{\mathsf{T}}v)z
+                          \quad (u\in U,\ v\in V).
+\]
+Indeed restriction to either single-cell subcomplex reads one coefficient. Collapsing the other pair of two-spheres gives the product $S^2\times S^2$ attaching map up to homotopy, with degree one on the relative top cell after orientations. This yields the same coefficient for the two matched pairs. The other products vanish by projection onto the corresponding wedge or sphere, since the projected attaching maps are null. The image line is the diagonal in the two-cell basis.
+
+There is an equivariant projection $r:M\to S^2\vee S^2$ onto the $u$-spheres, killing the $v$-spheres strictly. The projected attaching map on the first cell is null. Extend there and use equivariance on the second. Use also the inclusion $s$ of the $v$-spheres so $rs$ is constant.
+
+Choose $m\ge2$ with $m+2>L$. Display the chain in \emph{cohomology order}. There is one sphere at each end and $m$ copies of $M$ in between. In degree two the first arrow is the line injection $1\mapsto u_1$. Each interior arrow carries $V$ identically to $U$ and kills $U$. The final arrow is projection onto the first coordinate of $V$ in the first example and onto the second coordinate in the second. These arrows are realized in reverse space order by the first projection of $r$, the map $sr$, and inclusion of the corresponding $v$-sphere. Every space composite of two consecutive arrows is strictly constant. Use a unit cell per stage and the point outside. If a sampled subset misses an interior stage the remaining consecutive runs are joined only by constant maps. Use the identity on the initial run and the swap on the final run of middle spaces. If only an endpoint is missing use one choice throughout. This gives an actual isomorphism of the sampled diagrams, including repeated samples in a single cell. The strict comparisons through the basepoint at delay one give all upper bounds.
+
+For the lower bound work just on cohomology algebras. Reverse the real parameter together with the cochain variance so that the arrows have the displayed order. For delay $t<1$ sample each cell sufficiently near its left end that its $t$-shift remains inside and its $2t$-shift stays inside or reaches only the next cell, using the same offset throughout. Write $F_i,G_i$ for the resulting forward and reverse maps on the unshifted stages, indexed from $0$ to $m+1$. They commute with all consecutive arrows. If $D_i$ is the first diagram's arrow out of stage $i$ in degree two, the returns and naturality imply
+\[
+            D_i G_i F_i=D_i,\qquad
+            G_{i+1} F_{i+1} D_i=D_i.
+\]
+These identities include the case when the shifted returns use the next cell, by naturality of $G$ and $F$ along the extra subinterval. Thus $F_i$ is injective on the incoming image and induces an injection on the quotient by the outgoing kernel. Naturality sends those images and kernels to their counterparts.
+
+At each middle stage $F_i(U)\subseteq U$. This follows from the full outgoing kernel $U$ at the first stage and from the incoming image $U$ at subsequent ones. Write $A_i$ for the resulting matrix on $U$ and $B_i$ for the matrix on the quotient $V$. Products force $A_i^{\mathsf{T}}B_i=\lambda_i\,1_2$ for some scalar. At the first stage $B_i$ is invertible and $A_i$ is nonzero on the incoming line. At the last stage $A_i$ is invertible and $B_i$ induces a nonzero map on the outgoing quotient. At all intervening stages both are invertible. Thus every $\lambda_i$ is nonzero and the two matrices are invertible throughout.
+
+Naturality implies $A_{i+1}=B_i$, so $B_m$ is proportional to $A_1^{-\mathsf{T}}$ for odd $m$ and to $A_1$ for even $m$. The initial line forces $A_1 e_1$ proportional to $e_1$, making $A_1$ upper triangular. In either parity the bottom right entry of $B_m$ is nonzero. Yet the last projections force $e_2^{\mathsf{T}} B_m$ proportional to $e_1^{\mathsf{T}}$, a contradiction. The lower bound on graded algebra interleavings applies to all six distances. The telescope replacement gives the inclusion statement.
+\end{proof}
+
+In two parameters one can lower the Betti bound to two, with only the unit and degree-two cohomology, at distance $1/2$. Work on the integer lattice in algebra order. Put copies of $k^2$ at $(i,-i)$, $1\le i\le m$, and at $(i+1,-i)$, $1\le i<m$. On each adjacent span to a common upper vertex use the two identities. At $(1,0)$ and $(m+1,-m)$ put $k$ and use coordinate functionals from the end planes. Choose the first coordinate at both ends in one diagram, and the first and last at the two ends in the other. Elsewhere take zero in degree two. These are valid diagrams since every occupied strict comparison is a covering arrow and there is no occupied interval of two steps. Realize them in reverse order with wedges of spheres, inclusions of summands, identities and constant maps. Extend by flooring in algebra order. Missing any of the $2m+1$ occupied cells breaks the comparison chain or drops a functional, so the restrictions are isomorphic by swapping coordinates on the final component if necessary. Full isomorphism is impossible since the two end kernels, transported along the identity arrows, agree in one example and differ in the other. Any delay less than $1/2$ would force that isomorphism by sampling the lattice corners with both shifts inside the cells. At delay $1/2$ the two-step shift leaves the occupied band, so constant crossings suffice. Reversal of the real axes gives the same example in space order with reversed endpoint decorations.
+
+\section{Attainment and finite reduction}\label{sec:reduction}
+
+\subsection{Right-continuous diagrams}\label{sec:right}
+Suppose $X,Y$ are algebra diagrams as in Lemma~\ref{lem:compactness} and each grade $p$ has some $\epsilon>0$ on whose box $[p,p+\epsilon]$ the structure maps are quasi-isomorphisms. If an interleaving distance in any of the three conventions is finite, it is attained.
+
+To prove this, let $\delta$ be the infimum and use feasible delays decreasing to it. Given any finite list of grades in both lanes, perturb them by the common affine map
+\[
+                       u\longmapsto (1+\eta)u+c\one
+\]
+with $\eta>0$ small and $c$ chosen so the perturbations are coordinatewise nonnegative and lie in the stated boxes. For $\delta>0$ take $1+\eta$ equal to the ratio of a feasible delay to $\delta$. Every comparison of lag at least $\delta$ then has the required perturbed lag. In the strict convention this realizes the finite tests at $\delta$, since the perturbed lane restrictions are equivalent by their own structure arrows. In the first two conventions use the crossings at the perturbed grades of $S$ and $S-\delta$, and their returns on $S$ and $E_\delta$. These restrict to the exact conditions~\eqref{eq:panel}--\eqref{eq:boundary} by the same affine identity. The natural equivalences to the unperturbed restrictions commute with all structural arrows, so the conditions transport back. Apply Lemma~\ref{lem:compactness}.
+
+When $\delta=0$, sample the two crossings at the common finite set $S$ and its small positive translates. Through twice the feasible delay the structure transformations are invertible in the corresponding localization. Thus on $S$ there is an isomorphism between the lane restrictions in the first two conventions, by cancelling the structure isomorphisms in the returns. For strict replacements the crossing on any fixed finite set is a natural objectwise quasi-isomorphism for sufficiently small delay. Indeed the two successive composites of three successive crossings are quasi-isomorphisms, forcing the middle map and hence all three to be such. This gives equivalent restrictions on the whole of $R_0$ and hence a zero-delay finite witness. The same compactness argument applies. The proof works for representatives up to equivalence, with no uniform box size over the full parameter set.
+
+\subsection{The first two conventions on rational grids}
+A finite grid here is given by finitely many real cut values on each axis. Take cells closed at the left and open at the right, with the two unbounded end cells. Diagrams are pulled back from the finite poset of product cells, up to equivalence in the relevant category.
+
+For the cell map $p:\R^d\to J$ choose an increasing product section $\sigma$ selecting one point per cell. The map $u=\max(\id,\sigma p)$ is monotone and stays in the original cells. Both comparisons $\id\le u$ and $\sigma p\le u$ induce identities on pulled-back diagrams. Therefore every morphism $f$ between such diagrams, also in the localization, satisfies $f=u^*f=(\sigma p)^*f$. This proves full faithfulness of pullback on these objects, with inverse restriction to $\sigma$.
+
+At delay $\delta$ use the common refinement with all cuts $c-j\delta$, $j=0,1$, for the two crossings, and $j=0,1,2$ to compare returns. The two finite maps from the second refinement to the first induced by the identity and translation by $\delta$ compute the compositions exactly. In the first two conventions feasibility depends only on the weak orders of the shifted cuts on each axis, including equality cases. There are finitely many rational breakpoints for rational grids. Section~\ref{sec:finite} decides each case under~\eqref{eq:range}. This proves the corresponding algorithmic statement of Theorem~\ref{thm:distance}.
+
+\subsection{Strict replacements in any number of parameters}
+The preceding full faithfulness does not by itself discretize strict replacement interleavings. A direct coordinatewise truncation would send a late cross arrow to two different lanes at the same grade, losing its required lag. We instead use the order of the remaining coordinates to leave room in the truncated coordinates. This works also for spaces, without finiteness assumptions on homotopy groups.
+
+\begin{theorem}\label{thm:cap}
+Let $X,Y$ be diagrams on $\R^d$ induced up to objectwise equivalence from finite right-continuous product grids. Work in spaces, in associative algebras or in the respective opposite categories. At every $\delta>0$, existence of a strict $\delta$-interleaving after replacement is equivalent to one finite two-lane extension problem. Any finite $\dR$ is attained. A positive finite value is a difference of two cut values on the same axis divided by a positive integer. For rational cuts and algebraic inputs satisfying~\eqref{eq:range} the distance is computable exactly.
+\end{theorem}
+
+\begin{proof}
+On each axis let $C_i$ be the union of all cuts, adding a dummy zero if it is empty. Put
+\[
+      \Gamma_i=C_i+\delta\Z,\qquad A_i=\min C_i-4\delta,\qquad
+      B_i=\max C_i+4\delta.
+\]
+Rounding down to $\Gamma=\prod_i\Gamma_i$ preserves both diagrams and commutes with translation by $\delta$. Give $p\in\Gamma$ a state $w(p)$ recording on each axis one of the following ordered symbols: a lower symbol if $p_i<A_i$, the exact coordinate $p_i$ if $A_i\le p_i\le B_i$, and an upper symbol if $p_i>B_i$. Call the two exterior symbols saturated. Call a state a corner if all its symbols are saturated, allowing mixed lower and upper corners. Let $l(p)$ be the sum of the ranks of the symbols, counting from zero on each axis. Let $L$ be its maximum. Comparable distinct states increase this sum by at least one.
+
+Use the finite grid
+\[
+             U=\prod_i\big(\Gamma_i\cap
+                [A_i-(L+8)\delta,B_i+(L+8)\delta]\big).
+\]
+Take both lanes over $U$ with cross arrows of lag at least $\delta$ in all coordinates. The finite witness problem requires a strict diagram on this two-lane poset with lane restrictions equivalent to those of the inputs. Necessity follows by restriction.
+
+Conversely denote the two lanes of a witness by $X',Y'$. Define a grade $\widehat p\in U$ by
+\begin{equation}\label{eq:cap}
+          \widehat p_i=
+            \begin{cases}
+             A_i-4\delta-(L-l(p))\delta & p_i<A_i,\\
+             p_i & A_i\le p_i\le B_i,\\
+             B_i+4\delta+l(p)\delta & p_i>B_i.
+            \end{cases}
+\end{equation}
+Map the first lane at $p$ to the first lane at $\widehat p$. Map the second lane at $p$ to the second lane at $\widehat p$ unless $w(p)$ is a corner, in which case use the first lane at $\widehat p$.
+
+This is an order map on the two-lane index. The grades are monotone. If $p+\delta\le q$ and the states differ, then $\widehat p+\delta\le\widehat q$. In a coordinate with two ordinary symbols this is the original inequality. At a repeated saturated symbol it follows by the rank increase. At a transition involving a saturated symbol there is a gap of at least $4\delta$. If $p+\delta\le q$ and the states agree, their common state must be a corner, so both outputs lie on the first lane at the same grade. For a within-lane comparison $p\le q$ which switches the output lane, one endpoint is a corner and the states differ. Every coordinate then involves a saturated symbol and the same gap argument gives $\widehat p+\delta\le\widehat q$. This covers all arrows.
+
+The pullback thus gives a strict interleaving. Its first lane is equivalent to the original because $\widehat p$ and $p$ always have the same original cell. For the second lane set $z(p)=\widehat p-\delta$ at corners and $z(p)=\widehat p$ elsewhere. This map is monotone by the last gap check and stays in the original cells. The diagram $Y'_{z(p)}$ maps naturally to the new second lane, by identities and the switching arrows at corners. Each switching arrow is an equivalence. Indeed consider
+\[
+       Y'_{\widehat p-\delta}\longrightarrow X'_{\widehat p}
+       \longrightarrow Y'_{\widehat p+\delta}
+       \longrightarrow X'_{\widehat p+2\delta}.
+\]
+At a corner all four grades lie in $U$, in one common original cell. Each composite of two successive crossings is a lane map in that cell, hence a weak equivalence. The middle map and then both outer maps are weak equivalences. This proves the claimed equivalence of the second lane. In the opposite category reverse the arrows. Finally pull back by rounding down to $\Gamma$.
+
+For a positive finite infimum $\delta$, the finite grid $U$ now being fixed, stretch its two copies by the same increasing affine map as in Section~\ref{sec:right}. For feasible delays sufficiently close above $\delta$, each stretched point is in the same cell and all prescribed lags remain valid. This gives the finite witness and hence attainment. At zero choose one representative in each common cell with both shifts remaining inside the cell. Restrict the crossings there. The two consecutive return equivalences force equivalence of the sampled diagrams, by the same three-crossing argument. Pull back from the cells for a zero interleaving. If $w$ is the least positive cut gap on any one axis, any feasible delay $<w/2$ already gives this conclusion. If there is no such gap, every finite delay suffices.
+
+Only finitely many numerical cases are needed. For $\delta\ge w/2$, let $D$ be the largest axis cut spread. The number of ordinary symbols on axis $i$ is at most $|C_i|(2\lceil2D/w\rceil+17)$, by counting translates of each cut in $[A_i,B_i]$. Thus $L$ has a computable uniform bound $L_0$. Every grade coordinate $c+j\delta$ in $U$ has $|j|\le \lceil2D/w\rceil+L_0+12$. Enumerate the weak orders and membership inequalities for these finitely many affine functions, first determining the ordinary symbols and $L$, then $U$ and all lag comparisons. Changes occur only at positive ratios of same-axis cut differences to integers. On each open interval the finite witness problem is identical. A positive minimum therefore occurs at a breakpoint, including the possible breakpoint $w/2$. In the algebraic case Section~\ref{sec:finite} decides each such extension problem. This also finishes the proof of Theorem~\ref{thm:distance}.
+\end{proof}
+
+Theorem~\ref{thm:cap} reduces the indexing problem for spaces to a finite one. It does not give a general decision procedure for weak equivalence of spaces. The strict ray formula also holds for the indicated constructible spaces in all dimensions. Indeed in Lemma~\ref{lem:strictstable} choose $P=X|_S$ with $S=U\cup(U+\delta)$, ensuring $U\subseteq R_\delta$. Feasibility at $\delta$ restricts to the finite witness in Theorem~\ref{thm:cap}, so every $\delta$ strictly below the distance is separated by some such ray.
+
+\section{Functorial probes requiring only one sample}\label{sec:cheap}
+The preceding ray tests solve finite extension problems. Here the output can instead be obtained from a vector space at each translated sample of a single diagram, with no template comparison at that scale.
+
+Fix a product sample $j:J\hookrightarrow\R^d$ with finitely many positions per axis. At time $t$ restrict the cochain diagram along $j+t$ and call the result $A(t)$ on $I=J^\op$. For the whole-diagram convention, use the finite test list of Theorem~\ref{thm:detect}. At any vertices mark finite lists of closed weight-one linear combinations of available generators, grouped by degree and vertex. The lists need have length at most $b$ per group. Use the free vector space on $[P,A(t)]$ modulo the span of the classes whose images on a marked group are linearly dependent in cohomology. Dependence persists under postcomposition, so the quotient is functorial. A single closed marked generator in degree $l$ gives dimension $q^{\dim H^l}-1$. If all these dimensions agree on two samples, they have the same Betti numbers. Take the marked $P_r$ from the first sample. Its quotient has positive dimension by the construction of the marks, so the second admits a passing map as well. The two samples are isomorphic in $\HH_I$.
+
+For the vertex homotopy convention take the finite list of models of Lemma~\ref{lem:model} at each single vertex and all diagrams on them in the vertex homotopy category. For a label $D$ in this list take the free vector space on natural transformations $D\to A(t)$ modulo those failing injectivity in cohomology at some vertex. Include the ordinary cohomology probes. Again the quotients are functorial, and equality of all dimensions forces isomorphism by testing against the first diagram itself.
+
+Dualize the resulting spaces to obtain ordinary covariant persistence modules. They are pointwise finite and constructible on finite grids. Restriction, the quotients and dualization all commute with translations. Thus the bottleneck distance for matching labels and offsets is at most the corresponding algebraic interleaving distance by the ordinary isometry theorem~\cite{CdSGO}.
+
+\begin{proposition}\label{prop:reverse}
+Assume~\eqref{eq:range} on finite product grids with at most $K\ge1$ finite cuts per axis per input. Sample up to $2K+1$ positions on each axis and denote the supremal bottleneck distance of the above probes by $D_{\rm obs}$. For either convention, with its corresponding probe family,
+\[
+  D_{\rm obs}\ \le\ d^\alg\ \le\
+   \max\{1,2\max_i(q_i-1)\}\,D_{\rm obs}
+        \ \le\ (4K-2)D_{\rm obs},
+\]
+where $q_i$ counts distinct cuts in the union on axis $i$. On the chosen right-continuous representatives zero probe distance implies an isomorphism in the stated category.
+\end{proposition}
+\begin{proof}
+Suppose $D_{\rm obs}<e<\infty$. On each axis call a common cell long when it has length strictly greater than $2e$, including the unbounded cells. Pick one point per long cell far enough to the left that its forward segment of length $2e$ stays inside. In this product sample both sampled diagrams are constant on $0\le t\le2e$. Ordinary $e$-interleavings imply that all probe dimensions match at zero, since both returns are invertible. Hence there is one isomorphism $\alpha$ on this entire product of long cells.
+
+Round a point $p$ forward to $r(p)$ by moving each short coordinate to the left endpoint of the next long cell and leaving long coordinates untouched. This is monotone and $p\le r(p)\le p+l$ for $l=2e\max_i\max(0,q_i-1)$. In covariant notation the crossing is
+\[
+                X_p\to X_{r(p)}
+                      \xrightarrow{\alpha}Y_{r(p)}\to Y_{p+l}.
+\]
+Use $\alpha^{-1}$ in the reverse direction. The inequalities $r(p)\le p+l\le r(p+l)$ and naturality of the ordered restrictions cancel the two isomorphisms. This holds as an identity of localized morphisms. The returns follow, and $e$ can decrease to $D_{\rm obs}$. At zero discrepancy choose $2e$ below every positive finite cell length, so no rounding is needed.
+\end{proof}
+
+The supremum is computable exactly for rational grids and finite models. For each shape introduce ordered real offsets on each axis. Changes occur only at times $c-u$ for a cut $c$ and an offset $u$ on that axis. Enumerate weak orders of these affine expressions, retaining feasible ones. Each region fixes the list of linear maps of the probes and hence interval multiplicities by ranks of composites. For each possible partial matching the cost is a maximum of finitely many affine functions, using both signs of absolute values and half the lifetimes of unmatched finite bars. Infinite endpoints impose fixed feasibility conditions. Subdivide by all weak orders of the affine costs. On each nonempty piece the optimum is affine or infinite. Its supremum follows by linear programming on the closure, testing strict feasibility first. This finite procedure allows coincident cuts and unbounded offsets.
+
+\subsection{One specific barcode on the Boolean cube}
+In the geometric cube comparison of Section~\ref{sec:optimal} take $a=2$, $k=\F_2$, $h\ge1$ and $m=N+h-2\ge2$. Extend the space diagram to $\R^h$ by the point outside the nonnegative orthant, and inside by the subset $\{i:p_i\ge1\}$. A common top for both diagrams is obtained by gluing the two mapping cylinders of the attaching maps along $B$. Place all proper spaces at the respective source ends and adjoin the basepoint cylinder interval to each. This gives a common base vertex for the point stages. The top retracts to $B$ and the intervals retract to their attachment vertices at the proper stages. The maps to the original diagrams are natural objectwise equivalences. At delay one every nonpoint stage reaches the common top across lanes, so carrier inclusions give a strict interleaving.
+
+Sample at $\one_S+t\one$ for $S\subseteq[h]$. The notation $\one_S$ means the coordinate indicator of $S$. Form the cochain arrow
+\[
+               \alpha_t:A_{\rm full}\longrightarrow\Tot(A_{\rm proper}).
+\]
+Write $U(D)=k\{[\ttest_m,D]\}/k\{[0]\}$, where $[0]$ is the class of the map sending all generators to zero and the unit to the unit. This is a pointed functor under postcomposition. Our ordinary module at $t$ is
+\begin{equation}\label{eq:barcode}
+                  \im\big(U(\Tot(A_{\rm proper}))^\vee
+                                   \longrightarrow U(A_{\rm full})^\vee\big).
+\end{equation}
+The cone map is natural on the localization, and taking images commutes with interleavings by restriction of the crossing maps. This proves stability in the whole-diagram convention. For $h=1$ it works also vertexwise, since the proper portion is a single vertex.
+
+Before zero every proper sample is a point. During $[0,1)$ the arrow is precisely the attaching map on cochains up to equivalence. Its image in~\eqref{eq:barcode} has dimension one for $f_m$ and zero for $f_0$ by~\eqref{eq:Tm}. From one onward the proper diagram is constant at the top, so the dimension is $16-1=15$. The earlier line includes into this same space since the top stays fixed from zero onward. Thus the two barcodes are
+\[
+            [0,\infty)\sqcup14[1,\infty),
+             \qquad 15[1,\infty).
+\]
+Their bottleneck distance is one. The whole-diagram cochain distance and the two corresponding space distances $\dW,\dR$ equal one. For $h\ge2$ the vertexwise comparison has distance zero. For $m\ge3$ the two positive cup products vanish and even the derived binary operations agree, as proved previously. In particular any invariant factored through the cohomology algebra diagrams, including ranks of cup products and of their iterated partition images, has equal values. The same holds for tensor ranks or analytic ranks applied solely to those binary products. This comparison imposes no limitation on observations that already contain coherent higher operations.
+\section{A localized arrow detects a space gap}\label{sec:arrow}
+We now work over $\F_2$ and use $a=2$. Every space has normalized singular cochains. A weak equivalence induces a cochain quasi-isomorphism. Contravariance therefore gives the corresponding lower bounds on each space distance. The space comparisons below allow arbitrary unbased maps and all weak-equivalence replacements. Use basepoints only to specify particular maps. A string is constant on consecutive unit half-open time cells beginning at zero and a point elsewhere. Transitions out of a point use the chosen basepoint.
+
+Take $m\ge2$ and the four stages
+\[
+ X=\big(A=S^{m+1}\xrightarrow{f_m} B=S^2\vee S^2
+   \xrightarrow{g} C=B\cup_{f_m}CA
+   \xrightarrow{q_0} D=C/B=S^{m+2}\big).
+\]
+Here $gf_m$ contracts and $q_0g$ is constant. In the homotopy category every two-step map therefore factors through a point. The degree-two cohomology survives from time one through time three, with the right endpoint excluded. Thus $\dH^\alg(X,*)=\dH(X,*)=1$. Every three-step composite is strictly constant, giving $\dR(X,*)\le3/2$.
+
+\begin{proposition}\label{prop:four}
+For every $m\ge2$,
+\[
+            \dW^\alg(X,*)=\dW(X,*)=\dR(X,*)=3/2.
+\]
+One stable ordinary arrow barcode gives the lower bound.
+\end{proposition}
+\begin{proof}
+Use $\ttest_m$ in~\eqref{eq:Tm}. Put $z=dv_m$. Build a test $E$ on one algebra arrow. At its source put a closed generator $w$ in degree $m+2$. At the target retain $w$ and add the proper generators of $\ttest_m$ (all except $v_m$) and a generator $e$ of degree $m+1$ with $de=z+w$. Give $w,e$ weight $m$. The test map includes the source generators.
+
+There is a map from $E$ to $q_0^*:C^*D\to C^*C$. Choose two degree-two cocycles of $C$ giving the ordered basis on $B$. Solve recursively for the proper generators. All required obstructions in degrees $4,\ldots,m+1$ vanish. The remaining value of $z$ is closed. Choose the value of $w$ to represent its class via the isomorphism $q_0^*:H^{m+2}D\to H^{m+2}C$. The value of $e$ can now be chosen. Carry the resulting class along the square
+\[
+ \begin{array}{ccc}
+ C^*D&\xrightarrow{q_0^*}&C^*C\\
+ {\scriptstyle(q_0g)^*}\downarrow&&\downarrow{\scriptstyle(gf_m)^*}\\
+ C^*B&\xrightarrow{f_m^*}&C^*A.
+ \end{array}
+\]
+The value of $w$ becomes zero on normalized cochains. Reading $v_m$ as $e$ gives a full solution on $A$, the pullback of the solution on $B$ obtained via $g^*$. It is nonzero by the attaching calculation of Section~\ref{sec:optimal}.
+
+It is essential to check that paths of arrows, allowing $w$ to move, still detect this. For any map $E\to f_m^*$ take a primitive $p$ of the source value of $w$ in $C^{m+1}B$. Replace the target value of $e$ by $e+f_m^*p$. This gives a full $\ttest_m$ map. Its class is independent of $p$ since $H^{m+1}(B)=0$. Along a path take a primitive in $C^*B\otimes\mathcal{L}$, possible since $H^{m+2}(B)=0$. Correcting the value of $e$ gives a path of full solutions with the prescribed endpoint classes. Thus the original arrow class after applying the square is genuinely distinct from the zero-on-generators class.
+
+At time $t$ take the dual of the free vector space on
+\[
+             [E,\ C^*(X_{t+1})\longrightarrow C^*(X_t)]
+\]
+after quotienting by the vector of the zero-on-generators class. This construction inverts whole-diagram equivalences and commutes with translation, by Lemma~\ref{lem:maps}. The resulting ordinary module is finite-dimensional at every grade and zero for the point. Its map from time zero to each time in $[2,3)$ is nonzero by the square. Hence its barcode has a bar of length at least three. Stability gives the lower bound $3/2$, as required.
+\end{proof}
+
+For $m=2$ the proof needs no general loop-space comparison. Take $f_2$ to attach the top cell of $S^2\times S^2$. A solution on $B$ with the two basis vectors cannot restrict to the zero class on $A$. Otherwise it extends over the attaching cone by path lifting from the zero solution, and the simplicial pullback~\eqref{eq:pull} would supply a primitive of the product of the two factor classes. This contradicts the cohomology ring of $S^2\times S^2$.
+
+Replacing $f_m$ by the constant map gives all three space distances to the point equal to one. For $m\ge3$ the two strings have identical graded cohomology algebra diagrams. The underlying linear derived diagrams agree too, since a chain has global dimension one and the cohomological truncation extensions split. Pull back this identification by the common time-cell map. The localized associative distances of the two strings to the point differ by $1/2$.
+
+\subsection{Sharp amplification for the first comparison}
+The obstruction above can be used with two nonconstant lanes. Take six successive unit cells, with points elsewhere:
+\[
+\begin{array}{c|cccccc}
+\text{cell start}&0&1&2&3&4&5\\\hline
+X'&A&A&B&C&D&D\\
+Y'&*&A&*&*&D&*
+\end{array}
+\]
+Repeated stages in $X'$ use identity maps. At delay one the forward crossing is $\id_A$ on cell zero, $q_0$ on cell three, and constant elsewhere. The reverse crossing is $f_m$ on cell one, $\id_D$ on cell four, and constant elsewhere. Naturality uses $gf_m\simeq *$ and $q_0g=*$, and the returns hold vertexwise. The degree-$(m+2)$ bars are $[3,6)$ and $[4,5)$, at cost one. For $1\le t<2$, sample the $X'$-return on the two grades $2-t,2$. It induces the very same cochain square used in Proposition~\ref{prop:four}. Its factorization through the $Y'$ arrow at grades $2,2+t$ would factor through a point arrow. The corrected test rules this out. At delay two every four-step return is constant. Consequently
+\[
+          \dH^\alg=\dH=1,\qquad
+          \dW^\alg=\dW=\dR=2.
+\]
+The ratio here equals two. The general upper bound asserted in~\cite[Theorem A]{LS} is challenged by the separate staggered examples in the companion articles on rectification. The present argument uses no such upper bound. The timing of this two-lane version and a separate geometric proof for $m=2$ come from the companion investigation of triples of homotopy distances. The calculation here proves the first gap with a multiplicative obstruction of arbitrary order.
+
+\section{A strict replacement gap for simply connected spaces}\label{sec:secondgap}
+We give a second comparison in detail. Equality of the returns in the localization will hold already by a single natural homotopy. Despite this, strict returns after arbitrary weak replacements impose an extra condition.
+
+\subsection{Two facts about a five-stage string}
+Write the five stages as $S_0\to\cdots\to S_4$. If there were a homotopy interleaving with the point at delay below $5/4$, increase it to some $1\le t<5/4$. Sample the first lane at
+\begin{equation}\label{eq:five}
+               t_0=0,\qquad t_1=1,\qquad t_2=2t,\qquad
+                 t_3=1+2t,\qquad t_4=4t ,
+\end{equation}
+and the second at $t_i-t$. The $t_i$ lie in their respective cells, and $t_{i+2}=t_i+2t$. Denote the sampled replacements by $P_i,Q_i$. In this finite two-lane diagram every $Q_i$ is weakly contractible, $Q_i\to P_i$ is an arrow, and $P_i\to P_{i+2}$ factors strictly through $Q_{i+2}$.
+
+Replace the entire finite poset diagram by CW inclusions. Use the realization of the simplicial replacement of singular complexes on each lower ideal. The inclusions are subcomplex inclusions. Appending the terminal object in each ideal gives the contraction to its value, followed by the natural singular comparison. The replacement is thus objectwise weakly equivalent, and retains the equations of the poset. Now $P_i/Q_i$ gives a based string with every two-step composite strictly constant. Each quotient is a homotopy equivalence from $P_i$, since a contractible CW subcomplex is collapsed. Hence existence of a smaller comparison implies existence of a strict zero-composite string realizing the original arrows up to isomorphism in the ordinary homotopy category. For simply connected CW types the based and unbased classes agree after choosing basepoints, by the evaluation fibration and trivial fundamental group of each target.
+
+Conversely suppose on a based string the two-step transformation to its shift admits a natural based nullhomotopy. Take a based inclusion replacement $\pi:Q\to S$ by successive mapping cylinders. The homotopy precomposes with $Q_i\to S_i$ and extends the maps $Q_{i+2}\to S_{i+2}$ to natural maps
+\[
+              M_i=Q_{i+2}\cup_{Q_i} C Q_i \longrightarrow S_{i+2},
+                       \qquad 0\le i\le2,
+\]
+with reduced cones. In the mapping cylinder of each map collapse the copy of $C Q_i$ at its domain end. Call the result $Y_i$. The natural maps $w_i:Q_{i+2}\to Y_i$ are equivalences killing $Q_i$ strictly. Before collapse this follows by the cylinder retraction, and the collapse of the contractible subcomplex along a cofibration preserves the equivalence. Use the replacement
+\[
+\begin{array}{c|cccccc}
+\text{time}&[0,1)&[1,2)&[2,5/2)&[5/2,3)&[3,4)&[4,5)\\ \hline
+\text{value}&Q_0&Q_1&Q_2&Y_0&Y_1&Y_2.
+\end{array}
+\]
+The middle map is $w_0$. The original $Q$ with its middle stage repeated maps by the identities and the $w_i$ to this diagram, an objectwise equivalence. A return through $5/2$ from $Q_i$ lands in $Y_j$ with $j\ge i$ or outside the string, so it factors through the killed image. All later returns leave the string. This proves $\dR(S,*)\le5/4$.
+
+\subsection{An essential last map}
+Let $n\ge3$ be odd, put $B=\CC P^{n-1}\subset W=\CC P^n\subset C=\CC P^{n+1}$, and let $f:S^{2n-1}\to B$ and $v:S^{2n+1}\to W$ be the attaching maps of the next cells. Let $p:W\to W/B=S^{2n}$. Consider
+\begin{equation}\label{eq:CP}
+       Y=\big(S^{2n-1}\xrightarrow f B\xrightarrow g C
+              \xrightarrow q D=C/W=S^{2n+2}
+              \xrightarrow{k_0=\Sigma(pv)} S^{2n+1}\big).
+\end{equation}
+The cofiber of $pv$ is $C/B$. Its two positive mod-two cohomology classes pull back to $x^n,x^{n+1}$ for the degree-two generator $x$ of projective space. By instability and the Cartan formula, $Sq^2(x^n)=n x^{n+1}=x^{n+1}$. The operation commutes with suspension~\cite[Section 4.L]{Hat}, so the cofiber of $k_0$ has nonzero square and cannot be the wedge of its two spheres. This proves essentiality of $k_0$.
+
+\begin{proposition}\label{prop:five}
+The distances from $Y$ to the point are $\dH=\dW=1$ and $\dR=5/4$.
+\end{proposition}
+\begin{proof}
+Contract $gf$ inside $W$, use the constant homotopy on $qg$, and contract $k_0q$ relative to $B$. The latter contraction factors through two successive arrows of the cofiber sequence $C/B\to D\to S^{2n+1}$ of $pv$. These homotopies give a natural based nullhomotopy of the two-step shift. Indeed $q$ kills $W$ and the last homotopy fixes $B$ at the basepoint. This proves $\dW\le1$ by the cylinder equivalence of diagrams, and the preceding construction gives $\dR\le5/4$. The degree-two bar from $B$ through $C$ gives $\dH\ge1$.
+
+If a smaller homotopy interleaving existed,~\eqref{eq:five} would give a based strict realization $A'\to B'\to C'\to D'\to E'$ of~\eqref{eq:CP} up to homotopy equivalences, with adjacent composites zero. Put $W'=\Cof(A'\to B')$ and extend $B'\to C'$ across its cone constantly to $u':W'\to C'$. The composite $W'\to C'\to D'$ is strictly constant. Thus there is an extension by zero $v':\Cof(u')\to D'$ with $(D'\to E')v'=0$.
+
+Homotopy-commuting squares with vertical equivalences induce equivalences on mapping cones preserving the maps from their targets up to homotopy, by inserting the square homotopy on a collar. Hence $W'\simeq W$ compatibly with $B$. Under these equivalences $u'$ is an extension of $g$ up to homotopy. Every such extension is homotopic to inclusion. First fix $B$ by homotopy extension. On the one additional $2n$-cell the two extensions agree on its boundary, and $\pi_{2n}(C)=0$ by the circle fibration $S^{2n+3}\to\CC P^{n+1}$. They are therefore homotopic rel boundary. Consequently $\Cof(u')\simeq C/W=D$ compatibly with the quotient from $C$. Transporting $v'$ gives $v_0:D\to D$ with $v_0 q\simeq q$ and $k_0v_0\simeq *$. The quotient induces an isomorphism on top integral homology. Thus $v_0$ has degree one on the sphere and is an equivalence, contradicting essentiality of $k_0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}, space distances]
+Scale the times of $X$ in Proposition~\ref{prop:four} by $4/5$ and translate $Y$ of Proposition~\ref{prop:five} to start at 10. Take the pointwise product $Z$ of these disjoint episodes. Finite products preserve weak equivalences, and the given crossings and homotopies can be multiplied after enlargement to common delays. The degree-two bar of the second episode forces the first lower bound, the arrow test at offset $4/5$ in the first episode forces the second, and sampling~\eqref{eq:five} in the second forces the last. The samples remain in their isolated windows. This proves
+\[
+ \begin{array}{c|ccccc}
+      &\dH^\alg&\dH&\dW^\alg&\dW&\dR\\\hline
+ (Z,*)&1&1&6/5&6/5&5/4.
+ \end{array}
+\]
+No assertion that strict comparisons pass to arbitrary retracts is used. Replacing the finite string, including its first and final point, by its successive mapping telescopes gives an inclusion filtration with a natural objectwise equivalence to the original string. Adjacent maps can first be changed by homotopy using mapping cylinders, so finite cellular or simplicial models suffice.
+\end{proof}
+\section{Finite Euclidean realizations and an explicit square}\label{sec:metric}
+Throughout this section an edge enters at its length. For the convention using threshold $2t$, halve every persistence time and distance stated here, or first double all input distances.
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}, Euclidean realization]
+Use a finite nested simplicial telescope as above, with the last contractible stage. A common barycentric subdivision makes every stage flag. Extend spanning trees successively through the nested connected stage graphs, obtaining a spanning tree of the last one whose restriction to each stage is a spanning tree on that stage. Adding this tree to any stage graph on the full vertex set adds only exterior trees each attached at one vertex. It adds no triangles involving the new vertices and preserves homotopy type, naturally by the inclusions of the original stages.
+
+For $M$ vertices set $b_0=100M$. Give tree edges length $b_0$, other stage edges length $b_0+3+s$ for their first appearance $0\le s\le15$, and nonedges of the last stage length $b_0+19$. Use the regular simplex of side $b_0$ for the reference. Both tables are Euclidean. For any symmetric zero-diagonal table with off-diagonal lengths in $[b_0,b_0+L]$, the sufficient bound
+\begin{equation}\label{eq:euclid}
+                        b_0^2>(M-1)(2b_0L+L^2)
+\end{equation}
+follows by comparing the squared-distance form on the sum-zero subspace to $-b_0^2$ times the squared norm. The right-hand side bounds the operator norm of the perturbation by the absolute row sum. Double centering and multiplying by $-1/2$ gives a Gram matrix recovering all squared distances. Here $L=19$ works.
+
+The Rips diagrams begin with the same discrete prefix, empty at negative scales. At $b_0$ they become a tree and a simplex. After three further units the first executes the two episodes, and eventually becomes a simplex. The discrete-to-connected transition maps can be homotoped to constant maps into the chosen basepoints. Replacing such a map on a string uses its homotopy on a cylinder, with objectwise equivalences at the two ends. The tree can then be replaced by its point and the final contractible suffix collapsed. These replacements are natural on the relevant stages, and the reference is contractible from $b_0$ onward. The upper comparisons extend by identity on the prefix and basepoint maps across the transition, because the buffer of three exceeds every required return length. For the lower comparisons all the samples in the two episodes, including the negative offsets in~\eqref{eq:five}, lie inside the connected portion. This proves the Euclidean claim.
+\end{proof}
+
+\subsection{An independently reproducible finite calculation}
+We give a smaller two-parameter illustration for $a=2$, $N=3$, $h=2$, $m=3$, $k=\F_2$. This result uses a finite calculation on the supplied compressed table. It does not enter the abstract theorems. Each of the two inputs has two metrics on the same $2,659$ labels. An edge enters only if both coordinate inequalities hold. Each coordinate has its own Euclidean realization. A common correspondence must be used in both coordinates.
+
+The data file \texttt{rips\_square.csv.gz} lists $63,784$ unordered pairs, with two labels and four distance columns. The first two columns of distances form one sample and the last two the other. The diagonal is zero, and unlisted distinct pairs have length $31,912$. The tree length is $31,908$. The margin in~\eqref{eq:euclid} at $L=4$ is $339,586,224$. With $u=31,909$ the verifier gives the following table after removing exterior trees. The fourth row is the union of the two middle cores, distinct from the value of the filtration at the join.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Grade or auxiliary space & Simplex counts in increasing degree & Positive Betti numbers\\
+\midrule
+$(u,u)$ & $80,464,768,384$ & $\beta_3=1$\\
+$(u+1,u)$ & $81,544,1232,1152,384$ & all zero\\
+$(u,u+1)$ & $1321,18352,60064,71592,28560$ & all zero\\
+Union $P$ & $1322,18432,60528,72360,28944$ & $\beta_4=1$\\
+$(u+1,u+1)$, retract $Q$ & $15,36,24$ & $\beta_2=2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The program verifies the common tree and the two induced overlapping covers. Orient the top graph with the two source blocks before the target labels $0,\ldots,14$, then by increasing label inside each part. Transitivity is checked on each comparable pair. The least target neighbour of a source label defines an order retraction, with the composite of retraction and inclusion pointwise above the identity. This gives a homotopy to the identity. Restriction of the retraction gives $\phi:P\to Q$ representing the sampled cochain arrow by the preceding totalization argument. The inclusions of the three cores into the three filtration values form an objectwise equivalence on the proper square.
+
+The characteristic cocycles of $(0,3,9)$ and $(0,6,12)$ give a basis on $Q$, checked against two mod-two cycles. Their products vanish on cochains by dimension. On $P$ a top cocycle pairing to one with the sum of the four-simplices gives a square-zero model. Each three-face occurs twice in their boundaries. For each ordered pair $u',v'$ of the four combinations on $Q$, put $\alpha=\phi^*u'$, $\beta=\phi^*v'$. Solve
+\[
+       dH_u=\alpha,\quad dH_v=\beta,\quad
+       dH_{uu}=H_u\smile\alpha,\quad dH_{uv}=H_u\smile\beta.
+\]
+The last right sides are closed by the vanishing products, and the solutions exist by the two middle cohomology vanishings. The residual class in degree four is
+\[
+                              [H_{uu}\smile\beta].
+\]
+Indeed use a path from a solution supported on $v_3$ alone at endpoint zero to the original solution at endpoint one. The edge values on the first four generators are the displayed primitives. Writing $t_1$ for the endpoint-one cochain and $\xi$ for the edge cochain, the identities $t_1\xi=0$ and $\xi t_1=\xi$ make the last edge equation exactly this residual formula modulo a boundary. The resulting class in the two-element mapping set is independent of choices by the square-zero model on $P$.
+
+The verifier solves all sixteen cases simultaneously, with two elimination ranks $17,111$ and $43,417$. It substitutes the solutions and pairs with the top cycle. In the nonconstant sample the nonzero bit-mask pairs are $(1,2),(1,3),(3,1),(3,2)$. In the constant sample there are none. All nonzero images coincide in the two-element mapping set. Thus the dimensions after taking the image as in~\eqref{eq:barcode} are one and zero. The small-weight equality on the central square follows as in Lemma~\ref{lem:blind} from the two square-zero models. This calculation does not require identifying an integral Whitehead product.
+
+The sampled proper portion has zero output before $u$. The two middle cells give the following multiplicities, and from $u+2$ the sampled top is the final simplex:
+\[
+\begin{array}{c|cc}
+       & [u,u+2) & [u+1,u+2)\\\hline
+ \text{nonconstant}&1&14\\
+ \text{constant}&0&15
+\end{array}
+\]
+Through these cells the earlier line includes into the same $15$-dimensional top space. The bottleneck cost is one. The identity correspondence changes the coordinate distances by at most one. More generally pull each metric back to the pairs of any common correspondence. The projections have sections and the section-projection composites are contiguous to the identity on every active clique. Thus the pullbacks give objectwise equivalent diagrams and the shifted inclusions on the common set give a strict interleaving at the maximum coordinate distortion. Writing $\Delta$ for half the least such distortion gives
+\[
+             \dB=\dW^\alg=\dW=\dR=2\Delta=1.
+\]
+At the connected central square the vertexwise algebra diagrams agree. The two acyclic intermediate cores have cochains equivalent to the unit, and all maps across the square are the prescribed units or augmentations up to homotopy. This explains the role of retaining coherent arrows. No Euclidean dimension bound independent of sample size is asserted.
+
+\section{An application to the cyclic-four diagram}
+Here is a numerical consequence of the five-stage split in Section~\ref{sec:secondgap}, separate from the space problem. Fairfax-Ball~\cite{FB} gives an example of chain complexes over the group algebra $R=\F_2[C_4]$ with $\dW(F,0)=1$ and $5/4\le\dR(F,0)\le5/2$. We prove equality at the lower endpoint. We credit the input diagram, its fillers and its fourfold obstruction to that source, and include the lower-bound calculation to specify the role of arbitrary replacements.
+
+Use homological grading and put $R=\F_2[t]/(t^4)$ with $t=1+g$ for a generator $g$. Let $P$ have one free copy in each nonnegative degree, and differential multiplication by $t$ in odd degrees, $t^3$ in positive even degrees, and zero at zero. The string uses $S_i=P[i]$, meaning $(S_i)_n=P_{n-i}$ for $0\le i\le4$, with zero outside and the same map $x$ on each adjacent edge. The following degree-minus-one families list the odd and even coefficients where defined:
+\[
+                 x=(1,t^2),\qquad h=(0,t),\qquad z=(0,1).
+\]
+In the Hom differential $\partial$, direct substitution gives $\partial x=0$, $\partial h=x^2$ and $\partial z=xh+hx$.
+
+Replace $S_i$ by $Q_i=S_i\oplus\bigoplus_{j<i}\operatorname{Cone}(1_{S_j})$. Send the latest summand $S_i$ to the pair of its $x$-image and the canonical inclusion into the new cone, preserving older cones. These are injections and the projections onto $S_i$ are natural quasi-isomorphisms. A natural nullhomotopy of the projected two-step maps uses $h$ on $S_i$, and on the cone born at $j<i$ it uses
+\[
+                        x^{i-j-1}(xh+hx,\ z).
+\]
+The displayed pair is a cycle on the cone by $\partial z=xh+hx$ and the off-diagonal identity in the cone differential. Naturality on the newest cone is $hx+(xh+hx)=xh$. On older cones it is multiplication by one more $x$. The split proof applies with mapping cylinders and quotients of complexes. The collapsed cone is contractible and included by a degreewise injection. Thus $\dR(F,0)\le5/4$.
+
+For the opposite direction use~\eqref{eq:five} on hypothetical smaller replacements and the normalized simplicial replacement of complexes on the sampled lower ideals. Its index direction is finite, so the terminal contraction is valid even with unbounded internal degrees. The inclusions are degreewise injective, and collapsing the acyclic lane gives a strict string $T_i$ with arrows $b_i$ satisfying $b_{i+1}b_i=0$. Its adjacent maps represent the original maps after isomorphisms in the derived category. The bounded-below free $S_i$ are homotopically projective, so these isomorphisms can be represented by quasi-isomorphisms $p_i:S_i\to T_i$.
+
+Set $G_{ii}=p_i$. For $i<j$ seek maps $F_{ij}:S_i\to S_j$ and $G_{ij}:S_i\to T_j$ of degrees $j-i-1$ and $j-i$ respectively, with
+\[
+ \begin{aligned}
+ \partial F_{ij}&=\sum_{i<r<j}F_{rj}F_{ir}=R_{ij},\\
+ \partial G_{ij}&=b_{j-1}G_{i,j-1}
+       +\sum_{i<r<j}G_{rj}F_{ir}+p_{j}F_{ij}=V_{ij}+p_{j}F_{ij}.
+ \end{aligned}
+\]
+At adjacent indices take $F_{i,i+1}=x$ and the homotopies of the comparison squares. Induct on length. Substitution gives $\partial R=0$ and $\partial V=p_{j}R$. Contributions with two cuts occur twice, the terms with one $b$ cancel and consecutive $b$'s compose to zero. Since $\Hom(S_i,p_j)$ is a quasi-isomorphism, first solve $\partial F=R$ by injectivity on homology, then change $F$ by a cycle using surjectivity so $V+p_j F$ is a boundary.
+
+After undoing shifts all $F_{ij}$ have degree minus one. For a length-two filler $H$ in degree two, $tH_2+t^3H_1=t^2$, hence $H_2=t\bmod t^2$. A length-three filler $K$ has right side $x_1H_2+H'_1x_2=t\bmod t^2$, giving $K_2=1\bmod t$. At length four the degree-two right side has constant coefficient one from $x_1K_2$. The other terms contain $H_2$ or $x_2$. Every boundary there has constant coefficient zero, a contradiction. This proves $\dR(F,0)=5/4$. The improvement to the upper bound is a paper argument. No transfer of a formal certificate for a previous bound is intended.
+\section{What has and has not been recovered}
+The inverse theorem concerns associative cochains and their localized diagrams. It does not imply reconstruction of a space from associative cochains, and the algorithms for algebraic replacements make no assertion that those replacements come from geometry. The weighted test threshold depends on the coefficient field through interval cohomology. An arbitrary allowance of a single high-degree generator cannot replace a high-weight test. The sharpness witnesses admit unbounded generator degrees in every competing test of smaller weight.
+
+Three distinct settings should be kept separate. The exact ray family uses finite two-sided comparison tests. The smaller moving probes measure operations on one diagram at a time. The concrete metric table supplies finite evidence for one such probe, with explicitly identified degree and cardinality restrictions. These arguments give neither a practical polynomial algorithm for general multiplicative distances nor a single short barcode determining all filtrations. Homotopy comparisons are related to the universality framework of Blumberg and Lesnick~\cite{BL}. None of the gap examples challenges stability of ordinary persistent homology.
+
+\subsection{Finite checks and reproduction}
+The accompanying verification bundle separates computations from the proofs. With standard-library Python 3.10 or newer and assertions enabled, run \texttt{python -B verify\_cochains.py} in the article directory. This checks the following finite statements against the saved record.
+\begin{itemize}
+\item On the diamond diagram of endomorphism algebras of a complex with a contractible pair and one surviving class, all $6,424$ normalized generators through word length three satisfy $d^2=0$ with integral signs. The test also checks $2,585$ relations with a unit letter. The chosen complement of the unit produces genuine scalar differential terms.
+\item Open intervals of all $5,231$ order relations in a fixed linear extension through six elements satisfy the interval selection assertion over $\F_2$. The computation covers $33,023$ intervals. It is an enumeration of order relations, with repetitions of isomorphism types.
+\item The corner construction in~\eqref{eq:cap} passes $653,322$ comparable-pair checks on twelve sample grids of dimensions one to four. These include $190,476$ forced lane changes. Separate tests check the product hull for the right Kan extensions and the endpoint truncation in one dimension.
+\item For the long chains in Theorem~\ref{thm:width}, the two-plane matrix propagation has no matching terminal solution over $\F_2,\F_3,\F_5,\F_7$ through fifteen middle stages. The program also checks the proper-subset assignments for two through seven middle stages. Truncated holonomy powers in Section~\ref{sec:first} are multiplied directly for $m=4,8$ in characteristic two, $m=3,9$ in characteristic three and $m=5$ in characteristic five.
+\end{itemize}
+The separate example bundle contains the original algebra checks in \texttt{verify.py} and the metric table calculation in \texttt{rips\_square.py}. Running each with no options compares all outputs to its saved JSON record. The latter run needs only its compressed table. The SHA-256 of the decompressed table is
+\begin{center}
+\texttt{77beb77e9355585d6125e85f9ae1763f}\\
+\texttt{9f68969f7a40ad14712b0404c1bdf91f}
+\end{center}
+No finite check replaces the arguments for arbitrary posets, infinite diagram restrictions or isomorphisms in a localization.
+
+\begin{thebibliography}{99}\small
+\bibitem{SAC} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-II-Comparison-to-Galois-cohomology-December-25-2026/paper.pdf}{Synthetic arithmetic cohomology II\@. Comparison to Galois cohomology}, preprint, Section 52.6, especially pp.~355--358.
+\bibitem{GL} G. Ginot and J. Leray, \href{https://arxiv.org/abs/1905.12307v3}{Multiplicative persistent distances}, introduction and Proposition 51.
+\bibitem{LS} E. Lanari and L. Scoccola, \href{https://doi.org/10.2140/agt.2023.23.803}{Rectification of interleavings and a persistent Whitehead theorem}, Algebraic \& Geometric Topology 23 (2023). See also \href{https://arxiv.org/pdf/2010.05378v3\#page=15}{Remark 3.13}.
+\bibitem{BL} A. J. Blumberg and M. Lesnick, \href{https://arxiv.org/abs/1705.01690}{Universality of the homotopy interleaving distance}.
+\bibitem{Burke} J. Burke, \href{https://arxiv.org/abs/1801.06943}{Strictly unital $A_\infty$ algebras}, especially Section 4.
+\bibitem{Dwyer} W. G. Dwyer, \href{https://doi.org/10.1016/0022-4049(75)90006-7}{Homology, Massey products and maps between groups}, Journal of Pure and Applied Algebra 6 (1975), 177--190.
+\bibitem{Hin} V. Hinich, \href{https://arxiv.org/pdf/1311.4130\#page=25}{Rectification of algebras and modules}, Theorem 4.1.1.
+\bibitem{HA} J. Lurie, \href{https://www.math.ias.edu/~lurie/papers/HA.pdf\#page=935}{Higher algebra}, Remark 5.4.3.4 and Theorem 5.4.3.5.
+\bibitem{Rivera} M. Rivera, \href{https://arxiv.org/pdf/1910.08455v4\#page=6}{Adams' cobar construction revisited}, Corollary 8 and Theorem 9.
+\bibitem{Whitehead} P. Bubenik, \href{https://arxiv.org/abs/math/0601421}{Cell attachments and the homology of loop spaces and differential graded algebras}, Chapter 3, pp.~37--38.
+\bibitem{Hat} A. Hatcher, \href{https://pi.math.cornell.edu/~hatcher/AT/ATch4.pdf\#page=76}{Algebraic topology}, Theorem 4.69 and \href{https://pi.math.cornell.edu/~hatcher/AT/ATch4.4.pdf\#page=69}{Section 4.L}.
+\bibitem{CdSGO} F. Chazal, V. de Silva, M. Glisse and S. Oudot, \href{https://arxiv.org/abs/1207.3674}{The structure and stability of persistence modules}.
+\bibitem{KNWY} K. Kuribayashi, T. Naito, S. Wakatsuki and T. Yamaguchi, \href{https://arxiv.org/abs/2501.09257}{The equalities of interleaving distances and cohomology interleavings of spaces over $BS^1$}.
+\bibitem{FB} J. Fairfax-Ball, \href{https://github.com/jfairfaxball-348/Homology-Homotopy-and-Applications/blob/main/paper/C4_MANUSCRIPT.md}{A quantitative homotopy-interleaving gap over the cyclic-four group algebra}, public working manuscript, Sections 1--5.
+\end{thebibliography}
+\end{document}

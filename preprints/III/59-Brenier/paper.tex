@@ -1,0 +1,967 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Recovering transport bifiltrations from noisy moments}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad TRANSPORT AND INFERENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Recovering transport bifiltrations from noisy moments\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\di}{d_{\mathrm{I}}}
+\newcommand{\W}{W_2}
+\newcommand{\grad}{\nabla}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\gra}{\operatorname{graph}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\cube}{[-1,1]^d}
+\newcommand{\ma}{\mathcal{A}}
+\newcommand{\mt}{\mathcal{T}}
+\newcommand{\law}{\mathcal{P}}
+\newcommand{\pa}{\partial}
+
+\begin{abstract}
+We construct a simplicial bifiltration whose interleaving distance is the largest discrepancy among a prescribed sequence of localized measurements of a Brenier map. Reversing every sign preserves all generalized ranks. All four-grade restrictions together leave one common sign undetermined. Thresholds of a fixed block rank on five grades give a nonexpansive retraction onto the full box of modules. We determine the smallest coefficient matrices for a sequence of integer realizations over every field. The exact Wasserstein exponent ranges from one third to one as the measurements become smoother. We determine the worst error of noisy tensor moments for this persistence transform on a class of targets with two outer atoms and a vertical component. At the critical measurement weight the error has a necessary logarithm. A separate sharp estimate for recovering arbitrary laws in quadratic Wasserstein distance has a different logarithm in dimension four.
+\end{abstract}
+
+\section{Three recovery questions}
+
+Fix $d\ge2$, the uniform probability $\rho$ on $K=\cube$, and a Borel probability $\mu$ on $K$. Write $T_\mu$ for the quadratic optimal map from $\rho$ to $\mu$, defined up to null sets. We use Euclidean ground distance for $\W$. Choose $0\le s\le1$ and set
+\[
+ a=s+\tfrac12,\qquad \beta=\tfrac{2a}{3},\qquad
+ h_j=4^{-j-2},\qquad w_j=h_j^a\quad(j\ge1).
+\]
+Choose smooth functions $0\le f_0,f_1,g\le1$ with compact supports in $(0.98,1.10)$, $(1.10,1.20)$ and $(0.60,0.61)$, respectively. Require $f_0=1$ on $[0.99,1.08]$, $f_1=1$ on $[1.11,1.19]$ and $\int g>0$. Put $f=f_0-2f_1$ and $G(u)=g(-u)-g(u)$. Our scalar observations are
+\begin{equation}\label{eq:t}
+ t_j(\mu)=\int_K \psi_j\cdot T_\mu\,\dd\rho,\qquad
+ \psi_j(x)=h_j^{s-1/2} f(x_1/h_j)G(x_2)e_1.
+\end{equation}
+Thus $|t_j|\le w_j$. These tests compare the first transported coordinate above and below the middle of the cube in a thin slab. The two lobes of $f$ will allow equal magnitudes with opposite signs in the noise examples.
+
+We realize $t=(t_j)$ by a module $M(t)$ of ordinary homology in any fixed degree $q\ge1$ over any field $\kw$. Put $\mt_s(\mu)=M(t(\mu))$. All shifts in the interleaving distance $\di$ are diagonal. Section~\ref{sec:module} specifies the same underlying simplicial complex for every input at a given resolution. All scales together use a countable complex. Each fibre of the resulting module has dimension at most six and its support is bounded. A finite truncation has an explicit error bound. The larger constructions of Section~\ref{sec:blocks} vary the fibre dimension.
+
+\begin{theorem}[Transport and observation]\label{thm:main}
+For all $\mu,\nu$,
+\[
+ \di(\mt_s(\mu),\mt_s(\nu))
+   =\sup_j|t_j(\mu)-t_j(\nu)|
+   \le C_s\W{(\mu,\nu)}^\beta.
+\]
+For each $j$ there are two three-atom targets at distance $h_j^{3/2}$ giving opposite measurement sequences supported at $j$ and module distance $c w_j$ with $c>0$ independent of $j$. These modules agree on all generalized ranks and all restrictions to chains up to isomorphism. The power $\beta$ is optimal.
+\end{theorem}
+
+The second question concerns an indirect record. For $k\in\Z_{\ge0}^d$ write $C_n(\cos u)=\cos(nu)$ and
+\[
+ c_k(\mu)=\int\prod_{\ell=1}^d C_{k_\ell}(y_\ell)\,\dd\mu(y),
+ \qquad
+ D_m(\mu,\nu)=\max_{|k|_1\le m}|c_k(\mu)-c_k(\nu)|.
+\]
+The record is a change of basis of the symmetric moment tensors through total order $m$. We measure error in these coordinates. For a map $F$ into a pseudometric space with distance $d_F$ and a target class $\mathcal C$, denote its worst ambiguity by
+\[
+ \ma(F,\mathcal C,m,\eps)
+ =\sup_{\mu,\nu\in\mathcal C,\ D_m(\mu,\nu)\le\eps}d_F(F(\mu),F(\nu)).
+\]
+For adversarial record error $\eta$ per entry the minimax reconstruction error lies between half and all of $\ma(F,\mathcal C,m,2\eta)$. Use the midpoint record for the lower bound and any feasible law for the upper bound. No runtime or measurable selection assertion enters this deterministic comparison.
+
+Let $\law$ be all probabilities on $K$. Let $\V\subset\law$ consist of laws of the form
+\begin{equation}\label{eq:class}
+ \begin{gathered}
+ \tfrac{1-H}{2}(\delta_{-e_1}+\delta_{e_1})+{(y\mapsto y e_2)}_\#\eta,\\
+ \eta([-1,1])=H,\qquad 0<H\le1/32,\qquad
+ \eta([-H/2,H/2])\ge63H/64,
+ \end{gathered}
+\end{equation}
+where $\eta$ is a positive measure on $[-1,1]$. This allows arbitrary vertical tails of total mass at most $H/64$. Their precise effect will matter.
+
+\begin{theorem}[Sharp ambiguity]\label{thm:ambiguity}
+For integers $m\ge2d$ and sufficiently small $\eps\ge0$, define
+\[
+ B_d(\eps)=
+ \begin{cases}
+ \sqrt{\eps}, &d<4,\\
+ \sqrt{\eps}\,{(\log(e/\eps))}^{1/4}, &d=4,\\
+ \eps^{2/d}, &d>4,
+ \end{cases}
+ \qquad
+ L_a(\eps)=
+ \begin{cases}
+ \eps^a,&a<1,\\
+ \eps\log(e/\eps),&a=1,\\
+ \eps,&a>1.
+ \end{cases}
+\]
+At zero use continuous extension. With the identity measured in $\W$,
+\begin{align}
+ \ma(\mathrm{id},\law,m,\eps)&\asymp m^{-1}+B_d(\eps),\label{eq:global}\\
+ \ma(\mt_s,\V,m,\eps)&\asymp m^{-\min(a,1)}+L_a(\eps).\label{eq:restricted}
+\end{align}
+The lower bound in~\eqref{eq:restricted} remains true even if one supplies all the exact rank and restriction data in Theorem~\ref{thm:chart} for free. Constants may depend on $d,s,f,g$.
+\end{theorem}
+
+The third question asks how many observations are needed when the observer can choose the measurements. We prove a sharp continuous observation bound and a bit bound in Section~\ref{sec:width}. These concern the whole transform over $\law$.
+
+\paragraph{Separation of claims.}
+For unrestricted $\mu,\nu$, the two theorems imply the upper bound
+\begin{equation}\label{eq:composed}
+ \ma(\mt_s,\law,m,\eps)\lesssim {(m^{-1}+B_d(\eps))}^\beta.
+\end{equation}
+Its optimality is open here. The equality of rates in~\eqref{eq:restricted} needs a separate argument for the geometry of transport cells. Even on $\V$, the sharpness example for the transport exponent alone says little about moment ambiguity, since its first moments already differ.
+
+\paragraph{Prior work.}
+The map embedding was studied by M\'erigot, Delalande and Chazal~\cite{MDC}. We use the uniform convex-source estimates for maps and finite potentials from OpenAI~\cite{OAI}. Letrouit and Manole~\cite[Theorem~1.4 and Corollary~1.5]{LM} treat log-concave densities on convex bodies. Wang and Wang~\cite[Corollary~5]{WW} give a further result for isotropic log-concave sources. Generalized rank and its discriminating power were studied in~\cite{KM,CKM}. Our use of four subspaces concerns exact recovery under interleaving error. We make no claim of priority for incompleteness of ranks, for the classification of graphs of linear maps under changes of basis, or for ordinary sublevel stability.
+
+Musco et al.~\cite{MMRS} study noisy Chebyshev moments for $W_1$. Ding, He and Zhu~\cite[Theorems~7 and~9]{DHZ} prove the higher-order coefficient and moment bounds for smooth tests. Bo{\l}botowski and Bouchitt\'e~\cite[Theorem~3.1]{BB} prove $\W^2\le4Z_2$ for the second Zolotarev distance, which can be infinite for unequal means. Gu\'erin~\cite{Gue} describes a bounded-test comparison. Section~\ref{sec:W} gives a self-contained compact version of this upper-bound route and a matching noise construction. Zighem~\cite[Theorem~1.3]{Zig} gives a different multiscale transport inequality. The critical question in~\cite[Section~5]{Zig} concerns sliced distances and remains separate.
+
+
+\section{Four kernels read the measurements}\label{sec:module}
+
+A persistence module here is a functor from $\R^2$ in product order to vector spaces. Write $X[p,r]$ for a structure map and $p+\delta$ for $p+\delta\one$. A $\delta$-interleaving consists of natural maps in both directions shifted by $\delta\ge0$, with their two shifted composites equal to the corresponding structure maps over $2\delta$. The infimum of admissible shifts is $\di$.
+
+Let $U=\kw^3$, $V=U\oplus U$. Three fixed subspaces in $V$ are
+\[
+ A_1=U\oplus0,\quad A_2=0\oplus U,\quad A_3=\gra I.
+\]
+Put $P_\pm=\gra B_\pm$ for
+\begin{equation}\label{eq:B}
+ B_+=
+ \begin{pmatrix}0&0&1\\1&0&0\\0&1&1\end{pmatrix},
+ \qquad
+ B_-=
+ \begin{pmatrix}0&1&0\\1&0&1\\1&0&0\end{pmatrix}.
+\end{equation}
+Any two of the five subspaces are complementary. Indeed
+$\det B_\pm=\det(B_\pm-I)=1$ and $\det(B_+-B_-)=-1$.
+Any automorphism fixing the three $A_i$ is $\operatorname{diag}(D,D)$. It cannot carry $P_+$ to $P_-$ since $\tr B_+=1$ and $\tr B_-=0$ in every field.
+
+For any $t$ with $|t_j|\le w_j$, use the following list of subspaces and their activation grades. Put
+\[
+ x_j=6+8\sum_{i<j}w_i,\qquad y_j=2+8\sum_{i\ge j}w_i.
+\]
+Since $w_1\le1/8$ and $w_{j+1}\le w_j/2$, all $x_j\le8$ and $y_j\le4$.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Subspace & Grade\\
+\midrule
+$A_1,A_2,A_3$ & $b_1=(2,8),\ b_2=(3,7),\ b_3=(4,6)$\\
+$P_+$ at index $j$ & $(x_j,y_j-t_j)$\\
+$P_-$ at index $j$ & $(x_j,y_j+t_j)$\\
+$V$ & $(0,10)$ and $(10,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Write $K_t(p)$ for the sum of subspaces with grade at most $p$. On the closed positive quadrant set $M(t)(p)=V/K_t(p)$ with quotient arrows. Use zero elsewhere.
+
+\begin{proposition}[Simplicial realization]\label{prop:simplex}
+$M(t)$ is the $q$th homology of the coordinatewise lower-star filtration of a simplicial complex. The shape is fixed and the vertex grades are affine in the readings. For any finite list the complex has linear size in the list length for fixed $q$.
+\end{proposition}
+
+\begin{proof}
+For $q=1$ start with six triangle boundaries joined at one common vertex at grade $(0,0)$. Their oriented cycles give the ordered basis of $V$. Each listed subspace has specified spanning columns with entries zero or one. For each column, attach a disc at the listed grade along the closed walk concatenating the indicated cycles. This construction uses integer chains, so the same complex works in every characteristic.
+
+For an explicit triangulation write the walk cyclically as $v_i$ and take fresh distinct vertices $z_i$ on a polygon with a fresh centre $c$. Use the triangles
+\[
+ [z_i,z_{i+1},v_{i+1}],\qquad [z_i,v_i,v_{i+1}],\qquad [c,z_i,z_{i+1}]
+\]
+with all their faces. Adjacent $v_i$ are distinct. The first two triangles per edge form the mapping cylinder of the walk, with repetitions identified only on the original graph. The last triangles cap its polygon. Give all fresh vertices the listed grade. At each parameter, relative homology for the graph inclusion has one relative degree-two generator per active disc, with boundary the given column, and vanishes in degree one. This gives precisely the natural quotient. For countably many discs use finite chains or the directed union of finite subcomplexes. Iterated simplicial suspension, with each pair of new suspension vertices at $(0,0)$, gives the claim in degree $q$ by naturality of reduced suspension in positive degree.
+\end{proof}
+
+\begin{theorem}[Isometry and loss of signs]\label{thm:chart}
+For all admissible $t,u$,
+\[
+                   \di(M(t),M(u))=\|t-u\|_\infty.
+\]
+For $M(t)$ and $M(-t)$ the following data agree.
+\begin{enumerate}[label={(\roman*)}]
+ \item The generalized rank over every nonempty connected subposet.
+ \item The isomorphism class of every chain restriction and the rank of every stacked family of structure maps with a common source.
+ \item The isomorphism class of every restriction seeing at most three distinct proper nonzero kernels $K_t(p)$, and of every restriction to at most four grades.
+ \item The isomorphism class on every finite zigzag path, even with repeated visits to a grade.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The identity on the common complex gives the upper bound by sublevel inclusions. Suppose $\delta<t_j-u_j$ for some $j$. Then $\delta<2w_j\le1/4$. In a $\delta$-interleaving the forward map at the origin gives an isomorphism $F$ of $V$ by the return identity there. Naturality implies
+\begin{equation}\label{eq:nat}
+             F K_t(p)\subseteq K_u(p+\delta)\quad (p\ge0).
+\end{equation}
+At $p=b_i$ both kernels in this comparison are $A_i$, so $F$ fixes all three. At $p=(x_j,y_j-t_j)$ the left kernel before applying $F$ contains $P_+$. The right kernel is either zero or $P_-$. Indeed the $P_+$ at $j$ is still absent, the next horizontal gap is $8w_j$, and for $i<j$ we have $y_i-w_i\ge y_j+7w_i$. Neither an anchor nor a terminal grade is reached. This contradicts~\eqref{eq:B}. Reverse the comparison for the other sign and take the supremum.
+
+For the generalized rank take the rank of the canonical map from limit to colimit, computed through any index in the connected set. A zero fibre forces this rank to be zero. Within the positive quadrant the colimit is $V/\sum_p K_t(p)$, since representatives from $V$ are identified along any zigzag, and all $v\in V$ also produce compatible families. Thus the rank is the dimension of this quotient. Reversing all signs exchanges the labels $P_+$ and $P_-$ globally, preserving dimensions of all sums and intersections by complementarity. This proves (i) and the stacked rank assertion, since simultaneous kernels are intersections modulo the source kernel. Any chain encounters at most one proper nonzero kernel. To see (iii), any ordered triple of pairwise complementary half-dimensional subspaces is equivalent to $(A_1,A_2,A_3)$. Use the first two as coordinate summands and the third as the graph of an invertible identification. The same statement for smaller lists is immediate. These basis identifications induce natural isomorphisms on the stated restrictions. A four-grade restriction with four distinct proper kernels has no nonidentity comparisons between these grades and is determined by dimensions.
+
+For (iv) split the path at zero fibres and in each remaining segment contract consecutive isomorphisms. The resulting path alternates between copies of $V$ and proper quotients, with arrows pointing to the quotients. Work from one end. At a copy of $V$ the isomorphism to the other path must match at most two labelled kernels and may have a prescribed induced isomorphism on the preceding quotient. If the kernels are complementary, split $V$ by this pair. The prescribed map determines the isomorphism on the other summand and the first summand can be matched arbitrarily. If the kernels coincide or only one is present, lift the given quotient isomorphism using any complements. Use the induced isomorphism on the next quotient and continue. A segment starting at a quotient allows any initial isomorphism. This proves (iv) without a barcode classification theorem.
+\end{proof}
+
+In particular the bigraded Betti numbers on every finite rectangular grid agree. Indeed the Koszul complex computing each such number uses only the four grades of a unit square, with absent lower terms set to zero. This is also consistent with~\cite[Proposition~4.26]{CKM}.
+
+\begin{lemma}[A rank predicate]\label{lem:predicate}
+For a six-dimensional space $W$ with three labelled pairwise complementary subspaces $A'_i$, accept a subspace $L$ if there is a nonzero linear map $S:V\to W$ such that
+\[
+            S A_i\subseteq A'_i\quad(i=1,2,3),\qquad S P_+\subseteq L.
+\]
+The predicate is monotone in $L$. In coordinates identifying the three anchors it accepts $P_+$ and $V$, and rejects $0$ and $P_-$.
+\end{lemma}
+\begin{proof}
+The three conditions give $S=\operatorname{diag}(D,D)$ in these coordinates. For $L=P_-$ we would have $B_-D=DB_+$. The characteristic polynomials are $p_+(x)=x^3-x^2-1$ and $p_-(x)=x^3-x-1$. Thus
+\[
+        0=Dp_+(B_+)=p_+(B_-)D=B_-(I-B_-)D ,
+\]
+forcing $D=0$ in every characteristic by~\eqref{eq:B}. For $L=0$ the first projection already forces $D=0$. The identity handles the two accepting cases.
+\end{proof}
+
+\begin{theorem}[A nonexpansive retraction by ranks]\label{prop:recover}
+On all bifiltration modules there is a map $X\mapsto\widehat t(X)$ with $|\widehat t_j(X)|\le w_j$ and
+\[
+      \widehat t(M(t))=t,\qquad
+      \|\widehat t(X)-\widehat t(Y)\|_\infty\le\di(X,Y).
+\]
+Each coordinate is a threshold of one fixed block rank on five moving grades. Thus $X\mapsto M(\widehat t(X))$ is a nonexpansive retraction onto the family $M(t)$. One can approximate $\widehat t$ within $\xi$ by $O_s(1+\log^2(1/\xi))$ binary tests for small $\xi$. For exact input, even all four-grade isomorphism classes together fail to determine the signs.
+\end{theorem}
+
+\begin{proof}
+Use the $6\times3$ integer inclusions $C_i$ of $A_i$ for $1\le i\le3$ and $C_4$ of $P_+$ in the displayed coordinates. For index $j$ fix
+\[
+       p=(1,1),\quad q_i=b_i+\tfrac14\quad (1\le i\le3),\quad
+       q_4=(x_j+2w_j,y_j).
+\]
+For $-w_j\le v\le w_j$ use $F_i=X[p-v,q_i+v]$. These are all defined. Accept at $v$ if
+\begin{equation}\label{eq:tensor}
+       R_j(X,v)=\rk\begin{bmatrix}
+                 C_1^\top\otimes F_1\\ C_2^\top\otimes F_2\\
+                 C_3^\top\otimes F_3\\ C_4^\top\otimes F_4
+                 \end{bmatrix}<36.
+\end{equation}
+For $X=M(t)$ the source is $V$, the first three kernels are the anchors, and the fourth kernel sees just index $j$. Indeed its horizontal grade lies in $[x_j+w_j,x_j+3w_j]$ and its vertical grade in $[y_j-w_j,y_j+w_j]$. The gaps used in Theorem~\ref{thm:chart} separate it from every other activation. The displayed matrix sends $S\in\End(V)$ to ${(F_i S C_i)}_i$ under column vectorization. Having rank below $36$ means exactly that the predicate in Lemma~\ref{lem:predicate} holds. Hence the test accepts precisely at $v\ge -t_j$.
+
+For general $X$ the rank decreases weakly as $v$ increases by precomposition at the common source and postcomposition at the four targets. Moreover for a $\delta$-interleaving of $X,Y$,
+\begin{equation}\label{eq:erosion}
+          R_j(X,v+\delta)\le R_j(Y,v)
+\end{equation}
+whenever both arguments are in range. Indeed each arrow of $X$ in the left test factors as
+\[
+ X(p-v-\delta)\longrightarrow Y(p-v)
+    \xrightarrow{Y[p-v,q_i+v]}Y(q_i+v)\longrightarrow X(q_i+v+\delta)
+\]
+by naturality and the return identity. The first map is common to all four arrows, so the block matrix itself factors. The reversed inequality with the modules exchanged holds in the same form.
+
+Define
+\[
+  \widehat t_j(X)=-\inf\big(\{v\in[-w_j,w_j]:R_j(X,v)<36\}\cup\{w_j\}\big).
+\]
+An accepting value for $Y$ gives one for $X$ at displacement $\delta$ unless the displacement exceeds the upper endpoint, where the sentinel $w_j$ suffices. Take infima in both directions and then the infimum of shifts. This proves the bound even when the interleaving distance is unattained. Theorem~\ref{thm:chart} gives the retraction and the four-grade obstruction. For the finite test count return zero at $w_j\le\xi$ and bisect the other $O_s(1+\log(1/\xi))$ windows to length $\xi$ using the threshold bit. This counts answers, with no arithmetic complexity assumption.
+\end{proof}
+
+The retraction lands in the entire box of modules $M(t)$ with $|t_j|\le w_j$. A point of this box need not come from a target law. If $\di(X,M(t))\le r$, the resulting error is at most $r+\xi$, without knowing $r$. To keep the output finite, use just $j\le n$ and replace the whole tail by one activation of $V$ at $(x_{n+1},2)$. The additional shift needed for the tail is at most
+\[
+       y_{n+1}-2+w_{n+1}\le17w_{n+1}.
+\]
+Indeed every omitted grade dominates the replacement, and adding this shift to the replacement activates both subspaces at $n+1$. Quotient inclusions in both directions give the interleaving. With imprecise head readings take the maximum of the head and tail tolerances. For an exact finite chart with no tail one can simply delete the remaining entries. Both the isometry and the rank thresholds still hold on the retained indices.
+
+\subsection{What the smaller tests retain}
+
+For $p\le q_1,q_2$ write $S_X(p,q_1,q_2)$ for the rank of the vertical stack of $X[p,q_1]$ and $X[p,q_2]$. Allow $q_1=q_2$. Define $\mathcal{E}_2(X,Y)$ as the infimum of $\delta\ge0$ such that
+\[
+              S_X(p-\delta,q_1+\delta,q_2+\delta)\le S_Y(p,q_1,q_2)
+\]
+for all such triples and likewise with $X,Y$ exchanged. Use $\mathcal{E}_1$ for the same definition restricted to duplicated targets. These are restricted matrix erosion distances. The same factorization as in~\eqref{eq:erosion} gives $\mathcal{E}_1\le \mathcal{E}_2\le\di$.
+
+\begin{theorem}[One common sign across scales]\label{cor:sign}
+Throughout the box,
+\begin{align*}
+ \mathcal{E}_1(M(t),M(u))&=\big\||t|-|u|\big\|_\infty,\\
+ \mathcal{E}_2(M(t),M(u))&=\min\{\|t-u\|_\infty,\ \|t+u\|_\infty\}.
+\end{align*}
+The absolute values in the first line are coordinatewise.
+The generalized ranks alone determine $t$ up to simultaneous reversal. The same holds for all four-grade restrictions or all finite zigzag restrictions. Given any one of these data sets, one additional bit from~\eqref{eq:tensor} suffices for exact reconstruction.
+\end{theorem}
+
+\begin{proof}
+Individual arrow ranks are unchanged by independent sign changes. Indeed a grade seeing activations from indices $i<j$ already sees both planes at $j$ by the vertical gap. Any anchor and a moving plane also span $V$. Hence all fibre dimensions depend only on the magnitudes, and inside the quadrant all arrows are surjective. This gives the upper bound for $\mathcal{E}_1$ by applying the isometry to $|t|,|u|$. All stacked ranks are unchanged by simultaneous reversal, giving the upper bound for $\mathcal{E}_2$.
+
+Suppose $\delta$ is below both suprema in the formula for $\mathcal{E}_2$. It is less than $1/4$. Use $p=(1,1)$ throughout. If $\big||t_i|-|u_i|\big|>\delta$ for some $i$, assume by symmetry that $|t_i|>|u_i|$. At $q=(x_i,y_i-|t_i|)$ the arrow of $M(t)$ has rank three. At $q+\delta$ in $M(u)$ the first activation has yet to occur. The arrow from $p-\delta$ has rank six, contradicting the test with duplicated target. This proves the lower bound for $\mathcal{E}_1$ as well, since $\big\||t|-|u|\big\|_\infty\le\|t\pm u\|_\infty$ for either sign.
+
+Otherwise there are indices $i,j$ with $|t_i+u_i|>\delta$ and $|t_j-u_j|>\delta$. At $i$ the two signs agree and at $j$ they differ, with all four entries nonzero. Thus one input has equal signs at these indices and the other has opposite signs. Choose the equal-sign one as $t$. At the two first activations $q_\ell=(x_\ell,y_\ell-|t_\ell|)$ for $\ell=i,j$, the kernels in $M(t)$ agree and the stack has rank three. In $M(u)$ at the shifted targets the second activations are both absent, since $\delta<|t_\ell|+|u_\ell|$. The two kernels are zero or lie in complementary planes. Their intersection vanishes, giving stacked rank six. In each comparison $\delta<2w_\ell$ at the tested index, so no neighbouring activation intervenes.
+
+For the remaining claims, vary the vertical grade at $x_j$ in $[y_j-w_j,y_j+w_j]$. The first dimension drop occurs at $y_j-|t_j|$. At $p_j=(x_j,y_j)$ with $t_j\ne0$ exactly one moving kernel is active. The generalized rank on $\{(0,0),p_i,p_j\}$ for two such indices is three for equal signs and zero for opposite signs. This is a three-grade zigzag. For generalized ranks restricted to order-convex connected sets use the union of the two rectangles from the origin to $p_i,p_j$. The kernel sum is still the sum at the upper corners. Only simultaneous reversal remains, and Theorem~\ref{thm:chart} shows it is invisible. If any coordinate is nonzero, test it at $v=0$ in~\eqref{eq:tensor} to settle the common choice.
+\end{proof}
+
+For instance $(c,c,0,\ldots)$ and $(c,-c,0,\ldots)$ have $\mathcal{E}_1=0$ and $\mathcal{E}_2=2c$ for $0<c\le w_2$. Opposite nonzero sequences have $\mathcal{E}_2=0$ and positive $\di$. Both strict gaps occur for actual target laws by~\eqref{eq:box} below.
+
+\section{How many copies of each grade are needed?}\label{sec:blocks}
+
+A scalar block rank uses a finite list of source grades $p_i$ and target grades $q_j$, with repetitions allowed. It returns
+\begin{equation}\label{eq:blockgeneral}
+                 \rk {[a_{ji}M[p_i,q_j]]}_{j,i},
+\end{equation}
+where $a_{ji}\in\kw$ vanishes at incomparable or reversed pairs, interpreted as a zero block. The count is the number of source and target occurrences after expanding any matrix coefficients. This is the observation convention of~\cite{R1}. Ranks of general linear matrix pencils for testing similarity were studied by Derksen et al.~\cite[Theorem~1.1]{DKMV}. We determine the exact cost for our pair using the restricted structure of its arrows.
+
+\begin{theorem}[Sharp cost of a distinguishing rank]\label{thm:size}
+Take $t$ with exactly one nonzero coordinate and compare $M(t)$ and $M(-t)$. For the construction~\eqref{eq:B} over $\F_2$ put $L=3$. Any distinguishing test~\eqref{eq:blockgeneral}, even using arbitrarily many distinct grades, requires at least $2L$ source occurrences and $4L$ target occurrences. These minima are attained simultaneously on five grades by~\eqref{eq:tensor}.
+
+There is also a sequence of integer simplicial constructions working in every characteristic with the same isometry, rank equalities and stability statements. For any positive multiple $n$ of six with $n\ge12$, the maximum fibre dimension is $8n$ and the same exact minima hold over every field with
+\[
+ L=e(n-5),\qquad e=
+ \begin{cases}1,&\text{if }x^2-x+1\ \text{has a root in}\ \kw,\\
+               2,&\text{otherwise}.
+ \end{cases}
+\]
+For either construction at least $L$ target occurrences are needed for each of the four quotient types.
+\end{theorem}
+
+\begin{proof}
+We give the larger construction first. Use $U=\kw^{4n}$ and the same list with $A_1,A_2,A_3$ as before. Write $J_\ell$ for the nilpotent Jordan block of size $\ell$ with ones above the diagonal. Replace $B_\pm$ in the graph subspaces by
+\begin{align*}
+ A&=\begin{pmatrix}0&-1\\1&1\end{pmatrix},\qquad
+ N_+=J_n\oplus J_n,\qquad N_-={(J_{n-6}\oplus J_{n+6})}^\top,\\
+ B_\pm&=I_{2n}\otimes A+N_\pm\otimes I_2.
+\end{align*}
+Both $B_\pm$ and $B_\pm-I$ have determinant one by block triangularity. So does $B_+-B_-$, since $N_+-N_-$ is tridiagonal with diagonal zero and each odd adjacent pair of entries $1,-1$. Expanding successively on the first row and column gives determinant one. In Proposition~\ref{prop:simplex} reverse the orientation of any loop with coefficient $-1$. This realizes the same integer lists over every field.
+
+Over an algebraic closure, for each root $\lambda$ of $x^2-x+1$ of multiplicity $h$, the Jordan sizes at $\lambda$ are
+\[
+       B_+\ \colon\ (n,n),\qquad B_-\ \colon\ (n-6,n+6),
+       \qquad\text{each list repeated } h\text{ times}.
+\]
+For distinct roots this follows by diagonalizing $A$. In characteristic three the repeated root has $h=2$. For each block size $\ell$ in the construction the nilpotent part is similar to $J_\ell\otimes I_2+I_\ell\otimes J_2$. Its $\ell$th power vanishes since $3\mid\ell$, and its $(\ell-1)$st power has rank at least two by restriction to the two diagonal blocks in the order grouped by the second factor. The full dimension $2\ell$ forces exactly two blocks of size $\ell$. In particular $B_+$ and $B_-$ are never similar. The proof of Theorem~\ref{thm:chart} uses just complementarity and this nonsimilarity. In Theorem~\ref{cor:sign} the two positive fibre dimensions become $4n$ and $8n$.
+
+\paragraph{Attaining the bound.}
+For the larger construction let $g$ be a monic irreducible factor of $x^2-x+1$ of degree $e$, and let $J$ be the companion matrix of $g^{n-5}$ of size $L$. In~\eqref{eq:tensor} use the four inclusions of the two coordinate subspaces, $\gra I$ and $\gra J$ in $\kw^L\oplus\kw^L$. On the exact diagram the ambient dimension of the linear system is $2L\dim V$. The first three constraints reduce its unknown to $\operatorname{diag}(D,D)$ with $D:\kw^L\to U$. For the two proper moving kernels the remaining equation is $B_\pm D=DJ$. The nullities in the cases $0,P_+,P_-,V$ are respectively
+\[
+                  0,\quad 2hL,\quad 2hL-he,\quad 4nL.
+\]
+Indeed scalar extension preserves rank, $J$ has one block of size $n-5$ at each root of $g$, and the space of intertwiners of two Jordan blocks at the same eigenvalue has dimension the smaller size. This last fact follows by choosing the image of a cyclic generator in the kernel of the required power. At distinct eigenvalues the dimension is zero. Testing for nullity at least $2hL$ in the reduced system, equivalently rank at most $2L\dim V-2hL$ in the observed matrix, again accepts precisely at $v\ge-t_j$ on the exact diagram. The factorization~\eqref{eq:erosion} then gives the same retraction on arbitrary inputs. The smaller example already has its attaining test.
+
+\paragraph{Reduction of all observations to a pencil.}
+Relabel the pair so that the moving proper kernel in the first module is $P_+$. Since there is just one nonzero coordinate, all nonzero fibres in each diagram are $V$ or one of four quotient types. Choose common coordinates. The only possibly nonzero arrows are identities within types and projections from $V$ written
+\[
+                 y,\quad x,\quad y-x,\quad y-B_\pm x
+                 \qquad ((x,y)\in U\oplus U).
+\]
+Delete zero rows and columns. First pivot out the scalar coefficient matrix for identity arrows from $V$ to $V$, tensored with the identity. Its block rows have no other source type. Then pivot out each quotient-to-itself matrix, whose columns have no other target type. These eliminations merely change scalar coefficients of the remaining projections and add the same rank to both sides. Concretely, reduce each identity coefficient array to a partial identity by scalar operations within that type and clear the associated off-diagonal entries using its pivot blocks. The residual array is the pencil
+\begin{equation}\label{eq:pencil}
+ R(z)=\begin{pmatrix}
+              0&D_1\\ D_2&0\\ -D_3&D_3\\ -zD_4&D_4
+          \end{pmatrix}
+\end{equation}
+evaluated at $B_\pm$ by substituting scalar entries as multiples of $I_U$. Write $m$ for the common column count of $D_i$, and $r_i$ for its row count. These are bounded by the original numbers of full source and corresponding quotient target occurrences.
+
+\paragraph{A high-order zero.}
+Over $\kw[z]$ use Smith reduction of $R(z)$. The unimodular factors evaluate invertibly at either matrix. On a block of size $\ell$ at $\lambda$, the nullity of a nonzero diagonal polynomial $f$ evaluated there is $\min(\ell,\operatorname{ord}_\lambda f)$ by factoring at $\lambda$. For the larger pair, a rank difference therefore requires some such order at least $n-5$. Otherwise the nullity sums agree for the two partitions, as do the contributions of zero slots. The irreducible polynomial of $\lambda$ has degree $e$ and is separable, including the linear case in characteristic three. Hence every minor of size the generic rank of $R$ is divisible by a polynomial of degree $L$ coprime to $z(z-1)$. Indeed the product of the nonzero Smith factors divides all these minors.
+
+For the smaller pair the characteristic polynomials in Lemma~\ref{lem:predicate} are distinct irreducible cubics over $\F_2$, as neither has a root. A rank difference requires a nonzero Smith factor vanishing at one of their roots. We obtain the identical divisibility statement with $L=3$.
+
+\paragraph{Charging each quotient separately.}
+Keep any basis of the rows over $\kw(z)$, and let $\ell_i$ be the selected count from each arm. At least one full row minor is nonzero. All such minors are multiples of the polynomial just obtained. Only rows from arm four have positive degree, giving $\ell_4\ge L$. The same reasoning applies to each arm. Here are details ensuring that the divisibility survives the change of coordinates.
+
+The four scalar row directions in~\eqref{eq:pencil} have projective coordinates $0,\infty,1,z$, using $(-a,1)$ for $a$ finite. The transformations
+\[
+            a,\qquad z/a,\qquad z(a-1)/(a-z),\qquad (a-z)/(a-1)
+\]
+permute this set transitively. Each is induced by a common invertible two-coordinate change over $\kw[z,1/(z(z-1))]$. Indeed the four fractional linear matrices have determinants that are units there. Each resulting row direction differs from the displayed representative of its image by a unit, since both are unimodular rows. Apply the change to the two column blocks and rescale the rows. The coefficients $D_i$ are unchanged, and the selected rows remain independent over $\kw(z)$. By multilinearity of determinants, divisibility of full row minors persists in the localized ring, hence also for the resulting polynomial minors because the divisor is coprime to $z(z-1)$. Permuting a chosen arm into the $z$ position gives $\ell_i\ge L$ as claimed. Thus
+\[
+               2m\ge\sum_i\ell_i\ge4L,\qquad r_i\ge L.
+\]
+This proves the simultaneous lower bounds.
+\end{proof}
+
+No number of scalar block tests each below one of the two thresholds can distinguish the pair, even with adaptive choices. These counts concern~\eqref{eq:blockgeneral} alone. Algorithms with arbitrary access to matrix entries fall outside this observation model.
+
+\section{Sharp transport dependence}
+
+\paragraph{Inputs and normalization.}
+For this paragraph allow any compact convex source body $K_0\subset\R^d$ with nonempty interior and normalized Lebesgue measure $\rho_0$, and any fixed nonempty compact target container $Y$. For $\mu,\nu$ supported in $Y$ write $W=\W(\mu,\nu)$. We use~\cite[Theorem~1.1]{OAI} in the form
+\begin{equation}\label{eq:map}
+              \|T_\mu-T_\nu\|_{L^2(\rho_0)}\le C(K_0,Y)W^{1/3}.
+\end{equation}
+For a smooth vector field $\psi$ with compact support in the interior we also have
+\begin{equation}\label{eq:potential}
+ \left|\int\psi\cdot(T_\mu-T_\nu)\,\dd\rho_0\right|
+          \le (1+\sqrt{162})R_0\,\|\operatorname{div}\psi\|_{L^2(\rho_0)} W,
+\end{equation}
+where $R_0\ge1$ encloses $K_0$ in the ball about zero. For finite targets, Proposition~5.1 of~\cite{OAI} supplies convex Lipschitz potentials with difference bounded in $L^2(\rho_0)$ by $(1+\sqrt{162})R_0 W$. Integrate by parts. For general targets take finite nearest-net approximations in $Y$ as in Proposition~6.3 there. They converge in $\W$, and their optimal maps converge in $L^2$ by~\eqref{eq:map}. Thus the bound passes directly on the linear observations. In the cube, fields directed along $e_1$ and vanishing near the two $x_1$ faces satisfy the same bound by one-dimensional integration by parts. No boundary term is omitted. Alternatively, Letrouit and Manole~\cite[Theorem~1.4]{LM} replace $1+\sqrt{162}$ by $2$ here, by controlling variance of the potential difference. The integral of the divergence is zero in both test classes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $K=\cube$ again. The observation and divergence norms in~\eqref{eq:t} are $O(h_j^s)$ and $O(h_j^{s-1})$, respectively. Therefore
+\begin{equation}\label{eq:cross}
+ |t_j(\mu)-t_j(\nu)|
+ \lesssim \min\{h_j^a,\ h_j^s W^{1/3},\ h_j^{s-1} W\}.
+\end{equation}
+Splitting at $h_j=W^{2/3}$ proves the exponent by Theorem~\ref{thm:chart}.
+
+For sharpness take $H=h_j$ and use opposite tilts of the example of~\cite[Proposition~2.2]{OAI},
+\[
+        u_\pm(x)=\max\{|x_1|,H\pm Hx_2/2\}.
+\]
+The gradient laws $\mu_\pm$ have masses $(1-H)/2$ at $\pm e_1$ and mass $H$ at $\pm (H/2)e_2$ with the sign selected by the tilt. This follows by slicing in $x_2$. The gradients are optimal by~\cite[Lemma~2.1]{OAI}. Sending the moving atom to its counterpart is optimal since every possible destination is at least $H$ away from it. Hence $\W(\mu_+,\mu_-)=H^{3/2}$.
+
+At $x_2$ in the support of $g$, the first component of $\grad u_+$ vanishes throughout the probe slab at $j$ and that of $\grad u_-$ equals one. On the reflected support the roles reverse. At other scales the first components on the whole test region are both zero or both one. Consequently
+\begin{equation}\label{eq:spike}
+   t_i(\mu_\pm)=\mp c_* w_j\one_{\{i=j\}},
+   \qquad c_*=-\tfrac14\int f\,\int g>0.
+\end{equation}
+Here $\int f\le0.12-2(0.08)<0$. All remaining claims follow from Theorem~\ref{thm:chart}.
+\end{proof}
+
+\begin{proposition}[Fixed finite probes]\label{prop:fixed}
+For any fixed finite complex with grades given by fixed affine $L^2$ probes of the map, extended by maxima, the distance between the resulting homology modules is $o(W^{1/3})$ uniformly as $W\downarrow0$. Even for a single fixed probe on a fixed finite bifiltration, no strictly larger exponent is guaranteed. For each $0<s<1$ there is also a single fixed probe attaining exponent $\beta$ with matching constant-order examples.
+\end{proposition}
+
+\begin{proof}
+For one probe approximate in $L^2$ by a smooth compactly supported field with error $\gamma$. Equations~\eqref{eq:map} and~\eqref{eq:potential} give a bound $C\gamma W^{1/3}+C_\gamma W$. First let $W$ decrease to zero and then let $\gamma$ decrease to zero. A maximum over finitely many probes has the same property, and sublevel inclusions give the interleaving.
+
+At $s=0$ take the single field $\frac12\sum_{j\ge1}j^{-1}\psi_j$. Its summands have disjoint supports and square-summable norms. Use the resulting scalar in the first window of an exact finite chart. Its absolute value is at most $w_1$ by geometric summation. The pair in~\eqref{eq:spike} gives distance $c_*w_j/j$, ruling out every larger power. For $0<s<1$ use $\frac12\sum_j\psi_j$ instead. Sum~\eqref{eq:cross} on either side of $W^{2/3}$ as two geometric series to obtain $O_s(W^\beta)$. Equation~\eqref{eq:spike} gives the reverse order. At $s=1$ each smooth field in~\eqref{eq:t} already gives a Lipschitz observation by~\eqref{eq:potential}.
+\end{proof}
+
+Fixed offsets in the simplicial construction are known constants. For a homogeneous probe convention one may take the product source with a uniform interval and append the coordinate $1$ to every target point. The new optimal map is $(T_\mu,1)$ by additivity of squared cost and the original optimality. Pairing with the last coordinate supplies any required constant. The target distance and moment discrepancy are unchanged, since $C_n(1)=1$ and the appended degree may be zero.
+
+\section{How many observations suffice?}\label{sec:width}
+
+We compare a continuous encoder into $\R^n$ with an arbitrary decoder to modules in $\di$. The input topology on $\law$ is $\W$. A second model allows $n$ adaptive exact linear measurements of $T_\mu$, with the next functional chosen deterministically from past answers. In the bit model we count the binary transcript, without a runtime restriction.
+
+\begin{theorem}\label{thm:width}
+In either real-valued model the infimal worst-case error of reconstructing $\mt_s$ is $\asymp_s w_{n+1}$. The logarithm of the covering number of the image at radius $\xi$ is $\asymp_s\log^2(1/\xi)$ as $\xi\downarrow0$. This bit order is achievable by the binary tests of Theorem~\ref{prop:recover}, with additional error $r$ under the stated interleaving noise.
+\end{theorem}
+
+\begin{proof}
+The upper bound for real measurements follows by taking the first $n$ readings and setting the remainder to zero, or by the finite replacement above. Quantizing the first $O_s(1+\log(1/\xi))$ readings at mesh $\xi$ gives the entropy upper bound.
+
+We show that the target laws realize an entire box of independent readings. Fix $N\ge1$, put $c_j=w_N/w_j$ for $1\le j\le N$, and take $z\in{[-1,1]}^N$. Then $\sum c_j\le2$. Choose $F$ smooth of compact support in $(0.8,1.2)$ with $F'=-1$ on $\supp f$. Let $U_j$ be convex functions of one variable with
+\[
+ U_j''(v)=h_j^{-1}\chi(v/h_j),\qquad U_j'(-1)=0,
+\]
+where $\chi$ is a fixed smooth cutoff supported in $(0.8,1.2)$, nonnegative and one on $\supp F$. Consider the potentials
+\begin{equation}\label{eq:family}
+ u_z(x)=\lambda\left[
+ A\left(\tfrac12 x_2^2+\sum_{j=1}^N c_j U_j(x_1)\right)
+ +\sum_{j=1}^N z_j c_j h_j F(x_1/h_j)G(x_2)\right].
+\end{equation}
+The perturbation in a single slab has Hessian quadratic form bounded in absolute value on $(v_1,v_2)$ by
+\[
+ C c_j (h_j^{-1}v_1^2+h_j v_2^2)
+\]
+before multiplication by $\lambda$, using $2|v_1v_2|\le h_j^{-1}v_1^2+h_j v_2^2$. The slabs are disjoint. A fixed sufficiently large $A$ therefore ensures convexity. All first derivatives before multiplication by $\lambda$ are bounded independently of $N,z$ because $\|U_j'\|_\infty$ is uniformly bounded and $\sum c_j\le2$. A fixed $\lambda>0$ puts the gradient in $K$.
+
+Set $\mu_z={(\grad u_z)}_\#\rho$. The gradient is optimal by the convex supporting inequality and integration against any coupling, equivalently by Brenier's theorem~\cite{Br}. The law depends continuously on $z$ by the common-source coupling. The $x_1$ derivative of the unperturbed part is independent of $x_2$ and pairs to zero. Thus
+\begin{equation}\label{eq:box}
+ t_j(\mu_z)=b_* w_N z_j\quad(j\le N),\qquad
+ t_j(\mu_z)=0\quad(j>N),\qquad b_*=-\tfrac{\lambda}{4}\int f\,\int G^2>0.
+\end{equation}
+
+For $N=n+1$ any continuous encoder agrees at some opposite boundary points by Borsuk\textendash{}Ulam~\cite{BU}, using radial projection of the sphere to the cube boundary. The two outputs to be reconstructed have distance $2b_*w_N$. For adaptive linear measurements follow the transcript of $z=0$. Along that transcript the $n$ observations impose only $n$ affine scalar conditions because $\grad u_z$ is affine in $z$. A nonzero common null direction rescaled to the boundary gives opposite points reproducing every answer by induction. This proves the two lower bounds.
+
+For the bit lower bound choose $N$ such that $w_N\asymp_s\sqrt{\xi}$. The box~\eqref{eq:box} has an $\ell^\infty$ packing of separation $3\xi$ with at least ${(c/\sqrt\xi)}^N$ points for small $\xi$. Theorem~\ref{thm:chart} transfers this packing to modules. Taking logarithms gives the required bound, since $N\asymp_s\log(1/\xi)$.
+\end{proof}
+
+The adaptive assertion uses linear readings of the map. Nonlinear adaptive measurements of the target law need separate analysis. The comparison with the rank data is stronger in one respect. Both opposite points in each lower-bound argument for real observations have the same generalized ranks.
+
+
+\section{Sharp transport ambiguity from tensor moments}\label{sec:W}
+
+We prove~\eqref{eq:global}. This section is independent of the filtration and allows $d=1$ as well. For $n\le m$ write $\Delta c_k=c_k(\mu)-c_k(\nu)$.
+
+\begin{lemma}[A bounded second-order test]\label{lem:dual}
+For laws on $K$ there is a continuously differentiable function $P$ on $\R^d$ with $\Lip(\grad P)\le1$, $\sup_K|\grad P|\le3\sqrt d$, and
+\[
+                     \W{(\mu,\nu)}^2\le4\int P\,\dd(\mu-\nu).
+\]
+\end{lemma}
+
+\begin{proof}
+First take finite laws and an optimal coupling. Since the marginals fix the pure quadratic terms, it maximizes $x\cdot y$ on average. Finite linear programming duality gives a convex maximum $u(x)=\max_y(x\cdot y-b_y)$ over the sites of the second law with $y\in\pa u(x)$ on the coupling, where $\pa u$ denotes the convex subdifferential. Define
+\[
+ Q(z)=\sup_v\{2z\cdot v-u(v)-|v|^2/2\},\qquad
+ P(z)=Q(z)/2-|z|^2/2.
+\]
+The maximizer $v(z)$ is unique and satisfies $2z-v(z)\in\pa u(v(z))$. By monotonicity,
+$|\Delta v|^2\le2\Delta z\cdot\Delta v$, hence $|\Delta(v-z)|\le|\Delta z|$. Testing the maximum at the maximizers for both endpoints now gives $\grad P(z)=v(z)-z$. At the midpoint $z=(x+y)/2$ of an active pair this is $(x-y)/2$. It follows that $|\grad P|$ is bounded by $3\sqrt d$ on $K$, and Taylor's inequality along the two halves gives
+\[
+ P(x)-P(y)\ge (x-y)\cdot\grad P(z)-|x-y|^2/4=|x-y|^2/4.
+\]
+Integrate. For general laws approximate both by finite laws on $K$, normalize $P(0)=0$ and use local compactness of the functions and their gradients by Arzel\`a\textendash{}Ascoli and diagonal extraction. The limit retains the bounds and the integrated inequality.
+\end{proof}
+
+\begin{lemma}[Weighted moment bound]\label{lem:weighted}
+For $2d\le n\le m$,
+\begin{equation}\label{eq:weighted}
+ \W{(\mu,\nu)}^2
+ \lesssim_d n^{-2}+
+ {\left(\sum_{0<|k|_1\le n}\frac{|\Delta c_k|^2}{|k|_2^4}\right)}^{1/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $p(\theta)=P(\cos\theta_1,\ldots,\cos\theta_d)$ on the torus of period $2\pi$ with probability Haar measure. Its gradient is Lipschitz with constant $O_d(1)$. Hence
+$\sum_{k\in\Z^d}|k|_2^4|\widehat p(k)|^2\lesssim_d1$ by Parseval applied to second derivatives, or to first differences of first derivatives followed by Fatou's lemma.
+
+Use the normalized even kernel
+\[
+ J_b(t)=\gamma_b {\left(\frac{\sin(bt/2)}{\sin(t/2)}\right)}^4,\qquad
+ b=1+\lfloor n/(2d)\rfloor.
+\]
+It has integral one, Fourier degree $2(b-1)$ and second moment $O(b^{-2})$ on $[-\pi,\pi]$. Indeed the ratio is bounded above by $C\min(b,1/|t|)$ and below by $c b$ on $|t|\le1/b$. Thus $\gamma_b\asymp b^{-3}$ and integration on the two ranges proves the claim. Convolving $p$ with the product kernel has uniform error $O_d(n^{-2})$ by cancellation of the linear term. Its Fourier multipliers have modulus at most one.
+
+Lift a point $y$ to independently signed angles $\pm\arccos y_\ell$. The Fourier character at any integer vector integrates to the Chebyshev moment of its coordinatewise absolute value. The polynomial after convolution has total Fourier degree at most $n$. Apply Cauchy\textendash{}Schwarz with weights $|k|_2^4$ to its integral against the two lifted laws, counting at most $2^d$ sign choices per moment. The constant coefficient cancels. Lemma~\ref{lem:dual} gives~\eqref{eq:weighted}.
+\end{proof}
+
+Since the sum of $|k|_2^{-4}$ through degree $n$ is $O_d(1)$ for $d<4$, $O(\log n)$ for $d=4$, and $O_d(n^{d-4})$ for $d>4$, the upper bound follows. More explicitly take $n=m$ below dimension four, $n=\min(m,\lfloor\eps^{-1/2}\rfloor)$ in dimension four and $n=\min(m,\lfloor\eps^{-2/d}\rfloor)$ above it. At zero always take $n=m$.
+
+\paragraph{Finite-degree lower bound.}
+On the first angular coordinate take the uniform measure on the $(m+1)$st roots of unity and the same measure rotated by $\pi/(m+1)$. Project by cosine and set the remaining coordinates to zero. The records agree by the geometric sum formula. A constant fraction of the first grid, after folding into $[0,\pi]$, lies away from the endpoints and has angular distance at least $\pi/(m+1)$ to the folded second grid. On this fraction the cosine images have separation $\gtrsim1/m$, giving the claimed $\W$ lower bound. This argument holds for large $m$, and the finite smaller cases have disjoint projected supports.
+
+\paragraph{A family with small Fourier coefficients.}
+For the noise lower bound below dimension four move mass $\eps/2$ from zero to $e_1$. Every moment changes by at most $\eps$. For higher dimensions we use the following construction in angular coordinates in the interior of ${[\pi/4,3\pi/4]}^d$, where coordinatewise cosine is bi-Lipschitz.
+
+In a cube of side $r$ take $N^d$ cells of side $\ell=r/N$, with $N$ a power of two. Fix two smooth probability densities with disjoint compact supports inside the open unit cell. In each cell put rescaled copies, one for each law, each of mass $b/N^d$. Exchange the two copies in selected cells. There is a choice of exchanges such that the difference $\sigma$ of the two resulting measures satisfies
+\begin{equation}\label{eq:rudin}
+ |\widehat\sigma(k)|\le
+ C_d b N^{-d/2}\min\{\ell|k|_2,{(\ell|k|_2)}^{-2}\}
+ \qquad(k\in\Z^d\setminus\{0\}).
+\end{equation}
+Indeed the transform of the difference of the two original densities obeys the minimum bound at frequency $\ell k$ by cancellation and two integrations by parts. For the signs use the product in $d$ coordinates of the coefficients of the Rudin\textendash{}Shapiro polynomial~\cite{RS} $P_N$, obtained from
+\[
+ P_1=Q_1=1,\qquad P_{2n}=P_n+z^n Q_n,\qquad Q_{2n}=P_n-z^n Q_n.
+\]
+The coefficients are signs and $|P_N|^2+|Q_N|^2=2N$ on the unit circle by induction. The cell translation phases therefore contribute at most ${(2N)}^{d/2}$. This proves~\eqref{eq:rudin}. The estimate also bounds each product cosine discrepancy by averaging the sign choices in the frequency vector.
+
+For $d>4$ take a single fixed cube, $b=1$, and the smallest dyadic $N$ at least ${(C_d/\eps)}^{2/d}$, enlarging $C_d$ if necessary. Every point of either support is at distance $\gtrsim\ell$ from the opposite support by the within-cell separation and the margin to the boundary. Thus $\W\gtrsim\eps^{2/d}$.
+
+For $d=4$ put $J=\lfloor\frac12\log_2(1/\eps)\rfloor$ for sufficiently small $\eps$. Pack $J$ cubes of side $r\asymp J^{-1/4}$ with disjoint interiors inside a fixed interior box, using a regular grid. In cube $i$ use
+\[
+            N_i=2^i,\qquad b_i=c\eps N_i^2,\qquad 1\le i\le J.
+\]
+The mass sum is at most one for small fixed $c$. Put all leftover mass at a common point outside the box at fixed positive distance. At each nonzero frequency the sum of the minima in~\eqref{eq:rudin} is bounded independently of $J$ by two geometric series, since $\ell_i=r2^{-i}$. Choose $c$ small enough that every moment discrepancy is at most $\eps$, regardless of the degree limit. Even transport out of a cell costs at least a constant times $\ell_i$ in distance for mass originating inside its chosen support. Thus
+\[
+        \W^2\gtrsim\sum_i b_i\ell_i^2
+                  \asymp\eps J r^2\asymp\eps\sqrt J.
+\]
+Together with the finite-degree example this proves~\eqref{eq:global}.
+
+\begin{corollary}[General finite probe filtrations]\label{cor:triage}
+For an arbitrary compact convex source body as above and targets in ${[-R,R]}^d$, let vertex grades on a fixed finite complex be affine readings with $L^2$ probe norms at most $L$. Extend by coordinatewise maxima. In any number of parameters and any homology degree, $D_m\le\eps$ on coordinates divided by $R$ implies
+\[
+       \di\lesssim_{K_0,R,d} L\,{(m^{-1}+B_d(\eps))}^{1/3}.
+\]
+\end{corollary}
+\begin{proof}
+Rescale the target law in~\eqref{eq:global}, then apply~\eqref{eq:map}, Cauchy\textendash{}Schwarz and simultaneous sublevel inclusions. For the coarser bound $L{(m^{-1}+m^{d/4}\sqrt{\eps})}^{1/3}$ simply bound the weighted sum in~\eqref{eq:weighted} by $O_d(m^d\eps^2)$. For larger discrepancies enlarge constants using the box diameter.
+\end{proof}
+
+
+\section{A sharper calculation for the persistence output}\label{sec:vert}
+
+We now prove the upper bound in~\eqref{eq:restricted}. A direct treatment of the change in the vertical component is essential for the noise term. We begin with finite vertical laws and write a pair as $\eta_0,\eta_1$, with masses $H_0,H_1$ and $H=\max(H_0,H_1)$. The discrepancy of the full targets controls
+\begin{equation}\label{eq:central}
+ \left|\int C_k(y)\,\dd(\eta_1-\eta_0)(y)\right|\le\eps
+                    \quad (0\le k\le m-2).
+\end{equation}
+Indeed multiply by $1-y_1^2=(1-C_2(y_1))/2$ on the full target and apply the record bound. In particular $|H_0-H_1|\le\eps$.
+
+\subsection{Widths of the middle cells}
+
+We use the vertical mixture $\eta_p=(1-p)\eta_0+p\eta_1$ for $0\le p\le1$, with the corresponding outer masses and $H_p=\eta_p([-1,1])$. In the comparable case $H\ge16\eps$ the mixture has at least $63H_p/64$ of its mass on slopes of magnitude at most $8H_p/15$. The same assertion holds for any single law in $\V$. Write $u=x_2$. With the outer intercepts normalized to zero the potential is
+\[
+     \max\{|x_1|,A_p(u)\},\qquad
+     A_p(u)=\max_i\{c_i(p)+v_i u\},
+\]
+where $v_i$ are the distinct active vertical sites. Existence and uniqueness modulo constants follow from~\cite[Proposition~3.2]{OAI}. Reflection of $x_1$ forces equality of the outer intercepts. Positive masses and distinct sites are used on the open path, with absent sites omitted at its ends.
+
+\begin{lemma}\label{lem:shape}
+Under the preceding mass concentration,
+\begin{equation}\label{eq:A}
+ H_p/8\le A_p(u)<1,\qquad
+ \tfrac12\int_{-1}^1 A_p(u)\,\dd u=H_p.
+\end{equation}
+For $|u|\le3/4$, $A_p(u)\le8H_p$ and each active slope satisfies $|v_i|\le64H_p$.
+\end{lemma}
+\begin{proof}
+Initially the integral formula uses $A_p$ clipped to $[0,1]$. Since $A_p$ is one-Lipschitz, a maximum at least one would force clipped mean at least $1/4$. To see the lower bound let $c$ be the largest intercept in the stated band of slopes. Its total band mass is at most the mean of ${(c+(8H_p/15)|u|)}_+$. Thus $c>0$ and $c\ge(63/64-4/15)H_p$. Even the corresponding single line is everywhere greater than $H_p/8$. No clipping remains. At an interior point follow the direction of the sign of an active slope for distance $1/4$. Integrating the supporting line gives both upper bounds.
+\end{proof}
+
+For an endpoint of mass $H_i$, the first component of the map at $x_1>0$ is $\one_{\{x_1>A_i(u)\}}$ almost everywhere. The integral of $G$ is zero. Thus
+\begin{equation}\label{eq:slab}
+ t_j(\mu_i)=\frac{h_j^{a-1}}4\int_{-1}^1 G(u)
+                  \int_{A_i(u)}^\infty f(v/h_j)\,\dd v\,\dd u.
+\end{equation}
+It vanishes unless $H_i/10\le h_j\le10H_i$ by~\eqref{eq:A} and the support of $f,g$. Consequently $\|t(\mu_i)\|_\infty\lesssim H_i^a$. For $H<16\eps$ this already suffices. Henceforth take $H\ge16\eps$.
+
+\paragraph{A short proof for noiseless records.}
+If $\eps=0$ then $H_0=H_1=H$. The normalized vertical components have matching moments through $m-2$. Lemma~\ref{lem:weighted} in one dimension gives distance $O(1/m)$, hence the full pair has distance $O(\sqrt H/m)$ by coupling the outer sites identically. Equation~\eqref{eq:cross} at the active scales gives
+\[
+               \di\lesssim\min\{H^a,H^{a-1}/m\}
+                       \lesssim m^{-\min(a,1)}.
+\]
+The finite-potential bound is used at precisely this step. Noise divided by the small mass $H$ makes this argument inadequate for the sharp noisy result.
+
+\subsection{The response to a change of masses}
+
+Fix $0<p<1$. For increasing vertical slopes $v_1<\cdots<v_N$, let the breakpoints be $-1=u_0<u_1<\cdots<u_N=1$. All cells have positive length. Abbreviate $A=A_p$, $d_i=u_i-u_{i-1}$, $m_i=\eta_p(\{v_i\})$. The intercepts are $C^1$ on the open path. Indeed the positive widths and distinct slopes give locally smooth breakpoints
+\[
+       u_i=\frac{c_i-c_{i+1}}{v_{i+1}-v_i},\qquad
+       2m_i=\int_{u_{i-1}}^{u_i}A(u)\,\dd u.
+\]
+The differential in intercepts has the following positive definite matrix, so the assertion follows from the implicit function theorem and uniqueness. With $r_i=\dot c_i$ it is
+\begin{equation}\label{eq:matrix}
+ 2\dot m=D r,\qquad
+ {(Dr)}_i=d_i r_i+\alpha_{i-1}(r_i-r_{i-1})+\alpha_i(r_i-r_{i+1}),
+ \qquad \alpha_i=\frac{A(u_i)}{v_{i+1}-v_i}.
+\end{equation}
+Omit absent end terms. This follows by differentiating the two moving boundaries. The quadratic form is a positive diagonal plus a weighted path Laplacian. In particular, the formula treats varying masses explicitly. The fixed-weight assertion of~\cite[Proposition~3.2]{OAI} alone would not provide it.
+
+\begin{lemma}[Response functions]\label{lem:q}
+Let $k$ be a site active at some $u_*\in[-3/4,3/4]$. Put $Dq=2e_k$ and extend $q(v_i)=q_i$ linearly between sites and constantly outside the extreme sites. Then
+\begin{align}
+ \dot c_k&=\int q\,\dd(\eta_1-\eta_0),\label{eq:der}\\
+ 0\le q\le C,\qquad \operatorname{Var}_{[-1,1]} q&\le C,\qquad
+                 \Lip(q)\le C/H,\label{eq:norm}\\
+ \int_{|v|\ge B}q(v)\,\dd\eta_p(v)&\le C H\sqrt{H/B}
+                              \qquad (B\ge64H).\label{eq:tail}
+\end{align}
+Here $\operatorname{Var}$ is total variation of the function. Constants do not depend on the number or spacing of sites.
+\end{lemma}
+
+\begin{proof}
+Symmetry of $D$ gives~\eqref{eq:der}. At a negative minimum ${(Dq)}_i$ would be negative. Also $\sum_i d_i q_i=2$ by summation. Summing the equations to the right of the $i$th cut gives, for $i\ge k$,
+\begin{equation}\label{eq:drop}
+  \frac{q_i-q_{i+1}}{v_{i+1}-v_i}=
+            \frac{\sum_{\ell>i}d_\ell q_\ell}{A(u_i)}.
+\end{equation}
+To the left use $(q_{i+1}-q_i)/(v_{i+1}-v_i)$ with numerator $\sum_{\ell\le i}d_\ell q_\ell$. The function increases to $q_k$ and then decreases, with Lipschitz constant $O(1/H)$ by~\eqref{eq:A}. Some site active on $[-1/2,1/2]$ has $q_i\le2$ by the integral identity for $q$. Its slope and $v_k$ have magnitude at most $64H$. Hence $\max q=q_k\le C$, proving~\eqref{eq:norm}.
+
+Write $Q(u)=q_i$ in cell $i$, ignoring cut points. The expression
+\begin{equation}\label{eq:first}
+            A(u)q_i+v_i\int_u^1 Q(v)\,\dd v
+\end{equation}
+is constant for $u\ge u_*$, cell by cell. Its derivative inside a cell is zero and the jumps cancel by~\eqref{eq:drop}. Its value in cell $k$ is at most $CH$ by the bounds at $u_*$. On the left the constant expression is $A(u)q_i-v_i\int_{-1}^u Q(v)\,\dd v$. Thus $A(u)Q(u)\le CH$ in cells with $|v_i|\ge B$, using the side with the corresponding sign. For equality at $v_k$ the same bound on cell $k$ follows from support at $u_*$ and $|v_k|\le64H$. The final segment with slopes at least $B$ has length at most $2\sqrt{H/B}$, since a linear ramp over that length has integral at most $2H$. The analogous bound holds on the left. Integrating $A Q/2$ gives~\eqref{eq:tail}.
+\end{proof}
+
+\subsection{Moment errors at two frequency cutoffs}
+
+We record the Fourier estimate supplying the logarithm. If $H\le B\le1$ and $Q_0$ is a function on $[-1,1]$ with
+\[
+ \|Q_0\|_\infty+\operatorname{Var} Q_0\le C,\qquad
+ \Lip(Q_0)\le C/H,\qquad
+ \supp Q_0\subset[-2B,2B],
+\]
+then $Q_0(\cos\theta)$ has sum of absolute Fourier coefficients at most $C'(1+\log(B/H))$. Indeed its $L^1$ norm is $O(B)$ by the angular support for $B<1/4$ and boundedness otherwise. This handles frequencies up to $1/B$. The next frequencies up to $1/H$ use $O(1/|k|)$ by variation. Its angular derivative has squared $L^2$ norm $O(1/H)$ by the product of the variation and Lipschitz bounds. Parseval and Cauchy\textendash{}Schwarz against $1/|k|$ bound the remaining sum by a constant.
+
+Convolve with the one-dimensional kernel from Lemma~\ref{lem:weighted} at degree at most $m-2$. Its first absolute moment is $O(1/m)$ and its multipliers have modulus at most one. This produces a Chebyshev polynomial with error $O(1/(mH))$ and coefficient sum $O(1+\log(B/H))$ by evenness. By~\eqref{eq:central} and total masses at most $H$ we have
+\begin{equation}\label{eq:q0}
+ \left|\int Q_0\,\dd(\eta_1-\eta_0)\right|
+     \lesssim m^{-1}+\eps(1+\log(B/H)).
+\end{equation}
+
+\begin{proposition}[Interior widths]\label{prop:A}
+If $H\ge16\eps>0$ then
+\begin{equation}\label{eq:interior}
+ \sup_{|u|\le3/4}|A_1(u)-A_0(u)|
+ \lesssim m^{-1}+\eps\left(1+\min\{\log(1/H),\log(H/\eps)\}\right).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For each $p$ let $\sigma=\min(p,1-p)$ and use
+\[
+         B=\min\{1,\ H{(H/\eps)}^2/\sigma^2\}.
+\]
+If $B=1$ use $Q_0=q$. Otherwise $B\ge64H$, and multiply $q$ by a piecewise linear cutoff equal to one on $[-B,B]$ and zero off $[-2B,2B]$. The product has the three bounds needed for~\eqref{eq:q0}. The discarded part costs at most $C H\sqrt{H/B}/\sigma=C\eps$ by~\eqref{eq:tail} and $|\eta_1-\eta_0|\le\eta_p/\sigma$ as measures. Hence at every interior active index $k$,
+\[
+ |\dot c_k|\lesssim m^{-1}
+  +\eps\big(1+\min\{\log(1/H),\,2\log(H/\eps)+2\log(1/\sigma)\}\big).
+\]
+For each fixed $u$ the maximum of the finitely many affine lines in $u$ is locally Lipschitz in $p$ and its derivative, where it exists, is bounded by the displayed estimate. Integrate over $p$, using $\int_0^1\log(1/\sigma)\,\dd p<\infty$.
+
+For endpoint continuity take a sequence tending to an endpoint. The widths are uniformly bounded and one-Lipschitz in $u$. In any uniform subsequential limit the first component on $x_1>0$ is the corresponding threshold indicator almost everywhere, by Fubini. The targets converge in $\W$ and the maps in $L^2$ by~\eqref{eq:map}. Thus the limiting threshold equals the endpoint threshold almost everywhere, and continuity gives equality throughout. This proves~\eqref{eq:interior}.
+\end{proof}
+
+By~\eqref{eq:slab}, only scales comparable to $H$ contribute for $H\ge16\eps$. Consequently the module distance is at most a constant times
+\begin{equation}\label{eq:min}
+ \min\left\{H^a,\ H^{a-1}\left(m^{-1}+\eps\left(1+
+                 \min\{\log(1/H),\log(H/\eps)\}\right)\right)\right\}.
+\end{equation}
+The finite-degree part costs at most $C m^{-\min(a,1)}$ by splitting at $H=1/m$. For $a<1$ use boundedness of $x^{a-1}(1+\log x)$ on $x=H/\eps\ge1$. For $a>1$ use boundedness of $H^{a-1}(1+\log(1/H))$. At $a=1$ the stated single logarithm remains. Together with the small-$H$ case, this proves the upper bound in~\eqref{eq:restricted} for finite laws.
+
+Finally, approximate each vertical measure, separately inside and outside its required band, by finite measures of the same masses. One can even preserve the first $m$ moments exactly by applying finite-dimensional convex hull representation on the band and on the closure of its complement within each interval of a vanishing mesh. At boundary points extra band mass is harmless. These approximations converge in $\W$. Theorem~\ref{thm:main} passes the upper bound to all of $\V$.
+
+
+\section{Indistinguishable moments and the critical logarithm}
+
+We give the matching lower bounds in~\eqref{eq:restricted}. All examples use finitely many vertical sites. One useful special case of~\eqref{eq:class} has a single vertical site $b$ with $|b|\le H/2$ and mass at least $(1-\delta)H$, where $\delta\le1/64$. In this case
+\begin{equation}\label{eq:plateau}
+        A(u)=\lambda+bu\ \ (|u|\le3/4),\qquad
+        (1-\delta)H\le\lambda\le H.
+\end{equation}
+Indeed the intercept is at least $(1-\delta)H-|b|/2$ by bounding the mean of the positive part of this line. Thus it stays positive on the entire interval. The line itself then has mean $\lambda$, at least the mass it represents and at most the full mean $H$. The slopes outside its active interval can occupy length at most $2\delta H/((1-\delta)H-|b|)<1/4$, proving~\eqref{eq:plateau}.
+
+\subsection{Exact equality at finite order}
+
+\begin{lemma}[Compensation by small masses]\label{lem:comp}
+Fix $\delta=1/256$. There is a constant $c>0$ such that for any $0<b\le c/m$ a finite probability $\gamma$ on $[-1,1]$ has mass at least $1-\delta$ at $b$ and matches its reflection on every polynomial of degree at most $m$.
+\end{lemma}
+
+\begin{proof}
+For such a polynomial $P$ with $\|P\|_\infty\le1$ on $[-1,1]$,
+\[
+                       |P(b)-P(-b)|\le C m b\qquad (b\le1/2).
+\]
+For instance $z^m P((z+z^{-1})/2)$ is a polynomial of degree at most $2m$ bounded by one on the unit circle. Outside the circle it is bounded by $|z|^{2m}$ by the maximum principle applied to the reciprocal polynomial. Cauchy's estimate on circles of radius $1/(2m)$ about the unit circle bounds its derivative there by $2em$. Differentiate the angular parametrization and use $\arcsin b\le2b$.
+
+Taking $c$ small makes $L(P)=-(1-\delta)(P(b)-P(-b))/(2\delta)$ a functional of norm at most one for the supremum norm. The dual unit ball is the convex hull of the signed point evaluations, by compactness and finite-dimensional separation. Write $L=\sum_i r_i\operatorname{ev}_{z_i}$ with $\sum_i|r_i|\le1$. Let $\omega$ put mass $|r_i|$ at $\operatorname{sign}(r_i)z_i$ and any leftover at zero. Then
+\[
+        \int (P(v)-P(-v))\,\dd\omega(v)=L(P-P(-\cdot)).
+\]
+Thus $\gamma=(1-\delta)\delta_b+\delta\omega$ has the asserted reflection symmetry of its moments.
+\end{proof}
+
+Use vertical laws $H\gamma$ and its reflection with $H=h_j$. Their full records agree and their $t$ sequences are opposite by reflection of the source and target in the second coordinate. For $a\le1$ choose a scale $c/(2m)<H\le2c/m$ and take $b=H/2$, decreasing $c$ if needed. Equation~\eqref{eq:plateau} on the supports of $g(\pm u)$ gives the same $j$th reading as in~\eqref{eq:spike}. Thus the distance is at least $c' m^{-a}$. For $a>1$ fix $H=h_1$ and take $b=c/m$ with $c$ small enough that both $(\lambda\pm bu)/H$ lie in $[0.99,1.08]$ for $|u|\le3/4$. The integral in~\eqref{eq:slab} then sees the entire width difference $2bu$ on the positive support of $g$. The resulting distance is $\gtrsim H^{a-1}b\gtrsim m^{-1}$. Theorem~\ref{thm:chart} proves equality of the generalized ranks in both cases.
+
+\subsection{Noise that survives every measured frequency}
+
+For $a<1$ use~\eqref{eq:spike} with $\eps/8<H=h_j\le\eps/2$. All product moment discrepancies are at most $2H$ and the distance is $\gtrsim\eps^a$. For $a\ge1$ we need a different obstruction. A signed difference with small sine coefficients can have a large one-sided mass. We arrange for the right and left masses to affect the central intercept very differently.
+
+\begin{lemma}\label{lem:log}
+There are constants $c_0,c_1>0$ with the following property. For every sufficiently small $H=h_j$ there are two vertical laws as in~\eqref{eq:class}, with the same main slope $b=zH$ for any prescribed $0.21\le z\le0.30$, having full moment discrepancy at most $\eps$ through any prescribed order $m$, and
+\begin{equation}\label{eq:lambda}
+ |\lambda_1-\lambda_0|\ge c_1\eps\log(1/H)
+ \qquad\text{if}\qquad 0<\eps\log(1/H)\le c_0 H^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $Y=\sqrt H$, $u_0=\arcsin(2Y)$, $u_1=\arcsin(1/4)$. On $[u_0,u_1]$ use the measure $\kappa\eps\,\dd u/u$ for a small absolute $\kappa>0$. Under $u\mapsto\pm\sin u$ this gives positive measures $\zeta_\pm$ of common mass
+\[
+                  E=\kappa\eps\log(u_1/u_0)\asymp\eps\log(1/H).
+\]
+Their Chebyshev discrepancies are at most $\eps$ uniformly in the degree. Indeed the difference for order $k$ is
+\[
+           2\kappa\eps\sin(k\pi/2)\int_{u_0}^{u_1}\frac{\sin(ku)}{u}\,\dd u.
+\]
+This integral is uniformly bounded by splitting at $ku=1$ and integrating by parts on the remaining portion. For any prescribed $m$ replace $\zeta_+$ by a finite measure on its support matching the moments through $m$ by convex hull representation, and take its reflection as $\zeta_-$. The finite replacement preserves the discrepancy bound through the prescribed order.
+
+With $\tau=1/256$ take
+\[
+       \eta_0=((1-\tau)H-E)\delta_b+\tau H\delta_Y+\zeta_-,
+ \qquad
+       \eta_1=((1-\tau)H-E)\delta_b+\tau H\delta_Y+\zeta_+.
+\]
+For small $c_0$ the moving mass is at most $H/256$. These laws have the required concentration and full product discrepancies, since the varying part lives on the second axis and each other factor there has absolute value at most one.
+
+Apply Lemma~\ref{lem:q} along the mixture with $k$ the main site $b$. Its response $q_k$ is at least one because it is the maximum and $\sum d_i q_i=2$. All negative sites together have active length at most $16E/H$ by~\eqref{eq:A}. The left formula corresponding to~\eqref{eq:drop} therefore gives $q(v)\ge q_k-C E/H^2$ at each such site, by summing drops over a slope range at most two. This is at least $3/4$ after reducing $c_0$.
+
+On the right the additional site $Y$ is traversed before any site of $\zeta_+$. Across its interval the increase in $A^2$ is exactly $4Y\tau H$, since $A'=Y$ there and the mass is $\int A/2$. Hence at all subsequent cells $A\ge2\sqrt{\tau}\,H^{3/4}$. The conserved expression~\eqref{eq:first} gives $q(v)\le C H^{1/4}$ there. This is at most $1/4$ for sufficiently small $H$, uniformly in $p$. Consequently~\eqref{eq:der} gives
+\[
+                    \dot\lambda=\int q\,\dd(\zeta_+-\zeta_-)\le -E/2.
+\]
+Integrate in $p$ and use endpoint continuity as above to obtain~\eqref{eq:lambda}.
+\end{proof}
+
+We can arrange equality of the rank data in this obstruction as well. Keep the other sites and masses fixed as $z$ varies. By~\eqref{eq:plateau} with $\delta=1/128$,
+\[
+  1-1/128\le\lambda_i/H\le1,\qquad
+  1.11<\lambda_i/H+zu<1.19,\qquad
+  \lambda_i/H-zu<0.98\quad (u\in\supp g).
+\]
+Thus the upper endpoint is in the plateau $f=-2$ and the lower endpoint is outside the support. Equation~\eqref{eq:slab} gives
+\[
+ t_j(\mu_i)=\tfrac14 H^a\int g(u)
+       \int_{\lambda_i/H-zu}^{\lambda_i/H+zu} f(v)\,\dd v\,\dd u,\quad
+ |t_j(\mu_1)-t_j(\mu_0)|=\tfrac12 H^{a-1}|\lambda_1-\lambda_0|\int g.
+\]
+For $z=0.21$ the inner integral is at least $0.09-2(0.21\cdot0.61-0.10)>0$. For $z=0.30$ it is at most $0.12-2(1-1/128+0.30\cdot0.60-1.11)<0$. Each reading is continuous in $z$ by~\eqref{eq:map} and the coupling that moves the main site. Hence at an intermediate $z$ the two readings sum to zero. Other scales vanish by~\eqref{eq:plateau} and the factor four between successive slabs. Theorem~\ref{thm:chart} applies to the entire sequences.
+If $a=1$ take $H\asymp\eps^{1/4}$ on the geometric scale sequence. The size condition of Lemma~\ref{lem:log} holds for all sufficiently small $\eps$, giving the necessary $\eps\log(1/\eps)$ term. If $a>1$ use a sufficiently small fixed $H$ and obtain $\gtrsim\eps$. The maximum of the noise and finite-degree lower bounds is at least half their sum. This proves~\eqref{eq:restricted} and completes Theorem~\ref{thm:ambiguity}.
+
+\begin{corollary}[Extra ranks below the threshold]\label{cor:side}
+In each setting of Theorem~\ref{thm:size}, the order of the minimax error in~\eqref{eq:restricted} is unchanged if the observer may also request arbitrarily many exact scalar block ranks, each using fewer than $2L$ source occurrences or fewer than $4L$ target occurrences.
+\end{corollary}
+\begin{proof}
+In every lower-bound pair above the opposite readings have a single nonzero coordinate. Indeed in the examples using~\eqref{eq:plateau}, $H=h_j$ and the whole tested part of the graph of $A$ lies between $0.6H$ and $1.4H$, avoiding every other slab. The two possible responses to each such rank query therefore agree by Theorem~\ref{thm:size}. The midpoint record gives the same minimax lower bound. The upper bound ignores those ranks.
+\end{proof}
+
+\begin{corollary}[Finite complexes suffice]\label{cor:finite}
+At order $m$ one can keep $O_s(1+\log m)$ windows on a fixed finite simplicial complex for all sufficiently small $\eps\ge0$, preserving the order of~\eqref{eq:restricted} and its side-information lower bound.
+\end{corollary}
+\begin{proof}
+Keep the first $N$ windows and discard the others. The finite and infinite distances on any pair of sequences differ by at most $2w_{N+1}$ by the two isometries. Choose $N$ so that this is less than half the constant times $m^{-\min(a,1)}$ in the lower bound. The larger of the finite-degree and noise witnesses above must then occur at a retained index. With fixed fibre dimension and homological degree the complex has $O_s(1+\log m)$ simplices. The same choice also approximates the full module to the degree order if the single terminal replacement after Theorem~\ref{prop:recover} is included.
+\end{proof}
+
+\section{Precision of ordinary tensor entries}\label{sec:raw}
+
+If the instrument reports ordinary monomials $y^k=\prod_i y_i^{k_i}$, replace $D_m$ by the maximum discrepancy for these entries through degree $m$, and write $\ma_{\rm raw}$ for the resulting ambiguity. The sensitivity of ordinary moments is already present for $W_1$ on the line. Jin et al.~\cite{Jin} give an obstruction even for multiplicative accuracy. We consider absolute errors and the same target and persistence questions as before.
+
+\begin{corollary}[Effective raw degree]\label{cor:raw}
+For $m\ge2d$ and sufficiently small $\eps>0$, put $N=\min(m,\log(1/\eps))$. Then
+\[
+ \ma_{\rm raw}(\mathrm{id},\law,m,\eps)\asymp N^{-1},\qquad
+ \ma_{\rm raw}(\mt_s,\V,m,\eps)\asymp N^{-\min(a,1)}.
+\]
+The second lower bound survives all side observations of Corollary~\ref{cor:side}.
+\end{corollary}
+
+\begin{proof}
+The sum of the absolute monomial coefficients of $C_j$ is at most ${(1+\sqrt2)}^j$ by its three-term recurrence. The product bound at total degree $k$ is ${(1+\sqrt2)}^k$. Use degrees up to
+\[
+  n=\min\left\{m,\left\lfloor\frac{\log(1/\eps)}{2\log(1+\sqrt2)}\right\rfloor\right\}.
+\]
+The Chebyshev discrepancy is at most $\sqrt\eps$. The noise terms in Theorem~\ref{thm:ambiguity} are then bounded by the corresponding degree terms, and $n\asymp N$.
+
+For the reverse bound use degree $n'=\min(m,\lceil\log_2(2/\eps)\rceil)$ and exact equality through that degree. In the example on roots of unity from Section~\ref{sec:W} multiply the varying coordinate by $1/2$. The distance halves, and if $n'<m$ all remaining monomial discrepancies are at most $2{(1/2)}^{n'+1}\le\eps$. In Lemma~\ref{lem:comp} we can likewise take $\gamma$ supported in $[-1/2,1/2]$ by applying the lemma at $2b$ and halving the coordinate. The compensated tilted examples then work with a smaller absolute constant $c$. Only the vertical sites change between the two laws, so the same estimate controls every remaining ordinary moment. This preserves the single-coordinate obstruction of Corollary~\ref{cor:side}.
+\end{proof}
+
+For clarity, let $b$ now count fractional bits, meaning worst absolute error $2^{-b}$ per reading. The following orders are necessary and sufficient to retain the optimal noiseless order in $m$. The entries for Chebyshev moments specify the threshold up to bounded additive terms. For ordinary entries the statement is up to constant factors.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Output and regime & Chebyshev bits & Ordinary bits\\
+\midrule
+$\W$ on $\law$, $d<4$ & $2\log_2 m$ & $\Theta(m)$\\
+$\W$ on $\law$, $d=4$ & $2\log_2 m+\tfrac12\log_2\log_2 m$ & $\Theta(m)$\\
+$\W$ on $\law$, $d>4$ & $(d/2)\log_2 m$ & $\Theta(m)$\\
+$\mt_s$ on $\V$, $a\ne1$ & $\log_2 m$ & $\Theta(m)$\\
+$\mt_s$ on $\V$, $a=1$ & $\log_2 m+\log_2\log_2 m$ & $\Theta(m)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed substitute $\eps=2^{1-b}$ into the two ambiguity results and compare with their degree terms. This counts precision per entry in the specified error model. It gives no claim about the optimal number of moments or privacy under random data collection.
+
+\section{Scope and obstructions}
+
+These are designed measurements of an optimal map. For example, any law supported on the first coordinate axis has all readings zero. Indeed the optimal first coordinate is the monotone one-dimensional transport depending only on $x_1$, and $G$ has integral zero. Even the exact module therefore cannot recover an arbitrary target. Point sampling can destroy stability altogether. For $0<c<1$ take the potentials $|x_1-c|$ and $|x_1+c|$. Their gradients are unambiguous at the origin and differ there by $2e_1$ up to sign. The two gradient laws differ by moving mass $c$ between $-e_1$ and $e_1$, so their distance is $2\sqrt c$ and all moment discrepancies are at most $2c$. Replacing the first reading in a one-window complex by $w_1{(T_\mu)}_1(0)$ would give constant module distance $2w_1$.
+
+Even for the smooth slab probes, individual ranks at a fixed grade need not be continuous. In~\eqref{eq:box} let a single nonzero parameter tend to zero. At its central grade $(x_j,y_j)$ the fibre dimension drops from three to zero in the limit. Stability in Theorem~\ref{prop:recover} uses the moving threshold.
+
+The two logarithms proved here have different causes. In~\eqref{eq:global} dimension four permits disjoint spatial regions with comparable contributions across frequency scales. In~\eqref{eq:restricted} mass can be transferred across the main slope with uniformly small cosine discrepancies, while the middle width responds more strongly on one side. We have not proved the sharp moment ambiguity of $\mt_s$ over all of $\law$. In particular, dropping the concentration condition in~\eqref{eq:class} can remove the positive lower width used to control the inverse of~\eqref{eq:matrix}.
+
+The pinned Lean source~\cite{Lean} states the uniform map estimate and its sharpness. The explicit potential constant and the varying-mass calculation have separate proofs and dependencies. No formal verification of the new results is claimed.
+
+
+\begin{thebibliography}{99}\small
+
+\bibitem{BB}
+K.~Bo{\l}botowski and G.~Bouchitt\'e.
+\href{https://arxiv.org/abs/2511.00232v1}{Sharp inequalities between Zolotarev and Wasserstein distances in $\mathrm P_2(\R^d)$}.
+arXiv 2511.00232v1, 2025.
+
+\bibitem{Br}
+Y.~Brenier.
+\href{https://doi.org/10.1002/cpa.3160440402}{Polar factorization and monotone rearrangement of vector-valued functions}.
+Communications on Pure and Applied Mathematics 44 (1991), 375--417.
+
+\bibitem{CKM}
+N.~Clause, W.~Kim and F.~M\'emoli.
+\href{https://arxiv.org/abs/2207.11591v5}{The Generalized Rank Invariant\thinspace---\thinspace M\"obius invertibility, Discriminating Power, and Connection to Other Invariants}.
+arXiv 2207.11591v5, 2024.
+
+\bibitem{DKMV}
+H.~Derksen, I.~Klep, V.~Makam and J.~Vol\v{c}i\v{c}.
+\href{https://arxiv.org/abs/2109.09418v2}{Ranks of linear matrix pencils separate simultaneous similarity orbits}.
+Advances in Mathematics 415 (2023), 108888.
+
+\bibitem{DHZ}
+R.~Ding, Y.~He and Y.~Zhu.
+\href{https://arxiv.org/abs/2602.01607v3}{Minimax optimal differentially private synthetic data for smooth queries}.
+arXiv 2602.01607v3, 2026.
+
+\bibitem{Gue}
+J.~Gu\'erin.
+\href{https://hal.science/hal-05891812v1}{Sharp Comparisons between Quadratic Wasserstein, Sliced Wasserstein and Second-Order Dual Distances}.
+HAL 05891812v1, 2026. Abstract only.
+
+\bibitem{Jin}
+Y.~Jin, C.~Musco, A.~Sidford and A.~V.~Singh.
+\href{https://proceedings.mlr.press/v195/jin23a.html}{Moments, Random Walks, and Limits for Spectrum Approximation}.
+Proceedings of Machine Learning Research 195 (2023), 5373--5394.
+
+\bibitem{KM}
+W.~Kim and F.~M\'emoli.
+\href{https://arxiv.org/abs/1810.11517v6}{Generalized Persistence Diagrams for Persistence Modules over Posets}.
+arXiv 1810.11517v6, 2021.
+
+\bibitem{LM}
+C.~Letrouit and T.~Manole.
+\href{https://arxiv.org/abs/2610.37659v2}{Sharp Stability of Brenier Potentials and its Link to Poincar\'e Inequalities}.
+arXiv 2610.37659v2, 2026.
+
+\bibitem{BU}
+J.~Matou\v{s}ek.
+\href{https://doi.org/10.1007/978-3-540-76649-0}{Using the Borsuk--Ulam Theorem}.
+Springer, 2003.
+
+\bibitem{MDC}
+Q.~M\'erigot, A.~Delalande and F.~Chazal.
+\href{https://proceedings.mlr.press/v108/merigot20a.html}{Quantitative stability of optimal transport maps and linearization of the 2-Wasserstein space}.
+Proceedings of Machine Learning Research 108 (2020), 3186--3196.
+
+\bibitem{MMRS}
+C.~Musco, C.~Musco, L.~Rosenblatt and A.~V.~Singh.
+\href{https://proceedings.mlr.press/v291/musco25a.html}{Sharper Bounds for Chebyshev Moment Matching, with Applications}.
+Proceedings of Machine Learning Research 291 (2025), 4309--4358.
+
+\bibitem{OAI}
+OpenAI\@.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Sharp-One-Third-Stability-of-Brenier-Maps-September-25-2026/article.pdf}{Sharp One-Third Stability of Brenier Maps}.
+25 September 2026, revision \texttt{0364b3e06d1c}. Theorem~1.1, Lemma~2.1, Propositions~2.2, 3.1, 3.2, 5.1 and~6.3.
+
+\bibitem{Lean}
+OpenAI\@.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Analysis/Brenier/Stability.lean}{\texttt{OAI/Analysis/Brenier/Stability.lean}},
+same revision. Namespace \texttt{OAI.Problem358}, declarations
+\texttt{one\_third\_stability} and \texttt{one\_third\_exponent\_is\_sharp}.
+
+\bibitem{R1}
+Persistent Tensor Geometry I. Two disjoint slices on dense parameter spaces.
+Internal research draft, Section~1, 29 December 2026. Observation convention only.
+
+\bibitem{RS}
+W.~Rudin. Some theorems on Fourier coefficients.
+Proceedings of the American Mathematical Society 10 (1959), 855--859.
+
+\bibitem{WW}
+S.~Wang and X.~Wang.
+\href{https://arxiv.org/abs/2611.05534v1}{One-third H\"older stability of optimal transport maps from log-concave sources}.
+arXiv 2611.05534v1, 2026.
+
+\bibitem{Zig}
+A.~Zighem.
+\href{https://arxiv.org/abs/2612.02888v1}{Sharp comparisons of Wasserstein distances with their sliced variants}.
+arXiv 2612.02888v1, 2026.
+
+\end{thebibliography}
+\end{document}

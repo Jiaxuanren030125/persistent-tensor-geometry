@@ -1,0 +1,243 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={How many signed rectangles can a filtration require?}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad SIZE AND REALIZATION \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries How many signed rectangles can a filtration require?\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\begin{abstract}
+Let a filtered simplicial complex with $N$ simplices be indexed by a product of $d$ chains of length $n$. Its homology has a rank-exact resolution with $O_d(N(n+1)^{2d-2})$ summands, even when simplices have several minimal grades. For every fixed field and every $d\ge2$ there are simplex-wise filtrations on $[N]^d$ with $\Omega_{d,k}(N^{2d-1})$ distinct nonzero signed rectangle coefficients already in degree one. One family forces that order in every degree of the rank-exact resolution simultaneously. The lower bound uses a sparse matrix with a large collection of one-dimensional intersections visible at specified boundary coordinates. A dense change of basis would not control the number of simplices.
+\end{abstract}
+
+\section{Input size and the question}
+A filtration on $[n]^d$, where $[n]=\{1,\ldots,n\}$, is an increasing family of subcomplexes of one finite complex. It is simplex-wise if at most one simplex enters along a covering relation. One-critical means that the set of grades at which any given simplex is present has a least element. The two requirements are different. We count nonempty simplices in $N$. Use a fixed homological degree, a field $k$, and ordinary simplicial homology. The rank function at $a\le b$ is the rank of the map from $a$ to $b$. A signed expression in rectangles assigns integer coefficients to the ranks of finite grid boxes, including boxes meeting the upper boundary. We count distinct nonzero coefficients after combining equal boxes, and separately their total absolute mass.
+
+Clause, Dey, M\'emoli and Wang \cite[Definition 31, Theorem 36 and Section~6]{cdmw} ask about the tightness of a cubic rectangle count in their preprint. Their later manuscript \cite[Section~6 and acknowledgments]{journal} gives a quartic algorithm and reports an error in earlier work. Our upper bound is independent of the conference algorithm. The birth--death inversion in Morozov and Patel \cite{mp} also discusses cubic output size. We distinguish the proof of the upper bound, a class of lower examples with a linear simplicial budget, and the separate question of running time. We make no priority claim for the cubic exponent.
+
+\begin{theorem}\label{thm:main}
+For any such filtration and $d\ge2$, the number of hook summands in a minimal rank-exact resolution is at most
+\begin{equation}\label{eq:upper}
+ 2^{2d-2}N\big(n(n+1)\big)^{d-1}.
+\end{equation}
+There is a signed expression of the rank function in boxes with absolute mass at most $2^d$ times this bound. For every fixed $k,d$ and arbitrarily large $N$, simplex-wise one-critical examples on $[N]^d$ require at least $c_{d,k}N^{2d-1}$ distinct boxes, with $c_{d,k}>0$. The examples also require this order of degree-zero rank-exact generators in the resolution of the homology module.
+\end{theorem}
+
+The parameter $n$ in~\eqref{eq:upper} can be replaced by at most $N$ for a one-critical filtration by compressing the coordinate lists of the simplex grades, with a zero initial part understood. For arbitrary multicritical data it is the supplied grid length that occurs. We do not infer a uniform bound in the number of simplices alone for such data with unbounded grid size.
+
+\section{The upper estimate}
+Write $E=C_q(K;k)$, where $K$ denotes the full complex. Inside $E$ let $U_a=Z_q(K_a;k)$, $V_b=B_q(K_b;k)$. Then $V_a\subseteq U_a$ and both families increase. Their intersections are classical birth--death spaces, as in \cite{mc}. Extend $V_b$ to $[n+1]^d$ by using $E$ whenever at least one coordinate is $n+1$. On $[n]^d\times[n+1]^d$ let
+\[
+ L(a,b)=U_a\cap V_b.
+\]
+Freeze all coordinates but one in each argument. Every remaining two-dimensional slice is free as a diagram on two chains, with at most $\dim E$ principal generators. Indeed the intersection of the two immediate predecessor spaces is exactly their common predecessor, since one condition changes only $U$ and the other only $V$. Choosing complements to the sum of the two predecessors decomposes the diagram into principal summands by induction.
+
+Filter along the frozen product in reverse linear extension order, adding points to terminal sets. Each successive quotient is an external product of such a free slice with a simple on a product of $2d-2$ chains. On one chain use the resolution of a simple by its principal and the principal at the next point, omitting the latter at the end. Tensoring these gives at most $2^{2d-2}$ principal summands in total for each simple. There are $\big(n(n+1)\big)^{d-1}$ frozen points. The horseshoe lemma gives a resolution of $L$ of the stated size.
+
+Restrict the second argument to $[n]^d$ and the single new all-top point $\infty$. Every principal stays principal, since a grade with any new coordinate first appears at $\infty$ on restriction. Apply the diagonal quotient in the companion article \cite[Lemma~2.1]{cubic}. For clarity, termwise quotient the complexes at $(a,b)$ by those at $(a,a)$ for $a\le b$. All inclusions are injective, including on the augmentation, so these quotients remain exact. At $b=\infty$ this resolves $U_a/V_a$, and a principal at $(u,v)$ becomes the hook $H(u,u\vee v)$ or zero. At finite $b$ these same quotients resolve the kernels of the transports from $a$ to $b$, with the corresponding kernel in each hook. This proves rank exactness, since the syzygy sequences stay exact on kernels. The argument needs no meet property for the individual families.
+
+For $a\le b$ the rank of a finite-death hook $H(u,v)$ is
+\[
+ {\bf 1}_{u\le a}\left(1-\prod_{i=1}^d {\bf 1}_{v_i\le b_i}\right).
+\]
+Expanding the parentheses by inclusion--exclusion on $b_i<v_i$ gives at most $2^d-1$ boxes, omitting empty ones. An infinite death needs one box. Ranks add with alternating signs through a rank-exact resolution, giving the stated mass bound.
+\section{A sparse matrix lemma}
+Let $\mathbb F_p$ be a prime field. Put $\theta=1-1/p$. All constants in the construction may depend on $p$ and $d$ but will be independent of the size parameter. We split both coordinates of a square matrix into $M$ core indices and $L$ variable indices, where $M=cL$ for a sufficiently large fixed integer $c$.
+
+\begin{lemma}\label{lem:sparse}
+There is a distribution on $(M+L)$-square matrices over $\mathbb F_p$, each with $O_p(L)$ nonzero entries, having the following property. Fix variable row and column sets $I,J$ with
+\[
+ i=|I|,\quad j=|J|,\qquad i+j=L+1,\qquad L/4\le i,j\le 3L/4 .
+\]
+Mark $d$ different indices of $I$ and $d$ of $J$. Keep all core columns and the columns in $J$, then delete the rows in $I$. With probability bounded below by a positive constant depending only on $d,p$, for all sufficiently large $L$, the resulting matrix has a one-dimensional kernel. Its generator is nonzero on all marked columns, and its image under the original retained columns is nonzero in all marked rows.
+\end{lemma}
+
+\begin{proof}
+All draws below are independent unless a dependence is specified. Set $D=6$. For each column form $H$ by adding $D$ standard vectors chosen independently and uniformly among the $M$ core rows, with replacement. For each row form $R$ by choosing $K$ or $K+1$ independent uniform core columns with equal probability for the two lengths, where $K$ is a fixed large even integer to be chosen. Give each draw an independent uniform nonzero field coefficient and sum them, allowing repetitions. Use $A=H+R$. Each realization uses at most $(D+K+1)(M+L)$ nonzero entries.
+
+Write $P$ for the projected matrix of the statement, which has $M+j-1$ rows and $M+j$ columns. Let $X$ be its number of nonzero kernel vectors. We will prove
+\begin{equation}\label{eq:expectation}
+ \mathbb E X\le p+o(1),
+\end{equation}
+and show that with probability $1-o(1)$ every nonzero kernel vector uses a near-typical fraction of core coordinates and a positive fraction of the $j$ variable coordinates.
+
+\paragraph{Small support.}
+Fix a vector of total weight $s\ge1$ in the retained columns. On the core rows its image under $H$ is a sum of two independent, identically distributed vectors $Z,Z'$ by splitting the $D$ draws for each column in half. The probability of any specified sum is at most $\Pr(Z=Z')$ by Cauchy--Schwarz applied to the two mass functions. If $Z=Z'$ then among all $Ds$ draws with nonzero coefficients, no row was chosen just once. If $Ds/2\le M$, their probability is thus at most
+\[
+ \binom M{Ds/2}\left(\frac{Ds}{2M}\right)^{Ds}
+ \le \left(\frac{\exp(1)Ds}{2M}\right)^{Ds/2}.
+\]
+This applies after conditioning on $R$, since the core rows are retained. For $s\le\eta M$ there are at most $\binom{M+j}{s}(p-1)^s$ vectors of this weight. Choose $0<\eta<1/3$ small enough that the sum is bounded by
+\[
+ \sum_{1\le s\le\eta M}
+       \left[C_p(s/M)^{D/2-1}\right]^s=o(1),
+\]
+where $C_p$ is independent of $c\ge1$ and $K$. Indeed the bracket is at most $1/2$ throughout after decreasing $\eta$, and tends to zero for fixed $s$. This bounds the expected number of small nonzero vectors. Choose $c$ so large that $L\le\eta M/2$. Every remaining vector has core weight $w$ with $x=w/M\ge\eta/2$.
+
+\paragraph{One noisy row.}
+For fixed core values of weight $w$ a single draw in $R$ contributes zero with probability $1-x$, otherwise a uniform nonzero element. Its expectation under any nontrivial additive character is $z=1-x/\theta$. Independence and the random choice of row length give the value
+\[
+ \lambda(x)=\tfrac12(1+z)z^K
+\]
+for each such character. Equivalently, by elementary character orthogonality, the row probabilities at zero and at a specified nonzero element are $(1+(p-1)\lambda)/p$ and $(1-\lambda)/p$. Since $K$ is even and $z\in[-1,1]$, the first is the maximum. All rows of the noise are independent. Conditional on $H$, the probability of being in the kernel is at most
+\[
+ p^{-(M+j-1)}(1+(p-1)\lambda(x))^{M+j-1}.
+\]
+
+\paragraph{Concentration.}
+Let $W$ be a binomial random variable of parameters $(M,\theta)$. Summing over all core values of weight $w$ and all $p^j$ variable vectors bounds their expected contribution by
+\[
+ p\Pr(W=w)\,(1+(p-1)\lambda(w/M))^{M+j-1}.
+\]
+Choose the fixed even $K\ge6$ so large that
+\[
+ (p-1)\lambda(x)\le\tfrac12(x-\theta)^2
+       \qquad (\eta/2\le x\le1).
+\]
+After dividing by $(x-\theta)^2$ the relevant function is a constant times $(1+z)|z|^{K-2}$. On this interval $z$ stays strictly below one. At the possible endpoint $-1$ the prefactor vanishes, giving uniform convergence to zero by first cutting off a neighborhood of $-1$. At $x=\theta$ the estimate holds identically.
+
+The binomial bound $\Pr(W=w)\le \exp(-2M(x-\theta)^2)$ follows by bounding the binomial coefficient with the binomial formula at success probability $x$. The resulting relative entropy has zero derivative at $\theta$ and second derivative $1/(x(1-x))\ge4$, with continuous endpoint limits. Since $M+j-1\le2M$, the sum outside $|x-\theta|\le M^{-2/5}$ is at most $p(M+1)\exp(-M^{1/5})$ in the range being considered. Inside that window the last factor in the expectation bound is $1+o(1)$ uniformly, since $M|z|^K=o(1)$. This proves~\eqref{eq:expectation}. The same bound in the central window, with only variable vectors having fewer than $\theta j/2$ nonzero entries, is multiplied by the fraction of such vectors in $\mathbb F_p^j$. That fraction is exponentially small in $j$ by the same binomial estimate. This proves the support assertions by Markov's inequality. All bounds are uniform in the selected sets of the stated sizes.
+
+\paragraph{Marked coordinates.}
+The kernel has dimension at least one by the matrix size. Its number of nonzero elements is at least $p-1$, and at least $p^2-1$ if the dimension is larger. Hence the probability of dimension greater than one is at most $1/(p^2-p)+o(1)$. With probability bounded away from zero we have a line with the stated support properties. The event is invariant under permutation of the selected variable columns and the distribution has this symmetry. Conditional on the event and on the number of nonzero variable coordinates, their support is a uniform subset. The probability it includes the $d$ specified column indices is at least $(\theta/3)^d$ for large $L$.
+
+The deleted rows are variable rows. They have no contribution from $H$ and their noise draws are still independent of the entire projected matrix. Condition on that matrix and choose a representative of its kernel line. On each of the marked rows its image is nonzero with probability $\theta(1-\lambda(x))$, at least $\theta/2$ in the central window for large $M$. Multiplying these conditional lower bounds proves the lemma.
+\end{proof}
+
+\begin{remark}
+The lemma makes no assertion that a random sparse square matrix is invertible. We need a positive fraction of successful rectangular submatrices in expectation. Within a single matrix these successes can be highly dependent.
+\end{remark}
+
+\section{Forcing many distinct boxes}
+Let $n_0$ be even, $L=dn_0$ and $M=cL$ as above. Split the variable indices in each direction into $d$ blocks of length $n_0$. Use the rows as generator labels and the columns as relation labels. Let the variable generator grades be $l e_i$, $1\le l\le n_0$, in block $i$, and the variable relation grades be $2n_0\one+l e_i$. Give every core generator grade $(n_0+1)\one$ and every core relation grade $(n_0+2)\one$, taking $n_0\ge4$. Every generator is born before every relation. These are ordinary homogeneous presentations even if the full matrix has dependent columns.
+
+Consider source and target grades
+\[
+ a=(a_i),\qquad y=2n_0\one+(b_i),\qquad
+ a_i,b_i\in[ n_0],\qquad \sum_i(a_i+b_i)=L+1.
+\]
+The active source generators form a union $I$ of $d$ prefixes. At the target all generators, all core relations and a union $J$ of $d$ variable relation prefixes are present. Mark the final index of each prefix. There are $\Omega_d(L^{2d-1})$ choices with both prefix totals in $[L/4,3L/4]$, since we can choose the first $2d-1$ lengths within $\lfloor n_0/(8d)\rfloor$ of $n_0/2$ and solve for the last. All lengths remain positive and at most $n_0$ for sufficiently large $n_0$.
+
+For each successful pair in Lemma~\ref{lem:sparse}, the transport kernel is the intersection of the coordinate space on $I$ with the span of the active relation columns. This intersection is a line. In fact a vector of relations mapping into that coordinate space is precisely in the projected kernel, and its image is nonzero by the marked rows. Lowering any target coordinate by one removes a marked column, so there is no remaining nonzero such vector. Lowering a source coordinate removes a marked row, so the line is no longer in the source. At all proper lower corners of this unit box of pairs the intersection is therefore zero.
+
+For the expected number of successes we sum the individual probabilities. Some matrix has $\Omega_{d,p}(L^{2d-1})$ successful pairs. Over a field of characteristic $p$ use this matrix over the prime subfield. In characteristic zero lift the binary matrix with entries zero and one. Indeed the projected matrix has full row rank, and after dropping any marked column its square determinant is nonzero modulo two. Appending any marked row also gives a square matrix invertible modulo two. These minors remain nonzero in characteristic zero, giving all the same successes.
+
+Each successful box has mixed backward difference of the kernel dimension equal to one. It has mixed difference of the rank equal to minus one because the source dimension is independent of the target. The rank of a rectangle with lower corner $u$ and upper cuts $v$ is
+\[
+ {\bf1}_{u\le a}\prod_i {\bf1}_{y_i<v_i}
+\]
+on comparable pairs. Its mixed difference can be nonzero on only one of these disjoint boxes, since each coordinate step must contain the associated cut. A rectangle reaching the domain boundary in an upper coordinate gives zero there. Thus the lower bound concerns distinct rectangles even if coefficients can be arbitrary signed integers. For a rank-exact cover, the kernel line must be hit by a generator of the diagram of kernels. The kernel diagram of a hook on the separated box is either independent of the target coordinates, or a principal threshold diagram there. A nonzero image in the first case would persist from a proper lower target corner with zero kernel, which is impossible. In the second case both endpoints must lie in the box for the same reason. Equivalently, use the degree-zero conclusion of the local certificate in \cite[Lemma~3.1]{cubic}. Hence distinct boxes force distinct degree-zero hook summands.
+\section{Realization with a linear number of simplices}
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+Use the successful matrix. In positive characteristic use integer representatives between $0$ and $p-1$. In characteristic zero use the binary lift. The sum of these integer entries is $O_{p,d}(L)$, taking $p=2$ for the lift. Start with a common vertex $o$ at zero. Each generator adds at its own grade an oriented three-edge cycle through $o$ with two new vertices. Do not fill this cycle. The graph so far realizes the coordinate generator space in $H_1$.
+
+For a nonzero column concatenate its generator cycles according to the integer coefficients. The resulting closed edge walk $p_0,\ldots,p_T=p_0$ has $T\ge3$. At the relation grade introduce private vertices $q_0,\ldots,q_{T-1},w$, and add the following triangles with all their faces, reading indices modulo $T$:
+\[
+ [q_i,q_{i+1},p_{i+1}],\qquad [q_i,p_i,p_{i+1}],\qquad
+ [w,q_i,q_{i+1}]\qquad(0\le i<T).
+\]
+The formula triangulates a cylinder with one boundary coned and the other attached along the walk. The adjacent $p_i$ are distinct. A repeated visit of the walk identifies only parts of the attaching boundary, since every other simplex has a private vertex and the two edges from $q_i$ to the walk have distinct ends. Distinct columns meet only in the graph. A zero column may be omitted.
+
+The relative complex of each such attachment modulo the graph is the relative chain complex of a triangulated disk modulo its boundary. In particular its relative homology is one-dimensional in degree two and zero in degree one. The connecting homomorphism sends its class, up to a choice of orientation, to exactly the specified walk. All generators precede all attachments. At every grade the long exact sequence of the pair therefore identifies first homology with the presentation quotient, naturally under inclusion. The number of simplices used is linear in the number of generators plus the total walk length. Thus $N=\Theta_{d,k}(L)$.
+
+To make the filtration simplex-wise, sort all simplices separately along each axis by their grade on that axis. Break ties by the same total order extending the face order. Use the $d$ new positions of a simplex as its single grade in $[N]^d$. Faces occur earlier along all axes and a covering step adds at most one simplex. Every coarse query is recovered by taking, in each axis, the number of simplices whose old coordinate is at most the query there. For the nonnegative grades used here this number is at least one by the common base vertex. Such a product of nondecreasing coordinate maps pulls a rectangle back to a rectangle or the empty set on the coarse grid. It pulls a hook back to a hook, an upset or the empty set, since a threshold pulls back to a threshold or the empty set. Restriction preserves exactness and all rank tests. Thus the signed rectangle lower bound and the hook-cover lower bound survive refinement. Alternatively, every successful box has strict changes in all its selected coordinates, and its mixed differences can be tested on the resulting refined corners directly.
+\end{proof}
+
+\begin{corollary}
+The same lower order in $N$ holds in every fixed positive homological degree.
+\end{corollary}
+\begin{proof}
+Before refining the grades, take the required number of simplicial suspensions with common suspension vertices at the initial grade. Each suspension changes the number of simplices by at most a constant factor. The natural reduced suspension isomorphism shifts the nonzero homology degree by one and preserves every tested transport. Refine the grades as above.
+\end{proof}
+
+\section{A lower bound in each homological degree}
+The simplex-count bound applies to all summands before cancellations. We can also force the full order at every possible resolution degree in one example. This uses only a fixed-dimensional variant of the first-moment estimate.
+
+\begin{theorem}\label{thm:degrees}
+For fixed $d\ge2$ and every fixed field there are simplex-wise, one-critical examples on $[N]^d$ with $N$ simplices in which the minimal rank-exact resolution of first homology has $\Omega_{d,k}(N^{2d-1})$ summands simultaneously in each degree from $0$ to $2d-2$.
+\end{theorem}
+\begin{proof}
+Fix $h$ between $1$ and $2d-1$. Use $i+j=L+h$ in the preceding construction. The projected matrix has $h$ more columns than rows. The small-support estimate is unchanged. In the large-support estimate the normalization factor $p$ is replaced by $p^h$, and the exponent of the noise term changes from $M+j-1$ to $M+j-h$. The expected number of nonzero kernel vectors is at most $p^h+o(1)$. The probability of kernel dimension greater than $h$ is at most $1/(p^h(p-1))+o(1)$ by the same count as before.
+
+With probability tending to one, every nonzero vector in the kernel has both its core and its active variable fractions within $M^{-2/5}$ of $\theta$. The core calculation is unchanged. In the central core window restrict the sum over variable coordinates to the exceptional binomial tails, whose fraction is at most $2(j+1)\exp(-2jM^{-4/5})=o(1)$ since $j$ is proportional to $M$. Work on this event at nullity $h$, whose probability is bounded away from zero. Write $W$ for the kernel and identify it with $\mathbb F_p^h$ using an independent uniform ordered basis.
+
+The $j$ variable coordinates restrict to linear forms $v_l$ on $W$. For a uniform index $l$ and an independent uniform nonzero scalar $a$, the empirical distribution of $a v_l$ tends to the uniform distribution on the dual. Indeed its Fourier coefficient at each $z\ne0$ is
+\[
+ 1-\frac{|\{l:v_l(z)\ne0\}|}{\theta j}=O(M^{-2/5}).
+\]
+There are only $p^h$ characters, so orthogonality gives uniform convergence of the probabilities. Conditional on the unordered list, the $d$ marked column forms sample without replacement by symmetry of the columns and the random basis. With independent nonzero rescalings their joint law tends to the uniform product, since sampling with replacement changes probabilities by at most $\binom d2/j$. Rescaling has no effect on their kernels. Independently, each omitted row restricts to a form on $W$ with all nontrivial Fourier coefficients $o(1)$ by the core-weight estimate and the row construction. These estimates are uniform on the conditioning event.
+
+Consequently with probability bounded below we can demand that the first $h$ of the $2d$ marked forms, in a fixed order, are a basis, the next one has every basis coefficient nonzero, and all remaining ones are nonzero. Require also that $h$ additional unmarked omitted rows restrict to a basis. There are enough such rows for large $L$. This last event ensures injectivity of the full retained columns, since any vector in their kernel lies in $W$ and vanishes under these extra forms.
+
+At each such box the transport-kernel cube is the cube of intersections of the kernels of the $2d$ marked forms in $W$. A backward step reinstates an omitted row constraint or sets a selected coefficient to zero. Injectivity identifies each of these subspaces with its image. We recall the elementary deletion and restriction argument for this complex, related to the arrangement-homology construction of \cite{et}. For a spanning list on an $h$-space, its homology is concentrated in degree $h-1$, allowing zero homology. A zero form gives an identity direction. For $h=1$ with nonzero forms there is only the top vertex. For a basis alone and $h>1$, split into coordinate lines, each constant in another direction and hence acyclic. Order a spanning list starting with a basis. Adjoining a further nonzero form embeds the old complex with quotient the suspension of the old list restricted to its kernel. The restricted forms span the dual of this hyperplane. Induction and the homology exact sequence give the concentration and add the two dimensions in the surviving degree. When the first added form has full support, restricting the basis gives a circuit in dimension $h-1$. By induction it contributes one dimension, since any $h-1$ restricted basis forms are independent. Further nonzero forms cannot decrease this dimension.
+
+For characteristic zero use the integer lift of a binary success. Full row rank and injectivity remain true by nonzero minors. Independence of each selected set of $h$ forms is full rank of the square matrix obtained by appending the corresponding coordinate rows or omitted rows to the projection. The circuit test uses all such $h$-subsets of the first $h+1$ forms. Nonvanishing of each further form is witnessed by adjoining it to a suitable $h-1$ of the basis forms. Thus every required condition persists after lifting. In positive characteristic the prime-field argument extends by scalars.
+
+There are still $\Omega_d(L^{2d-1})$ boxes with the required totals. By expectation, some realization has the required number of successful boxes. The local certificate of \cite[Lemma~3.1]{cubic} forces at least one degree-$(h-1)$ generator per such box. To realize all degrees simultaneously take one example for each $h$ and place their non-base grades in successive disjoint ranges by translations by multiples of $4n_0\one$. Wedge the graphs at their common vertex. At the corners for any one group the earlier groups are constant and the later ones have no first homology. Their transport kernels are zero. The union has linear size for fixed $d$, and the same simplex ordering as before preserves all tested corner diagrams. This proves the assertion.
+\end{proof}
+
+\begin{remark}[Short relations]
+The sparse family can also be presented using at most three nonzero entries per relation, with linear total presentation size. At the birth of an original relation with terms $w_1,\dots,w_t$, introduce partial-sum generators at that same grade. Set $u_1=w_1$, then $u_i=u_{i-1}+w_i$, and finally $u_t=0$. Each new equality uses at most three entries. Eliminating the new generators at every active grade gives the original relation, compatibly with all later inclusions. No bound on the total number of occurrences of one original generator is asserted.
+\end{remark}
+
+\paragraph{Limits.}
+The construction is existential. Its constants depend on the coefficient characteristic, and the argument does not give a small practical value for $c$. The lower bound is on the support of any exact signed rectangle expression. It does not imply a lower bound in an implicit encoding, nor a lower bound on tasks which return just one rank query. In degree zero the same sparse linear presentation need not arise from merges of components.
+
+\begin{thebibliography}{9}
+\bibitem{cdmw} N.~Clause, T.~K.~Dey, F.~M\'emoli and B.~Wang.
+Meta-diagrams for 2-parameter persistence.
+\href{https://arxiv.org/pdf/2303.08270}{Preprint}, Definition~31, Theorem~36 and Section~6.
+\bibitem{journal} N.~Clause, T.~K.~Dey, F.~M\'emoli and B.~Wang.
+Meta-diagrams for 2-parameter persistence.
+\href{https://sci.utah.edu/~beiwang/publications/DCG_Meta_Diagrams_BeiWang_2025.pdf}{Later manuscript}, Sections~5--6 and acknowledgments.
+\bibitem{mp} D.~Morozov and A.~Patel.
+Output-sensitive computation of generalized persistence diagrams for 2-filtrations.
+\href{https://arxiv.org/pdf/2112.03980v2}{Version 2}, abstract and Section~5.2.
+\bibitem{mc} A.~McCleary and A.~Patel.
+Edit distance and persistence diagrams over lattices.
+\href{https://arxiv.org/abs/2010.07337}{Preprint}, Definition~5.6.
+\bibitem{cubic} Persistent Tensor Geometry III.
+Sharp bounds for rank-exact Betti tables in multiparameter persistence.
+Companion manuscript \texttt{Cubic}, Sections~2--3.
+\bibitem{et} B.~Everitt and P.~Turner. Deletion-restriction for sheaf homology of graded atomic lattices.
+\href{https://arxiv.org/abs/1902.00399}{Preprint}, Theorem~3.
+\end{thebibliography}
+\end{document}

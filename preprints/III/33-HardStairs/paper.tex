@@ -1,0 +1,787 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={The factor three under directed weakening}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\wi}[2]{#1^{[#2]}}
+\newcommand{\di}{d_{\rm I}}
+\newcommand{\db}{d_{\rm B}}
+\newcommand{\fr}{f_{\rm R}}
+\newcommand{\id}{I}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\sm}{\mathbin{\boxtimes}}
+\newcommand{\err}[1]{\mathrel{\simeq_{#1}}}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad STAIRCASE PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries The factor three under directed weakening\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+\begin{abstract}
+For every positive odd $a$, distinguishing first solvability at radii $a$ and $3a$ in unweighted directed constrained invertibility is NP-hard. We obtain bounded-degree instances with linear rank defect at every earlier radius in the negative case, over every field. A six-step identity prevents amplification by tensor, symmetric and exterior powers. The ordinary interleaving gap of one versus three persists with a fixed number of generators per staircase and for free modules and bounded boxes in fixed dimensions. Plane staircases retain the linear rank defect. For free modules in fixed dimension a polynomial algorithm attains sublinear rank defect at vanishing relative delay loss on feasible inputs over a fixed finite field. Allowing an unspecified common multiplicity makes the unit threshold undecidable even in these restricted classes. Hardness beyond factor three for ordinary staircase interleavings remains open here.
+\end{abstract}
+
+\section{The question}
+
+A pattern $D$ is a finite directed bipartite graph with classes $X,Y$ of equal size $N>0$. Over a field $k$ we write
+\[
+ F:k^X\longrightarrow k^Y,\qquad G:k^Y\longrightarrow k^X .
+\]
+An entry can be nonzero only along an arc from its column to its row. No arc is required to carry a nonzero entry. The constrained-invertibility problem asks for $FG=I_Y$, equivalently $GF=I_X$. All edges have unit length. Write $\wi D a$ for the pattern allowing walks of length at most $a$ between opposite sides. We take $a$ positive and odd. Define
+\begin{align*}
+ \lambda_k(D)&=\min\{a:\wi D a\text{ admits inverse matrices over }k\},\\
+ \mu_a(D)&=\text{maximum size of a reciprocal matching in }\wi D a,
+\end{align*}
+with empty minimum $+\infty$. A matched pair requires walks in both directions between the \emph{same} two vertices. A perfect matching is a permutation solution.
+
+For plane staircase sums the approximation question of Bjerkevik, Botnan and Kerber \cite[Sections 4 and 8]{BBK} asks, in particular, whether every fixed factor is hard. They obtained all factors below three. A possible approach would distinguish solvability at one from failure after an arbitrarily large constant weakening. Ren \cite[Theorem 1]{Ren} showed that at every fixed radius a solvable pattern can still have a large Hall deficit. Failure of a matching after weakening says little about failure of an inverse. We quantify the distinction in a hard family. All graphs below use only zero prescriptions.
+
+\begin{theorem}\label{main}
+Fix positive odd integers $a,C$ with $C\ge 3a$, and $0<\varepsilon<1/2$. There is a deterministic polynomial-time reduction from Boolean $3$-SAT to strongly connected patterns $D$ of order $N$ with the following properties, simultaneously over every field.
+\begin{enumerate}[label=(\roman*)]
+\item For satisfiable inputs $\lambda_k(D)=a$. For unsatisfiable inputs $\lambda_k(D)=3a$, and for every supported pair on $\wi D{3a-2}$,
+\[
+                         \rk(FG-I_Y)> N^{1/2-\varepsilon}.
+\]
+\item In both cases $\mu_C(D)\le N^{1-\delta}$ for a constant $\delta>0$ depending only on the fixed parameters.
+\item In both cases $\wi D a$ admits six supported maps, alternating directions, with composite the identity. These maps give an inverse pair after three steps per direction on this weakened pattern, in the precise sense of Section~\ref{section:word}.
+\end{enumerate}
+The order tends to infinity with the input length. The assumption of a fixed finite field suffices for membership of the unit or any prescribed integer threshold test in $\mathrm{NP}$.
+\end{theorem}
+
+In (i) one can replace $FG-I_Y$ by $GF-I_X$. Indeed the two kernels correspond by $G$ and $F$. In particular, removing at most $N^{1/2-\varepsilon}$ labels on each side cannot give a square solvable subpattern in the negative case. An inverse on the remainder would extend by zero with defect at most the number removed. This uses distances in the original graph and therefore also works with distances recomputed after removal.
+
+\begin{theorem}\label{linear}
+Fix positive odd $a,C$ with $C\ge 3a$, and $0<\eta<1$. There is a deterministic polynomial-time reduction giving strongly connected patterns of bounded in-degree and out-degree with $\mu_C(D)<\eta N$ and the six maps in Theorem~\ref{main}(iii). The positive and negative thresholds are $a$ and $3a$, simultaneously over every field. On negative inputs, every pair supported on $\wi D{3a-2}$ satisfies
+\[
+                            \rk(FG-I_Y)>\gamma N
+\]
+for a constant $\gamma>0$. The degree bound and $\gamma$ depend only on $a,C,\eta$. For the associated plane modules each staircase can use $O_{a,C,\eta}(\log(2N))$ minimal grades, with all the same distance and matching conclusions.
+\end{theorem}
+
+\begin{theorem}\label{fraction}
+Fix the same $a,C$, a finite field $k$ and $0<\eta<1$. There is a deterministic polynomial-time reduction giving strongly connected patterns with $\mu_C(D)<\eta N$ and with the six maps in Theorem~\ref{main}(iii). Satisfiable inputs have $\lambda_k(D)=a$. For unsatisfiable inputs, even on $\wi D{2a-1}$ there are no supported $F,G$ and no $J\subset Y$ with
+\[
+                 |J|\ge\eta N,\qquad (FG)_{J,J}=I_J.
+\]
+Here the intermediate coordinates in $X$ are unrestricted apart from the arc conditions. Consequently $2a+1\le\lambda_k(D)\le 3a$ in this case.
+\end{theorem}
+
+Theorem~\ref{main} uses only ordinary satisfiability and linear algebra for the rank gap. Theorem~\ref{linear} uses a perfect-completeness projection game to get a positive relative rank error, with a fixed matching fraction in place of a power saving. For $a=1$, Theorem~\ref{fraction} gives the exact gap of three even with arbitrarily small density of simultaneously achievable principal returns in the negative case. Rank error and the largest exact principal submatrix are different measures. A matrix of ones has rank one and no zero diagonal positions. A matrix supported on a permutation may have high rank and large zero principal submatrices.
+
+Corollary~\ref{constantrank} keeps the linear rank gap with a constant number of generators per planar summand. Theorem~\ref{algorithm} rules out such a reduction for free modules in fixed dimension unless $\mathrm P=\mathrm{NP}$. Yet Theorem~\ref{fixed} gives the ordinary gap of one versus three in fixed dimension. Its proof transports bases around elementary grid squares. If the same pair is repeated on both sides and copies are allowed to mix, even the existence of a successful positive multiplicity at delay one is undecidable.
+
+\paragraph{Distances.}
+For each vertex $v$ let $U_v$ be the union of the closed upper quadrants with minimal grades
+\[
+ p_j+\delta_j(v)\one,\qquad p_j=(jL,-jL),\quad
+ \delta_j(v)=\min\{C+1,\dist_D(j,v)\},\quad L=2C+3,
+\]
+where $j$ runs over all $2N$ vertices in any fixed order and $\one=(1,1)$. Put $M=\bigoplus_{x\in X} k_{U_x}$ and $N'=\bigoplus_{y\in Y}k_{U_y}$, with one copy of the field on each support and identity maps inside it. For $t\ge0$ an interleaving consists of maps to the other module shifted by $t\one$, whose two composites are the structure maps through $2t\one$. The infimum of feasible $t$ is $\di$.
+
+\begin{proposition}\label{real}
+For $0\le t<C+1$, the allowed scalar components of either comparison are exactly the opposite-side pairs with directed distance at most $t$. The interleaving distance is $\min(\lambda_k(D),C+1)$. If $\mu_C(D)<N$, the bottleneck and common-refinement distances are $\db=\fr=C+1$.
+\end{proposition}
+\begin{proof}
+This is the clipped form of \cite[Proposition 2 and eqs.~(8)--(9)]{Ren}. The spacing forces a translated generator to be covered only at the same index. The inequalities $\delta_j(w)\le\delta_j(v)+t$ for all $j$ amount to the distance test, by taking $j=v$ and by the triangle inequality. A map between indicators is one scalar on their shifted overlap, as seen by mapping pairs of grades to their join. Naturality makes the scalar zero unless the whole source lies in the shifted target. On a common late quadrant the two maps give inverse matrices. Conversely the support inequalities allow their restrictions everywhere, with the same composites. At $C+1$ all slots are allowed. The supports are pairwise incomparable by the test at zero. The matching and common-refinement criterion in \cite[Proposition 2]{Ren} applies. All generators, coordinate sizes and supports have polynomial descriptions.
+\end{proof}
+
+Thus the two possible ordinary distances in Theorem~\ref{main} are $a$ and $3a$, even at a fixed, much larger bottleneck distance. The construction at $a>1$ concerns actual powers of unweighted graphs. Multiplying the coordinates of an old example would give no graph with these prescribed powers. To prove any-factor hardness by this method one would need a negative threshold growing relative to the \emph{first} solvable radius on positive inputs.
+
+\section{An obstruction that survives exterior powers}\label{section:word}
+
+Suppose $F_1,G_1,F_2,G_2,F_3,G_3$ are separately supported on $D$, with the indicated forward and reverse directions and
+\begin{equation}\label{word}
+                        G_3F_3G_2F_2G_1F_1=I_X .
+\end{equation}
+Each map is invertible since the dimensions coincide. The first three and last three factors in order of application are inverse matrices supported on $\wi D3$. This certificate explicitly routes matrices through the original coordinates at every step. A general solution on $\wi D3$ comes with no such factorizations.
+
+\begin{theorem}\label{functor}
+Consider any finite list of patterns satisfying \eqref{word}, together with any additional solvable patterns. On the two tuples of based vector spaces apply the same covariant functor of several variables on finite-dimensional spaces and isomorphisms over $k$. Choose bases on the two outputs of positive dimension. Suppose the output pattern allows the matrix of the functor applied to every tuple of separately supported invertible forward maps, and likewise to every tuple of separately supported invertible reverse maps. Then the output satisfies \eqref{word}. The assertion holds for any finite iteration of such operations.
+\end{theorem}
+\begin{proof}
+On each solvable input use its inverse pair three times. Apply the functor to the tuples at each of the six steps. The hypothesis gives the six support conditions. Preservation of composition and identities gives \eqref{word}. This proof also allows swapping the sides of an input first, by rotating its six factors.
+\end{proof}
+
+In particular this applies to sums, tensor products, exterior powers and symmetric powers, whenever the stated separate support condition holds. For exterior powers it suffices to allow a transition between subsets if the original stars support a perfect matching between them. A nonzero minor has such a determinant term in every characteristic. Thus imposing disjointness of intermediate coordinates in this way does not overcome \eqref{word}. A restriction tailored only to particular solutions could fail the hypothesis.
+
+\begin{example}[Why three is sharp]\label{example:orders}
+Label both sides by the same set. Suppose the identity permutation is allowed forward and a permutation $P$ with $P^3=I$ is allowed backward. These two maps repeated three times give \eqref{word}. All the hard patterns at $a=1$ below have such a pair before adjoining the matching obstruction. On adjoining it the six maps still exist by Theorem~\ref{functor}, but even a very small positive fraction of matches at a prescribed radius can be impossible. Taking the identity functor on a negative instance shows that the uniform conclusion cannot be lowered below three.
+\end{example}
+
+For odd $a,b$ one has $(\wi D a)^{[b]}=\wi D{ab}$. To see the nontrivial direction, partition any odd length at most $ab$ into at most $b$ positive odd parts of size at most $a$. Lengths up to $b$ use ones. Above $b$ start with $b$ ones and distribute the even excess. This proves the meaning of Theorem~\ref{main}(iii).
+
+\subsection{Free auxiliary labels and simultaneous routes}
+
+There is also a direct obstruction for the square completion in \cite[Lemma 2, eq.~(2)]{BBK}. We give a version for exterior powers using only matchings, without assuming \eqref{word}. Write $D^{\wedge j}$ for the pattern on the $j$-element subsets, with an arc whenever the two subsets can be joined by a bijection along the allowed directed entries. A walk in this pattern routes $j$ labels without any coinciding positions at one time.
+
+\begin{proposition}\label{spare}
+Suppose $X$ consists of $n$ ordinary and $m>0$ auxiliary labels. Each auxiliary label has both arcs with every element of $Y$. If every ordinary label has an incoming and an outgoing arc, $\wi D3$ is complete in both directions. If moreover $m\ge n$ and the two directions separately admit perfect matchings, then $(D^{\wedge j})^{[3]}$ is complete for every $1\le j\le n+m$.
+\end{proposition}
+\begin{proof}
+A walk of length three can use an auxiliary label to reach any desired target. For the second assertion let $p,q:X\to Y$ be bijections along the forward and reversed backward arcs respectively. For prescribed $j$-sets $S\subset X,T\subset Y$ put $S_0$ equal to the ordinary part of $S$. Choose $V$ of size $\max(0,j-m)$ among the ordinary labels in $p^{-1}(T)$. Choose a $j$-set $T'$ containing $p(S_0)\cup q(V)$. This is possible because if $j>m$ the union has size at most $n+j-m\le j$, and otherwise $V$ is empty. Let $S'$ consist of $V$ and any $j-|V|$ auxiliary labels. Use
+\[
+                         S\longrightarrow T'\longrightarrow S'
+                             \longrightarrow T .
+\]
+On ordinary labels these three matchings use $p$ on $S_0$, $q$ in reverse on $q(V)$, and $p$ on $V$. In each step the remaining assignments are free. Apply the same argument on reversing all arcs.
+\end{proof}
+
+Both separate matching tests are necessary for an inverse before taking exterior powers, by expansion of the two determinants. Additional private inner slots that are zero on both sides of the old split problem can always be added before completion to meet $m\ge n$. Thus padding this way to facilitate selection of disjoint intermediate coordinates also gives complete three-step reachability. The first assertion needs no padding.
+
+\subsection{Synchronous products and rectangular completion}
+
+Write $D\sm E$ for the product with sides $X_D\times X_E,Y_D\times Y_E$ where an arc means an arc in both coordinates. Define $\lambda_k^*(D)$ by taking the least radius at which some common positive multiplicity of every label is solvable. Repeating each label $b$ times allows arbitrary $b$ by $b$ blocks at its stars. Walks between opposite sides in this repeated pattern are exactly the lifts of the original walks.
+
+\begin{proposition}\label{tensor}
+If every vertex of both patterns has a reciprocal neighbour then
+\[
+ \lambda_k^*(D\sm E)=\max(\lambda_k^*(D),\lambda_k^*(E)),\qquad
+ \lambda_k^*(D\sm E)\le\lambda_k(D\sm E)\le\max(\lambda_k(D),\lambda_k(E)).
+\]
+The least perfect matching radius of the product is the maximum of those of the factors.
+\end{proposition}
+\begin{proof}
+Any odd walk can be padded by two steps, so weakening commutes with this product. Tensor products of witnesses give the upper bounds, using the product of the multiplicities when needed. Grouping the coordinates of a product inverse over one factor gives a block inverse on the other. A perfect matching projects to a regular bipartite multigraph on either factor. Hall's condition gives a perfect matching there. Conversely tensor the two permutations.
+\end{proof}
+
+A second obstruction applies to an often useful completion of a rectangular split pair. Let $Z$ have sides $X,Y$ and a solution mean $GF=I_X$ only. Use the support version of the ladder in \cite[Section 3]{Ren}. At successive heights $0,1,\ldots,2l+1$ put $X$, $2l$ copies of $Y$, and $X$, for $l\ge1$. Use adjacent heights only. At the two ends use the original arcs between the named types. Between copies of $Y$ allow every transition in either height direction whose ordered labels are joined by a two-step walk in $Z$. Also allow the same label in both directions between heights $2i-1,2i$. Call this square pattern $L_l(Z)$.
+
+\begin{proposition}\label{ladder}
+The operation $L_l$ preserves solvability. If every $x\in X$ has a reciprocal neighbour then for every positive odd $a$,
+\[
+                      L_l(\wi Z a)\ \subseteq\ \wi {L_l(Z)} a.
+\]
+Under this hypothesis this version of square completion cannot increase the first solvable radius. Every solvable split pair satisfies the hypothesis, by the diagonal equations.
+\end{proposition}
+\begin{proof}
+Put $P=FG$, $Q=I-P$. On the left write $x,u_1,\ldots,u_l$ in order of height and on the right $r_0,\ldots,r_{l-1},z$. Map forward by
+\[
+ r_0=Fx+Qu_1,\qquad r_i=Pu_i+Qu_{i+1}\quad(1\le i<l),\qquad z=Gu_l.
+\]
+Recover $x=Gr_0$, $u_i=Qr_{i-1}+Pr_i$ for $i<l$, and $u_l=Qr_{l-1}+Fz$, using the complementary projections. Nonzero entries have the required supports. At the ends any weakened arc is realized by walking between the two end heights. In the interior, concatenate the two witnessing odd walks in $Z$ and group successive arcs in pairs. This gives at most $a$ two-step transitions on $Y$. If the count is even it is at most $a-1$. Insert a two-step return at the intermediate $X$ label before grouping. Now the count is odd, and one can alternate between the specified adjacent heights. The separately allowed equal-label moves are already present.
+\end{proof}
+
+This proposition uses the pattern before cancellation in $FG$ and $I-FG$. Deleting additional entries on the basis of a particular witness is outside the containment statement. There is also a simple general obstruction to forcing a one-way set of intermediate slots. Suppose $GF=I_X$ and the union of the two-step transitions through $W\subseteq Y$ has no directed walk of length $l+1$ on $X$. Write $T=G_{X,W}F_{W,X}$. Then $T^{l+1}=0$. On deleting these slots, the two remaining matrices give $I_X-T$. Multiplying the remaining reverse map on the left by $I_X+T+\cdots+T^l$ restores the split identity with support cost at most $2l+1$ in the original graph. In particular, slots whose transitions cannot be used twice in succession can all be dispensed with at radius three.
+
+\section{Making reciprocal matchings sparse}\label{section:sparse}
+
+\begin{lemma}\label{thin}
+For every fixed odd $C$ there is a fixed strongly connected square pattern $R$ of order $b>1$ with an integral inverse pair, a reciprocal neighbour at each vertex, and constants $0<\theta<1$, $K>0$ such that for any square pattern $D_0$ and $h\ge1$,
+\[
+             \mu_C(D_0\sm R^{\sm h})\le K\theta^h\, |X_{D_0}| b^h.
+\]
+If $D_0$ is strongly connected the product is strongly connected.
+\end{lemma}
+\begin{proof}
+Take the integer supports in \cite[Theorem 1 and eqs.~(3)--(5)]{Ren}, using the support over $\mathbb Q$. The two matrices are integral inverses, so give witnesses over every field by reducing their entries. Choose the word length there so that some left set has fewer reciprocal neighbours than its size at $C$. Each vertex has a reciprocal neighbour by the diagonal identities. On a strongly connected component the restrictions of the two matrices are still inverse in both orders, since a two-step return to that component cannot leave it. Thus each component is balanced. If every component admitted a perfect reciprocal matching their union would too. Take one that fails and denote it by $R$.
+
+Let $S$ be a deficient set in this component, $T$ its reciprocal $C$-neighbourhood, $p=|S|/b$ and $q=|T|/b<p$. In any matched pair of tuples the number of $T$ coordinates on the right is at least the number of $S$ coordinates on the left. At least one endpoint therefore has a deviation from its mean of at least $h(p-q)/2$ in the corresponding direction. The fractions of such endpoints are exponentially small. Indeed for a binomial count of parameter $q$, Markov's inequality at a small fixed $z>0$ bounds the upper tail at $h(p+q)/2$ by
+\[
+       \big((1-q+q e^z)e^{-z(p+q)/2}\big)^h .
+\]
+The base equals one at zero and has negative derivative there. Use the complementary count at parameter $1-p$ for the other tail. Summing bounds proves the claim with $K=2$. No independence of the endpoints of a matching was assumed.
+
+Finally take a sufficiently long walk in $D_0$ between the desired endpoints, lengthened by repeating a closed walk if necessary. In each coordinate of $R$ reach the desired target and pad the walk by two-step returns to the same length. Parities agree by construction.
+\end{proof}
+
+\begin{remark}
+The lemma concerns the \emph{entire} maximum matching. A linear-size set with few neighbours alone allows a positive fraction of the graph to be matched. Here the fraction tends to zero, although Proposition~\ref{tensor} keeps the matching radius of powers of $R$ fixed. The bound depends on $C$. It does not give sublinear matchings at every radius of one fixed pattern.
+\end{remark}
+
+\subsection{Replacing a rectangle of stars by a directed path}
+
+Suppose the stars of a square pattern $B$ are expressed as a union of directed complete bipartite rectangles $U\to V$, allowing overlaps but omitting empty rectangles. To each rectangle assign a private chain of $a-1$ new vertices, alternating sides. Join every $u\in U$ to its first vertex, follow the chain, and join its last vertex to every $v\in V$. Orient the path forward. For consecutive internal positions $(1,2),(3,4),\ldots$ also include the reverse edge, so the internal labels come in reciprocal pairs. For $a=1$ just keep the original arcs. Denote the resulting pattern by $B_a$. In particular $a$ counts edges, and the graph stays strongly connected if $B$ was strongly connected. Every new vertex lies on a path between original vertices.
+
+\begin{lemma}\label{subdivide}
+The following statements hold with distances measured in $B_a$.
+\begin{enumerate}[label=(\roman*)]
+\item Between opposite original sides there are no walks shorter than $a$. Up to length $3a-2$ the only such pairs are the original stars.
+\item For a pair of supported matrices on $\wi {B_a} a$, the product restricted to the original $Y$ labels receives contributions only from original $X$ labels.
+\item On $\wi {B_a}{3a-2}$ an arbitrary product restricted to the original $Y$ labels differs from the product through the original $X$ labels by rank at most the number of new labels per side. These statements remain valid in a synchronous product with other patterns, multiplying this last bound by the order of the other factor and regarding original labels as whole blocks.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+A nonempty segment from one original vertex to the next visits the two ends of a single rectangle, with length at least $a$ and equality on the direct route. A walk between opposite original sides has an odd number of segments. For (ii), concatenate the two short walks witnessing a nonzero summand. There must be at least two segments, so both have length exactly $a$. Their meeting point is the original vertex at the midpoint. For (iii) the remaining terms factor through the indicated number of intermediate labels. Projection of walks proves the same restrictions in a product.
+\end{proof}
+
+\section{A density gap for principal returns}\label{section:density}
+
+We use Theorem 1.1 of the September 24 manuscript \cite{OAI}. For each fixed $0<\xi<1/3$ it gives a deterministic polynomial-time reduction from $3$-SAT to nonempty finite simple undirected graphs. In the positive case the graph is three-colourable, and in the negative case its independence number is strictly less than $\xi$ times its order. The strict density conclusion is used below. The pinned formalization lists \texttt{OAI.LargeIndependentSets.mainTheoremReal}, with an explicit binary adjacency-matrix output. We checked its statement and scope against the manuscript. We have not replayed the upstream project or formalized the reduction in this paper.
+
+\begin{proof}[Proof of Theorem~\ref{fraction}]
+Fix the pattern $R$ of Lemma~\ref{thin} and a constant $h$ with $K\theta^h<\eta$. Put $m=b^h$. Write $Q=|k|$. Choose a fixed integer $p\ge 100a/\eta$. Choose the positive rational $\xi$ small enough that
+\[
+                   \xi Q^{(3p+2a)m}<\eta/4,\qquad \xi<1/3 .
+\]
+Apply the cited reduction. Replace each vertex by the same number of independent twins, connecting all copies across old edges. This preserves three-colourability in the positive case and the independence ratio in the negative case, since an independent set projects to an independent set. Use a multiple of three twins large enough that the new graph $H$ has $n\ge 100/\eta$ vertices.
+
+Form a square pattern with $p$ copies per label. On the left the labels are $D_i$ for vertices $i$ and three more labels $C_1,C_2,C_3$. On the right they are $V_i$ and $U_1,U_2,U_3$. We use $C_*$ and $U_*$ for the unions over the three extra labels. Each table entry describes complete rectangles between the indicated copy sets.
+\[
+\begin{array}{c|l@{\qquad}c|l}
+ \text{source}&\text{forward targets}&\text{source}&\text{reverse targets}\\ \hline
+ D_i&V_i,\ U_*&V_i&C_*,\ D_j\ (j\ne i,\ \{i,j\}\notin E(H))\\
+ C_*&\text{all}&U_*&\text{all}
+\end{array}
+\]
+This pattern $B$ is strongly connected. Its forward identity in the order $D_i,C_j$ and $V_i,U_j$ is allowed. Backward, cycle each triple of twins and keep the three extra labels fixed, preserving copy indices. Example~\ref{example:orders} applies.
+
+A three-colouring gives exact inverses. Write $A$ for the $np$ by $3p$ matrix with identity blocks in the colours selected by each vertex and zeros elsewhere, and $B'=A^{\mathsf T}$. In column order $C_*,(D_i)$ for the forward map and row order $(V_i),U_*$, take
+\begin{equation}\label{inverse}
+ F=\begin{pmatrix}A&I\\I-B'A&-B'\end{pmatrix},\qquad
+ G=\begin{pmatrix}B'&I\\I-AB'&-A\end{pmatrix}.
+\end{equation}
+Direct multiplication checks the two identities. The forbidden blocks in $I-AB'$ vanish, including on the diagonal.
+
+In the subdivision of $B$ use one rectangle for \emph{all} $V_i\to C_*$, and one for $C_*\to$ all $V_i$. Keep all remaining arcs separate from these two rectangles. Use one rectangle per $i$ for $D_i\to V_i$, one per $i$ for the union of its reverse nonedge targets from $V_i$, and the three rectangles $(\bigcup_i D_i)\to U_*$, $C_*\to U_*$, $U_*\to$ all. Thus the number $d$ of new labels per side is at most $(a-1)(2n+5)/2$. Take
+\[
+                          D=B_a\sm R^{\sm h}.
+\]
+The matching claim follows from Lemma~\ref{thin}. At radius $a$ the supports include the original comparison, together with reciprocal pairs on the new labels. Tensor with the solution on $R^{\sm h}$, padding its walks by two-step returns as needed. This gives the claimed six maps in all cases and the inverse pair in the positive case. A shorter comparison is impossible by the two-segment argument in Lemma~\ref{subdivide}(ii) applied to any original coordinate.
+
+Suppose now that supported $F,G$ give an exact principal return on $J$ at $2a-1$. Call an index $i$ selected if $J$ meets the copies of $V_i$ and choose one such coordinate $y_i$ for each. Any summand of a return from $y_i$ to $y_j$ uses a walk projecting to $B_a$ of length at most $4a-2$. There are exactly two segments between original vertices. A route through an original $D_l$ requires $l=j$ and $i,j$ distinct nonadjacent. For $i=j$ or $\{i,j\}\in E(H)$ only the two designated rectangles through $C_*$ remain. The intermediate coordinate used by the summand can be inside either chain or at $C_*$. The total set $W$ of such left coordinates has size at most $(3p+2a)m$.
+
+In the vector space on $W$ put $v_i=G_{W,y_i}$ and let $f_i=F_{y_i,W}$. We have $f_iv_i=1$ and $f_jv_i=0$ for adjacent selected vertices. Thus the vertices with each fixed vector are independent. In the negative case the number selected is less than $Q^{(3p+2a)m}\xi n$. Consequently
+\[
+                  |J|\le (3p+d)m+\#\{\text{selected}\}\,pm
+                        <\eta(n+3)pm\le\eta N,
+\]
+using the choices of $p,n,\xi$. This contradiction proves the result.
+\end{proof}
+
+The argument uses a principal block. Keeping just the diagonal equations would lose the zero tests at edges. The length bound also matters. At length $4a$ four full segments are possible and the argument with the two designated rectangles no longer applies.
+
+\section{Encoding matrix equations with a rank error}\label{section:incidence}
+
+This section and the next give an independent proof of Theorem~\ref{main}. Neither uses a gap theorem for graphs. A difficulty with subdivision is that a product at radius near $3a$ may pass through all the new coordinates. The error has small rank but can affect every entry. We will impose many copies of an equation, then separate most copies algebraically.
+
+\subsection{The incidence construction}
+
+Write $X\err{e}Y$ if $\rk(X-Y)\le e$. Multiplication on either side cannot increase this error. Under a sum or product the two input error bounds add, by telescoping. We consider finite lists of equations
+\begin{equation}\label{gates}
+          X=0,\quad X=I,\quad X=Y,\quad X+Y=Z,\quad XY=Z
+\end{equation}
+on square matrices of the same order $d$. Each occurrence of a letter names one variable, with repeated letters allowed. The order of multiplication is part of the input. The incidence arithmetic for scalars in the companion note \cite[Section 3]{Arith} motivates the next lemma. We need the order of factors over matrix rings, specific raw column restrictions and bounds even when the equations hold only up to rank error.
+
+\begin{lemma}\label{incidence}
+For a list of $s$ equations and variables in total there is a pattern on $n+3=O(s+1)$ labels per side, each repeated $d$ times, having the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item Any exact matrix solution gives an inverse pair. Conversely if supported $F,G$ have $\rk(FG-I)\le e$, then some assignment of $d$ by $d$ matrices satisfies every equation to rank error at most $K_0 e$, where $K_0=400$.
+\item Some specified variables may be required to vanish on prescribed coordinate columns, by deleting those columns in just one rectangle per copy of the variable. The exact forward implication holds for solutions with these restrictions. For the reverse implication there is one invertible $S$ such that every specified variable $X$ has $XS$ zero on its prescribed columns, with no rank error on those columns.
+\item The pattern is strongly connected, has an allowed forward identity and a backward permutation of order dividing three, and admits a cover by at most $2(n+3)^2$ rectangles, including the column restrictions. Its construction on labels is polynomial in $s$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Use rows $(V_i),U_*$ and columns $C_*,(D_i)$ with $n$ ordinary labels and three extra labels as in \eqref{inverse}. Prescribe masks on $A$ and $B'$ in
+\[
+             F=\begin{pmatrix}A&D'\\E&J\end{pmatrix},\qquad
+             G=\begin{pmatrix}B'&K\\H&L\end{pmatrix}.
+\]
+All blocks use coordinates of size $d$. Require $D'$ to be block diagonal. Require $H_{ij}=0$ for every diagonal position and for a list of incidences $(i,j)$ to be specified. All other entries outside $A,B'$ are unrestricted. The top left block of $FG$ gives
+\begin{equation}\label{increturn}
+        A_i B'_j\err e \mathbf{1}_{i=j}I_d
+        \qquad\text{at the specified positions}.
+\end{equation}
+Here $A_i$ is a row of three blocks and $B'_j$ a column of three blocks. Conversely exact products at these positions suffice by \eqref{inverse}. Both identities in that formula hold without commuting the entries.
+
+Each label $i$ is either a point or a line. At a point, $A_i$ is a row with one designated pivot and $B'_i$ is supported just at that pivot. At a line, $B'_i$ is the column with a pivot and $A_i$ is supported just at the pivot. The off-diagonal constraints pair point rows with line columns. Take three independent copies of the entire list of labels, using only incidences within a copy. This gives the backward permutation by cycling the three copies of each label, and using identity on $U_*$ to $C_*$. In the forward direction use $D_i\to V_i$ and $C_*\to U_*$. The extra unrestricted blocks ensure strong connectivity, since $V_i$ can be entered through $D_i$ and can leave through its column pivot. One rectangle per nonempty block of each direction suffices. It is enough to extract matrices from the first copy.
+
+By \eqref{increturn} the pivot of each relevant point or line has rank at least $d-e$. It can be made invertible with a change of rank at most $e$ by choosing bases adapted to kernel and image. Discard the dummy partner after this inference. Normalize a point by left multiplication and a line by right multiplication to set its corrected pivot to $I_d$. All incidence errors are at most $3e$. Zeros prescribed on nonpivot columns of a point block are unchanged by left multiplication.
+
+For the rest of the proof omit the subscript on $I$ and write lines as lists denoting columns. Include a point $O=(U,V,I)$ incident to lines $(*,0,I)$ and $(0,*,I)$ with last pivot. These tests make $U,V$ invertible up to a change of rank at most $3e$ each. Write the corrected matrices as $\widetilde U,\widetilde V$. Right multiply all points by
+\[
+           \diag(\widetilde U^{-1},\widetilde V^{-1}, I)
+\]
+and left multiply lines by its inverse. Renormalize the pivots, which remain invertible, then replace $O$ by $(I,I,I)$. The incidence errors are at most $9e$. Put $\tau=10e$. Raw column restrictions, used only in the first block of a point with third pivot, now hold for that block after right multiplication by $S=\widetilde U$.
+
+We specify all subsequent incidences and bound the resulting errors. Each displayed fixed identity block is a pivot, unless it is an entry obtained by an incidence. Each zero in the templates can be imposed by the pattern.
+\begin{enumerate}
+\item Take a line $(I,T,0)$ through $O$, then a point $(I,W,0)$ on this line. Thus $T\err{\tau}-I$ and $W\err{2\tau}I$ by the two product tests.
+\item For every variable take a point $P_X=(X,0,I)$. Its first block is the extracted variable. Use a line $L_X=(I,0,A_X)$ through $P_X$, a point $(X',Y',I)$ on $L_X$ and $(I,T,0)$, and a line $H_X=(0,I,B_X)$ through this last point. Substitution gives
+\[
+ A_X\err\tau-X,\quad X'\err{2\tau}X,\quad
+ Y'\err{4\tau}X,\quad B_X\err{5\tau}-X.
+\]
+A point on $L_X,H_Y$ with third pivot therefore has first two blocks within $2\tau,6\tau$ of $X,Y$. Denote such a fresh point by $[X,Y]$.
+\item To impose $X=0$, add a line $(I,0,0)$ through $P_X$, giving error at most $\tau$. A unit variable uses $O$ on $L_X$, giving $X\err{2\tau}I$. Make such a unit variable $\mathcal I$ available for other gates. Test equalities by $P_X$ on $L_Y$.
+\item For $X+Y=Z$ use a line $(I,T',U')$ through $(I,W,0)$ and $P_X$. Then $T'\err{3\tau}-I$, $U'\err\tau-X$. Incidence with $[Z,Y]$ tests the equation with error at most $13\tau$.
+\item For $XY=Z$ use a line $(T'',I,0)$ through $[\mathcal I,Y]$. The first entry of this point differs from $I$ by rank at most $4\tau$, so $T''\err{11\tau}-Y$. Test incidence with $[X,Z]$, giving $Z\err{20\tau}XY$. In particular $X$ is on the left of $Y$ in this test.
+\end{enumerate}
+These estimates prove (i) and (ii). Conversely, starting with exact matrix solutions, use $O=(I,I,I)$, its two initial lines with the nonpivot stars set to $-I$, and the exact displayed values for the templates. In particular the multiplication line is $(-Y,I,0)$. Fill each dummy partner with the identity at its pivot. The constraints hold in all three copies. There are only boundedly many fresh labels per gate and per variable.
+\end{proof}
+
+\subsection{A rank estimate for binary coordinate tests}
+
+Write $r=u^2$ with $u=2^l$, $l\ge1$, and index $r$ blocks of size $m$ by pairs of $l$-bit words. Write $P_j$ for the coordinate projection onto blocks whose $j$th bit in the concatenation is one. For a subset $U$ of block indices write $P_U$ for its projection.
+
+\begin{lemma}\label{repair}
+If $T$ has size $rm$ and $\rk[T,P_j]\le w$ for each of the $2l$ bits, then
+\[
+ \rk[T,P_U]\le 2ulw\quad\text{for every }U,\qquad
+ \min_{T_0\text{ block diagonal}}\rk(T-T_0)
+                             \le (1+4m)\,2ulw .
+\]
+All ranks are over the given field.
+\end{lemma}
+\begin{proof}
+Write $A_i$ and $B_j$ for the projections onto one value of the first and second words. Each is a product of $l$ bit projections or their complements, so its commutator has rank at most $lw$. For a zero-one table $c_{ij}$ of membership in $U$, expand
+\begin{align*}
+ [T,P_U]
+ &= \sum_i [T,A_i]\Big(\sum_j c_{ij} B_j\Big)
+        +\sum_j\Big(\sum_i c_{ij} A_i\Big)[T,B_j] .
+\end{align*}
+Only $2u$ rank bounds are charged. Charging one per block would lose the estimate.
+
+For disjoint index sets $I,J$, the matrix $T_{I,J}$ is up to sign a submatrix of $[T,P_I]$. Let $v\le 2ulw$ be the maximum of its rank. If $v=0$ we are done. Choose an invertible scalar minor $T_{P,Q}$ of order $v$ in one maximizing submatrix. At most $2v$ block labels occur among these rows and columns. Put
+\[
+                       R=T_{:,Q}T_{P,Q}^{-1}T_{P,:}.
+\]
+For two distinct block labels outside this list every entry of $T-R$ between the two vanishes. Indeed augmenting the minor by that row and column still gives disjoint row and column label sets. Its determinant vanishes by maximality, so the scalar Schur complement is zero. Keep the diagonal blocks of $T-R$ outside the list and set everything else to zero to obtain $T_0$. The residue $T-R-T_0$ is supported on at most $2vm$ rows and $2vm$ columns, proving the bound.
+\end{proof}
+
+\begin{proposition}\label{rankSAT}
+Let a Boolean formula be written as $g$ equations of the form \eqref{gates} in at most $g$ variables, using commuting idempotents for the Boolean inputs and testing each clause by the vanishing of the product of its three false-literal indicators. Require commutation only among the Boolean inputs. For every $l,m\ge1$ there is a pattern $B$ as in Lemma~\ref{incidence} of block size $d=rm$, $r=4^l$, and with $n=O(g(l+1))$ ordinary labels. For satisfiable inputs $B$ is solvable. For every supported $F,G$ with $\rk(FG-I)\le e$, the formula is satisfiable whenever
+\begin{equation}\label{rankineq}
+        gK_0 e\big(1+60(1+4m)ul\big)<r .
+\end{equation}
+The order and the constants are independent of the field. The pattern with parameter $m$ is the common $m$-fold repetition of the one with parameter one.
+\end{proposition}
+
+\begin{proof}
+Include equations for $2l$ pairs of variables $Z_j,W_j$ with $Z_j+W_j=\mathcal I$. Apply the column masks in Lemma~\ref{incidence} so that before the common change of basis $Z_j$ vanishes on bit-zero columns and $W_j$ on bit-one columns. For each original variable $X$, including all original gate outputs, test $XZ_j=Z_jX$ by two product equations and one equality. The new gate variables for these tests do not themselves require additional tests. Satisfying scalar assignments times $I$, with $Z_j=P_j$, $W_j=I-P_j$, give the exact solution. Repetition only replaces each scalar coordinate of the raw masks by $m$ copies.
+
+For the converse set $\Delta=K_0 e$. The extracted matrices have
+\[
+              Z_j S=(Z_j+W_j) S P_j,\qquad
+              Z_j+W_j\err{2\Delta}I.
+\]
+Conjugate all matrices by $S^{-1}$ on the left and $S$ on the right. Now $Z_j\err{2\Delta}P_j$. Each original matrix has commutators with the bit projections of rank at most $3\Delta+4\Delta\le10\Delta$. By Lemma~\ref{repair} replace each by a block diagonal matrix at rank cost at most $(1+4m)20ul\Delta$. The residual of each original equation is block diagonal of rank at most
+\[
+                        \Delta\big(1+60(1+4m)ul\big).
+\]
+An equation can fail on at most that many blocks. By \eqref{rankineq} there is a single block on which all the original equations hold.
+
+On this nonzero $m$-dimensional space the Boolean inputs are commuting idempotents. Successive splitting into images and kernels, each preserved by the other inputs, gives a nonzero simultaneous eigenspace. Every eigenvalue is zero or one. Gate values on this subspace are the corresponding scalar expressions, so the clause equations give a satisfying assignment. Constants and complements are implemented by \eqref{gates}, for example by $X+Y=\mathcal I$. No division by the characteristic or by a dimension was used.
+\end{proof}
+
+\section{The exact threshold under every fixed weakening}\label{section:proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Choose a rational $0<\varepsilon_0<\varepsilon$. Write the Boolean equations as in Proposition~\ref{rankSAT}, using a number $g$ polynomial in the input length and at least that length plus two. This can be arranged by harmless repeated equations. Fix $R,b,\theta,K$ as in Lemma~\ref{thin}. Choose $h$ least with $m=b^h\ge g$, so $m<bg$. For an integer $l$ chosen below, construct the pattern $B$ of Proposition~\ref{rankSAT} with $m$ temporarily set to one. Subdivide the indicated rectangle cover and take
+\[
+                    D=B_a\sm R^{\sm h}.
+\]
+Write $d_0$ for the number of new labels per side in the subdivision before the product. Then
+\[
+      n=O(g(l+1)),\qquad d_0\le(a-1)(n+3)^2,\qquad
+      N=m\big((n+3)r+d_0\big).
+\]
+Choose $l$ so \eqref{rankineq} holds with
+\[
+                          e=md_0+\big\lceil N^{1/2-\varepsilon_0}\big\rceil .
+\]
+This is a deterministic polynomial construction for fixed parameters. For example try $l=1,2,\ldots$ until the numerical test holds. Sizes and rectangle counts can be calculated on labels. To bound the search take $l=\lceil L\log_2 g\rceil$, where $L>10+4/\varepsilon_0$ is a fixed integer. Then $u$ lies between $g^L$ and $2g^L$, $d_0=O(g^4)$ and $N=O(g^{2L+3})$. After dividing the left side of \eqref{rankineq} by $r$, the result is bounded by a constant times
+\[
+       (\log g)\left(g^{7-L}
+                   +g^{7/2-(2L+3)\varepsilon_0}\right),
+\]
+which tends to zero. For any fixed small $g$ the same ratio tends to zero as $l$ increases. Rational powers in the test are compared by integer arithmetic. The bounds are uniform in the coefficient field.
+
+As in Theorem~\ref{fraction}, the original labels at radius $a$ allow the original stars and the new labels allow reciprocal pairs. Pad the auxiliary walks as needed. We obtain the inverse in the satisfiable case and the six maps in both cases, using Lemma~\ref{incidence}(iii). No earlier return to an original label is possible. In the unsatisfiable case a product of rank defect at most $N^{1/2-\varepsilon}$ at radius $3a-2$ would restrict on the original blocks to one of defect at most $e$ through the original slots alone. This is Lemma~\ref{subdivide}(iii), together with restriction of the error to a submatrix. Forgetting the $R$ labels gives precisely the allowed block pattern of Proposition~\ref{rankSAT} with parameter $m$. Its conclusion is impossible. The six maps give radius $3a$ by \eqref{word}.
+
+Strong connectivity follows from Lemma~\ref{thin} and the subdivision. Since $N$ is polynomial in $g$, $K\theta^h\le N^{-\delta}$ for a small enough constant $\delta>0$ and all sufficiently large $g$. One may pad $g$ by a fixed constant to handle smaller inputs. Finally, at any fixed finite field one can guess the two matrices and check products and arc conditions in polynomial time. For explicit finite staircases the scalar support test is also polynomial by checking generators.
+\end{proof}
+
+\begin{corollary}
+For every fixed positive odd $a$ and every fixed finite field, solvability of $\wi D a$ is $\mathrm{NP}$-complete even for strongly connected $D$. This remains hard under the promise that the distance to first solvability is either $a$ or $3a$ and that $\wi D a$ has the explicit six maps. The induced staircase instances exclude polynomial-time estimates $\di\le d\le \rho\di$ for every fixed $\rho<3$, unless $\mathrm P=\mathrm{NP}$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{main} and Proposition~\ref{real}. The estimates in the two cases lie on opposite sides of the test $d<3a$.
+\end{proof}
+
+\begin{example}[A shortcut through a subdivided star]\label{counter}
+Replacing each single arc by a private chain gives equivalence at the exact threshold $a$ by Lemma~\ref{subdivide}(ii). Beyond that threshold even shared chains can fail. Take the graph pattern of Section~\ref{section:density} for $K_4$ with $p=1$, before the product and without twins. The return on its four ordinary right indices would have to factor through three slots, since there are no nonedge slots. Thus radius one fails. At three match $C_1,C_2,C_3$ to $V_2,V_3,V_4$ and $D_2,D_3,D_4$ to $U_1,U_2,U_3$. The remaining $D_1,V_1$ have the reverse route via $C_1,U_1$.
+
+Subdivide with odd $a\ge3$ using the two designated rectangles. Keep the six pairs at distance $a$. Along the chain from the $V_i$ to $C_*$, take the last internal pair at positions $a-2,a-1$. Match $V_1$ to the first of these positions and $D_1$ to the second. The first match has walk lengths $a-2,a+2$ via the end $C_*$. The second has lengths $2a-1,2a+1$, using $V_1$ on the outward leg and $C_1,U_1$ on the return. Leave the other internal pairs intact. Thus a perfect matching already exists at $2a+1<3a$. This explains why the bound on rank through the internal slots is needed.
+\end{example}
+
+\section{Linear rank defect with bounded degrees}\label{section:linear}
+
+To prove Theorem~\ref{linear}, we spread the equations over many triples of coordinates, placing tests between neighbouring triples. This keeps the rank errors on different tests from concentrating in one shared matrix. A change of basis at each triple is unavoidable. We compare lists of labels invariant under such changes.
+
+\subsection{The game and a bounded-degree set of tests}
+
+Choose $m=b^h$ with $h$ fixed so $K\theta^h<\eta$ in Lemma~\ref{thin}. Take the rational soundness target $1/(4m)$ in \cite[Theorem 1.1]{Game}. That theorem gives a deterministic polynomial-time reduction from $3$-SAT to a nonempty explicit list of $M$ unweighted edge occurrences in a bipartite game. Alphabets are $[2q]$ and $[q]$ for a fixed $q$. Each occurrence has its own projection $\pi:[2q]\to[q]$ with exactly two preimages per answer. The value is one in the positive case and at most $1/(4m)$ in the negative case. The value is the best fraction of occurrences satisfied by one label per vertex. No promise of bounded degree or absence of parallel edges is used. The pinned Lean declaration is \texttt{OAI.PerfectCompleteness.Theorem11.exists\_reduction}. We use the external theorem with its stated fixed-parameter complexity.
+
+A vertex of degree $d>0$ is replaced by $s^2$ nodes, $s=\lceil\sqrt d\rceil$. Assign its $d$ incidences to distinct nodes. Retain the $M$ resulting projection edges. Add equality tests within each group on the Margulis--Gabber--Galil graph on $(\Z/s)^2$. In the convention of \cite[Theorem 8.2]{Exp}, its eight neighbours are
+\[
+ (x\pm 2y,y),\quad (x\pm(2y+1),y),\quad
+ (x,y\pm 2x),\quad (x,y\pm(2x+1)).
+\]
+Edge multiplicities are counted. Loops can be omitted from the equality tests. If $s=1$ there are no such tests. For a subset $S$ of size at most $s^2/2$, there are at least $|S|/4$ edges to its complement. Indeed the cited adjacency bound $5\sqrt{2}$ off the constants gives the cut bound $(8-5\sqrt{2})|S|(1-|S|/s^2)$ by centring the indicator. Every node has degree at most nine, there are at most $8M$ nodes since $s^2\le4d$, and isolated old vertices are immaterial.
+
+\begin{lemma}\label{lists}
+Suppose a nonempty list of at most $m$ labels is given at each node. An equality test requires equal lists and a projection test requires the image of the left list to equal the right list. If at most $M/100$ tests fail, the game value is at least $1/(2m)$.
+\end{lemma}
+\begin{proof}
+At each old vertex keep a most frequent list among its nodes. Each other list class has at most half the group size. Summing the cut bound over these classes shows that the number of changed nodes is at most eight times the number of failed equality tests, since a crossing edge is counted at most twice. Thus at least half of the $M$ projection occurrences still pass after this change. Pick any label in each left list and a uniform label in each right list, making one choice per old vertex. Each passing occurrence is satisfied with probability at least $1/m$. Expectations count the occurrences with their actual multiplicities.
+\end{proof}
+
+\subsection{Equations and comparisons between triples}
+
+Use block size $rm$ with $r=4^l$ as in Lemma~\ref{repair}, with $l$ to be chosen as a constant. At each node $v$ use its own three inner labels. On this triple use the incidence construction of Lemma~\ref{incidence}. The node variables include an idempotent $X_{v,i}$ per answer, pairwise orthogonal in both multiplication orders, with sum $I$. Use binary additions for the sum. At the left end of a projection test form a new variable
+\[
+                       Y_{v,j}=\sum_{\pi(i)=j}X_{v,i}
+\]
+per right answer. Each of these is one addition. Include the bit variables and commutation tests of Proposition~\ref{rankSAT} on every local variable of the game equations, including the intermediate sums. Only $O_q(l+1)$ labels are needed per node.
+
+For each oriented test $v\to w$ the desired comparisons are
+\begin{equation}\label{conjugate}
+                X T = T X',\qquad T\text{ invertible}.
+\end{equation}
+Here $X$ is at $v$ and $X'$ is at $w$. On equality edges take corresponding $X_{v,i},X_{w,i}$, and on projection edges take $Y_{v,j},X_{w,j}$. Also compare every corresponding pair $Z_{v,j},Z_{w,j}$ of bit variables, using the same $T$. Different tests have independent matrices $T$.
+
+\begin{lemma}\label{comparison}
+The simultaneous comparisons on a test can be implemented with $O_q(l+1)$ additional incidence labels using only the two triples. Exact scalar-compatible data with $T=I$ extend to these labels. If the diagonal and incidence errors in the two node constructions and this test have rank at most $e$, the extracted comparisons have an invertible $T$ with error at most $10^4 e$ per equation.
+\end{lemma}
+\begin{proof}
+Use four coordinates in order $v1,v3,w1,w3$. All labels have the usual dummy partner at their pivot. We describe them after the local pivot and frame normalizations of Lemma~\ref{incidence}. Those changes act block diagonally on the union of triples. Existing point and line tests are unchanged on their own triples. The additional pivots are normalized as before. A preliminary replacement of any new pivot costs at most $e$, and each new incidence has rank error at most $\tau=10e$, just as in that lemma. The following templates use a pivot identity wherever displayed.
+
+Put a point $B=(B_1,I,B_2,B_3)$ on the two unit lines $L_{\mathcal I}$, one from each triple. Include a line $(0,I,0,J)$ through $B$, so $B_3$ is invertible up to error $\tau$. Choose an invertible matrix $T\err\tau B_3$. By the unit-line estimates,
+\[
+                     B_1\err{4\tau}I,\qquad B_2\err{5\tau}T .
+\]
+Use lines $(I,0,H_1,0)$ and $(0,I,0,H_3)$ through $B$. They give $H_1\err{10\tau}-T^{-1}$ and $H_3\err{2\tau}-T^{-1}$. For each pair being compared put a point $(P,I,Q,R')$ on these last two lines and on $L_X,L_{X'}$ in the respective triples. Then
+\[
+ P\err{2\tau}X,\qquad Q\err{2\tau}R'X',\qquad
+ R'\err{3\tau}T,\qquad P\err{11\tau}QT^{-1}.
+\]
+Together these give $XT\err{18\tau}TX'$. All bounds also hold after the final node-wise simultaneous conjugations in Proposition~\ref{rankSAT}, with $T$ transformed by the change at $v$ on the left and the inverse change at $w$ on the right. The exact extension takes $B=(I,I,I,I)$, $J=H_1=H_3=-I$, and $(P,I,Q,R')=(X,I,X',I)$ when $X=X'$. The point and line masks are precisely the indicated zero slots and the choices of pivot.
+\end{proof}
+
+\subsection{Sparse completion}\label{section:completion}
+
+Combine the incidence triples using the block matrices of Lemma~\ref{incidence} with $3$ replaced by three times the number of nodes. Thus $A$ has all ordinary labels as rows, with a local point or dummy row on one or two triples. Columns of $B'$ are local in the same sense. Make three copies of every ordinary label, copying the tests within each list, while sharing the inner triples. This triplication is done only once on the combined list. To keep the masks sparse, make the following choices.
+\begin{itemize}
+\item Keep $D'$ block diagonal. In $H$ allow an ordinary position $(i,j)$ only when $A_i$ and $B'_j$ use a common inner label and the position is neither diagonal nor a prescribed incidence. Allow also both off-diagonal positions between copies of a given label. These already share its pivot, and no incidence links two copies of the same label.
+\item For $E$ allow the diagonal and the possible block support of $B'A$. For $J,K,L$ allow respectively the possible supports of $B'$, the identity, and $A$. Each permitted block in these four masks can be full.
+\item For connectivity add to $E$ the arcs taking each inner label to the next auxiliary label in a fixed cyclic order of the inner labels. Join each private label $D_i$ both ways with the auxiliary label corresponding to its pivot, using $J,L$.
+\end{itemize}
+All ordinary and auxiliary labels here denote blocks. The choices permit the exact completion \eqref{inverse}. In the $H$ block any additional forbidden position off the prescribed list has zero product through $A,B'$ by disjoint inner supports. The six maps are available as before, using triple cycles. The cyclic order with the reverse auxiliary identity connects all inner and auxiliary labels. Each ordinary right label can be entered from its private left label and can exit through its pivot. The pivot blocks are unrestricted. The added links give strong connectivity.
+
+Every logical row or column has $O_q(l+1)$ possible block neighbours in each direction. In fact each ordinary label touches at most two node triples, and each triple is used by labels at its node and the at most nine incident tests. This also bounds the possible neighbours in $B'A$ since an ordinary label touches a bounded number of inner labels. The upper left error
+\[
+                        E_0=AB'+D'H-I
+\]
+has a prescribed support with at most $L_0=O_q(l+1)$ blocks per row or column. The total number of directed rectangles needed before repetition by $m$ is $O_q((l+1)^2 M)$. A raw bit restriction changes a single block to a rectangle on a subset of columns, so this count does not depend on $r$.
+
+\begin{lemma}\label{sparse}
+For a block matrix supported on a pattern with at most $L_0$ allowed positions in each row and column of blocks, the sum of ranks of its blocks is at most $2L_0^2$ times its rank.
+\end{lemma}
+\begin{proof}
+Partition the allowed positions into at most $2L_0^2$ classes so that in each the rows and columns are distinct and both cross positions between any two are forbidden. Greedy colouring works since a given position conflicts only with positions in a row meeting its column or a column meeting its row. These two sets together have at most $2L_0^2$ positions including itself. Restriction to the chosen rows and columns of each class is block diagonal up to order.
+\end{proof}
+
+\subsection{Extracting a common coordinate}
+
+\begin{proof}[Proof of Theorem~\ref{linear}]
+Take the sparse pattern just described at $m=1$ in the raw block sizes, retaining the game chosen using the fixed $m$. Subdivide its rectangles at $a$ and tensor with $R^{\sm h}$. The order $N$ and the number $d_0$ of new labels per side before the tensor satisfy
+\[
+                 d_0=O_{a,q}((l+1)^2 M),\qquad
+                 N=O_{a,q}(mr(l+1)^2 M).
+\]
+The positive case takes each selected answer to $I$ and each unselected answer to zero, with the raw bit projections at every node. All comparisons hold with identity transformations. Thus the ordinary inverse is obtained as before. In both cases the six maps on $\wi D a$, the lower bound $a$, strong connectivity and the matching estimate follow exactly as in Theorem~\ref{main}. For fixed $l$ the degree is bounded, even at the added chain vertices, since each rectangle has bounded sides.
+
+Let $\rho=\rk(FG-I)$ for a supported pair at $3a-2$. Restrict to original labels, grouping the tensor coordinates into blocks of size $m$. The rank of the error through the original slots is at most $\rho+md_0$. Its ordinary principal submatrix is $E_0$ in the notation above. The sum $E_{\rm sum}$ of the ranks of the blocks of $E_0$ satisfies
+\begin{equation}\label{sumrank}
+                   E_{\rm sum}\le 2L_0^2(\rho+md_0).
+\end{equation}
+For each node $v$ let $e_v$ be the sum of the ranks of the errors in its diagonal and incidence tests, using the first of the three copies. For each link $vw$ let $e_{vw}$ be the corresponding sum for the additional labels and incidences on that link, plus $e_v+e_w$. Since the degree is at most nine, the sum of all these budgets is at most $10 E_{\rm sum}$. Each tested block is indeed a block of $E_0$ since $D'$ is block diagonal and the respective $H$ slot is forbidden.
+
+Use the local normalizations and bit conjugations. As in Proposition~\ref{rankSAT}, each game variable at $v$ can be changed to a block diagonal one with rank cost $O_m(ul e_v)$. For a link $vw$, Lemma~\ref{comparison} and the comparisons on the bit variables give
+\[
+                     \rk(TP_j-P_jT)=O(e_{vw})
+\]
+for every bit in the common indexing. Indeed the two extracted bit variables were each changed to $P_j$ with rank cost at most $2K_0 e_v$ or $2K_0e_w$. Apply Lemma~\ref{repair} also to $T$. This gives a block diagonal replacement of rank cost $O_m(ul e_{vw})$. It can have at most this many singular blocks, since the original $T$ was invertible and the nullity of a block diagonal matrix is the sum of the block nullities. We do not use a separate coordinate permutation at each test.
+
+At each of the $r$ block indices mark a node bad if any of its game equations fails, and mark a link bad if its comparison matrix is singular there or any game comparison fails. There are $O_q(1)$ game equations and comparisons per node or link. Each residual after the changes is block diagonal, and the number of indices with a nonzero block is bounded by its rank. The sum of all bad marks over all indices, nodes and links is consequently
+\[
+          O_{q,m}\big(u(l+1) E_{\rm sum}\big).
+\]
+Here $q,m$ are fixed before $l$ is chosen. If $\rho\le\gamma N$, the average number of bad marks per index, divided by $M$, is at most
+\[
+                    K_1(l+1)^5\big(2^{-l}+\gamma\,2^l\big)
+\]
+for a constant $K_1$ independent of $l,M,\gamma$, by \eqref{sumrank} and $r=u^2$. First take $l$ large enough, then $\gamma>0$ small enough, to make this less than $1/1000$. Both are fixed constants of the reduction.
+
+Choose one index with at most $M/1000$ bad marks. At each good node take as list the nonzero answer idempotents at this index, identifying them by answer. There is at least one by their sum. Their images form a direct sum, so there are at most $m$. A sum over a projection fibre is nonzero exactly when some term is nonzero, by multiplying by any nonzero term. Thus on each good link between good nodes the lists satisfy the test, since the link matrix is invertible. Give bad nodes arbitrary singleton lists. There are at most $M/100$ failed tests, charging at most nine links to each bad node. Lemma~\ref{lists} contradicts the negative game value. This proves the rank claim. The generator bound is proved next.
+\end{proof}
+
+\begin{proposition}\label{logstairs}
+If the in-degree is at most a fixed constant $\Delta$ and $C$ is fixed, Proposition~\ref{real} can be implemented deterministically in polynomial time with $O_{\Delta,C}(\log(2N))$ anchors. The same distance and matching claims hold for free modules with that many parameters and $N$ integer birth vectors on each side.
+\end{proposition}
+\begin{proof}
+For each pair $v,w$ and integer $0\le t\le C$ with $\dist_D(v,w)>t$, require a subset $S$ of vertices containing $v$ and disjoint from the in-ball of $w$ of radius $t$. A subset with independent fair membership bits meets each requirement with probability at least
+\[
+                    2^{-1-\sum_{i=0}^C\Delta^i}.
+\]
+Use conditional expectations to fix one subset satisfying at least this fraction of the remaining requirements. At every step the expected count is a sum of computable dyadic probabilities. Iterate until no requirements remain. This takes logarithmically many subsets. Use these in place of singleton anchors, setting $\delta_S(v)=\min(C+1,\dist_D(S,v))$. The triangle inequality still gives every allowed comparison. A failed comparison at time $t$ has a witnessing $S$ with $\delta_S(v)=0$ and $\delta_S(w)>t$. This includes $t=0$, so distinct vertices still give incomparable supports. Integer thresholds give all intermediate real scales. Taking $(\delta_S(v))_S$ itself as a birth vector gives exactly the same coordinate tests for principal upsets in the higher-dimensional parameter space.
+\end{proof}
+
+\section{Rank error distinguishes two geometric restrictions}\label{section:free}
+
+The bound on generators in Theorem~\ref{linear} can be made constant for plane staircases. For free modules in a fixed number of parameters a polynomial algorithm rules out the analogous linear rank gap unless $\mathrm P=\mathrm{NP}$. The exact distance can still be hard for free modules, as in Theorem~\ref{fixed} below.
+
+\subsection{Two corners for one order comparison}
+
+\begin{lemma}\label{ferrers}
+Let a square pattern have maximum in-degree and out-degree at most $\Delta$. It can be realized in the plane by two lists of staircases with $O(1+\Delta^2)$ generators per summand, with precisely the given cross stars at every $1\le t<3$. No cross stars are present below one and every cross star is present at three. All supports can be made pairwise incomparable. The coordinates are integers of polynomial magnitude.
+\end{lemma}
+\begin{proof}
+Use widely separated incomparable anchors on an antidiagonal. At an individual anchor all displayed points are local displacements from it. A test in one direction has the following two possible generators per support, with optional generators omitted as specified below.
+\[
+ \begin{array}{c|cc}
+     &\text{always}&\text{optional}\\ \hline
+ \text{source}&(0,2)&(x,0)\\
+ \text{target}&(0,3)&(y,1)
+ \end{array}
+ \qquad x,y\text{ positive multiples of three}.
+\]
+At $1\le t<3$, the target must have its optional point with $y\le x$ whenever the source has its optional point. This is the only condition. Indeed the shifted source at height zero cannot reach the target point at height three. In reverse, the source point $(0,2)$ covers both possible target points after the shift. At three the test always passes. Below one the two points on the vertical axis enforce failure in the tested direction.
+
+For the forward stars colour the source vertices so that no two sharing a target receive the same colour. The conflict degree is at most $\Delta(\Delta-1)$, so greedy colouring suffices. In a colour class of size $s$ number its vertices $1,\ldots,s$. Use two tests, with optional source coordinates $3i$ and $3(s+1-i)$ at vertex $i$. Omit these points at all other sources. At a target use the corresponding two coordinates of its unique neighbour in the class, or no optional points if there is none. Both tests pass exactly for an allowed source in that class. Repeat with the roles reversed for the reverse stars. At least one class is present in each direction.
+
+To ensure incomparability add two anchors having generators $(0,1),(z,0)$ for every support. Use all $2N$ distinct indices in one order, then the reverse order, as the values of $z$. These tests always pass at one, but allow no distinct pair at zero. The spacing between consecutive anchors in either coordinate can be any integer larger than the largest displacement plus three. Hence no other anchor participates in any test. This proves all the assertions.
+\end{proof}
+
+\begin{corollary}\label{constantrank}
+For any fixed odd $C\ge3$ and $0<\eta<1$ there is a constant bound on the number of generators per summand in the plane version of Theorem~\ref{linear} at $a=1$. Over every field this gives distances one and three, $\db=\fr=C+1$, and fewer than $\eta N$ reciprocal pairs in any matching at cost $C$. In the negative case every pair of comparisons at any delay below three has rank defect $>\gamma N$ on the common terminal space.
+\end{corollary}
+\begin{proof}
+Take the bounded-degree pattern $D=D_0\sm R^{\sm h}$ from Theorem~\ref{linear}. Apply Lemma~\ref{ferrers}. To retain the matching obstruction at the larger radius, add coordinate anchors from Proposition~\ref{real} for the \emph{fixed} factor $R^{\sm h}$, pulling each displacement back by the projection onto that factor. Use spacing greater than the largest displacement plus $C+1$. The new anchors remove no original star. At three the inverse is still available, by tensoring the three-step comparisons on $D_0$ with the one-step auxiliary inverse. Below $C+1$ matching projects to the auxiliary relation. The same endpoint count as in Lemma~\ref{thin} bounds its cardinality. At $C+1$ all pairs pass, and the supports are incomparable.
+\end{proof}
+
+\subsection{Sublinear rank error for free modules}
+
+For two lists of $N$ births in a fixed dimension $d$, use as stars the comparisons $b(w)\le b(v)+t\one$ in both directions. Write $\rho_t$ for the minimum of $\rk(FG-I_Y)$ on these stars. Matrices are interpreted on the common full tail. All lists in the next result are explicit.
+
+\begin{theorem}\label{algorithm}
+Over each fixed finite field there is a deterministic polynomial-time algorithm for rational births and $t>0$ rational that returns supported comparison matrices at delay $t\le t'\le 2t$ with
+\[
+                          \rk(FG-I_Y)+N(t'/t-1)\le \rho_t+o(N).
+\]
+The remainder divided by $N$ tends uniformly to zero as $N\to\infty$ for each fixed dimension. In particular when the exact threshold is feasible, the delay is $(1+o(1))t$ and the rank defect is $o(N)$. For any fixed $\sigma>0$ one can instead guarantee delay at most $(1+\sigma)t$ and defect at most $\rho_t+o(N)$. For integer births and fixed positive integer $t$, the output delay can be $t$ exactly. The same statements apply to bounded half-open boxes when a common point stays in all boxes through a shift of $4t$.
+\end{theorem}
+\begin{proof}
+First suppose the births and the threshold $r\ge1$ are integers, with $r$ fixed. For an integer $L>2r$ partition the integer lattice into cubes of side $L$, using a common shift in each coordinate, chosen independently between coordinates. A right label is bad if some coordinate has residue less than $r$ or at least $L-r$ within its cube. Averaging or enumeration of the $L^d$ offsets gives at most $2drN/L$ bad labels.
+
+For any allowed arc incident to a good right label, the cube index cannot increase in any coordinate in the direction of the arc. This follows at the upper boundary for an outgoing arc and at the lower boundary for an incoming one. Consequently the return error on good right labels is block triangular in a linear extension of cube order. Each diagonal block on these good labels uses intermediate left labels only in the same cube. Dropping all cross-cube entries from an optimal pair leaves these diagonal blocks unchanged. The sum of their ranks is at most $\rho_r$, since a block triangular matrix has rank at least the sum of its diagonal ranks, by choosing nonsingular minors in those blocks. Adding the bad rows and columns costs at most twice their number. Thus the sum of the separate optima within cubes, allowing unequal numbers on the two sides, is at most
+\[
+                            \rho_r+4drN/L.
+\]
+
+For fixed $L$, a cube has at most $L^d$ birth types per side but can have unbounded multiplicities. We describe a uniform procedure to achieve the separate optima with total additional error $o(N)$. Write $z$ for the vector of the two lists of multiplicities in a cube, $s=\|z\|_1$, and $e(z)$ for the minimum right return defect. The copies of one type can be permuted arbitrarily. Direct sums of witnesses are feasible. In changing counts from $z$ to $z'$ one can change a witness at cost at most $\|z-z'\|_1$ in defect. Indeed deletion of a left slot removes a term of rank at most one. Deletion of a right slot restricts the defect to a principal submatrix. Inserting zero slots costs at most one per slot. These assertions hold for rectangular matrices.
+
+Set $B=\max(1,\lfloor(\log_2(2N))^{1/3}\rfloor)$. Enumerate all local vectors of positive total size at most $B$ and solve them exactly by exhaustive matrix search. Solve a cube of size at most $B$ from this table. In a larger cube try every vector $z'$ of positive size $s'\le\sqrt B$, taking $\lfloor s/s'\rfloor$ copies of its optimal witness and adjusting the counts as above. Keep the best resulting defect. To see uniform convergence, the points
+\[
+                      (z/s,e(z)/s),\qquad s>0,
+\]
+lie in a bounded subset of a fixed finite-dimensional space. For each $\epsilon>0$ finitely many such points form an $\epsilon$-net in the sum norm, with representatives of bounded size. Once $\sqrt B$ exceeds that bound, some tried vector has normalized count and defect errors at most $\epsilon$. For $s>B$ the adjusted witness then costs at most $e(z)+2\epsilon s+\sqrt B$. The last term is at most $s/\sqrt B$. The sum of all $s$ is $2N$. No effective estimate for when a particular net has been reached is needed by the procedure.
+
+For rational input, try all integers $1\le r\le B$. In trial $r$ floor the coordinates in units of $t/r$ and use integer threshold $r$. Every original star is retained and every resulting star has cost at most $(1+1/r)t$. For each $r$ try all $2r<L\le 4B$, using the preceding algorithm. Return the pair minimizing its computed rank error plus $N/r$. The optimum of the rounded problem is at most $\rho_t$. For any fixed $r,L$ the excess of the objective over $\rho_t$, divided by $N$, is at most $1/r+4dr/L+o(1)$. One can take these first two terms arbitrarily small in order. This proves the stated combined bound. For the separate guarantee fix $r\ge 1/\sigma$ and minimize the rank defect over the side lengths alone. For the integral version simply use the given $r=t$ and no rounding. In all cases one may always try at least $2r+1$ as an upper limit for the side lengths when $N$ is small.
+
+This search is polynomial. There are at most $B(2L^d)^B$ vectors to consider per table, each requiring at most $|k|^{2B^2}$ matrix choices. Both bounds are polynomial in $N$ when $d,k$ are fixed and $L=O(B+1)$, and the remaining choices are polynomial too. Only occupied cubes need to be stored. The box version uses the lower and upper endpoints as a birth vector of doubled dimension. Under the common-point hypothesis every comparison through delay $2t$ is governed by these tests, by the same argument as at the end of Theorem~\ref{fixed}.
+\end{proof}
+
+\begin{corollary}
+Unless $\mathrm P=\mathrm{NP}$, one cannot obtain the conclusion of Corollary~\ref{constantrank} for free modules in fixed dimension over a fixed finite field, even dropping the matching requirement. The same exclusion holds for the common-overlap boxes of Theorem~\ref{algorithm}.
+\end{corollary}
+\begin{proof}
+Use the algorithm at $t=1$ and compare the normalized defect with a fixed rational in $(0,\gamma)$. On positive inputs the defect tends uniformly to zero. On negative inputs every permitted output delay is below three and the normalized defect exceeds $\gamma$. The finitely many exceptional orders can be handled by exhaustive search over the fixed field. This argument asserts existence of a polynomial decision procedure on the promise and needs no computable bound on the exceptional orders.
+\end{proof}
+
+\section{Unspecified common multiplicity}\label{section:stable}
+
+For a pair $M,N'$ write
+\[
+        \di^*(M,N')=\inf_{d\ge1}\di(M^{\oplus d},(N')^{\oplus d}).
+\]
+This permits arbitrary mixing of copies. No other common summand is adjoined. For finite staircases there are finitely many possible scalar support thresholds, independent of $d$, so a finite infimum is attained. One might try to use this version as a tractable test before applying a product reduction. The following result obstructs that approach.
+
+\begin{theorem}\label{undecidable}
+Over each fixed field, deciding whether $\lambda_k^*(D)=1$ is undecidable, even with $\lambda_k(D)=3$ and the explicit permutations of Example~\ref{example:orders}. The two possibilities $\lambda_k^*(D)=1,3$ are independent of the field in the reduction. The same holds for $\di^*$ on the corresponding finite staircase pairs, whose ordinary distance is always three. For every fixed odd $a$, existence of some common positive multiplicity solving $\wi D a$ is undecidable as well.
+\end{theorem}
+\begin{proof}
+Use Bridson and Wilton \cite[Theorem A and the reformulation on p.~2]{BW}. It is undecidable whether a finite group presentation defines a group with a nontrivial finite quotient. Indeed a proper finite-index subgroup gives such a quotient by the coset action, and the converse is immediate. The cited reformulation also gives that a nontrivial finite-dimensional representation over any field implies a nontrivial finite quotient, by residual finiteness of finitely generated linear groups.
+
+For generators $g_1,\ldots,g_t$, introduce matrix variables $T_i,T_i'$ inverse in both orders. Impose the presentation relators with $T_i'$ used for inverse letters. To exclude the trivial representation impose
+\begin{equation}\label{nontrivial}
+          \sum_{i=1}^t\sum_{j=1}^2
+                       A_{ij}(T_i-I)B_{ij}=I .
+\end{equation}
+This uses two pairs of new variables per generator. Any solution gives a nontrivial representation. Conversely if a finite quotient of order $d>1$ exists, use its regular permutation representation over $k$. Some generator has order $e\ge2$ in the quotient. Its permutation has $d/e$ cycles, so $T_i-I$ has rank $d-d/e\ge d/2$ in every characteristic, by the dimension of the constant vectors on the cycles. Any matrix of rank at least $d/2$ can be multiplied on its two sides to yield either of two complementary coordinate projections with ranks $\lfloor d/2\rfloor,\lceil d/2\rceil$. This follows by reducing to a matrix with an identity block and zeros elsewhere. Their sum proves \eqref{nontrivial} with the other terms zero.
+
+Also impose four matrix units $E_{ij}$, $1\le i,j\le2$, with
+\[
+               E_{ij}E_{st}=\mathbf1_{j=s}E_{it},
+                     \qquad E_{11}+E_{22}=I.
+\]
+They force even dimension since the diagonal images are complementary and isomorphic by the off-diagonal maps. An existing representation satisfying \eqref{nontrivial} can be doubled, taking direct sums of all previous witnesses and the usual matrix units on the two copies. There are no further equations involving these units.
+
+Write all conditions as \eqref{gates} with auxiliary variables, using addition to express differences. Apply Lemma~\ref{incidence} without column masks at scalar order. Its common $d$-fold repetition is exactly that construction at matrix order $d$. At error zero the equivalence is exact. Scalar solvability is impossible by the parity test, and the permutations give radius three. The same radius is available at every multiplicity. Proposition~\ref{real} with $C=3$ gives the distance statement, since repeated indicators allow precisely the repeated pattern. For general $a$, use the directed subdivision before taking any repetitions. Lemma~\ref{subdivide}(ii) in each block recovers the original inverse, and the forward construction pairs the extra labels. This last assertion concerns the threshold $a$ only.
+\end{proof}
+
+\begin{corollary}
+Over a fixed finite field there is no computable bound in the pattern order on the least successful common multiplicity, on instances where one exists at unit radius. This holds among instances of ordinary radius three.
+\end{corollary}
+\begin{proof}
+A bound would allow finite enumeration of all pairs of matrices up to that bound, contradicting Theorem~\ref{undecidable}.
+\end{proof}
+
+\begin{example}[A drop at a prescribed multiplicity]\label{unitexample}
+Impose just the matrix-unit equations with indices from $1$ to $b$, $b\ge2$, and $\sum E_{ii}=I$. The same reasoning gives $\di=1$ on exactly the positive multiples of $b$, and $\di=3$ at every other multiplicity. This is why a product inverse can in general be projected only to a block inverse in Proposition~\ref{tensor}.
+\end{example}
+
+\section{A fixed number of generators per staircase}\label{section:grid}
+
+There is another way to use local comparisons. When all tests are exact, we can transport a single matrix basis throughout a square grid. The resulting geometric complexity bound is independent of the number of gates. This part uses neither of the two hardness inputs about games or independent sets.
+
+\begin{theorem}\label{fixed}
+Fix an odd $C\ge3$ and $0<\eta<1$. For some constant $d$ the following holds in each of these three classes.
+\begin{enumerate}[label=(\roman*)]
+\item Plane staircase sums with at most $2d$ generators in each summand.
+\item Finite free modules in $2d$ parameters.
+\item Sums of bounded half-open boxes in $d$ parameters.
+\end{enumerate}
+There is a single polynomial reduction giving ordinary distances one and three for positive and negative inputs of $3$-SAT respectively, over every field. The distances are unchanged at every common multiplicity. The input lists have $N$ summands per side, fewer than $\eta N$ pairs can be matched at cost $C$, and $\db=C+1$. All coordinates are rational with a fixed denominator and polynomially bounded magnitude. Also, on other inputs in these same classes with ordinary distance three, distinguishing $\di^*=1$ from $\di^*=3$ is undecidable over each fixed field. The matching conclusions hold in this reduction as well.
+\end{theorem}
+
+The integer $d$ depends on $C,\eta$. We do not optimize it. In particular there is no claim about three-parameter boxes here. The six-coordinate exact threshold result in \cite[Section 6]{Gapped} has a smaller dimension with a threshold ratio tending to one.
+
+\begin{proof}
+Use the constant auxiliary factor $R^{\sm h}$ of order $m$ with $K\theta^h<\eta$. Start with any nonempty finite list of matrix equations \eqref{gates} involving at least one variable, and make one grid column per variable and one row per equation. At each grid cell use the local triple and incidence labels from Lemma~\ref{incidence}, with four local variables. One represents the column variable and the other three carry the operands of the row equation, padding unused places. Compare the column variable vertically and the three other variables horizontally by the joint comparisons of Lemma~\ref{comparison}. In the column naming each operand, impose its local equality with the column variable. Enforce the gate in the first cell of its row. There are no bit tests.
+
+Orient horizontal edges to the right and vertical edges upward. At a link $v\to w$ the normalization in Lemma~\ref{comparison} gives a line on the two third coordinates with entries $(I,-T_{vw}^{-1})$. At each elementary square add a point supported on the four third coordinates, with pivot at the lower left, incident to these four lines. After normalization its blocks $A_v$ satisfy
+\[
+                         A_w=A_v T_{vw}
+\]
+on every forward edge of the square. Starting from the identity at the pivot shows that the two ordered products from lower left to upper right are equal. Consequently the product $P_v$ along a rightward and upward path from the grid origin to $v$ is independent of the path. Any two such paths are related by exchanges of consecutive unlike steps. This also handles a grid with one row or one column. Since $P_w=P_vT_{vw}$ and $XT_{vw}=T_{vw}X'$, the matrices $P_vXP_v^{-1}$ agree wherever a comparison is required. They give one global solution in the same block size. Conversely a global solution repeats on all the cells with identity comparisons, and all four blocks of each square point equal to the identity.
+
+Use the sparse completion of Section~\ref{section:completion} including triplication, with one modification for geometry. Replace its extra cyclic connections in $E$ by arcs from inner to auxiliary labels of the same or adjacent cells. The reverse identity on these labels supplies connectivity. The formula \eqref{inverse}, the error-zero reverse implication and the six permutations still apply. Assign each ordinary label and its private partner to the cell of its test, selecting the origin of a link and the lower left corner for a square. Assign each inner label and its paired auxiliary label to their own cell. Every point or line uses coordinates in cells at sup distance at most one from its assigned cell. Thus the possible products $AB'$ and $B'A$ only connect labels at sup distance at most two. The same bound holds for every arc. Both the number of labels per cell and the degree are bounded by absolute constants before tensoring. There are equally many labels of each side at each cell.
+
+Call this pattern before the tensor product $D_0$. Its $t$-fold repetition is exactly solvable at one if and only if the initial equations admit a solution of order $t$. This follows from the preceding transport argument since all labels are repeated uniformly, and no bit masks were used. In $D=D_0\sm R^{\sm h}$, keep the original cell locations. A solution on $t$ copies of $D$ gives a solution of order $tm$ to the equations by grouping coordinates. Conversely, if the equations admit a solution of order $t$, tensor the resulting witness with the given auxiliary inverse. The six maps are always available and Lemma~\ref{thin} applies.
+
+For hardness use the commuting idempotent formula of Proposition~\ref{rankSAT} before the bit tests. A satisfying Boolean assignment works at every size. Any matrix solution yields a Boolean one by the common eigenspace argument. For undecidability use the presentation equations of Theorem~\ref{undecidable}, replacing the two by two system of matrix units by one of order $m+1$. Every possible representation now has dimension divisible by $m+1$, so order $m$ is impossible. Any finite quotient witness can be repeated $m+1$ times. This preserves the equivalence for some positive multiplicity, and forces the ordinary radius of $D$ to be exactly three.
+
+It remains to encode the patterns. Write $z(v)\in\Z^2$ for the cell location and $R_0=2$ for the spatial bound on any arc. Assign distinct tags within each cell, from a fixed alphabet. Choose an integer $L_0>2(C+1)R_0$. Group all vertices by their tag and the two residues of their cell modulo $L_0$. For each nonempty group $S$ use $\delta_S$ from Proposition~\ref{logstairs}. Give $v$ the vector
+\[
+            b(v)=\big(z(v)/R_0,\ -z(v)/R_0,\ (\delta_S(v))_S\big).
+\]
+Its length is bounded by a constant. Pad with zeros to an even common length $2d$ and translate all vectors together to have nonnegative entries. For every $0\le t<C+1$,
+\[
+                   b(w)\le b(v)+t\one
+                 \quad\Longleftrightarrow\quad
+                   \dist_D(v,w)\le t .
+\]
+Indeed each arc satisfies the coordinate bounds with delay one. Conversely the spatial coordinates force $\|z(v)-z(w)\|_\infty\le R_0 t$. In the group of $v$, each other vertex is then at spatial distance greater than $R_0 t$ from $w$ and cannot reach it in time $t$. Since $\delta_S(v)=0$ in this group, the asserted test forces a walk from $v$ itself.
+
+Use these vectors directly as births of principal upsets for the free modules. For plane staircases use their $2d$ coordinates at $2d$ distinct anchors as in Proposition~\ref{real}, taking the spacing greater than the largest coordinate plus $C+1$. This makes the same coordinate comparison necessary and sufficient through $C+1$. At $C+1$ arbitrary pairs within each cell pass in both directions, and the two label counts there agree. Below $C+1$ the graph description gives the required inverse and matching thresholds including the multiplicities.
+
+For boxes write $b=(l,u)$ in equal halves and take $[l,T\one+u)$ with $T>B+2(C+1)+2$ for a common upper bound $B$ on all coordinates. At each delay $t\le C+1$ all boxes contain $(B+1)\one$ through its $2t$ shift. A map to a shifted box has a single scalar on the overlap and is zero elsewhere. A nonzero scalar requires the source minimum in the shifted target and each target upper endpoint after shifting at most the corresponding source endpoint. Naturality from the minimum and to a point just beyond a source face proves necessity. Under these inequalities the scalar map on the overlap extended by zero is natural. Thus the tests are exactly $l'\le l+t\one$ and $u'\le u+t\one$. The common interior point detects all return scalars, so the ordinary inverse-matrix test still holds. No box can be left unmatched at these delays, since the double-shift structure map there is nonzero. This proves the three assertions.
+\end{proof}
+
+\begin{remark}[An explicit bound without a matching promise]
+For the following two corollaries the extra matching obstruction is unnecessary. Use $C=3$ and omit the auxiliary tensor factor. In a cell the four variables and the unit variable use twenty labels. The initial frame uses five. Local equalities use no new labels, and a single gate needs at most three new labels. Charge each outgoing vertical and horizontal link to its origin, using at most five and seven labels respectively. One square point is charged to a lower left cell. Thus at most $45$ ordinary labels per cell suffice before triplication. Counting the triples and the three inner labels gives at most $2(3\cdot45+3)=276$ tags on both sides together. Taking $L_0=17$ gives at most $4+276\cdot17^2<80000$ coordinates. In particular $80000$ generators per plane summand, $80000$ free parameters or $40000$ box parameters suffice as respective upper bounds. These numbers are for existence only.
+\end{remark}
+
+\begin{corollary}[All possible successful multiplicities]\label{semigroups}
+At any fixed delay the set of positive common multiplicities admitting interleavings is closed under addition. Conversely, every such subset of the positive integers, including the empty set, occurs at delay one in each of the three classes of Theorem~\ref{fixed}, with an absolute dimension or generator bound. All other multiplicities have distance three. One construction works over every field.
+\end{corollary}
+\begin{proof}
+Take direct sums of witnesses for closure. For the converse use the grid of Theorem~\ref{fixed} without the auxiliary factor, taking $C=3$. In this case solvability of the equations at matrix order $t$ is exactly interleavability of $t$ copies at one, with the same comparisons up to but excluding three. The empty set uses $0=I$. A nonempty additive set has finitely many generators. Take its least member $b$ and a least member in each represented residue modulo $b$. Subtraction of the residue representative leaves a nonnegative multiple of $b$.
+
+For generators $b_1,\ldots,b_j$, use a system of matrix units of each size $b_i$ as in Example~\ref{unitexample}. Require products between systems to vanish in both orders and require only the \emph{total} sum of the diagonal units over all systems to equal the identity. Their diagonal images form a direct sum. Within one system the images have equal dimension by the off-diagonal maps, possibly zero. Thus the dimension is $\sum b_i t_i$ with $t_i\ge0$ integral. Conversely use the usual units on $t_i$ copies of the corresponding space. This realizes exactly the desired set.
+\end{proof}
+
+\begin{corollary}[Real coefficients]\label{realhard}
+The unit interleaving threshold is complete for the existential theory of the reals in fixed dimensions for free modules and for common-overlap boxes, and with a constant bound on generators per plane staircase. The hardness holds with the promise of distance one or three.
+\end{corollary}
+\begin{proof}
+Use the exact grid construction without the tensor factor. At scalar order its equations include arbitrary integer polynomial equations via arithmetic circuits. To reduce a real existential formula, put its Boolean part into negation normal form. Comparisons of $P$ with zero, after sign changes, are represented by vanishing of one of $P$, $Pz-1$, $P-z^2$, $Pz^2-1$ for equality, disequality, nonnegativity and strict positivity respectively, using fresh witnesses. Combine conjunctions by sums of squares and disjunctions by products, retaining the circuit. Negative signs are expressed by addition to zero and binary constants by doubling. This uses polynomially many gates. Membership follows from the support tests and quadratic inverse equations. For the box promise a common interior grade through the double shift suffices. The unrestricted scalar matrix complexity precedes this construction, see Shitov~\cite[Theorem 7]{Shitov}. The grid enforces the geometric restrictions.
+\end{proof}
+
+\section{What remains}
+
+For a larger gap one would need, for every fixed odd $C$, a positive case solvable at one and a negative case without an ordinary inverse at $C$. Theorem~\ref{main} permits arbitrary $C$ in its matching bound, while its ordinary negative threshold is three times the positive one. Neither a large rank defect at earlier stages nor the absence of a large exact principal return precludes the six maps. A construction using separate support-preserving functors must avoid the hypothesis \eqref{word} on its negative input or use a transformation outside Theorem~\ref{functor}. The obstructions here impose no general upper approximation guarantee for staircases.
+
+The accompanying finite checks exercise the incidence arithmetic, subdivision, tensor and matching arguments on small instances. They do not check the asymptotic reduction or prove the undecidability input. Neither the new bridge nor the rank estimates have been formally verified.
+
+\begin{thebibliography}{9}\small
+\bibitem{BBK} H.~B.~Bjerkevik, M.~B.~Botnan and M.~Kerber,
+\href{https://arxiv.org/pdf/1811.09165v2}{Computing the interleaving distance is NP-hard},
+arXiv:1811.09165v2, Theorems 6 and 8, Lemmas 9--12, pp.~14 and 24.
+\bibitem{Ren} J.~Ren,
+\href{https://github.com/Jiaxuanren030125/no-uniform-weakening-lean/blob/1e698aad2cc4253c87d641ed9b58f96c757203c2/manuscript/Ren_Lean_revision.pdf}{No uniform weakening for constrained invertibility},
+revised manuscript with a Lean 4 formalization, Theorem 1 and Proposition 2, pp.~2--8. See also \href{https://doi.org/10.5281/zenodo.24545866}{the archived record}.
+\bibitem{OAI} OpenAI,
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Hardness-of-finding-large-independent-sets-in-three-colorable-graphs-September-24-2026/Hardness-of-finding-large-independent-sets-in-three-colorable-graphs-September-24-2026.pdf}{Hardness of finding large independent sets in three-colorable graphs},
+OpenAI Math Release preprint, 24 September 2026, Theorem 1.1, p.~1. The \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/106.md}{formalization scope} and \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Combinatorics/IndependentSets/Main.lean}{main declaration} refer to the same revision.
+\bibitem{Arith} Persistent tensor geometry, first round,
+\emph{Integral witnesses and the space of interleavings}, Section 3, internal draft. The scalar incidence construction and block completion are used with the changes in Lemma~\ref{incidence}.
+\bibitem{Game} OpenAI,
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Perfect-completeness-for-2-to-1-games-September-23-2026/paper.pdf}{Perfect completeness for 2-to-1 games},
+OpenAI Math Release preprint, 23 September 2026, Theorem 1.1, p.~1. See the \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/105.md}{formalization scope} and the \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Computability/PerfectCompleteness/Theorem11.lean}{main declaration}.
+\bibitem{Exp} S.~Hoory, N.~Linial and A.~Wigderson,
+\href{https://www.ias.edu/sites/default/files/math/csdm/05-06/shoory_expander_graphs_and_their_applications.pdf\#page=69}{Expander graphs and their applications}, Chapter 8 of the linked draft, Theorem 8.2.
+\bibitem{Gapped} Persistent tensor geometry, third round,
+\emph{Distillation fidelity as a bifiltration of quantum states}, Section 6, internal draft. We use the common-overlap box conversion there.
+\bibitem{BW} M.~R.~Bridson and H.~Wilton,
+\href{https://arxiv.org/pdf/1401.2273v3}{The triviality problem for profinite completions},
+\emph{Inventiones Mathematicae} 202 (2015), 839--874. Theorem A and its reformulation on p.~2 of the preprint.
+\bibitem{Shitov} Y.~Shitov,
+\href{https://doi.org/10.13140/RG.2.2.19471.96162}{Detecting the zero-nonzero patterns of a matrix and its inverse with GPT-5.6 Sol}, August 2026 preprint, Theorem 7.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,979 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Sparse fillings and torsion in random filtrations}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad RANDOM COMPLEXES \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Sparse fillings and torsion in random filtrations\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+\newcommand{\Fill}{\operatorname{Fill}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Tor}{\operatorname{Tor}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\gr}{\operatorname{girth}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\Bad}{\operatorname{Bad}}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\QQ}{\mathbb Q}
+
+\begin{abstract}
+How many simplices are needed to fill one boundary, and how many vertices are needed to see torsion? For each fixed $d\ge2$ we obtain worst-case distortion $\Theta_d(n^d)$ for approximation of binary $d$-volumes by nonnegative combinations of binary hypercuts. A single filtration attains optimal binary $2$-girth up to absolute factors at every face count from $n^2$ to $c n^{5/2}$. For flag complexes the minimum essential edge density permitting $2$-torsion is $30/11$. For every odd prime the infimum is $3$ and is never attained. Two normalized Betti rows follow the same Poisson process through the first small $2$-torsion witnesses. We also locate a threshold depending on the vertex budget for odd torsion. The unrestricted random lower bounds remain open here. Finally we exhibit whole diagrams of abelian groups as natural summands on intervals of the random flag process. For simultaneous rank loss under adversarial deletions, we locate the transition by a relative entropy equation and prove matching bounds on its width using graph and hypergraph influence estimates.
+\end{abstract}
+
+\section{Questions and results}
+A simplicial boundary matrix gives two ways of asking whether an observation is redundant. Over a field, one can ask how few columns suffice to span a specified column. Over the integers one can ask whether a collection spans a saturated sublattice. Both questions concern the \emph{same} labelled columns as a filtration changes. In the results below we sample either top faces independently or edges independently and take the flag complex. These models have quite different dependencies.
+
+Write $[n]=\{1,\ldots,n\}$. For a finite set $S$, $\bin Sr$ denotes its family of $r$-subsets. A statement holds with high probability if its probability tends to one as $n\to\infty$. Constants in asymptotic estimates are independent of $n$. Logarithms are natural unless a base is displayed. We use $x\ll y$ for $x/y\to0$.
+
+\paragraph{Fillings.}
+With complete $(d-1)$-skeleton, let $w_X(\sigma)$ be the least number of $d$-faces of $X$ filling the boundary of a potential $d$-face $\sigma$ over $\F_2$. The value is infinite when no filling exists. We write $\gr_d(X)$ for the minimum number of $d$-faces supporting a nonzero binary $d$-cycle, with the same empty-minimum convention. All complexes in these two definitions are at most $d$-dimensional. A binary $d$-volume and the approximation class $\ell_1$ are defined precisely in Section~\ref{sec:volume}.
+
+\begin{theorem}\label{th:headline}
+For every fixed $d\ge2$ the following statements hold.
+\begin{enumerate}[label={\rm(\alph*)}]
+\item On $n$ vertices the worst optimal $\ell_1$ distortion of a positive binary $d$-volume has order $n^d$. The lower bound holds for $w_X$ with $O_d(n^d)$ unit faces, $\gr_d(X)=\Omega_d(n^d)$ and $H_{d-1}(X,\F_2)=0$. It also holds against all Euclidean simplex volumes, in every ambient dimension.
+\item For $d=2$ there is one nested sequence $X_m$ of complexes with precisely $m$ triangles such that
+\[
+            \gr_2(X_m)\asymp n^6/m^2
+       \qquad(n^2\le m\le c n^{5/2})
+\]
+for an absolute $c>0$. This order is optimal even if the complex can be chosen separately for each $m$.
+\end{enumerate}
+\end{theorem}
+
+Part (a) addresses the gap between the upper and lower bounds of Newman and Rabinovich~\cite[Theorems 8 and 10]{NR} for their binary theory. Their Poincar\'e inequality is the comparison used here. We combine two other inputs, a first-moment estimate for minimal cores and expansion of unions of determinantal hypertrees. We also give a two-sample consequence of the expectation-threshold comparison~\cite{OAround}. Part (b) treats the extremal question in~\cite[Introduction and Theorems 3.1 and 4.1]{DGK}, removing the exponent loss in that lower bound. In the random triangle process the typical filling area and the optimum distortion both have order $p^{-2}$ throughout $C\log n/n\le p\le c/\sqrt n$.
+
+\paragraph{Torsion.}
+Give the edges independent uniform birth times in $[0,1]$, write $G_p$ for the graph by time $p$, and put $X_p=\Cl(G_p)$, the complex of all cliques. Use $X_p[S]$ for the subcomplex induced by $S$. For prime $\ell$, let $T_\ell(k,p)$ mean that some $S\subseteq[n]$ of size at most $k$ has an element of order $\ell$ in some integral homology group of $X_p[S]$. Let $T_{\rm odd}$ be the union over odd primes. Writing $e(J),v(J)$ for the edge and vertex counts, the essential density of a graph $G$ is
+\[
+                   \rho(G)=\max_{J\subseteq G,\ v(J)>0}e(J)/v(J).
+\]
+Booms-Peot, Erman and Yang~\cite[Questions 5.3 and 7.3]{BEY} ask about the $2$-torsion density and the random appearance of torsion in induced subcomplexes. Their Theorem 1.3 handles each fixed integer in $n^{-1/6}\ll p\le1-\varepsilon$ and Proposition 6.1 handles $2$ at $n^{-11/30}\ll p\le1-\varepsilon$.
+
+\begin{theorem}\label{th:flag}
+The minimum of $\rho(G)$ for $2$-torsion in $\Cl(G)$ is $30/11$. For torsion at any specified odd prime the infimum is $3$, unattained. The following assertions concern the random process.
+\begin{enumerate}[label={\rm(\alph*)}]
+\item For $11\le k=o(n^{11/20})$ and $a\ge0$ fixed,
+\[
+       \Pp\!\left(T_2(k,a n^{-11/30})\right)
+           \longrightarrow 1-\exp\!\left(-\frac9{40}a^{30}\right).
+\]
+The limit is unchanged if one asks about occurrence at any time up to the indicated time. For either probability the absolute error is $O_L(n^{-1/10})$ uniformly on $0\le a\le L$ for fixed $L$.
+\item For $13\le k\le n^{1/3}$ put $q_k=n^{-k/(3k+1)}$. If $p\ll q_k$, with high probability $T_{\rm odd}(k,s)$ fails for all $s\le p$. If $q_k\ll p\le1-\varepsilon$ with $\varepsilon>0$ fixed, then $T_3(k,p)$ holds with high probability. When $k\to\infty$, sufficiently small and large absolute constant multiples of $q_k$ suffice for the respective conclusions.
+\item For each fixed prime $\ell$ and $\varepsilon>0$, with high probability $\ell$-torsion occurs on $O_\ell(\log n)$ vertices at every $p$ with $C n^{-1/3}\le p\le1-\varepsilon$ for a sufficiently large absolute $C$. In a sparse interval a single induced graph supplies exponentially many orders of torsion, with split persistence under the addition of almost all remaining vertices.
+\end{enumerate}
+\end{theorem}
+
+A separate dense model is in Theorem~\ref{th:robust}. There every $k$-set must lose a given fraction of its initial homology under every permitted choice of deletions and over every field. Its transition width is of order $(\log n)^{-r/(r-1)}$ for fixed face size $r$, with $k$ of order $(\log n)^{1/(r-1)}$.
+
+The support limits in (a) and (b) are substantive. The theorem on absence of odd torsion in~\cite[Theorem 8.1]{CFH} concerns fundamental groups. A torsion-free group can have torsion in its abelianization. For instance $\Z^2\rtimes_A\Z$ with $A=\bigl(\begin{smallmatrix}0&-1\\1&2-\ell\end{smallmatrix}\bigr)$ is torsion-free by projection to $\Z$ and its abelianization contains $\Z/\ell$ by the Smith form of $A-I$. That fundamental group theorem alone does not justify the inference following Question 7.3 of~\cite{BEY}. We prove lower bounds directly for homology.
+
+\section{Binary volumes and sparse spanning complexes}\label{sec:volume}
+
+Put $E_d=\bin{[n]}{d+1}$ and let $B$ have columns $\partial\sigma$ for $\sigma\in E_d$, in the basis of $d$-element subsets over $\F_2$. A \emph{circuit} is a minimal nonempty column dependency. A \emph{hypercut} is a minimal nonempty support of a vector in the row space of $B$. The binary volume convention of~\cite[\S3]{NR} requires $w\ge0$ on $E_d$, extended by zero on lower faces, with
+\[
+             w(\sigma)\le\sum_{\tau\in Z\setminus\{\sigma\}}w(\tau)
+                 \quad (\sigma\in Z,\ \one_Z\in\ker B).
+\]
+We compare positive volumes by
+$\dist(w,z)=\max_\sigma(w(\sigma)/z(\sigma))\max_\sigma(z(\sigma)/w(\sigma))$, taking infinite distortion for a zero of $z$. The $\ell_1$ cone consists of nonnegative sums of hypercut indicators. It contains indicators of all binary coboundaries by successive removal of minimal supports. This convention matters. We do not change the defining matroid to one over $\R$.
+
+When the columns indexed by $X$ span all columns of $B$, $w_X$ is a volume by summing fillings over $\F_2$. Spanning is equivalent to $H_{d-1}(X,\F_2)=0$ by exactness on the full simplex. The rank $r$ of $B$ is $\bin{n-1}d$, as columns through a fixed vertex give a basis by coning. Every finite $w_X(\sigma)$ is at most $r$.
+
+\begin{lemma}[Volume comparisons]\label{lem:volume}
+Every positive binary $d$-volume admits $\ell_1$ distortion at most $r$. Suppose a spanning complex $X$ satisfies
+\begin{equation}\label{eq:cuts}
+       \frac{|C\cap X|}{|X|}\ \ge\ b\,\frac{|C|}{|E_d|}
+            \qquad\text{for every hypercut }C ,
+\end{equation}
+where $X$ inside a count denotes its top faces. Then every $\ell_1$ approximation to $w_X$ has distortion at least $b\,|E_d|^{-1}\sum_\sigma w_X(\sigma)$.
+\end{lemma}
+\begin{proof}
+For the first bound take a basis of minimum total weight. The cost of the unique representation in this basis is a nonnegative sum of indicators of the fundamental hypercuts, weighted by the basis costs. It dominates $w$ by the cycle inequality. Each basis term used has weight at most $w(\sigma)$ by basis exchange. For the second bound scale the approximation $z$ to dominate $w_X$. By linearity in \eqref{eq:cuts} the average of $z$ on $X$ is at least $b$ times its overall average. Since $w_X=1$ on $X$, the claimed lower bound follows. These are the arguments of~\cite[Theorems 7--10]{NR}.
+\end{proof}
+
+Euclidean $d$-volumes belong to this cone~\cite[Theorem 9]{NR}. Indeed, project by a standard Gaussian matrix to $\R^d$. The expected projected volume of each simplex is a common positive factor times its volume, by orthogonal invariance. For generic configurations, a generic point in $\R^d$ lies in an even number of the projected facets of every abstract $(d+1)$-simplex, as the inverse image in the simplex is empty or a line segment. Its containment vector is thus a cocycle on the full simplex, hence a coboundary. Integrate over points and take expectation. The cone is finitely generated and closed, so perturbation handles degeneracies.
+
+\begin{lemma}[Small circuits and short fillings]\label{lem:spread}
+Fix $d\ge2$ and $L>0$. Suppose a random $X\subset E_d$ satisfies
+\[
+              \Pp(A\subseteq X)\le (L/n)^{|A|}\qquad(A\subseteq E_d).
+\]
+For some $\gamma=\gamma(d,L)>0$, with high probability every circuit in $X$ of size at most $\gamma n^d$ is the boundary of a $(d+1)$-simplex. These small circuits are pairwise disjoint as sets of $d$-faces. Except for $o(|E_d|)$ potential faces, $w_X(\sigma)\ge\gamma n^d/2$, allowing infinity.
+\end{lemma}
+\begin{proof}
+A core is a nonempty set of top faces in which each incident ridge belongs to at least two faces. A minimal core has no proper subfamily which is a core. We use the \emph{first moments} in the proof of~\cite[Theorem 4.1, pp.\ 15--16 of the preprint]{ALLM}. Writing $N_m$ for the number of labelled minimal cores on $[n]$ with $m$ faces other than simplex boundaries, their two estimates, split at $(d^3\log n)^d$, give
+\begin{equation}\label{eq:allm}
+                \sum_{m\le\gamma n^d}N_m(2L/n)^m=o(1).
+\end{equation}
+Here their fixed parameter is $2L$, and $\gamma$ may depend on it. A core has at least $d+2$ facets by examining the neighbours of one facet. At equality these neighbours must all use the same additional vertex to cover the other ridges, giving a simplex boundary. Thus the small nontrivial terms start at $d+3$, as in that proof.
+
+Write $z=L/n$. By \eqref{eq:allm} there is with high probability no small nonsimplex minimal core inside $X$. Every circuit contains some minimal core. If that core is a simplex boundary it is itself a circuit, so equality follows. Two different simplex boundaries sharing a facet have union size $2d+3$ on $d+3$ vertices, giving expected count $O_d(n^{d+3}z^{2d+3})=o(1)$ for fixed $L$.
+
+For a missing $\sigma$ a minimum filling together with $\sigma$ is a circuit. In the small case, on the preceding event, any minimal core inside this circuit must include $\sigma$. In counting such completions distinguish one facet and omit it from the required sample. The expected number of marked nonsimplex cores is at most
+\[
+ \sum_{m\le\gamma n^d}m N_m z^{m-1}
+       \le z^{-1}\sum_{m\le\gamma n^d}N_m(2z)^m=o(n).
+\]
+The simplex boundaries give $O_d(n^{d+2} z^{d+1})=O(n)$ marked completions. Also $\E|X|=O(n^d)$. Markov's inequality proves the claim. We used containment probabilities only. In particular the first-moment input is stronger than a statement just about the probability of seeing a core in an independent sample.
+\end{proof}
+
+\begin{theorem}[Sparse expanding supports]\label{th:exp}
+For fixed $d\ge2$ there are constants $b,\gamma,L>0$ and random sets $K\subseteq E_d$ with $\Pp(A\subseteq K)\le (L/n)^{|A|}$ for all $A$. With high probability $K$ spans, has at most $L n^d$ faces, satisfies \eqref{eq:cuts}, has $\gr_d(K)>\gamma n^d$, and $w_K\ge\gamma n^d/2$ on a fraction tending to one of all potential faces.
+\end{theorem}
+\begin{proof}
+Take the union $X$ of $h$ independent determinantal $d$-hypertrees on $[n]$, with $h$ a sufficiently large constant from M\'esz\'aros~\cite[Theorem 1]{Mesz}. The law of one tree is the determinantal law of the orthogonal projection onto the \emph{real} row space of the oriented boundary matrix. Its diagonal is $(d+1)/n$, each sample has $r$ top faces and covers every ridge~\cite[Lemmas 10, 11 and 14]{Mesz}. Hadamard's inequality and a union bound assigning each required face to a tree give the hypothesis of Lemma~\ref{lem:spread} with $L=h(d+1)$, as in~\cite[Lemma 7]{Mesz}.
+
+By~\cite[Theorem 1 and Corollary 2]{Mesz}, with high probability $X$ spans over $\F_2$ and its weighted binary coboundary expansion in degree $d-1$ is at least a constant $\zeta>0$. To translate the weights, fix a full coboundary $C=\supp(\delta g)$. Every cochain $g'$ obtained by adding a $(d-1)$-coboundary has $|\supp g'|\ge |C|/(n-d)$, since a ridge has $n-d$ cofaces in the full simplex. Each ridge has weight at least $1/((d+1)|X|)$ in $X$. The expansion inequality gives
+\[
+             \frac{|C\cap X|}{|X|}
+    \ \ge\ \frac{\zeta |C|}{(d+1)|X|(n-d)} .
+\]
+This is \eqref{eq:cuts} with a fixed positive constant, since $|X|\le hr$ and $|E_d|=nr/(d+1)$.
+
+On the high probability event of Lemma~\ref{lem:spread} delete one top face from each small simplex boundary and call the result $K$. In all other cases take $K=X$. A deleted face is spanned by the other faces in its boundary, all retained by disjointness. Each coboundary meets that boundary evenly. Thus every lost intersection with a cut can be charged to a distinct retained intersection with that cut. The expansion constant in \eqref{eq:cuts} decreases by at most a factor two. Deletion creates no circuit, never decreases a filling cost, and preserves the required containment bound.
+\end{proof}
+
+Theorem~\ref{th:headline}(a) follows from Lemma~\ref{lem:volume} and Theorem~\ref{th:exp}. For these unit fillings the order is also sharp within the Euclidean class by the regular simplex and $1\le w_K\le r$. This statement compares the areas or volumes of simplex boundaries as in~\cite[Theorem 6.4]{DGK}. We make no claim that a regular simplex controls the distortion on all chains in the broader formulation of~\cite{Dot}.
+
+\subsection{What two samples can contain}
+
+For $\mathcal D\subseteq 2^{E_d}$ let $\mu_p$ be the independent Bernoulli law on $E_d$. For an integer $j\ge1$, let $\Bad_j(\mathcal D)$ consist of sets contained in no union of $j$ members of $\mathcal D$. We allow repetitions. A list $\mathcal L$ of subsets is a cover of $\Bad_j$ if every bad set contains at least one list member. Its cost at $z$ is $\sum_{A\in\mathcal L}z^{|A|}$. The following statement keeps the labels fixed throughout.
+
+\begin{theorem}[Integral certificates for unions]\label{th:unions}
+Take $L$ as in Theorem~\ref{th:exp}, $0<p<1$ and $C_0=25\cdot512^4$. Either of the following two sets of conditions suffices.
+\begin{enumerate}[label={\rm(\roman*)}]
+\item $j=2$, $\mu_p(\mathcal D)>1/2$ and $z=p/(2C_0)\ge L/n$.
+\item $j=2^{75}$, $\mu_p(\mathcal D)\ge1-1/j$ and $z=p\ge L/n$.
+\end{enumerate}
+There is one cover of $\Bad_j(\mathcal D)$ of cost at most $1/2$ at $z$. For every distribution on supports with $\Pp(A\subseteq K)\le(L/n)^{|A|}$, the probability of containing a listed set is at most $L/(2nz)$. In particular, for large $n$ a single union of $j$ members contains a spanning complex satisfying the conclusions of Theorem~\ref{th:exp}, with its own filling costs and with at least half its potential faces having the displayed large cost.
+\end{theorem}
+\begin{proof}
+Case (i) is the integral conclusion of~\cite[Corollary 4.1]{OAround}, also stated in~\cite[Corollary 1.2]{OAdiscrete}. In the nonempty case $\Bad_2$ is proper and increasing since $\mathcal D$ is nonempty. The fractional statement in~\cite[Theorem 3.4]{Park}, based on Li~\cite{Li}, gives weights of cost at most $1/2$ at $p/2$. Cap them at one and use the integral comparison of~\cite[Theorem 1.1]{OAround}. In case (ii) apply~\cite[Theorem 1.1]{OAdiscrete} directly on the finite nonempty ground set $E_d$. The empty family of bad sets needs no cover. No list of cost at most $1/2$ contains $\varnothing$. Hence the probability of a listed subset is at most
+\[
+        \sum_{A\in\mathcal L}(L/n)^{|A|}\le
+        \frac{L}{nz}\sum_{A\in\mathcal L}z^{|A|}\le\frac{L}{2nz}.
+\]
+Apply this to the random $K$ in Theorem~\ref{th:exp} and intersect with its high probability event.
+\end{proof}
+
+For existence of the two sets alone the fractional argument suffices. Li's spread coupling~\cite[Theorem 1.19 in the revised version]{Li} also works directly. Condition $K$ on its desired properties, an event of probability at least $1/2$ for large $n$. Then every nonempty $A$ is contained with probability at most $(2L/n)^{|A|}$. For $p\ge 2L/n$ the coupling covers $K$ by two sets of marginal law $\mu_p$, both in $\mathcal D$ with positive probability when $\mu_p(\mathcal D)>1/2$. The integral list is the additional conclusion from the two OpenAI inputs. The conclusion allows discarding faces of the union. Using every face could create short dependencies.
+
+\begin{example}[Why two and why this scale]\label{ex:one}
+For $p=A/n$ with \emph{any} fixed $A>0$, the class of samples missing all cofaces of some ridge has measure tending to one. Indeed one can choose $\Omega_d(n)$ disjoint ridges, whose sets of possible cofaces are disjoint for $d\ge2$. Each ridge is missed with probability tending to $e^{-A}$. No such sample contains a spanning support. Even the union of any fixed number of independent samples misses some ridge with high probability. Theorem~\ref{th:unions} is existential over members of the class. Also, at $p=o(1/n)$ the class $|X|<r/j$ has measure tending to one by Markov's inequality and no $j$ of its members can jointly span.
+\end{example}
+
+\section{Counting supports by cutting along a tree}\label{sec:maps}
+
+We will use one counting argument for binary cycles and another version for torsion at odd primes. The first is related to the passage from minimal cycles to triangulated surfaces in~\cite[\S\S4.5--5]{DGK}. The order of the map count used below can also be obtained from McDiarmid and Saller, \href{https://arxiv.org/pdf/2106.06775v2\#page=15}{Classes of graphs embeddable in order-dependent surfaces}, Theorem~19 and Lemmas~24--26, by subdivision and marking. We give the encoding in detail since even a power of the number of faces in the exponential base would affect the threshold.
+
+\begin{lemma}[Paired sides]\label{lem:pairs}
+Take a rooted polygon with $2r+b\ge3$ sides. Pair $2r$ of its sides, identifying endpoints by either bijection on each pair, leaving $b$ sides free. Put $E=r+b$ and let $V$ be the number of corners after the identifications. The number of such patterns with this $V$ is at most
+\[
+                          A^E E^{E-V+1}
+\]
+for an absolute constant $A$. In particular $b\le V\le E+1$.
+\end{lemma}
+\begin{proof}
+The quotient of the edges is a connected multigraph with $E$ edges. The quotient polygon is a surface with boundary. Indeed, the corner intervals in a vertex link are joined in pairs at their endpoints, and the connected components of the resulting paths and circles are precisely the corner equivalence classes. Each boundary vertex has two boundary incidences, so there are $b$ of them. Cap the boundary circles with discs. This gives a cellular embedding with one distinguished polygon face, whose initial side and direction are marked. Its facial walk recovers the original pairing, including which way the endpoints match. This also works for a nonorientable surface.
+
+For clarity, encode the embedding by a circular order of the incident half-edges at each vertex and a twist bit on each edge, using an arbitrary local orientation at each vertex. These data describe vertex discs and rectangular strips attached at the prescribed positions. Their boundary walks give the faces, with a choice of start and direction for the distinguished walk. Keep a spanning tree. The tree with its restricted orders can be rooted at a corner and recorded as a plane tree in at most $4^V$ ways, for instance by its depth first traversal. For a single vertex take the empty tree with one slot. There remain $j=E-V+1$ edges. Distribute their $2j$ half-edges in order among at most $2V$ slots around the tree by a weak composition. This costs at most $2^{2j+2V}$ choices. Match these positions in at most $(2j-1)!!\le(2E)^j$ ways, with one choice for $j=0$. The $E$ bits and at most $4E$ choices for the marked walk fit the stated exponential factor. The construction is an overcount, which suffices.
+\end{proof}
+
+\begin{lemma}[Distinct gluing edges]\label{lem:tree}
+Let $F$ be a minimal support of a nonzero simplicial $2$-cycle over a field. Write $f=|F|$. There is a tree on its triangles joining pairs through $f-1$ \emph{distinct} shared edges.
+\end{lemma}
+\begin{proof}
+Restrict the boundary matrix to these columns and multiply each column by its nonzero cycle coefficient. Its rows have sum zero and rank $f-1$. Otherwise two independent dependencies allow cancellation of a coefficient. Select $f-1$ independent rows. Each is a linear combination of differences of coordinate unit vectors indexed by triangles through its edge. Delete one fixed coordinate, an isomorphism on the zero-sum space, and expand the nonzero determinant by multilinearity in the rows. Some selection of differences is independent. Its graph is a forest by the incidence relation around a cycle and hence a tree. The original row choices give distinct edges.
+\end{proof}
+
+\begin{lemma}[Counts without vertex labels]\label{lem:counts}
+An absolute $A$ suffices in both bounds below, counting pure supports up to simplicial isomorphism.
+\begin{enumerate}[label={\rm(\alph*)}]
+\item The number of binary circuits with $f$ triangles and $v$ vertices is at most
+\begin{equation}\label{eq:binary}
+                         A^f f^{f/2+2-v},\qquad v\le f/2+2.
+\end{equation}
+\item Consider supports as in Lemma~\ref{lem:tree} over \emph{any} field, with $v$ vertices, $e$ edges and $u=e-3v+3$. Suppose $u\ge0$ and $0\le b=3f-2e\le u$. Their total number for fixed $v,e$ is at most
+\begin{equation}\label{eq:all}
+                         A^{v+u}v^{u+1}.
+\end{equation}
+A support is counted once regardless of the number of eligible characteristics.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Glue separate triangles only along the selected tree edges. Attaching a triangle at a free side introduces a fresh vertex. The result is a triangulated $(f+2)$-gon with all vertices on its boundary. After rooting the polygon there are at most $4^f$ triangulations by the Catalan count. We now pair some of its sides according to the original edge labels. If $V$ vertices remain, collapse them further onto the $v$ original vertices. This partition can be specified by choosing $v$ representative vertices and assigning the rest to them, in at most $2^V v^{V-v}$ ways. The triangle triples then recover the support since the original complex is simplicial. No extra edge choices are needed, even if several sides end up with the same pair of vertices.
+
+In (a) each edge has even degree in the support. Pair all remaining occurrences within each edge class. Lemma~\ref{lem:pairs} applies with no free sides and $E=f/2+1$. The exponents for the pairs and the subsequent identifications sum to $E-V+1+V-v=f/2+2-v$. Summing the possible $V$ costs an exponential factor at most.
+
+In (b) every edge has degree at least two. Reserve one pair of occurrences for each edge, using exactly the already chosen pair on tree edges. There remain $r=e-f+1=v+(u-b)/3$ pairs to glue on the polygon and exactly $b$ sides free. Thus
+\[
+        E=r+b=v+(u+2b)/3,\qquad j=E-V+1\le r+1 .
+\]
+Here $V\ge b$ by Lemma~\ref{lem:pairs}, $E\le v+u\le v^2$ by simplicity and $f\le 2v+u$. Up to an exponential factor the number for these data is bounded by
+\[
+ \begin{split}
+ E^j v^{V-v}
+ &=v^{E-v+1}(E/v)^j\\
+ &\le v^{1+(u+2b)/3}(1+u/v)^{v+1}v^{(u-b)/3}
+ \le \exp(2u)v^{1+u}.
+ \end{split}
+\]
+The remaining choices of $f,V$ are absorbed in $A^{v+u}$. The encoding has no field-valued entries.
+\end{proof}
+
+\section{A filtration of optimal girth and the filling scale}\label{sec:girth}
+
+Let $N=\bin n3$ and use independent uniform birth times on $[0,1]$ for all triangles on $[n]$. Let $Y_p$ have the complete graph and the triangles born by $p$. It has no higher faces. Write $Z_f$ for the number of binary circuits on $[n]$ with $f$ faces in the complete $2$-skeleton, allowing arbitrary vertex support.
+
+\begin{lemma}\label{lem:mom}
+For an absolute $A$, for $p\in[0,1]$ and $f\ge4$,
+\begin{equation}\label{eq:mom}
+ Z_f p^f\le
+ \begin{cases}
+    n^2(Ap\sqrt n)^f & (f\le n),\\
+    f^2(Ap\sqrt f)^f & (f\ge n).
+ \end{cases}
+\end{equation}
+Consequently there is an absolute $a\in(0,1)$ such that, for $0<p\le a/\sqrt n$,
+\[
+ \sum_{4\le f\le a^2/p^2} f Z_f p^f\le Cn^4p^4+C2^{-n}.
+\]
+\end{lemma}
+\begin{proof}
+Multiply \eqref{eq:binary} by at most $n^v$ placements and sum over $v\le f/2+2$. Bound $(n/f)^v$ by $(n/f)^{f/2+2}$ or by one, respectively, absorbing the number of summands in $A^f$. Choose $Aa\le1/4$ and sum the two geometric bounds including their polynomial factors.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:headline}(b)]
+Simultaneously for every circuit of size $f$ whose last face is born by $a/\sqrt f$, mark its last face. Delete the marked triangles once and keep all others in birth order. Ties have probability zero. A cycle surviving by $p$ contains a surviving circuit, which necessarily has size greater than $a^2/p^2$. Moreover deletion preserves the span of the sampled columns at every time. Each marked column is the sum of earlier columns, so induction applies even when some earlier columns were also marked.
+
+The number of marks up to $p\le a/\sqrt n$ has expectation at most
+\[
+              \sum_{f\ge4} Z_f\min(p,a/\sqrt f)^f
+                     \le C n^4p^4+C2^{-n}
+\]
+by \eqref{eq:mom}. Take dyadic sample times beginning at $1/n$ and stopping at the largest such time at most $a/\sqrt n$. With high probability at each of these times at least $pN/2$ triangles were sampled, by Chernoff's inequality. Also at most $pN/4$ were marked, by Markov's inequality and a union bound, since $\sum_p np^3=O(n^{-1/2})$ on this grid. Hence for every $m$ in the stated range, for $c$ small enough, the first $m$ retained triangles have arrived by a grid point $p\le 8m/N$. This gives the lower bound simultaneously. For the upper bound, take a uniformly random $s$-subset of the vertices with $s=\lceil 2n^3/m\rceil$ when this is at most $n$. Its expected number of triangles is $m\bin s3/\bin n3>\bin s2$ for large $n$ in this range. A dependency of size at most $\bin s2+1$ follows on some such subset. If $s>n$ use the full vertex set. This is the averaging argument of~\cite[Theorem 3.1]{DGK}.
+\end{proof}
+
+Thus if all triangles of a proposed support must be tested by their labelled boundary columns, the largest budget for which \emph{every} subset of that size is independent is exactly $\gr_2-1$. The filtration retains the spans of the original random filtration while achieving the asserted order for this stronger simultaneous requirement.
+
+\begin{corollary}[Exact size of a worst-case weighted spanner]\label{cor:spanner}
+For $t\ge1$, let $M_d(n,t)$ be the maximum cardinality of $X\subseteq E_d$ with $\gr_d(X)>t+1$. For any positive binary $d$-volume $w$, approximate it by the minimum weighted filling cost using a chosen subset of $E_d$ with arbitrary nonnegative face prices. The worst over $w$ of the minimum support size at distortion at most $t$ equals $M_d(n,t)$. In particular, in dimension two it is $\Theta(n^3/\sqrt t)$ for $n\le t\le n^2$.
+\end{corollary}
+\begin{proof}
+Process all potential faces by nondecreasing $w$, retaining a face at its original price if its boundary cannot yet be filled for cost at most $t$ times that price. The resulting costs lie between $w$ and $tw$ by the cycle inequality and the rule. A circuit of size at most $t+1$ among the retained faces would have prevented selection of its last face. This is the greedy direction of the spanner argument in~\cite[\S3.5.2]{NR}.
+
+For the reverse bound choose a maximum $X$ as in the statement. It spans, since an independent extension would create no circuit. Take $w=w_X$. Rescale any competing prices so the resulting filling costs lie between $w$ and $tw$. For each selected face $\tau$ fix a shortest binary representation $a_\tau$ of its boundary by columns of $X$. Its size is $w(\tau)$, at most the price paid for $\tau$. For $\sigma\in X$ take a competing filling of cost at most $t$ and replace each of its faces by the corresponding $a_\tau$. The resulting binary chain in $X$ has size at most $t$ and boundary $\partial\sigma$. It must equal the single face $\sigma$ since their difference would otherwise contain a circuit of size at most $t+1$. Thus the $a_\tau$ span \emph{the entire coordinate space} $\F_2^X$, forcing at least $|X|$ selected faces, even when the competitor may select outside $X$.
+
+For $d=2$, Theorem~\ref{th:headline}(b) and its averaging upper bound give the order by inversion. For clarity take $m=\lfloor c_1 n^3/\sqrt t\rfloor$ with $c_1$ small enough. If $m\ge n^2$ the construction has girth greater than $t+1$. If $m<n^2$ the rank lower bound $\bin{n-1}2$ suffices. The averaging upper bound holds for all $m\ge n^2$.
+\end{proof}
+
+\begin{theorem}[Filling and volume distortion throughout the process]\label{th:process}
+There are positive absolute constants $C,c,c',C'$ such that with high probability, simultaneously for $C\log n/n\le p\le c/\sqrt n$,
+\begin{enumerate}[label={\rm(\alph*)}]
+\item all triangle boundaries have binary filling cost at most $C'p^{-2}$ in $Y_p$,
+\item a common fraction $1-o(1)$ of the triples have filling cost at least $c'p^{-2}$ at every such $p$,
+\item the optimal distortion for $w_{Y_p}$ into $\ell_1$ volumes, and also into Euclidean triangle areas, has order $p^{-2}$.
+\end{enumerate}
+For an individual fixed triple the same two-sided filling estimates hold with high probability throughout the interval.
+\end{theorem}
+\begin{proof}
+It suffices to work at dyadic points and then use monotonicity of the filling cost, enlarging the endpoints of the sampled range by a factor two and choosing the constants accordingly.
+
+For the upper bound fix a triple $\tau$ and condition on its absence. Put $s=\lceil K/p\rceil$ for a large absolute $K$. Consider disjoint blocks of $s-3$ vertices outside $\tau$, adjoining $\tau$ to each block. The triangle sets within these enlarged blocks are independent after the conditioning. Here is the rank estimate for one block. Randomly order all $\bin s3$ columns of its complete boundary matrix. The probability that column $j$ increases the rank is nonincreasing in $j$. This follows by first choosing the column uniformly and then exposing a uniform $(j-1)$-subset of the rest, coupled increasingly in $j$. As the total rank is $\bin{s-1}2$, the probability at position $j$ is at most $\bin{s-1}2/j$. Vertex symmetry gives precisely the same bound given that column $j$ is $\tau$.
+
+At least $p(\bin s3-1)/2$ other triangles are sampled with probability $1-o(1)$, uniformly here. Conditional on their number they are a uniform subset. For $K$ large the rank estimate shows that the probability they span $\partial\tau$ is at least $1/2$. Any successful block gives a filling using at most $\bin{s-1}2$ faces. There are $\Omega(np/K)$ blocks. Thus the failure probability is exponentially small in $np/K$ and a union bound applies over the triples and grid times.
+
+For the lower estimate a missing triple of filling cost at most $a^2/(2p^2)$ belongs to a circuit of size at most $a^2/p^2$ whose other triangles are present. By symmetry and Lemma~\ref{lem:mom} the probability for a fixed triple, including also its possible presence, is at most
+\[
+          p+\frac{C n^4p^4+C2^{-n}}{pN}.
+\]
+Its sum over the grid tends to zero. Apply Markov's inequality to the fraction of triples which ever violate the estimate.
+
+For (c) we verify \eqref{eq:cuts} uniformly. If a full binary coboundary $D$ has a smallest representing edge set of size $t$, then $3|D|\ge nt$. Indeed, for each vertex $x$ the edges $ij$ with $xij\in D$ represent the same coboundary by the cocycle identity on tetrahedra, with all edges at $x$ assigned zero. Sum the resulting $n$ inequalities. There are at most $n^{2t}$ possibilities for $D$. Chernoff's bound and a union bound show that $|D\cap Y_{p_0}|\ge p_0|D|/2$ for all $D$ and all dyadic $p_0$ in the enlarged interval, once $C$ is large. Also $|Y_{p_0}|\le2p_0 N$ there with high probability. Sandwiching between adjacent grid values gives \eqref{eq:cuts} at all intermediate times with an absolute positive constant. Apply Lemma~\ref{lem:volume} and use the regular simplex for the reverse bound.
+\end{proof}
+
+For $p=n^{-1+\alpha}$ with fixed $0<\alpha<1/2$, the exponent in~\cite[Theorems 6.1 and 6.4]{DGK} thus needs no $\varepsilon$ loss. The condition near the lower endpoint is important. At $p=1/n$ the three edges of a fixed triangle have a positive probability of meeting no sampled face at all, so the upper filling estimate does not hold with high probability there. Theorem~\ref{th:exp} reaches quadratic distortion at bounded average degree by using a different sampling law.
+
+\section{Simultaneous rank loss after adversarial deletions}\label{sec:robust}
+
+This section treats a dense range where a uniform influence estimate gives the right order of the entire transition window. Fix an integer $r\ge2$. Give all $r$-sets independent uniform birth times and let $Y_p$ consist of the full $(r-2)$-skeleton and the $r$-sets present by $p$. No higher faces are added. Fix $b>0$ and numbers $\eta,\alpha$ with
+\[
+ \begin{gathered}
+        0<\eta<1,\qquad \beta=1-\eta^{r/(r-1)},\qquad 0\le\alpha<\beta,\\
+        k\sim b(\log n)^{1/(r-1)},\quad M=\bin kr,\quad
+        D=\bin{k-1}{r-1},\quad a=\lfloor\eta D\rfloor,\quad h=\lfloor\alpha M\rfloor .
+ \end{gathered}
+\]
+On every $k$-set $T$ allow deletion of up to $h$ sampled top faces, chosen after observing the sample. Require that over every field the map from the initial skeleton on $T$ to the resulting complex on $T$ kills more than $a$ independent classes of reduced degree $r-2$. Write $Q_n(p)$ for the probability of meeting all requirements at once. The deletion budget uses $M$, the number of possible top faces on $T$.
+
+This event tests a shared image. Fix a pivot vertex of $T$. The boundaries of the $r$-sets through the pivot give a basis of initial cycles. Regard their images as columns tagged by the $(r-1)$ other labels. The rank of this flattening after deletions must be less than $D-a$. In fact all the individual columns can be nonzero when the rank has dropped. Adding just one face away from the pivot imposes a relation on $r$ distinct basis elements, killing none separately. This statement includes reduced degree zero for graphs.
+
+Write
+\[
+     I(x,p)=x\log(x/p)+(1-x)\log((1-x)/(1-p))
+\]
+with $0\log 0=0$.
+
+\begin{theorem}[Location and optimal window]\label{th:robust}
+Let $p_*\in(\alpha/\beta,1)$ be the unique solution of
+\begin{equation}\label{eq:star}
+                      \beta I(\alpha/\beta,p_*)=r!/b^{r-1}.
+\end{equation}
+For fixed $p<p_*$ we have $Q_n(p)\to0$, and for fixed $p>p_*$ we have $Q_n(p)\to1$. The same location holds if only one coefficient field is tested. For either choice write $p_u$ for the probability parameter at success level $u$. For every fixed $0<\varepsilon<1/2$,
+\[
+                 p_{1-\varepsilon}-p_\varepsilon
+                   \asymp_{r,b,\eta,\alpha,\varepsilon}
+                     (\log n)^{-r/(r-1)} .
+\]
+The upper width estimate uses the influence results of~\cite{OAgraph,OAhyper}. The location and lower width estimates below are independent of those results.
+\end{theorem}
+
+\begin{proof}
+The killed dimension is the rank of the chosen simplicial boundary columns. We first bound the size and number of possible sets of columns of rank at most $a$, using \emph{closures}. For a set of columns its closure consists of all columns in their linear span, taken among the $M$ possible ones. By Meshulam, Newman and Rabinovich~\cite[Theorem 8]{MNR}, over any field, a set of rank at most $a$ has size at most $\bin{z+1}r$ where $\bin z{r-1}=a$, $z\ge r-2$. In particular, every such closure has size at most
+\[
+                       (\eta^{r/(r-1)}+o(1)) M .
+\]
+Only the leading constant in this known extremal bound is needed.
+
+For completeness, here is a proof at that precision. Shift every possible vertex $j$ towards vertex $1$ in the family of $r$-sets, replacing $j$ by $1$ only when $1$ is absent and the new set is not already present. Such a shift cannot raise rank. Identify the oriented boundary with contraction by the all-ones functional on an exterior power. Over the rational function extension send $e_j$ to $(1-t)e_1+t e_j$ and fix all other basis vectors. The change is invertible and preserves the functional. Wedges already containing both vertices are rescaled by $1/t$. When the shifted mate is present, eliminate its contribution and rescale to keep the old wedge. Specializing the resulting polynomial columns at $t=0$ gives the shifted family up to signs, with no rank increase by minors. Repeating for $j>1$ leaves a family in which replacing any vertex by $1$ whenever possible keeps a member in the family. Previously verified replacements persist since no set containing $1$ is removed.
+
+The sets through $1$ have independent columns so there are at most $a$ of them. The family $B$ of remaining sets has shadow of size at most $a$ by the replacement property. Apply the discrete Loomis--Whitney inequality to the $r!|B|$ ordered tuples of these sets. Each coordinate deletion gives at most $(r-1)!a$ tuples, hence $(r!|B|)^{r-1}\le((r-1)!a)^r$. Indeed for a uniform tuple, summing the entropies of its coordinate deletions gives at least $r-1$ times its entropy by the chain rule and conditioning. Adding back the sets through $1$ gives the claimed leading constant.
+
+There are at most $\sum_{i\le a}\bin Mi=\exp(o(M))$ closures per field by choosing a basis. To test all fields it suffices to test $\QQ$ and the primes at most $r^{(a+1)/2}$. Otherwise any rank greater than $a$ over $\QQ$ is witnessed by a nonzero integer minor of order $a+1$ with absolute value at most $r^{(a+1)/2}$ by Hadamard's inequality, and remains greater than $a$ modulo the larger prime. Field extensions preserve rank. Thus the total number of required closures on each $T$ remains $\exp(o(M))$.
+
+Failure implies that all but at most $h$ sampled columns on some $T$ lie in one such closure. For fixed $p>\alpha/\beta$, the binomial lower-tail bound outside the closure gives
+\begin{equation}\label{eq:flatupper}
+             1-Q_n(p)\le
+   \exp\!\left(k\log n+o(M)-\beta M I(\alpha/\beta,p)\right).
+\end{equation}
+Here at least $(\beta-o(1))M$ coordinates lie outside. Since $k\log n/M\to r!/b^{r-1}$ we get the upper side of the location. The divergence in \eqref{eq:star} is strictly increasing from zero to infinity on the indicated interval.
+
+For the lower side, by monotonicity we need only treat $\alpha/\beta<p<p_*$. Choose the largest $l$ with $\bin{l-1}{r-1}\le a$, so $l/k\to\eta^{1/(r-1)}$. For each $T$ mark a deterministic $l$-subset $L_T$ and write
+\[
+ F_T=\bin Tr\setminus\bin{L_T}r,\qquad m=|F_T|\sim\beta M,\qquad q=h/m .
+\]
+Exactly $h$ sampled elements in $F_T$ suffice for failure over all fields. Delete them and all remaining columns are on $L_T$. To make a second-moment estimate we restrict the count, adapting the flatness method for quasi-cliques of~\cite[\S\S3--4]{BBSV}.
+
+For $J\subseteq T$ of size $j\ge r$ and $U\subseteq J$ put
+\[
+          F(J,U)=\left(F_T\cap\bin Jr\right)\setminus\bin Ur,
+       \qquad \Delta_j=(r+3)\sqrt{j^{r+1}\log k}.
+\]
+Let $A_T$ require exactly $h$ sampled elements of $F_T$ and at least $q|F(J,U)|-\Delta_j$ sampled elements in each $F(J,U)$. Conditional on the count $h$, this extra requirement has probability $1-o(1)$ uniformly in $T$. Indeed sample independent Bernoulli $q$ variables on $F_T$ and condition on their sum $h$, an event of probability at least $1/(m+1)$ because $h$ is a mode. For $0<q<1$ the usual Hoeffding bound before conditioning gives a lower-tail probability at most
+$\exp(-2\Delta_j^2/j^r)=k^{-2(r+3)^2j}$. The count of tests at order $j$ is at most $\bin kj 2^j$. The case $q=0$ is automatic. In particular
+\[
+   P_T=\Pp(A_T)\ \ge\
+                  \frac{\exp(-m I(q,p))}{2(m+1)}
+\]
+for large $n$, by changing measure on the exact count.
+
+Consider $T'$ meeting $T$ in $J$ of size $j\ge r$. Let $u=|F_T\cap F_{T'}|$. The intersection tested by $A_T$ has precisely the form $F(J,U)$ with $U=J\cap L_{T'}$. Also
+\[
+ u\le f(j):=\bin jr-\bin{(j-k+l)_+}r
+                       \le \frac{j}{k}f(k)=\frac{j}{k}m .
+\]
+Indeed $f(0)=0$ and its forward differences are nondecreasing by the binomial recursion. Condition on all variables in $F_T$ satisfying $A_T$. At most $q(m-u)+\Delta_j$ successes are then allowed among the $m-u$ fresh coordinates for $A_{T'}$. Exponential Markov with tilt $\log(q(1-p)/(p(1-q)))<0$ gives
+\[
+ \frac{\Pp(A_T\cap A_{T'})}{P_T P_{T'}}
+       \le 2(m+1)\exp\!\left(u I(q,p)+C_p\Delta_j\right).
+\]
+Here the tilt is bounded for fixed $\alpha>0$ and large $n$, with dependence also on $\alpha,\beta$. For $\alpha=0$ simply require that all fresh coordinates be absent and omit the error.
+
+The single-event probabilities are equal by symmetry of equally sized marked pairs. The fraction of pairs with overlap $j$ is at most $(k^2/(n-k))^j$ and those with $j<r$ are independent. For some $\delta>0$,
+$m I(q,p)/k\le(1-\delta)\log n$ for large $n$, while $\Delta_j=o(j\log n)$ uniformly. Thus the sum of the normalized contributions for $j\ge r$ tends to zero by comparison with $\sum_{j\ge r}n^{-\delta j/2}$. The count of $A_T$ is positive with high probability by the second moment. This proves the location.
+
+Finally the success event is nontrivial for large $n$ by the closure bound and $\alpha<\beta$. It is increasing and invariant under all vertex permutations. The arbitrary markings $L_T$ were used only in the lower proof. Under the independent sampling law the derivative $Q_n'(p)$ is the sum of pivotal probabilities, by differentiating the multilinear expectation. Thus~\cite[Theorem 1.2]{OAgraph} for $r=2$ and~\cite[Theorem 1.1]{OAhyper} for fixed $r\ge3$ give
+\[
+      Q_n'(p)\ge C_r^{-1}(\log n)^{r/(r-1)}
+                           Q_n(p)(1-Q_n(p))
+\]
+for $0<p<1$, with $C_2=2^{17}$ and no additional bias factor. In a failing configuration every absent pivotal coordinate lies inside any one failing $T$. Thus $(1-p)Q_n'(p)\le M(1-Q_n(p))$. Integrating these inequalities gives
+\[
+ \frac{1-p_{1-\varepsilon}}{M}\log\frac{1-\varepsilon}{\varepsilon}
+    \le p_{1-\varepsilon}-p_\varepsilon
+    \le \frac{2C_r}{(\log n)^{r/(r-1)}}\log\frac{1-\varepsilon}{\varepsilon}.
+\]
+Both quantiles converge to the same interior $p_*$. This completes the proof.
+\end{proof}
+
+For example, without deletions the limit is $1-\exp(-r!/(\beta b^{r-1}))$. The location estimate is first order. It does not centre the transition to within a window width.
+
+\section{Torsion forces a dense support}\label{sec:density}
+
+Return to flag complexes. A mod-$\ell$ chain cycle is \emph{liftable} if it is the reduction of an integral chain cycle in the given complex. Integral torsion of order $\ell$ in $H_i$ is equivalent to a nonliftable mod-$\ell$ cycle of dimension $i+1$. Indeed, the connecting homomorphism for multiplication by $\ell$ has image the subgroup killed by $\ell$. The chain formulation is equivalent to the homology formulation because a mod-$\ell$ boundary always lifts to an integral boundary.
+
+\begin{lemma}\label{lem:tcore}
+For torsion of prime order $\ell$ in $H_1$ of a finite flag complex, choose a nonliftable $2$-cycle with as few triangles as possible. Its support $F$, including all subfaces, has $v$ vertices, $e$ edges, $f$ triangles, and satisfies
+\begin{equation}\label{eq:tcore}
+        v\ge11,\qquad 0\le b=3f-2e\le u=e-3v+3.
+\end{equation}
+It is a minimal support of a nonzero cycle over $\F_\ell$. For odd $\ell$ one has $b\ge\max(4,\log_3\ell)$ and thus $e\ge3v+1$.
+\end{lemma}
+\begin{proof}
+A nonzero cycle properly supported inside $F$ would be liftable by minimality. Subtract a multiple to cancel a triangle without changing nonliftability, a contradiction. In particular the support is connected and its triangles are connected by edge adjacency. Its triangle columns are independent over $\QQ$. Otherwise a primitive integral dependence would reduce to a nonzero liftable cycle, impossible since the mod-$\ell$ kernel on the support has dimension one. Therefore $v-e+f\le1$ and $3f\ge2e$, proving the numerical inequalities. The full flag subcomplex on these $v$ vertices still contains the nonliftable cycle, so $v\ge11$ by Adamaszek~\cite[Theorem 1(a)]{Ada}.
+
+Call an edge singular if at least three support triangles meet it. For odd $\ell$, on each component obtained by crossing only nonsingular edges, coefficients propagate up to sign. A sign conflict would force a nonzero coefficient equal to its negative. Choosing integral representatives once per component with these signs gives a chain $z$ whose boundary is supported on the singular edges and divisible by $\ell$. The integral cycle $\partial z/\ell$ cannot bound in the ambient flag complex, since otherwise one could subtract $\ell$ times such a filling and lift. On at most three singular edges every cycle bounds, as the only possible simple cycle is a filled triangle. There must be at least four such edges, each contributing to $b$.
+
+In fact $\ell\le 3^b$. Form an integer matrix whose columns are the signed sums of boundaries of the individual propagation components, with coefficients $\pm1$ within a component chosen as above. Only singular edge rows can be nonzero. The columns are independent over $\QQ$ because the original triangle columns are independent and the components disjoint. Modulo $\ell$ they are dependent by the given cycle. A nonzero maximal square minor is therefore divisible by $\ell$. A row for a singular edge incident to $h$ triangles has Euclidean norm at most $h\le3^{h-2}$. Hadamard's inequality gives the claim. In particular
+\begin{equation}\label{eq:prime}
+                e-3v\ge\max(1,\log_3\ell-3)
+                           \ge \tfrac14\log_3\ell
+                     \qquad(\ell\text{ odd}).
+\end{equation}
+\end{proof}
+
+\begin{lemma}\label{lem:higher}
+Torsion in degree $i\ge2$ of a flag complex forces an induced subgraph on $v$ vertices with at least $(3+1/16)v$ edges.
+\end{lemma}
+\begin{proof}
+Choose an induced subcomplex minimal by vertices carrying the specified torsion. It is connected. A nonliftable $(i+1)$-cycle there has at each vertex a link cycle nonzero in reduced $H_i$ over the same prime field. If the link cycle bounded, subtracting the boundary of its cone would remove that vertex and preserve nonliftability, contradicting minimality.
+
+A flag complex with nonzero reduced $H_j$ over a field has at least $2j+2$ vertices. This follows by induction from $j=0$ on taking a vertex-minimal induced example. Each link has nonzero reduced $H_{j-1}$ by the cone argument and every vertex has a nonneighbour since a cone has trivial reduced homology. At equality the graph is complete minus a perfect matching. Thus our vertices have degree at least $2i+2$, and only $i=2$ needs further work.
+
+Here we use the local counting idea in Newman's proof of~\cite[Lemma 3.5]{New}. If $x$ has degree six its link is the octahedral sphere. Suppose all its neighbours also have degree six. Each neighbour $u$ sees $x$, its four link neighbours and one outside vertex $y_u$. In the octahedral link of $u$, $x$ and $y_u$ are opposite. Thus $y_u$ sees those four neighbours. Connectivity of the link of $x$ forces all $y_u$ equal to some $y$. The eight vertices span an octahedral $3$-sphere attached to the rest only at $y$. Removing the sphere except for $y$ preserves the torsion, which is impossible. Hence each degree-six vertex has a neighbour of larger degree. Writing $D=\sum_x(\deg x-6)$, at most $D$ vertices have larger degree and their degree sum is at most $7D$. Consequently $v\le8D$ and the edge bound follows.
+\end{proof}
+
+\begin{corollary}\label{cor:higher}
+With high probability no induced subcomplex at any time $p\le 10^{-3}n^{-1/3}$ has integral torsion in any degree $i\ge2$.
+\end{corollary}
+\begin{proof}
+Newman's Lemma 3.4~\cite{New}, for $d=3$ and $10^{-3}<1/(2^7\cdot3)$, gives an $O(\log n)$ bound on the edge count of every family of tetrahedra connected via triangles, at the final time. The bound persists backwards. In a vertex-minimal torsion example choose a nonliftable cycle of minimum support as above. Its $(i+1)$-faces are connected by codimension-one adjacency, so their tetrahedra are connected via triangles. For this last assertion, move within one simplex by exchanging one vertex at a time, then cross through an intersection containing at least a triangle. These tetrahedra cover all vertices of the example. Thus it has $O(\log n)$ vertices. For any fixed $M$, the probability of seeing any subgraph as dense as in Lemma~\ref{lem:higher} on at most $M\log n$ vertices at the final time is at most
+\[
+          \sum_{v\le M\log n}n^v
+             \left(v^2 n^{-1/3}\right)^{\lceil(3+1/16)v\rceil}=o(1)
+\]
+where the sum begins at one.
+\end{proof}
+
+\subsection{The first two extremal densities}
+
+\begin{proposition}\label{prop:proj}
+Up to isomorphism, precisely two graphs on eleven vertices and thirty edges have first homology torsion in their clique complexes. They are strictly balanced of density $30/11$ and their automorphism groups have orders $10$ and $8$.
+\end{proposition}
+\begin{proof}
+By~\cite[Theorem 1(b) and \S3]{Ada}, among all eleven-vertex first homology torsion graphs exactly two have clique complexes homeomorphic to $\R P^2$. We check why the edge count forces this case. Equality in Lemma~\ref{lem:tcore} forces $F$ to use all edges, twice each, with Euler characteristic one. Split each vertex according to the components of its link. This gives a connected closed surface by edge adjacency, with Euler characteristic at least one. It is nonorientable, since an orientation would give a rational dependency. It is therefore $\R P^2$, and no vertices split.
+
+Any extra three-cycle missing as a face of $F$ is either noncontractible on this surface or bounds a disc. The first case is impossible since filling the cycle kills the generator of $H_1(\R P^2,\Z)$, and all edges of the ambient complex are already present. In the second case replace the triangulated disc by its bounding triangle. The coherently oriented disc minus this triangle is an integral cycle in the ambient flag complex. Subtracting a multiple of its reduction cancels the disc in our chosen cycle, since the coefficients there agree up to orientation. This contradicts minimality. There are no tetrahedra, since their boundaries would then be rational dependencies in $F$. This proves the asserted classification. A proper subgraph on $v'\ge3$ vertices lifts under the double cover of $\R P^2$ to a planar simple graph on $2v'$ vertices and twice as many edges, giving at most $3v'-3$ edges downstairs. For $v'<11$ this yields strict balance, and the other cases are immediate.
+
+Here are explicit data for the automorphism count. Take two pentagons $x_i,y_i$ indexed modulo five, add $z$ adjacent to all $y_i$, and join $y_i$ to $x_{2i-1},x_{2i},x_{2i+1}$. This is the triangulation in~\cite[Figure 6 of the preprint]{BEY} up to labelling. The second graph replaces $x_0y_0$ by $x_1x_4$. This flips a diagonal with no extra triangles, as the only common neighbours of $x_1,x_4$ before insertion are $x_0,y_0$. The graphs differ in minimum degree. In the first graph $z$ is the unique degree-five vertex with only degree-six neighbours. The dihedral symmetries on the $y$-pentagon all extend and determine the action on the $x$'s. In the second graph $x_0$ has unique degree four, with link a square. Fixing this link pointwise fixes a triangle and hence the entire triangulated surface. In labels $x_i=i$, $y_i=i+5$, $z=10$, the permutations
+\[
+              (1\,4\,7\,8)(2\,5\,3\,10)(6\,9),
+         \qquad (2\,5)(3\,10)(4\,8)
+\]
+preserve adjacency and induce a rotation and a reflection of that square.
+\end{proof}
+
+\begin{proposition}\label{prop:odd}
+Among flag complexes on at most $k$ vertices, for every $k\ge13$ the minimum essential density permitting torsion at \emph{some} odd prime is $3+1/k$. The minimum is attained by an example of order $k$ with $H_1=\Z/3$. For every given odd prime the unrestricted infimum is $3$.
+\end{proposition}
+\begin{proof}
+For $H_1$ the lower bound follows from Lemma~\ref{lem:tcore}. In higher degrees Lemma~\ref{lem:higher} forces an integer edge count at least $3v+1$ on some $v\le k$ vertices.
+
+For $m\ge3$ and $t\ge1$, take an outer square, $t$ successive rings of length $4m$ and a central cone vertex over the last ring. Each ring is a cycle. Vertex $j$ of ring $i$ sees vertices $j,j+1$ of ring $i-1$, reducing indices modulo four for the outer square. There are no other edges. Its flag complex is the triangulated disc whose outer boundary wraps $m$ times around the square. Indeed each band is first an annulus with a diagonal in each quadrilateral. Only the outer boundary of the first band is identified, and every clique across the identification still belongs to one of the original triangles by the two consecutive neighbours rule. Thus $H_1=\Z/m$ and $H_2=0$. The counts are
+\[
+                  v=5+4mt,\qquad e=3v+4m-11.
+\]
+In an induced subgraph put $h_0$ for the number of selected square vertices, $h_i$ for the counts on the rings, and $c\in\{0,1\}$ for the cone indicator. Set $h'_0=mh_0$ and $h'_i=h_i$ for $i\ge1$. The edge excess over three times the vertex count is at most
+\begin{equation}\label{eq:ring}
+      c h_t-3c-2h_0-2\sum_{i=1}^t(h_i-h'_{i-1})_+ .
+\end{equation}
+Each ring contributes at most $h_i$ lateral edges and $2\min(h_i,h'_{i-1})$ edges to the previous layer. For $c=1$ the bound is at most $\min_i h'_i-3-2h_0$. A nonempty subgraph with nonnegative excess must include the centre, some square vertices and at least one vertex per ring. This follows from \eqref{eq:ring}, including when $c=h_0=0$ by looking at the first nonempty ring. Thus $\rho\le 3+4m/t$ for each fixed $m$. For $m=3$ positive excess requires $h_0=4$ and all $h_i=12$, giving excess one only for the full graph.
+
+One can increase the order by one by subdividing an edge with link two isolated vertices. Delete that edge and join the new vertex to both endpoints and both link vertices. This preserves flagness and homeomorphism type and adds three edges net. For a subset containing the new vertex the gain over the corresponding old edge count is at most three, since seeing both endpoints costs the deleted edge. If only the new vertex is present the excess is strictly negative. Omitting the new vertex and keeping all old vertices loses the edge. Thus proper subgraphs of nonpositive excess stay so, and any nonempty subgraph of nonnegative excess descends to a nonempty such subgraph of the old graph. The new edge to either endpoint again has the required link. Starting with $m=3$ and $t=\lfloor(k-5)/12\rfloor$ gives the required example for $k\ge17$ with at most eleven subdivisions of a cone edge.
+
+For $13\le k\le16$ start from $G_{13}$ of~\cite[Table 1 and Theorem 3.1]{EFHH}. It has $40$ edges and clique complex homotopy equivalent to the Moore space with $H_1=\Z/3$. The edge $0,4$ has common neighbours $10,12$, which are nonadjacent. A direct bound suffices for every proper subset. At most seven vertices give at most three edges per vertex by simplicity. Deleting $j\in\{1,\ldots,5\}$ vertices leaves at most $40-5j+\bin j2$ edges by the minimum degree. For $j=5$ subtract one more since only four vertices have degree five. These bounds are at most $3(13-j)$. For reproducibility, the exact maximum induced edge counts for orders $0,\ldots,13$ are
+\[
+               0,\ 0,\ 1,\ 3,\ 5,\ 7,\ 10,\ 14,\ 17,\ 21,\ 26,\ 30,\ 35,\ 40.
+\]
+These numbers use just $8192$ subsets. Initialize the count at the empty set to zero, and on each nonempty $S$ add $|N(x)\cap S|$ to the count for $S\setminus\{x\}$, where $x=\min S$. The supplied finite check implements this recurrence. Subdivision finishes the proof.
+\end{proof}
+
+Proposition~\ref{prop:proj} and Lemmas~\ref{lem:tcore} and~\ref{lem:higher} answer the deterministic question in~\cite[Question 5.3]{BEY}. Proposition~\ref{prop:odd} gives the other density assertion of Theorem~\ref{th:flag}.
+
+\section{First appearances under a vertex budget}\label{sec:appearance}
+
+\begin{proof}[Proof of Theorem~\ref{th:flag}(a)]
+For uniform error estimates work at $p=L n^{-11/30}$ with fixed $L>0$. First bound all exceptional events up to this time. The proof of Corollary~\ref{cor:higher} here needs only a bounded-size count. If a family of tetrahedra connected via triangles reaches $24$ vertices, traverse a spanning tree of its adjacency graph until exactly $24$ vertices have appeared. The first four vertices need six edges, and each new vertex needs three more, giving at least $66$ edges. The probability is $O_L(n^{24}p^{66})=O_L(n^{-1/5})$. With smaller supports use Lemma~\ref{lem:higher} and $e\ge3v+1$ to get a still smaller probability. Thus this controls all higher torsion degrees, including earlier times.
+
+Except with probability $O(n^{-1})$ every vertex set of size at most $k$ spans at most
+\[
+                     M=\left\lceil 10(k^2 p+k\log n)\right\rceil
+                           =o(p^{-2})
+\]
+edges by time $p$. Indeed extend a set to size $k$ and use $\binom nk(e k^2p/(2M))^M=O(n^{-1})$, with $e$ here the base of natural logarithms.
+
+If at any earlier time we find $2$-torsion, the support from Lemma~\ref{lem:tcore} has $v\ge11$ and $e=3v-3+u\le M$ edges already present by time $p$. It has $f\le 2v-2+u$ triangles. By Lemma~\ref{lem:counts}(a), after summing over $f$ its number of unlabelled possibilities for fixed $v,u$ is at most
+\[
+                 A^{v+u}(v+u)^{1+u/2}.
+\]
+The probability contribution is consequently at most
+\begin{equation}\label{eq:twosum}
+        A_L^v n^{-(v-11)/10}(v+u)
+                       \bigl(Ap\sqrt{v+u}\bigr)^u,
+\end{equation}
+where $A_L$ is a constant depending on $L$. We used at most $n^v$ placements and required only the $e$ specified edges. Since $v+u\le M$ for $v\ge11$, the base in parentheses is uniformly $o(1)$. The sum for $v\ge12$ is $O_L(n^{-1/10})$ by two geometric sums. On eleven vertices with at least $31$ edges the probability bound is $O(n^{11}p^{31})=O_L(n^{-11/30})$. Thus the only possible witnesses in this window come from the two graphs of Proposition~\ref{prop:proj}. Any ordinary copy appearing in the window remains induced from its arrival to the end of the window, outside the exceptional events.
+
+At time $x=a n^{-11/30}$ with fixed $a>0$ their ordinary copy counts converge jointly to independent Poisson variables with respective means $a^{30}/10$ and $a^{30}/8$. To see this, in any fixed mixed factorial moment the disjoint placements give the product of the claimed means. At the first vertex overlap the intersection is a proper subgraph of the new copy. Indeed, a connected copy inside a disjoint union of previous copies would have to be one of them. Strict balance gives a factor $n^{-v'}x^{-e'}=o(1)$ for that overlap, where $v',e'$ are the intersection counts. Later factors are bounded even for full overlaps. There are finitely many overlap patterns. This proves the moment claim and the probability formula, including first appearance.
+
+To check the rate without a uniform moment argument, order the ordinary copy events $B_i$ at $x$. Let $u_i$ be the probability of $B_i$ conditional on no earlier occurrence. Product association gives $u_i\le x^{30}$. First condition only on failure of earlier events disjoint in edges from $B_i$. Its probability remains $x^{30}$. Subtract the conditional probabilities of intersections with the other earlier events, bounded above by their unconditional values by association. Dividing by the probability of the remaining exclusions can only raise the resulting nonnegative numerator. Thus
+\[
+        0\le x^{30}-u_i\le\sum_{j<i,\ j\sim i}\Pp(B_i\cap B_j)
+\]
+where $\sim$ means sharing an edge. For $2\le v'\le10$ common vertices the intersection has at most $3v'-3$ edges, so $-v'+11e'/30\le-1/10$. For $v'=11$ distinct copies have at most $29$ common edges. Hence the total pair error is $O_L(n^{-1/10})$, bounding each term at $p$ instead of $x$ to avoid small-$a$ denominators. The product $\prod_i(1-u_i)$ differs from $\exp(-\sum_i x^{30})$ by at most that error plus $O_L(n^{11}p^{60})$. Finally $\sum_i x^{30}=(9/40)a^{30}(1+O(1/n))$.
+\end{proof}
+
+\begin{theorem}[A common Poisson process for two Betti rows]\label{th:bettiPoisson}
+Fix $L>0$ and $11\le k=o(n^{11/20})$. On $0\le a\le L$ set $p(a)=a n^{-11/30}$. Let $N_n(a)$ count ordinary copies of the two graphs of Proposition~\ref{prop:proj} present at $p(a)$. Their arrival point process converges to a Poisson process with cumulative intensity $9a^{30}/40$.
+
+For graded Betti numbers of the Stanley--Reisner ring, define
+\[
+        B_{i,j}(a)=\beta_{i,j}(\F_2[X_{p(a)}])
+                          -\beta_{i,j}(\QQ[X_{p(a)}]).
+\]
+Then
+\[
+      \sup_{\substack{0\le a\le L,\ 11\le j\le k\\d\in\{2,3\}}}
+          \left|\frac{B_{j-d,j}(a)}{\bin{n-11}{j-11}}-N_n(a)\right|
+                      \xrightarrow{\ \Pp\ }0.
+\]
+With high probability there are fixed disjoint $V,W\subseteq[n]$ with $|V|=O(\log n)$ and $|W|\ge n-n^{4/15}\log n$ such that, throughout this interval and for all $U\subseteq W$, the diagram
+\[
+             H_1(X_{p(a)}[V\cup U],\Z)[2]
+\]
+contains as a natural direct summand one copy of $\F_2$ born at each counted arrival, persisting to $L$ and constant in $U$. Here $[2]$ denotes the subgroup killed by two.
+\end{theorem}
+\begin{proof}
+For disjoint intervals in $[0,L]$, use their arrival counts in the mixed factorial moment argument above. A given labelled edge set of size thirty first appears in $(a_1,a_2]$ with probability $n^{-11}(a_2^{30}-a_1^{30})$. The disjoint terms give the products of intensity increments and the overlaps remain negligible by bounding all times by $L$. This proves convergence of the interval counts to independent Poisson variables, hence point process convergence on the compact interval by approximation with step functions and tightness of the total count.
+
+With high probability all copies at $L$ are vertex disjoint by the same overlap estimate. There are no edges between distinct copies, since the expected number of such joined disjoint pairs is $O_L(p(L))$. Take $V$ to be their union. Exclude from the exterior every vertex adjacent at $L$ to both endpoints of any copy edge. The expected number of such incidences is $O_L(n p(L)^2)=O_L(n^{4/15})$, by summing over potential copies and independent exterior edges. Since $\E N_n(L)=O_L(1)$, Markov's inequality gives the size bounds for $V$ and the remaining $W$.
+
+Projection of chains onto the internal edges commutes with boundary from degree two up, since mixed triangles have no internal edge. For an absolute cycle, correct the boundary of its projected edge chain along a spanning forest on $V$ obtained by processing edges in birth order, accepting an edge exactly when it joins two components. At every time the forest so far spans each current component. The unique forest chain with the projected boundary uses only edges already born, because this boundary has sum zero in each current component. Subtract it. This correction is fixed on passing to later times by uniqueness in the final forest. It is independent of $U$, and it fixes internal cycles and sends triangle boundaries to internal boundaries. This gives a natural retraction on first homology. Restrict both maps to the subgroup killed by two. On each eleven-vertex block the subgroup is zero before the last edge arrives by Lemma~\ref{lem:tcore} and is $\Z/2$ afterwards. This proves the splitting with a fixed vertex set, even though the earlier free classes can map to torsion.
+
+For any $S$ of size $j\le k$ use the binary $2$-cycle space of $X_{p(a)}[S]$ modulo reductions of integral cycles. Its dimension is the dimension of the subgroup killed by two in $H_1$, by the connecting map. Binary circuits span the cycle space by successive support reduction. Every nonliftable circuit satisfies \eqref{eq:tcore}, since for a circuit the kernel on its support has dimension one and a rational dependence would lift it. Therefore, on the high probability event proved in part (a), all nonliftable circuits arise on the counted eleven-vertex copies. Each copy contributes at most one independent class. The upper bound on the sum of these dimensions over $S$ is consequently $N_n(a)\bin{n-11}{j-11}$. For a lower bound take one born copy and $j-11$ vertices in $W$. The same projection argument gives at least one class for each such choice, and the resulting vertex sets are distinct for different copies.
+
+Hochster's formula~\cite[\S2]{BEY} and universal coefficients identify this sum with both stated row differences. There is no higher torsion in the interval by Corollary~\ref{cor:higher}, and $H_0$ is free. Finally $\bin{|W|}{j-11}/\bin{n-11}{j-11}\to1$ uniformly, since $k n^{4/15}\log n=o(n)$, and $N_n(L)$ is tight. All bounds hold on the same event throughout the interval.
+\end{proof}
+
+\begin{corollary}[Confidence as the edge probability decreases]\label{cor:confidence}
+Fix $0<\delta<1$ and a nondecreasing integer budget $k=k(n)$. Let $N_{\ell,\delta}(p)$ be the least $n$ with $\Pp(T_\ell(k(n),p))\ge1-\delta$. As $p\downarrow0$ the following hold.
+\begin{enumerate}[label={\rm(\alph*)}]
+\item If $11\le k=o(n^{11/20})$ eventually, then
+\[
+        N_{2,\delta}(p)\sim
+             \left(\frac{40}{9}\log\frac1\delta\right)^{1/11}
+                          p^{-30/11}.
+\]
+\item For a fixed odd prime, if $\log n\ll k\le n^{1/3}$ eventually, then $N_{\ell,\delta}(p)=\Theta_\ell(p^{-3})$.
+\end{enumerate}
+Without a budget the same asymptotic upper bounds hold.
+\end{corollary}
+\begin{proof}
+For fixed $p$ these probabilities are nondecreasing in $n$ by preserving earlier induced sets. In (a) evaluate the probability at $n$ equal up to rounding to $1\pm\epsilon$ times the proposed expression. The limits lie on opposite sides of $1-\delta$ for every $0<\epsilon<1$. In (b), by parts (b) and (c) of Theorem~\ref{th:flag} proved in this section and Section~\ref{sec:embedding}, $q_k\sim n^{-1/3}$ and sufficiently small and large constant multiples of $p^{-3}$ give probabilities tending to zero and one. The fixed prime construction uses $O_\ell(\log n)$ vertices.
+\end{proof}
+
+These bounds address the confidence question of~\cite[Question 7.5]{BEY} in the sparse limit. For $p\gg n^{-11/30}$ bounded away from one, existence on eleven vertices already follows from~\cite[Proposition 5.2]{BEY}. A particular induced witness may disappear, since the full simplex at time one has no torsion. Backward estimates above count ordinary subgraphs to avoid any monotonicity assumption on torsion.
+
+\begin{lemma}[A bound for small intersections]\label{lem:second}
+Let $H$ have $s=o(n^{1/6})$ vertices, maximum degree at most a fixed $\Delta$ and $\rho(H)\le R$, with $3\le R\le4$. Suppose every connected subgraph on $v\ge2$ vertices with at least $3v$ edges has $v\ge t$. At $p=B n^{-1/R}\le1$ with $B$ sufficiently large depending only on $\Delta$, the probability of no ordinary copy is at most
+\[
+             \exp\!\left(C s^2(n^{-1/3}+2^{-t})\right)-1 .
+\]
+For fixed $H$, $p/n^{-1/R}\to\infty$ also suffices for existence with high probability.
+\end{lemma}
+\begin{proof}
+Count injective embeddings. Fix one and take a uniform random injection for the second. For the ratio of the second moment to the squared first moment, expand $p^{-|\text{shared edges}|}$ as a sum of $(p^{-1}-1)^{|J|}$ over subsets of the shared edges. For a nonempty edge subset $J$ on $v$ incident vertices of the first copy, the probability of coverage by the second is the number of injections of $J$ into $H$ preserving its edges, divided by $(n)_v=n(n-1)\cdots(n-v+1)$. Bound this denominator below by $(n/2)^v$.
+
+For connected $J$ on $v$ vertices there are at most $s\Delta^{2v-2}2^{\Delta v/2}$ choices, by recording a walk around a spanning tree and then a subset of edges. There are at most $s\Delta^{v-1}$ injections into $H$ by growing along a tree. The total connected contribution at order $v$ is therefore at most
+\[
+     s^2 (A_\Delta B^{-1/2})^v
+                 \begin{cases}
+                    n^{-1/3} & v<t,\\
+                    1 & v\ge t ,
+                 \end{cases}
+\]
+since $e(J)\ge v-1$, $n^{-v+e(J)/R}\le1$ and $e(J)\le3v-1$ when $v<t$. For $l$ components ignore vertex collisions in their choices and images and divide the ordered count by $l!$. Summing exponentiates the connected bound. The empty term cancels in the normalized variance, and Chebyshev gives the result on choosing $A_\Delta B^{-1/2}\le1/2$. For fixed $s$ and $B\to\infty$ the connected sum tends to zero directly.
+\end{proof}
+
+\begin{lemma}[An induced copy surviving to a later time]\label{lem:later}
+Fix a simple graph $H$ of order $s\le n$ and size $h$. Suppose $0\le x\le y<1$ and $b\ge0$ is an integer. Put $P=\Pp(G_x\supseteq H)$ for ordinary containment and let $\theta_H(y)$ be the probability that an independent Bernoulli $y$-subset of $V(H)$ contains an edge. Then $\theta_H(y)\le h y^2$. With probability at least
+\begin{equation}\label{eq:clean}
+      P(1-y)^{\bin s2-h}
+            \Pp\bigl(\operatorname{Bin}(n-s,\theta_H(y))\le b\bigr)
+\end{equation}
+there is a single induced copy of $H$ throughout $[x,y]$, and at most $b$ exterior vertices have both ends of a copy edge as neighbours by time $y$.
+\end{lemma}
+\begin{proof}
+If $P=0$ the bound is trivial. Order all injections in advance. For an injection condition on its required edges being present by $x$, retaining the independent birth times with their appropriate truncated laws on those edges. Being first now requires failure of all earlier injections, an increasing event in the birth times. No extra internal edge by $y$ and the exterior condition together are also increasing. The product measure association inequality gives the product lower bound, since the latter two tests use disjoint, unconditioned coordinates. For completeness, association in one variable follows by taking the expectation of the product of the two increments between independent copies, which is nonnegative. Condition on one coordinate at a time to induct. Sum over disjoint first choices. The bound on $\theta_H$ is the union bound over edges.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:flag}(b)]
+First take $p=c q_k$. For $k\ge\log n$, $q_k\le2 n^{-1/3}$ for large $n$, so Corollary~\ref{cor:higher} applies if $c$ is small. For $k<\log n$ and $k\to\infty$, Lemma~\ref{lem:higher} and the same elementary union bound work because $1/k\le1/32$ eventually. For bounded $k$ and $c=o(1)$ use $e\ge3v+1$ on some $v\le k$, giving probability $O_k(c)$.
+
+In degree one put $D=e-3v\ge1$. Lemma~\ref{lem:counts}(b) with $u=D+3$ bounds the probability of a support of any odd characteristic present by $p$ by the sum over $11\le v\le k$ and $D\ge1$ of
+\[
+ A^{v+D+3} v^{D+4} n^v(cq_k)^{3v+D}
+  = A^3(Ac^3)^v v^5 Ac\,
+        n^{-(1-v/k)/(3+1/k)}(A c v q_k)^{D-1}.
+\]
+Uniformly $kq_k\le2$ for large $n$, by distinguishing $k\ge\log n$ from its complement. Take $c$ small so both geometric bases are below $1/2$. For $k\to\infty$ the power of $n$ tends to zero at each fixed $v$. Dominated convergence gives the result. For $c=o(1)$ the bound tends to zero regardless of $k$.
+
+For the upper bound use $k'=\min(k,\lceil\log n\rceil)$ so $q_{k'}\le 2q_k$ for large $n$. The graphs in Proposition~\ref{prop:odd} have bounded degree for $m=3$. In the growing case every nonempty subgraph of nonnegative excess has order $\Omega(k')$ by the ring and subdivision estimates. Apply Lemma~\ref{lem:second} at $R=3+1/k'$, followed by Lemma~\ref{lem:later} with $x=y=p$ and $b=n$. This works up to $p=n^{-1/4}$ since $p(k')^2=o(1)$, and also works for bounded $k$ with $p/q_k\to\infty$. For $n^{-1/4}\le p\le1-\varepsilon$ use $G_{13}$ on disjoint blocks of $\lfloor n^{9/10}\rfloor$ vertices. Its ordinary threshold on a block is $o(n^{-1/4})$ by Lemma~\ref{lem:second}. In each block Lemma~\ref{lem:later} gives a probability bounded below, depending on $\varepsilon$, of a copy induced throughout this entire interval. The blocks are independent.
+\end{proof}
+
+\section{Simultaneous observations in the flag process}\label{sec:embedding}
+
+\subsection{One graph, all restrictions}
+
+A finite filtered complex $K_a$ increasing by subcomplex inclusions, indexed by any poset, has an induced model on the graph of comparable nonempty faces of the union. The subgraph on the faces present at $a$ has clique complex $\operatorname{sd}K_a$ and the subdivision homeomorphisms commute with the inclusions. The next theorem applies equally to any given graph and all its vertex restrictions.
+
+\begin{theorem}[A finite confidence bound for persistent observations]\label{th:KK}
+Fix a simple graph $H$ on $s\le n$ vertices with $h\ge1$ edges and $n\ge2$. Put
+\[
+     z_H=\max_{\substack{J\subseteq H\\e(J)>0}}
+            \left(\frac{|\Aut J|}{2(n)_{v(J)}}\right)^{1/e(J)},
+ \qquad
+     r_H=\min\{1,2048\exp(50) z_H(1+\log_2 h)\}.
+\]
+For integers $b\ge0$, $l\ge1$ and $1-(1-r_H)^l\le x\le y<1$, with probability at least
+\begin{equation}\label{eq:confidence}
+ (1-2^{-l})(1-y)^{\bin s2-h}
+             \Pp\bigl(\operatorname{Bin}(n-s,\theta_H(y))\le b\bigr),
+\end{equation}
+one injection $\iota$ and one exterior set $W$ of size at least $n-s-b$ have the following properties. For all $S\subseteq V(H)$, $U\subseteq W$ and $x\le p\le y$, put
+\[
+                  Z(S,U,p)=X_p[\iota S\cup U].
+\]
+The diagram $Z(S,\varnothing,p)$ is literally $\Cl(H[S])$ up to $\iota$. With arbitrary abelian coefficients the inclusions into $Z(S,U,p)$ induce split injections on all positive homology groups. For fixed $S$ the splitting is natural in $(U,p)$. It is natural in all variables for degrees at least two, and also for first homology relative to the vertex set.
+
+Conversely, probability at least $1/2$ for the indicated induced copy forces $x\ge z_H$.
+\end{theorem}
+\begin{proof}
+The expected number of ordinary unlabelled copies of $J$ is
+\[
+                      (n)_{v(J)}x^{e(J)}/|\Aut J|.
+\]
+No condition is imposed on nonedges. Thus $z_H$ is the exact graph expectation threshold of~\cite[Theorem 1.1 and \S4]{OAKK}, with budget $1/2$ and all subgraphs tested. Edgeless subgraphs impose no constraint. The stated hypotheses allow this theorem even for growing graphs, so at density $r_H$ the probability of ordinary containment is at least $1/2$. Take the union of $l$ independent samples and use monotonicity for ordinary containment. Apply Lemma~\ref{lem:later} to obtain \eqref{eq:confidence} and discard the at most $b$ bad exterior vertices. For the converse, the induced event implies ordinary containment of each $J$ at $x$, so each expectation is at least $1/2$.
+
+No mixed triangle contains an internal edge of the copy. Project chains in positive degrees to the internal simplices. This commutes with boundary from degree two onwards, so it is a retraction of the chain complexes relative to all vertices. In degree at least two the corresponding absolute homology agrees. For fixed $S$, compose the projection on edges with the projection onto the internal cycle space obtained by subtracting the unique chain on a chosen spanning forest with the same boundary. This fixes internal cycles and respects boundaries of triangles, giving the asserted splitting.
+\end{proof}
+
+In particular, over a field, for any family of sources $S_i\subseteq T$ the map from their direct sum of homologies into $H_j(Z(T,U,p))$ has exactly the same rank as into $H_j(\Cl(H[T]))$, for $j>0$. This follows by postcomposing with one injection on the target. Thus tensor flattenings that retain all source labels can be tested on the same realized copy. Ordinary containment alone would not suffice. The four-cycle sits in a complete graph whose clique complex has zero first homology. Also, two separately embedded paths need not close to a cycle, as witnessed by a path host. A graph decomposition with unrelated embeddings would lose the required incidence data.
+
+\subsection{A natural summand in degree one}
+
+We now construct a first homology splitting that also respects changes of $S$. Start from a finite set of symbols and a list of relations each a signed sum of two or three symbols, repetitions allowed. A choice $D$ consists of a subset of symbols and a subset of relations whose symbols are all chosen. Order such choices by componentwise inclusion. Write $M_D$ for the abelian group presented by $D$. Signs and repeated occurrences are part of the data. For example $a+a-a$ kills $a$.
+
+\begin{lemma}[Surface realization]\label{lem:surface}
+For integers $b=2^j\ge4$ and $t\ge b$ there is a graph $H$ with a monotone family of vertex subsets $S_D$ satisfying the following conditions. Write $g$ for the total number of symbols and $a$ for the total number of relations.
+\begin{enumerate}[label={\rm(\alph*)}]
+\item The graph has $O(gb+abt)$ vertices. Off the symbol cycles its vertex degrees are absolutely bounded. Its maximum degree is bounded when the number of occurrences per symbol is bounded.
+\item For every copy as in Theorem~\ref{th:KK}, the diagram $M_D\otimes B'$ is a natural direct summand of $H_1(Z(S_D,U,p),B')$ for all $(D,U,p)$ and every abelian group $B'$.
+\item For a subgraph with $v$ vertices and $e$ edges, let $v_0$ count its vertices on symbol cycles. Delete these vertices and let $k$ count the components remaining, including singletons. Then
+\[
+        e\le(3+9b/t)v,\qquad
+        v_0+k\le(3+9b/t+1/b)v-e.
+\]
+Every nonempty subgraph with $e\ge3v$ has at least $t$ vertices.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Give each symbol a disjoint oriented $b$-cycle. For each relation take an oriented sphere with two or three open discs removed, one boundary circle per occurrence. Triangulate it as a flag surface with disjoint boundary cycles of length $b$. Extend each boundary by a collar of $t$ bands with successive $b$-cycles and the two-neighbour triangulation of Proposition~\ref{prop:odd}. Attach its outer boundary isomorphically to the corresponding symbol cycle, choosing orientation to give the desired sign in the oriented boundary. Only the symbol cycles are shared.
+
+Here are explicit details for fixed valence and size in this construction. In a fixed triangulated sphere with three disjoint edges, take its barycentric subdivision. The three edge barycentres have disjoint closed stars if the endpoints of the edges are disjoint. Their links are squares. Delete two or three of these barycentres. The remaining flag surface has the required square boundaries. To double a boundary length $l$ join the old vertex $i$ to new vertices $2i,2i+1,2i+2$ on a $2l$-cycle, with cyclic indices. This triangulates an annulus without extra cliques. Iterate until length $b$. This costs $O(b)$ vertices and bounded degree. Every clique meeting a symbol cycle and the interior of a surface is contained in one collar near that cycle. Distinct interior pieces have no cross edges, even when some boundaries represent the same symbol. Thus the glued complex is flag and the subcomplex for $D$ is induced by taking the selected cycles and the interiors of just the selected surfaces. This proves (a).
+
+The fundamental cycles give the map $M_D\to H_1$ because each oriented surface bounds its signed relation. To split it assign weights in the free abelian group on all symbols to oriented edges, reversing sign with orientation. On each symbol circle assign its symbol to one edge and zero to the rest. On each surface extend these weights so the oriented triangle sums vanish except on one triangle where the sum is the signed relation. To do so take a spanning tree of the dual graph using interior edges. Give all other interior edges weight zero. From leaves to root, choose the remaining weight at the parent edge to cancel each leaf sum. The root sum is forced by the total oriented boundary. This uses only the symbols incident to the given surface. The same weights therefore descend to $M_D$ for every $D$. Extend by zero on all other edges. Mixed triangle sums vanish by the exterior condition. Evaluation on cycles gives the retraction, and tensoring the edge weights with $B'$ gives the stated maps with arbitrary coefficients. The construction commutes with adding surfaces, symbols, exterior vertices and advancing time, since existing edge weights are simply passed through the presentation map. In fact this proof uses no flatness assumption.
+
+For (c) charge edges of the symbol cycles to their vertices, at most $v_0$ edges. Charge each other edge to the component of its interior vertices. For a component of order $u$ the interior graph is planar in the unglued surface. Include a separate copy of every incident terminal boundary before identifying equal symbols. Planarity on at most $u+3b$ vertices gives a charge at most $3u+9b$. Use this bound for $u\ge t$.
+
+A component with $u<t$ meeting a symbol cycle by an edge cannot reach through its collar, and only one such collar is involved. Counting towards the symbol cycle, each vertex pays for at most two edges to the preceding ring and the total lateral cost is at most the number of vertices. Thus the charge is at most $3u$, strictly less for $u<b$ since no ring can be complete. If the component has no incident symbol edge, planarity gives strict inequality as well. Writing $k_{<b}$ for the number of components of order below $b$ we have
+\[
+                    e\le3v-2v_0-k_{<b}+9bv/t .
+\]
+This and $k\le k_{<b}+v/b$ give both estimates. With no component of order at least $t$, the last error term can be omitted, and if $v_0=0$ every component has a strict deficit. This proves the final assertion.
+\end{proof}
+
+\begin{theorem}[Unbounded occurrences]\label{th:large}
+For all sufficiently large $n$, fix in advance any such list with $g+a\le n^{1/6}/(\log n)^4$. With high probability one placement in the flag process realizes the natural summands of Lemma~\ref{lem:surface} for all choices $D$, all subsets of one exterior set $W$ of size $n-o(n)$ and all
+\[
+              A n^{-1/3}\log n\log\log n\le p
+                   \le n^{-1/3}(\log n)^{3/2} ,
+\]
+for an absolute $A$. No bound on the number of occurrences of any given symbol is required.
+\end{theorem}
+\begin{proof}
+The empty list is trivial. Choose $b$ the first power of two at least $\log n$ and $t=\lceil b\log n\rceil$. Write $s=|V(H)|=O(n^{1/6}/\log n)$, so $h=e(H)=O(s)$. We check the expectations in Theorem~\ref{th:KK} for this potentially unbounded-degree graph. Let $J\subseteq H$ have no isolates, $v$ vertices and $e$ edges. In the notation of Lemma~\ref{lem:surface}, with $\Delta_0$ a fixed bound on the degree of interior vertices,
+\[
+                |\Aut J|\le v^{v_0+k}\Delta_0^v .
+\]
+Specify the images of symbol vertices and one root per remaining component, then follow a spanning tree in each component. The image of an interior vertex has the same degree \emph{in $J$} as that vertex, even if it is a symbol vertex. Thus subsequent choices cost at most $\Delta_0$ each.
+
+Since $v_0+k\le3v-e+10v/\log n$ and $v\le n^{1/3}$, at density $D n^{-1/3}$ the expected number of copies is at least
+\[
+     \frac{(n/2)^v D^e n^{-e/3}}
+          {\Delta_0^v n^{(3v-e+10v/\log n)/3}}
+            =\frac{D^e}{(2\Delta_0\exp(10/3))^v}\ge1
+\]
+for an absolute $D$ large enough, as $e\ge v/2$. Adding $j$ isolates multiplies this expectation by $\bin{n-v}j\ge1$. Therefore $z_H\le D n^{-1/3}$. Use $l=\lceil\log_2\log n\rceil$ in Theorem~\ref{th:KK}. The lower endpoint dominates $l r_H$ for $A$ sufficiently large. At the upper endpoint $y$ one has $y s^2=o(1)$ and $nh y^2=O(n^{1/2}(\log n)^2)$. Markov's inequality permits discarding at most $\lceil n^{1/2}(\log n)^3\rceil$ exterior vertices. Invoke the natural retraction of Lemma~\ref{lem:surface}.
+\end{proof}
+
+For example take \emph{all} signed lists of two or three entries from $r$ symbols as individual available relations. There are $O(r^3)$, so a single placement works for every subcollection for $r\le c n^{1/18}/(\log n)^{4/3}$ with $c$ small. A finite poset diagram of finitely generated abelian groups always admits such a description after adding symbols. Put generators and defining relations for each object at that object. At each cover $a<b$ put the relations identifying every generator from $a$ with its prescribed image among generators at $b$. At an object $x$ every earlier generator reduces along a chain to its image at $x$. Evaluation in the given group at $x$ provides the inverse, by functoriality. Long sums are reduced to binary additions with auxiliary symbols at the relation's grade, and a one-term relation $a$ can be written $a+a-a$. This describes a direct summand of the random homology diagram. Extra free cycles can occur in the realization.
+
+\subsection{A simultaneous range of cyclic orders}
+
+\begin{theorem}\label{th:bits}
+Put $r=\lfloor n^{1/6}/(\log n)^2\rfloor$. For some absolute $A$ the following holds with high probability. A single graph on $s=O(n^{1/6}/\log n)$ vertices is induced throughout
+\begin{equation}\label{eq:interval}
+              A n^{-1/3}\le p\le n^{-1/3}(\log n)^{3/2}.
+\end{equation}
+For each $1\le m<2^r$ there is a subset $S_m$ of its vertices with
+\[
+ H_1(X_p[S_m],\Z)\cong \Z^{3r+3}\oplus\Z/m,\qquad
+ \widetilde H_i(X_p[S_m],\Z)=0\quad(i\ne1).
+\]
+There is one $W$ outside the graph with $|W|\ge n-s-\lceil n^{1/2}(\log n)^3\rceil$ such that the constant diagram $\Z/m$ is a direct summand of $H_1(X_p[S_m\cup U],\Z)$ for all $(p,U)$ in \eqref{eq:interval} and $U\subseteq W$.
+\end{theorem}
+\begin{proof}
+Use symbols $x_i,z_i,d_i,s_i$ for $1\le i\le r$, together with $s_0$. Include the following permanent relations, writing equality for signed sums.
+\[
+ \begin{gathered}
+ x_i=x_{i+1}\quad(i<r),\qquad z_i+x_i=x_i,\qquad
+ d_i=s_{i-1}+s_{i-1},\\
+ s_0+x_1=x_1,\qquad s_r+x_r=x_r .
+ \end{gathered}
+\]
+For each bit include both available relations $s_i=d_i+x_i$ and $s_i=d_i+z_i$ in the graph. Select the former for a one, the latter for a zero, reading $m$ most significant bit first with leading zeros. Elimination gives $s_r=m x_1$ and the presented group is $\Z/m$. This use of a binary recurrence is related to~\cite[\S3]{BEY} and~\cite{Jin}. Our objective is a common induced graph and a bound on every subgraph density.
+
+For a selected list the incidence graph of symbols and surfaces is connected, since $z_i$ is attached to $x_i$ and each addition uses one of these symbols. There are $4r+1$ symbols and the same number of selected surfaces. In the pair consisting of the selected complex and its symbol circles, relative chains split over the surfaces. In relative degree two each oriented surface contributes one fundamental class, and the connecting map to first homology of the circles is exactly the signed relation matrix. The matrix is square with finite cokernel, so its kernel is zero. The relative first homology is free, since for a sphere with holes all absolute first homology is generated by boundary curves and the remaining relative group embeds in the zeroth homology of those curves. Thus absolute $H_1$ has torsion exactly $\Z/m$ and $H_2=0$. The Euler characteristic is $-(3r+2)$ by the count of three-boundary surfaces. This gives the stated free rank.
+
+Use $b=4$ and $t=\lceil\log n\rceil$ in Lemma~\ref{lem:surface}. Occurrences per symbol are bounded even when both choices are kept. For $R=3+36/t$ we have $n^{-1/R}=O(n^{-1/3})$. Lemma~\ref{lem:second} applies since $s^2 n^{-1/3}=o(1)$ and $s^2 2^{-t}=o(1)$. Lemma~\ref{lem:later} with the upper endpoint from \eqref{eq:interval} gives the same exterior estimate as in Theorem~\ref{th:large}. The retraction of Lemma~\ref{lem:surface} finishes the proof. Only one graph is sampled for all the choices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:flag}(c)]
+For a fixed prime use the same construction with a fixed number of digits. The support has $O_\ell(\log n)$ vertices. The estimate of Lemma~\ref{lem:later} now permits the interval to extend to $n^{-1/4}$. For times from $n^{-1/4}$ to $1-\varepsilon$ take the fixed ring example of Proposition~\ref{prop:odd} for an odd prime, with enough rings that $\rho<7/2$, or a graph from Proposition~\ref{prop:proj} for $2$. The disjoint block argument at the end of the proof of (b) applies since $(9/10)/(7/2)>1/4$. The second placement can differ from the first. The simultaneous assertion on the sparse interval is Theorem~\ref{th:bits}.
+\end{proof}
+
+\subsection{The cost of a growing prime}
+
+\begin{theorem}\label{th:scale}
+There are positive absolute constants $c,C,A$ with the following properties.
+\begin{enumerate}[label={\rm(\alph*)}]
+\item If $\ell$ is an odd prime and $k\ge A\log_3\ell$, the minimum essential density among graphs on at most $k$ vertices with $\ell$-torsion in some integral homology group of their clique complexes is
+\[
+                         3+\Theta\!\left(\frac{\log\ell}{k}\right).
+\]
+\item For real $R\ge1$ and integer $A R\le k\le n^{1/8}$, even when these parameters vary with $n$, define
+\[
+           p_- = c n^{-1/3+cR/k},\qquad
+           p_+ = C n^{-1/3+CR/k}.
+\]
+With high probability no induced complex on at most $k$ vertices has first integral homology torsion at \emph{any} prime $\ell\ge3^R$ up to time $p_-$. At time $p_+$ a single induced graph on at most $k$ vertices contains induced subcomplexes whose first homology has torsion subgroup $\Z/m$ for \emph{all} integers $2\le m\le3^R$. They persist unchanged through $n^{-7/24}$. When $k\le n^{1/200}$ the lower assertion holds in all homological degrees.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The lower density bound follows from \eqref{eq:prime} and Lemma~\ref{lem:higher}. To see both upper bounds at once take $r=\lceil R\log_2 3+1\rceil$ digits in the construction of Theorem~\ref{th:bits}. With $b=4$ and any $t\ge36$ the graph has order at most $L R t$ and maximum degree at most $L$ for an absolute $L\ge1$. Take $t=\lfloor k/(LR)\rfloor$, increasing $A$ to ensure $t\ge36$. Thus $\rho\le 3+36/t\le 3+72LR/k$. Taking $R=\log_3\ell$ proves (a).
+
+For the random lower bound a first homology witness must have $D=e-3v\ge R/4$. The containment sum in the proof of Theorem~\ref{th:flag}(b) now has terms at most
+\[
+ A_0^{v+D+3} v^{D+4} c^{3v+D}
+              n^{-D/3+c(R/k)(3v+D)}
+ \le A_0^3 v^4(A_0c^3)^v (A_0 c n^{-1/8})^D
+\]
+with $A_0$ absolute. Indeed $(R/k)(3v+D)\le13D$, so the exponent before the $v^D$ factor is at most $-D/4$ for small $c$. Sum over $D\ge1$ and $v\ge1$. In higher degrees for $k\le n^{1/200}$ use $p_-\le n^{-1/3+1/1000}$ and the density bound $a=3+1/16$. At each $v\le k$, the union bound $\binom nv\binom{\binom v2}{\lceil av\rceil}p_-^{\lceil av\rceil}$ is at most
+\[
+                \bigl(C_1 n^{1-a(1/3-1/1000)}v^{a-1}\bigr)^v ,
+\]
+whose sum tends to zero.
+
+For the upper bound put $R'=3+36/t$. Since $1/3-1/R'\le4/t$, choose $C\ge16L$ sufficiently large that $p_+n^{1/R'}\ge C n^{4/t}$. Choose $A$ last so $CR/k\le1/48$. Then $p_+\le n^{-7/24}$ for large $n$. In the proof of Lemma~\ref{lem:second} we may bound $A_\Delta B^{-1/2}$ by $n^{-2/t}/2$. The large connected contributions sum to $O(k^2 n^{-2})$, and the small ones to $O(k^2 n^{-1/3})$. Both vanish. Use Lemma~\ref{lem:later} since $k^2 n^{-7/24}=o(1)$. There is no union bound over orders.
+\end{proof}
+
+\section{Which observations see the difference?}\label{sec:comparison}
+
+\begin{corollary}\label{cor:betti}
+On the event of Theorem~\ref{th:bits}, for every prime $\ell$ dividing a selected $m$, write $s_m=|S_m|$. At every time in \eqref{eq:interval}, for $s_m\le j\le s_m+|W|$ and $a=2,3$, the graded Betti numbers of the Stanley--Reisner \emph{ring} satisfy
+\[
+  \beta_{j-a,j}(\F_\ell[X_p])-\beta_{j-a,j}(\QQ[X_p])
+                 \ \ge\ \bin{|W|}{j-s_m}.
+\]
+\end{corollary}
+\begin{proof}
+Hochster's formula, in the convention of~\cite[\S2 and Fact 2.3]{BEY}, sums reduced homology dimensions in degree $a-1$ over $j$-element subsets. Universal coefficients give nonnegative differences on each subset separately. Every subset $S_m\cup U$ with $U\subseteq W$ contributes at least one in both degrees, by the tensor term in degree one and the $\Tor$ term in degree two.
+\end{proof}
+
+The inequality compares dimensions at fixed times. A rank difference across two times need not have the same sign. For the multidegree $S_m$ alone, the induced complexes are constant on \eqref{eq:interval}, so these differences are also visible in the multigraded persistent Hochster formula~\cite[Theorem 3.2]{SW}. No lower bound for the sum of all persistent rank differences is inferred by dropping terms.
+
+\begin{example}[Every field misses an exponent]
+For $r\ge3$ choose $m=2$ and $m=4$ in the very same placement. The two unthickened diagrams over the time interval have isomorphic homology in every degree after passing to any field, by universal coefficients. This includes equality of all ordinary rank invariants. But the order of
+\[
+ H_1(X_p[S_m],\Z)\otimes\Z/4
+                   \quad\text{is}\quad 4^{3r+3}\gcd(m,4).
+\]
+More generally tensoring the distinguished summand with $\Z/\ell^j$ gives order $\ell^{\min(j,\nu_\ell(m))}$. These maps commute with the chosen inclusions into the larger vertex sets. This is a comparison with field homology. Integral homology itself already distinguishes the examples.
+\end{example}
+
+\begin{example}[A labelled filling invisible to the barcode]
+On a complete graph with five vertices compare the two filtrations obtained by adding the triangles in the respective lists
+\[
+              (123,124,134),\qquad(123,124,125).
+\]
+Both have successively independent boundary columns. In the first, the missing boundary $234$ has filling cost three. In the second its cost is infinite, since no face contains the edge $34$. Thus even the full prefix homology barcodes do not determine the cost of a labelled query. In both lists injective vertex labels are fixed throughout the filtration.
+\end{example}
+
+\paragraph{Scope of the transfers.}
+The union certificates use the two Talagrand manuscripts~\cite{OAround,OAdiscrete}. The general confidence and unbounded occurrence results use the graph theorem~\cite{OAKK}. The bounded degree and cycle counts have independent proofs here. We used no threshold-width assertion for nonmonotone torsion events. The proofs are on paper. At the cited revision the two Talagrand theorems and the graph containment theorem have Lean source declarations. The two influence bounds used for Theorem~\ref{th:robust} have no such entry in that catalogue. The two-set corollary also uses Li's work. Neither that corollary nor any assertion introduced here is claimed to have been checked in Lean. The unresolved random question is whether a large vertex support can cause torsion earlier than the scales proved here for bounded supports.
+
+\begin{thebibliography}{99}
+
+\bibitem{Ada}
+M.~Adamaszek.
+\href{https://arxiv.org/abs/1208.3892}{Small flag complexes with torsion}.
+\emph{Canadian Mathematical Bulletin} 57 (2014), 225--230. Theorem numbers refer to the preprint.
+
+\bibitem{ALLM}
+L.~Aronshtam, N.~Linial, T.~\L uczak and R.~Meshulam.
+\href{https://arxiv.org/abs/1010.1400v2}{Collapsibility and vanishing of top homology in random simplicial complexes}.
+\emph{Discrete \& Computational Geometry} 49 (2013), 317--334.
+
+\bibitem{BBSV}
+P.~Balister, B.~Bollob\'as, J.~Sahasrabudhe and A.~Veremyev.
+\href{https://arxiv.org/abs/1803.10349v1}{Dense subgraphs in random graphs}.
+Preprint, 2018.
+
+\bibitem{BEY}
+C.~Booms-Peot, D.~Erman and J.~Yang.
+\href{https://arxiv.org/abs/2007.13914v3}{Characteristic dependence of syzygies of random monomial ideals}.
+\emph{SIAM Journal on Discrete Mathematics} (2022). Question numbers refer to the linked version 3.
+\href{https://doi.org/10.1137/21M1392474}{DOI 10.1137/21M1392474}.
+
+\bibitem{CFH}
+A.~Costa, M.~Farber and D.~Horak.
+\href{https://arxiv.org/abs/1312.1208v3}{Fundamental groups of clique complexes of random graphs}.
+\emph{Transactions of the London Mathematical Society} 2 (2015), 1--32.
+
+\bibitem{Dot}
+D.~Dotterrer.
+\href{https://arxiv.org/abs/1210.6951}{Higher dimensional distortion of random complexes}.
+Preprint, 2012.
+
+\bibitem{DGK}
+D.~Dotterrer, L.~Guth and M.~Kahle.
+\href{https://arxiv.org/abs/1509.03871v2}{2-complexes with large 2-girth}.
+\emph{Discrete \& Computational Geometry} 59 (2018), 383--412.
+
+\bibitem{EFHH}
+J.~F.~Espinoza, M.~E.~Fr\'ias-Armenta, R.~G.~Hern\'andez-Amador and H.~A.~Hern\'andez-Hern\'andez.
+\href{https://arxiv.org/abs/2611.37649v1}{Graph reductions and the topology of flag complexes}.
+Preprint, 27 November 2026.
+
+\bibitem{Jin}
+J.~Jin, Z.~Xiao, X.~Li and J.~Lei.
+\href{https://arxiv.org/abs/2612.38458v1}{Torsion in flag complexes and the size of Moore spaces}.
+Preprint, 23 December 2026.
+
+\bibitem{Li}
+C.~Li.
+\href{https://arxiv.org/abs/2609.08967v2}{On $p$-spread measures}.
+Preprint, revised 6 October 2026.
+
+\bibitem{MNR}
+R.~Meshulam, I.~Newman and Y.~Rabinovich.
+\href{https://meshulam.net.technion.ac.il/files/2023/08/MNR_final.pdf}{Large simple $d$-cycles in simplicial complexes}.
+Author manuscript, 15 August 2023.
+
+\bibitem{Mesz}
+A.~M\'esz\'aros.
+\href{https://arxiv.org/abs/2311.17897v3}{Coboundary expansion for the union of determinantal hypertrees}.
+\emph{Random Structures \& Algorithms} 65 (2024), 896--914.
+
+\bibitem{New}
+A.~Newman.
+\href{https://doi.org/10.1112/jlms.12872}{One-sided sharp thresholds for homology of random flag complexes}.
+\emph{Journal of the London Mathematical Society} (2024).
+
+\bibitem{NR}
+I.~Newman and Y.~Rabinovich.
+\href{https://arxiv.org/abs/1002.3541v3}{Finite volume spaces and sparsification}.
+Preprint, version 3, 2010. We use the binary definitions and numbering of this version.
+
+\bibitem{OAround}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Integral-and-fractional-expectation-thresholds-are-equivalent-September-23-2026/paper.pdf}{Integral and fractional expectation thresholds are equivalent}.
+23 September 2026, Theorem 1.1 and Corollary 4.1.
+
+\bibitem{OAdiscrete}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Talagrands-discrete-convexity-conjecture-September-23-2026/paper.pdf}{Talagrand's discrete-convexity conjecture}.
+23 September 2026, Theorem 1.1 and Corollary 1.2.
+
+\bibitem{OAKK}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-second-Kahn-Kalai-conjecture-September-24-2026/paper.pdf}{The second Kahn--Kalai conjecture}.
+24 September 2026, Theorem 1.1 and Section 4.
+
+\bibitem{OAgraph}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/A-Sharp-Threshold-Bound-for-Monotone-Graph-Properties-September-25-2026/paper.pdf}{A sharp threshold bound for monotone graph properties}.
+25 September 2026, Theorem 1.2 and Section 4.
+
+\bibitem{OAhyper}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/hypergraph-influences.pdf}{A uniform influence bound for hypergraph properties}.
+5 October 2026, Theorem 1.1 and Corollary 4.1.
+
+\bibitem{Park}
+J.~Park.
+\href{https://arxiv.org/abs/2609.14681v1}{A dimension-free comparison between expectation thresholds and fractional expectation thresholds}.
+Preprint, 2026.
+
+\bibitem{SW}
+F.~Suwayyid and G.-W.~Wei.
+\href{https://arxiv.org/abs/2512.17619v1}{Persistent commutative algebra on graphs and hypergraphs}.
+\emph{Foundations of Data Science} (2026).
+\href{https://doi.org/10.3934/fods.2026020}{DOI 10.3934/fods.2026020}.
+\end{thebibliography}
+
+\end{document}

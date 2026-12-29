@@ -1,0 +1,709 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Distance to finite presentation and smooth sublevel samples}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad FINITE PRESENTATION \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Distance to finite presentation\\and smooth sublevel samples\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+
+\newcommand{\di}{d_{\mathrm I}}
+\newcommand{\df}{D}
+\newcommand{\fp}{\mathsf{fp}}
+\newcommand{\cl}{\mathcal F}
+\newcommand{\bg}{\mathcal B}
+\newcommand{\lat}{\Lambda}
+
+\newcommand{\TT}{\mathbb{T}}
+
+\newcommand{\A}{\mathcal A}
+
+\newcommand{\ed}{d_{\parallel}}
+\newcommand{\md}{d_{\mathrm{match}}}
+\newcommand{\sg}{\sigma}
+\newcommand{\tst}{\theta}
+
+
+
+\begin{abstract}
+The distance $\df(V)$ from a q-tame multiparameter persistence module to the finitely presented modules is determined by its labelled diagrams on parallel diagonal lines. For fibre bound $r$ in at least two parameters the sharp Lipschitz constant of $\df$ for uniform diagonal comparison is $r+1$. Strict ranks with both endpoints on a lattice of mesh $s$ give a sharp uncertainty interval of width $s$. Restricting only the lower endpoint to the lattice halves this width. Centred erosion for time $\df(V)$ gives a nearest point in the closure whenever that time is finite. This retraction is $2$-Lipschitz, optimally among all retractions. We also identify the threshold for truncation after erosion and give exact tensor formulas. These results correct the proposed box tests in Bauer, Gusel and Scoccola, arXiv:2603.12049v1. For their sublevel application we classify when bounded equicontinuous inputs force finitely many exact smoothed samples. Failure occurs even for trigonometric polynomials on one torus, or for smooth functions on one sphere with the degree under study supported in a common box.
+\end{abstract}
+
+\section{The two questions}
+
+Fix a field $k$ and $d\ge1$. We use covariant functors $V$ from the product order on $\R^d$ to $k$-vector spaces. Write $x+a=x+a\one$, $V[x,y]$ for a structure map and $r_V(x,y)$ for its rank. We assume q-tameness, meaning finite rank for $x\ll y$ (strict in every coordinate). Put $V[a]_x=V_{x+a}$. The interleaving distance $\di$ is the infimum of delays $h\ge0$ of pairs $V\to W[h]$, $W\to V[h]$ of natural transformations with both returns the structure maps through $2h$. Naturality here includes every comparable pair. We take distances modulo distance zero, with $\inf\varnothing=\infty$. No realization of an infimum by interleaving maps is assumed.
+
+Let $\fp$ denote modules presented by finitely many homogeneous generators and relations, using representables $k_{\{x\ge p\}}$ at real grades $p$. Define
+\[
+  \df(V)=\inf_{W\in\fp}\di(V,W),\qquad
+  \cl=\{V:\df(V)=0\},\qquad \ell(V)=\di(V,0).
+\]
+For $R>0$ put $P_R x=x\wedge R\one$, the coordinatewise minimum, and let
+\[
+  (T_R V)_x=
+  \begin{cases}
+   V_{P_Rx} & x\ge -R\one,\\
+   0 & \text{otherwise}.
+  \end{cases}
+\]
+On the upper orthant the arrows are those induced by $P_R$. The remaining arrows with zero source are zero. Thus a high coordinate is frozen, and one low coordinate suffices to cut off the module. This is the closed box reading of the restriction-extension on pp.~6--7 and the cubes of Notation~4.11 in~\cite{BGS}. For an arbitrary bounded subset a floor need not exist. Both a valid floor extension from that subset and left Kan extension from it have eventually constant upper coordinate tails.
+
+Bauer, Gusel and Scoccola~\cite[Proposition 4.23, Corollary 4.24]{BGS} ask for $\cl$ inside the upper semicontinuous q-tame modules. Their proposed tests are convergence of $T_jV$ and exact extension from one bounded set. Sections~5--6 of the preliminary audit~\cite{Audit} suggested erosion before truncation and a smooth torus example. The following example fails both tests, including convergence along any choice of radii tending to infinity.
+
+\begin{example}\label{ex:allR}
+In one parameter take $V=\bigoplus_{j\ge1}k_{[\sqrt j,\sqrt{j+1})}$. This locally finite diagram is upper semicontinuous. Finite partial sums converge because every omitted bar has length tending uniformly to zero, and a module killed by the $2h$-shift is $h$-interleaved with zero. Yet $T_RV$ contains an essential ray for every $R\ge1$, whereas $V[x,x+1]=0$ everywhere. A long arrow on the ray could not factor through $V$ in any finite-delay interleaving. Thus $\di(V,T_RV)=\infty$. The high dimensions are already constant, but the maps across the joins are zero. No bounded extension gives this module, even modulo distance zero. An eventually zero module misses a positive-length bar beyond its cutoff, and a nonzero constant tail has infinite distance. The same failure holds with the opposite half-open convention for $R>1$. In the proposed proof on p.~25, restricting and extending an interleaving would need a return for the newly frozen fibre. The original return on the short bar supplies no such map.
+\end{example}
+
+Our second question concerns the strict sublevel modules of~\cite[Section 5.1]{BGS}. Remark~5.5 infers finite representation type of smoothed lattice samples from compactness of the input image. We address this inference separately in Sections~\ref{sec:top}--\ref{sec:sphere}. Compactness itself survives. The earlier internal note~\cite{R1} already gives a continuous finite-complex example. Our examples strengthen the regularity, the quantifiers over lattices and the topology of the domain.
+
+\section{Distance to finite presentation from strict ranks}\label{sec:main}
+
+For $a,t\ge0$ use the uncentred and centred images
+\[
+ S_aV(x)=\im V[x,x+a],\qquad E_tV(x)=\im V[x-t,x+t].
+\]
+Their arrows are induced by transport at the upper endpoints. For $x\le y$,
+\begin{equation}\label{eq:rank}
+    \rk S_aV[x,y]=r_V(x,y+a).
+\end{equation}
+The centred version $E_tV=(S_{2t}V)[-t]$ is $t$-interleaved with $V$ by the image projection and inclusion, as in the one-parameter construction of~\cite[Definition 4.12, Proposition 4.14]{CDGO}.
+
+\begin{lemma}[Lattice finiteness]\label{lem:noeth}
+On $\lat=z+s\Z^d$ with $s>0$, a finitely generated diagram is finitely presented. Every subquotient is finitely generated. A pointwise finite-dimensional diagram $B$ on $\lat$ is finitely generated exactly when, for some integer $N\ge1$ in the coordinates $u$ of $x=z+su$, both of the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item $B_x=0$ if any $u_i<-N$.
+\item The arrow $B[x,x+s e_i]$ is an isomorphism whenever $u_i\ge N$, for all values of the other coordinates.
+\end{enumerate}
+An $\R^d$-indexed module generated by $m<\infty$ elements can be approximated arbitrarily closely by finitely presented modules with at most $m$ generators.
+\end{lemma}
+\begin{proof}
+The direct sum of lattice fibres is a $\Z^d$-graded $k[X_1,\ldots,X_d]$-module. Multiplication by $X_i$ is the step in direction $e_i$. The Hilbert basis theorem gives the first two claims, taking homogeneous parts of generators. For a finite presentation choose $N$ bounding all grade indices. On the indicated high arrows the active generators and relations are unchanged. Conversely a basis at each point in $[-N,N]^d$ generates by (a) and (b).
+
+Restriction of a real representable to $\lat$ gives the representable at the coordinatewise ceiling of its grade. Restriction is exact. Consequently the restriction of an $m$-generated real module is finitely presented on the lattice with at most $m$ generators. Extend by rounding each coordinate to its nearest lattice coordinate, with ties rounded up. This exact precomposition takes lattice representables to real representables whose grades are lowered by $s/2$, so the extended module is finitely presented. If $q$ denotes this rounding, $x\le q(x+s/2)$ and $q(x)\le x+s/2$. The resulting structure maps give an $s/2$-interleaving with the original module, since both composites are transports between the required endpoints.
+\end{proof}
+
+For an $\R^d$-indexed module let $\sg_a(V)$ be the least number of homogeneous generators of a submodule $U\subseteq V$ satisfying
+\begin{equation}\label{eq:generation}
+     \im V[x,x+a]\subseteq U_{x+a} \qquad \text{for every }x .
+\end{equation}
+Set it to $\infty$ if no finite choice exists. This is the diagonal shift-dimension of Chach\'olski, Corbet and Sattelberger~\cite[Definition 3.1]{CCS} with the grading extended to all of $\R^d$. Their Proposition~3.5 treats stabilization for a directional noise system on tame modules. We use ordinary symmetric interleavings and arbitrary q-tame inputs. The factor of two below comes from the return delay.
+
+\begin{proposition}[Generator budget]\label{prop:budget}
+Let $D_m$ denote distance to the finitely presented modules admitting at most $m$ generators, with $m\ge0$. Then
+\[
+  2D_m(V)=\inf\{a>0:\sg_a(V)\le m\},
+  \qquad 2\df(V)=\inf\{a>0:\sg_a(V)<\infty\}.
+\]
+\end{proposition}
+\begin{proof}
+For an $h$-interleaving with such a $W$, the image of $W[-h]\to V$ has at most $m$ generators and contains the $2h$-shifted images by the return on $V$. Conversely, given $U$ in~\eqref{eq:generation}, put $h=a/2$. The arrow $V\to U[2h]$ induced by transport and the inclusion $U[h]\to V[h]$ exhibit $V$ and $U[h]$ as $h$-interleaved. Approximate $U[h]$ by Lemma~\ref{lem:noeth}. Taking infima gives the first formula and then the second.
+\end{proof}
+
+\begin{theorem}[Sharp lattice bounds]\label{thm:grid}
+For any lattice as in Lemma~\ref{lem:noeth}, let $\tst_\lat(V)$ be the infimum of $a>0$ for which there exists $N$ with the following properties, writing $x=z+su$.
+\begin{align}
+ r_V(x,x+a)&=0 &&\text{if some }u_i<-N,\label{eq:lo}\\
+ r_V(x,x+a)&=r_V(x,y+a)=r_V(y,y+a)
+    &&\text{if }y=x+s e_i,\ u_i\ge N.\label{eq:hi}
+\end{align}
+Then
+\begin{equation}\label{eq:main}
+      \tfrac12\tst_\lat(V)\ \le\ \df(V)\
+             \le\ \tfrac12\big(\tst_\lat(V)+s\big).
+\end{equation}
+In particular, for any $s_j\downarrow0$ and arbitrary phases $z_j$,
+\[
+      \df(V)=\tfrac12\lim_j\tst_{z_j+s_j\Z^d}(V).
+\]
+The following conditions are equivalent.
+\begin{enumerate}[label=(\roman*)]
+\item $V\in\cl$.
+\item $S_aV|_\lat$ is finitely presented for every $a>0$ and every such lattice.
+\item Along some sequence of lattices with $s_j\to0$ the diagram $S_{s_j}V|_{\lat_j}$ is finitely generated for every $j$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The tests say exactly that $S_aV|_\lat$ is finitely generated by~\eqref{eq:rank} and Lemma~\ref{lem:noeth}. If $a>2\df(V)$, then~\eqref{eq:generation} holds with a finitely generated $U$, by monotonicity in $a$ and Proposition~\ref{prop:budget}. The sample is a submodule of $U[a]|_\lat$, hence finitely generated by the lattice lemma. This proves the lower bound.
+
+If the tests hold, sample $E_{a/2}V$ on $\lat+a/2$. This is exactly the same diagram up to translated labels. Its nearest-point extension is finitely presented and within $s/2$ of $E_{a/2}V$. Thus $\df(V)\le(a+s)/2$. Taking the infimum proves the upper bound and the equivalences. Only strictly positive gaps were used. Feasibility is upward closed since $S_bV$ is a quotient of $S_aV$ for $b\ge a$. Rational spacings, phases and gaps therefore suffice to recover $\df$ from countably many ranks. The tail quantifiers remain infinite. The limiting value is invariant under distance zero even though a single fixed-lattice threshold can depend on endpoint choices.
+\end{proof}
+
+\begin{example}[Sharpness and endpoints]\label{ex:end}
+Take the direct sum of bounded bars with births tending to $+\infty$ and lengths tending to $L>0$. Then $\df=L/2$. Each generator has finite summand support, so infinitely many bars longer than $a<L$ cannot be captured. For $a>L$ all but finitely many bars are killed, and a positive gap on each remaining bar can be captured by one generator even at an open birth.
+
+Take $L>s$, births $b$ at positive multiples of $ms$ for a fixed integer $m>L/s+1$, and lattice $s\Z$. For bars $[b,b+L)$ one has $\tst_\lat=L$. For bars $(b,b+L]$ the earliest sample after birth is one step later and $\tst_\lat=L-s$. The repeated nonzero sampled pieces are separated by zeros. These two representatives at distance zero attain the two extremes in~\eqref{eq:main}.
+
+For the bars $[4j-1/(2j),4j+1+1/(2j))$, $j\ge1$, one has $\df=1/2$ but $S_1V|_\Z$ still has infinitely many isolated nonzero fibres, with both tested endpoints interior. No finitely presented centre has distance $1/2$. A nonzero constant tail forces infinite distance, and an eventually zero centre misses some fixed, sufficiently late bar of length strictly greater than one even for delays just above $1/2$. Thus the strict inequality $a>2\df(V)$ in the proof is essential.
+\end{example}
+
+\begin{example}[The rank computation stops at a fixed budget]
+In the plane use two incomparable births $(1,0),(0,1)$. Off their upsets take zero, on a single active upset take $k$, and on the overlap take $k^2$. Use identities within each region. Map the two lines to independent lines in one example and the same line in the other. All ranks agree. The first is generated by two elements. In the second, for $0<a<1$ two generators on the separate arms are forced by evaluating~\eqref{eq:generation} at the births. A third is needed on the overlap. For $a\ge1$ two generators at $(1,1)$ suffice. Thus $D_2$ takes values $0$ and $1/2$ on the same rank data.
+\end{example}
+
+\begin{corollary}[How much a fixed lattice misses]\label{cor:lattice}
+To use only strict ranks with both endpoints on $\lat$, let $\rho$ be the first $ns$, $n\ge1$ an integer, passing~\eqref{eq:lo}--\eqref{eq:hi}, or $\infty$ if none does. Then
+\[
+            (\rho-s)/2\le\df(V)\le(\rho+s)/2.
+\]
+The width $s$ cannot be improved even with the entire lattice restriction. The width $s/2$ in~\eqref{eq:main} cannot be improved even with \emph{all} ranks with lower endpoint on the lattice and upper endpoint unrestricted.
+\end{corollary}
+\begin{proof}
+Every gap above $2\df(V)$ passes and the upper estimate follows from~\eqref{eq:main}. For sharpness fix $n\ge1$, take $\lat=s\Z$, let $b_j=(n+3)js$ and choose $0<\epsilon_j<s$ tending to zero. Compare the direct sums of
+\[
+   [b_j,b_j+(n-1)s+\epsilon_j)
+     \qquad\text{and}\qquad
+   [b_j-s+\epsilon_j,b_j+ns).
+\]
+Both restrict to the same sequence of blocks of $n$ sites, so $\rho=ns$. By Example~\ref{ex:end} the distances are the two bounds, with value zero also clear for shrinking bars when $n=1$. Now replace only the death in the first family by $b_j+ns$. With common deaths the ranks from every lattice grade to every later real grade agree. The two distances are now $ns/2$ and $(n+1)s/2$.
+\end{proof}
+
+\section{A nearest point and algebraic consequences}
+
+\begin{theorem}[The erosion time is the distance]\label{thm:projection}
+For every $t\ge0$,
+\[
+                \df(E_tV)=(\df(V)-t)_+ .
+\]
+On $\{\df<\infty\}$ the map $\Pi(V)=E_{\df(V)}V$ is a nearest-point retraction onto $\cl$. Its Lipschitz constant is $2$, the best possible among all retractions. Moreover $E_{\tau\df(V)}V$, $0\le\tau\le1$, defines a strong deformation retraction following a constant-speed minimizing path for each $V$.
+\end{theorem}
+\begin{proof}
+For any $a>0$, $S_a(E_tV)\simeq (S_{a+2t}V)[-t]$ by taking the image of the composite from $x-t$ to $x+t+a$. The proof of Theorem~\ref{thm:grid} gives finite presentation on every lattice whenever $a+2t>2\df(V)$. The upper bound in~\eqref{eq:main}, with mesh tending to zero, now gives $\df(E_tV)\le(\df(V)-t)_+$. The reverse follows from $\di(V,E_tV)\le t$ and the triangle inequality, including when $\df(V)=\infty$.
+
+Image formation is functorial and commutes with shifts, so $E_t$ preserves interleavings. Also $E_uE_t\simeq E_{t+u}$. Hence
+\[
+       \di(E_tV,E_uW)\le \di(V,W)+|u-t|.
+\]
+The function $\df$ is $1$-Lipschitz wherever finite. This proves continuity of the homotopy and the asserted Lipschitz upper bound on the distance quotient. The distance formula forces $\di(E_uV,E_tV)=t-u$ for $0\le u\le t\le \df(V)<\infty$.
+
+For optimality on the line take $X=\bigoplus_{j\ge1}k_{[8j,8j+2)}$ and $Y_j=k_{[8j-1,8j+3)}$. We have $\di(X,Y_j)\le1$ by moving both endpoints of the indicated bar by one and killing the other bars. Any Lipschitz retraction must send $X$ to some $Z\in\cl$ at finite distance from zero. Approximate $Z$ within $\epsilon$ by a finitely presented $W$. Then $\ell(W)<\infty$, forcing its high tail to be zero. For sufficiently large $j$ every proposed delay below two misses the return at the birth of $Y_j$, so $\di(W,Y_j)\ge2$. Thus $\di(Z,Y_j)>2-\epsilon$. Every $Y_j$ is fixed, proving the lower bound. For $d>1$ replace each $[a,b)$ in this argument by $[a,b)^d$. On the high orthant $W$ is zero for the same reason. The comparisons by one and the return at the lower corner are unchanged.
+\end{proof}
+
+Theorem~\ref{thm:projection} gives an actual nearest point in the \emph{closure}, including for the last sequence of Example~\ref{ex:end}. The claim is about distances. It uses no compactness theorem for spaces of potential interleaving maps.
+
+\begin{proposition}[Exact sequences and products]\label{prop:tensor}
+For a short exact sequence of q-tame modules $0\to A\to V\to B\to0$ one has
+\[
+ \max(\df(A),\df(B))\le\df(V)\le\df(A)+\df(B).
+\]
+Both bounds are sharp. In particular the modules of distance zero to $\fp$ form a Serre subcategory in the ordinary q-tame category. For pointwise tensors on the same poset,
+\[
+ \df(A\otimes B)\le\min\{\ell(A),\ell(B),\max(\df(A),\df(B))\},
+ \qquad \df(V^{\otimes m})=\df(V)\quad(m\ge1).
+\]
+For the external tensor on the product of the two index spaces there is equality
+\[
+    \df(A\boxtimes B)=
+          \min\{\ell(A),\ell(B),\max(\df(A),\df(B))\}.
+\]
+\end{proposition}
+\begin{proof}
+The sampled $S_aA$ and $S_aB$ are respectively a submodule and a quotient of the sampled $S_aV$. Apply the lattice lemma for every $a>2\df(V)$, then let the mesh tend to zero. For the other bound take $a>2\df(A)$ and $b>2\df(B)$. On any lattice use the surjection $S_bV\to S_bB$ with kernel $K\subseteq A[b]$. The image of $K$ under $S_bV\to S_{a+b}V$ lies in $(S_aA)[b]$. It is finitely generated by the lattice lemma, and the quotient of $S_{a+b}V$ by that image is a quotient of $S_bB$, also finitely generated. This proves the upper bound. Direct sums realize the maximum by pairing the interleavings. For the sum bound take widely separated repeated half-open bars of length $a+b$, with the terminal subbars of length $a$ as submodule and the initial bars of length $b$ as quotient, and use Example~\ref{ex:end}. Here $a,b$ can be any positive lengths.
+
+The image of a tensor product map over a field is the tensor product of the images. This proves q-tameness and the lifetime bounds. At any gap greater than twice the larger distance, take two submodules from~\eqref{eq:generation}. Their tensor is finitely generated using pairs of generators, at coordinatewise joins for the pointwise tensor and at pairs of grades for the external tensor. This gives both upper bounds. Taking a tensor power raises each strict rank to the same positive integral power, preserving the tests~\eqref{eq:lo}--\eqref{eq:hi}.
+
+For the external lower bound suppose $a<2\min\{\ell(A),\ell(B)\}$ and $\sg_a(A\boxtimes B)<\infty$. Fix a nonzero $a$-shifted vector in $B$ at some grade $y+a$, and a functional there evaluating it to one. At this fixed second grade contract the finitely many generators that have reached it, after transport in the second variable. The resulting vectors in $A$ satisfy~\eqref{eq:generation}, by applying the functional to the elementary tensors with our chosen vector. Interchanging factors proves the claim by Proposition~\ref{prop:budget}.
+\end{proof}
+
+\section{The faces of a box}\label{sec:faces}
+
+The rank conditions on a lattice account for all directions at infinity. A continuous version is useful when an actual box is specified. For $a>0$ write $(\mathrm G_a)$ for the following condition. Some $K>0$ works in both tests
+\begin{align}
+ V[x,x+a]&=0 &&\text{if }x\ngeq-K\one,\label{eq:G1}\\
+ \im V[x,x+a]&\subseteq\im V[P_Kx+a,x+a] &&\text{for all }x.\label{eq:G2}
+\end{align}
+In~\eqref{eq:G2} the two sources can be incomparable. The test permits movement arbitrarily far along any nonempty set of high coordinates, with the remaining coordinates fixed. Testing only the all-low orthant would miss the plane module supported on $\{x_2\ge0\}$ with identity maps there. Its first coordinate can be arbitrarily negative at every positive gap.
+
+\begin{lemma}\label{lem:G}
+One has $2\df(V)=\inf\{a>0:(\mathrm G_a)\}$. If $\df(V)=0$, the conditions $(\mathrm G_a)$ hold at every positive gap.
+\end{lemma}
+\begin{proof}
+Given a finitely generated $U$ in~\eqref{eq:generation}, choose $K$ bounding the generator grades with margin greater than $a$. A generator active at $x+a$ is already active at $P_Kx+a$. This proves both tests. Conversely let $(\mathrm G_a)$ hold and fix $\epsilon>0$. For $x\ge-K\one$ round $P_Kx+a$ up to a grid point $b$ of mesh $\epsilon/3$. There are only finitely many possible $b$, and
+\[
+         P_Kx+a\le b\ll b+\epsilon/3\le x+a+\epsilon .
+\]
+Choose bases of the finite-dimensional images of $V[b,b+\epsilon/3]$ at the latter endpoints. Their union generates a submodule capturing the $(a+\epsilon)$-shift by~\eqref{eq:G1}--\eqref{eq:G2}. Apply Proposition~\ref{prop:budget}.
+\end{proof}
+
+For raw truncation a further condition on kernels is necessary. In the following theorem the radii can range over all large real numbers, over integers, or over any specified unbounded subset. Every eventual condition follows the same choice of radii.
+
+\begin{theorem}[Exactly when raw truncation works]\label{thm:raw}
+For q-tame $V$, $\di(V,T_RV)\to0$ if and only if $V\in\cl$ and for every $\delta>0$, eventually, for every $x\ge-R\one$ and $p=P_Rx$,
+\begin{equation}\label{eq:K}
+    \ker V[p,x]\subseteq \ker V[p,P_R(x+\delta)] .
+\end{equation}
+Here the distance to a raw truncation is allowed in the full module category, since clamping an infinite-dimensional fibre can destroy q-tameness.
+\end{theorem}
+\begin{proof}
+Use the comparison $c:T_RV\to V$ given by transport. If $V\in\cl$, for every fixed $\delta>0$ the cokernel of $c$ is killed by the $\delta$-shift for all large $R$. Indeed choose a finitely generated submodule capturing this shift. Every active generator at $x+\delta$ is then already present at $P_R(x+\delta)$, with zero image below the lower cutoff. Condition~\eqref{eq:K} says exactly that $\ker c$ is killed by the same shift. These two facts give $\di(T_RV,V)\le2\delta$. For $v\in V_x$, lift its translate at $x+\delta$ through $c$ and transport the lift another $\delta$. The result in $(T_RV)_{x+2\delta}$ is independent of the lift. Transporting any lift to a larger grade verifies naturality. Composition with $c$ in either order gives the $2\delta$-shift, so translating $c$ forward by $2\delta$ gives the two maps of a $2\delta$-interleaving.
+
+Conversely suppose the raw distances tend to zero. Given $h>0$ choose a truncation $Y=T_RV$ with an $h$-interleaving. Every arrow $Y[x-2h,x+2h]$ factors through $V[x-h,x+h]$, hence $E_{2h}Y$ is pointwise finite dimensional. It is zero on the low tails and has constant high coordinate tails outside an enlarged box. Rounding on arbitrarily fine grids gives finitely presented approximations by Lemma~\ref{lem:noeth}. Since $\di(V,E_{2h}Y)\le3h$, this proves $V\in\cl$.
+
+We must still prove~\eqref{eq:K}, since the interleavings need not use $c$. Fix $\delta>0$. By Proposition~\ref{prop:budget},
+\[
+              M=\sup_w r_V(w,w+\delta/4)<\infty .
+\]
+Put $u=\delta/(4(M+1))$, $a_j=ju$, $b_j=\delta-ju$ for $0\le j\le M+1$. Take $R$ large enough that $Y=T_RV$ is $e$-interleaved with $V$ for $e=u/2$ and $\operatorname{coker}c$ is killed by $e$. At any $x\ge-R\one$ write $p_v=P_R(x+v)$ and
+\[
+       A_j=r_V(p_{a_j},p_{b_j}),\qquad
+       B_j=r_V(p_{a_j},x+b_j).
+\]
+The interleaving bounds $A_j$ by $r_V(x+a_j+e,x+b_j-e)\le M$, as $b_j-a_j-2e\ge\delta/4$. The cokernel condition puts the image from $x+a_j+e$ at $x+a_{j+1}$ inside the image from $p_{a_{j+1}}$. Hence
+\[
+           A_j\le B_{j+1}\le A_{j+1}\qquad(0\le j\le M).
+\]
+Some $A_{j+1}=B_{j+1}$. Equality of these finite ranks identifies the two kernels on $V_{p_{a_{j+1}}}$ since the longer arrow factors through the shorter one. A vector at $p$ killed at $x$ maps to such a kernel vector. It therefore vanishes at $p_{b_{j+1}}$, hence at $p_\delta$. All choices before $x$ were uniform.
+\end{proof}
+
+Raw convergence can depend on the representative. At integer radii the sums of $[j,j+2^{-j})$ and $(j,j+2^{-j}]$, $j\ge1$, behave oppositely although their distance is zero. The first freezes a ray at each integer. The second freezes zero and only loses a tail of shrinking bars. This issue is separate from Example~\ref{ex:allR}, where neither convention works at any late radius.
+
+\begin{lemma}[A uniform kernel estimate]\label{lem:fgK}
+A finitely generated $\R^d$-indexed module $U$ satisfies~\eqref{eq:K} for all large real $R$ at each $\delta>0$, even without a lower restriction on $x$. Every submodule inherits this estimate.
+\end{lemma}
+\begin{proof}
+Fix a regular grid of mesh $s<\delta$. Denote coordinatewise ceiling to it by $q$, and let $r$ be the last grid coordinate at most $R$. Take $R$ so large that $r$ is above every generator coordinate and past the lattice thresholds in Lemma~\ref{lem:noeth} for $U$. For $p=P_Rx$ set $w=P_r q(x)$. Then $w\le P_R(x+\delta)$. Express a vector at $p$ as a combination of active generators. Each generator in the expression is active also at $w$. If the vector dies at $x$, the same expression at $w$ dies at $q(x)$. The lattice arrow from $w$ to $q(x)$ is an isomorphism, so the expression is zero at $w$. Transport both expressions to $P_R(x+\delta)$ to conclude. The argument never assumes that $R$ is on the grid.
+\end{proof}
+
+\begin{theorem}[Truncation after erosion]\label{thm:truncate}
+For any q-tame $V$ and $t>\df(V)$,
+\begin{equation}\label{eq:limit}
+  \di(E_tV,T_R E_tV)\longrightarrow0,\qquad
+  \lim_{R\to\infty}\di(V,T_R E_tV)=\di(V,E_tV)\le t .
+\end{equation}
+The convergence is uniform over any totally bounded family $\A$ with $\sup_{V\in\A}\df(V)<t$. The infimum of times $t\ge0$ satisfying the first convergence for a single $V$ is exactly $\df(V)$. It need not be a minimum. In particular
+\[
+ V\in\cl\quad\Longleftrightarrow\quad
+ \limsup_{R\to\infty}\di(V,T_R E_tV)\le t
+ \quad\text{for every }t>0.
+\]
+In the reverse implication, a sequence of times tending to zero suffices.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:budget}, $E_tV$ embeds into a translate of a finitely generated module whenever $t>\df(V)$. Apply Theorem~\ref{thm:projection}, Lemma~\ref{lem:fgK} and Theorem~\ref{thm:raw}. Necessity of $t\ge\df(V)$ follows from those two theorems as well. For any prescribed critical time $b>0$, take
+\[
+          V=\bigoplus_{j\ge1} k_{[\sqrt j-b,\sqrt{j+2}+b)} .
+\]
+It is locally finite, with $\df(V)=b$ by Example~\ref{ex:end}. The intervals of $E_bV$ are $[\sqrt j,\sqrt{j+2})$. Their interiors cover the entire late half-line, so clamping at \emph{every} $R>1$ creates an essential ray although a fixed positive shift kills $E_bV$. At zero use Example~\ref{ex:allR}. Finally every $T_RE_tV$ for $t>0$ is pointwise finite dimensional with exact box tails, hence in $\cl$ by rounding. This proves the reverse implication.
+
+Here is the uniform argument. For any fixed $\delta>0$ the cokernel estimate for $T_R E_tV\to E_tV$ is uniform. Indeed $\{E_tV:V\in\A\}$ is totally bounded in $\cl$, so it has finitely many $\delta/2$-interleaving centres in $\fp$. The images of their maps into the members after shifting back by $\delta/2$ give the generating submodules used in the proof of Theorem~\ref{thm:raw}, with a common bound on generator grades.
+
+For the kernel estimate choose $0<h<\delta/2$ with $t-h>\sup_{\A}\df$. Cover $\A$ by finitely many $h$-interleaving centres $W$ from $\A$. Each $E_{t-h}W$ satisfies Lemma~\ref{lem:fgK}, with a common threshold for the gap $\delta-2h$. For $x\ge-R\one$, $p=P_Rx$, lift a kernel vector at $(E_tV)_p$ to $v\in V_{p-t}$. Its image at $x+t$ vanishes. Under $V\to W[h]$, then transport to $p+t-h$, it defines a vector of $(E_{t-h}W)_p$. This vector dies at grade $x+2h$ of $E_{t-h}W$ by naturality. Transport it first to $P_R(x+2h)$ and apply the uniform kernel estimate there with upper point $x+2h$. It vanishes at $z=P_R(x+\delta)$. Mapping from $W_{z+t-h}$ back to $V_{z+t}$ gives the translate of $v$ by the interleaving return, because $p-t+h\le z+t-h$. Thus~\eqref{eq:K} holds uniformly for $E_tV$. The first paragraph of the raw theorem and the triangle inequality finish the proof.
+\end{proof}
+
+\begin{remark}[The ambient space matters]
+Let $\bg$ denote the upper semicontinuous q-tame modules $V$ isomorphic to $T_RV$ for some $R$, as a subspace of the distance quotient. Then $\fp\subseteq\bg\subsetneq\cl$. The second inclusion follows by positive erosion and rounding. The strictness follows from Example~\ref{ex:allR}. Moreover $\bg$ is meagre in itself. Cover it by the countably many conditions that all strict arrows inside $(-\infty,-n)^d$ vanish. Each condition is closed by factoring a fixed strict arrow through slightly shortened ones in a convergent sequence. It has empty relative interior since one can add the indicator of an arbitrarily short half-open cube entirely inside this region. The distance cost is at most half its side, and enlarging the box preserves exact generation. This separates the Baire argument on p.~29 of~\cite{BGS} from density of indecomposables in $\fp$ for $d\ge2$~\cite[Theorem A]{BS}. The observation gives no counterexample to that density result.
+\end{remark}
+
+\section{What survives upon restriction to lines?}
+
+Let $\ed(V,W)$ be the supremum of the one-parameter interleaving distances on lines $p+\R\one$ in their indicated parametrization. Put
+\[
+ D_\parallel(V)=\inf_{W\in\fp}\ed(V,W),\qquad
+ D_{\rm match}(V)=\inf_{W\in\fp}\md(V,W).
+\]
+For $\md$ use the supremum over all lines $p+t v$ with $v_i\ge1$, as in~\cite[Definition 6.11]{BL}. For q-tame modules take bottleneck distance between the undecorated one-parameter diagrams on each line, equivalently interleaving distance by~\cite[Theorem 4.11]{CDGO}. The restriction of a global interleaving gives one on such a line by further transport through $h(v-\one)$ at delay $h$. Thus
+\[
+       D_\parallel\le D_{\rm match}\le\df .
+\]
+Both infima require a single finitely presented centre for all lines at each accuracy.
+
+\begin{theorem}[Parallel lines detect membership]\label{thm:parallel}
+All three distances to $\fp$ have the same zero set. For $b>0$ with $M=\sup_p r_V(p,p+b)<\infty$ one has
+\begin{equation}\label{eq:parallel}
+             \df(V)\le b/2+(M+1)D_\parallel(V).
+\end{equation}
+In particular a uniform fibre bound $r$ gives $\df\le (r+1)D_\parallel$. The factor $r+1$ is sharp for every positive integer $r$ in every dimension at least two.
+\end{theorem}
+\begin{proof}
+If $M=0$ then $\ell(V)\le b/2$. Otherwise fix $W\in\fp$ with $\ed(V,W)<e$. On every diagonal line choose an $e$-interleaving. These choices need no compatibility between different lines. On a diagonal the two rank bounds are
+\[
+ r_W(p-e,q+e)\le r_V(p,q)\le r_W(p+e,q-e)
+\]
+when $q-p$ has length in each coordinate greater than $2e$. The left bound requires only $p\le q$ on that line.
+
+Take $a>b+2(M+1)e$. We verify $(\mathrm G_a)$. Choose $K$ beyond all presentation grades of $W$ in absolute value with margin $a+2e$. Then~\eqref{eq:G1} follows from the upper bound. Fix $x$ and put $p=P_Kx$. For $p\le w\le x$ and $-e\le v\le a$ the maps $W[p+v,w+v]$ are isomorphisms. In particular
+\[
+         R(v)=r_W(p+v,p+a-e)=r_W(w+v,w+a-e),
+                  \qquad -e\le v\le a-e ,
+\]
+is the same nondecreasing function along the segment from $p$ to $x$.
+
+If~\eqref{eq:G2} fails, select
+$\gamma\in\im V[x,x+a]\setminus\im V[p+a,x+a]$. On this segment define
+\[
+        \tau(w)=\inf\{s\in[0,a]:\gamma\in\im V[w+s,x+a]\},
+\]
+with value $a$ for the empty set. For $w\le w'\le w+\lambda$ we have
+$\tau(w')\le\tau(w)\le\tau(w')+\lambda$. Indeed if $w'+s$ supplies $\gamma$, then so does $w+s+\lambda$ when $s+\lambda\le a$. Thus $\tau$ is continuous on the segment, with $\tau(p)=a$ and $\tau(x)=0$. For each $s\in(0,a)$ choose $w_s$ with $\tau(w_s)=s$. For every $0<\eta<\min(s,a-s)$ the class is supplied at $w_s+s+\eta$ and is absent from the image at $w_s+s-\eta$. No assumption at the infimum is made.
+
+We claim that whenever $s+\eta<a-2e$,
+\begin{equation}\label{eq:jump}
+            R(s-\eta-e)< R(s+\eta+e).
+\end{equation}
+Write $w=w_s$. Transport a vector supplying $\gamma$ from $V_{w+s+\eta}$ to $V_{w+a}$ via
+\[
+   V_{w+s+\eta}\longrightarrow W_{w+s+\eta+e}
+       \longrightarrow W_{w+a-e}\longrightarrow V_{w+a}
+\]
+and then to $V_{x+a}$. The diagonal interleaving makes the first three arrows the required transport. Equality of the two ranks in~\eqref{eq:jump} would give equality of the corresponding nested images in $W_{w+a-e}$. Thus the same class there could be supplied from $W_{w+s-\eta-e}$. Naturality on this line would then supply $\gamma$ through $V_{w+s-\eta}$, a contradiction.
+
+Since $a-b-4e>2e(M-1)$, we can choose $\eta>0$ small and $M$ points satisfying
+\[
+    s_1>\eta,\qquad s_{i+1}-s_i>2e+2\eta,\qquad
+    s_M+4\eta<a-b-4e .
+\]
+The $M$ disjoint increases in~\eqref{eq:jump} force $R(s_M+\eta+e)\ge M$. Put $t=a-2e-b-2\eta$. Then $s_M+\eta+e<t-\eta-e$. Compare at $w=w_t$ on the line at this last threshold. We obtain
+\[
+ \begin{aligned}
+ M\le R(t-\eta-e)
+    &\le r_V(w+t-\eta,w+a-2e)\\
+    &< r_V(w+t+\eta,w+a-2e)\le M .
+ \end{aligned}
+\]
+The first rank comparison is the interleaving return on $W$. Strictness follows because the two images at $w+a-2e$ still differ after transport to $x+a$, as witnessed by $\gamma$. The last gap is $b+\eta$. This contradiction proves~\eqref{eq:G2}. Lemma~\ref{lem:G} gives~\eqref{eq:parallel} by taking infima.
+
+If $D_\parallel=0$, diagonal comparison with a finitely presented centre at delay $<b/2$ bounds $M$ for each $b>0$. Apply~\eqref{eq:parallel} before letting $b$ tend to zero. For a uniform fibre bound use $M\le r$. Sharpness is proved in Proposition~\ref{prop:linear}.
+\end{proof}
+
+\begin{corollary}[The distance factors through diagonal barcodes]\label{cor:diag}
+The scalar $\df$ is determined by the labelled undecorated diagrams on just the lines parallel to $\one$. It is continuous for $\ed$, with the usual extended half-line as target. When $\dim V_x,\dim W_x\le r$ everywhere and both distances to $\fp$ are finite, one has
+\[
+                |\df(V)-\df(W)|\le(r+1)\ed(V,W).
+\]
+\end{corollary}
+\begin{proof}
+Erosion commutes with restriction to these lines and preserves their interleavings. By Theorems~\ref{thm:projection} and~\ref{thm:parallel},
+\[
+       \df(V)=\inf\{t\ge0:D_\parallel(E_tV)=0\}.
+\]
+For finite $\df$ this is a minimum. The right side depends only on the indicated diagrams by the one-parameter isometry theorem. If $\df(V)\ge\df(W)$ is finite, apply Theorem~\ref{thm:parallel} to $E_{\df(W)}V$, comparing it to $E_{\df(W)}W\in\cl$. This gives the stated bound.
+
+For continuity suppose $\ed(V_j,V)\to0$. For each $t<\df(V)$ the positive distance $D_\parallel(E_tV)$ stays positive for the sequence, proving the lower limit assertion even if $\df(V)=\infty$. For finite $t=\df(V)$ write $U_j=E_tV_j$ and $U=E_tV$. Then $D_\parallel(U_j)\to0$. At each $b>0$ the ranks $r_{U_j}(p,p+b)$ are bounded uniformly for late $j$ and all $p$, by comparison with $U$ on diagonal windows of length $b/2$ and $U\in\cl$. Apply~\eqref{eq:parallel} and let $b$ tend to zero. We obtain $\df(U_j)\to0$, which is the upper limit assertion.
+\end{proof}
+
+\begin{corollary}[A test using diagonal ranks alone]\label{cor:plateau}
+For a module $M$, impose the following conditions for every $a>0$. There exist $K,\eta>0$ such that~\eqref{eq:G1} holds for $M$ and, for each $p\in[-K,K]^d$, there are $0\le u<v\le a$ with $v-u>2\eta$ for which
+\[
+    r_M(w+u,w+v)=r_M(w+u+\eta,w+v-\eta)
+                \qquad\text{for all }w\text{ with }P_Kw=p .
+\]
+These conditions are equivalent to $M\in\cl$. Thus $\df(V)$ is the infimum of $t\ge0$ for which the tests hold for $M=E_tV$. This uses only diagonal ranks of $V$, since $r_M(x,x+b)=r_V(x-t,x+b+t)$.
+\end{corollary}
+\begin{proof}
+For $M\in\cl$ let $m=\sup_z r_M(z,z+a/2)<\infty$, $h=a/(4(m+1))$, $e=h/4$ and $\eta=h/2$. Choose an $e$-interleaved $W\in\fp$ and $K$ with the same margins as above. For $0\le j\le m+1$ put
+\[
+       c_j=r_W(p+jh-e,p+a-jh+e).
+\]
+Replacing $p$ by any $w$ over it preserves all these ranks. They are nondecreasing and at most $m$ by the comparison with $M$. Choose $j$ with $c_j=c_{j+1}$ and set $u=jh$, $v=a-jh$. By the two rank bounds the outward rank of $M$ is at least $c_j$ and its inward rank is at most $c_{j+1}$. This proves equality.
+
+Conversely, whenever $w\le w'\le w+\eta/2$ in the same face, the two indicated windows at $w$ sandwich both
+\[
+   [w+u+\eta/2,w+v-\eta/2],\quad
+   [w'+u+\eta/2,w'+v-\eta/2]
+\]
+and the window from the first lower endpoint to the second upper endpoint. The corresponding images therefore transport isomorphically. Subdivide the segment from $p=P_Kx$ to $x$ in such steps for $x\ge-K\one$. The resulting surjection of images at the two endpoints puts $\im M[x,x+a]$ inside $\im M[p+a,x+a]$ by further transport, giving~\eqref{eq:G2}. Use Lemma~\ref{lem:G} and Theorem~\ref{thm:projection}.
+\end{proof}
+
+\begin{proposition}[The optimal rank factor]\label{prop:linear}
+For each integer $r\ge1$ and every $d\ge2$ there are modules $V,W$ of fibre dimension at most $r$ with $W\in\fp$ and
+\[
+ \df(V)=r+1,\qquad
+ D_\parallel(V)=D_{\rm match}(V)=\ed(V,W)=\md(V,W)=1 .
+\]
+\end{proposition}
+\begin{proof}
+We first work in the plane. Write $[a,b)$ for the strip indicator on $[0,\infty)\times[a,b)$. Put $L=2(r+1)$. Take $W$ to be the direct sum of the two rows of strips in the left column of the table. The right column gives the fixed summands of $V$. Empty index ranges contribute nothing.
+\[
+ \begin{array}{c|c|c}
+ & W & \text{fixed summands of }V\\ \hline
+ 1 & [1,2i+1),\quad 1\le i<r & [2,2i+2),\quad 1\le i<r-1\\
+ 2 & [2i-1,L-1),\quad 1\le i\le r
+       & [2i,L-2),\quad 1\le i<r
+ \end{array}
+\]
+For the fixed strip of index $i$ in either row of $V$, the two corresponding endpoint errors are at most one against strip $i$ or strip $i+1$ of $W$ in that row. Each nonempty row of $W$ has a shortest strip of length two at an end of the row. Counting at each height gives at most $r$ active strips in $W$ and at most $r-1$ fixed strips in $V$.
+
+Complete $V$ by adding the rectangle indicators
+\[
+ [x_j,x_j+d_j)\times[0,L),\qquad
+ d_j=(L+1)^{2j},\quad x_0=0,\quad x_{j+1}=x_j+(L+1)d_j
+ \quad(j\ge0).
+\]
+They are disjoint, so the fibre bound is respected. They die under shift $L$. At every smaller gap arbitrarily late rectangles have nonzero images. A finitely generated submodule cannot capture these since its generators have finite summand support. The fixed summands are finitely presented. Proposition~\ref{prop:budget} therefore gives $\df(V)=L/2=r+1$.
+
+Consider any line with horizontal and vertical speeds $u,v\ge1$. Its time interval $I$ in $[0,\infty)\times[0,L)$ has duration at most $L/v$. The empty case is immediate. Discard all rectangle fragments on this line of length at most two. At most one remains. Indeed a fragment longer than two requires $d_j/u>2$, so the following gap in time $Ld_j/u$ is longer than $I$. If such a fragment remains, it either ends at the end of $I$ or starts within one time unit of the beginning of $I$. Indeed, if both endpoints lie strictly inside $I$, then $d_j/u<L/v$ and the geometric sum gives $x_j<d_j/L$. The delay from the start of $I$ to the left edge of this rectangle is then at most $x_j/u<1$.
+
+If the fragment ends with $I$, its start height is in $[0,L-2)$. Pair it to a second-row strip of $W$ whose lower endpoint differs by at most one from that height. The end heights differ by one. In time both discrepancies are at most one, also after the common clipping by the nonnegative horizontal ray. In the other case its end height belongs to $(2,L]$. If that height is at most $L-2$, choose a first-row strip of $W$ with upper endpoint within one. If it exceeds $L-2$, choose the first strip of the second row, namely $[1,L-1)$. In both cases the chosen strip starts at height one, so in time its clipped start and the fragment start are both within one of the beginning of $I$. The end discrepancy is at most $1/v$. The chosen partner cannot be empty since the fragment is longer than two.
+
+Within either row, after using a strip of $W$ of index $i$, pair each fixed strip of $V$ with index $j<i$ to index $j$ of $W$ and each with $j\ge i$ to index $j+1$. In a nonempty row without a used strip, take $i$ to be the index of its shortest strip and discard that strip. Every such pair has endpoint cost at most one before clipping. Clipping at the horizontal boundary cannot increase this cost, and if only one of the partners survives its length is at most two. This proves $\md(V,W)\le1$. For $d>2$ take the external tensor of both modules with the principal upset at zero in the remaining coordinates. Proposition~\ref{prop:tensor} preserves the stated distance to $\fp$, and each line calculation merely undergoes another common clipping. Theorem~\ref{thm:parallel} now forces all four asserted equalities.
+\end{proof}
+
+The same examples attain~\eqref{eq:parallel} with a positive gap. For $1\le m<r$ take $b=2m$. Counting the fixed strips of $V$ that contain both $y$ and $y+2m$ gives $r-1-m$ on $2\le y<L-2-2m$ and zero elsewhere. The rectangles add at most one, attained on a sufficiently wide rectangle. If $m=r-1$ the fixed strips contribute zero and a rectangle still contributes one. Hence $M=r-m$, so $b/2+(M+1)=r+1$. Rescaling gives equality for any prescribed $b>0$ and positive integer $M$.
+
+These examples vanish throughout the full high orthant. Their obstruction is on a face with only the horizontal coordinate large in the plane. After rescaling by $1/(r+1)$ this gives $\df=1$ with matching distances to $\fp$ tending to zero. Thus the continuity in Corollary~\ref{cor:diag} has no uniform modulus on unbounded ranks. The local comparison in~\cite[Theorem 4.1]{Vipond} assumes two finitely presented modules with one in an interleaving neighbourhood controlled by the other.
+
+\section{Generator counts for a family of samples}
+
+Theorem~\ref{thm:grid} concerns an individual module. A further distinction appears over a totally bounded family. We leave the general precompactness criteria to the companion study~\cite{Compact}.
+
+\begin{proposition}\label{prop:count}
+Fix a lattice and $a>0$. For every totally bounded family in $\cl$, the generator counts of the lattice modules $S_aV|_\lat$ are uniformly bounded if $d\le2$. For every $d\ge3$ this assertion fails even for a compact family of thin finitely presented modules over any field. In dimension one the labelled samples themselves have only finitely many isomorphism types. This latter assertion fails already in dimension two.
+\end{proposition}
+\begin{proof}
+Cover by finitely many finitely presented centres $W$ with an interleaving delay $0<h<a/2$. The return gives the natural factorization
+\[
+       V_x\longrightarrow W_{x+h}\longrightarrow W_{x+a-h}
+                    \longrightarrow V_{x+a}.
+\]
+Thus $S_aV$ is a subquotient of the diagram of middle images. In particular all dimensions are uniformly bounded and there is a uniform lower cutoff in each coordinate. On a common full high orthant every sampled arrow is an isomorphism, by~\eqref{eq:rank} and the two rank bounds from $W$ on the shortened and lengthened windows. Both bounds equal its constant top dimension. This gives a finite chain in one parameter, up to the constant tail, and finite type there by interval decomposition.
+
+In dimension two there remain a finite rectangle and finitely many horizontal and vertical rays. Start the rays sufficiently far out that the middle image diagram on each is constant up to isomorphism. Its submodule on such a ray is an increasing sequence of subspaces, generated by at most the common dimension bound many vectors by extending bases. The quotient needs no more generators. Add bases on the finite rectangle and at the initial point of the high orthant.
+
+For $d=2$ let $\epsilon_n\downarrow0$ in $(0,1/4)$ and take the upset generated by
+\[
+ (0,\epsilon_n),\quad (n-1/2,-\epsilon_n).
+\]
+Its indicator converges to the principal upset at zero. Each support translates inside the other by $\epsilon_n$, so inclusions give the interleaving. On the unit lattice at $(i,0)$ for positive integers $i$, every positive smoothing is nonzero exactly when $i\ge n$. The position of a single generator can escape every common box.
+
+For $d=3$ use instead the upset generated by
+\[
+ (0,0,\epsilon_n),\qquad
+ (i-1/2,n-i-1/2,-\epsilon_n)\quad(1\le i<n).
+\]
+The same convergence holds. On the unit lattice the $n-1$ sites $(i,n-i,0)$ are minimal active points even after any fixed positive smoothing. Each requires a separate generator. The decisions there and at their immediate predecessors are strict. Extra coordinates are handled by appending $-1/2$ to each generator, including that of the limit. Each upset indicator here is finitely presented, since finitely many principal generators have relations at pairwise joins. Adjoining the limit makes each sequence compact.
+\end{proof}
+
+\section{Sublevel samples and coefficient fields}\label{sec:top}
+
+For a continuous $f:X\to[0,1]^d$ on a compact finitely triangulable metric space use ordinary singular homology in degree $q\ge0$ over $k$ and set
+\[
+       X_p(f)=\{x:f(x)\ll p\},\qquad V_p(f)=H_q(X_p(f);k).
+\]
+Use the lower or upper envelope
+\[
+   (LV)_p=\operatorname*{colim}_{u\downarrow0}V_{p-u},
+       \qquad (UV)_p=\lim_{u\downarrow0}V_{p+u}.
+\]
+The canonical arrows $LV\to V\to UV$ and positive transports show that these representatives have distance zero from $V$. We test ordinary isomorphism of the labelled diagrams
+\begin{equation}\label{eq:sample}
+      p\longmapsto \im\big((AV)_p\longrightarrow (BV)_{p+a}\big),
+          \quad p\in z+s\Z^d,\qquad A,B\in\{L,U,\mathrm{id}\},
+          \quad a,s>0 .
+\end{equation}
+The arrow is defined through any strict intermediate grade. Its independence of that choice follows by factoring through smaller and larger intermediate diagonal shifts. The envelope choices are fixed across the test. In~\cite[Definition 2.11]{BGS} the overline denotes $L$ and the underline $U$. The display on p.~26 uses the underline but the adjoining prose calls the envelope lower. We cover both readings, including $a=s$ and $z=0$ as in Remark~5.5. Centred erosion just translates the lattice of lower endpoints.
+
+\begin{lemma}[Finite positive windows]\label{lem:windows}
+For a continuous input $f$ as above and finitely many sites in~\eqref{eq:sample}, the whole diagram there can be computed with ordinary sublevel arrows $V[p+u,p+a+v]$. The displacements $u,v$ can be taken arbitrarily small, common across the sites, with negative sign for $L$, positive sign for $U$, and zero for the identity. Their sizes may depend on $V$.
+\end{lemma}
+\begin{proof}
+Subdivide $X$ so that each coordinate oscillates by less than $a/4$ on every closed simplex. Let $K_p$ consist of the simplices meeting $X_{p+a/4}(f)$ together with their faces. It depends monotonically on $p$, and
+\[
+        X_{p+a/4}(f)\subseteq |K_p|\subseteq X_{p+a/2}(f).
+\]
+In particular the same argument with arbitrary positive gap proves q-tameness. Use $J_p=H_q(|K_p|;k)$ as a finite-dimensional middle. The image in~\eqref{eq:sample} is the incoming subspace of $J_p$ modulo its intersection with the outgoing kernel. The maps between these quotients are induced by the same middle diagram. From below, the incoming image is a union of increasing subspaces, and the outgoing kernel is a union of increasing kernels. Both stabilize. From above the outgoing kernel is an intersection of decreasing kernels and stabilizes as well.
+
+For the incoming image from above, take a coinitial sequence $u_n\downarrow0$ in $(0,a/4)$. In each $V_{p+u_n}$ the images from sufficiently late terms stabilize, since after one strict step they are finite dimensional. These stable images map onto one another by computing two of them from a single late term. Thus every vector in the stable image in $J_p$ lifts successively to a compatible sequence in these spaces, giving an element of the inverse limit. The reverse inclusion follows by projection. Choosing common small displacements is possible at finitely many sites, and all middle transports are natural. This proves the assertion without interchanging extension of scalars and an infinite inverse limit.
+\end{proof}
+
+\begin{theorem}[Classification for bounded inputs]\label{thm:classification}
+For fixed $d,q,k$, the following property holds exactly when
+\[
+       d=1 \qquad\text{or}\qquad q=0
+             \qquad\text{or}\qquad \operatorname{char}k>0 .
+\]
+For every $X$ as above, every equicontinuous family of maps into $[0,1]^d$ gives only finitely many types in each fixed test~\eqref{eq:sample}. The classification is unchanged for closed uniformly Lipschitz families. In all cases there are at most countably many types. In the remaining cases this upper bound is attained by a compact family of smooth functions on one closed manifold.
+\end{theorem}
+
+\begin{proof}[Proof of the upper bounds]
+Equicontinuity permits one subdivision in Lemma~\ref{lem:windows} for all inputs, giving a uniform dimension bound by the number of simplices. Oscillation on the entire simplex matters. In several parameters separating only the two level fibres would not guarantee these inclusions.
+
+The strict sublevel module is already lower semicontinuous. Each singular simplex in $X_p(f)$ has compact image in some $X_{p-u}(f)$ with $u>0$, and cycles and their bounding chains are finite. A common box with spare margins gives exact low zeros and high coordinate isomorphisms, including after either envelope. At low grades one coordinate strictly below zero makes the source empty. At high grades a coordinate strictly above one imposes no further constraint. In particular $V(f)$ belongs to $\cl$. One need not take the coordinatewise supremum of points in $f(X)$ to be another point of $f(X)$.
+
+The sampled diagram therefore reduces to a finite rectangle with fixed tails. Apply Lemma~\ref{lem:windows} there, preserving a gap at least $a/2$ and the margins at both ends. For a single parameter use interval decomposition on the finite chain with the uniform dimension bound. In degree zero the actual images have bases given by target path components met by the source, and the maps are induced by functions of these finite sets. There are finitely many choices. In positive characteristic the raw finite tests are extensions of scalars from the finite prime field since singular chains are defined there and scalar extension over fields is exact. Enumerate bounded matrices over that field. In characteristic zero the same argument over $\mathbb Q$ gives countability. Countability alone needs no equicontinuity since one can take the union over finite dimension bounds. There are only finitely many possible rank functions on the sampled lattice for any of these fixed tests.
+
+For clarity, $\di(V(f),V(g))\le\|f-g\|_\infty$ follows directly by inclusion, even for the strict convention. Arzel\`a--Ascoli gives precompactness of the bounded equicontinuous input family, and compactness if closed. This validates the relevant compactness in~\cite[Theorem 1.4, Proposition 5.3]{BGS} independently of sample counts. Read with the unbounded codomain printed in Remark~5.5, even integer constants on a point give a closed uniformly Lipschitz family with infinitely many sampled births in degree zero. The examples below address the bounded reading.
+\end{proof}
+
+\begin{corollary}[A separate sufficient hypothesis]\label{cor:def}
+If the family is given by a single definable family of continuous maps on a compact definable $X$ in a fixed o-minimal expansion of the real field, with range in $[0,1]^d$, every fixed test gives finitely many types over every field.
+\end{corollary}
+\begin{proof}
+Use definable triangulation~\cite[Theorem 4.4]{Coste}, then the same finite rectangle and Lemma~\ref{lem:windows} for each input. Treat the two small displacements as extra real parameters. In the product of parameter space with $X$ mark the finitely many definable source and target sublevel sets. Hardt triviality in the compatible form of~\cite[Theorem 5.22]{Coste} gives a finite partition of the parameters and simultaneous homeomorphisms respecting every marked subset on each part. These identify all inclusion maps and therefore the tested diagrams. Joint definability is the hypothesis here. In particular the argument applies to trigonometric polynomials on a torus with a common frequency bound, using the circle coordinates in the plane.
+\end{proof}
+
+\section{Smooth witnesses on closed manifolds}\label{sec:sphere}
+
+Assume $q\ge1$, $d\ge2$ and characteristic zero. We construct one family defeating every sufficiently fine translated lattice. The four-line invariant is classical~\cite[p.~26]{BGS}. A continuous construction on a torus times a tree appears in~\cite{R1}. We use two geometric facts that avoid any claim about the topology of a singular level. A core is present already at slightly smaller grades, and at slightly larger grades the image in the common upper space is still confined to its line.
+
+\begin{theorem}[Trigonometric polynomials]\label{thm:analytic}
+On $Y=\TT^{q+2}$, $\TT=\R/\Z$, there is a family into $[0,1]^d$ parametrized smoothly by a compact box, each member a trigonometric polynomial in the spatial coordinates. For every $0<s\le1/8$, every phase, every $a>0$ and each envelope choice in~\eqref{eq:sample} the family has countably infinitely many sampled types. Infinitely many of them share all the sampled ranks. The family is compact in the smooth topology and extends holomorphically in space with uniform bounds on each fixed complex strip.
+\end{theorem}
+\begin{proof}
+Use coordinates $(x,u,w)$ on $\TT^2\times\TT\times\TT^{q-1}$, with the last factor a point for $q=1$. Set $b_i=(i,5-i)$ for $1\le i\le4$. For each integer $m\ge2$ take
+\[
+ v_1=(1,0),\quad v_2=(0,1),\quad v_3=(1,1),\quad
+ v_4=(1,m),\qquad n_i=(-v_{i,2},v_{i,1}),\qquad c_m=\exp(-m^2).
+\]
+Put $u_i=(i-1)/4$ and use the nonnegative trigonometric polynomials
+\[
+  \gamma_i(u)=\frac1{16}\left|\sum_{\nu=0}^3
+                 e^{2\pi\mathrm i\nu(u-u_i)}\right|^2,
+           \qquad \beta_i=\gamma_i^4 .
+\]
+The finite Fourier sum gives $\sum_i\gamma_i=1$ and $\gamma_i(u_j)=\delta_{ij}$. In the first two coordinates define
+\[
+  A_i(x)=b_i-c_m\cos(2\pi n_i\cdot x)\one,\qquad
+  F_m=7\one+\sum_i\beta_i(u)(A_i(x)-7\one).
+\]
+All remaining coordinates of $F_m$ are zero. The first two lie in $[1-c_m,7]$ by convexity.
+
+Choose an index $j$ maximizing $\gamma_j$. Every other $\gamma_i\le1/2$, so
+\[
+       \sum_{i\ne j}\beta_i\le(1-\gamma_j)/8
+                                   \le (1-\beta_j)/8.
+\]
+In each of the first two coordinates,
+\[
+       F_m-A_j\ \ge\
+       \big(3-c_m-(6+c_m)/8\big)(1-\beta_j)\ \ge\ 0.
+\]
+We have equality at $u_j$. Write $p_i=(b_i,1,\ldots,1)$ and $B=8\one$. For $|\eta|<c_m/2$, any point in the strict sublevel at $p_i+\eta$ must have $j=i$, since every other anchor exceeds $b_i$ by at least one in one coordinate. Consequently this sublevel contains
+\[
+       C_i=\{n_i\cdot x=0\bmod 1\}\times\{u_i\}\times\TT^{q-1}
+\]
+and lies in
+\[
+       \{\cos(2\pi n_i\cdot x)>-1/2\}
+           \times(\TT\setminus\{u_{i+1}\})\times\TT^{q-1},
+        \qquad u_5=u_1.
+\]
+The exclusion of $u_{i+1}$ follows from $\gamma_i\ge1/4$. Since $n_i$ is primitive, an integral unimodular change of torus coordinates identifies the band with a circle times an open arc. The containing product retracts to $C_i$. Hence the image in $H_q(Y;k)$ is exactly the line of the core, independently of $\eta$. Its class is the cross product of $(v_i,0)$ and the fundamental class of $\TT^{q-1}$ by naturality and the field K\"unneth isomorphism~\cite[Corollary 3B.7]{Hatcher}.
+
+The strict sublevels at and around $B$ and at every positive shift of $B$ are all of $Y$. In a sampled diagram the image of its arrow from $p_i$ to $B$ is computed by the composite from the source at $p_i$ to the target at $B+a$. Thus it is the indicated line for every $a>0$. For the envelope choices this follows either by Lemma~\ref{lem:windows} or the same squeeze at the source. No local constancy at $p_i+a$ is required. The first two lines span a plane, and a linear isomorphism preserving their labels and the third line acts by a scalar on that plane. The fourth line distinguishes all $m$ in characteristic zero.
+
+To obtain the stated parameter box choose a smooth function $\chi$ supported in $(-1,1)$ with $0\le\chi\le1$ and $\chi(0)=1$. Let $F_\infty$ omit all cosine perturbations and use
+\[
+        F(r)=F_\infty+
+          \sum_{m\ge2}\chi\big(10m^2(r-1/m)\big)(F_m-F_\infty),
+          \qquad 0\le r\le1 .
+\]
+The supports in $r$ are disjoint since $1/(10m^2)+1/(10(m+1)^2)<1/(m(m+1))$. Each derivative of fixed order on a fixed complex strip in the spatial variables is bounded termwise by $C(1+m)^N e^{-m^2+C' m}$, including any fixed order of parameter derivatives. Here each real trigonometric polynomial is extended by its finite Fourier expansion. The sum is smooth through $r=0$ and equals $F_m$ at $r=1/m$.
+
+Use all $f=z+\lambda F(r)$ with $z\in[0,1/8]^d$ and $0\le\lambda\le1/8$. These maps take values in the unit cube. For a lattice of spacing $s\le1/8$ choose its phase representative $z\in[0,s)^d$ and $\lambda=s$. The five grades $z+s p_i,z+sB$ are on the lattice and the preceding calculation applies with the smoothing length divided by $s$. This proves infinitude. The uniform rank bound and the finite rectangle in the proof of Theorem~\ref{thm:classification} give a finite number of rank functions and at most countably many types. The pigeonhole principle now gives the assertion about identical ranks.
+\end{proof}
+
+\begin{theorem}[A sphere and bounded support]\label{thm:sphere}
+On the standard sphere $S^{2(q+2)+d}$ there is a family parametrized smoothly by a compact box with the same infinitude and rank assertions for
+\[
+       0<s\le 1/(100d),\qquad 0<a\le1/(100d)
+\]
+and every phase. The entire degree-$q$ modules, including their lower and upper representatives, are supported in $[0,1]^d$.
+\end{theorem}
+\begin{proof}
+Set $b=1/(100d)$ and use the maps $f=z+\lambda F(r)$ of Theorem~\ref{thm:analytic} with $z\in[0,b]^d$ and $\lambda\in[0,b]$. Write $N=2(q+2)$ and realize $Y$ as a product of unit circles in $\R^N$. In the open tube where each circle radius lies between $3/4$ and $5/4$, let $\pi$ normalize the radii. Let $\phi$ be a smooth cutoff supported in the tube, equal to one on $Y$, between zero and one and nondecreasing as the radii move linearly to one. A nonincreasing bump in the sum of squared radial errors works. Extend smoothly to $\R^N$ by
+\[
+       g(x)=\tfrac12\one+\phi(x)(f(\pi x)-\tfrac12\one),
+\]
+using $\tfrac12\one$ outside the tube. Then $0\le g_i\le1/2$.
+
+In a stereographic chart $\R^N\times\R^d$ with coordinates $(x,t)$ choose a smooth nondecreasing $h:\R\to[0,1]$, zero for $t\le0$ and one for $t\ge1$. Put $r_*=\sum_i h(t_i)$ and take a smooth nonincreasing $\psi:[0,\infty)\to[0,1]$ equal to one for $r_*\le1/2$ and zero for $r_*\ge1$. Define
+\[
+ \begin{split}
+    B_i(x,t)&=\psi(r_*)g_i(x)+\tfrac12 h(t_i),\\
+    G_i(x,t)&=1-\rho(x,t)(1-B_i(x,t)).
+ \end{split}
+\]
+Here $\rho$ is a product of a radial bump in $x$ and even bumps in each $t_i$, all nonincreasing in absolute radius, compactly supported and valued in $[0,1]$. Require the first bump to be one on a ball containing the tube, and the others one for $|t_i|\le1$. Then $0\le B_i\le G_i\le1$. Set $G_i=1$ near the missing point of the chart. This is a smooth family on the sphere.
+
+For every testing grade $p$ with all coordinates $<1/(8d)$, any point of the strict sublevel satisfies $r_*<1/4$, since $h(t_i)/2\le G_i<p_i$. Thus $\psi=1$ and $g_i(x)<p_i$, forcing $x$ into the tube. Moving $t$ linearly to zero only decreases the coordinates of $G$, because each $h(t_i)$ weakly decreases while $\rho$ weakly increases. Next normalize the radii of $x$, again decreasing the coordinates weakly. This gives a retraction to the corresponding sublevel of $f$ on $Y$ at $t=0$. These retractions commute with inclusions throughout the specified region. All five test grades and their upper endpoints are at most $10b<1/(8d)$, with strict room for the envelope displacements. The torus calculation therefore applies.
+
+To check the high tails suppose $p_i>1$ for some $i$. If all coordinates exceed one the sublevel is the whole sphere, whose $H_q$ is zero. Otherwise the missing point is excluded and we work in the chart. If a coordinate is nonpositive the sublevel is empty. In the remaining case contract it as follows. First clamp each $t_j$ to $[0,1]$ by straight interpolation. The values of $h$ are unchanged and $\rho$ can only increase. Move $t_i$ to one. This leaves the $i$th inequality automatic, keeps $\rho$ fixed and weakly decreases every other $B_j$. Now $\psi=0$. Move the other $t_j$ to zero and contract $x$ radially to zero, with every constrained coordinate nonincreasing. This contracts the sublevel to a point. Hence $H_q=0$ whenever even one coordinate exceeds one. Strict margins outside the closed cube give the same result for both envelopes.
+\end{proof}
+
+Together Theorems~\ref{thm:analytic} and~\ref{thm:sphere} complete the necessity in Theorem~\ref{thm:classification}. Compactness of the parameter box gives closed uniformly Lipschitz families, with uniform spatial derivative bounds of each fixed order. Their compact persistence images have infinitely many exact sampled diagrams. They pose no obstruction to approximation by finitely presented modules, nor do they contradict the definable-family result.
+
+\begin{thebibliography}{99}\small
+\bibitem{BGS} U.~Bauer, C.~Gusel and L.~Scoccola.
+\href{https://arxiv.org/pdf/2603.12049v1}{A metrically complete and Krull--Schmidt space of multiparameter persistence modules}.
+Version 1, 12 March 2026. Sections 2, 4.4 and 5.1--5.2.
+
+\bibitem{BS} U.~Bauer and L.~Scoccola.
+\href{https://arxiv.org/pdf/2211.15306v3}{Multi-parameter persistence modules are generically indecomposable}.
+Version 3, Theorem A and Section 2.
+
+\bibitem{BL} M.~B.~Botnan and M.~Lesnick.
+\href{https://arxiv.org/pdf/2203.14289v2}{An introduction to multiparameter persistence}.
+Version 2, Definition 6.11 and Proposition 6.12.
+
+\bibitem{CCS} W.~Chach\'olski, R.~Corbet and A.-L.~Sattelberger.
+\href{https://arxiv.org/pdf/2112.06509v4}{The shift-dimension of multipersistence modules}.
+Version 4, Definitions 2.4--2.5 and 3.1, Proposition 3.5.
+
+\bibitem{CDGO} F.~Chazal, V.~de Silva, M.~Glisse and S.~Oudot.
+\href{https://arxiv.org/pdf/1207.3674v3}{The structure and stability of persistence modules}.
+Version 3, Theorem 4.11 and Section 4.5.
+
+\bibitem{Coste} M.~Coste.
+\href{https://arxiv.org/pdf/2611.32426v1}{An introduction to o-minimal geometry}.
+Lecture notes, November 1999, Theorems 4.4 and 5.22, pp.~42 and 62.
+
+\bibitem{Hatcher} A.~Hatcher.
+\href{https://pi.math.cornell.edu/~hatcher/AT/AT.pdf}{Algebraic topology}.
+Cambridge University Press, 2002, Corollary 3B.7, p.~276.
+
+\bibitem{Vipond} O.~Vipond.
+\href{https://arxiv.org/pdf/2004.11926v1}{Local equivalence of metrics for multiparameter persistence modules}.
+Version 1, Theorem 4.1.
+
+\bibitem{R1} Persistent Tensor Geometry I.
+\emph{Attaining the interleaving distance and sampling compact families}.
+Internal draft, section on compact families, subsection on continuous realization, 29 December 2026.
+
+\bibitem{Compact} Persistent Tensor Geometry III.
+\emph{Precompactness of persistence modules and the choice of a sampling scale}.
+Companion research draft, 29 December 2026.
+
+\bibitem{Audit} Persistent Tensor Geometry III.
+\emph{Finite lattice images and precompactness}.
+Internal mathematical audit, Sections 5--6, 29 December 2026.
+\end{thebibliography}
+\end{document}

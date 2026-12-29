@@ -1,0 +1,1397 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Factorial compression in tensor rank recovery}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad TENSOR PROBES \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Factorial compression in tensor rank recovery\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\begin{abstract}
+For a finite-field family of four-subspace bipersistence modules we study
+recovery from ranks of block maps on external tensor powers.
+On the orderings of $b$ different eigenvalues a mixed-radix shift of length
+$b!$ can be implemented with polynomially many linear equations.
+For the logarithm of the total expanded dimension in units of
+$\sqrt{n\log n\log q}$ this improves the companion upper constant
+from $2$ to $\sqrt 2$.
+Grouping gap lists and counting common factors of two related rank minors
+raises the lower constant from $1$ to $\sqrt{27/25}$.
+At fixed order $k$ the optimal ground-field cost is
+$\Theta_{q,k}(n^k q^{n/k})$ for all degrees.
+For irreducible inputs with unrestricted extension coefficients,
+the cost drops by a factor of order $n$ if $k$ divides the absolute degree.
+Otherwise a stronger extension lower bound prevents that full gain.
+All lower bounds allow randomized adaptive probes.
+\end{abstract}
+
+\newcommand{\Fq}{\F_q}
+\newcommand{\BH}{B^{\mathrm{g}}}
+\newcommand{\tr}{\operatorname{Tr}}
+
+\section{The question}
+
+Let $q=p^e$ be fixed and $n\ge 2$. We use the observation model
+of the companion manuscript \cite[Definition 1.1]{O}. For each monic irreducible $f$ of
+degree $n$ over $\Fq$, put $V=\Fq[t]/(f)$ and let $T$ be multiplication
+by $t$. The four subspaces of $V\oplus V$ are the images of
+\[
+  \iota_0 v=(v,0),\quad \iota_1 v=(0,v),\quad
+  \iota_2 v=(v,v),\quad \iota_3 v=(v,Tv).
+\]
+At a point below both exit lines of coordinate six, take the sum of the
+images whose anchors $(i,3-i)$ are below that point. Use inclusion arrows,
+and zero on exit. Two distinct arms span the top.
+The invariant to be recovered is $f$. The broader regular family allows
+any $n$-dimensional operator $T$ with $T$ and $T-I$ invertible and
+asks for its similarity class.
+
+An order-$j$ probe returns the rank of a matrix between lists of
+$j$-fold external tensor fibres, with repetitions charged. Its blocks
+are scalar combinations of factor permutations followed by structure
+maps in the comparable slots. The cost is source plus target dimension
+over the coefficient field. A plain probe omits permutations.
+Write $B_k(n)$ for the minimum worst-case total cost of recovering $f$
+at orders at most $k$ with success probability at least $2/3$ on
+every input. The cap is over coins and inputs. Probes may be adaptive
+and use arbitrary extension coefficients. Write $\BH_k(n)$ for
+ground-field coefficients only. The subscript $\infty$ removes the
+order cap. No dual wires or coordinate entries are available.
+All logarithms without a subscript are natural.
+
+\begin{theorem}[Unbounded order]\label{thm:main}
+Put $t=\sqrt{n\log q/\log n}$ and $S=t\log n$. For sufficiently large $n$,
+\begin{align*}
+ (\sqrt{27/25}-o(1))S
+ &\le \log B_\infty(n) \le \log\BH_\infty(n)\\
+ &\le \sqrt 2\,S+\tfrac1{\sqrt2}t\log\log n+O_q(t).
+\end{align*}
+More precisely, for $2\le k\le n$ a deterministic fixed list of
+ground-field probes has total cost at most
+\begin{equation}\label{eq:factorial}
+      n^k\left(1+\frac{q^{\lceil n/k\rceil}}{k!}\right)
+              \operatorname{poly}_q(n)
+\end{equation}
+with polynomial independent of $k$. Both unbounded-order estimates
+extend to the regular family, using two batches for its upper bound.
+\end{theorem}
+
+\begin{theorem}[Fixed order]\label{thm:fixed}
+For each fixed $k\ge1$ and large $n$,
+\begin{align*}
+ \BH_k(n)&=\Theta_{q,k}(n^k q^{n/k}),\\
+ n^{k-1} q^{n/k}&\ll_{q,k}B_k(n)
+                   \ll_{q,k}n^{k-1/k} q^{n/k}.
+\end{align*}
+The ground upper bound uses deterministic adaptive plain probes.
+If $k\mid en$, the extension lower bound is sharp up to constants,
+with deterministic two-batch plain probes. For $k\nmid en$ it
+improves to $n^{k-1+1/(2k)} q^{n/k}$ up to logarithmic losses
+as specified in Proposition~\ref{prop:nondiv}.
+The displayed estimates hold also for the regular family.
+There the criterion for attaining the $n^{k-1}q^{n/k}$ order
+is $k\mid e$ by Corollary~\ref{cor:regular}.
+\end{theorem}
+
+The new upper bound uses permutations to carry many coefficients
+inside a single tensor occurrence. A lower bound separating this model
+from plain probes is open here. The cost of evaluating a rank given
+its matrix is outside the model.
+
+\section{A lower bound from the distribution of gaps}
+
+Write $L_n$ for the number of elements of degree $n$ in $\F_{q^n}$.
+Then $L_n\ge q^n-\sum_{i\le n/2,\,i\ge1}q^i$. For an ordered tuple
+$u$ of $j$ residues modulo $n$ let $g(u)$ be the largest cyclic gap,
+with repetitions allowed. The gaps sum to $n$, including the wrap.
+Define
+\[
+   E_j=\sum_{u\in(\Z/n\Z)^j}q^{-g(u)},\qquad
+   A_j= \frac{j!}{n^{j-1}}\,
+             \frac{q^{-n/j}}{(1-q^{-1/j})^j}.
+\]
+
+\begin{lemma}\label{lem:gap}
+The gap sum satisfies
+$E_j\le n(j-1)!(1-q^{-1})q^{-n/j}(1-q^{-1/j})^{-j}$.
+\end{lemma}
+\begin{proof}
+Fix the first entry and sort the others around the circle, with tied
+indices ordered arbitrarily. There are at most $n(j-1)!$ choices of
+this starting point and index order. A list of gaps then determines
+the tuple. In counting $g(u)\le h$, write the gaps as $h-d_i$.
+Drop the upper bounds on $d_i$ and retain
+$d_i\ge0$, $\sum_i d_i=jh-n$. Use
+$q^{-g}=(1-q^{-1})\sum_{h\ge g}q^{-h}$.
+Each vector of deficits determines at most one $h$. Dropping the
+integrality requirement on this $h$ gives the upper bound
+\[
+ n(j-1)!(1-q^{-1})q^{-n/j}
+       \sum_{d_1,\ldots,d_j\ge0}q^{-\sum_i d_i/j}.
+\]
+The geometric sums prove the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:ref}
+For an order-$j$ probe of cost $w$ there is a reference rank
+independent of $f$ such that a uniformly chosen irreducible gives a
+different answer with probability at most
+\[
+  \frac{q^n}{2L_n}\frac{wj E_j}{n^j}
+      \ \le\ \frac{q^n}{2L_n}(1-q^{-1}) w A_j .
+\]
+The bounds can be multiplied by $\min(1,j/n)$ for ground coefficients,
+and by $\min(1,j\gcd(d,n)/n)$ over $\F_{q^d}$.
+\end{lemma}
+\begin{proof}
+Work over an algebraically closed overfield. For a chosen root $x$
+diagonalize $T$, indexing the eigenlines by the conjugates
+$x^{q^a}$. A block of the probe can move an ordered tuple of indices
+only to one of its permutations. For each permutation orbit $O$
+the sum of the dimensions of its input and output pieces is
+$w|O|/n^j$. Indeed every pure arm has one coordinate for each label,
+and every top has two. This also covers arbitrary repetitions.
+
+Translate the indices in $O$ by $r$ so that the gap of length $g(O)$
+ends at zero. In a formal variable $Y$ the translated labels are
+$Y^{q^a}$ with $0\le a\le n-g(O)$. At $Y=x^{q^{-r}}$, with indices
+understood modulo $n$, these recover the original labels. The probe
+coefficients are unchanged. Every entry has degree at most
+$j q^{n-g(O)}$, since a slot map uses at most one eigenvalue.
+The generic rank $\rho_O$ is at most $w|O|/(2n^j)$. A nonzero
+maximal minor can vanish at at most $\rho_O j q^{n-g(O)}$ values.
+A zero generic rank never drops. Sum the generic ranks for the
+reference. Specialization never raises them. The probability over
+uniform degree-$n$ elements equals that over irreducibles since each
+has $n$ roots. Summing the minor bounds proves the first claim by
+Lemma~\ref{lem:gap}.
+
+For the coefficient refinement, choose translations compatibly.
+On the translates $O+a$ of each representative $O$, use $r-a$
+for one representative $a$ of each coset of its translation
+stabilizer. The formal matrices agree up to reindexing, even when
+there is a stabilizer. If the coefficients lie in $\F_{q^d}$,
+translation by a multiple of $d$ leaves the actual rank unchanged
+by Frobenius. Thus a drop occurs in at least
+$n/(j\gcd(d,n))$ orbits whenever it occurs at all. In fact the
+translation stabilizer of a nonempty multiset has size at most
+$j$, by its free action on a chosen residue. Divide the previous
+sum, which counted dropping orbits with multiplicity, by this
+lower bound when it exceeds one.
+\end{proof}
+
+\begin{proposition}\label{prop:decision}
+For sufficiently large $n$ a successful strategy costs at least
+\[
+ c_q\min_{1\le j\le k}\max\{n^j,A_j^{-1}\}.
+\]
+With ground coefficients replace $A_j^{-1}$ by
+$A_j^{-1}\max(1,n/j)$. The minimum may also run over all orders.
+\end{proposition}
+\begin{proof}
+Fix the coins and follow reference answers, truncating any path at
+the budget $B$ even on unrealizable transcripts. Empty probes may
+be suppressed. At most one irreducible is recovered without a
+deviation. A first deviation must be at a probe on this one path.
+Any informative probe has $n^j\le B$. Lemma~\ref{lem:ref} bounds
+the average success probability, also after averaging the coins, by
+\[
+     \frac{n}{L_n}+C_q B \max_{j\le k,\ n^j\le B} A_j .
+\]
+A maximum over no informative orders contributes zero. The required
+success probability implies $B\ge c_q/A_j$ at some affordable order.
+For ground coefficients insert the indicated multiplicity.
+The same argument applies to strict interleaving error below $1/2$,
+since distinct inputs have distance one by \cite[Proposition 2.1]{O}.
+\end{proof}
+
+\begin{proof}[Lower estimates in Theorem~\ref{thm:fixed}]
+For fixed $k$, order $k$ eventually gives the minimum by the
+exponential gap to each smaller order.
+\end{proof}
+
+\section{Two related minors give a strict improvement in the exponent}
+
+The gap sum charges every near-balanced tuple separately. The next
+argument uses the same probe on many such tuples. After a cyclic shift
+by slightly more than the mean gap, two rank minors must vanish.
+Coprime factors give a quadratic saving. For common factors we count
+how many different root conditions they can impose.
+
+\subsection{A polynomial box}
+
+Let $K$ be an algebraically closed overfield of the coefficient field
+containing $\F_{q^n}$. For positive integers $\ell_1,\ldots,\ell_r$
+summing to $n$, set $L_i=q^{\ell_i}$ and $s_i=\sum_{a<i}\ell_a$.
+Consider
+\[
+   \Gamma=\{(x^{q^{s_i}})_{i=1}^r:x\in\F_{q^n}\}.
+\]
+Cyclically moving the start to another index only reparametrizes
+this set, with the corresponding order of the coordinates.
+
+\begin{lemma}[Two equations in a box]\label{lem:box}
+If $P\ne0$ and $\deg_i P\le u L_i$ with $u<1$, it vanishes at
+at most $ru q^n$ points of $\Gamma$. Suppose also $Q\ne0$,
+$\deg_i Q\le v L_i$, $u+v<1$, and $P,Q$ are coprime in $K[Z_1,\ldots,Z_r]$.
+They vanish simultaneously on at most $r(r-1)uvq^n$ points.
+\end{lemma}
+\begin{proof}
+Monomials with exponents $0\le a_i<L_i$ evaluate as the distinct
+powers $x^a$, $0\le a<q^n$, by mixed-radix notation. Hence the box
+of polynomials with these degree bounds evaluates isomorphically
+onto all $K$-valued functions on $\Gamma$. The subspace of multiples
+of $P$ in the box has dimension $\prod_i(L_i-\deg_i P)$ by
+additivity of degree in each variable under multiplication. All
+such functions vanish where $P$ does, which gives the first assertion.
+
+The intersection of the two spaces of multiples is the space of
+multiples of $PQ$ by coprimality. Subtract the dimension of their
+sum from $q^n$. On writing $a_i'=\deg_i P/L_i$,
+$b_i'=\deg_i Q/L_i$, the resulting fraction is
+\[
+  1-\prod_i(1-a_i')-\prod_i(1-b_i')
+                      +\prod_i(1-a_i'-b_i').
+\]
+In independent trials indexed by $i$ this is the probability of
+seeing both colors when the two colors have probabilities $a_i'$
+and $b_i'$ and the remaining outcome is blank. Distinct trials
+must witness them, giving the claimed bound.
+\end{proof}
+
+\subsection{Selecting a set of cuts}
+
+Fix any constant $1<C<\sqrt{27/25}$. Take $C'$ slightly larger
+than $C$, with $C'<1.05$ and $CC'-1<2C^2/27$. Write
+\[
+    M=\sqrt{n\log_q n},\qquad t=n/M,\qquad H=\lceil C'M\rceil .
+\]
+Thus $M\log q=S$ and $t\log_q n=M$. Consider a cost cap
+$q^{CM}$. Orders $j>Ct$ are unaffordable. On a fixed path of
+probes the chance of any drop from an orbit with largest gap greater
+than $H$ is $o(1)$, by the argument of Lemma~\ref{lem:ref}
+restricted to those orbits. Indeed the sum is at most
+$O_q(\sum wj q^{-H})=o(1)$. This covers all orders $j<0.9t$
+since their largest gap exceeds $H$ for large $n$.
+
+Fix one probe of order $j=ct$ with $0.9\le c\le C$.
+Let $\theta=w/q^{CM}$, so the sum of all the $\theta$ on a
+path is at most one. Describe each remaining permutation orbit by
+its sorted cyclic list of labels $x^{q^{u_i}}$, with gap $a_i$
+from index $i$ to its successor. Indices are cyclic and ties
+are retained. Thus $0\le a_i\le H$ and $\sum a_i=n$.
+The absolute start residue can be included for a factor at most
+$n$. There are at most
+\begin{equation}\label{eq:listcount}
+      n(H+1)^j \le q^{(c/2+o(1))M}
+\end{equation}
+lists since $\log_q M=(\tfrac12+o(1))\log_q n$.
+All subsequent $o(1)$ estimates are uniform in the indicated
+order range.
+
+\begin{lemma}[Choice of cuts]\label{lem:cuts}
+Set $\delta_i=(H-a_i)/M$. There is a constant $\eta>0$ depending
+only on $C,C'$ such that every list admits a number
+$0\le b\le c/6-\eta$ with
+\[
+    I=\{i:\delta_i+\tfrac12\delta_{i-1}\le b\},
+    \qquad r=|I|\ge(4b+\eta)t.
+\]
+The possible choices of $b$ can be restricted to $O(H+1)$ values.
+\end{lemma}
+\begin{proof}
+The sum of the scores
+$\delta_i+\tfrac12\delta_{i-1}$ divided by $t$ is
+$\tfrac32(cH/M-1)$. Uniformly for $0.9\le c\le C$ this is
+strictly below $c^2/9$ with a fixed margin for large $n$.
+Indeed $cC'-1-2c^2/27$ is increasing on this interval and is
+negative at $C$. If the conclusion failed, integrate the number
+of scores exceeding $b$, divided by $t$, to obtain
+\[
+   \frac32(cH/M-1)\ \ge\
+        \int_0^{c/6-\eta}(c-4b-\eta)\,db
+                   =c^2/9-O(\eta).
+\]
+This contradicts the margin for small enough $\eta$.
+Round $b$ down to the largest score it admits. The scores are
+multiples of $1/(2M)$ and lie in $[0,3H/(2M)]$.
+\end{proof}
+
+Fix $b$ and $I$. We may sum over all choices later at cost
+$O((H+1)2^j)=q^{o(M)}$. Cut after each index in $I$.
+Index the arcs by their last index $i\in I$. With $i^-$ denoting
+the preceding cut and $c_i=i^-+1$, put
+\[
+  d_i=\sum_{l=c_i}^{i-1}a_l,\qquad
+  \ell_i=d_i+a_i,\qquad
+  d_i'=\sum_{l=c_i-1}^{i-2}a_l .
+\]
+The sums run cyclically and are empty for a single-index arc.
+The shifted arcs from $c_i-1$ through $i-1$ have internal
+widths $d_i'$. No zero gap is cut in either arrangement, since
+$a_i\ge H-bM$ and $a_{i-1}\ge H-2bM$ at each $i\in I$.
+For the original arcs put $Z_i=x^{q^{u_{c_i}}}$. Their joint
+values form the set $\Gamma$ for lengths $\ell_i$, up to a
+cyclic choice of origin.
+
+\subsection{Two families of minors}
+
+\begin{lemma}\label{lem:twomin}
+Set $D=j\,j!\,w/n^j$. Then
+$D\le\theta q^{(C-c/2+o(1))M}$. For each gap list a drop
+from a reference rank requires
+\begin{equation}\label{eq:pq}
+       P(Z)=0,\qquad Q^\#(Z)=Q\bigl((Z_i^{q^{H-a_{c_i-1}}})_{i\in I}\bigr)=0
+\end{equation}
+on its $\Gamma$, for nonzero polynomials satisfying
+\[
+   \deg_i P\le D q^{d_i},\qquad
+   \deg_i Q\le D q^{d_i'},\qquad
+   \deg_i Q^\#\le D q^{d_i+H-a_{i-1}}.
+\]
+For fixed $b,I$, each of the families $P$ and $Q$ separately
+needs at most
+\begin{equation}\label{eq:familycount}
+       N=(H+1)^{j-r}\le q^{((c-r/t)/2+o(1))M}
+\end{equation}
+choices, counting each internal gap list as a separate choice.
+\end{lemma}
+\begin{proof}
+Use $\log_q(j!)\le j\log_q j\le(\tfrac12+o(1))j\log_q n$
+for the bound on $D$. The orbit matrix has total dimension at
+most $w j!/n^j$. Form it using the distinct orderings of the
+multiset of labels, identifying coincident positions. In an
+original arc a position at offset $s$ means $Z_i^{q^s}$.
+Take $P$ to be a nonzero maximal generic minor, or $1$ in rank
+zero. Each entry uses at most $j$ labels. All overlaps of labels
+and all the formal entries are determined by the $j-r$ internal
+gaps outside $I$. Hence one choice of minor works for every list
+sharing these internal gaps.
+
+For $Q$, use the shifted arcs and take $q^H$-Frobenius of the probe
+coefficients. These formal entries require only the internal gaps
+outside $I-1=\{i-1:i\in I\}$. Use a nonzero maximal generic minor
+again. At actual tuples the label at $c_i-1$ raised to $q^H$ is
+$Z_i^{q^{H-a_{c_i-1}}}$. This identity propagates throughout the
+shifted arc. After substitution the second matrix is therefore
+entrywise $q^H$-Frobenius of the first at every point of $\Gamma$.
+The degree bounds follow from the two internal widths and
+\begin{equation}\label{eq:offset}
+          d_i'+H-a_{c_i-1}=d_i+H-a_{i-1}.
+\end{equation}
+
+The substitution in $Q^\#$ is injective on polynomials. Relative to
+$L_i=q^{\ell_i}$ the individual degrees of $P$ and $Q^\#$ are bounded by
+\[
+     u=D q^{-H+bM},\qquad v=D q^{-H+2bM},
+\]
+since $\delta_i+\delta_{i-1}\le2b$. Both bounds are exponentially
+small in $M$ by $b\le c/6-\eta$. By Lemma~\ref{lem:box} there is a
+point of $\Gamma$ where both minors are nonzero. Hence the generic
+ranks agree. Use this rank as reference. Specialization cannot
+exceed it, and a drop forces \eqref{eq:pq}.
+\end{proof}
+
+Remove from both polynomials $P,Q^\#$ all powers of all shared
+irreducible factors. Outside the common factors, a simultaneous
+zero is counted by the second bound in Lemma~\ref{lem:box}. This
+costs a fraction at most $j^2 D^2 q^{-2H+3bM}$ per list.
+By \eqref{eq:listcount} the total for fixed $b,I$ is at most
+\begin{equation}\label{eq:coprime}
+   \theta^2 q^{(-c/2+3b+o(1))M}
+              \le \theta^2 q^{(-3\eta+o(1))M}.
+\end{equation}
+
+\subsection{Counting common factors across lists}
+
+For irreducible factors $R$ of $P$ and $U$ of $Q$ define weights
+\[
+   w_0(R)=\max_{i\in I} q^{-d_i}\deg_i R,\qquad
+   w_1(U)=\max_{i\in I} q^{-d_i'}\deg_i U.
+\]
+We work over $K$, using distinct factors normalized with leading
+coefficient one in a fixed lexicographic order. Within each
+choice of minor one has
+\begin{equation}\label{eq:weights}
+     \sum_R w_0(R)\le jD,\qquad \sum_U w_1(U)\le jD
+\end{equation}
+by summing the individual degree bounds.
+For a list where $R$ omits a variable $Z_i$, rotate the circle
+so that this arc is last. The monomial box remains injective
+under univariate substitution. The last possible label used
+is now separated from the end by at least
+$a_{i^-}+\ell_i\ge 2(H-bM)$. Indeed the degree contribution
+of an earlier arc $l$ is at most
+$w_0(R) q^{u_{c_l}+d_l}=w_0(R)q^{u_l}$
+in this parametrization. Thus all such factors cost at most
+$j^2D q^{-2H+2bM}$ per list. Summing \eqref{eq:listcount} gives
+\begin{equation}\label{eq:omitted}
+       \theta q^{(-C+2b+o(1))M}.
+\end{equation}
+
+For factors involving all variables, let $\nu_i(R)$ be the largest
+integer $a\ge0$ such that every exponent of $Z_i$ in $R$ is divisible
+by $p^a$. Form $\overline R$ by dividing each coordinate of every
+exponent by $p^{\nu_i(R)}$, leaving coefficients unchanged.
+For an integer $a$ the superscript $[p^a]$ denotes Frobenius on
+coefficients only, using its inverse for negative $a$.
+
+\begin{lemma}\label{lem:pure}
+For nonnegative integers $h_i$ and a monic irreducible $U$ involving
+all variables, $U((Z_i^{p^{h_i}})_i)=R^{p^a}$ for a single monic
+irreducible $R$. Moreover
+\[
+ a=\min_i(\nu_i(U)+h_i),\qquad
+ \nu_i(R)=\nu_i(U)+h_i-a,\qquad
+ \overline R=(\overline U)^{[p^{-a}]} .
+\]
+\end{lemma}
+\begin{proof}
+The largest common $p$-power extractable from the polynomial
+is $p^a$, because $K$ is perfect. To see that the residual factor
+is irreducible, take $h=\max_i h_i$ and further substitute
+$Z_i\mapsto Z_i^{p^{h-h_i}}$. The result is
+$(U^{[p^{-h}]})^{p^h}$.
+Every nonconstant factor before this last substitution must
+therefore map to a power of the same irreducible after it.
+Two distinct irreducibles cannot do this, since a power of one
+would then equal a power of the other by injectivity and monic
+normalization. The single multiplicity divides $p^h$ and hence
+is itself a power of $p$. Reading the exponents and coefficients
+gives the formulas.
+\end{proof}
+
+\begin{proposition}\label{prop:classes}
+For fixed $b,I$, the fraction of field elements covered by common
+factors involving all variables, over the union of the lists, is at most
+\begin{equation}\label{eq:common}
+    \operatorname{poly}_q(n)\,ND q^{-H+bM}\sqrt{T_*},
+       \qquad T_*\le q^{(r/(2t)+o(1))M}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Match a factor $R$ of $P$ with a factor $U$ of $Q$ via
+Lemma~\ref{lem:pure} applied with $h_i=e(H-a_{c_i-1})$. Record each
+factor with its internal gap list. This includes all common factors
+of $P,Q^\#$ using all variables. The multiplicity index $a$ is
+$O_q(n)$ by the degree bound on $U$ and $h_i\le eH$.
+The pair $R,U$ with this index determines the entire gap list,
+since for every $i\in I$
+\[
+       e(H-a_{i^-})=\nu_i(R)-\nu_i(U)+a .
+\]
+These are all the cut gaps, and the record for $R$ supplies the
+others.
+
+At such a match,
+\[
+   \frac{\deg_i R}{q^{\ell_i}}
+    \le \min\bigl(w_0(R)q^{-a_i},
+               w_1(U)q^{H-a_i-a_{i-1}}\bigr)
+    \le \sqrt{w_0(R)w_1(U)}\,q^{-H+bM}.
+\]
+The second entry of the minimum uses \eqref{eq:offset} and the
+fact that $R^{p^a}$ is obtained by substitution into $U$.
+The geometric mean uses precisely the score in Lemma~\ref{lem:cuts}.
+
+Group matches by $\overline R=J$. For one such class the equation
+on $x$ is
+\[
+       J\bigl((x^{p^{t_i}})_{i\in I}\bigr)=0,\qquad
+       t_i=e u_{c_i}+\nu_i(R)\pmod{en}.
+\]
+Bound the number of vectors $(t_i)$ independently of the number
+of factors. Let $m_i$ be the number of indices in arc $i$,
+with $\sum_i m_i=j$. The first entry has $en$ choices.
+Since $\nu_i(R)\le e d_i+\log_p D$, $d_i\le(m_i-1)H$,
+and the unadjusted start difference is $e\ell_i$ modulo $en$,
+the difference between consecutive entries $t_i,t_{i^+}$ modulo
+$en$ has $O_q(M(m_i+m_{i^+}))$ choices. Here $i^+$ is the next
+cut. This holds over all internal gap lists, since the $m_i$
+depend only on $I$. The number of vectors is at most
+\[
+      T_* = en\,(C_q M)^r \exp(2j)
+           \le q^{(r/(2t)+o(1))M}
+\]
+using $z\le\exp z$ for each factor $m_i+m_{i^+}$.
+
+Fix integer weight intervals
+$q^\rho\le w_0(R)<q^{\rho+1}$ and
+$q^\sigma\le w_1(U)<q^{\sigma+1}$.
+Both integers range from $-n$ to $O_q(M+1)$.
+Let $r_J$ count the records $R$ of this weight in class $J$,
+and $s_J$ count the records $(U,a)$ of the second weight with
+$(\overline U)^{[p^{-a}]}=J$ and $0\le a\le e(n+H)+\log_p D$.
+Using \eqref{eq:familycount} separately for the two families
+and \eqref{eq:weights} gives
+\[
+     \sum_J r_J\le NjD q^{-\rho},\qquad
+     \sum_J s_J\le O_q(n)NjD q^{-\sigma}.
+\]
+The number of root conditions in class $J$ is at most
+$\min(T_*,n r_J s_J)$, allowing all absolute starts.
+Each condition covers a fraction at most
+$j q^{(\rho+\sigma)/2+1-H+bM}$ by Lemma~\ref{lem:box} applied to
+one representative $R$ in a matched list. Therefore the fraction
+for this pair of weight intervals is bounded by
+\[
+   j q^{(\rho+\sigma)/2+1-H+bM}\sqrt{nT_*}
+             \left(\sum_J r_J\right)^{1/2}
+             \left(\sum_J s_J\right)^{1/2}.
+\]
+Summation over polynomially many interval pairs yields
+\eqref{eq:common}.
+\end{proof}
+
+\begin{proof}[Unbounded-order lower estimate in Theorem~\ref{thm:main}]
+Substitution of \eqref{eq:familycount} and the bound on $D$ into
+\eqref{eq:common} yields a fraction at most
+\[
+    \theta\, q^{(b-r/(4t)+o(1))M}
+       \le \theta\, q^{(-\eta/4+o(1))M}.
+\]
+Here the exponent comes from
+$(c-r/t)/2+C-c/2-C'+b+r/(4t)$ and we used $C'\ge C$.
+The other two terms \eqref{eq:coprime} and \eqref{eq:omitted}
+are also exponentially small multiples of $\theta$.
+Summing over the $q^{o(M)}$ choices of $b,I$ preserves this
+property. The factor $q^n/L_n$ for restriction to degree-$n$
+elements tends to one.
+
+Use the sum of the orbit references for each probe. Along the
+path of these answers, $\sum\theta\le1$, and the large gaps
+already cost $o(1)$ in probability. Thus the probability of any
+first deviation is $o(1)$. As in Proposition~\ref{prop:decision},
+the average success probability tends to zero, even after averaging
+the coins. This works for every fixed $C<\sqrt{27/25}$ sufficiently
+close to that value and proves the claimed lower limit.
+\end{proof}
+
+\subsection{A cost penalty for nondivisible absolute degrees}
+
+\begin{proposition}\label{prop:nondiv}
+For fixed $k\ge2$ put $\beta=(2k-1)/(2k)$. On the subsequence
+$k\nmid en$, even with extension coefficients,
+\[
+       B_k(n)\gg_{q,k}
+       \frac{n^{k-\beta}q^{n/k}}{(\log n)^{(k-2)\beta}} .
+\]
+In particular, when $en$ is odd the order-two lower bound is
+$\Omega_q(n^{5/4}q^{n/2})$.
+\end{proposition}
+\begin{proof}
+Consider first one nonempty probe of order exactly $k$, cost $w$,
+and put
+\[
+   m=n/k,\qquad D=k\,k!\,w/n^k,\qquad z=Dq^{-m}.
+\]
+We only need the case of sufficiently small $z$. Write $g=m+h$
+for the largest cyclic gap of a list. For a given $g$ there are
+$O_k(n(1+h)^{k-2})$ lists including the start. Choose the
+position of a gap of size $g$ and distribute the remaining
+deficit $kg-n=kh$ among the other $k-1$ gaps.
+By the single-minor argument of Lemma~\ref{lem:ref}, each list
+has exceptional fraction at most $O_q(zq^{-h})$.
+
+For $h\le h_0=\log_q(1/z)/(2k-1)$ we improve this.
+Every gap is at least $m-(k-1)h>0$, since $D\ge1$.
+Use one variable $Z_i$ per label and choose a maximal generic
+minor $P$, of individual degrees at most $D$.
+For each of its monic irreducible factors $R$, let
+$d_R=\max_i\deg_i R$ and define
+\[
+    R^*(Z)=R^{[q^g]}
+               \bigl((Z_{i+1}^{q^{g-a_i}})_{i=1}^k\bigr).
+\]
+At the actual labels $R^*$ is the $q^g$-th power of $R$.
+Yet $R,R^*$ are coprime. Indeed, divisibility of $R^*$ by
+$R$ would force its nonempty set of used variables to be
+contained in its one-step cyclic shift, hence to be all variables.
+By Lemma~\ref{lem:pure} after cyclic reindexing this would give
+$R^*=R^{p^a}$ up to a scalar. Comparing degrees in each variable
+and multiplying gives
+\[
+         p^{ka}=q^{kg-n},
+\]
+contrary to $k\nmid en$.
+
+The degree fractions of both polynomials relative to the box
+of lengths $a_i$ are at most $d_R q^{-m+(k-1)h}$.
+For the shifted polynomial use
+$a_i+a_{i+1}\ge 2m-(k-2)h$.
+These fractions are at most $z^{k/(2k-1)}$, so their sum
+is below one. Lemma~\ref{lem:box} applies. Summing over the
+factors using $\sum_R d_R\le kD$ gives exceptional fraction
+$O_{q,k}(z^2 q^{2(k-1)h})$ per list, with the reference taken
+from this generic matrix. For the other lists use the original
+single-minor reference.
+
+Sum the increasing geometric bound up to $h_0$ and the decreasing
+one above $h_0$. The polynomial counting factor costs at most
+a constant times $(1+h_0)^{k-2}$ by geometric summability.
+Thus the probability of any deviation in this probe is at most
+\[
+      O_{q,k}\left(n z^{1/\beta}
+                     (1+\log(1/z))^{k-2}\right).
+\]
+For a path of total cost $B$ set $Z=k\,k! B/(n^k q^m)$.
+The same bound holds with $Z$ in place of $z$, for sufficiently
+small $Z$, because $\sum z\le Z$ and
+$z^{1/\beta-1}(1+\log(1/z))^{k-2}$ increases near zero.
+Orders less than $k$ contribute $o(1)$ under the candidate cap
+by their exponentially smaller per-cost probabilities in
+Lemma~\ref{lem:ref}. Taking $Z$ a sufficiently small constant
+times $n^{-\beta}(\log n)^{-(k-2)\beta}$ makes the first
+deviation probability too small for recovery, as in
+Proposition~\ref{prop:decision}.
+\end{proof}
+
+\section{Using the orderings of distinct eigenvalues}
+
+\subsection{Linear equations on a selected part of a tensor power}
+
+Write $T_i$ for $T$ in slot $i$ of $V^{\otimes j}$ and $P_{ab}$
+for the transposition of slots $a,b$. We count each vector occurrence,
+equation and assignment. Scalar linear combinations and permutations
+are allowed. An assignment $v=T_i u$ is implemented by
+\[
+    \iota_0 u+\iota_1 w-\iota_3 z=0,\qquad
+    \iota_0 v+\iota_1 w-\iota_2 d=0
+\]
+in the indicated slot, keeping the other slots on arm zero.
+The intermediate variables on arms $1,3,2$ are uniquely determined.
+Hence a system of size $s$ costs $O(sn^j)$ by nullity, as in
+\cite[Lemma 4.1]{O}. A degree-$a$
+coefficient extension, if required, is implemented over $\Fq$ at a
+factor $a$ by restriction of scalars. Divide the ground nullity by $a$.
+
+For the irreducible problem put $D=T$. For the regular problem put
+$D=T^{q^c}$ with $c$ least such that $q^c\ge n$.
+The latter is diagonalizable over the algebraic closure, since the
+nilpotent part on each Jordan block vanishes on taking this power.
+Its eigenvalues, including multiplicities, agree as a multiset with
+those of $T$ by Frobenius. A $D_i$ assignment costs at most $qn$
+ordinary assignments. This overhead will only enter a uniform
+polynomial. In both cases define
+\[
+      \Delta=\prod_{1\le i<l\le j}(D_i-D_l),\qquad H=\im\Delta .
+\]
+
+\begin{lemma}\label{lem:mask}
+One can measure the nullity of a system on $H^s$ using two ordinary
+rank probes, at polynomial overhead in $j$ and the cost of a $D_i$
+assignment. Over a splitting field $H$ consists of the ordered
+eigenvector tuples with pairwise different eigenvalues.
+\end{lemma}
+\begin{proof}
+In the tensor eigenbasis the product vanishes exactly on the excluded
+tuples and is invertible on the others. For a linear system $A$
+on $s$ vector variables let $\Delta_s$ be the direct sum of $s$
+copies. Then
+\[
+      \dim\ker(A|_{H^s})=\dim\ker(A\Delta_s)-\dim\ker\Delta_s.
+\]
+Compile the products by successive assignments with unique
+intermediates. Apply this rule to \emph{all} variables of the
+system before compiling its assignments, including the variables
+used to encode divisions. It follows that a relation
+$(D_i-D_l)v=u$ for $i\ne l$ defines a unique $v$ on the selected
+part. No inverse on the full tensor power has been assumed.
+\end{proof}
+
+\subsection{A shift of factorial length}
+
+Fix some distinguished slots, including a first slot with eigenvalue
+$x$, and let $b$ other slots vary in order. Use the notation
+$z_1,\ldots,z_b$ for their eigenvalues. Pointwise multiplication
+by a label is an assignment of the corresponding $D_i$.
+On $H$ group coordinates by fixing the distinguished eigenvectors
+and the unordered set of the other $b$ eigenvectors. Each group
+has exactly $b!$ coordinates. They can be treated as functions on
+the orderings of the $b$ distinct labels. A symmetric function here
+means a constant on each such group, enforced by adjacent
+transpositions. No summation over a stabilizer is used.
+
+\begin{lemma}[Shift and extraction]\label{lem:shift}
+For $r_i=b-i+1$, order the $b!$ monomials
+\[
+   z_1^{a_1}\cdots z_b^{a_b},\qquad 0\le a_i<r_i ,
+\]
+lexicographically by the digits $(a_1,\ldots,a_b)$, the last
+digit changing fastest. Their values form a basis $M_0,\ldots,M_{b!-1}$
+of the functions on each group. The shift $U$ sending $M_d$
+to $M_{d+1}$ and the last monomial to zero has a linear equation
+implementation of size polynomial in $b+1$. Extraction of any
+specified basis coefficient as a symmetric function has the same
+property. These operations work simultaneously on all groups.
+\end{lemma}
+\begin{proof}
+Suppose $h$ is invariant in slots strictly after $i$. For fixed
+earlier labels it depends only on the choice of $z_i$ among the
+remaining $r_i$ labels. Its expansion
+$h=\sum_{a=0}^{r_i-1} z_i^a h_a$ has coefficients invariant in
+slots $i,\ldots,b$. Explicitly, with $P_{ii}=I$ and the slot
+indices relative to the $b$ varying slots,
+\begin{equation}\label{eq:interpolate}
+   h_a=\sum_{u=i}^b
+       \left([t^a]\!\!\prod_{\substack{i\le v\le b\\v\ne u}}
+           \frac{t-z_v}{z_u-z_v}\right) P_{iu}h.
+\end{equation}
+This is interpolation at distinct labels, valid also in small
+characteristic. Expand first at $i=b$, then at $b-1$ and down
+to $1$. Existence and uniqueness at each step prove the basis
+assertion. To extract one coefficient follow just its specified
+digits. In each summand of \eqref{eq:interpolate} start with
+$P_{iu}h$. Successive multiplication by $t-z_v$ on lists of
+vector coefficients uses linear combinations and multiplication
+by $z_v$. Denominators use Lemma~\ref{lem:mask}. At most
+$O((b+1)^4)$ operations suffice for extraction.
+
+For the shift start with $U_0=0$ and, on inputs invariant after
+$i$, use
+\begin{equation}\label{eq:carry}
+ U_i h=z_i\bigl(h-z_i^{r_i-1}h_{r_i-1}\bigr)
+                         +U_{i-1}h_{r_i-1}.
+\end{equation}
+The first term increments digit $i$ on the part below the last
+digit value. The second resets a full digit to zero and increments
+the preceding digits, sending final overflow to zero.
+Thus $U_b=U$. Only one recursive call is made at each level,
+with a single extracted coefficient. For $b=0$ the basis is
+$1$, the shift is zero and extraction is the identity.
+\end{proof}
+
+The monomial bounds in Lemma~\ref{lem:shift} are the familiar
+Artin bounds in reverse order, compare \cite[Section 1]{BL}.
+The shift implementation, including its cost in the probe model,
+uses the pointwise interpolation argument above. In particular,
+no semisimplicity of the permutation representation is needed.
+
+\begin{proposition}[Power assignment]\label{prop:power}
+For a symmetric input $h$ on the $b$ varying slots, the output
+$D_1^N h$ can be forced with uniquely determined auxiliary variables
+on $H$ in
+\[
+       O\bigl((b+1)^4(1+N/b!)\bigr)
+\]
+operations of the preceding kind.
+\end{proposition}
+\begin{proof}
+The shift commutes with multiplication by $x$, which is constant
+on each group. Set $L=b!$ and impose the linear equation
+\[
+                  v=h+D_1 Uv.
+\]
+Since $U^L=0$ this has the unique solution
+$v=\sum_{d=0}^{L-1} x^d h M_d$ on each group.
+Extract digit index $d$ to obtain $D_1^d h$ for $0\le d<L$.
+One further multiplication on the last coefficient gives $D_1^L h$.
+Repeat for the quotient and remainder of $N$ upon division by $L$.
+Each output is again symmetric, as required for the next input.
+The long expansion is a proof of the solution, never an explicit
+list of charged occurrences.
+\end{proof}
+
+\begin{example}
+For $b=3$ the ordered basis is
+$1,z_2,z_1,z_1 z_2,z_1^2,z_1^2 z_2$. The third slot has radix
+one. In characteristic two or three, averaging over the six
+orderings by division by six would be undefined. Equations
+\eqref{eq:interpolate} and \eqref{eq:carry} still give six
+successive powers from the single linear equation above.
+\end{example}
+
+\section{Recovering the root support}
+
+Use $j\ge2$ slots and restrict to $H$. On each fixed unordered set
+of $j$ distinct eigenvalues with their eigenvectors, call $v$ a
+function of one marked label if it is symmetric in slots $2$ through
+$j$. Write $v(x)$ for its value with first label $x$. In the same
+way $w(x,y)$ marks the first two slots and is symmetric in the
+others.
+
+\begin{lemma}[Moving a mark]\label{lem:transport}
+For a positive integer $s$, impose on $w$ and two one-mark
+functions $v,v'$ the equations
+\begin{equation}\label{eq:edges}
+  (D_2-D_1^{q^s})w=0,\qquad
+  v(x)=\sum_{y\ne x}w(x,y),\qquad
+  v'(y)=\sum_{x\ne y}w(x,y).
+\end{equation}
+They implement transport from $x$ to $x^{q^s}$ whenever the target
+is a different label in the same set. Inputs vanish outside this
+domain, outputs vanish outside its image, and $v$ determines
+$w,v'$ uniquely on the allowed domain. The cost in vector
+operations is
+$\operatorname{poly}(j)(1+q^s/(j-2)!)$.
+\end{lemma}
+\begin{proof}
+The first equation restricts $w$ to edges of a partial bijection
+because Frobenius is injective. The second and third equations
+are its outgoing and incoming sums. Explicitly the outgoing
+operator is $\sum_{l=2}^j P_{2l}$ with $P_{22}=I$, and the
+incoming operator applies this sum to $P_{12}w$. Every other
+label is counted once. Apply Proposition~\ref{prop:power} to $w$
+with $b=j-2$. Symmetry uses only adjacent transpositions among
+unmarked slots.
+\end{proof}
+
+Write $v\leadsto_s v'$ for the relation in \eqref{eq:edges}.
+Take $2\le m\le n$, $j=\min(m,k)$ and $k\ge2$.
+Choose positive lengths $s_i\in\{\lfloor m/j\rfloor,\lceil m/j\rceil\}$
+summing to $m$, and $b_i=\sum_{l<i}s_l$. Require
+\begin{align}
+  v_i&\leadsto_{s_i} v_{i+1},
+       & v_{j+1}&=v_1, \label{eq:cycle}\\
+  h_i&\leadsto_{s_i} h_{i+1},
+       & h_1&=D_1v_1,\quad h_{j+1}=h_1. \label{eq:weighted}
+\end{align}
+Here and below transport holds for $1\le i\le j$.
+The second line prevents a cycle of several distinct starting
+labels from satisfying the endpoint test.
+
+\begin{lemma}\label{lem:detect}
+The support allowed for $v_1$ consists precisely of starting labels
+$x\in\F_{q^m}$ for which the successive transports exist in the
+chosen set. Every eigenvalue of degree exactly $m$ occurs on at
+least one such set. One may further require any polynomial number
+of prescribed $\Fq$-linear measurements of $x$ with total cost
+\[
+    n^j\bigl(1+q^{\lceil m/j\rceil}/(j-2)!\bigr)
+                    \operatorname{poly}_q(n).
+\]
+A positive nullity detects a surviving label.
+\end{lemma}
+\begin{proof}
+If $v_1(x)\ne0$, the transports take its value along the successive
+labels to $y=x^{q^m}$. At the endpoint,
+$v_1(y)=v_1(x)$ and $y v_1(y)=x v_1(x)$, whence $y=x$.
+Conversely a closed path returning to its start permits an
+independent value propagated in both lines. For $x$ of degree $m$
+the labels $x^{q^{b_i}}$ for $1\le i\le j$ are all different.
+They are eigenvalues of $D$ since its multiset is Frobenius stable.
+Select one eigenvector at each. The wrap also has different
+endpoints since $s_j<m$.
+
+Each measurement on $E=\F_{q^m}$ has the form
+$\tr_{E/\Fq}(u x)=d$ by the nondegenerate trace pairing. Set
+\[
+   C_i(X)=\sum_{a=0}^{s_i-1} u^{q^{b_i+a}} X^{q^a}
+\]
+and impose, with a fresh one-mark variable at each step,
+\[
+   a_1=0,\qquad
+   a_i+C_i(D_1)v_i\leadsto_{s_i} a_{i+1},\qquad
+   a_{j+1}=d v_1 .
+\]
+On a closed path the endpoint accumulates exactly the required
+trace times its starting value, since the lengths partition
+$0,\ldots,m-1$. Paths cannot merge. The auxiliary variables
+are uniquely determined on $H$ so the nullity is positive exactly
+when some starting value is allowed. Apply Proposition~\ref{prop:power}
+to the one-mark terms and Lemma~\ref{lem:transport} to all moves,
+then Lemma~\ref{lem:mask}. Restriction of scalars costs a factor
+$m$, which fits in the polynomial.
+\end{proof}
+
+\begin{remark}\label{rem:cycle}
+The weight in \eqref{eq:weighted} matters. For example, take $m=j=2$
+and an irreducible operator of degree three. A two-element set cannot
+carry a nonzero closed transport with steps $1,1$ here, but with
+$m=4$, $j=3$ and lengths $1,1,2$ the full three-element set does.
+The unweighted return then acts by a three-cycle and fixes the
+constant vector even though no label lies in $\F_{q^4}$.
+For this example in the regular procedure with $m\le n$, take
+two copies of that cubic operator and $k=3$.
+\end{remark}
+
+\begin{proof}[Upper estimate in Theorem~\ref{thm:main}]
+In the irreducible case use $m=n$. In the regular case run all
+$m\le n$, treating $m=1$ by testing $D-\lambda I$ for each
+$\lambda\in\Fq$. The union of the detected supports is exactly
+the eigenvalue set by Lemma~\ref{lem:detect}. Multiplicities need
+not be one.
+
+For completeness, a fixed list recovering each support can
+be made as in \cite[Section 4]{O}. Identify
+$E$ with $\Fq^m$ in a fixed basis. In an auxiliary field of size
+greater than $\binom{n}{2}(m-1)$ and at most $q(1+n^3)$, enumerate
+all evaluations
+$H_a(x)=\sum_{l=0}^{m-1}x_l a^l$.
+On at most $n$ distinct vectors some evaluation is injective,
+by the root bound for every pair of vectors. Test all buckets
+$H_a(x)=c$ and their refinements by $x_l=d$ for every index
+and ground scalar. These are lists of ground linear measurements.
+Choose an evaluation maximizing the number of nonempty buckets.
+Its refinements recover every vector separately. This uses a
+polynomial number of tests. In the irreducible case the product
+of the corresponding monic linear factors is $f$.
+
+For regular inputs recover each distinct primary polynomial $P$
+from these eigenvalues. Once they are known, order-one probes
+return $d_h=\dim\ker P(T)^h$ for $0\le h\le n$ in polynomial
+total cost. On a primary block of length $a$ the contribution is
+$\deg(P)\min(a,h)$, so $(d_h-d_{h-1})/\deg(P)$ counts the blocks
+of length at least $h$. This gives the similarity class.
+
+When $m\ge k$, replacing $(k-2)!$ by $k!$ costs only $k(k-1)$.
+When $m<k$, the exponential in Lemma~\ref{lem:detect} is just $q$.
+This proves \eqref{eq:factorial}. Choose $k$ nearest to $\sqrt2\,t$.
+Using $\log(k!)=k\log k-k+O(\log k)$ in
+\[
+ \log\BH_\infty(n)
+ \le k\log n+\max\{0,(n/k)\log q-\log(k!)\}+O_q(\log n)
+\]
+gives the stated upper estimate.
+\end{proof}
+
+\begin{corollary}[Growing order cap]\label{cor:growing}
+For $k/t\to a$ with $0<a\le\sqrt{27/25}$,
+\[
+  \left(\frac1a+\frac{2a}{27}-o(1)\right)S
+  \le \log B_k(n)\le \log\BH_k(n)
+  \le \left(\frac1a+\frac a2+o(1)\right)S.
+\]
+\end{corollary}
+\begin{proof}
+The upper bound follows from \eqref{eq:factorial} and Stirling's
+estimate. For $a=\sqrt{27/25}$ use the unbounded-order lower bound.
+For smaller $a$, take $C<C'<1/a+2a/27$ close to this endpoint.
+In Section~3 use $1/(2C')\le c\le a+o(1)$, treating smaller
+orders by the largest gap. The cut argument needs
+$cC'-1<2c^2/27$ with a uniform margin, which holds by monotonicity
+on this interval and the strict inequality at $a$. All counts
+remain valid for these fixed constants. This proves the lower
+estimate by taking $C$ arbitrarily close to the endpoint.
+\end{proof}
+
+\section{Sharper bounds at fixed order}
+
+\subsection{Adaptive search in affine subspaces}
+
+\begin{lemma}\label{lem:affine}
+For an affine $\Fq$-subspace $W\subseteq\F_{q^m}$ of dimension
+$d$, the presence of an eigenvalue of $T$ in $W$ can be tested
+by one plain probe costing $O_{q,k}(n^k q^{d/k})$ over the extension,
+or $O_{q,k}(m n^k q^{d/k})$ over the ground field.
+\end{lemma}
+\begin{proof}
+The vanishing polynomial of a linear subspace is a sum of powers
+$X^{q^i}$ with coefficients in $\F_{q^m}$. In fact start with $X$.
+If the current polynomial is $P$ and a new basis vector is $a$,
+replace it by $P^q-P(a)^{q-1}P$. This is the product of
+$P-P(ca)$ over $c\in\Fq$. Translating the argument gives
+\[
+       P_W(X)=c+\sum_{i=0}^d c_i X^{q^i}
+\]
+with zero set exactly $W$ even over the algebraic closure.
+
+For $d=0$ use the single point test. Otherwise set
+$j=\min(k,d)$, choose balanced positive lengths $s_i$ summing to
+$d$, and put $b_i=\sum_{l<i}s_l$. On a tensor variable $v$ use
+the plain chain $T_{i+1}v=T_i^{q^{s_i}}v$ for $i<j$.
+Test $P_W$ by replacing $X^{q^{b_i+a}}$ with $T_i^{q^a}$
+for $0\le a<s_i$, and use $T_j^{q^{s_j}}$ for the final term.
+All powers in a slot share one sequence of successive assignments.
+The count is $O(j q^{\lceil d/j\rceil})$.
+
+A root eigenvalue in $W$ gives a tensor of eigenvectors at the
+successive conjugates. Conversely the simultaneous solution space
+is stable under every $T_i$ since the equations are commuting
+polynomials. If nonzero after extending scalars, it contains a
+common eigenvector, obtained by repeatedly taking eigenspaces.
+Its labels satisfy the chain and $P_W(x)=0$. This proves the
+claim without assuming diagonalizability. Use the linear assignment
+construction and restriction of scalars for the costs.
+\end{proof}
+
+\begin{proof}[Extension upper bound in Theorem~\ref{thm:fixed}]
+First take $m=n$ for the irreducible family. More generally,
+for the regular family consider separately each $m>n/2$.
+There is at most one distinct irreducible factor of such degree
+among all these $m$. If it exists it has $m$ distinct roots.
+
+Take $\ell=\lceil\log_q(2n)\rceil$ and a uniformly random affine
+subspace $W$ of codimension $\ell$ in $\F_{q^m}$ for large $n$.
+Each given point belongs with probability $q^{-\ell}$. Conditional
+on containing one point, the probability of containing a specific
+second point is
+$(q^{m-\ell}-1)/(q^m-1)\le q^{-\ell}$ by symmetry.
+Thus the probability of containing exactly one distinct eigenvalue
+with that eigenvalue of degree $m$ is at least
+\[
+        m q^{-\ell}\bigl(1-(n-1)q^{-\ell}\bigr)\ge 1/(8q)
+\]
+when the degree-$m$ factor exists.
+
+On a positive test divide $W$ into $q$ parallel affine subspaces
+of dimension one less and follow any positive child. Repeat until
+a point is obtained. Its minimal polynomial is an actual factor,
+and in the singleton event it is the desired one. Per trial the
+total extension cost is at most
+\[
+   C_{q,k} n^k\sum_{d=0}^{m-\ell}q^{d/k}
+                 \ll_{q,k} n^{k-1/k}q^{m/k}.
+\]
+A constant number of independent trials depending only on $q$
+gives success probability at least $2/3$. No union bound over
+the absent degrees is necessary. Summing over $m>n/2$ is another
+geometric sum. For $m\le n/2$ in the regular family, branch on all
+positive children starting with the entire field. At most $n$
+children survive at any depth. The cost over all these degrees
+is bounded by a polynomial in $n$ times $q^{n/(2k)}$, negligible
+for fixed $k$. Recover primary block sizes as before. Ground
+coefficients increase the cost by at most $n$.
+\end{proof}
+
+\subsection{Exact fixed-order cost over the ground field}
+
+\begin{proposition}\label{prop:ground}
+For every fixed $k$ and both families,
+$\BH_k(n)=\Theta_{q,k}(n^k q^{n/k})$.
+The upper strategy is deterministic, adaptive and plain.
+\end{proposition}
+\begin{proof}
+First suppose there is a single irreducible block of degree
+$m>n/2$, with polynomial $f$, and charge its order-$j$ variables
+at dimension $n^j$. The reduction of the regular family to this
+case appears at the end of the proof.
+
+\smallskip\noindent\textit{Testing a space of polynomials.}
+Let $\mathcal V\subseteq\Fq[X]_{\le m}$ be a ground-linear
+subspace of dimension $d+1$ with basis $g_0,\ldots,g_d$.
+For any root $x$ of $f$, membership $f\in\mathcal V$ is
+equivalent to dependence over $\Fq$ of $g_0(x),\ldots,g_d(x)$.
+In fact any nonzero polynomial in this space vanishing at $x$
+is a nonzero scalar multiple of $f$.
+
+Over a splitting field this dependence is equivalent to singularity
+of the Moore matrix
+\begin{equation}\label{eq:moore}
+        \bigl(g_l(x)^{q^a}\bigr)_{0\le a,l\le d}
+                 =\bigl(g_l(x^{q^a})\bigr)_{0\le a,l\le d}.
+\end{equation}
+A ground relation gives a column relation. Conversely a nonzero
+row relation gives a nonzero polynomial $\sum_{a=0}^d b_a X^{q^a}$
+of degree at most $q^d$ vanishing on the entire ground span. The
+span cannot have size $q^{d+1}$.
+
+For $d\ge1$ impose the balanced plain chain of Lemma~\ref{lem:affine}
+of total length $d$ on each of $d+1$ tensor variables $v_l$.
+At each exponent $a=0,\ldots,d$, take the slot power $Y$ from
+that lemma whose eigenvalue is $x^{q^a}$ and impose
+$\sum_{l=0}^d g_l(Y)v_l=0$. In the common eigenbasis each chain
+leaves one ordered tuple for each $x$. These equations then act
+by \eqref{eq:moore}. For $d=0$ use $g_0(T)$ directly.
+Successive evaluation of the degree-$m$ polynomials, summed
+geometrically over the powers in each slot, gives cost
+\begin{equation}\label{eq:affpoly}
+                  O_{q,k}(n^k n^2 q^{d/k}).
+\end{equation}
+The same test applies to an affine space of monic degree-$m$
+candidates of dimension $d$, by taking its linear span, of
+dimension $d+1$. The monic slice of that span is the original
+affine space.
+
+\smallskip\noindent\textit{An inexpensive test at small codimension.}
+Take distinct monic irreducibles $P$ of total degree $R$, where
+$1\le 2R\le m$. Write $\beta$ for the residue of $X$ in each
+$E_P=\Fq[X]/(P)$. For chosen $c_P\in E_P$, use the space
+\begin{equation}\label{eq:jet}
+ \mathcal V=\{g:\deg g\le m,\quad
+          g'(\beta)-c_Pg(\beta)=0\text{ in each }E_P\}.
+\end{equation}
+Its dimension is $m+1-R$. Indeed $g\mapsto(g(\beta),g'(\beta))$
+induces a ground-linear isomorphism from the quotient by $P^2$
+onto $E_P^2$. The kernel before quotienting is $(P^2)$ by
+separability and the dimensions agree. The Chinese remainder
+theorem permits all these pairs to be prescribed independently
+by polynomials of degree below $2R$. This also works for variations
+of the monic polynomial, including in characteristic two.
+
+Set $d=m-R$. Singularity in \eqref{eq:moore} means precisely that
+a nonzero polynomial in the scalar extension of $\mathcal V$
+vanishes at $x,x^q,\ldots,x^{q^d}$. These points are distinct
+since $d<m$. The polynomial must therefore have the form
+\[
+    F_x(X) h(X),\qquad
+    F_x(X)=\prod_{a=0}^{d}(X-x^{q^a}),\qquad \deg h\le R-1 .
+\]
+This reduces the unknowns to the $R$ coefficients of $h$.
+Conversely such a product satisfying the conditions lies in
+the scalar extension of $\mathcal V$. The membership test is exact because \eqref{eq:moore}
+already accounts for descent to a ground relation.
+
+Use $R$ tensor variables $v_l$, $0\le l<R$, with the same chain
+of length $d$. For each $P$ start a pair of vectors at
+\[
+   b=\sum_{l=0}^{R-1}\beta^l v_l,\qquad
+   a=\sum_{l=1}^{R-1} l\beta^{l-1}v_l-c_P b .
+\]
+These expressions denote lists of $\deg P$ ground vectors in
+a fixed basis of $E_P$. The same input variables are used for
+all $P$. For the successive slot powers $Y$ with eigenvalues
+$x^{q^s}$, $0\le s\le d$, update the pair by
+\begin{equation}\label{eq:update}
+      (a,b)\longmapsto
+      \bigl((\beta-Y)a+b,\;(\beta-Y)b\bigr).
+\end{equation}
+Multiplication by $\beta$ is the ground multiplication
+matrix on the list. On each surviving tuple the product rule
+shows that the final first entry is
+$(F_x h)'(\beta)-c_P(F_x h)(\beta)$. Require every ground component
+of that entry to vanish. After extending scalars these are exactly
+the scalar extensions of all equations in \eqref{eq:jet}. Testing
+only one chosen embedding of $E_P$ after extending scalars would
+lose equations. For instance, with one quadratic $P$ and $m\ge4$,
+retaining just one embedding leaves one homogeneous equation on
+the two coefficients of $h$. It then accepts every $c_P$ even
+though only $f'(\beta)/f(\beta)$ is correct.
+
+All intermediate variables are uniquely forced. Each update uses
+a constant number of applications of $Y$ per ground component.
+The sum of the costs of the successive slot powers is
+$O_{q,k}(q^{d/k})$ for each component, as in
+Lemma~\ref{lem:affine}. Thus this test costs
+\begin{equation}\label{eq:cheap}
+                    O_{q,k}(n^k R q^{(m-R)/k}).
+\end{equation}
+
+\smallskip\noindent\textit{Learning the conditions.}
+Begin with no conditions and total degree $r=0$.
+While $r<\lceil2k\log_q n\rceil$, choose a new irreducible of
+degree $h=h_0+\lceil\log_q(4(r+1))\rceil$.
+Take $h_0$ large enough that $L_h\ge q^h/2$ for all such $h$.
+There are $L_h/h$ choices and at most $r/h$ have been used.
+For each possible $c_P\in E_P$ test the space with this added
+condition and all earlier ones. Here $R=r+h$ and $2R\le m$ for
+large $n$. Exactly one choice succeeds since $f(\beta)\ne0$.
+Record that choice and replace $r$ by $R$.
+This stage costs at most
+\[
+      O_{q,k}\left(n^k q^{m/k}
+                \sum_{R\ge1}(R+1)^2 q^{-R/k}\right)
+              =O_{q,k}(n^k q^{m/k})
+\]
+by \eqref{eq:cheap}, since $q^h=O_q(r+1)$ and the successive
+total degrees are strictly increasing.
+
+Now the remaining monic affine space has dimension $m-r$.
+Subdivide it by ground coordinates, testing at most $q$ children
+at each step by \eqref{eq:affpoly} and keeping the one containing
+$f$. Summing geometrically gives
+$O_{q,k}(n^k n^2 q^{(m-r)/k})=O_{q,k}(n^k q^{m/k})$.
+This stage ends with the unique polynomial.
+
+\smallskip\noindent\textit{General regular input.}
+First recover all primary factors of degree at most $n/2$ by the
+deterministic small-degree search of Section~6.1, together with
+their block sizes. This costs a polynomial in $n$ times
+$q^{n/(2k)}$. The residual dimension is zero or $m>n/2$ with a
+single degree-$m$ block. In the latter case take $P$ to be the
+product of known factors raised to the largest known block
+exponent for each. Then $\deg P\le n$ and $\im P(T)$ is precisely
+the missing block. Substitute $P(T)^{\otimes j}u$ for each initial
+variable and subtract the known kernel dimension $n^j-m^j$
+per variable from the returned nullity. All intermediate vectors
+are forced from the inputs. Restriction adds $O_k(n)$ assignments
+per initial variable, absorbed by \eqref{eq:affpoly} in the
+second stage and by \eqref{eq:cheap} in the first, where
+$m-R\ge m/2$. The lower bound is Proposition~\ref{prop:decision}.
+\end{proof}
+
+\subsection{A matching construction when the order divides the absolute degree}
+
+\begin{proof}[Divisibility assertion of Theorem~\ref{thm:fixed}]
+Let $a=en/k$ be an integer. Given a root $x$, the $k$ numbers
+$x^{p^{ia}}$ for $0\le i<k$ form a multiset permuted by
+$p^a$-Frobenius. Their elementary symmetric coefficients belong
+to $K=\F_{p^a}$. To see these numbers on our slots, write
+$ia=e b_i+r_i$ with $0\le r_i<e$. On the ordered tensor of
+eigenvectors with labels $x^{q^{b_i}}$ the operators
+$Y_i=T_{i+1}^{p^{r_i}}$ have exactly the required values.
+The uniform cost of an assignment by $Y_i$ is at most $q$
+ordinary assignments.
+
+For each elementary symmetric polynomial $E_l$, $1\le l\le k$,
+test the nullity of
+\[
+             E_l(Y_0,\ldots,Y_{k-1})-c I
+\]
+for one $c$ from each $q$-Frobenius orbit in $K$.
+These are plain probes, by polynomial evaluation of bounded size
+for fixed $k,q$. A test has cost $O_{q,k}(n^k)$ over a coefficient
+extension. The orbit size is the extension degree of $c$ over $\Fq$,
+since we may use the compositum even when $K$ does not contain
+$\Fq$. Summing these degrees gives $p^a=q^{n/k}$.
+The number of orbits is $O_{q,k}(p^a/n)$. Indeed the elements
+outside proper subfields have orbit size $a/\gcd(a,e)$, and all
+proper subfields together contain at most
+$\sum_{d=1}^{\lfloor a/2\rfloor}p^d$ elements.
+This proves the two desired first-batch costs.
+
+For every positive test include its entire orbit in the candidate
+list for $E_l$. Each list has size at most $n^k$, since simultaneous
+diagonalization shows that every included value occurs on some
+ordered tensor of conjugates. Combine all lists into monic degree-$k$
+polynomials with the corresponding alternating signs. The Cartesian
+product may contain false combinations, yet for fixed $k$ its
+size is polynomial in $n$. It includes a polynomial with root $x$.
+From all their roots of degree $n$ over $\Fq$ take the minimal
+polynomials $P$ and use order-one ground probes for $\ker P(T)$.
+Only $P=f$ tests positive. This deterministic second batch costs
+a polynomial in $n$ for fixed $k$, absorbed by the first-batch
+bounds.
+\end{proof}
+
+\subsection{The arithmetic distinction for regular inputs}
+
+\begin{corollary}\label{cor:regular}
+Write $B_k^{\mathrm{reg}}(n)$ for the extension-coefficient cost
+on the regular family. Fix $k$. If $k\mid e$ then
+\[
+     B_k^{\mathrm{reg}}(n)=\Theta_{q,k}(n^{k-1} q^{n/k}).
+\]
+If $k\nmid e$, the stronger lower bound of
+Proposition~\ref{prop:nondiv} applies to $B_k^{\mathrm{reg}}(n)$
+for every sufficiently large $n$, including $k\mid en$.
+\end{corollary}
+\begin{proof}
+When $k\mid e$ run the coefficient-list construction for every
+possible degree $m\le n$, using $a=em/k$.
+All the $Y_i$ commute. A nonzero kernel of a polynomial in them
+contains a joint eigenvector of the $T_i$, by taking successive
+eigenspaces. Thus every positive candidate still comes from some
+ordered tuple, and each eigenvalue of exact degree $m$ still
+provides the required tuple. Repeated labels and Jordan blocks
+are harmless for this support test. The first batch costs
+\[
+   O_{q,k}\left(n^k\sum_{m=1}^n \frac{q^{m/k}}{m}\right)
+          =O_{q,k}(n^{k-1}q^{n/k})
+\]
+by splitting at $n/2$. The second batch can test all polynomially
+many candidates for primary block sizes, as in Section~5.
+The irreducible subclass gives the lower bound.
+
+For $k\nmid e$, choose $s\in\{2,3\}$ with $k\nmid e(n-s)$.
+Such a choice exists by subtraction. Adjoin a fixed irreducible
+regular block of size $s$ to the unknown irreducible block of
+size $m=n-s$. The original polynomial is determined by the
+similarity class of the resulting operator.
+
+Any probe on the direct sum can be simulated on the unknown block
+without increasing cost. Distribute every tensor fibre into
+summands according to which slots use the unknown block. A
+permutation preserves the number $l$ of those slots, so ranks
+add over $l$. For each $l\ge1$ expand all known factors in fixed
+bases, giving repeated copies of $l$-fold unknown tensor fibres.
+Every resulting block is an allowed linear combination of
+permuted structure maps on those fibres, with coefficients
+multiplied by known scalars. This is one order-$l$ probe. The
+$l=0$ rank is known. The dimensions of the probes sum to at
+most the original charge. Feeding their summed answer back to
+the strategy respects any adaptive choices. Therefore
+$B_k^{\mathrm{reg}}(n)\ge B_k(m)$.
+Apply Proposition~\ref{prop:nondiv} and use $m=n-O(1)$.
+\end{proof}
+
+\section{Scope and open issues}
+
+The pair-separation theorem for linear pencils
+\cite[Theorem 1.1]{DKMV} concerns equality of ranks for all pencils
+of a prescribed size. Costs here are totals over the selected
+requests. The multirank completeness result for finite zigzag
+posets \cite[Theorem 1]{CKK} has a different index category.
+In the present family, a connected diagram meeting zero has
+generalized rank zero. Otherwise the images lie in a common top
+space and the rank is the dimension of their intersection.
+This depends only on which arms occur. Thus generalized ranks can
+be held fixed throughout the lower-bound argument.
+
+Complex tensor-square coverage for symmetric groups
+\cite[Theorem 1.1]{UT} concerns occurrence of irreducibles.
+Even its finite-group corollary is a statement about complex
+characters. Neither supplies the modular interpolation or the
+charged shift above. The proof does not rely on that result.
+
+The exact leading constant is open in this analysis, including
+whether the normalized logarithm converges. The gap count alone loses a leading term. For even $j$ with
+$j\mid n$ and $n/j>j$, let the first $j/2$ gaps range
+independently over $n/j+u_i$, $0\le u_i\le j$.
+Pair them with $n/j-u_i$ in the second half. There are
+$(j+1)^{j/2}$ lists with largest gap at most $n/j+j$,
+before quotienting by at most $j$ cyclic rotations. Replacing
+the sum over deficits by a bounded number of nearly balanced
+patterns would lose a factorial-scale term. For extension probes
+we do not determine the exact polynomial
+factor when $k\nmid en$ on the irreducible family, or $k\nmid e$
+on the regular family. No arithmetic running-time optimum or formal verification
+is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{BL}
+F.~Bergeron and F.~Lamontagne.
+\href{https://www.mat.univie.ac.at/~slc/wpapers/s52berg.pdf}{Decomposition
+of the diagonal action of $S_n$ on the coinvariant space of
+$S_n\times S_n$}. S\'eminaire Lotharingien de Combinatoire 52
+(2004), B52e.
+
+\bibitem{CKK}
+C.~Chindris, M.~H.~Kang and D.~Kline.
+\href{https://arxiv.org/abs/2510.22116v1}{The Jordan type of a
+multiparameter persistence module}. Preprint, 2025.
+
+\bibitem{DKMV}
+H.~Derksen, I.~Klep, V.~Makam and J.~Vol\v{c}i\v{c}.
+\href{https://arxiv.org/abs/2109.09418v2}{Ranks of linear matrix pencils
+separate simultaneous similarity orbits}. Version 2, 2023.
+
+\bibitem{O}
+\emph{How tensor order changes the cost of reconstructing a persistence
+module}. Companion manuscript, \texttt{manuscript/Orbit.tex},
+29 December 2026.
+
+\bibitem{UT}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Universal-Tensor-Squares-for-Symmetric-Groups-September-24-2026/main.pdf}{Universal Tensor Squares for Symmetric Groups}.
+24 September 2026, Theorem 1.1 and Corollary 1.2.
+\end{thebibliography}
+\end{document}

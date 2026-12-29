@@ -1,0 +1,788 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Parallel isomorphism and decomposition of persistence modules}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad ALGORITHMS AND PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Parallel isomorphism and decomposition\\of persistence modules\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\newcommand{\Fp}{\F_p}
+\newcommand{\ML}{\mathsf{Mod}_p\mathsf L}
+\newcommand{\FML}{\mathsf{FMod}_p\mathsf L}
+\newcommand{\NC}{\mathsf{NC}}
+\newcommand{\TC}{\mathsf{TC}}
+\newcommand{\AC}{\mathsf{AC}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Mat}{\mathrm{Mat}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\Iso}{\operatorname{Iso}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\gdim}{\operatorname{dim}}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\J}{\operatorname{Jac}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\sQuiv}{\mathcal Q}
+
+\begin{abstract}
+For a fixed prime $p$, isomorphism and indecomposability of explicit finite quiver representations over finite fields of characteristic $p$ are complete for $\ML$. This includes finitely presented persistence modules with a variable number of parameters. The same classification holds for interval and rectangle recognition. Multiplicities of common summands and the number of isomorphisms have bit algorithms in this class. A separate deterministic algorithm constructs an isomorphism and a full indecomposable decomposition in logspace-uniform $\NC^3$. Isomorphism decision lies in logspace-uniform $\TC^1$ even with a binary input prime. Comparison remains hard on a fixed five by five grid when both modules have only scalar endomorphisms and agree in all generalized ranks, zigzag barcodes and graded Betti numbers. We realize these inputs by connected simplicial bifiltrations and give an extension to prime-power torsion.
+\end{abstract}
+
+\section{The question}
+How much parallel time does exact comparison of two persistence modules require, even when all their ordinary rank data have already been supplied? We distinguish deciding isomorphism, counting the choices, constructing one choice and constructing a decomposition.
+
+Let $k=\F_{p^e}$. In the ordered bit model an input lists the vertices and arrows of a common finite quiver, the bases of the spaces, and the full matrices of the arrows. Loops and relations are allowed. Every isomorphism preserves the vertex and arrow labels. Matrices of named generators of an algebra give the one-vertex case. We also allow $k$ to be specified by a monic irreducible polynomial of degree $e$ over $\Fp$, with polynomial basis coordinates. Field validity is promised. The input length $N$ includes the explicit bases, even at isolated vertices. All circuit bounds below have logspace uniformity and polynomial size. Completeness uses deterministic logspace many-one reductions.
+
+\begin{theorem}[Ordered comparison and construction]\label{thm:main}
+Fix $p$. For the inputs above the following assertions hold.
+\begin{enumerate}[label=(\roman*)]
+\item Isomorphism and indecomposability are $\ML$-complete. Testing for a direct summand, computing the number of isomorphisms and computing the paired Krull--Schmidt multiplicities have output bits in $\ML$.
+\item One can produce a direct decomposition into the sums of copies of each distinct indecomposable type with output bits in $\ML$. In particular this takes bounded fan-in depth $O(\log^2 N)$.
+\item One can construct a full indecomposable decomposition and, on isomorphic inputs, an actual isomorphism in deterministic $\NC^3$. With an a priori constant bound on each multiplicity, these outputs already have bit algorithms in $\ML$.
+\end{enumerate}
+If the prime $p$ is supplied in binary and allowed to grow, isomorphism decision lies in $\TC^1\subseteq\NC^2$.
+\end{theorem}
+
+The output in (ii) consists of projection matrices for a chosen decomposition. Its order, bases and subobjects may depend on the input encoding. This gives no canonical form. The comparison in (i) labels types within the input pair. It can label types jointly throughout any explicit input list by using the direct sum of that list. With unbounded $\mathrm{MOD}_p$ gates added to the Boolean basis the depth bounds for (ii) and (iii) become $O(\log N)$ and $O(\log^2 N)$, respectively.
+
+\begin{theorem}[Persistence]\label{thm:tda}
+The fixed-characteristic assertions in Theorem~\ref{thm:main} extend to finite graded presentations with explicitly listed degrees in $\Z^d$ or $\mathbb Q^d$ ordered coordinatewise, including variable $d$. Decompositions can be returned as presentations. For each fixed field $k$, both decision lower bounds hold even for degree-one homology of connected simplicial bifiltrations on $\{0,\ldots,4\}^2$ with a single birth grade per simplex. In each input dimension these examples have injective structure maps, identical generalized ranks over all connected restrictions, identical barcodes on every zigzag walk and identical multigraded Betti numbers. Their unit step extensions have interleaving distance either zero or one. For the isomorphism lower bound both inputs can have endomorphism ring $k$.
+\end{theorem}
+
+\paragraph{Guide to the bounds.}
+The fixed-characteristic claim includes a variable extension degree. The following table separates ordered bit complexity from the arithmetic cost of testing a single proposed interval.
+\begin{center}
+\small
+\begin{tabular}{@{}p{.46\linewidth}p{.34\linewidth}l@{}}
+\toprule
+Task & Bound & Section\\
+\midrule
+Compare two labelled modules & $\ML$-complete & \ref{sec:rad}, \ref{sec:hard}\\
+Count isomorphisms and group copies & $\FML$ & \ref{sec:blocks}\\
+Construct unrestricted decompositions & $\NC^3$ & \ref{sec:construct}\\
+Compute the image-window estimate & $\FML$ under~\cite{Windows} & \ref{sec:present}\\
+Recognize intervals and rectangles & $\ML$-complete & \ref{sec:interval}\\
+Extract every interval summand & $\FML$ & \ref{sec:interval}\\
+Test one interval on a bifiltration & $O(t^4)$ field operations & \ref{sec:sweep}\\
+Compare over $\Z/p^a$, unary $a$ & $\TC^1$, $\mathsf C_{=}\mathsf L$-hard & \ref{sec:torsion}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the single-interval test, $t$ is the larger of the numbers of simplices and grid points. The bound uses ordinary elimination and improves the estimate singled out in the third discussion question of~\cite{DKM}. For the interval extraction result no certificate of interval decomposability is required.
+
+\paragraph{Previous results.}
+Chistov, Ivanyos and Karpinski~\cite[Corollary 3, Theorem 5 and Proposition 11]{CIK} gave constructive polynomial-time isomorphism over finite fields, and deterministic decomposition in time polynomial in input size plus $p$. Dey, Jendrysiak and Kerber~\cite[Sections 1 and 4--6]{DJK} treat practical graded decompositions with repeated degrees and explicitly discuss the general endomorphism algebra method. Eberly~\cite[Theorem 2.3.17]{Eberly} gives parallel radical computation by successive linear systems, with an extra logarithmic factor in the depth estimate for fixed small characteristic. His Sections 2.4 and 2.5 explain central idempotents and R\'onyai's finite-field splitting method~\cite{Ronyai}. We use that method with an explicit bound on the number of sequential stages. The distinction between a central primitive idempotent and a primitive idempotent is essential for this bound. We make no assertion that a particular published open problem is resolved for the first time.
+
+\section{Modular logspace and the linear operations}\label{sec:linear}
+For fixed $p$, a language is in $\ML$ if a polynomial-time nondeterministic logspace machine has nonzero accepting-path count modulo $p$ exactly on its yes instances. We use $\FML$ for polynomially bounded output length with symbol queries, including the end marker, in $\ML$. This convention agrees with the bit formulation in~\cite[Section 2]{Beaudrap}. A bounded number of successive stages of such queries is permitted. We recall the relevant facts and give details to specify exactly which form of closure is used. See also~\cite[Lemmas 5.13--5.15]{Holm}.
+
+\begin{lemma}[Linear operations]\label{lem:mod}
+For fixed $p$, $\FML$ admits a constant number of compositions and polynomially many uniformly indexed parallel instances. It includes the following computations over $\Fp$.
+\begin{enumerate}[label=(\alph*)]
+\item Products of polynomially many matrices, exact integer ranks, bases of images and kernels, and solving consistent linear systems with a witness.
+\item Linear algebra over an explicitly given finite extension, and multiplication of polynomially many specified elements of a finite-dimensional associative algebra given by structure constants.
+\end{enumerate}
+Moreover $\ML$ has polynomial-size Boolean circuits of depth $O(\log N)$ with unbounded fan-in $\mathrm{MOD}_p$ gates, or $O(\log^2 N)$ with bounded fan-in Boolean gates.
+\end{lemma}
+\begin{proof}
+Residue counts can be added and multiplied using branching and sequential composition. If a machine has residue $a$, the indicators of yes and no have residues $a^{p-1}$ and $1-a^{p-1}$. A machine reading a virtual input bit can guess the bit and run its corresponding indicator machine, keeping the calling configuration. Exactly the correct guess has weight one modulo $p$, so this simulates every read. At a constant nesting depth the stack occupies logarithmic space and the time remains polynomial. This also accommodates deterministic logspace operations on the resulting lists, including finding a first successful index.
+
+An entry of an iterated matrix product is a sum over intermediate indices. Guess the successive indices and give each transition its entry as branching multiplicity. For completeness, let $M$ be $r$ by $c$ and set $D_s(t)=\operatorname{diag}(t,t^2,\ldots,t^s)$. The polynomial
+\[
+ P(u,t)=\det(I_r+uB),\qquad B=D_r(t)M D_c(t) M^{\mathsf T}
+\]
+has $u$-degree $\rk M$. Indeed, the coefficient of $u^h$ is
+\[
+ \sum_{|I|=|J|=h} t^{\sum_{i\in I}i+\sum_{j\in J}j}\det(M_{I,J})^2.
+\]
+For $h=\rk M$, every row basis and every column basis intersect in a nonsingular square submatrix, by a rank factorization. Each greedy basis uniquely minimizes the index sum, since its $i$-th index is at most that of the $i$-th element of any other ordered basis. The least weight nonzero term is unique even in characteristic two.
+
+Here is a division-free evaluation of the coefficients. For $T_i=\{i+1,\ldots,r\}$ the block determinant identity over truncated power series gives
+\[
+ P=\prod_{i=1}^r
+ \left(1+uB_{ii}-
+ u^2 B_{i,T_i}\left(\sum_{a=0}^{r}(-u B_{T_i,T_i})^a\right)B_{T_i,i}\right)
+ \pmod{u^{r+1}} .
+\]
+It follows by factoring off the trailing principal determinant at each index. All coefficients needed have $t$-degree at most $r(r+c)$. An iterated product of truncated polynomials is an iterated matrix product on coefficient vectors by multiplication, and the matrix powers inside each factor can be handled in the same way. This takes only a constant number of nested stages. A logspace loop finds the largest degree with a nonzero coefficient.
+
+Parallel prefix ranks select independent rows and columns. On the resulting nonsingular submatrix one can solve for the coefficients of a vector by Cramer's rule, using the top coefficient of $\det(I+uM)$ for square matrices. Assigning a single nonpivot coordinate one and the rest zero gives each kernel basis vector. The empty matrix cases use the usual empty determinant. One can equivalently test all $p$ possible values of a coordinate by consistency.
+
+Field scalars act on the prime-field basis by multiplication matrices. In the polynomial basis these are combinations of powers of the companion matrix. Coordinates of solutions follow by expansion over $\Fp$. An extension-field basis can be selected by testing rank increases over the extension, using the expanded rank divided by its degree. Products in an explicit unital algebra are products of left multiplication matrices applied to the identity. If needed, adjoin an identity first.
+
+Finally count paths by powering the transition matrix of a layered polynomial-size configuration graph modulo $p$. Halting paths can be padded uniquely. Fixed-field matrix multiplication has constant depth with unbounded modular gates and depth $O(\log N)$ with bounded fan-in. The repeated squaring circuits and the local transition predicates can be generated in logspace.
+\end{proof}
+
+The companion matrix construction also reduces $k$-linear quiver isomorphism to the prime field. Expand every vertex and include an extra loop at it encoding multiplication by the specified field generator. Intertwiners of this loop are precisely the $k$-linear maps. This identifies the entire endomorphism ring and all direct summands, with $\Fp$-dimensions multiplied by $e$. We will compute over $\Fp$ until returning bases over $k$.
+
+\section{Radicals without successive basis refinement}\label{sec:rad}
+Work in a finite-dimensional unital $\Fp$-algebra $A$, with radical $J$ and commutator \emph{subspace}
+\[
+ C=\Span_{\Fp}\{xy-yx:x,y\in A\}.
+\]
+This power operation is classical in the study of Brauer and K\"ulshammer spaces~\cite[Lemma 1.1 and Remark 1.2]{Zimmermann}. We give the calculation for possibly nonsplit finite-field blocks. The quotient $A/C$ is used as a vector space. Put $D=\max(1,\dim_{\Fp} A)$ and let $h$ be any power of $p$ at least $D$.
+
+\begin{lemma}[A powered commutator test]\label{lem:rad}
+The map $[x]\mapsto[x^h]$ on $A/C$ is linear with kernel $(J+C)/C$. Consequently for a basis $b_1,\ldots,b_D$ of a nonzero algebra,
+\[
+ x=\sum_i x_i b_i\ \in J
+ \quad\Longleftrightarrow\quad
+ \sum_i x_i (b_i b_j)^h\in C \quad\text{for every }j.             \tag{1}
+\]
+\end{lemma}
+\begin{proof}
+Cyclic permutations of a word in $A$ agree modulo $C$. In the expansion of a $p$-th power of a sum, every nonconstant word orbit has size $p$. This gives additivity modulo $C$. The $p$-th power sends each commutator to zero modulo $C$ because $(xy)^p$ and $(yx)^p$ are cyclic rotations. This proves well-defined $\Fp$-linearity and allows iteration.
+
+The radical is nilpotent with $J^D=0$ by the descending chain of its powers and Nakayama's lemma. By Artin--Wedderburn and the finite division ring theorem, $S=A/J$ is a product of matrix algebras over finite extensions $K_i$ of $\Fp$. The image of $C$ is the direct sum of their trace-zero subspaces. Indeed off-diagonal units and differences of diagonal units are commutators, also with arbitrary coefficients in $K_i$. On each block $\Tr(X^p)=\Tr(X)^p$ by triangularization over an algebraic closure. The power map on $S/[S,S]$ is therefore bijective. This proves the kernel assertion.
+
+The pairing on $S$ with components $\Tr(X_i Y_i)$ is nondegenerate, as seen by testing matrix units. Thus $x\in J$ precisely when $xy\in J+C$ for every $y\in A$. Applying the kernel assertion and expanding in the basis gives (1).
+\end{proof}
+
+On ordered inputs use a basis of $A=\End(U\oplus V)$ from the kernel of the arrow equations. The zero object is processed separately. One may use the dimension of the ambient matrix space as an upper bound in choosing $h$. For fixed $p$ the least such power is polynomially bounded. Compute the commutator columns $b_ib_j-b_jb_i$ and the columns $(b_i b_j)^h$ directly. Membership in their commutator span in (1) gives one linear system with separate auxiliary coefficients for each $j$. Project its kernel onto the $x$ coordinates. Lemma~\ref{lem:mod} yields a basis of $J$ and a quotient multiplication table for $S$ in $\FML$. This argument works for a general algebra given by a basis and structure constants as well. It uses the ordering to choose a basis for the first kernel. It does not need a tensor power with $p$ or $p^e$ input slots.
+
+\begin{proposition}[The comparison statistic]\label{prop:delta}
+Let $e_U,e_V$ be the summand projections, also denoting their images in $S$. Set $d_{XY}=\dim_{\Fp} e_X S e_Y$ for $X,Y\in\{U,V\}$. Then
+\[
+ \Delta(U,V)=d_{UU}+d_{VV}-2d_{UV}
+       =\sum_i [K_i:\Fp]\bigl(m_i(U)-m_i(V)\bigr)^2,              \tag{2}
+\]
+where $m_i$ are the multiplicities of the distinct indecomposable types in $U\oplus V$, and $K_i$ their residue fields. In particular $\Delta=0$ is equivalent to isomorphism.
+\end{proposition}
+\begin{proof}
+The finite-dimensional representations form an idempotent-complete category with finite-dimensional endomorphism rings. Choose an indecomposable decomposition refining $U$ and $V$ for the proof. Every indecomposable has local endomorphism ring by the Fitting decomposition. Its projection stays primitive in $S$ because the corner quotient is a nonzero quotient of a local ring and is semisimple, hence a division ring. Two such projections lie in the same simple block precisely when the summands are isomorphic. For the converse direction lift a pair of mutually inverse corner maps in the block. Both composites are identities modulo the corresponding radical corners and hence units, so the lifted maps give an isomorphism. Thus each block is $\Mat_{m_i(U)+m_i(V)}(K_i)$, and the two projections have ranks $m_i(U),m_i(V)$ there. The dimension of the rectangular corner gives (2). Krull--Schmidt gives the equivalence. All dimensions in (2) are integers.
+\end{proof}
+
+One can compute $d_{XY}$ even without a quotient table by subtracting the dimensions of the projected spans $e_X J e_Y$ from those of $e_X A e_Y$. In particular decision uses a constant number of successive linear algebra stages.
+
+\begin{proposition}[A variable prime]\label{prop:variable}
+When $p$ is given in binary, isomorphism decision uses logspace-uniform $\TC^1$ circuits.
+\end{proposition}
+\begin{proof}
+Expand the input into matrices over $\Fp$ with the scalar loops, and write $m$ for the total dimension of the expanded direct sum. Uniform constant-depth threshold circuits perform binary products, iterated sums and remainder modulo $p$, by standard arithmetic and~\cite[Corollary 6.3]{HAB}. Polynomially long matrix products take logarithmically many such stages. The truncated determinant argument of Lemma~\ref{lem:mod} computes ranks by a constant number of rounds of matrix products, including its bounded-degree polynomial arithmetic.
+
+To take a kernel, select a nonsingular pivot minor $B$ by prefix ranks. For each free variable use $\det B$ as its nonzero value and put zero in the other free positions. The pivot coordinates are signed replacement determinants by Cramer's rule. This produces a basis without computing a modular inverse. All projected dimensions use ranks only.
+
+For $p\le m$ choose the least power $h\ge m^2$, so $h\le m^3$ for $m\ge2$, and apply (1) in the ambient matrix representation. The power index can be chosen by checking all small possible primes and lengths in parallel. For $p>m$, use the equations
+\[
+                       \Tr(x b_j)=0\quad\text{for all } j.
+\]
+They hold on $J$. Conversely $\Tr(xy)=0$ for all $y$ implies $\Tr((xy)^a)=0$ for all $a\ge1$. Newton identities up to $m$ are valid here, so $xy$ is nilpotent for every $y$ and $1-xy$ is invertible in $A$ by a finite geometric series. The radical criterion gives $x\in J$. This branch avoids a power linear in an exponentially large prime. All remaining steps of (2) take a constant number of ranks and basis computations. Finally, replacing threshold gates by logarithmic-depth bounded fan-in circuits gives the stated $\NC^2$ bound.
+\end{proof}
+
+The trace shortcut is invalid at small characteristic. The algebra of scalar matrices on $\Fp^p$ has zero radical and identically vanishing ambient trace. Also $C$ need not be an ideal. For example, in $\Mat_2(\Fp)$ each off-diagonal matrix unit lies in $C$ whereas their product can have trace one.
+
+\section{Individual types and isomorphism counts}\label{sec:blocks}
+The following procedure avoids a sequential splitting of the center. It also supplies the root extraction needed later. From now on $p$ is fixed.
+
+\begin{lemma}[Separating the factors of a commutative algebra]\label{lem:separate}
+Given a commutative semisimple $\Fp$-algebra $Z$ by structure constants, its primitive idempotents can be found in $\FML$.
+\end{lemma}
+\begin{proof}
+Write $Z=\prod_{i=1}^r K_i$ abstractly. Compute a basis $z_0,\ldots,z_{r-1}$ of $B=\{z:z^p=z\}$ by a linear system. This algebra is $\Fp^r$. The zero algebra is immediate. Choose the least positive $a$ with $p^a>r^3$. A field $L$ of size $p^a$ can be built in deterministic logspace. Enumerate monic degree-$a$ polynomials and test irreducibility by trial division through the monic polynomials of degree at most $\lfloor a/2\rfloor$ and positive degree. The polynomial lists have polynomial size and each short polynomial fits in logarithmic space.
+
+For $t\in L$, set $b(t)=\sum_{j=0}^{r-1}z_j t^j\in B\otimes_{\Fp}L=L^r$. The coordinates of this polynomial are pairwise distinct as polynomials, because the $z_j$ span $B$. Fewer than $p^a$ values of $t$ cause a collision, by the bound $\binom r2(r-1)$. For every $t,\lambda\in L$ form
+\[
+                       u(t,\lambda)=1-(b(t)-\lambda)^{p^a-1}.
+\]
+Its coordinates are zeros and ones, so it belongs to $B\otimes 1$. Read it back by the coefficient of the constant basis vector of $L$. These are the indicators of the coordinate fibers. Select the first $t$ having $r$ nonzero indicators and return them. The powers have polynomial length, and all tests and selections are covered by Lemma~\ref{lem:mod}.
+\end{proof}
+
+\begin{corollary}[Finding roots]\label{cor:roots}
+Given an explicit finite field $L$ of characteristic $p$ by prime-field structure constants and a nonzero polynomial $f\in L[t]$ of polynomially bounded degree, one can list the roots in $L$ in $\FML$.
+\end{corollary}
+\begin{proof}
+A nonzero constant has no roots. Otherwise normalize the leading coefficient by solving a linear system. Form $A=L[t]/(f)$ by companion powers, compute $A/\J(A)$ by Lemma~\ref{lem:rad} and split it by Lemma~\ref{lem:separate}. The field factors correspond exactly to the distinct irreducible factors. For each primitive idempotent $u$, solve $ut=u\lambda$ in the unknown $\lambda\in L$. The equation has a unique solution for a linear factor and none for a higher-degree factor. This also handles repeated roots.
+\end{proof}
+
+\begin{proposition}[Paired multiplicities]\label{prop:paired}
+The block degrees $d_i=[K_i:\Fp]$, all multiplicities $m_i(X)$ and the number of isomorphisms are computable in $\FML$. The same holds for projection matrices grouping the copies of each distinct type in each input.
+\end{proposition}
+\begin{proof}
+Solve commutation equations for $Z=Z(S)$, then apply Lemma~\ref{lem:separate}. For the resulting central idempotents $u_i$ compute
+\[
+ d_i=\dim_{\Fp} u_i Z,\qquad
+ m_i(X)=\sqrt{\,\dim_{\Fp} e_X u_i S e_X/d_i\,}.
+\]
+These dimensions and square roots are polynomially bounded. The formula follows from Proposition~\ref{prop:delta}. Direct summand testing is the componentwise multiplicity comparison.
+
+For the projections, take any lifts of the $u_i$ in $A$ and erase their off-diagonal $U,V$ blocks. This leaves their residues unchanged. For a lift $y_i$, put $z_i=y_i^h$ using the power in Lemma~\ref{lem:rad}. Then
+\[
+                   z_i^2-z_i=(y_i^2-y_i)^h=0.
+\]
+The sum $z=\sum_i z_i$ is a unit since it is one modulo $J$. The subspaces $\im z_i$ span the representation. They form a direct sum as well. Indeed, comparing each $z_i$ to the corresponding grouped projection in a fixed decomposition gives isomorphic images by the corner argument of Proposition~\ref{prop:delta}. Their dimensions therefore sum to the full dimension. It follows that
+\[
+                              P_i=z_i z^{-1}
+\]
+are the projections for this direct decomposition, as each $P_i$ lands in $\im z_i$ and $\sum_i P_i=1$. The same argument works for any family of orthogonal idempotents in $S$ summing to one. An inverse here can be computed by a linear system. The individual powered lifts need not be orthogonal before this correction.
+
+If the modules are isomorphic their isomorphisms form a torsor under $\Aut(U)$. Reduction of the corner unit group has kernel $1+e_U J e_U$ and is onto because $J$ is nilpotent. Hence
+\[
+ |\Iso(U,V)|=p^{\dim_{\Fp}e_U J e_U}
+          \prod_i\prod_{j=0}^{m_i(U)-1}
+                  \left(p^{d_i m_i(U)}-p^{d_i j}\right) .          \tag{3}
+\]
+For nonisomorphic modules the count is zero. Formula (3) has polynomial bit length. Uniform constant-depth threshold circuits for iterated integer multiplication~\cite[Corollary 6.3]{HAB} can be evaluated in logarithmic space, giving the claimed bit bound. The zero module has one automorphism.
+\end{proof}
+
+\section{Constructing maps and primitive projections}\label{sec:construct}
+We give a parallel version of the finite-field zero-divisor argument in~\cite[Section 2.5.2, Propositions 2.5.6--2.5.8]{Eberly}. Two points matter. We work over an auxiliary intermediate field if a Frobenius intertwiner has a nonscalar power, and we follow just one smaller corner at a split.
+
+\begin{lemma}[One proper idempotent]\label{lem:proper}
+Let $B$ be an explicit simple $\Fp$-algebra, with center $K$ and $B\simeq\Mat_n(K)$ for $n>1$. A nonzero idempotent other than one can be computed in $\FML$, without an input splitting isomorphism.
+\end{lemma}
+\begin{proof}
+A nonzero singular element $x$ suffices. Solve $xyx=x$ linearly for $y$. Existence follows by splitting the kernel and image of a matrix representative. Then $xy$ is a proper nonzero idempotent of the same rank. In particular, a unital commutative subalgebra which is not a field suffices. If its radical is nonzero, use a nonzero radical element. Otherwise use a nontrivial idempotent from Lemma~\ref{lem:separate}. Singularity in the ambient algebra follows from the exhibited zero divisor. All subalgebras used below have bases obtained by spanning powers or products of prescribed commuting generators, with exponents bounded by $\dim_{\Fp}B$.
+
+Choose a basis element $a$ outside $K$. Unless the preceding test succeeds, $L=K[a]$ is a field of degree $s>1$ over $K$. Write $Q=|K|$. Find a nonzero $b\in B$ satisfying
+\[
+                                b a=a^Q b .
+\]
+This is a linear system. A nonzero solution exists because the natural $K$-space of a splitting of $B$ is an $L$-space and coordinatewise $Q$-Frobenius in an $L$-basis implements this action. To compute $a^Q$, power the $\Fp$-linear Frobenius matrix of the commutative field $L$ to $[K:\Fp]$. This exponent is polynomial even when $Q$ is large. If $b$ is singular, we are finished.
+
+Assume henceforth that $D=K[b]$ is a field, the other case having been handled by the commutative subalgebra test. Put $\lambda=b^s$ and $T=K[\lambda]$, a subfield of $D$. Since $\lambda$ commutes with $L$, the subalgebra $H=TL$ is commutative. If it is not a field we are again finished. Conjugation by $b$ gives a $T$-automorphism $\sigma$ of $H$ inducing $Q$-Frobenius on $L$. Its order is $s$, while $[H:T]\le s$. It follows that $H/T$ has degree $s$ and $\sigma$ generates its Galois group.
+
+The powers $1,b,\ldots,b^{s-1}$ are left $H$-linearly independent. Otherwise choose a relation with a minimum number of nonzero coefficients. Right multiplication by $a$ and subtraction of the original relation multiplied on the left by $\sigma^j(a)$ removes the $j$-th term while keeping every other nonzero term, since the $\sigma^i(a)$ are distinct. A single nonzero term cannot vanish. Consequently $D/T$ also has degree $s$, with $b$ of minimal polynomial $X^s-\lambda$.
+
+There is a root $\rho$ of $X^s-\lambda$ in $H$, since $D$ and $H$ are finite extensions of $T$ of the same degree. Find one by Corollary~\ref{cor:roots}. Its norm to $T$ is $(-1)^{s+1}\lambda$. We need $d\in H$ with norm $\lambda^{-1}$. The inverse $\rho^{-1}$ works unless $p$ is odd and $s$ even. In this remaining case write $t=[T:\Fp]$ and
+\[
+       v=v_2(p^{ts}-1),\qquad w=v_2(p^t-1).
+\]
+Find a root $\zeta$ of $X^{2^{v-1}}+1$ in $H$. It has order $2^v$ by cyclicity of $H^\times$, and its norm has order $2^w$, since the norm is the power $(p^{ts}-1)/(p^t-1)$. Thus $\zeta^{2^{w-1}}$ has norm $-1$ and $d=\rho^{-1}\zeta^{2^{w-1}}$ works. These are polynomial-degree root problems. Indeed, for even $m$ repeated difference of squares gives
+\[
+              v_2(p^m-1)=v_2(p^2-1)+v_2(m)-1 ,
+\]
+because an odd exponent contributes the same valuation as exponent one and $p^2\equiv1\pmod8$. Thus $2^v=O_p(ts)$. The valuations are computable with logarithmic space for fixed $p$, using also $v_2(p^t-1)=v_2(p-1)$ for odd $t$.
+
+Finally put $c=db$. We have
+\[
+       c^s=N_{H/T}(d)b^s=1,\qquad
+       (1-c)(1+c+\cdots+c^{s-1})=0.
+\]
+Neither factor is zero by the independence of the powers of $b$ and $d\ne0$. Apply the initial linear solve to $x=1-c$. This is a fixed sequence of linear, powering, commutative splitting and root operations. In particular, the intermediate field $T$ required no recursive replacement of the problem.
+\end{proof}
+
+\begin{proposition}[Splitting and lifting]\label{prop:construct}
+An explicit simple algebra $\Mat_n(K)$ given by its $\Fp$-structure constants can be coordinatized as a full matrix algebra over its center using $O(1+\log n)$ stages of $\FML$, and hence in logspace-uniform $\NC^3$.
+\end{proposition}
+\begin{proof}
+If $n>1$, compute the idempotent $f$ of Lemma~\ref{lem:proper}. The two corners $fBf$ and $(1-f)B(1-f)$ are full matrix algebras of sizes $r$ and $n-r$ over $K$. Choose the one of smaller prime-field dimension. Its matrix size is at most $n/2$ and its basis is obtained by products with $f$ or $1-f$. Keep its elements in the original ambient coordinates. Stop when the corner is a field. Its identity $u$ has rank one in $B$.
+
+The left ideal $Bu$ is now an $n$-dimensional $K$-space. Choose a $K$-basis by testing independence using a basis of $K$ over $\Fp$. Left multiplication is a nonzero homomorphism
+\[
+                         B\longrightarrow\End_K(Bu).
+\]
+It is injective by simplicity and surjective by dimension. Linear equations compute it and its inverse. Thus only one descent was needed. With all intermediate spaces padded to their original polynomial bounds, each stage has bounded fan-in depth $O(\log^2 N)$. Indexing the repeated stages by a logarithmic counter preserves logspace uniformity.
+\end{proof}
+
+\begin{proof}[Completion of the constructive upper bounds]
+Split all blocks of $S$ in parallel by Proposition~\ref{prop:construct}. For a single object, pull back the diagonal matrix units. Lift and correct them by Proposition~\ref{prop:paired}. Their images are indecomposable because a nontrivial decomposition would give two nonzero orthogonal idempotents in a primitive residue corner. A nonzero idempotent cannot lie in the nilpotent ideal. Bases and arrow matrices for the images follow by linear algebra.
+
+For an isomorphic pair, in each block choose an isomorphism from the image of $e_U$ onto the image of $e_V$ and extend it by zero on the complement $\im e_V$. The inverse corner map is obtained similarly. Pull the maps back to $S$, lift to $A$ and project to the indicated corners. Both composites are identities modulo radical corners, which proves invertibility of the map $U\to V$. When multiplicities are bounded, all descents have bounded length and the whole procedure lies in $\FML$. These arguments over expanded prime-field spaces produce $k$-linear maps by the scalar loops. Bases of final images over $k$ are obtained by testing successive $k$-spans.
+\end{proof}
+
+\begin{remark}[A shorter randomized search]
+After the grouping in Proposition~\ref{prop:paired}, one may sample a uniform homomorphism separately between each isomorphic pair of groups of copies. The map to the residue block is linear and onto. For multiplicity $m$ and residue field of size $b$, the success probability is $\prod_{j=1}^m(1-b^{-j})\ge1/4$. Indeed the first factor is at least $1/2$, and the remaining product is at least $1-\sum_{j\ge2}2^{-j}=1/2$. Polynomially many groups require only $O(\log N)$ simultaneous trials each for inverse-polynomial total failure probability. Uniform prime-field symbols can be sampled by parallel rejection with $O(\log N)$ trials per symbol and an explicit failure flag. Testing and selecting successes gives a verified randomized search in bounded fan-in depth $O(\log^2 N)$. A single global trial could have exponentially small probability.
+\end{remark}
+
+\begin{corollary}[Generators]\label{cor:generators}
+For a finite-dimensional unital algebra $A$ given by structure constants and a unital finite-dimensional module $M$ over it, the minimum number of generators is in $\FML$. Such a generating list can be constructed in $\NC^3$.
+\end{corollary}
+\begin{proof}
+Set $S=A/J$ and $W=M/JM$. Write $u_i S\simeq\Mat_{n_i}(K_i)$ for the central components. The multiplicity $a_i$ of the simple column module in $u_i W$ is $\dim_{\Fp}u_i W/(n_i[K_i:\Fp])$. A quotient of $S^g$ can contain at most $g n_i$ copies of this simple, and these inequalities suffice. By Nakayama's lemma the answer is $\max_i\lceil a_i/n_i\rceil$, with empty maximum zero. After obtaining matrix units by Proposition~\ref{prop:construct}, choose a $K_i$-basis of $E_{11}u_i W$. Partition it into batches of at most $n_i$. Each batch $w_1,\ldots,w_b$ is generated by $\sum_j E_{j1}w_j$ since multiplication by $E_{1j}$ extracts $w_j$. Sum the corresponding generators across blocks and lift arbitrarily to $M$. The central projections separate the blocks.
+\end{proof}
+
+\section{Finite presentations and observation windows}\label{sec:present}
+For a poset $P$, write $F_a$ for the free persistence module taking value $k$ on the upset of $a$ and zero elsewhere. A finite presentation is a degree-preserving map $\bigoplus_j F_{b_j}\to\bigoplus_i F_{a_i}$ with the module as its cokernel. The matrix entry $(i,j)$ is a scalar, zero unless $a_i\le b_j$. Repetitions of a degree are allowed.
+
+\begin{lemma}[Small restriction]\label{lem:restriction}
+Suppose $T\subset P$ contains the generator and relation degrees of $M$. For every module $N$, restriction induces an isomorphism
+\[
+                \Hom_P(M,N)\longrightarrow\Hom_T(M|_T,N|_T)
+\]
+when $T$ has the induced order.
+\end{lemma}
+\begin{proof}
+A morphism is a choice of vector in $N(a_i)$ for each generator, subject to the prescribed relations transported to $N(b_j)$. Restriction takes $F_a$ to the free module on $T$ at $a$ for $a\in T$ and preserves the presentation cokernel. The list of unknown vectors and every equation are identical on the two sides.
+\end{proof}
+
+Take $T$ to be the union of the presentation degrees of all inputs. Its cardinality is at most the number of listed generators and relations. Construct each fiber by quotienting the active generator space by the active columns, and each order map by the corresponding inclusion followed by the quotient. These are parallel linear operations. Coordinatewise comparison of binary rational grades requires only ordinary integer multiplication and comparison. The bounds are polynomial in the presentation length even if the full Cartesian grid would be exponentially large.
+
+Lemma~\ref{lem:restriction} preserves composition and identities, and hence endomorphism algebras, isomorphisms and idempotent splittings. A projection $P$ computed on the finite restriction lifts uniquely to the full module. A presentation of its image is obtained by adding the relations $(1-P)g_i$ at the original generator grades, lifted to active generator vectors by linear solves. Indeed these elements generate $(1-P)M$ and $M/(1-P)M\simeq PM$. This proves the presentation upper bounds of Theorem~\ref{thm:tda}. The conclusion also holds for any ambient poset with the stated presentation convention and an available logspace order test.
+
+For simplicial input on an explicit grid one first computes cycles, boundaries, quotient bases and induced maps by Lemma~\ref{lem:mod}. Ordered vertices orient simplices and all signs are reduced in the ground field. This works for any listed homological degree. Here a full list of simplices is an input assumption. No small expansion of an arbitrary implicitly given complex is needed.
+
+\begin{proposition}[The image comparison in a distance test]\label{prop:windows}
+Fix the parameter dimension and use explicitly gridded rational step modules over $k$, zero below their lower bounds and constant past the last breakpoint in each coordinate. Let $r$ be a maximum fiber dimension on the smaller side. The positive-scale test of~\cite[Theorem 1.1 and Section 2]{Windows} has its decision bit in $\ML$. Under the two interleaving implications and finite candidate assertion of that theorem, the resulting upper estimate of the distance, of factor $3r+1+(r\bmod 2)$, has output bits in $\ML$. The image diagram isomorphism used at an accepted scale can be constructed in $\NC^3$.
+\end{proposition}
+\begin{proof}
+For a test scale $\delta>0$, refine both lists of levels in each coordinate by shifts $j\delta$ for $|j|\le r+1$. There are polynomially many cells in fixed dimension. Ranks of the alternating windows of radii $0,\delta,\ldots,(r+1)\delta$ are obtained simultaneously. A structure map is a product along a fixed coordinate path, with shorter paths padded by identities. Reject a rank increase and select the first equal adjacent pair at each cell. Images and bases are computed by Lemma~\ref{lem:mod}.
+
+If $a_P^X$ is the selected radius for module $X$ on cell $P$, a pair of cells $P,Q$ gives an arrow when $p\in P,q\in Q$ exist with
+\[
+             q_i-p_i\ \ge\ \max_X|a_P^X-a_Q^X|
+             \quad\text{for every coordinate }i.
+\]
+These are independent comparisons of endpoints, respecting excluded endpoints. Transport on the upper endpoints induces the arrow between the chosen image spaces. The endpoint indices are fixed on each cell. Internal maps are identities, and any two points of the cell have a common upper bound in it. Thus the required natural isomorphism is exactly a labelled quiver isomorphism. All arithmetic in the grade comparisons is on a bounded number of original rationals and polynomially bounded indices. Repetitions can be removed by a first-index test.
+
+Run the zero test and all positive coordinate differences and half differences in parallel. Select the smallest accepted candidate and multiply it by the given factor, using zero for zero distance and a separate infinite flag if no candidate is accepted. This uses no monotonicity of the test. The approximation guarantee is inherited from the stated companion theorem. The present calculation proves its circuit cost independently of that guarantee.
+\end{proof}
+
+\section{Five complementary subspaces}\label{sec:five}
+We first record the comparison class that will remain invisible to many invariants. The field $k=\F_q$ is now fixed. For a pair of endomorphisms $X,Y$ of $k^n$, a morphism to $X',Y'$ on $k^{n'}$ is any rectangular $P$ satisfying $PX=X'P$ and $PY=Y'P$.
+
+\begin{theorem}[A fully faithful embedding]\label{thm:embedding}
+There is an exact fully faithful $k$-linear functor from pairs of endomorphisms to persistence modules on $\{0,\ldots,4\}^2$ with injective maps. The output depends on five labelled pairwise complementary subspaces of one ambient space. The construction is logspace computable, and inputs with prime-field entries give outputs with prime-field entries.
+\end{theorem}
+\begin{proof}
+Write $q=p^e$. Fix a prime $\ell\ge7$ coprime to $e$ and take $K=\F_{q^\ell}$. In its subfield $\F_{p^\ell}$ choose $\alpha_1,\ldots,\alpha_4$ of degree $\ell$ over $\Fp$ in distinct Frobenius orbits, and a further element $\beta$ distinct from $0,1$ and the four $\alpha_i$. This is possible since $(p^\ell-p)/\ell\ge 4$. The $q$-Frobenius orbits on this subfield are the same as the $p$-Frobenius orbits. Each $\alpha_i$ generates $K$ over $k$. In a basis of $\F_{p^\ell}$ over $\Fp$ extended to $K$ over $k$, multiplication by each chosen constant and the map $\varphi:z\mapsto z^q$ have prime-field matrices.
+
+Put $W=(K^n)^4$ as a $k$-space and $H=W\oplus W$. On $W$ form the $k$-linear maps
+\[
+ T=\operatorname{diag}(\alpha_1 I,\ldots,\alpha_4 I),\qquad
+ R= \begin{pmatrix}
+ \beta I&I&X&Y\\
+ 0&\beta I&I&\varphi\\
+ 0&0&\beta I&I\\
+ 0&0&0&\beta I
+ \end{pmatrix}.
+\]
+Here $X,Y$ are extended $K$-linearly and $\varphi$ acts coordinatewise. Write $\Gamma(A)=\{(w,Aw):w\in W\}$. The five subspaces of $H$ are
+\[
+ L_0=W\oplus0,\quad L_1=0\oplus W,\quad
+ L_2=\Gamma(I),\quad L_3=\Gamma(T),\quad L_4=\Gamma(R).
+\]
+They have common dimension $b=4\ell n$. They are pairwise complementary since $T,R,T-I,R-I,T-R$ are invertible as triangular $k$-linear block maps.
+
+Every map $H\to H'$ carrying each $L_i$ into $L_i'$ has the form $D\oplus D$ by the first three subspaces. The fourth imposes $DT=T'D$. The four scalar operators have pairwise coprime minimal polynomials over $k$, so $D$ is block diagonal and every diagonal block is $K$-linear. The first superdiagonal of $DR=R'D$ makes all four blocks equal to one matrix $P$. Position $(2,4)$ forces $P\varphi=\varphi P$, hence $P$ has entries in $k$. Positions $(1,3)$ and $(1,4)$ give exactly $PX=X'P$, $PY=Y'P$. Conversely every such $P$ works. In particular this is full faithfulness over the original field, even when extending scalars would split an indecomposable.
+
+Place $L_i$ at $s_i=(i,4-i)$ for $0\le i\le4$. At any point dominating no $s_i$ put zero, and at any point dominating two or more put $H$. Use the indicated subspaces with their inclusion maps. The only points dominating exactly one $s_i$ in this finite grid are the $s_i$ themselves. The top vertex identifies every morphism with the simultaneous subspace condition above. The construction preserves compositions, and in the displayed bases its maps act as fixed direct sums of scalar extensions of $P$. Exactness follows vertex by vertex. Every field constant is fixed, so the entries can be listed in logspace.
+\end{proof}
+
+The two-loop source already contains arbitrary labelled finite quiver comparisons. Take the direct sum of all vertex spaces and include the vertex projections and extended arrows as a tuple $A_1,\ldots,A_j$. On $j+1$ copies of this total space let $X$ have identity on its first superdiagonal and zero elsewhere. Let $Y$ have bottom block row $(I,A_1,\ldots,A_j)$ and zero elsewhere. An intertwiner of the shifts is upper triangular block Toeplitz. The first column of the second intertwining equation kills every strictly upper diagonal. The remaining conditions are exactly the original simultaneous intertwining equations. This construction gives a fully faithful functor for each fixed quiver and has polynomial size for variable quivers.
+
+\begin{proposition}[Invisible data]\label{prop:invisible}
+Fix $n>0$ and vary the input pair in Theorem~\ref{thm:embedding}.
+\begin{enumerate}[label=(\roman*)]
+\item The generalized rank is identical after pullback along every functor from a nonempty connected finite poset to the grid. All zigzag walks give identical barcodes.
+\item Extend to $\N^2$ by clamping above $4$ on each axis. The minimal bigraded free resolution has $b$ generators at each $s_i$, $b$ first relations at each $(i+2,4-i)$ for $0\le i\le2$, and no higher terms.
+\item Extend to $\R^2$ by floors and the same upper clamping, using zero for a negative coordinate. At unit grid spacing the interleaving distance within this family equals zero for an isomorphic pair and one otherwise.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+All fibers are subspaces of $H$. On a connected diagram the inverse limit is their intersection. The map from the inverse limit into the direct limit is injective since the latter maps into $H$ by the common inclusions, and the composite is the inclusion of the intersection. Its rank is $0$ if a zero fiber or two different leaves occur, $b$ if exactly one kind of leaf and no zero occurs, and $2b$ otherwise. This also works for connected zigzags and their subintervals. In an interval decomposition of a zigzag the generalized rank on a subinterval counts bars containing it. Differencing these counts gives the barcode.
+
+For (ii), at any grade the active leaves are consecutive. Any two span $H$. For a consecutive triple the kernel of the sum of its three inclusions projects isomorphically onto each of the three leaves. Choose a basis of this kernel at the first grade containing the triple. The relations from all consecutive triples in a longer active list are independent by taking the first nonzero triple and projecting to its first leaf. For $h\ge2$ active leaves they have total dimension $(h-2)b$, exactly the kernel dimension. The cases $h=0,1$ have no relations. The resulting resolution is minimal since each participating leaf degree is strictly below its relation degree.
+
+For (iii), a shift $0\le\delta<1$ preserves the value at each integer grid point $v$. For an interleaving $f,g$, naturality gives
+\[
+ M[v+\delta,v+2\delta]g_v f_v
+    =g_{v+\delta}N[v,v+\delta] f_v=M[v,v+2\delta].
+\]
+Under the cell identifications $N[v,v+\delta]$ and $M[v,v+\delta]$ are identities. The remaining structure map is injective, hence $g_v f_v=I$, and similarly $f_vg_v=I$. The input restrictions are isomorphic. Conversely, every point with a nonzero fiber lands in the full ambient fiber after shift one. Any linear isomorphism $H\to H'$ and its inverse restrict to a one-interleaving. The cellwise extension of a grid isomorphism is a zero-interleaving.
+\end{proof}
+
+\begin{corollary}[Many pairwise orthogonal bricks]\label{cor:bricks}
+There are $q^{n(n-1)}$ modules of a single displayed size in Proposition~\ref{prop:invisible} with endomorphism ring $k$, no nonzero maps between distinct members, and pairwise distance one.
+\end{corollary}
+\begin{proof}
+Take $X$ the upper shift with $Xe_1=0$, $Xe_j=e_{j-1}$ for $j>1$, and vary $Y$ freely subject to $Ye_1=e_n$. An intertwiner $P$ sends $e_1$ to $\lambda e_1$. Consequently $Pe_n=PY e_1=Y'Pe_1=\lambda e_n$, so $P=\lambda I$ by commuting with $X$. It is zero unless $Y=Y'$. Full faithfulness and Proposition~\ref{prop:invisible} give the claim.
+\end{proof}
+
+\section{Lower bounds and a simplicial realization}\label{sec:hard}
+\begin{lemma}[Nonsingularity]\label{lem:hard}
+Nonsingularity of square matrices over $\Fp$ is $\ML$-hard.
+\end{lemma}
+\begin{proof}
+Given a modular logspace computation, take a layered configuration graph with start $s$ and a unique final accepting vertex $t$. Each accepting path has a unique padding. Compute its adjacency matrix $D$ with rows as sources and edge multiplicities reduced modulo $p$. It is strictly upper triangular. The $(s,t)$ entry of $(I-D)^{-1}=\sum_j D^j$ is the accepting count modulo $p$. As $\det(I-D)=1$, deleting row $t$ and column $s$ gives a nonsingular matrix precisely for a nonzero count. The matrix is listed by a deterministic logspace transducer.
+\end{proof}
+
+\begin{proposition}[Simultaneous hardness]\label{prop:hard}
+Both decision problems in Theorem~\ref{thm:main} are $\ML$-hard on the family of Proposition~\ref{prop:invisible}, including for any fixed extension $k/\Fp$.
+\end{proposition}
+\begin{proof}
+For an $m$ by $m$ prime-field matrix $A$ with $m\ge1$, take the following pair on $k^m\oplus k^m$,
+\[
+      X=(I+S)\oplus 0,\qquad
+      Y_A=\begin{pmatrix}E_{m1}&0\\ A&0\end{pmatrix},
+\]
+where $S$ is the upper shift and $E_{m1}$ takes $e_1$ to $e_m$. Commuting with $X$ forces block diagonality since $I+S$ is invertible. Intertwining $E_{m1}$ on the first block forces that block to be $\lambda I$, by the cyclic vector argument in Corollary~\ref{cor:bricks}. The only remaining condition on the second block $Q$ of a morphism to the pair for $A'$ is
+\[
+                                  Q A=\lambda A'.
+\]
+For invertible $A$ the pair has endomorphism ring $k$ and is isomorphic to the one for $I$. For singular $A$ the complement of $\im A$ in the second copy is a nonzero direct summand, while the first copy together with $\im A$ is a nonzero complementary summand. Thus the pair is indecomposable if and only if $A$ is nonsingular, equivalently if and only if the pair is isomorphic to the reference. This remains true over every extension. The construction of Theorem~\ref{thm:embedding} preserves these conditions. All entries used for this reduction are in $\Fp$.
+\end{proof}
+
+The upper bound for indecomposability follows by testing for exactly one simple block and multiplicity one in Proposition~\ref{prop:paired}, with the zero object excluded. This completes Theorem~\ref{thm:main}. The reduction also shows that a multiplicative approximation returning a finite factor on the unit extensions must solve the modular logspace comparison. Even additive error strictly less than $1/2$ suffices for this implication.
+
+\begin{proposition}[Hard comparison of bricks]\label{prop:brickhard}
+Isomorphism is $\ML$-hard in the same family even if both input endomorphism rings equal $k$. On no instances both morphism spaces between the two inputs are zero.
+\end{proposition}
+\begin{proof}
+It is $\ML$-hard to test whether the accepting count in the construction of Lemma~\ref{lem:hard} is zero modulo $p$, by complement closure from Lemma~\ref{lem:mod}. Write $A=I-D$ with $D$ of size $m$ by $m$. On two vertices of dimension $m+1$ put two arrows from the first to the second,
+\[
+        U_c=\begin{pmatrix}1&0\\ c&A\end{pmatrix},
+        \qquad B(r,x)=(e_s^{\mathsf T}x,0),
+        \qquad (r,x)\in k\oplus k^m .
+\]
+At the second vertex put the upper shift and $E_{m+1,1}$ as loops. Compare $c=e_t$ to $c'=0$. Every morphism from the diagram for $c$ to that for $c'$ is scalar $\lambda I$ at the second vertex. The invertible arrow $U_{c'}$ forces its value at the first vertex to be
+\[
+        \lambda U_{c'}^{-1} U_c
+        =\lambda\begin{pmatrix}1&0\\ A^{-1}(c-c')&I\end{pmatrix}.
+\]
+The remaining arrow imposes exactly $\lambda e_s^{\mathsf T} A^{-1}(c-c')=0$. Taking $c'=c$ gives the scalar endomorphism rings. For the comparison there is an isomorphism precisely when the path count vanishes, and otherwise only the zero morphism in either direction. The two-loop encoding after Theorem~\ref{thm:embedding} and the five-leaf construction preserve all these morphism spaces and use only prime-field entries.
+\end{proof}
+
+\begin{corollary}[Projections and a single count bit]\label{cor:projections}
+For a fixed field and dense grid matrix encodings the hardness reductions for isomorphism and indecomposability can be taken to be logspace-uniform Boolean projections. Already a fixed bit of $|\Iso(U,V)|$ is $\ML$-hard.
+\end{corollary}
+\begin{proof}
+Use a fixed machine for the language being reduced, with a polynomial time bound and a single read-only input head. Give every possible configuration its fixed index at each stage, including unreachable configurations. A transition multiplicity depends on at most the one input bit scanned by its source configuration. All entries of the minors or triangular matrices used above therefore have this property. The two-loop and leaf encodings only place copies of these entries and fixed constants in predetermined blocks. Every output bit is a constant, a bit of the original input or its negation. The wiring can be generated in logarithmic space. On the brick comparison instances the isomorphism count is $q-1$ or zero, so its bit at position $v_2(q-1)$, starting at zero, is exactly the answer.
+\end{proof}
+
+\begin{proposition}[One birth per simplex]\label{prop:realization}
+For the prime-field matrices in Propositions~\ref{prop:hard} and~\ref{prop:brickhard}, a deterministic logspace transducer produces polynomial-size connected simplicial bifiltrations with the required degree-one homology functors over $k$. At every grid point the higher homology vanishes.
+\end{proposition}
+\begin{proof}
+First allow a simplex to have several minimal grades. Use a wedge of polygonal circles at a common basepoint. Include one circle for each member of a basis of $H$, and separate circles for each of the five leaf bases. For each leaf generator $u$ attach a disk along the word
+\[
+                            u\prod_j h_j^{-a_j},
+\]
+where $h_j$ are the ambient circles and the $a_j\in\{0,\ldots,p-1\}$ represent the column of its inclusion. Over $k$, the disk boundaries are independent because each uses its own generator $u$ once. Their quotient identifies degree-one homology with $H$ and induces exactly the desired inclusions from the five leaf bouquets. There is no homology above degree one. Use the basepoint for zero, the relevant leaf bouquet for each leaf and the full complex at every remaining grade.
+
+For a simplicial model triangulate each circle with three edges. For each word take its own cycle tracing that word edge by edge onto the graph. Every cycle edge has different endpoint images. Attach its mapping cylinder by filling each edge quadrilateral with four triangles from a private new center. The top cycle vertices are distinct from all graph vertices. Repeated graph edges are allowed because the incident quadrilaterals have distinct centers. Cone the top cycle to a private vertex. This is the disk attachment just used, with a collar, triangulated compatibly with the leaf bouquets. The lengths and all simplex counts are polynomial and the labels can be enumerated using counters.
+
+Write $K_v$ for this first filtration. Form the poset of pairs $(v,\sigma)$ with $\sigma$ a nonempty simplex of $K_v$, ordered by both grade and face inclusion. In its order complex give every chain the grade of its last vertex. This gives a single birth per simplex, with faces born no later. At a grid point $w$, projection to the face poset of $K_w$ has the section $\sigma\mapsto(w,\sigma)$. The section followed after projection is pointwise above the identity, so the projection is a homotopy equivalence by the order homotopy lemma. The projections commute with all inclusions. Thus the new homology diagrams are naturally isomorphic to the old ones. A strict chain increases either a grid coordinate or the simplex dimension. Its length is bounded by an absolute constant on the fixed grid with two-dimensional $K_v$, so all chains can be listed in logarithmic space and polynomial length. Connectivity follows from the same equivalence.
+\end{proof}
+
+This completes Theorem~\ref{thm:tda}. It also proves the presentation lower bound directly by presenting the finite grid with one generator per vertex basis element and the relations for the cover maps. Evaluating that presentation at a grid point recovers the corresponding space by transport to that point. Beyond the grid this is precisely the clamped module. No computation of the minimal resolution is required by the reduction.
+
+\section{Interval and rectangle recognition}\label{sec:interval}
+An interval is a nonempty connected order-convex subset of a poset. Its module is one-dimensional there with identity transitions and zero elsewhere. A rectangle is a product of intervals in chains. For context, Dey, Jendrysiak and Kerber~\cite[Theorem 23]{DJK} give a cubic algorithm in the number of generators and relations for decomposing interval-decomposable presentations. Botnan, Lebovici and Oudot~\cite[Theorems 1.7 and 5.1]{BLO} characterize rectangle decomposability on finite two-parameter grids by weak exactness and give an algorithm on simplicial bifiltrations. We address the parallel cost, including succinct presentations.
+
+\begin{lemma}[One small fiber per type]\label{lem:fiber}
+Suppose each type $X$ in a finite input has some vertex $v$ with $0<\dim_k X(v)\le b$, for a fixed constant $b$. A full indecomposable decomposition and an isomorphism when one exists can be found in $\FML$, with no bound on multiplicities.
+\end{lemma}
+\begin{proof}
+Group the copies $Y\simeq X^m$ by Proposition~\ref{prop:paired}. Choose $v$ by minimizing the positive dimension of $Y(v)$. Let $E=\End(Y)$, $J=\J(E)$ and $S=E/J\simeq\Mat_m(K)$. On $V=Y(v)$ compute the quotient $W=V/JV$, nonzero since $J$ is nilpotent. The action of $S$ is explicit. As an $S$-module $W$ consists of $h$ copies of the simple column module, with
+\[
+                     h\,m[K:k]=\dim_k W\le bm .
+\]
+Choose a nonzero $w\in W$ and compute $I=\{x\in S:xw=0\}$. Solve linearly for $f\in S$ such that
+\[
+                             fw=w,\qquad If=0 .
+\]
+In abstract matrix coordinates $w$ is a list of $h$ columns and $I$ consists of matrices killing their span $L$. The common kernel of $I$ is $L$. The two conditions therefore say exactly that $f$ is a projection onto $L$. It exists and has rank between one and $h\le b$. Apply Proposition~\ref{prop:construct} to $fSf$ to find one primitive idempotent in a bounded number of stages. This idempotent is primitive in $S$. Use its minimal left ideal to coordinatize all of $S$, then lift as in Section~\ref{sec:construct}. All searches for the vertex and all systems use the algorithms of Lemma~\ref{lem:mod}.
+\end{proof}
+
+\begin{theorem}[Recognition and output]\label{thm:interval}
+For fixed $p$, interval decomposability of explicit finite poset modules is $\ML$-complete, already on a three by three grid. Rectangle decomposability for products of chains is $\ML$-complete, already on a two by two grid. Both lower bounds hold with injective maps and a fixed ordinary rank invariant at each size. Both tests, and the output of actual decompositions on yes instances, also have bit algorithms in $\ML$ for the presentations of Theorem~\ref{thm:tda} with variable $d$. In the latter case each interval support can be listed as a difference of two finitely generated upsets.
+\end{theorem}
+\begin{proof}
+For an explicit poset take $T$ to be the entire poset. For a presentation take all generator and relation degrees and also the coordinatewise joins of every pair of generator degrees. This set has polynomial size. Compute the grouped projections and multiplicities on $T$. For each group $Y\simeq X^m$, reject if some nonzero fiber has dimension different from $m$. This test is necessary since intervals are indecomposable and restriction to $T$ preserves the endomorphism ring of every summand by Lemma~\ref{lem:restriction}. After the test, Lemma~\ref{lem:fiber} applies on $T$ with $b=1$. Obtain actual indecomposables and lift the projections as in Section~\ref{sec:present}.
+
+For each indecomposable $X$ require every arrow between nonzero fibers in $T$ to be nonzero. Also require the equations for a consistent section on these fibers to admit a nonzero solution. The support in $T$ is connected, since otherwise its components would decompose the restriction, so a nonzero section is everywhere nonzero under the arrow condition. Thus we have a compatible choice of generator $u_t\in X(t)$ for every supported $t\in T$. For an explicit poset this proves sufficiency, since a nonzero composite forces every intermediate point into the support.
+
+For a presented summand the new relations of Section~\ref{sec:present} have only original generator degrees. At any grade $z$, the fiber is spanned by images of generators born at degrees $a_i\le z$. For any two generators surviving at $z$, both pass through their join in $T$, which has dimension one. Thus every fiber has dimension at most one. Define $u_z$ at a nonzero fiber by transporting $u_{a_i}$ for any surviving generator. Two choices agree by the section equations through the join. If $y\le z$ are nonzero grades, choose a generator surviving at $y$ and a second surviving at $z$. The join of their birth grades is below $z$ and has nonzero fiber because the second generator survives there. The section equations from the two birth grades to this join prove that $u_y$ transports to $u_z$. Thus the entire support is order-convex, and connected since every nonzero grade is linked to the supported part of $T$. This proves the global interval test.
+
+To list the support, let $U$ be generated upward by the generator degrees with nonzero fibers. Let $D$ be generated upward by the relation degrees in $U$ with zero fiber. Convexity gives $\operatorname{supp} X\subseteq U\setminus D$. For the reverse inclusion express the image of each generator at its own degree as $\lambda_i u_{a_i}$, using $\lambda_i=0$ at a zero fiber. At $z\in U\setminus D$, the functional with coefficients $\lambda_i$ on the active free generators is nonzero. Indeed, a nonzero fiber at an active birth is generated by images of some of these generators. This functional kills every active relation. For a relation degree in $U$ this follows by using the compatible section at that degree. Outside $U$ all participating coefficients vanish. Thus $X(z)\ne0$.
+
+After removing redundant upset generators, a nonempty such support is rectangular exactly when there is one minimal birth and every minimal death differs from that birth in exactly one coordinate. In fact these conditions describe the coordinate cuts of the rectangle. Conversely the lower corner of a finitely generated product support must be a single minimal birth. A minimal excluded grade above it cannot differ in two or more coordinates, since then each of its coordinates occurs within the support by reducing the other coordinates to the lower corner. On an explicit grid test directly for the product of the projected coordinate intervals.
+
+For hardness use $A=I-D_0$ from the path construction of Lemma~\ref{lem:hard}, with $D_0$ of size $m$. In the common space $H=k^m\oplus k$ put
+\[
+  L_1=\{(Ax,e_s^{\mathsf T}x):x\in k^m\},\qquad
+  L_2=k(0,1),\qquad L_3=k(e_t,0).
+\]
+Use three leaves on the antidiagonal of a three by three grid as in Theorem~\ref{thm:embedding}. A decomposition into intervals exists exactly when the leaves are simultaneous coordinate subspaces of a basis of $H$. Necessity holds since injectivity forces every interval summand to persist up to the top. For sufficiency, each coordinate gives an upset containing the top. Now $H=L_1\oplus L_2$ and $L_3\ne L_2$. A coordinate line $L_3$ must therefore lie in $L_1$, and when it does one can choose a basis of $L_1$ starting with that line. This is equivalent to $e_s^{\mathsf T} A^{-1}e_t=0$. For rectangles use just $L_1,L_3$ as the two leaves of a two by two square with bottom zero. A rectangle summand cannot contain both leaves, since that would force the bottom into its support. Thus the two spaces must be disjoint, and conversely complementary bases give rectangles. This tests $e_s^{\mathsf T} A^{-1}e_t\ne0$. Both are hard by complement closure. All ordinary ranks are fixed since all maps are injective with predetermined dimensions. The presentation reduction and the degree-one simplicial realization in Section~\ref{sec:hard} apply with two or three leaves.
+\end{proof}
+
+\begin{example}[The extra interval tests matter]
+Two generators at $(1,0)$ and $(0,1)$ identified by a single difference relation at $(2,2)$ give an interval on the set of listed grades. Their join $(1,1)$ has dimension two. The module is indecomposable by Lemma~\ref{lem:restriction}, so it cannot be interval decomposable. In a different example, take two minimal and two maximal vertices with all four arrows between the levels. Put one-dimensional spaces everywhere and label three arrows by one and the fourth by $\lambda\ne0,1$ whenever the field permits. Every arrow is nonzero and the connected diagram has only scalar endomorphisms, yet the section equations force all four components to vanish.
+\end{example}
+
+\begin{corollary}[The interval part without a promise]\label{cor:part}
+On the same inputs one can return all interval summands with multiplicity, projection maps onto them and one complementary projection with no interval summand, in $\FML$. This holds even when other types have unbounded multiplicity and all their nonzero fibers have large dimension.
+\end{corollary}
+\begin{proof}
+Run the proof of Theorem~\ref{thm:interval} separately on each grouped projection, retaining a failing group in the complement. Every group contains just one isomorphism type. Consequently no failing group can contain an interval summand. Sum their projections to obtain the claimed complement.
+\end{proof}
+
+\section{A faster single-interval test on a bifiltration}\label{sec:sweep}
+Dey, Kim and M\'emoli~\cite[Setup 3, Proposition 39 and Section 5(iii)]{DKM} ask whether one can improve the interval test used in their decomposition algorithm. On page 34:15 they charge $O(t^{3\omega})$ for one call of \textsc{TestInterval}, where $\omega$ denotes a matrix multiplication exponent. The result below gives a smaller upper bound in their input model. Interval multiplicity formulas themselves are already available. In particular Asashiba and Liu~\cite[Theorem 3.27 and Lemma 3.55]{AL} give an explicit block-rank formula for arbitrary finite posets and discuss maximal interval summands. Our proof organizes the computation on a plane interval into chains of small linear systems. The comparison here is with the stated 2022 estimate, with no claim of priority over subsequent work.
+
+Let $P$ be a finite interval in $\Z^2$ and $\mathcal F$ a simplicial bifiltration on $P$ with ambient finite complex $C$. Write $t=\max(|C|,|P|)$ for the larger of the number of simplices and the number of grid points. The width $w(P)$ is the largest size of an antichain. We count field operations and elementary accesses to the combinatorial filtration and grid order. The subcomplex at any listed grade is accessible by a scan of its simplex membership data. Put $M=H_j(\mathcal F;k)$, for any field $k$ and any homology degree.
+
+\begin{theorem}[A single multiplicity query]\label{thm:sweep}
+For a specified nonempty interval $I\subseteq P$, the multiplicity of $k_I$ as a direct summand of $M$ can be computed in
+\[
+                            O\bigl((1+w(P))\,t^\gamma\bigr)
+\]
+field operations, where a bounded number of dense linear systems of size $s$ can be solved, including bases of kernels and images, in $O(s^\gamma)$ operations with $\gamma\ge2$. Elementary elimination gives $O(t^4)$ on arbitrary $P$ and $O(t^{7/2})$ on a rectangular $P$. The test works when the remaining summands of $M$ are arbitrary. With no fast linear algebra assumption, this already answers the improvement question relative to the cited bound.
+\end{theorem}
+\begin{proof}
+For any $z\in I$, compute the two subspaces
+\[
+ L_z=\{f_z(1): f\in\Hom(k_I,M)\}\subseteq M(z),
+ \qquad
+ R_z=\{g_z:g\in\Hom(M,k_I)\}\subseteq M(z)^*.
+\]
+The rank of the evaluation pairing $R_z\times L_z\to k$ equals the desired multiplicity. Indeed composition on $\Hom(M,k_I)\times\Hom(k_I,M)$ is a scalar since $\End(k_I)=k$, and evaluation at $z$ reads that scalar. Any nonzero composite through an indecomposable splits off $k_I$ there. Thus only copies of $k_I$ contribute, each contributing rank one. The two evaluation maps onto the displayed subspaces are surjective, so passing to them retains the rank.
+
+List the minimal elements $a_1,\ldots,a_h$ of $I$ by increasing first coordinate, hence decreasing second coordinate. The minima dominated by any point form a contiguous list. Every adjacent join $b_i=a_i\vee a_{i+1}$ belongs to $I$. Indeed if no point of $I$ dominates both, the two sides of this split would give a disconnection, since comparable points have nested lists of dominated minima. A common upper point in $I$ implies membership of the join by convexity.
+
+Let $D$ consist of the minimal points in $(\uparrow_P I)\setminus I$. For each $d\in D$, choose an index $i(d)$ with $a_{i(d)}\le d$. The space $\Hom(k_I,M)$ is exactly the space of tuples $v_i\in M(a_i)$ satisfying
+\begin{align*}
+ M[a_i,b_i]v_i&=M[a_{i+1},b_i]v_{i+1} &&(1\le i<h),\\
+ M[a_{i(d)},d]v_{i(d)}&=0 &&(d\in D).
+\end{align*}
+In fact the first equations give a common transported value at every point of $\uparrow_P I$ by contiguity, even outside $I$. The second equations force this value to vanish on all of $(\uparrow_P I)\setminus I$, which is upward closed by convexity. These are exactly the exit conditions for a morphism from $k_I$. All equations are necessary by naturality.
+
+Intersect the kernels of the unary constraints assigned to each $i$ and call the resulting subspace $B_i\subseteq M(a_i)$. Write $S_i=M[a_i,b_i]$ and $T_i=M[a_{i+1},b_i]$. A forward sweep computes all attainable terminal values of prefixes by
+\[
+             V_1=B_1,\qquad V_{i+1}=B_{i+1}\cap T_i^{-1}(S_i V_i).
+\]
+The recursion follows by extending a feasible prefix by one value. The reversed sweep gives the feasible values of suffixes. At any chosen index the intersection of the two spaces is exactly the projection of the full solution space, since a prefix and suffix agreeing there concatenate. Choose an $a_i\le z$ and transport this intersection to $z$ to obtain $L_z$. Apply the same argument to the dual module on the opposite poset, reversing both coordinates, to obtain $R_z$. This second step enforces the incoming boundary conditions as well.
+
+There are at most $w(P)$ minima, at most $w(P)$ minimal exits, and the same bounds for the dual lists. The order comparisons and list construction take $O(t^2)$ elementary steps. At each of $O(1+w(P))$ needed grades compute homology bases by linear algebra on boundary matrices of size at most $t$. Each required structure map is induced directly by inclusion of chains between its endpoints and hence requires a bounded number of further systems of size $O(t)$. Unary intersections are performed one constraint at a time. Each sweep step and the final pairing likewise cost $O(t^\gamma)$. This proves the bound since $w(P)\le t$, and $w(P)\le\sqrt{|P|}$ for rectangles.
+\end{proof}
+
+\begin{remark}[Parallel versus arithmetic cost]
+The sweeps calculate just a projection of a path of linear relations. Composing two successive relations means solving for a common middle vector, then projecting it out. A balanced tree of compositions gives logarithmically many linear algebra stages with the same asymptotic total number of field operations, using a dense sequential routine at each node. A separate bit algorithm over fixed characteristic can use one sparse block system for all path constraints, followed by kernel projection and a pairing rank as in Lemma~\ref{lem:mod}. The latter argument establishes $\FML$ membership and does not require the low-work implementation to attain that precise circuit bound.
+\end{remark}
+
+\begin{proposition}[What changes with a third parameter]\label{prop:cube}
+On the six-element interval $P=\{0,1\}^3\setminus\{(0,0,0),(1,1,1)\}$ the generalized rank is not determined by the barcodes of \emph{all} zigzag walks. For fixed $k$ even deciding whether this rank vanishes is $\ML$-complete on degree-one homology of connected simplicial filtrations with these barcodes fixed at each size.
+\end{proposition}
+\begin{proof}
+The underlying cover graph is a six-cycle. Given an $m$ by $m$ matrix $A$ over $\Fp$, assign $k^{2m}$ to each vertex and identity to every cover except one, with matrix
+\[
+                      T=I+N,\qquad N=\begin{pmatrix}0&A\\0&0\end{pmatrix}.
+\]
+There are no nontrivial compositional constraints. Every arrow is invertible, so every walk gives exactly $2m$ full bars independent of $A$. Identifying along the five identity edges, the limit is $\ker N$ and the colimit is $k^{2m}/\im N$. The comparison is the natural map between them. As $N^2=0$, it has rank $2m-2\rk A$. Use Lemmas~\ref{lem:hard} and~\ref{lem:mod} for hardness and membership, the latter by computing the kernel, quotient and rank of the comparison for any explicit finite diagram.
+
+For realization use a bouquet at each of the three lower vertices, sharing just the basepoint. At each upper vertex use a separate ambient bouquet and the two incident lower bouquets. Attach the disks of Proposition~\ref{prop:realization} for the two specified edge matrices, keeping all collars private to their upper vertex. These are subcomplexes of their union. The construction produces the stated homology maps. If a full cube is desired put the basepoint at the bottom and a cone on the union at the top. Every walk in this cube still has a barcode independent of $A$, since the zero fibers only separate full-bar segments. The face-poset construction of Proposition~\ref{prop:realization} gives one birth per simplex.
+\end{proof}
+
+Thus the direct barcode formula of~\cite[Theorem 24]{DKM} cannot extend in the sense of Section 5(i) there by selecting unrestricted collections of walks and using only their separate barcodes. The same counterexample embeds into every higher parameter dimension by fixing extra coordinates. The argument leaves available methods that retain maps between repeated visits. In particular Dey and Xin~\cite[Sections 3 and 5, pp.\ 13--16]{DX} use folding compatibility and cycle representatives after unfolding to a zigzag.
+
+\section{Unordered coordinates in characteristic three}\label{sec:unordered}
+The order used for picking pivot columns is a real feature of the computation. The following separate consequence uses a specific external lower bound.
+
+\begin{proposition}[Conditional on the cited choiceless separation]\label{prop:cpt}
+Let $k$ be a fixed finite field of characteristic three. On input pairs of grid modules given by unordered basis sets and entry relations, no query of choiceless polynomial time with counting can agree with isomorphism on the family in Proposition~\ref{prop:invisible}. This holds even when every instance is promised to have the displayed identical generalized ranks and graded Betti numbers. The same conclusion holds for distinguishing zero distance from one on its unit step extensions.
+\end{proposition}
+\begin{proof}
+We use the exact query and Theorem 1 of~\cite{CPT}. The input has eight binary relations. As in Sections 1.1 and 8 there, compute its system $A x=c$ over $\F_3$ on tagged tuples. Coefficients are obtained by counting the indicated incidences for each of the three field labels, reducing these cardinalities modulo three and adding their contributions. The two unknown families retain distinct tags even if their sets overlap. Every normalization row, including one with empty left side, and every selected incidence row is retained. The computations use tuple comprehensions, cardinality and arithmetic on polynomially bounded ordinals. In particular no order of the atoms is needed.
+
+Consider the one-arrow maps $B_0=[A\ 0]$ and $B_c=[A\ c]$. They are isomorphic as arrow diagrams over $k$ if and only if they have equal rank, precisely when the original system is consistent. Indeed ranks of prime-field matrices are unchanged by extension. For either arrow $B:D\to E$, take the pair on $D\oplus E$
+\[
+          X=\begin{pmatrix}I&0\\0&0\end{pmatrix},\qquad
+          Y_B=\begin{pmatrix}0&0\\B&0\end{pmatrix}.
+\]
+Intertwiners are exactly the block maps of arrow diagrams. This reduction uses no shift on an unordered set. The five-leaf embedding uses only tagged copies, equality on matching copies, table entries and fixed field constants. Use separate basis tags for every vertex, module and block, listing graph inclusions as $\binom{I}{T}$ or $\binom{I}{R}$ in their specified bases. Thus the fixed grid and its matrix entries admit a fixed binary vocabulary of sort and entry predicates. All produced structures are of polynomial size.
+
+For clarity, composition with a putative deciding query can be implemented in the hereditarily finite sets of the original input. Apply the interpretation-program characterization in~\cite[Section 6.1]{CPT} to the query on this binary vocabulary, with any behavior off the stated promise. Encode the newly constructed basis labels as distinct tagged objects. Each interpretation stage forms permitted ordered pairs by comprehension, treats the stage universe as its domain of quantification, and compares cardinalities for the H\"artig tests. The generated equivalence relations are computed by iterating transitive closure on pairs of this polynomial domain, followed by grouping each class as the set of its representatives. Lift the new relations by existential tests on representative pairs. Reuse the preceding codes as constituents and tag each new stage by its ordinal. This is the class coding of~\cite[Section 6.2]{CPT}. Polynomially many stages with polynomial universe sizes use polynomially many distinct constituents, including intermediate pairs, classes and relations. No representative is chosen. The result would decide the separating query in the very formalism excluded by the cited theorem. The zero-distance assertion uses Proposition~\ref{prop:invisible}.
+\end{proof}
+
+This conclusion concerns unordered coordinates and is compatible with the ordered $\ML$ bound. Only Proposition~\ref{prop:cpt} uses the upstream separation. Its formalization at the cited revision concerns the original query. Neither the five-leaf transfer nor the parallel algorithms are asserted to be formalized.
+
+\section{Extension to torsion coefficients}\label{sec:torsion}
+The finite-field decision test can also be applied after computing the endomorphisms that actually lift from a prime-power coefficient ring. Simply reducing the input diagram modulo $p$ would discard precisely this information. For instance the arrow $p$ over $\Z/p^2$ and the zero arrow agree after reduction but have different image sizes. Cioc\u anea-Teodorescu~\cite[Theorem 1.1 and Corollary 1.2]{CT} proves constructive polynomial-time comparison for general finite rings. Our result concerns parallel cost for a specified presentation model.
+
+Put $R=\Z/p^a$ for a fixed prime $p$, where $a\ge1$ is given in unary. A vertex module is given as $R^m/\im D$, and an arrow by a matrix on generators respecting the relations. The presentation matrices and all generator lists are explicit.
+
+\begin{theorem}[Torsion diagrams]\label{thm:torsion}
+For fixed $a$, isomorphism and indecomposability in this model are $\ML$-complete. For input $a$, both decisions lie in $\TC^1$. In both regimes a decomposition by primitive projections and an isomorphism on yes instances can be constructed in $\NC^3$. For input $a$, isomorphism is hard for $\mathsf{C}_{=}\mathsf L$ even for one arrow between free modules.
+\end{theorem}
+
+\begin{lemma}[Congruence kernel generators]\label{lem:congruence}
+Generators of the kernel of an $r$ by $c$ matrix $A$ over $R$ can be computed in $\FML$ for fixed $a$ and in $\TC^1$ for unary $a$. A particular solution of a consistent linear system can also be found in $\TC^1$.
+\end{lemma}
+\begin{proof}
+For fixed $a$, start with $B_0=I_c$ and use integer representatives. Suppose the columns of $B_j$ generate the lattice $\{x\in\Z^c: Ax\equiv0\bmod p^j\}$. Lift a basis $U$ of the kernel of $(A B_j/p^j)\bmod p$ and take
+\[
+                        B_{j+1}=B_j[U\mid p I].
+\]
+Every admissible coefficient vector reduces to the indicated kernel, so the assertion follows by induction. The number of columns at most doubles at each of the fixed number of steps. This is the fixed-exponent lifting principle of~\cite[Section 4]{Beaudrap}.
+
+For growing $a$ use the full-row-rank integer matrix $B=[A\mid p^a I_r]$. Work over $D=\Z_{(p)}$, the rationals with denominator prime to $p$. Choose an $r$-column square submatrix $C$ of $B$ minimizing $\mu=v_p(\det C)$, with singular minors assigned infinite valuation. Then $C^{-1}B$ has entries in $D$ by Cramer's rule and contains an identity block. The minimizing column sets are precisely the bases of $(C^{-1}B)\bmod p$, by taking determinants. Thus, among the minimizing sets, a unique one has smallest index sum by the same greedy argument as in Lemma~\ref{lem:mod}.
+
+Find this set in parallel without knowing $C$ first. Form
+\[
+       P(t)=\det\bigl(B\operatorname{diag}(t^j)_j B^{\mathsf T}\bigr)
+           =\sum_{|I|=r} t^{\sum_{j\in I}j}\det(B_I)^2 .
+\]
+The minimum coefficient valuation is $2\mu$, and the first coefficient attaining it is at the smallest index sum just proved unique. Every other contribution there has valuation at least $2\mu+2$. At this same degree recompute the coefficient with each column zeroed in turn. Its valuation increases precisely for the chosen columns. This recovers one such $C$. The determinant calculation in Lemma~\ref{lem:mod} works over $\Z$ using $\det(I+uM)$ and extracting the $u^r$ coefficient. All intermediate integer coefficients have polynomial bit length, since each product has polynomial length, polynomially many indices per factor and polynomial bit length per entry. Valuations can be tested in parallel by remainder against all required powers of $p$. Hence all these calculations are in $\TC^1$ by~\cite[Corollary 6.3]{HAB}.
+
+For a column $B_j$ outside $C$, express it in the selected columns by $C^{-1}B_j$. Subtract this combination of basis vectors from the $j$-th coordinate vector. These vectors generate the relation module of $B$ over $D$ since the nonselected coordinates are free. Project them to the first $c$ coordinates and reduce modulo $p^a$. They generate $\ker_R A$, since every congruence solution lifts to an integer vector $x$ with $Ax+p^a y=0$ for some integral $y$. The same method solves $Ax=b$ when consistent by projecting a representation of $b$ in $C$. In each Cramer ratio divide out the common $p^\mu$. A remaining unit denominator $u$ has inverse modulo $p^a$ given by $v\sum_{j=0}^{a-1}(1-vu)^j$, where $vu\equiv1\bmod p$. This uses only polynomial-length arithmetic for fixed $p$ and unary $a$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:torsion}]
+For the direct sum diagram $M$, the endomorphism ring $E$ is represented on the free vertex generators by matrices $X_i$. Writing $D_i$ for the corresponding relation matrices and $F_{ij}$ for any arrow, impose
+\[
+              X_i D_i=D_i Y_i,\qquad
+              X_j F_{ij}-F_{ij}X_i=D_j Z_{ij}
+\]
+with auxiliary unknown matrices. These linear congruences describe exactly all endomorphisms, allowing nonunique representatives. Use Lemma~\ref{lem:congruence}. Reduce the resulting \emph{maps} on $M/pM$ and let $A$ be their $\Fp$-span. It is the whole image algebra of $E$ there. The kernel ideal of $E\to A$ sends $M$ into $pM$, so its $a$-th power is zero. Hence
+\[
+                         E/\J(E)\simeq A/\J(A).
+\]
+The finite-length Krull--Schmidt and corner argument of Proposition~\ref{prop:delta} applies unchanged, since the quotient is a finite semisimple $\Fp$-algebra. Multiplicities give both decisions. The exponent-one cases reduce to any fixed $a$ by the presentations $R^m/pR^m$.
+
+For search, retain representative lifts of the image algebra basis. If $D=\max(1,\dim_{\Fp}A)$ then $\J(E)^{aD}=0$. To lift an idempotent with representative $y$ use $h=aD$ and the polynomial
+\[
+                 z=\sum_{i=h}^{2h-1}\binom{2h-1}{i}
+                            y^i(1-y)^{2h-1-i}.
+\]
+It has the correct residue. Since $z$ is divisible by $y^h$ and $1-z$ by $(1-y)^h$ in the commutative subring generated by $y$, we have $z(1-z)=0$. The correction by the inverse of the sum of the lifts works as before, using a finite geometric series in the nilpotent error. Equality of group orders in the fixed grouped decomposition proves directness once the images span. All operations on representatives compose modulo the relations. The polynomial is of polynomial degree and can be evaluated by matrix products and ordinary integer arithmetic. The semisimple splitting of Section~\ref{sec:construct} dominates the depth. Inverse corner maps lift as before.
+
+Finally $\mathsf{C}_{=}\mathsf L$ tests equality of two accepting-path counts of logarithmic-space machines. Use a layered graph with integral signed adjacency matrix $D$ so that $w=e_s^{\mathsf T}(I-D)^{-1}e_t$ is their difference, by branching into the two graphs with signs $1,-1$. Choose $a$ polynomially large that $p^a$ exceeds the absolute difference by the path count bound. Over $R$, compare the one-arrow matrices
+\[
+              \begin{pmatrix}I-D&e_t\\ e_s^{\mathsf T}&0\end{pmatrix}
+              \quad\text{and}\quad \operatorname{diag}(I,0).
+\]
+Invertible block operations carry the first to $\operatorname{diag}(I,-w)$. Its determinant is nonzero when $w\ne0$ even if that determinant is a nonunit. Hence equivalence holds precisely at equality of the two counts. The construction is a deterministic logspace reduction.
+\end{proof}
+
+\begin{corollary}[A fixed grid with torsion]\label{cor:ring}
+With unary $a$, $\mathsf C_{=}\mathsf L$-hardness holds on a fixed five by five grid of split injective maps of free $R$-modules, with both endomorphism rings isomorphic to $R$. It also holds for first homology with $R$-coefficients of connected simplicial bifiltrations.
+\end{corollary}
+\begin{proof}
+Apply Proposition~\ref{prop:brickhard} over $R$ to the signed adjacency matrix just used. The formula for the two vertex maps is unchanged. An isomorphism requires $\lambda$ to be a unit, so it exists exactly when $w=0$. The source pair has endomorphism rings $R$.
+
+The two-loop encoding uses no division. For Theorem~\ref{thm:embedding} take the fixed prime-field blocks for $k=\Fp$ and lift each constant matrix entry to its representative in $\{0,\ldots,p-1\}$, now working over $R$. The input matrices in positions $(1,3)$ and $(1,4)$ act by their tensor product with $I_\ell$. Complementarity still holds by reduction modulo $p$. An intertwiner of $T$ has zero off-diagonal blocks since the corresponding homogeneous intertwining operators are square and nonsingular modulo $p$. The first superdiagonal of the second equation makes the diagonal blocks equal. Every $\ell$ by $\ell$ entry block of this common map commutes with the chosen scalar matrices and the lift of $\varphi$. Modulo $p$ such blocks are scalar. Subtract a scalar lift and divide the equation by $p$, repeating modulo $p^{a-1}$. By induction the blocks are scalar over $R$ itself. The remaining equations are exactly the input intertwining equations, so this functor is fully faithful on the free diagrams used here.
+
+In the signed path-count construction the integer entries before reduction are bounded by a constant for fixed machines of bounded branching. All new scalar blocks are fixed. Thus the disk words of Proposition~\ref{prop:realization} can use polynomially bounded signed representatives, even when $p^a$ is exponentially large. The same boundary argument works over $R$.
+\end{proof}
+
+For simplicial persistence over $R$, first compute generators of the cycle modules. Relations on those generators are projections of solutions saying that a linear combination is a boundary, another congruence kernel. Linear solves give the maps on generators. Thus the unary-exponent upper bounds apply to explicit filtrations as well. The proof neither assumes nor establishes a single modular-logspace bound for growing exponents. In particular it does not settle the running-time question for modular counting machines in~\cite[Section 5]{Beaudrap}.
+
+\section{Limits of the results}
+A list of group projections can still conceal a large matrix block. For example $n$ copies of a one-dimensional simple give $S=\Mat_n(k)$ with one central primitive idempotent. The test in (2) never had to find rank-one projectors. Our constructive proof pays for up to logarithmically many successive proper-corner computations. It gives no unrestricted deterministic $\FML$ search claim. The variable-prime bound in Proposition~\ref{prop:variable} covers decision and does not give the uniform search bound for arbitrary binary primes.
+
+The comparison always fixes arrows and their common index labels. Permutations of labels or changes of basis within the space of arrows are different problems. The rank data in Proposition~\ref{prop:invisible} are computed on individual modules. The ranks used for the decision algorithm are constructed jointly from the two inputs and their naturality equations. This distinction is witnessed already by the bricks of Corollary~\ref{cor:bricks}.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+\bibitem{AL}
+H. Asashiba and E. Liu.
+\href{https://arxiv.org/abs/2411.11594v6}{Interval multiplicities of persistence modules}.
+Preprint arXiv 2411.11594v6, 25 May 2026.
+
+\bibitem{Beaudrap}
+N. de Beaudrap.
+\href{https://arxiv.org/abs/1202.3949}{On the complexity of solving linear congruences and computing nullspaces modulo a constant}.
+\emph{Chicago Journal of Theoretical Computer Science}, Article 10, 2013. Author version dated 5 August 2013.
+
+\bibitem{BLO}
+M. B. Botnan, V. Lebovici and S. Oudot.
+\href{https://doi.org/10.1007/s00454-022-00383-y}{On Rectangle-Decomposable 2-Parameter Persistence Modules}.
+\emph{Discrete and Computational Geometry} 68 (2022), 1078--1101.
+
+\bibitem{CIK}
+A. Chistov, G. Ivanyos and M. Karpinski.
+\href{https://theory.cs.uni-bonn.de/marek/publications/85169-cs.pdf}{Polynomial time algorithms for modules over finite dimensional algebras}.
+Bonn report 85169-CS, 13 May 1997. Also in \emph{ISSAC 1997}, \href{https://doi.org/10.1145/258726.258751}{doi 10.1145/258726.258751}. Statement numbering follows the report.
+
+\bibitem{CT}
+I. Cioc\u anea-Teodorescu.
+\href{https://arxiv.org/abs/1512.08365}{The Module Isomorphism Problem for Finite Rings and Related Results}.
+Preprint arXiv 1512.08365v1, 28 December 2015.
+
+\bibitem{DJK}
+T. K. Dey, J. Jendrysiak and M. Kerber.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2025.41}{Decomposing Multiparameter Persistence Modules}.
+\emph{SoCG 2025}, LIPIcs 332, Article 41, 2025.
+
+\bibitem{DKM}
+T. K. Dey, W. Kim and F. M\'emoli.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2022.34}{Computing Generalized Rank Invariant for 2-Parameter Persistence Modules via Zigzag Persistence and Its Applications}.
+\emph{SoCG 2022}, LIPIcs 224, Article 34, 2022.
+
+\bibitem{DX}
+T. K. Dey and C. Xin.
+\href{https://arxiv.org/abs/2403.08110v4}{Computing Generalized Ranks of Persistence Modules via Unfolding to Zigzag Modules}.
+Preprint arXiv 2403.08110v4, 5 September 2025.
+
+\bibitem{Eberly}
+W. Eberly.
+\href{https://cspages.ucalgary.ca/~eberly/Research/Papers/phdthesis.pdf}{Computations for Algebras and Group Representations}.
+PhD thesis, University of Toronto, Technical Report 225/89, 1989.
+
+\bibitem{HAB}
+W. Hesse, E. Allender and D. A. Mix Barrington.
+\href{https://people.cs.rutgers.edu/~allender/papers/division.pdf}{Uniform constant-depth threshold circuits for division and iterated multiplication}.
+\emph{Journal of Computer and System Sciences} 65 (2002), 695--716. Numbering follows the linked author copy.
+
+\bibitem{Holm}
+B. Holm.
+\href{https://www.cl.cam.ac.uk/~ad260/Holm_2010_phd-thesis.pdf}{Descriptive Complexity of Linear Algebra}.
+PhD thesis, University of Cambridge, 2010, Section 5.2.
+
+\bibitem{CPT}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Choiceless-polynomial-time-with-counting-does-not-capture-polynomial-time-September-23-2026/paper.pdf}{Choiceless polynomial time with counting does not capture polynomial time}.
+Manuscript dated 23 September 2026, revision \texttt{0364b3e06d1c}, Theorem 1 and Sections 1.1, 6.1--6.2, 8.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/ChoicelessPolynomialTime.lean}{Associated comparator statement}.
+
+\bibitem{Windows}
+Persistent Tensor Geometry II.
+\emph{Linear approximation and coefficient distortion by local images}.
+Internal research draft, 29 December 2026, \texttt{Windows.tex}, Sections 1--2.
+
+\bibitem{Ronyai}
+L. R\'onyai.
+\href{https://doi.org/10.1016/S0747-7171(08)80017-X}{Computing the structure of finite algebras}.
+\emph{Journal of Symbolic Computation} 9 (1990), 355--373.
+
+\bibitem{Zimmermann}
+A. Zimmermann.
+\href{https://www.lamfa.u-picardie.fr/alex/TeheranJournalSubmitrectif1-7-10.pdf}{On the use of K\"ulshammer type invariants in representation theory}.
+Author manuscript, Lemma 1.1 and Remark 1.2.
+\end{thebibliography}
+\endgroup
+\end{document}

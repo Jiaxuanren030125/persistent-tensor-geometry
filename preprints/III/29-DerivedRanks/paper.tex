@@ -1,0 +1,803 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Stable comparison of derived persistence by ranks of composition maps}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad DERIVED PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Stable comparison of derived persistence\\by ranks of composition maps\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\newcommand{\dd}{d_{\mathrm D}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\operatorname{rad}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\comp}{\mathcal B}
+\newcommand{\HS}[3]{H_{#1}(#2,#3)}
+\newcommand{\er}{e}
+\newcommand{\Era}{\mathcal E}
+\newcommand{\Bbo}{\boxtimes}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\RF}{\operatorname{Res}}
+
+\begin{abstract}
+A morphism of derived diagrams need not have an image object. We use the simultaneous action of delayed precomposition on two Hom spaces. The resulting erosion distance for a fixed probe is stable. With the direct sum of the inputs as probe, it approximates derived interleaving within a linear factor in a shifted Hom dimension. For finite projective complexes over a fixed finite field it is computable in polynomial time by ranks of matrices affine in the input differentials, using a companion radical calculation. The linear order is necessary. Requiring both returns separately allows a second comparison with an optimal square-root order of distortion. We construct three-parameter examples of derived distance $g$ over the ground field and distance one over a quadratic extension. They agree on homology, every chain restriction, all scalar projective tests of length two and all pointwise tensor powers above one. The same coincidences permit arbitrary fixed hardness gaps, even for reduced chains of finite simplicial filtrations over prime fields.
+\end{abstract}
+
+\section{The question}
+When can matrix ranks detect how far apart two complexes of persistence modules are, even when their homology modules agree? We work over a field $k$ in the derived category of covariant diagrams of vector spaces on $\R^d$ with the product order. Use cohomological degrees, so $H^i(X[j])=H^{i+j}(X)$. Our input category $\D$ consists of objects represented by bounded complexes of finite sums of the projectives
+\[
+                    P_p=k_{\uparrow p},\qquad p\in\R^d .
+\]
+These have value $k$ on the indicated upset with identity arrows there, and zero elsewhere. Bounded complexes of diagrams given on explicit finite grids also admit such models, as shown below. Homology of a chain filtration in degree $j$ corresponds to cohomology in degree $-j$.
+
+Write $T_aZ(p)=Z(p+a\one)$, $\eta_Z^a:Z\to T_aZ$ for the structure morphism at $a\ge0$ and
+\[
+              \HS{a}{P}{Z}=\Hom_{\D}(P,T_a Z).
+\]
+These vector spaces are finite dimensional. A $\delta$-interleaving is a pair $f\in\HS{\delta}{X}{Y}$, $g\in\HS{\delta}{Y}{X}$ such that
+$(T_\delta g)f=\eta_X^{2\delta}$ and $(T_\delta f)g=\eta_Y^{2\delta}$. Let $\dd$ be the infimum of these delays, with empty infimum infinite. In particular equalities are taken in the derived category of whole diagrams. On the indicated projective complexes these are homotopy classes of chain maps. See Berkouk~\cite[Sections 5 and 6.2]{Berkouk} for the distance, the isometry for resolutions of ordinary modules, and the difficulty with taking images directly in the homotopy category.
+
+\begin{theorem}[Summary]\label{thm:intro}
+There is a family of extended pseudometrics $\er_P\le\dd$, one per fixed $P\in\D$, with the following properties. For $U=X\oplus Y$ put
+\[
+ r=\min_{Z=X,Y}\sup_{s\ge0}\dim_k\HS{s}{U}{Z},
+ \qquad C_r=1+\tfrac32\max\{0,2r-1\}.
+\]
+For every field extension $K/k$,
+\begin{equation}\label{eq:intro}
+ \er_U(X,Y)\ \le\ d_{\mathrm D}^{K}(X_K,Y_K)\
+       \le\ \dd(X,Y)\ \le\ C_r\er_U(X,Y).
+\end{equation}
+The integer $r$ is finite. Over a fixed finite field, for explicit rational projective inputs, $\er_P$ and $r$ are computable by a polynomial number of ordinary ranks and rational grade operations. The affine linear form of the rank queries uses the companion calculation~\cite{Rad}. Isomorphism alone requires one equality of two ranks. No factor $o(r)$ works uniformly in the last inequality, even with $d=3$.
+\end{theorem}
+
+For applications, fix a family of probes before comparing new inputs, or freeze the single probe $U$ when studying perturbations of $X,Y$. Then the change in the estimate is bounded by the sum of the perturbation distances. We also give an intrinsic, stable supremum over all probes. The efficient evaluation claim concerns a supplied probe. Example~\ref{ex:triangle} shows why freezing matters.
+
+The projective test presheaf and the need for compositions are explicit in~\cite[Definition 52.14 and Lemma 52.15]{SAC}. Their setting is a finite category over $\Z,\Z/e$ or $\Z_p$ with finite cohomology in each degree and vertex, or finitely generated cohomology in the $p$-adic case. Their Corollary 52.16 is a finite detection result for the indicated finite-coefficient arithmetic data. The bounded test lists of~\cite{Tests} are another precursor. We use the elementary representable case of Yoneda. Neither the arithmetic comparison nor a search through all differentials of bounded size is required here.
+
+\section{A comparison of simultaneous compositions}
+
+For $u\in\HS{l}{P}{Q}$ and $h\in\HS{a}{Q}{Z}$ write $hu=(T_lh)u$ in $\HS{a+l}{P}{Z}$. Write $[h]_b$ for forward transport of a morphism of delay $a$ to delay $b\ge a$. Associativity and the naturality of the structure morphisms allow an increase of delay in any factor to be moved to the end of a product. We use this convention also for inclusions and projections, which have delay zero.
+
+Fix $P$ and $l\ge0$. At $a\ge0$, $b\ge a+l$, form the labelled family
+\begin{equation}\label{eq:B}
+  \comp_Z(a,b,l)(u):\HS{a}{P}{Z}\longrightarrow\HS{b}{P}{Z},
+  \qquad h\longmapsto[hu]_b,\quad u\in\HS{l}{P}{P}.
+\end{equation}
+We may further restrict the labels to a linear subspace $W\subseteq\HS{l}{P}{P}$. Unless specified, all labels are used. Their dependence is linear, so one may work with a basis of the labels. An isomorphism has to preserve every label.
+
+\begin{definition}\label{def:reduction}
+For a family $A=(A_u:S\to T)$ use its reduced representation
+\[
+             S_A=S/\bigcap_u\ker A_u,\qquad
+             T_A=\sum_u\im A_u,\qquad
+             \bar A_u:S_A\longrightarrow T_A .
+\]
+Its size is $\omega(A)=\dim S_A+\dim T_A$. Write $A\preceq B$ when both reduced dimensions of $A$ are at most the corresponding ones of $B$ and, in case of equality in both, $\bar A$ and $\bar B$ are isomorphic.
+\end{definition}
+
+This preorder is transitive. Its usefulness comes from the following easy fact about simultaneous factorization.
+\begin{lemma}\label{lem:factor}
+If $A_u=D B_u C$ for all $u$ with the same two linear maps $C,D$, then $A\preceq B$. Conversely, if the reductions are isomorphic then there are maps $F,G$ between the original sources in opposite directions and $F',G'$ between the targets, with $F,F'$ going from $A$ to $B$, such that
+\begin{equation}\label{eq:lift}
+ B_u F=F'A_u,\qquad A_u G=G'B_u,\qquad
+ G' B_u F=A_u,\qquad F'A_u G=B_u .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The map to $S_B$ induced by $C$ has kernel contained in the common kernel of $A$, and $T_A\subseteq D T_B$. Equality of the two dimensions forces equality of these kernels and identifies $S_A$ with $S_B$ and $T_B$ with $T_A$. The factorizations then intertwine the reductions. Conversely lift a reduced isomorphism and its inverse by choosing linear sections at the sources and extending from the target subspaces. The equations follow since every $A_u,B_u$ kills the discarded kernel and lands in the reduced target.
+\end{proof}
+
+\begin{definition}\label{def:e}
+A delay $\delta\ge0$ passes for the specified probe if, for every $l\ge0$, $a\ge\delta$, $b\ge a+l$,
+\begin{equation}\label{eq:e}
+       \comp_X(a-\delta,b+\delta,l)\preceq\comp_Y(a,b,l)
+       \quad\text{and the reverse inequality with $X,Y$ exchanged}.
+\end{equation}
+Write $\er_P(X,Y)$ for the infimum of passing delays. With only one fixed lag and a label subspace use the notation $\er_{P,l,W}$. Define
+\[
+                     \Era(X,Y)=\sup_{P,l,W}\er_{P,l,W}(X,Y).
+\]
+We may work in a small skeleton of the indicated projective models.
+\end{definition}
+
+\begin{proposition}\label{prop:stability}
+Each fixed comparison and $\Era$ is an extended pseudometric, with $\er_P\le\Era\le\dd$.
+\end{proposition}
+\begin{proof}
+Decreasing the source delay and increasing the target delay factors the new family through the old one by the two transports. Passing thus persists under increase of $\delta$. The inequalities compose with addition of delays, since $a\ge\delta+\epsilon$ permits both comparisons. This proves the triangle inequality and also shows that the infimum for all full label spaces is the supremum of the individual infima. The argument follows the basic erosion construction of~\cite[Propositions 3 and 7]{Puuska}, with the extra endpoint $a=0$ and the displayed admissibility restriction.
+
+Given an interleaving, precompose the family on the right of~\eqref{eq:e} by postcomposition with $f$, taking $\HS{a-\delta}{P}{X}$ to $\HS{a}{P}{Y}$, and postcompose by the corresponding action of $g$. The return equation gives precisely the family on the left for every label at once. Apply Lemma~\ref{lem:factor} in both directions.
+\end{proof}
+
+\section{Recovering the two return equations}
+
+The central point is that equality on two reduced spaces produces both comparison morphisms. The label indexing a return will itself depend on the chosen comparison.
+
+\begin{lemma}\label{lem:return}
+Set $P=U=X\oplus Y$, using all labels. Suppose for $Z=X,Y$ that
+\[
+            0\le a_Z\le l,\qquad a_Z+l\le b_Z .
+\]
+If $\comp_X(a_X,b_X,l)$ and $\comp_Y(a_Y,b_Y,l)$ have isomorphic reductions, there is an interleaving of delay $E$ whenever
+\[
+                         E\ge l,\qquad 2E\ge\max\{b_X,b_Y\}.
+\]
+\end{lemma}
+\begin{proof}
+Let $i_Z:Z\to U$, $p_Z:U\to Z$ be the inclusions and projections. Denote the two families by $A,B$ and choose the maps in~\eqref{eq:lift}. Set
+\[
+   x=[p_X]_{a_X},\qquad y=[p_Y]_{a_Y},\qquad
+   f_0=(Fx)i_X,\qquad g_0=(Gy)i_Y.
+\]
+The delays of $f_0,g_0$ are $a_Y,a_X$, respectively. Use the two labels
+\[
+          u=[i_Y f_0 p_X]_l,\qquad v=[i_Xp_X]_l.
+\]
+Then $B_u y=B_v F x$, since both are $[f_0p_X]_{b_Y}$. Hence
+\[
+     [g_0 f_0 p_X]_{b_X}
+        =A_u G y=G' B_u y=G' B_v F x=A_v x=[p_X]_{b_X}.
+\]
+Precompose with $i_X$ and increase the delay to $2E$. This is the first return for $[f_0]_E,[g_0]_E$. The other follows using $[i_Xg_0p_Y]_l,[i_Yp_Y]_l$. No compatibility between different choices of sections was needed.
+\end{proof}
+
+\begin{theorem}[Inverse estimate]\label{thm:inverse}
+Write
+\[
+ w=\min_{Z=X,Y}\sup_{s\ge0}\omega(\comp_Z(s,2s,s)),
+ \qquad m=\max\{0,w-1\}.
+\]
+If $w$ is finite and $\delta$ passes for $U$, there is an actual $(1+3m/2)\delta$-interleaving. In particular $\dd\le C_r\er_U$ since $w\le2r$.
+\end{theorem}
+\begin{proof}
+Choose $X$ to realize the minimum and put $l=m\delta$. Let $Z_j$ alternate between $X$ and $Y$, starting with $X$. For $0\le j\le m$ take
+\[
+              B_j=\comp_{Z_j}(l-j\delta,2l+j\delta,l).
+\]
+By~\eqref{eq:e} each $B_{j+1}\preceq B_j$. If two consecutive sizes are equal, the reduced families are isomorphic. Lemma~\ref{lem:return} applies since the maximum target delay is at most $3l$.
+
+Otherwise $\omega(B_m)\le w-m\le1$. Any nonzero family has both reduced dimensions positive. Thus $B_m$ vanishes. Apply its label $[\id_U]_l$ to $p_{Z_m}$ and restrict to the summand $Z_m$ to get $\eta_{Z_m}^{3l}=0$. With this object, the family at $(\delta,3l+\delta,0)$ is zero, since every product is transported through $3l$. The opposite family at $(0,3l+2\delta,0)$ must therefore vanish as well. Its identity label gives the other vanishing return through $3l+2\delta$. The two zero morphisms yield the asserted interleaving. This includes $m=0$. Take infima, with no assumption that the infimum passes.
+\end{proof}
+
+The estimate can use the observed dimensions at just one delay. At any $t\ge0$ let $m_t$ be one less than the smaller of the two sizes at $(t,2t,t)$, rounded up to zero if negative. If $t\ge m_t\delta$, the proof with $l=t$, $m=m_t$ gives delay $t+(m_t+2)\delta/2$. In the vanishing case apply the identity label to $[p_{Z_m}]_{t-m_t\delta}$ to get vanishing at $2t+m_t\delta$. Increase this delay by $2\delta$ for the opposite return as before.
+
+The same proof applies in any additive $k$-linear category with finite-dimensional Hom spaces, additive strict shifts, compatible natural structure morphisms and the indicated bound on $w$. It uses no exactness of the shifts. In particular it applies to a homotopy category whenever these hypotheses hold. For the real shifts one may also apply it in the opposite category with shifts $T_{-t}$ and structure arrows induced by $\eta^t_{T_{-t}Z}$. This replaces $\HS{t}{U}{Z}$ by $\HS{t}{Z}{U}$ via translation and leaves the interleaving distance unchanged.
+
+\subsection{All probes at a single delay}
+
+\begin{proposition}\label{prop:normalized}
+To check the passing condition simultaneously for every probe and every label space at a fixed $\delta$, it suffices to take $l=0$ and $a=b=\delta$. Equivalently, for all finite lists of maps $u_i:Q\to R$ in $\D$, require
+\[
+  \big(h\longmapsto\eta_X^{2\delta}h u_i\big)_i
+          \ \preceq\ \big(h\longmapsto h u_i\big)_i
+\]
+and its counterpart with $X,Y$ exchanged. The source spaces are $\Hom(R,X)$ and $\Hom(R,T_\delta Y)$ respectively. The target spaces are $\Hom(Q,T_{2\delta}X)$ and $\Hom(Q,T_\delta Y)$.
+\end{proposition}
+\begin{proof}
+For an arbitrary test in~\eqref{eq:e}, take
+\[
+    Q=T_{\delta-b}P,\qquad R=T_{\delta-a}P,\qquad
+    u_i=T_{\delta-b}[v_i]_{b-a},
+\]
+where the $v_i$ form a basis of the chosen labels. Translating the source and target Hom spaces gives exactly the displayed families. Conversely use $P=Q\oplus R$ and the labels $u_i$ on the single block from $Q$ to $R$. The extra source coordinates are in the common kernel and the extra target coordinates are outside the span of the images. Taking the span of the labels does not change either reduction or the isomorphism test.
+\end{proof}
+
+The two dimension conditions here can themselves be tested on single arrows, allowing finite sums of objects. Stack the $u_i$ as one arrow $\bigoplus_i Q\to R$ to read the common-kernel codimension, or use $Q\to\bigoplus_i R$ to read the dimension of the sum of images. The isomorphism requirement at ties still uses the simultaneous family.
+
+\subsection{A computable obstruction using only spans}
+
+A weaker test can be computed without the radical. Let $d_{\rm span}$ be the infimum of $\delta\ge0$ such that $\eta_X^{2\delta}$ lies in the linear span of products $gf$ of delayed morphisms $f\in\HS{\delta}{X}{Y}$, $g\in\HS{\delta}{Y}{X}$, and likewise for the opposite return. Inserting the intermediate return as a sum of products proves the triangle inequality, so this is an extended pseudometric.
+
+\begin{proposition}\label{prop:span}
+One has $d_{\rm span}\le\Era$. In fact $d_{\rm span}$ equals the version of $\Era$ in which the only observation is whether a family is zero. Over explicit rational projective inputs its finite value is attained and is computable by ranks of affine matrices over any ground field in the field-operation model. It can be zero for nonisomorphic nonzero objects.
+\end{proposition}
+\begin{proof}
+If the two returns are sums of products, the outer families are sums of simultaneous factorizations through the respective inner families. In particular a zero family on the inside forces a zero family on the outside. Conversely suppose the first span condition fails at $\delta$. Put $M=T_\delta Y$, choose a basis of $\Hom(X,M)$ and assemble its entries into one map $q:X\to M^s$. In a triangle $K\xrightarrow{u}X\xrightarrow{q}M^s\to K[1]$, every map $X\to M$ kills $u$. But $\eta_X^{2\delta}u\ne0$, since otherwise $\eta_X^{2\delta}$ would factor through $q$. Take $P=K\oplus X$, lag zero and the single label $u$ extended by zero to an endomorphism. The family for $Y$ at $(a,b)=(\delta,\delta)$ vanishes. The outer family for $X$ is nonzero by testing the projection to $X$. Thus $\delta$ fails, which by monotonicity gives the asserted bound.
+
+On each cell for $\delta,2\delta$ the span is the image of the tensor of two cycle spaces, modulo target boundaries. Compare its dimension before and after adjoining the structure column. The tensor and projection operations of Lemma~\ref{lem:quot} below work over any field. Left-closed cells give attainment. A nonzero representable and its double pass the span test at zero by the two coordinate injections and projections. For that pair $\er_U$ is infinite. The lag-zero identity label has ranks three and six at every admissible window.
+\end{proof}
+
+\subsection{What happens if the probe changes with the pair?}
+
+\begin{example}\label{ex:triangle}
+Let $I=k_{[0,2)}$, $J=k_{[1,4)}$, $K=k_{[0,1)}$ and $C=k_{[0,5)}$ on the line. Write $A=I$, $B=K\oplus J$ and $\beta(X,Y)=\er_{X\oplus Y}(X,Y)$. Then
+\[
+          \beta(A,B)\le1,\qquad \dd(B,C)\le1,\qquad
+          \beta(A,C)=5/2 .
+\]
+In particular $\beta$ fails both the triangle inequality and the endpoint stability estimate valid for a fixed probe.
+\end{example}
+\begin{proof}
+The intervals $J,C$ interleave at one by the scalar identity on the overlap of source and delayed target, and $K$ interleaves with zero at one. For $2\le\delta<5/2$, take $a=b=\delta$, $l=0$. The family into $A$ is zero for the probe $A\oplus C$, since both summands are born at zero. The outer family into $C$ detects $\eta_C^{2\delta}\ne0$. This proves the lower bound by monotonicity. Zero morphisms give the upper bound.
+
+For the remaining comparison use $P=I\oplus K\oplus J$ and $\delta=1$. Both $I$ and $K$ have zero structure morphisms at delay two, so their outer families vanish. For the outer family into $J$, its only possible nonzero entry uses the source component from $J$ and the label $J\to T_lJ$. Indeed a morphism into a translate of $J$ from $I$ or $K$ needs delay at least two. Such a component of the original map at delay $a-1$ or a label of this form at delay $l$ forces $b+1\ge4$, killing the resulting entry. This uses the elementary interval condition
+\[
+  \Hom(k_{[p,q)},T_t k_{[r,s)})\ne0
+         \quad\Longleftrightarrow\quad r-t\le p<s-t\le q.
+\]
+The only remaining entry requires $b<2$ and gives both reduced dimensions at most one. For $1\le a\le a+l\le b<2$, both $I$ and $K$ contribute to the inner family into $I$ on their own diagonal labels at delay $l<1$. Both reduced dimensions are therefore at least two.
+\end{proof}
+
+\begin{example}\label{ex:adaptive}
+The loss in using a single supplied probe instead of $\Era$ can be arbitrarily large even for ordinary direct sums of squares. For integral $g\ge2$, put
+\[
+  X=\bigoplus_{j=2}^{2g-1} k_{[0,j)^2},\qquad
+  J=k_{(3g,-3g)+[0,2g)^2},\qquad Y=X\oplus J.
+\]
+Then $\beta(X,Y)=1$ whereas $d_{\rm span}=\Era=\dd=g$.
+\end{example}
+\begin{proof}
+The supports of the squares at zero and the translated square stay disjoint under any diagonal translation, by their coordinate differences. Thus there are no delayed cross maps between the two groups, so a span return on $J$ is impossible below $g$. At $g$ both full returns can be zero. For $\delta<1$ take $a=b=2g-1$ and $l=0$. The inner family into $X$ vanishes and the $J$ component in the outer family remains nonzero. Hence $\beta\ge1$.
+
+For $\delta=1$ the outer contribution to $Y$ from the common $X$ is bounded by the inner one by simultaneous factorization. The additional outer $J$ contribution is zero unless $b+1<2g$, and then adds at most one to each dimension. In that case $j=\lfloor b\rfloor+1$ occurs among the summands of $X$. Its outer family vanishes since $b+1\ge j$ and all possible source squares in its group are born at zero. Its inner family has both reduced dimensions at least two, by the two copies of this summand in the probe and their diagonal labels. The dimensions of the reductions add under direct sums of the outputs with the same labels. Thus the inequalities hold, strictly if the extra contribution is present. The opposite comparison follows by ignoring this extra summand in the inner family.
+\end{proof}
+
+\section{Change of coefficients}
+
+\begin{proposition}\label{prop:field}
+For every field extension $K/k$ we have
+\[
+   \er_{P_K}^{K}(X_K,Y_K)=\er_P^k(X,Y),\qquad
+   \Era^K(X_K,Y_K)=\Era^k(X,Y).
+\]
+In particular $\Era^k(X,Y)\le d_{\mathrm D}^K(X_K,Y_K)$.
+\end{proposition}
+\begin{proof}
+All Hom spaces in question are cohomology of finite Hom complexes on the specified projective models, so scalar extension commutes with them and with composition. It also commutes with both reductions in Definition~\ref{def:reduction}. Isomorphism of two finite labelled families descends. Indeed use a basis of the labels and the polynomial equations for an isomorphism and its inverse. Existence over an extension gives existence over a finite extension by the weak Nullstellensatz. Restriction of scalars then gives isomorphic multiples, and finite-dimensional Krull--Schmidt cancellation gives an isomorphism over the base. This proves the fixed-probe assertion and $\Era^k\le\Era^K$.
+
+There is an additional issue for the other inequality, because a probe over $K$ need not be defined over $k$. First let $K/k$ be finite. For a $K$-probe $P$ take the ground-field probe $\RF P$. Composition with any fixed nonzero $k$-linear form $K\to k$ identifies, naturally in both entries,
+\[
+ \HS{a}{P}{Z_K}\ \simeq\ \HS{a}{\RF P}{Z}
+                  \quad\text{as $k$-spaces}.
+\]
+Indeed the pairing on $K$ obtained by applying the form to a product is nondegenerate. This gives the usual coinduction adjunction on each term and hence on the Hom complexes. Restrict all $K$-linear labels in $W$ to maps over $k$ and take their image as label space. The displayed adjunction intertwines those maps. The two reduced dimensions are each multiplied by $[K:k]$. Any $k$-isomorphism of the reduced families is automatically $K$-linear. On the targets this follows by comparing labels $u$ and $\lambda u$ and using the span of the images. On the sources apply every label to the discrepancy from $K$-linearity and use the zero common kernel. Thus every failure of~\eqref{eq:e} over $K$ occurs over $k$ as well.
+
+For an arbitrary extension, fix a failing test at a single choice of the real parameters. This failure specializes to some finite extension of $k$. Here are details to cover nonisomorphism. List the finite projective differentials and cycle representatives for a basis of the label space. Choose pivots over $K$ for computing the relevant Hom spaces, the independent labels, the two reductions and the linear space of intertwiners of the reductions. Adjoin all the entries and inverses of the finitely many nonzero pivots to $k$ inside $K$. A residue field at a maximal ideal is finite over $k$. The same pivots work there, since zero identities in the subring persist. If the dimensions tied but the representations differed, the determinant of the direct sum of the two components of the generic intertwiner is identically zero. Otherwise there would be an isomorphism over an algebraic closure and hence over $K$ by the descent just proved. The polynomial identity survives specialization. This proves the claimed failure over a finite extension. Applying the preceding paragraph to it proves the other inequality for $\Era$.
+\end{proof}
+
+An interleaving over $k$ always extends. Proposition~\ref{prop:stability}, Theorem~\ref{thm:inverse} and Proposition~\ref{prop:field} prove the inequalities in~\eqref{eq:intro}. In particular any family of stable lower bounds invariant under scalar extension has an obstruction when the true distance decreases after extension. Section~\ref{sec:gap} quantifies it within two cohomological degrees.
+
+\section{Finite computation and the rank input}
+
+\subsection{Projective models and possible delays}
+For a summand born at $p$ in the source and $q$ in the target,
+\[
+ \Hom(P_p,T_sP_q)=
+ \begin{cases}
+ k & s\ge\max_i(q_i-p_i),\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\]
+The generator in the first case sends the generator at $p$ to $1$. Composition and forward transport use the usual matrix entries, with zeros at unavailable positions. In degree $j$ of the Hom complex the differential is $h\mapsto d_{\rm target} h-(-1)^j h d_{\rm source}$. Thus the dimensions in Theorem~\ref{thm:intro} are bounded by the product of the total numbers of summands. The relevant finite sets of cuts use differences of input grades, with zero included. The action of any lag is constant in the left-closed, right-open cells, including the unbounded last one. Here and below the number of these cuts is polynomial even when $d$ is part of the explicit projective input.
+
+For comparison with ordinary diagrams, suppose the input is a bounded cochain complex of diagrams on an explicitly listed grid $\prod_i[n_i]$. On real parameters use left-closed constant steps, zero before the lower boundary and constant past each last breakpoint. Replace a diagram $M$ by the cubical resolution with terms
+\begin{equation}\label{eq:cube}
+   \bigoplus_{x,S,\,|S|=j} P_{x+\one_S}\otimes_k M(x)
+                \quad\text{in degree }-j.
+\end{equation}
+Here $S$ is a set of available forward coordinate steps from the grid index $x$, and $P$ is born at the corresponding real breakpoint. The boundary for $i\in S$ is the difference of the term keeping $x$ and the term increasing $x$ by one in coordinate $i$, in both cases deleting $i$ from $S$. Use the canonical map between representables for the former and the input arrow for the latter, with the usual alternating signs.
+
+For a single coordinate evaluated at index $v$, the sum over $x<v$ maps to the sum over $x\le v$ by a copy minus its image in the successor. This map is injective by triangularity and its cokernel is $M(v)$ by telescoping. These two sums are exact functors in all remaining coordinates. Taking homology one direction at a time proves exactness of the augmented cube. Totalize with the original differential, with the sign making the directions anticommute. The bounded double complex gives a functorial quasi-isomorphism onto the input. This is the resolution used in~\cite[Section 5]{Tests}. Its entries are affine in the original cover and differential matrices. The number of labels before repetitions is
+$\prod_i(2n_i-1)\le(\prod_i n_i)^2$.
+For static comparison on an arbitrary explicit finite poset the normalized bar resolution works instead, with summands $P_{x_j}\otimes M(x_0)$ for $x_0<\cdots<x_j$. Exactness after evaluation follows by appending the evaluating vertex to contract the augmented complex. That size can be exponential.
+
+\begin{proposition}\label{prop:algorithm}
+Given $P,X,Y$ as above over a fixed finite field, $\er_P$ can be computed exactly, including the infinite case, by polynomially many dimension and reduced-isomorphism tests. For an explicitly supplied finite space of labels at a fixed lag the same holds for $\er_{P,l,W}$.
+\end{proposition}
+\begin{proof}
+For a comparison in~\eqref{eq:e} choose cells for the five scalars
+\[
+                     l,\quad a,\quad b,\quad a-\delta,\quad b+\delta .
+\]
+The choices determine all chain matrix spaces, differentials and the simultaneous product rules. Multiplying active matrix entries never requires a new choice at the intermediate sum of delays, because the corresponding composite is already allowed there and hence at the final delay. There are only polynomially many cell choices. For a failing cell combination write the left and right endpoints for $a,b,a-\delta,b+\delta$ as
+$(a_0,a_1),(b_0,b_1),(x_0,x_1),(y_0,y_1)$, respectively. Use $l_0$ for the least lag in its cell, or the specified lag for the single-lag problem. At $\delta\ge0$ set $A=\max(a_0,x_0+\delta)$. The combination is feasible exactly when
+\[
+      A<\min(a_1,x_1+\delta),\qquad
+      \max(b_0,y_0-\delta,A+l_0)<\min(b_1,y_1-\delta).
+\]
+Indeed choose the smallest allowed $l,a$ and then the smallest allowed $b$. The projected failures are relatively open intervals in $[0,\infty)$ given by strict linear inequalities with slopes of magnitude at most two. Their union is the failing set. Its supremum is $\er_P$, with value zero for an empty union, since the passing set is upward closed. In particular a finite value passes, and integral grades give half-integral values for the full-label problem. These operations have polynomial bit size on rational grades. All rank queries can be prepared simultaneously. Computing $r,w$ uses the analogous one-variable sweep.
+\end{proof}
+
+The same active lists for $s=\delta,2\delta$ determine exact interleaving feasibility, since the products and equality modulo boundaries use just these lists. In particular a finite $\dd$ is attained, and $\dd=0$ implies isomorphism. Thus $\Era$ is an extended metric on the present isomorphism classes by Theorem~\ref{thm:inverse}. This argument for endpoint attainment does not make the quadratic return equations easy to decide.
+
+\begin{corollary}[Producing maps]\label{cor:construct}
+With ordinary basis choices allowed, the finite approximation also produces chain maps on the projective models and homotopies for their two returns in polynomial time over a fixed finite field.
+\end{corollary}
+\begin{proof}
+Take $\delta=\er_U$ if finite. It passes by Proposition~\ref{prop:algorithm}. Compute bases of all spaces in the list of Theorem~\ref{thm:inverse}. The final vanishing case uses zero maps. For a tie, take a basis of the labels and encode each reduced representation on the sum of its two spaces by the vertex projections and one block operator per label. A simultaneous module isomorphism can be constructed by Brooksbank and Luks~\cite[Theorem 3.5]{BL}, whose maximal common summands are the two whole modules here. Zero representations need no algorithm. Lift by linear sections and apply Lemma~\ref{lem:return}. Represent the resulting Hom classes by cycles and solve the two linear null-homotopy equations for the return errors. The same argument with ordinary field operations gives a polynomial field-operation bound over arbitrary fields in that model. No assertion of a strict interleaving on the given nonprojective diagrams follows.
+\end{proof}
+
+\begin{corollary}[A fixed finite family]\label{cor:dataset}
+For a finite collection $X_1,\ldots,X_N$, the function
+\[
+                   d_*(Z,W)=\max_{i,j}\er_{X_i\oplus X_j}(Z,W)
+\]
+is stable on all inputs and satisfies the estimates of Theorem~\ref{thm:intro} on every pair in the collection, with its own pairwise $r$. All its values on this collection require just polynomially many affine rank queries over a fixed finite field.
+\end{corollary}
+\begin{proof}
+Apply the bounds for each fixed probe and the inverse theorem for the particular pair. There are at most $N^4$ probe and pair choices. These probes are fixed once the collection has been specified.
+\end{proof}
+
+For finite fields and rational inputs there is a weaker effective observation for $\Era$ itself. At any rational $\delta$, failure of the normalized condition is witnessed by some rational projective data if it occurs. Indeed fix all finite matrix sizes and coefficients of a failing example. Preserve the comparisons of births and translated births used in the Hom calculation, with one strict inequality witnessing each unavailable coordinate comparison. These are finitely many rational linear inequalities, with strict faces allowed. A nonempty such region has a rational point. Thus one can enumerate failures by enumerating rational tests. The finite cell argument gives closed passing sets for each fixed test, also with real cuts, so their intersection is closed. This yields lower approximations to $\Era$, without a termination bound for evaluating it exactly.
+
+\subsection{Static comparison modulo homotopy}
+We specify the exact input from the companion note~\cite[Sections 2--4]{Rad}. For a finite-dimensional unital subalgebra $E$ in a fixed product $V$ of matrix spaces, the note gives linear equations for $\J E$ when $E$ is the kernel of a linear system. It uses the K\"ulshammer power map minus the identity on the commutator quotient, a cyclic tensor lift with $q$ slots over $\F_q$, and elimination of a universal linear condition. We use these three lemmas, without any complexity lower bound from that paper. We explain how their hypotheses extend to the presentations needed here.
+
+\begin{lemma}\label{lem:quot}
+Suppose $E\subseteq V$ is a unital subalgebra and $I\subseteq E$ a two-sided ideal. Each is specified by a projection of a kernel of linear equations with coefficients affine in the input. Suppose $e_1,e_2$ are complementary coordinate projections in $E$. Over fixed $\F_q$, the number
+\begin{equation}\label{eq:Delta}
+ \Delta=\sum_{i,j=1}^2(-1)^{i+j}
+          \dim e_i\big(E/(\J E+I)\big)e_j
+\end{equation}
+is a difference of two ranks of polynomial-size matrices affine in the input. No basis of either projected kernel need be found.
+\end{lemma}
+\begin{proof}
+For a projection $\pi$ onto the displayed variables and $E=\pi\ker D$ use
+\[
+ E^{\otimes h}=\pi^{\otimes h}
+       \bigcap_{j=1}^{h}\ker\big(1^{\otimes(j-1)}\otimes D
+                                        \otimes 1^{\otimes(h-j)}\big).
+\]
+This follows by splitting the source along $\ker D$. The cyclic lift in~\cite{Rad} is performed in $V$, imposing this presentation for each tensor power of $E$. For the universal step, test every $y=\pi z$ with $Dz=0$. In general a condition
+\[
+            \forall z\in\ker D\quad L_x\pi z\in\pi'\ker D'
+\]
+with $L_x$ linear in variables $x$ and fixed structural coefficients is encoded by witnesses $R,B$ satisfying
+\[
+             D'\begin{pmatrix}L_x\pi\\R\end{pmatrix}=BD .
+\]
+Choose lifts of the outputs on a basis of $\ker D$ and extend, then factor the remaining map through $D$. The converse follows by evaluation. An extra variable for $L_x\pi$ keeps the coefficient matrices affine. This proves that $\J E$ has a projected presentation of polynomial size. All products use fixed matrix multiplication in $V$. The number of nested constructions is fixed.
+
+Now $\J(E/I)=(\J E+I)/I$, because the displayed ideal is nilpotent in $E/I$ and the quotient by it is semisimple. Form $I+\J E$ by adding witnesses. For any projection onto variables $x$ of a system $A x+B z=0$ its dimension is $\dim(x)-\rk[A\ B]+\rk B$. Restrict the displayed variables to $e_i V e_j$, and subtract the ideal dimension from the algebra dimension. This gives the required corner dimension because both spaces are closed under the corner projections. Group the positive and negative ranks by direct sum.
+\end{proof}
+
+\begin{corollary}\label{cor:static}
+Isomorphism in the homotopy category of bounded complexes of finite-dimensional quiver representations is decided by $\Delta=0$ using the chain endomorphisms and their null-homotopy ideal. After the projective replacement above the same holds in the derived category of the stated grid inputs.
+\end{corollary}
+\begin{proof}
+Take $E$ to be the chain endomorphisms of the direct sum and $I$ to be those of the form $dh+hd$. Naturality for the degree $-1$ maps $h$ and the chain equations are linear. For projective models one can equivalently require zeros in unavailable positions of the full graded matrix spaces. In either case $E/I$ is the endomorphism algebra in the required category. The null-homotopy ideal need not lie in the Jacobson radical. For instance the identity of a nonzero contractible complex lies in the ideal.
+
+In each matrix block of its semisimple quotient write $r_1,r_2$ for the ranks of the projections over the division algebra $D$. Its contribution to~\eqref{eq:Delta} is $(\dim_kD)(r_1-r_2)^2$. Vanishing means equivalence of the projections in the quotient. Lift the two inverse corner maps. The composites are units in their corners as they equal the identities modulo the radical. Hence the two objects are isomorphic, and the converse is immediate. Bounded projective complexes compute derived maps by ordinary chain maps modulo homotopy~\cite{Stacks}.
+\end{proof}
+
+\subsection{The simultaneous test on subquotients}
+\begin{proposition}\label{prop:rank}
+For each choice of cells in Proposition~\ref{prop:algorithm}, the full-label test needs a constant number of ranks of polynomial-size matrices affine in the projective input. This count refers to one cell comparison.
+\end{proposition}
+\begin{proof}
+Represent the two source Hom spaces by their cycle spaces at the two relevant delays, and use the two target cycle spaces modulo their boundaries. Use all cycles in the common label space. They are given by kernel equations. Products of representatives have fixed coefficients and descend to the desired compositions. The reduced source is the source cycles modulo
+\[
+     \{h\text{ a cycle}\mid [hu]_b
+            \text{ is a target boundary for every label cycle }u\}.
+\]
+This kernel contains the source boundaries. Use the universal step of Lemma~\ref{lem:quot}. The reduced target has numerator equal to the sum of target boundaries and products of the source and label cycle spaces, and denominator the target boundaries. The numerator uses a tensor of kernels. Consequently both vertices have presentations $L_v/N_v$ in explicit ambient spaces with both subspaces projected kernels. All reduced dimensions are differences of projected dimensions.
+
+Take the direct sum of the two representations. In the product of the two ambient endomorphism spaces impose preservation of $L_v,N_v$ and commutation with every label on $L_{\rm source}$ modulo $N_{\rm target}$. The latter is a universal test on the tensor of the source numerator and label space, using fixed product coefficients. These are projected kernel conditions by the preceding constructions. The resulting algebra maps onto the endomorphism algebra of the reduced family. Every quotient endomorphism lifts by choosing sections on the numerators and extending to the ambient spaces. Its kernel ideal consists of maps carrying each $L_v$ into $N_v$. Apply Lemma~\ref{lem:quot} and the corner argument of Corollary~\ref{cor:static}. The ambient summand projections are fixed throughout. In particular no enumeration of label vectors or choices of a Hom basis are made by the rank construction.
+\end{proof}
+
+The same implementation works with a supplied label subspace presented on cycles by fixed or affine equations. If supplied as a list of actual maps it can also be handled after ordinary linear algebra. Our claims are about joint comparisons on known input matrices. We do not infer that one can print canonical representatives, or evaluate the unrestricted supremum $\Era$ in polynomial time.
+
+\subsection{If homotopy of the given complexes is required}
+Write $d_{\rm K}$ for the distance in the homotopy category before projective replacement. For bounded finite-step diagrams on explicit rational grids all the fixed-probe rank computations also work for this distance, as follows.
+
+A natural map of graded diagrams $P\to T_a Z$ is specified by maps from $P(p)$ to $Z(p+a\one)$ at the source grid vertices $p$. Impose naturality on source covers. At any other grade the source is zero or receives an identity from its lower grid corner, so these equations are sufficient and determine the extension by transport in $Z$. The same description applies to degree $-1$ witnesses for null-homotopies. A long transport along target covers can be imposed by separate linear equations for successive images, keeping coefficients affine in the input.
+
+In~\eqref{eq:B}, at a source vertex $p$ let $q$ be the grid corner of the intervening probe at $p+l\one$. If that probe is zero there the contribution is zero. Otherwise precompute as additional coordinates of $h$ the transports of $h_q$ from $q+a\one$ to $p+b\one$. These are uniquely determined by affine system matrices as above. Then the product is ordinary contraction of these coordinates against $u_p$. In the source numerator of Proposition~\ref{prop:rank} use the graph of these extra coordinates. This restores fixed contraction coefficients throughout the argument. For a direct sum of probes on different grids use the construction block by block. Possible corners change only at input coordinate differences for the indicated lags. Choose one path per transport by advancing coordinates in a fixed order. There are polynomially many required transports of polynomial length in the explicit grid model.
+
+\begin{example}
+Take the exact complex
+\[
+             P_1\ \longrightarrow\ P_0\
+                       \longrightarrow\ k_{[0,1)}
+\]
+on the real line, using inclusion and quotient in consecutive degrees. Its derived distance to zero is zero and its homotopy distance to zero is $1/2$. For $0\le t<1$ the structure map of the last term is nonzero and cannot factor through $T_tP_0$, since every map from that interval to the translated projective is zero. A null-homotopy would require this factorization. For $t\ge1$ the canonical map $P_0\to T_tP_1$ with the other homotopy entry zero gives a null-homotopy of the entire structure map. Comparison to zero tests precisely null-homotopy through twice the delay.
+\end{example}
+
+\section{Encoding a family of maps in two cohomology groups}\label{sec:stair}
+
+We next give a way to force the comparison to read a genuine derived extension. Fix $h\ge1$, $T>0$ and $L\ge T$. In the first two coordinates use the grades
+\[
+       s_j=L(j,h-j)\quad(0\le j\le h),\qquad
+       c_i=s_{i-1}\vee s_i\quad(1\le i\le h).
+\]
+Put $A=P_0/\sum_j P_{s_j}$ and $B=k_{\bigcup_i\uparrow c_i}$. Their supports are disjoint. A resolution of $A$ is
+\begin{equation}\label{eq:stairs}
+ Q_2=\bigoplus_i P_{c_i}\longrightarrow
+ Q_1=\bigoplus_jP_{s_j}\longrightarrow Q_0=P_0 ,
+ \qquad e_i\longmapsto e_i-e_{i-1},\quad e_j\longmapsto 1 .
+\end{equation}
+At each grade the active indices $j$ form an interval. The first differential lists its consecutive differences, proving exactness.
+
+In a third coordinate take a diagram $D=(\phi_1,\ldots,\phi_h:R\to S)$ of $h$ parallel maps of finite-step one-parameter modules supported in $[0,T)$. Use the external tensor product $\Bbo$. The maps on the summands $P_{c_i}\Bbo R\to B\Bbo S$ given by the inclusions and $\phi_i$ assemble to a map $\Phi$. Define $C_D$ in degrees $-2,-1,0$ by
+\begin{equation}\label{eq:model}
+ Q_2\Bbo R
+  \xrightarrow{(d_2,\,-\Phi)}
+ (Q_1\Bbo R)\oplus(B\Bbo S)
+  \xrightarrow{(d_1,0)}
+ Q_0\Bbo R .
+\end{equation}
+In particular the two cohomology modules are
+\[
+           H^0 C_D=A\Bbo R,\qquad H^{-1}C_D=B\Bbo S .
+\]
+
+\begin{theorem}[Distance-preserving realization]\label{thm:embed}
+For every $t\ge0$, there are identifications
+\[
+ \HS{t}{C_D}{C_{D'}}\cong
+   \{(u:R\to T_t R',\,v:S\to T_t S')\mid
+                         v\phi_i=(T_t\phi'_i)u\ \text{for all }i\}.
+\]
+They preserve delayed composition and transport. In particular $\dd(C_D,C_{D'})$ is exactly interleaving distance of the one-parameter diagrams of $h$-arrow representations.
+\end{theorem}
+\begin{proof}
+For $0\le t<T$, $\Hom(A,T_tA)$ and $\Hom(B,T_tB)$ are one-dimensional with bases the structure arrows. For $A$ use its generator at the origin. For $B$ all generator images are scalar and their scalars agree at a common upper bound. Evaluation of~\eqref{eq:stairs} against $T_tB$ gives
+\[
+        \Ext^j(A,T_tB)=
+        \begin{cases} k^h & j=2,\\ 0 & j\ne2.\end{cases}
+\]
+Indeed no $s_j+t\one$ is in the support of $B$, whereas all $c_i+t\one$ are.
+
+Use external products of finite projective resolutions. The Hom complex between external products is the tensor product of the Hom complexes, as follows termwise on representables. The field K\"unneth formula therefore gives
+\[
+ \Ext^1(A\Bbo R,T_t(B\Bbo S'))=0,\qquad
+ \Ext^2(A\Bbo R,T_t(B\Bbo S'))\simeq\Hom(R,T_t S')^h.
+\]
+The truncation triangle for~\eqref{eq:model} is
+\[
+ (B\Bbo S)[1]\longrightarrow C_D\longrightarrow A\Bbo R
+                 \xrightarrow{\alpha_D}(B\Bbo S)[2].
+\]
+The class $\alpha_D$ has coordinates $\phi_i$, up to a common sign convention. To see this, quotient~\eqref{eq:model} by the middle subcomplex $(B\Bbo S)[1]$. The quotient resolves $A\Bbo R$, and the off-diagonal differential gives the connecting map. If necessary precompose with the resolution of $R$ in the third coordinate. In the Hom complex the coordinate on $P_{c_i}$ is precisely the indicated arrow.
+
+Commutativity on the two connecting maps is necessary by naturality of truncation and sufficient by the morphism axiom for triangles after rotation. The degree-zero Hom identifications make this the displayed list of equations, since moving a structure arrow past a connecting class gives its translate. For uniqueness, a map zero on $H^0$ has zero composite to $T_t(A\Bbo R')$ by truncation. It thus lifts to $T_t(B\Bbo S')[1]$. If also zero on $H^{-1}$, the lift has zero restriction to $(B\Bbo S)[1]$ and factors through $A\Bbo R$. This gives zero by the $\Ext^1$ vanishing. Composition and transport are read on cohomology.
+
+For $t\ge T$ both sides vanish. Indeed the displayed model is supported in the strip $[0,T)$ in the third coordinate, and it has a projective resolution with all births there or at later third coordinates. Every term maps trivially into every term of the shifted target by evaluation. This completes the proof for all delays.
+\end{proof}
+
+For instance, a diagram of modules over a fixed finitely generated algebra is encoded by taking the underlying vector space diagram twice and using the identity and the actions of the algebra generators as the parallel arrows. The identity forces $u=v$, and the other equations impose the module structure. Theorem~\ref{thm:embed} therefore applies to such diagrams with the stated support and finiteness hypotheses.
+
+\begin{proposition}[Indistinguishability under simpler tests]\label{prop:blind}
+Suppose $R\simeq R'$ and $S\simeq S'$. The two complexes have isomorphic cohomology diagrams and become isomorphic in the derived category upon restriction to any chain. They have equal $\dim\Hom(P,-)$ for every projective complex $P$ supported in any two consecutive degrees. If $R,S$ are sums of intervals with common death $T$, then for every integer $n\ge2$ the entire pointwise tensor powers $C_D^{\otimes n}$ and $C_{D'}^{\otimes n}$ are isomorphic in the derived category.
+\end{proposition}
+\begin{proof}
+The cohomology assertion follows from~\eqref{eq:model}. In fact at any grade at most one of the two cohomological degrees is nonzero. On a chain these finite-step diagrams factor through a common finite chain of grid cells. Choosing one representative per attained cell restricts the cohomology isomorphisms to that finite chain. Its diagram category has projective dimension at most one by~\eqref{eq:cube}, so every bounded complex splits as its cohomology with shifts. Indeed the connecting morphisms for successive truncations involve only $\Ext$ in degrees at least two. Pull back these isomorphisms along the cell map.
+
+For the scalar assertion apply $\Hom(P,-)$ to the triangle above. The two connecting maps involving $\alpha_D$ vanish. In each case a nonzero source and target would require terms of $P$ in degrees two apart, by computing Hom into a shifted ordinary module. Hence the dimension is the sum of the two outside contributions.
+
+Pointwise tensoring over the field preserves quasi-isomorphisms. The disjoint plane supports and K\"unneth formula imply that the only possible cohomology is $A\Bbo R^{\otimes n}$ in degree zero and $B\Bbo S^{\otimes n}$ in degree $-n$. The connecting class is in
+\[
+ \Ext^{n+1}(A\Bbo R^{\otimes n},B\Bbo S^{\otimes n})
+             \simeq \Ext^{n-1}(R^{\otimes n},S^{\otimes n})^h=0 .
+\]
+For the last equality use the interval resolution $P_T\to P_x$ of $k_{[x,T)}$ and vanishing of the target at $T$. Thus each power splits as its cohomology with the corresponding shifts. This argument does not assert compatible splittings for a system of products.
+\end{proof}
+
+\begin{example}\label{ex:small}
+Set $h=L=T=2$, $R=S=k_{[0,2)}$. Use the two parallel maps $(1,0)$ for $X$ and $(1,1)$ for $Y$, with entries denoting scalar multiplications. The two inputs have all the coincidences of Proposition~\ref{prop:blind}. Below delay two each self Hom is $k$ and the cross Hom spaces vanish by Theorem~\ref{thm:embed}. The structure maps are nonzero there. Hence $\dd(X,Y)=1$, with zero comparisons at one. For every $\delta<1$ use $P=X\oplus Y$, $a=b=\delta$ and $l=0$. In the two reduced families the dimensions are one and one, but the label projecting onto $X$ acts nontrivially only on the $X$ family. Thus $\er_P=1$ already. This is the small example checked on an explicit free model in the accompanying verification script.
+\end{example}
+
+\section{An obstruction of linear order}\label{sec:gap}
+
+We now specialize the construction. A useful input is a vector space $V$, a list of operators $D_i$ on $V$, and a flag $F(z)\subseteq V$ increasing over $[0,T)$. Use the constant interval $S=k_{[0,T)}\otimes V$, the module $R=S\oplus F$ with $F$ zero outside that interval, and the parallel maps
+\begin{equation}\label{eq:operators}
+   (x,y)\longmapsto x,\qquad (x,y)\longmapsto y,\qquad
+                     (x,y)\longmapsto D_i x .
+\end{equation}
+Take $h$ equal to the number of maps so obtained. For two such data with the same operators and flags $F,G$, Theorem~\ref{thm:embed} identifies the morphisms of delay $0\le t<T$ with precisely the operators $v$ on $V$ commuting with every $D_i$ and satisfying
+\begin{equation}\label{eq:flag}
+             v F(z)\subseteq G(z+t)\qquad(0\le z<T-t).
+\end{equation}
+Indeed $v:S\to T_tS$ is a single matrix on the common support. The two projections in~\eqref{eq:operators} force $u$ to be its two restrictions. Composition is matrix multiplication until the total delay reaches $T$, and is zero thereafter. A comparison at $t<T/2$ must therefore use inverse matrices. At $T/2$ the zero morphisms always work.
+
+\begin{theorem}\label{thm:sharp}
+For any finite field $k$ and any integer $g\ge2$ there are complexes $X,Y$ on $\R^3$ as in Proposition~\ref{prop:blind}. They have all the coincidences in that proposition. For $U=X\oplus Y$ and $N=4g-2$,
+\begin{align*}
+ r&=4N,\qquad \er_U(X,Y)=\Era(X,Y)=1,\\
+ d_{\mathrm D}^K(X_K,Y_K)&=
+        \begin{cases}
+           1 &\text{if the quadratic extension of $k$ embeds in $K$ over $k$},\\
+           g &\text{otherwise}.
+        \end{cases}
+\end{align*}
+Even the unlabelled diagrams $a\mapsto\HS{a}{U}{X}$ and $a\mapsto\HS{a}{U}{Y}$ for $a\ge0$ are isomorphic. For the full labels their two reduced dimensions agree at every $(a,b,l)$. Equality of dimensions alone in Definition~\ref{def:reduction} would therefore give distance zero.
+\end{theorem}
+\begin{proof}
+We use the quadratic case of the cyclic construction in~\cite[Section 4]{Windows}, with the additional diagonal shift acting on the derived extension. Let $L_0/k$ be quadratic with involution $\sigma$, and set
+\[
+        D=L_0[z]/(z^N-1),\qquad
+        \pi:D\longrightarrow L_0[z]/(z^2-1),\qquad V=D\oplus D .
+\]
+The involution acts on coefficients. Use four operators on $V$, namely scalar multiplication by a generator of $L_0/k$, multiplication by $z$, and the two off-diagonal matrix units between the $D$ slots. Commuting with the two matrix units forces equal diagonal maps and zero off-diagonal maps. The other two operators force a regular module endomorphism of $D$, hence multiplication by some $v\in D$ on each copy. This calculation commutes with field extension.
+
+For $1\le j<g$ and $\epsilon\in\Z/2$ put
+\[
+ W_j^\epsilon=\{u\in D:\ \operatorname{supp}(u)\subseteq[-j,j]\bmod N,\
+                                 \sigma(\pi u)=z^\epsilon\pi u\}.
+\]
+Set $W_0^0=k1$, $W_0^1=0$ and $W_j^\epsilon=D$ for $j\ge g$. These are increasing and $W_i^\epsilon W_j^\nu\subseteq W_{i+j}^{\epsilon+\nu}$ by multiplication, with the exponent condition trivial at and beyond $g$. Take $T=L=2g$, and on the $j$th unit interval before $T$ use
+\[
+                   F=W_j^0\oplus W_j^1,\qquad
+                   G=W_j^1\oplus W_j^0 .
+\]
+The flags are isomorphic by exchanging the slots. Apply~\eqref{eq:operators} and~\eqref{eq:model} to obtain $X,Y$.
+
+At delay $t<g$ the index-zero values force a unit and its inverse in $W_{\lfloor t\rfloor}^1$ after the given base change. The condition suffices by the product rule. It fails for $t<1$. If $L_0\otimes_k K$ is a field, lift the two representatives to Laurent polynomials supported on $[-(g-1),g-1]$. Their product is one already in the Laurent ring, because the product support injects modulo $N>4(g-1)$. Its units are single nonzero monomials by comparison of largest and smallest exponents. For such a monomial the equation $\sigma(\pi u)=z\pi u$ is impossible since it switches the two basis exponents. If $L_0\otimes_k K$ splits, let $e_0,e_1$ be the idempotents interchanged by $\sigma$. The unit $e_0+e_1z$ and inverse $e_0+e_1z^{-1}$ both lie in the extended $W_1^1$. This proves the distance formula, including characteristic two.
+
+For $t<T$ each of the four morphism spaces has dimension at most $\dim_k D=2N$ by~\eqref{eq:flag}. For $g\le t<T$ every element works. This proves $r=4N$. Exchanging $F,G$ simultaneously in the source and target leaves the admissible multipliers unchanged. The four spaces and their transports are thus permuted by exchanging the two object labels. This gives the claimed isomorphism of unlabelled diagrams and preserves both reduced dimensions of~\eqref{eq:B}, since the block permutation of label matrices respects composition.
+
+By Proposition~\ref{prop:field}, $\Era\le1$. To see the matching lower bound use $l=0$ and $a=b=\delta<1$. At every delay below one the self-maps in multiplier coordinates are $k1$, by the index-zero flag, and the mutual maps are zero. Transport of these self-maps remains injective up to any delay strictly less than $T$. Thus $\comp_X(\delta,\delta,0)$ and $\comp_Y(0,2\delta,0)$ have both reduced dimensions one. The projection label $i_Xp_X$ is nonzero on the former and zero on the latter. They are not isomorphic. This proves the lower bound and completes Theorem~\ref{thm:intro}.
+\end{proof}
+
+\section{The cost of imposing the two returns separately}\label{sec:separate}
+
+The field of coefficients is one source of loss. There is also loss over algebraically closed fields, even if all the projective probes in Definition~\ref{def:e} are used. The following comparison isolates one reason.
+
+\begin{definition}
+Write $d_{\rm sep}(X,Y)$ for the infimum of $\delta\ge0$ for which there exist $f,f_1\in\HS{\delta}{X}{Y}$ and $g,g_1\in\HS{\delta}{Y}{X}$ with
+\[
+                gf=\eta_X^{2\delta},\qquad f_1g_1=\eta_Y^{2\delta}.
+\]
+Different pairs may witness the two equations.
+\end{definition}
+
+\begin{theorem}\label{thm:sep}
+This is an extended pseudometric. With $r$ as in Theorem~\ref{thm:intro} let $n$ be the least positive integer with $n(n+1)/2>r$. Then
+\[
+           \Era\le d_{\rm sep}\le\dd\le n\,d_{\rm sep}.
+\]
+The order $\sqrt{r}$ in the final inequality cannot be reduced uniformly over any field.
+\end{theorem}
+
+\begin{proof}[Proof of the inequalities]
+For the triangle inequality insert the intermediate object's return between the two factors of each original return. The two inequalities of~\eqref{eq:e} use only their respective returns, giving the first bound. The second follows directly.
+
+Suppose both separate returns hold at $\delta$. On $U=X\oplus Y$ take the two morphisms of delay $\delta$
+\[
+             A=\begin{pmatrix}0&g_1\\ f&0\end{pmatrix},
+  \qquad     B=\begin{pmatrix}0&g\\ f_1&0\end{pmatrix}.
+\]
+Then $BA=\eta_U^{2\delta}$. The diagonal error $D=\eta_U^{2\delta}-AB$ satisfies
+\[
+                        BD=0,\qquad DA=0 .
+\]
+If either diagonal block is zero after transport to $2n\delta$, the pair $f_1,g_1$ or $f,g$ transported to $n\delta$ gives a true interleaving. Suppose therefore that both blocks survive to $2n\delta$.
+
+Let $Z$ realize the smaller dimension bound in $r$ and let $e_Z$ be its projection inside $U$. Put $m=n-1$. Consider the following elements of $\HS{(m+2)\delta}{U}{Z}$, viewed as one row of the corresponding endomorphisms of $U$,
+\[
+           [e_Z A^i D B^j]_{(m+2)\delta}
+                 \qquad (i,j\ge0,\ i+j\le m).
+\]
+They are linearly independent. Indeed, in a nontrivial relation choose a lexicographically largest pair $(i,j)$ with nonzero coefficient. Multiply on the left by $B^i$ and on the right by $A^j$. Moving $e_Z$ through a power of $A$ switches its summand for odd powers. For any term $(u,v)$ with $u<i$, cancellation using $BA=\eta_U^{2\delta}$ leaves a positive power of $B$ immediately before the surviving diagonal block of $D$, giving zero. For $u=i$, $v<j$ use $DA=0$. The chosen term becomes the appropriate diagonal block of $D$ transported to $(m+2+i+j)\delta\le2n\delta$, still nonzero. This proves independence, contradicting $n(n+1)/2>r$. Take infima.
+\end{proof}
+
+\begin{proposition}\label{prop:toe}
+Over every field, for each $g\ge2$ integral there are examples as in Proposition~\ref{prop:blind} with
+\[
+      \er_U=\Era=d_{\rm sep}=1,\qquad
+      \dd=g,\qquad r=g(2g+1).
+\]
+These equalities hold after every field extension.
+\end{proposition}
+\begin{proof}
+Use the standard Toeplitz--Jacobson algebra of unilateral shifts~\cite{Toe}. In a space with basis $e_i$, $i\ge0$, let $s e_i=e_{i+1}$, $t e_0=0$, $t e_{i+1}=e_i$. Then $ts=1$. Let
+\[
+          F_j=\Span_k\{s^a t^b:a,b\ge0,\ a+b\le j\},
+              \qquad F_{-1}=0 .
+\]
+These monomials are independent. Evaluate a relation at $e_0$, then $e_1$, and so on to eliminate successive values of $b$. Replacing $ts$ by $1$ shows that the filtration is multiplicative and that length modulo two gives a grading. Write $\Pi_0,\Pi_1$ for the two parity projections.
+
+Use $L=T=2g$ and on the $j$th unit interval take $R=F_j\oplus F_{j-1}$ and $S=F_j$ with inclusion maps up to the common death. For $\epsilon=0,1$ use five parallel maps
+\[
+               (x,y)\longmapsto x,\quad
+               \Pi_\epsilon x,\quad y,\quad ys,\quad yt
+\]
+and apply~\eqref{eq:model} to get $C_\epsilon$. These inputs are finite. The infinite shift space is used only to describe the finite multiplication tables and prove the obstruction.
+
+At delay $0\le a<T$ the morphisms from $C_\epsilon$ to $C_\nu$ are exactly left multiplications by
+\[
+                p\in F_{\lfloor a\rfloor}
+                 \quad\text{of parity }\epsilon+\nu\bmod 2.
+\]
+In fact at each active time the first and third maps force the source component to be the two restrictions of the target component $v$. The parity equation gives $\Pi_\nu v=v\Pi_\epsilon$. The last two maps give $v(ys)=v(y)s$ and $v(yt)=v(y)t$ for words of one smaller length. Naturality carries the initial value $p=v(1)$ along the active times, so induction on words gives left multiplication everywhere. Conversely products obey the required bounds since $\lfloor a\rfloor+\lfloor z\rfloor\le\lfloor a+z\rfloor$ at time $z$. The description respects products below total delay $T$. Thus $r=\dim F_{T-1}=g(2g+1)$.
+
+Each separate return is witnessed at delay one by first multiplying by $s$ and then by $t$. No odd element has a two-sided inverse in this algebra. To see this, for large indices any polynomial in the shifts acts as a finite translation sum, represented by a Laurent polynomial with $s$ replaced by $z$ and $t$ by $z^{-1}$. This rule respects products, by taking starting indices large enough. An invertible element must therefore act on the tail by $e_i\mapsto\lambda e_{i+d}$, with $\lambda\ne0$, since Laurent units are monomials. If the tail starts at $M$ with $M+d\ge0$, its codimension is $M$ and that of its image is $M+d$. Invertibility forces $d=0$, impossible for odd parity. Hence no genuine interleaving exists below $g$, and the zero comparisons work at $g$. The test $a=b=\delta$, $l=0$ for $\delta<1$ detects the two different projection labels just as in Theorem~\ref{thm:sharp}. This gives the claim and the remaining assertion of Theorem~\ref{thm:sep}.
+\end{proof}
+
+\section{Hard comparisons at fixed cohomology}
+
+These two obstructions have different hypotheses. The first concerns ordinary algorithms on explicit matrices. The second concerns computations without an order on the supplied basis sets.
+
+\begin{theorem}\label{thm:NP}
+Fix any odd positive integer $c$, put $g=c+1$ and fix a finite field. It is NP-hard, under the promise $\dd\in\{1,g\}$, to decide which value occurs for a pair of three-parameter complexes satisfying all the conclusions of Proposition~\ref{prop:blind}. The grid can depend just on $g$. Each member has only scalar endomorphisms and both unshifted cross Hom spaces vanish, even after extending the field.
+\end{theorem}
+\begin{proof}
+Use the graph construction in~\cite[Sections 2 and 3]{Hard}. We include the algebra and its conversion to~\eqref{eq:operators} to specify exactly the reduction. Write $m=3c$, $d_0=(m-1)/2$ and take an integer $n>4cm$. For a graph $G$ with at least one edge orient each edge for indexing. Use the product algebra
+\[
+      D=\prod_{v} k[\Z/n]\ \times\
+                \prod_{e} k[(\Z/n)^2]
+\]
+in the monomial bases $z^a$ and $z^a w^b$. For $0\le j\le c$ and $\epsilon=0,1$, define $W_j^\epsilon$ by the following linear restrictions.
+\begin{itemize}
+\item Each exponent lies in $[-jd_0,jd_0]$ modulo $n$. On each edge the lifted difference $b-a$ modulo $m$ belongs to the residues of the integers in $[-j,j]$ of parity $\epsilon$.
+\item On the edge $(v,u)$, substituting $w=1$ gives the vertex polynomial of $v$, and substituting $z=1$ gives that of $u$ in variable $w$.
+\item The sum of coefficients is common to all blocks.
+\end{itemize}
+Put $W_j^\epsilon=D$ for $j\ge g$. The restrictions give increasing flags and the same product rule as in Theorem~\ref{thm:sharp}. No wrap occurs when adding allowed exponents for products with index $\le c$. One has $W_0^0=k1$ and $W_0^1=0$, using a nonempty edge set.
+
+Let $b$ be the number of blocks, $s=\lceil\log_2 b\rceil$ and $V=k^{s+3}\otimes D$. Choose distinct binary labels for the blocks and use their bit projections $D_1,\ldots,D_s$. Let $S_1,S_2$ translate the first and second exponents cyclically, with $S_2$ the identity on the vertex blocks. For the forward nilpotent shift $J$ on $k^{s+3}$ take just two operators
+\[
+         J\otimes I,\qquad
+         J^{\mathsf T}\otimes I+\operatorname{diag}(0,D_1,\ldots,D_s,S_1,S_2).
+\]
+The kernel of the second is exactly the first slot, by the successive rows. A commuting matrix thus preserves that slot and repeats its action on each slot by the first operator. Bit projections separate the blocks and translations force regular multiplication on each, so the common action is multiplication by one element of $D$.
+
+Use flags $e_2\otimes W_j^0\oplus e_3\otimes W_j^1$ and $e_2\otimes W_j^1\oplus e_3\otimes W_j^0$ on unit intervals with $T=L=2g$. They give isomorphic $R$ in~\eqref{eq:operators}. The test at delay $t<g$ is again equivalent to an element and its inverse both lying in $W_{\lfloor t\rfloor}^1$. At zero this gives the claimed cross vanishing. A self-map must instead be a scalar by $W_0^0$.
+
+Write $j=\lfloor t\rfloor$. In each block a short inverse product lifts to one in an ordinary Laurent ring by $n>4cm$. Comparing extreme exponents in lexicographic order forces singleton monomials. The restrictions identify a common nonzero scalar and one integer $a_v\in[-jd_0,jd_0]$ at each vertex, with $a_u-a_v$ modulo $m$ an odd step from $[-j,j]$ on each edge. Conversely these data give a unit by using the corresponding monomials at vertices and edges. Negating the labels gives its inverse.
+
+At $j=1$ the condition is $G\to C_m$, since $[-d_0,d_0]$ represents every residue. For $j\le c$ such an assignment implies a three-colouring. Multiply residues by $d_0$ modulo $m$. Each allowed odd difference $d$ maps to circular distance $(m-|d|)/2\ge c$, so colouring the three consecutive blocks of size $c$ works. Distinguishing graphs mapping to the fixed odd cycle $C_m$ from those not three-colourable is NP-hard by~\cite[Theorem 3.1]{KO}. A disjoint edge ensures the edge condition without changing the promise. The dimensions and bases of the flags can be computed by elimination with polynomial size for fixed $c$. There are four maps in~\eqref{eq:operators}, so the two staircase axes and the third time axis use only a fixed grid. At $t=g$ the zero comparisons work. This proves the claim.
+\end{proof}
+
+\begin{proposition}[Unordered input, conditional on a cited lower bound]\label{prop:cpt}
+Assume Theorem 1 of~\cite{CPT}. For every fixed rational $0<\epsilon<1$ there is a fixed three-dimensional grid over $\F_3$ on which no choiceless polynomial-time query with counting distinguishes $\dd=\epsilon$ from $\dd=1$. The pairs still satisfy the conclusions of Proposition~\ref{prop:blind}. The input consists of labelled chain and diagram matrices with unordered basis atoms.
+\end{proposition}
+\begin{proof}
+Use the unordered linear system $Av=b$ of~\cite[Section 1.1]{CPT}. On the direct sum of a column space augmented by one basis element and the row space put
+\[
+               N_d=\begin{pmatrix}0&0\\{[A\ d]}&0\end{pmatrix}
+                    \qquad(d=0,b).
+\]
+The two square-zero matrices are similar exactly when the two ranks agree, equivalently when the system is consistent. Indeed the rank counts the size-two Jordan blocks. Use $h=2$, $L=2$, and on $[0,2)$ take the two maps $I,N_d$ on constant copies of this space. Theorem~\ref{thm:embed} says a comparison of delay $t<1$ must use an invertible intertwiner, since the first map identifies the two components and the returns force inverse matrices. Any such intertwiner works. Otherwise the distance is one.
+
+Add a second pair of the same form, both supported on the third-coordinate interval $[4,4+2\epsilon)$ and using the zero matrix and a fixed nonzero square-zero matrix on $k^2$, respectively. Its distance is $\epsilon$. There are no cross maps between the two intervals for shifts less than two. Indeed at the level of ordinary modules the supports do not overlap, and the proof of Theorem~\ref{thm:embed} gives uniqueness from cohomology at those shifts independently of the common interval assumption. Thus the distance is the maximum. Pointwise tensor powers split over these disjoint supports, and the other coincidences are additive.
+
+All entries are obtained from tagged copies of the unordered equation and variable indices, constants, signs and the supplied entries of $A,b$. In the system of~\cite{CPT} the rows are indexed by one element or by an eligible pair, the columns by tagged elements, and the coefficients by incidence tests and finite sums modulo three of fixed weights on definable tuples. Cardinality and reduction modulo three on the resulting ordinals suffice. These constructions use fixed products of the atoms and polynomial hereditary size. A computation on the constructed input can be simulated by tagging formal atoms separately from recursively encoded sets, preserving membership, equality and cardinality. All resulting sizes and running times remain polynomial. A distinguishing program would therefore decide the query excluded by the cited theorem.
+\end{proof}
+
+\section{Finite simplicial filtrations}\label{sec:simplicial}
+
+\begin{proposition}\label{prop:sim}
+Over a prime field the pairs in Theorems~\ref{thm:sharp} and~\ref{thm:NP}, Proposition~\ref{prop:toe} and Example~\ref{ex:small} can be realized in the derived category by reduced chains of three-parameter finite simplicial filtrations in which every simplex has a single birth. The size is polynomial in the explicit linear data for the fixed prime. Consequently the hardness in Theorem~\ref{thm:NP} holds for these reduced chains. For ordinary unreduced chains after one common suspension, the distance and the equality of homology diagrams still hold.
+\end{proposition}
+\begin{proof}
+Choose bases adapted to the flags. Then $R$ and $S$ are sums of intervals $[b,T)$, with possibly different births. The columns of each $\phi_i$ are constant over the life of the corresponding generator. Lift these columns separately to integer coefficients in $[0,p-1]$ for $k=\F_p$.
+
+First ignore the death. For the moment permit a common loop to appear at more than one grade. Use a base vertex at the origin and one vertex $v_r$ for each generator $r$ of $R$ at $(0,0,b_r)$. Use an oriented edge $e_{jr}$ from the base vertex to $v_r$ at $(s_j,b_r)$. For each generator of $S$ use a based loop born on the union of the upsets of $(c_i,b_s)$ for that generator $s$. A nonzero coefficient in a column $r$ occurs only when $b_s\le b_r$. At $(c_i,b_r)$ attach a disk along $e_{ir}$ followed by the reverse of $e_{i-1,r}$ and a word of loops with exponent vector $-\phi_i(r)$. Any fixed order for this finite word suffices. With reduced degree-zero basis $v_r$ minus the base vertex, the cellular complex is exactly~\eqref{eq:model} before the death.
+
+For single births, replace each shared loop of generator $s$ by a separate copy at each $(c_i,b_s)$ and in the attaching words use the local copy. At the join of every two consecutively indexed copies of the same loop attach a disk along one copy and the reverse of the other. Project all copies to the common loop and these new disks to zero. At each grade the active copies form a consecutive interval. The kernel in degrees two and one has differential the isomorphism from the new disks to the span of the consecutive differences. The projection is therefore a natural quasi-isomorphism.
+
+For a direct simplicial realization subdivide each edge and loop into a path or cycle with private interior vertices and at least three edges. For a disk with boundary walk $x_0,\ldots,x_{a-1},x_a=x_0$, use new distinct inner vertices $y_j$ and a new centre $z$. For each $j$ modulo $a$ use the triangles
+\[
+   (x_j,x_{j+1},y_j),\quad (y_j,x_{j+1},y_{j+1}),\quad
+                         (z,y_j,y_{j+1})
+\]
+and their faces. Adjacent $x$'s are distinct. Repeated edges of the walk share the old boundary edges only, since the inner vertices are private and indexed by occurrences. This triangulates the attaching cylinder capped by a cone. Give new simplices the birth of the cell they subdivide. The cellular generators mapping to the oriented paths and fundamental disk chains give a natural quasi-isomorphism. One can verify it by the filtration by cell dimension, since each relative path or disk contributes its single generator with the indicated boundary.
+
+Finally at the third coordinate $T$ cone the then present subcomplex at each plane grade, with a common apex. Each cone simplex is born at the plane birth of its base simplex and time $T$, with the apex born at plane origin. Projection of reduced chains to the diagram made zero at and after $T$ is natural and a quasi-isomorphism by contractibility. We use reduced chains zero on the empty complex. This gives the required zigzag of quasi-isomorphisms. Path lengths, words and triangles use polynomial size for a fixed prime.
+
+For the last assertion suspend on the nonnegative quadrant by joining with a fixed two-point set, taking the empty complex before that quadrant. The chosen suspension vertex splits off the quadrant projective $P_0$ from ordinary chains. The other part is naturally quasi-isomorphic to $C_D[1]$, by the augmented join chain formula, or by the difference of the two cones. There are no maps $P_0\to T_t C_D[1]$ for $t\ge0$ by evaluation, and no maps $C_D[1]\to T_t P_0$ by truncation. The return conditions thus separate into the two summands at every delay. The additional projective is common. We make no claim of equality of tensor powers for the unreduced variant.
+\end{proof}
+
+Any uniform perturbation of simplex births by at most $\delta$ in the sup norm, keeping faces available before cofaces, gives strict chain comparisons and hence a derived interleaving at $\delta$. The stability in Proposition~\ref{prop:stability} therefore applies directly to these data.
+
+\section{Scope and comparisons}
+Berkouk~\cite[Section 6.2]{Berkouk} points to the problem of interpreting smoothing after passage to the homotopy category. Formula~\eqref{eq:B} retains the actions of many maps on Hom spaces. Its estimates use ordinary images only in vector spaces. The difference between homology and quasi-isomorphism of multigraded complexes is familiar in computational work, for instance~\cite{Fast}. The finite-field comparison here addresses the distance and uses simultaneous labels. The proofs of the inverse bound and the two-coordinate extension calculation are independent of the companion radical formula.
+
+Bjerkevik, Botnan and Kerber~\cite[Section 8]{BBK} discuss larger approximation gaps for ordinary modules. The graph argument for those in~\cite{Hard} supplies the algebra used above. Theorem~\ref{thm:NP} concerns complexes where all ordinary homology diagrams agree. It makes no new claim about sums of ordinary interval modules. Proposition~\ref{prop:cpt} uses an additional, logically separate lower-bound input. None of these arguments bounds the cost of a particular practical implementation. Whether the supremum $\Era$ itself has an efficient evaluation, and the optimal numerical coefficient in the inverse estimate, remain open here.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\bibitem{Berkouk}
+N.~Berkouk.
+\href{https://arxiv.org/abs/1901.09824v1}{Stable resolutions of multi-parameter persistence modules}.
+2019, Theorems 4.15, 5.13 and 5.15 and Section 6.2.
+
+\bibitem{Puuska}
+V.~Puuska.
+\href{https://arxiv.org/abs/1710.01577v1}{Erosion distance for generalized persistence modules}.
+2017 preprint, Propositions 3 and 7 and Theorem 22. Numbering is for the preprint.
+
+\bibitem{Stacks}
+The Stacks Project.
+\href{https://stacks.math.columbia.edu/tag/0643}{Projective resolutions}.
+Section 13.19, especially Lemma 13.19.8.
+
+\bibitem{BL}
+P.~A.~Brooksbank and E.~M.~Luks.
+\href{https://ix.cs.uoregon.edu/~luks/ModIso.pdf}{Testing isomorphism of modules}.
+Journal of Algebra 320 (2008), 4020--4029, Theorem 3.5.
+
+\bibitem{Fast}
+U.~Bauer, T.~K.~Dey, M.~Kerber, F.~Russold and M.~S\"ols.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2026.10}{Fast free resolutions of bifiltered chain complexes}.
+SoCG 2026, article 10, Section 1.
+
+\bibitem{SAC}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-II-Comparison-to-Galois-cohomology-December-25-2026/paper.pdf}{Synthetic arithmetic cohomology II. Comparison to Galois cohomology}.
+25 December 2026, Sections 52.6 and 52.9, pp.~349--350 and 355--358.
+
+\bibitem{Tests}
+PTG I.
+\emph{Finite projective tests for derived persistence}.
+Internal research draft, especially Sections 2, 3 and 5.
+
+\bibitem{Rad}
+PTG III.
+\emph{Comparing persistence modules with a constant number of matrix ranks}.
+Companion draft, Sections 2--4, the radical test, cyclic lift, universal condition and corner dimensions.
+
+\bibitem{Windows}
+PTG II.
+\emph{Linear approximation and coefficient distortion by local images}.
+Internal research draft, Sections 2--4.
+
+\bibitem{Hard}
+PTG I.
+\emph{Approximation gaps for the interleaving distance}.
+Internal research draft, Sections 2 and 3, short inverses and markers.
+
+\bibitem{Toe}
+M.~C.~Iovanov and A.~Sistko.
+\href{https://arxiv.org/abs/1603.00109v1}{On the Toeplitz--Jacobson algebra and direct finiteness}.
+2016 preprint, pp.~1--2.
+
+\bibitem{KO}
+A.~Krokhin and J.~Opr\v{s}al.
+\href{https://arxiv.org/abs/1904.03214v2}{The complexity of 3-colouring $H$-colourable graphs}.
+2019, Theorem 3.1, p.~9.
+
+\bibitem{BBK}
+H.~B.~Bjerkevik, M.~B.~Botnan and M.~Kerber.
+\href{https://arxiv.org/abs/1811.09165v2}{Computing the interleaving distance is NP-hard}.
+2019, Section 8, p.~24.
+
+\bibitem{CPT}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Choiceless-polynomial-time-with-counting-does-not-capture-polynomial-time-September-23-2026/paper.pdf}{Choiceless polynomial time with counting does not capture polynomial time}.
+23 September 2026, Sections 1.1, 1.2 and 6.1, Theorem 1. Used only for Proposition~\ref{prop:cpt}.
+
+\end{thebibliography}
+\end{document}

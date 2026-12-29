@@ -1,0 +1,481 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Graph colouring and the complexity of pruning distance}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R1}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\hsp}{\mathcal H}
+\newcommand{\Ccuts}{\mathcal C}
+\newcommand{\Sp}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf k}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\newcommand{\pru}{\operatorname{Pru}}
+\newcommand{\sd}{\operatorname{supdim}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\AG}{\mathcal A}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad MULTIPARAMETER PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Graph colouring and the complexity\\of pruning distance\par}
+\vspace{9pt}
+\noindent{\small AI-assisted proof draft for independent review. No claim of publication or priority.}
+\vspace{9pt}\hrule
+
+\begin{abstract}
+For bifiltrations given on explicit finite rational grids over a fixed finite field, deciding whether Bjerkevik's pruning distance is at most one is NP-complete. Estimation within any fixed multiplicative factor is NP-hard. We realize a truncated function of the chromatic number as the exact pruning distance. The algebraic examples have injective structure maps, scalar endomorphisms, equal generalized ranks and isomorphic restrictions to every chain. Their interleaving distance is known in advance. The reduction also supplies the full list of types of prunings and their indecomposable decompositions. A five-flag construction keeps the grid fixed for any prescribed gap. A further realization carries this gap to first homology on a single rational Euclidean point cloud with two height coordinates. The exact value problem is complete for polynomial-time functions with logarithmically many adaptive NP queries. Equality to one is $\mathrm{DP}$-complete. On a line the full distance is computable in polynomial time.
+\end{abstract}
+
+\section{Problem and scope}
+
+Bjerkevik \cite[pp.~29--30]{B} asks about the computational complexity of pruning distance in the discussion following Conjecture 4.20. This question concerns a comparison at all scales. Evaluating the pruning at a specified scale is a separate task. The latter already has the subspace iterations of \cite[Lemmas 5.2--5.3]{B} and computational work such as \cite{J}. Nehme \cite{N} studies pruning and matching for sums of upset modules. Our reduction uses families of subspaces that cannot in general be made coordinate subspaces simultaneously. Our complexity statements concern the original pruning distance, independently of any proposed stability inequality.
+
+Use the coordinate order on $\R^d$ and write $p+h=p+h\one$. For a persistence module $X$ over a field $k$ write $X[h](p)=X(p+h)$ and $\rho_h:X\to X[h]$ for its structure maps when $h\ge0$. An interleaving at delay $h$ consists of natural transformations in the two directions with delay $h$ whose two composites are $\rho_{2h}$ on their respective sources. Write $d_I$ for the infimum of such delays.
+
+Following \cite[Definitions 4.15 and 4.17]{B}, for $t\ge0$ let $I$ be the largest submodule of $X$ satisfying
+\[
+         f(I)\subseteq \rho_{2t}(I)
+                \qquad\text{for every }f:X\to X[2t].
+\]
+Take the smallest submodule $K\subseteq I$ such that
+\[
+          (\rho_{2t}|_I)^{-1}(f(K))\subseteq K
+                \qquad\text{for every }f:X\to X[2t].
+\]
+Let $C_t(X)=I/K$ and $\pru_t(X)=C_t(X)[-t]$. In particular $C_0(X)=X$. For $Y=\bigoplus_iY_i$ a decomposition into indecomposables, write $Z\preceq Y$ when $Z$ is isomorphic to a direct sum of one subquotient of each $Y_i$, allowing zero subquotients. This is the infinite refinement relation. After cancelling a common translation, the pruning distance $d_P(M,N)$ is the infimum of $\beta\ge0$ satisfying
+\begin{equation}\label{eq:prune}
+ \begin{split}
+ C_{t+\beta}(M)[-\beta]&\preceq C_t(N),\\
+ C_{t+\beta}(N)[-\beta]&\preceq C_t(M)
+ \end{split}
+                   \qquad\text{for every real }t\ge0.
+\end{equation}
+These two relations permit different choices of witnesses. In each one, a single target indecomposable can receive several source indecomposables.
+
+A grid input lists finitely many rational breakpoints per coordinate and gives finite-dimensional vector spaces on the product of the resulting cells, with matrices along covers. We use the constant extension to $\R^d$ with intervals closed on the left, including both unbounded exterior cells. The size counts all cells, dimensions, matrices and coordinate bit lengths. The grid is explicit and $d$ is fixed. The hardness constructions have $d=2$ and integer breakpoints.
+
+\begin{theorem}\label{thm:complexity}
+For any fixed finite field, deciding $d_P\le b$ belongs to NP for rational $b\ge0$. In two parameters the case $b=1$ is NP-complete. For every fixed integer $H\ge2$, distinguishing $d_P=1$ from $d_P=H$ is NP-hard even when $d_I=2(H+1)$ is supplied, together with descriptions and decompositions of all the prunings. The reductions work simultaneously over every field.
+\end{theorem}
+We give the NP upper bound first. The key identity for the lower bound is Theorem~\ref{thm:colour} below.
+
+\section{A finite certificate for the real-parameter problem}
+
+\subsection{Computing the core}
+
+Fix $t$ and set $h=2t$. Refine each coordinate grid by its translate by $-h$. Naturality of a map $X\to X[h]$ forces a single matrix on each refined cell because within the cell both diagrams have identity arrows and any two points have a common upper bound there. Commuting with the cover maps gives linear equations that determine the space of all such morphisms. Choose a basis, writing $f_a$ for the values of its members in the cell under consideration, and put $D=(\rho_h)_p$ there.
+
+The iterations in \cite[Lemmas 5.2 and 5.3]{B} can be written pointwise as
+\[
+     I_0=X(p),\qquad I_{j+1}=\bigcap_a f_a^{-1}(D I_j),
+     \qquad K_0=0,\qquad
+     K_{j+1}=(D|_I)^{-1}\Big(\sum_a f_a(K_j)\Big).
+\]
+Use the stabilized $I$ before starting the $K$ iteration. Testing basis elements in the first formula suffices by linearity. In the second formula, $f_a(K_j)\subseteq DI$ lets us lift every summand to $I$. Thus taking the preimage of the sum gives the sum of preimages for a nonempty basis. With an empty basis the zero morphism still forces $\ker(D|_I)$ to be included. The displayed formula does so as well. Naturality gives submodules at every step. The two sequences are respectively decreasing and increasing, with at most $\dim X(p)$ strict changes each. Their limits have the extremal properties in the definition. For rational $t$, this calculation takes polynomially many field operations and polynomial time over a fixed finite field. We use this as an existing ingredient.
+
+\subsection{Reducing all scales to finitely many cells}
+
+For the first comparison of \eqref{eq:prune}, the relevant breakpoints on each coordinate axis are
+\begin{equation}\label{eq:lines}
+              a+\beta,\qquad a-2t-\beta,\qquad b',\qquad b'-2t,
+\end{equation}
+where $a$ is an original breakpoint of $M$ and $b'$ one of $N$. Indeed the domain core uses the shift $2(t+\beta)$ before its translation by $[-\beta]$. The other direction exchanges the roles. In particular the two grids used to compute shifted Hom spaces need not be the original grids.
+
+In the nonnegative $(\beta,t)$ quadrant, form the arrangement of lines on which two nonidentical expressions in \eqref{eq:lines}, or their analogues in the other direction, agree on a given axis. Include both axes. On every relatively open cell of this arrangement, including edges and vertices, all orders of breakpoints and all equalities stay fixed. So do the refinement maps between grids and the finite diagrams to be compared, up to relabelling of their cells. The arrangement has polynomial size. Its rational vertices have polynomial bit length since each is obtained from two linear equations.
+
+Project all vertices and vertical lines to the $\beta$ axis and include zero. Use the resulting singleton and open interval cells, including the last unbounded one. As $\beta$ varies in any one cell, its vertical line encounters the same sequence of arrangement cells for $t\ge0$. We therefore need only one rational $\beta$ per cell and one rational $t$ per cell encountered at that $\beta$. Representatives of polynomial bit length exist by taking endpoints, midpoints and a point one unit beyond the last finite endpoint.
+
+The feasible set of $\beta$ is a union of such cells. To certify its infimum at most $b$, guess a nonempty cell with left endpoint at most $b$ and certify both comparisons at each of its representative scales. This works for open cells as well. In particular we never assume feasibility at the infimum or monotonicity of the feasibility predicate.
+
+\subsection{Certifying a single refinement}
+
+Restriction to the product of one representative per coordinate interval is exact. A subquotient witness on that product can conversely be extended by pulling it back along the cell map, an exact operation. Endomorphism algebras of the cellwise-constant diagrams are preserved under the restriction, by the same common-upper-bound argument used for naturality. Thus every summand of a real-parameter target restricts to the corresponding finite summand, and indecomposable finite summands stay indecomposable upon extension.
+
+Give the indecomposable decomposition of the target, the submodules $K_i\subseteq D_i\subseteq Y_i$, and an isomorphism of the source with $\bigoplus_i D_i/K_i$. All matrix identities can be checked directly. The number of nonzero summands is bounded by the total dimension on the grid.
+
+Over a fixed finite field one can certify indecomposability of a nonzero summand $Y_i$ in polynomial size. Compute its algebra $A=\End(Y_i)$ by linear equations. Give a basis of a two-sided ideal $J$ with $J^{\dim A}=0$, and a field presentation of $A/J$ by a power basis and an irreducible polynomial. These conditions are checked by multiplication of subspaces, basis changes and finite-field polynomial arithmetic. For example, a monic polynomial $f$ of degree $a$ over $\F_q$ is irreducible precisely if $x^{q^a}=x\bmod f$ and $\gcd(f,x^{q^{a/\ell}}-x)=1$ for every prime divisor $\ell$ of $a$. Modular powering and trial division of the bounded degree suffice. The ideal and field conditions rule out nontrivial idempotents. Conversely an indecomposable finite-dimensional representation has a local endomorphism algebra by Fitting's lemma. Its Jacobson radical is nilpotent and its quotient is a finite division ring, hence a field by Wedderburn's theorem. This supplies precisely such a certificate. Combined with the arrangement argument this proves the NP upper bound in Theorem~\ref{thm:complexity}.
+\section{A chromatic number formula}
+
+\begin{theorem}\label{thm:colour}
+Take a finite simple graph $G$ without isolated vertices, with $m\ge1$ edges. Fix integers $k_0\ge2$ and $g\ge3$. There are two integer-grid inclusion diagrams $M,N$ on the plane, defined simultaneously over every field $k$, with
+\begin{equation}\label{eq:chi}
+ d_P(M,N)=
+   \min\!\left\{g-1,\max\!\left\{1,\left\lceil\frac{\chi(G)}{k_0}\right\rceil-1\right\}\right\},
+ \qquad d_I(M,N)=2g.
+\end{equation}
+Both infima are attained. Each module has scalar endomorphisms, and both have maximum pointwise dimension
+\[
+                     r=(g+1)k_0m+3g+2.
+\]
+Their chain restrictions are isomorphic, and their generalized ranks and multigraded Betti numbers coincide. The construction uses polynomial time in the graph size and the \emph{values} of $g,k_0$.
+\end{theorem}
+
+\subsection{How the labels impose a colouring}
+
+Choose an order on the edges of $G$. Write $\langle\cdot\rangle$ for linear span. We will use several copies of a space $B$ of dimension $m$, with basis $b_e$ indexed by the edges, and a space $A$ of dimension $k_0m$ with the decomposition
+\[
+       A=\bigoplus_{v\in V(G)} A_v\ \oplus\ k^{(k_0-2)m},
+      \qquad A_v=\langle a_{v,e}: e\text{ incident to }v\rangle .
+\]
+The last coordinates in $A$ are unused in the proper label spaces. For each label $\ell$ in the first column of the table prescribe a subspace in each type of space.
+\[
+\begin{array}{l|cc}
+ \text{label }\ell & W^\ell(B)&W^\ell(A)\\ \hline
+ \text{an edge }e=uv &\langle b_e\rangle&\langle a_{u,e},a_{v,e}\rangle\\
+ \text{consecutive edges }e,f &\langle b_e+b_f\rangle&0\\
+ \text{one additional label }\star &B&0\\
+ \text{consecutive incidences }e,f\text{ at }v
+         &B&\langle a_{v,e}+a_{v,f}\rangle
+\end{array}
+\]
+There is a separate label for every indicated edge, pair or vertex-pair combination. Incidences at a vertex use the induced order. On $A_v$ take the intersections with these subspaces.
+
+Preserving the coordinate lines and the consecutive sum lines forces any endomorphism of $B$, or of any $A_v$, to be scalar. This also holds when the space has dimension one. A sum of vertex spaces can embed in a single $B$ respecting all labels exactly when the corresponding vertices form an independent set. Adjacent vertices would give two independent vectors in the same edge label of dimension one. For an independent set the map $a_{v,e}\mapsto b_e$ uses distinct coordinates and preserves every label. The last row of the table places no constraint on the target within $B$. These elementary facts will apply to actual indecomposable summands after pruning.
+
+\subsection{Placing flags on the plane}
+
+For $h$ flags in an ambient space $F$, choose anchors
+\[
+      a_j=(L(j-1),L(h-j)),\qquad 1\le j\le h,\qquad L=2g+1.
+\]
+An anchor is active at $p$ when $a_j\le p$. Use zero if none is active and $F$ if at least two are active. If exactly one is active put $u=\min_\nu(p_\nu-a_{j,\nu})$. Use the corresponding flag value at time $u$. Each flag is increasing, begins at time zero, and takes value $F$ from its specified end time onwards, always by $2g$. Use inclusions throughout. For delays $h'\ge0$, testing the same flag from $u$ to $u+h'$ suffices for every required containment. It is necessary whenever the target is still proper, since at $p=a_j+u\one$ a shift with $u+h'<2g$ stays in that arm. Every other point either gives this condition or enters the full region earlier.
+
+The common ambient space is
+\[
+ \begin{aligned}
+ F&=V\oplus R\oplus E\oplus E',\qquad V=\bigoplus_{i=0}^gV_i,
+               &\dim V_i&=k_0m,\\
+ R&=\langle r_1,\ldots,r_g\rangle,\quad
+ E=\langle e_0,\ldots,e_g\rangle,\quad
+ E'=\langle e'_0,\ldots,e'_g\rangle .
+ \end{aligned}
+\]
+In each $V_i$ use the following types, fixing an order of the coordinates once and for all. The quantity $\lambda_i$ specifies the pruning scale at which the label contribution of $V_i$ will vanish.
+\[
+ \begin{array}{c|c|c|c}
+       &M&N&\lambda_i\\\hline
+ V_0 & B^{\oplus k_0}&A&1\\
+ V_i,\ 1\le i<g&B^{\oplus k_0}&B^{\oplus k_0}&i\\
+ V_g&A&B^{\oplus k_0}&g
+ \end{array}
+\]
+Let $W_i^\ell(X)$ denote the corresponding label space in $V_i$ for $X=M,N$, taking direct sums within each row of type $B^{\oplus k_0}$. The exchange between $V_0$ and $V_g$ balances the original label dimensions. We now give the flag list.
+
+\paragraph{Label flags.}
+For each $\ell$ take the flag
+\begin{equation}\label{eq:labels}
+     \bigoplus_{i=0}^g W_i^\ell(X)
+           \ \oplus\ \langle r_1,\ldots,r_{\lfloor u/2\rfloor}\rangle
+                          \qquad (0\le u<2g).
+\end{equation}
+Here a sum over an empty list denotes zero.
+
+\paragraph{Flags controlling endomorphisms.}
+For each $i$ and each coordinate vector $v$ in $V_i$, and also for $v=0$ at each $i$, take a pair of separate flags
+\begin{equation}\label{eq:markers}
+ \begin{array}{c}
+       \langle e_0+v,e_1,\ldots,e_{\lfloor u/2\rfloor}\rangle,\\
+       \langle e'_0+v,e'_1,\ldots,e'_{\lfloor u/2\rfloor}\rangle
+ \end{array}
+                  \qquad (0\le u<2\lambda_i).
+\end{equation}
+The flags for the zero vector will allow subtraction of the two auxiliary coordinate contributions.
+
+\paragraph{Flags tying the auxiliary coordinates.}
+Fix a coordinate vector $v_*$ in the common $V_1$. For each coordinate vector $a$ of $R,E,E'$ include two separate flags
+\begin{equation}\label{eq:ties}
+                  \langle a\rangle,\qquad\langle v_*+a\rangle
+                         \qquad(0\le u<2).
+\end{equation}
+Every displayed flag immediately becomes the whole of $F$ at the end of the indicated time interval. The full region $Z=\{p:X(p)=F\}$ is the same upset for both diagrams. It contains a whole upper quadrant. All proper flags have nested bases of coordinate vectors and sums of two coordinates. The maps into $F$ can therefore be listed using only $0,1$. The number of flags is $O((g+1)k_0m+g)$ and each has $O(g)$ time steps. Recording all breakpoints in the two coordinates and listing a matrix for each grid cover takes polynomial time in the specified size parameters.
+
+\section{Prunings and their decompositions}
+
+\begin{lemma}\label{lem:terminal}
+For a module $X$ of subspaces of $F$ with inclusion arrows and full value on a late quadrant, $C_t(X)(p)$ is the largest subspace of $X(p)$ invariant under every operator in
+\[
+               \AG_X(2t)=
+      \{Q\in\End(F): QX(p)\subseteq X(p+2t)\ \text{for all }p\}.
+\]
+If $X',Y'$ are such diagrams of equal eventual dimension and $X'\preceq Y'$, then each indecomposable of $X'$ can be assigned to one indecomposable of $Y'$ so that the assigned sums embed as submodules in their respective targets, filling the targets on a common late quadrant. Conversely such assignments suffice for $X'\preceq Y'$.
+\end{lemma}
+\begin{proof}
+Naturality to the late quadrant shows that a shifted map is the restriction of a single ambient linear map. The pruning kernel is zero because all arrows are monic. The largest invariant subspace in a fibre exists by summing all eligible subspaces. These largest subspaces are nested, so form the required submodule. Invariance implies invariance under powers of each operator, whether or not $\AG_X(2t)$ is closed under multiplication.
+
+In a refinement decompose the target as $\bigoplus Y_i$ and write the source as $\bigoplus D_i/K_i$ with $K_i\subseteq D_i\subseteq Y_i$. Comparing dimensions at every sufficiently late point forces $D_i=Y_i$ and $K_i=0$ there. The arrows of every summand are monic, so $K_i=0$ everywhere. Krull--Schmidt uniqueness on the common refined finite grid permits grouping the original source indecomposables according to the $D_i$. For this purpose each $D_i$ is itself a direct summand of the source up to isomorphism, so its diagram is determined by its finite-grid restriction. The converse uses the embeddings as subquotient witnesses.
+\end{proof}
+
+\begin{lemma}\label{lem:piecewise}
+For $X=M,N$ and $0\le t<1$ we have $C_t(X)=X$ and $\End(X)=k$. For $t\ge1$ the core is $F$ on $Z$. Outside $Z$ it is zero except on the label flags, where it takes the value
+\begin{equation}\label{eq:core}
+                           \bigoplus_{\lambda_i>t} W_i^\ell(X)
+\end{equation}
+throughout the proper part of each such flag.
+\end{lemma}
+\begin{proof}
+Suppose $Q\in\AG_X(2t)$ and $t<\lambda_i$. The initial flag for $v=0$ in \eqref{eq:markers} gives $Qe_0\in\langle e_0,\ldots,e_{\lfloor t\rfloor}\rangle$. The flag for a coordinate vector $v$ then gives
+\[
+                  Qv\in kv+E,\qquad Qv\in kv+E'
+\]
+using both families and subtracting the zero-vector condition in each. Their intersection is $kv$. Comparing the $e_0$ coefficient in the first family shows the eigenvalue is the coefficient of $e_0$ in $Qe_0$, common to all such $v$. Hence the space in \eqref{eq:core} is invariant. When $t<1$, all coordinate vectors of $V$ are constrained. The lines in \eqref{eq:ties} force the same scalar on all auxiliary coordinates. Scalars are allowed, so Lemma~\ref{lem:terminal} gives $C_t(X)=X$, and $t=0$ gives the endomorphism assertion over any field extension.
+
+Suppose now $t\ge1$. The operator acting by cyclic shift of the $g+1$ basis vectors of $E$ and by zero on all other coordinates belongs to $\AG_X(2t)$. In \eqref{eq:markers} the next basis vector is available after a delay of two, or else the flag has already become full. In particular $e_g$ never occurs in a proper value of these flags. Every nonzero vector of an unprimed proper flag in \eqref{eq:markers} has nonzero projection to $E$, and some positive power of the shift produces a nonzero coefficient of $e_g$. This precludes any such vector in the core. Use the primed cyclic shift for the second family. The operator cycling the $g$ coordinates of $R$ and killing the rest works by the same argument on \eqref{eq:labels}, where $r_g$ never occurs. It forces every retained vector on a label flag to lie in $V$. Each proper line of \eqref{eq:ties} has zero core as well, by the shift on its corresponding auxiliary space.
+
+If $t\ge\lambda_i$, extend any linear functional $f$ on $V_i$ by zero on all other coordinates. The operator $x\mapsto f(x)r_1$ lies in $\AG_X(2t)$. Indeed the delayed label value allows $r_1$, the controlling flags involving $V_i$ have become full, and the ties also have full targets. Since the label core has no $R$ component, every such $f$ must vanish on its vectors. This removes $V_i$ for each $\lambda_i\le t$ and proves \eqref{eq:core}. Full fibres remain full.
+\end{proof}
+
+Consequently the indecomposable decompositions of $C_t(M),C_t(N)$ for $t\ge1$ can be given explicitly. For every surviving copy of $B$ and each surviving $A_v$, take its whole subspace on $Z$, the prescribed subspaces at the labels, and zero elsewhere. These summands have scalar endomorphisms by the coordinate and sum lines in the label table. All remaining directions contribute copies of the rank-one module $k_Z$ supported precisely on $Z$. This module is indecomposable since $Z$ is directed. For $j=\lfloor t\rfloor$ with $1\le j<g$, the counts other than $k_Z$ are
+\begin{equation}\label{eq:counts}
+ \begin{array}{c|cc}
+ &\text{copies of }B&\text{vertex spaces}\\\hline
+ C_t(M)&(g-1-j)k_0&\text{one }A_v\text{ for every vertex}\\
+ C_t(N)&(g-j)k_0&\text{none}.
+ \end{array}
+\end{equation}
+For $j\ge g$ every summand is $k_Z$.
+\section{Proof of the exact formula}
+
+\paragraph{The interleaving cost.}
+The two copies of \eqref{eq:markers} are common to the two diagrams. Thus a comparison in either direction at delay $\beta<2g$ acts on $V_g$ by a scalar, by the same argument as Lemma~\ref{lem:piecewise} with $2t=\beta$. An invertible ambient map must have nonzero such scalar. At the start of the label $\star$, the $N$ fibre contains all of $V_g$ while the $M$ fibre after this delay has zero intersection with $V_g$. This rules out any comparison $N\to M[\beta]$ with an invertible ambient map. Every interleaving gives inverse maps on a late quadrant. At $2g$ identity ambient matrices suffice because every nonzero value shifts into $Z$. Hence $d_I=2g$.
+
+\paragraph{Necessary colours.}
+The comparison at $t=0$ in \eqref{eq:prune} excludes every $\beta<1$. Indeed $C_\beta(N)=N$ and an embedding $N[-\beta]\to M$ filling the tail would give the forbidden comparison. Now suppose $1\le\beta<g-1$ is feasible. Use $t=1$ in the first direction. Put $j'=\lfloor 1+\beta\rfloor$. At a label anchor translated by $\beta$ the target is still in its label flag. By Lemma~\ref{lem:terminal}, each delayed source $B$ must be assigned wholly to a target $B$, since it has a nonzero value at an edge label, where $k_Z$ is zero. The equal terminal dimensions $m$ force distinct target copies to be used and leave no room for other summands in these copies. Each $A_v$ also has a nonzero edge label, since $v$ is nonisolated. It must go wholly to one of the remaining target copies of $B$. Two adjacent vertices cannot share one such copy by the common edge label. Subtracting the counts in \eqref{eq:counts} leaves
+\[
+        (g-1)k_0-(g-1-j')k_0=(1+\lfloor\beta\rfloor)k_0
+\]
+available copies. Thus $\chi(G)\le(1+\lfloor\beta\rfloor)k_0$.
+
+\paragraph{Sufficiency at every scale.}
+Take $1\le\beta\le g-1$ for which either $\beta=g-1$ or $\chi(G)\le (1+\lfloor\beta\rfloor)k_0$. For arbitrary $t\ge0$ write $j=\lfloor t\rfloor$ and $j'=\lfloor t+\beta\rfloor$. We use the following three cases to give embeddings in both directions. Label constraints suffice for embeddings of the active summands because their proper label spaces are constant through the flag, and the shifted comparison may instead reach a full target. In each construction unused target dimensions on the late quadrant can be filled by the delayed copies of $k_Z$ since $Z$ is an upset. Formally, choose a complement to the used image in each target summand's terminal space. The sum of the complement dimensions equals the number of source copies of $k_Z$. Send each of those copies to one vector of a complement basis. This gives a submodule embedding on the delayed full region and is zero elsewhere.
+
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+\item If $j'\ge g$, both sources consist entirely of delayed copies of $k_Z$. The complement construction gives both comparisons immediately.
+\item If $1\le j<j'<g$, then $\beta<g-1$. In the first direction send source copies of $B$ to distinct copies in the target. The remaining
+\[
+                      (1+j'-j)k_0\ge(1+\lfloor\beta\rfloor)k_0
+\]
+target copies of $B$ suffice to receive the vertex spaces according to any proper colouring using the given bound. Within a colour class the independent-set embedding of Section 3 applies. In the reverse direction the $(g-j')k_0$ source copies of $B$ fit in the $(g-1-j)k_0$ target copies.
+\item If $j=0<j'<g$, both targets are the original indecomposables. One needs a single embedding of the entire sum into each target. In the first direction the source $B$ summands fit into the $gk_0$ copies of $B$ in $N$ leaving $(1+j')k_0\ge2$ such copies unused. In each edge $e=uv$ send $a_{u,e}$ and $a_{v,e}$ to the $b_e$ coordinates in two different unused copies. This gives an injective map and respects all edge labels. Each consecutive-incidence label permits the full target $B$ spaces, so this choice is free to vary from edge to edge. The reason is that the target at $t<1$ is a single indecomposable. No splitting by its coordinate blocks is required. In the other direction use the $B$ blocks of $M$ for all source $B$ summands. This works also when $\beta=g-1$ and no colouring is assumed.
+\end{enumerate}
+
+This proves that the right side of \eqref{eq:chi} for $d_P$ is feasible. The necessary-colour argument excludes every smaller nonnegative real delay. In particular it proves the formula at the threshold, without a rounding assumption on a minimizing delay.
+
+\paragraph{Other invariants.}
+The full list of label subspaces is preserved by exchanging $V_0,V_g$, which also preserves the tie flags since $v_*\in V_1$. Every proper controlling flag has zero intersection with a proper label flag by its nonzero auxiliary projection on every nonzero vector. Any list of fibres involving no proper label value agrees literally on the two sides. Thus every intersection of fibres has the same dimension in the two diagrams. The inverse limit over a nonempty connected subposet equals the intersection inside $F$. Its map to the colimit followed by the map to $F$ is inclusion, so the rank of the limit-to-colimit map is the intersection dimension. Every chain gives a finite flag of the same dimensions on both sides and hence isomorphic restrictions by extending bases.
+
+On the integer grid let $D,L_0,B_0,C$ denote the current, left, lower and lower-left fibres, respectively. The Koszul complex has differentials $x\mapsto(x,-x)$ and $(y,z)\mapsto y+z$ on
+$C\to L_0\oplus B_0\to D$. Thus
+\[
+ \beta_0=\dim D-\dim L_0-\dim B_0+\dim(L_0\cap B_0),\quad
+ \beta_1=\dim(L_0\cap B_0)-\dim C,\quad
+ \beta_2=0 .
+\]
+These agree at every grade. The scalar property in Lemma~\ref{lem:piecewise} and the dimension count of $F$ complete the proof of Theorem~\ref{thm:colour}.
+
+\section{Decision and approximation}
+
+\begin{proof}[Proof of the remaining claims of Theorem~\ref{thm:complexity}]
+With $k_0=2$, $g=3$, inequality $d_P\le1$ is equivalent to four-colourability. Adding one universal vertex to a graph with at least one vertex reduces the classical three-colourability problem to this case \cite{GJS}. Section 2 gives membership in NP.
+
+For a prescribed integer $H\ge2$, take $g=H+1$ and choose a constant $k_0\ge2$ with
+\[
+                     \bin{2k_0}{k_0}-1\ \ge\ Hk_0 .
+\]
+By Wrochna and \v Zivn\'y \cite[Theorem 2.6]{WZ} it is NP-hard to distinguish $\chi(G)\le2k_0$ from $\chi(G)>\bin{2k_0}{k_0}-1$. Deleting isolated vertices and adding a disjoint edge preserves this promise. Formula~\eqref{eq:chi} gives the claimed gap. Lemma~\ref{lem:piecewise} and \eqref{eq:counts} supply a finite description of all prunings, including the known translations $[-t]$, and their decompositions. The stated interleaving distance is independent of the colouring in both cases.
+\end{proof}
+
+For any fixed factor $A\ge1$ take $H>A^2$. An estimate $d_P/A\le z\le A d_P$ separates the two cases. The following rank-dependent version uses a different colouring theorem.
+
+\begin{corollary}
+Let $r$ denote the common maximum pointwise dimension of the input diagrams. For every $0<\alpha<1/3$ an upper estimate satisfying
+\[
+                       d_P\le z\le r^{1/3-\alpha} d_P
+\]
+is NP-hard to obtain. For a two-sided estimate the analogous exponent is $1/6-\alpha$, with $0<\alpha<1/6$.
+\end{corollary}
+\begin{proof}
+Use $k_0=2$, $g=n+1$ for an $n$-vertex graph with $n\ge3$. The construction has $r=O(n^3)$, and $d_P\le\chi(G)\le 2(d_P+1)\le4d_P$. An upper estimate would give $4z$ as an upper approximation for $\chi(G)$ with factor $O(n^{1-3\alpha})$, at most $n^{1-2\alpha}$ for large enough $n$. This contradicts the hardness threshold in Zuckerman \cite[Theorem 1.2]{Z} unless $\mathrm P=\mathrm{NP}$. Isolated vertices can be discarded and edgeless graphs handled directly. For the two-sided claim multiply by an upper bound on the factor and use the squared factor in the calculation. One may choose a slightly smaller positive rational $\alpha$ to leave room for finite precision. This exponent refers to $r$, rather than the total bit size.
+\end{proof}
+\subsection{Five flags suffice for every graph}\label{sec:compression}
+
+\begin{proposition}\label{prop:five}
+For fixed $g$, the reductions of Theorem~\ref{thm:complexity} can use a single fixed grid with five anchors, independently of the graph size and $k_0$. All conclusions of Theorem~\ref{thm:colour} persist except that the common terminal dimension becomes $2(h+2)r$, where $h$ is the original number of flags. The same compression applies to the fixed-value hardness in Section 7.
+\end{proposition}
+\begin{proof}
+We adapt the column shift device of the companion arithmetic note \cite{Arith}. The additional point here is to preserve the core and its decomposition at every relevant scale.
+
+For any of the diagrams $X$ in Section 3 let $X_j(u)$ be the value of its $j$th flag, including the full value $F$ after the flag has ended. Set $L=F^{h+2}$. Let $J$ be the backward shift of the copies of $F$, sending the first copy to zero, and let $D_*$ be the last copy. Use the anchor rule of Section 3 with five anchors, common end time $2g$ and terminal space $L\oplus L$. The first four flags are constant up to $2g$, with values
+\[
+            L\oplus0,\qquad 0\oplus L,\qquad
+                \{(x,x):x\in L\},\qquad \{(x,Jx):x\in L\}.
+\]
+The fifth has value
+\[
+             Y_X(u)\oplus D_*,
+       \quad Y_X(u)=0\oplus X_1(u)\oplus\cdots\oplus X_h(u)\oplus0
+                                     \subseteq L,\quad 0\le u<2g .
+\]
+Call the compressed diagram $\widehat X$. Each flag changes only at members of $\{0,2,\ldots,2g\}$. In particular at fixed $g$ the same real grid works for all graphs.
+
+For any comparison of delay $s<2g$ from $\widehat X$ to $\widehat X'$, the first four anchors force the terminal map to be two copies of a map $C$ with $CJ=JC$. The second half of the fifth anchor forces $CD_*\subseteq D_*$. It follows that $C$ acts on every copy of $F$ by the same linear map $A$, since those copies are the successive translates of $D_*$. The remaining restrictions are exactly
+\[
+                       A X_j(u)\subseteq X'_j(u+s),\qquad
+                             1\le j\le h,\quad u\ge0 .
+\]
+For $u+s\ge2g$ these restrictions are automatic. Conversely every such map $A$ gives a comparison via the repeated action. In this assertion the old flag values include all full levels from the end of each flag to time $2g$. In particular the condition is imposed also where a source flag is already full. The same proof applies between any two flag systems of this form, even with different ambient dimensions, and it respects composition whenever the total delay is below $2g$. This proves preservation of scalar endomorphisms and of $d_I=2g$.
+
+Now take $0\le t<g$. For endomorphisms of delay $2t$ the above description and Lemma~\ref{lem:terminal} imply
+\[
+                     C_t(\widehat X)=\widehat{C_t(X)} .
+\]
+The original four fixed markers remain unchanged because every repeated action preserves them. For the fifth flag, projecting a common invariant subspace to each slot yields common invariant subspaces of the corresponding original fibres. Conversely their direct sum, with the unrestricted $D_*$ in the second half, is invariant. The tail remains full. The same argument at zero shift gives preservation of the indecomposable decompositions. Explicitly, a decomposition of $C_t(X)$ induces its direct sum decomposition in the terminal space. Repeating this splitting in every slot splits all five flags, and each compressed summand stays indecomposable since its endomorphism algebra is preserved. These statements include summands supported only on the full region of the original diagram. At $t\ge g$ all terminal operators occur, hence $C_t(\widehat X)$ is full on the common compressed full region and zero elsewhere.
+
+To compare the pruning distances it suffices to consider $\beta\le g-1$. When $t+\beta<g$ Lemma~\ref{lem:terminal} reduces either refinement to grouping indecomposables and giving a shifted embedding for each group. The terminal maps for these groups are repeated copies of the original maps, by the comparison calculation applied to their decompositions. Injectivity and fullness at the tail are equivalent before and after repetition. When $t+\beta\ge g$, the source in either construction consists only of delayed copies supported on its common full region, so the required refinement always exists. Thus the pruning distance is preserved. In particular the original case $t<1$ with an indecomposable target still imposes no colouring.
+
+Finally the two fifth flags have identical dimension sequences. Within each flag they are nested. Their intersections with the coordinate markers have dimensions $\dim Y_X(u)$ and $\dim F$, and the intersections with the diagonal and the graph are zero. For the graph, $Jy\in D_*$ implies $Jy=0$ and the unused first slot forces $y=0$. This gives the same intersection dimensions also with several markers. Thus the arguments of Section 5 give chain isomorphisms and equality of generalized ranks and Betti numbers. All repeated matrices have polynomial size. The exponent in Corollary 6.1 uses the uncompressed dimension.
+\end{proof}
+
+\section{The exact value and the equality test}
+
+The rounding in \eqref{eq:chi} can be removed without calling a distance algorithm twice. For graphs $G,H$, their join $G\vee H$ consists of disjoint copies with all cross edges added. Its chromatic number is $\chi(G)+\chi(H)$ because colours used in the two parts must be disjoint. For a nonempty $n$-vertex graph $G$ let
+\[
+                 G^+=G\vee G\vee K_2.
+\]
+This has no isolated vertices and $\chi(G^+)=2\chi(G)+2$. Applying Theorem~\ref{thm:colour} to $G^+$ with $k_0=2$ and $g\ge\max(3,n+1)$ gives the exact identity
+\begin{equation}\label{eq:exact}
+                         d_P(M,N)=\chi(G).
+\end{equation}
+More generally any $g\ge3$ with $g-1\ge\chi(G)$ suffices.
+
+We state the resulting finer classifications in the explicit grid model. Let $\mathrm{DP}$ consist of the intersections of an NP language with a coNP language. Write $\Theta_2^{\mathrm P}$ for deterministic polynomial time with $O(\log n)$ adaptive NP-oracle queries on inputs of size $n$, and $\mathrm{FP}^{\mathrm{NP}[O(\log n)]}$ for the function version. Functions reduce by a polynomial-time transformation of the input, one exact value query, and polynomial-time decoding using the original input. For context on the corresponding optimization problems see Krentel \cite{K}. We include the reductions to specify the encodings and comparison directions.
+
+\begin{theorem}\label{thm:exact}
+On explicit finite rational grids in the plane over any fixed finite field, the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item Computing $d_P$ exactly, as a rational number in binary or the symbol $\infty$, is complete for $\mathrm{FP}^{\mathrm{NP}[O(\log n)]}$.
+\item Given two pairs, deciding whether the first has strictly smaller $d_P$ than the second is $\Theta_2^{\mathrm P}$-complete.
+\item Deciding $d_P=1$ is $\mathrm{DP}$-complete. Hardness holds on the promise $d_P\in\{6/7,1,8/7\}$ and $d_I=18/7$.
+\end{enumerate}
+All lower bounds use the structural restrictions in Theorem~\ref{thm:colour}.
+\end{theorem}
+\begin{proof}
+Section 2 supplies a polynomial-size list of possible finite values, namely the left endpoints of cells on the delay axis. Binary search using the predicate $d_P\le b$ finds the infimum with $O(\log n)$ oracle calls, including a check for infinity. The same certificate with a strict comparison at the left endpoint recognizes $d_P<b$. This gives all three upper bounds, the third by combining $d_P\le1$ with the complement of $d_P<1$.
+
+We first describe a graph with chromatic number either three or four for any NP predicate. Use the standard reduction to graph three-colourability \cite{GJS}. For each edge $uv$ choose an orientation and replace the edge by a new vertex $x$ joined to $v$, and two further new adjacent vertices each joined to both $u$ and $x$. The new vertices are private to their edge. In a three-colouring the adjacent pair forces $u,x$ to have the same colour. Thus the new graph admits a three-colouring precisely when the original does. Four colours always suffice by giving all original vertices one colour, each $x$ a second, and each new pair the remaining two. Add a disjoint triangle to ensure that at least three colours are needed. Denote the resulting graph for predicate $P$ on input $z$ by $H(P,z)$.
+
+For (i), fix a polynomial-time machine using a logarithmic number $q$ of adaptive satisfiability queries. Pad to exactly $q$ queries on every path, ignoring extra answers. A proposed binary answer string is \emph{feasible} if every yes answer has a satisfying witness for the query reached along the proposed path. Feasibility is an NP predicate and the actual oracle string is the lexicographically largest feasible one, with yes coded by one. Indeed at the first disagreement a larger feasible string would certify a satisfiable query that the oracle answered negatively. Regard strings as binary integers and let $J$ be the true integer. For each $i=1,\ldots,2^q-1$ let $P_i$ assert existence of a feasible string with integer at least $i$. This is a uniform NP predicate with the threshold supplied as part of the input. Join the corresponding graphs $H(P_i,z)$ over all $i$. The join has chromatic number $4(2^q-1)-J$. We may pad to $q\ge1$, and there are polynomially many graphs of polynomial size. Apply \eqref{eq:exact} once. The value gives $J$ and hence the entire computation.
+
+For (ii) take a decision machine of the same kind. Let $a(s)\in\{0,1\}$ be its simulated acceptance bit along a proposed answer string, identified with its integer $s$. Repeat the preceding construction with thresholds $1,\ldots,2^{q+1}-1$ on the scores $2s+a(s)$ and $2s$, respectively. Their maxima over feasible strings are $2J+a(J)$ and $2J$. The first graph has strictly smaller chromatic number exactly on acceptance. Use the same sufficiently large $g$ for both applications of \eqref{eq:exact}.
+
+For (iii) write a general $\mathrm{DP}$ predicate as $P(z)\land\neg Q(z)$ with $P,Q$ in NP. The graph
+\[
+                  H(P,z)\vee H(P\land Q,z)
+\]
+has chromatic number seven exactly on this predicate. Its other values are six or eight. Apply \eqref{eq:exact} at $g=9$. Divide all breakpoint coordinates by seven. This rescales $d_P,d_I$ by $1/7$ since pullback by the corresponding coordinate dilation intertwines every shift, subquotient and decomposition. The three claimed values and the fixed $d_I$ follow.
+\end{proof}
+
+\section{The dimension of the parameter space and geometric inputs}
+
+\subsection{A polynomial algorithm on the line}
+For an explicit one-parameter input over a fixed finite field the pruning distance is computable in polynomial time. Indeed apply the arrangement and core calculation of Section 2. For each fixed comparison the finite grid is a chain. Decompose both diagrams into interval modules using their ranks. For example the multiplicity of an interval $[i,j]$ on a finite chain is
+\[
+        r(i,j)-r(i-1,j)-r(i,j+1)+r(i-1,j+1),
+\]
+where $r(i,j)$ denotes the arrow rank and indices outside the chain contribute zero. This is the ordinary chain decomposition, with each interval's contribution counted by inclusion-exclusion. A subquotient of an interval on a chain is an interval contained in it, or zero. Thus a refinement is exactly an injection of the nonzero source bars into containing target bars. A bipartite matching calculation decides this in polynomial time. Checking all arrangement representatives and taking the least left endpoint of a feasible delay cell computes the distance, with infinity if there is none. This separates the one-parameter algorithm from the two-parameter hardness above. We do not infer monotonicity of the feasible delays from the matching calculation.
+
+\subsection{Removing the infinite tail}
+For the five-flag construction let $L=2g+1$ be the anchor spacing and choose an integer $T>4L+10g$. For a module $X$ supported in the nonnegative quadrant, write $X^{<T}$ for its restriction to $[0,T)^2$ extended by zero. Unlike the original modules, the truncated diagrams have deaths.
+
+\begin{lemma}\label{lem:truncate}
+The five-flag pair has exactly the same $d_P$ and $d_I$ after truncation at $T$.
+\end{lemma}
+\begin{proof}
+Use $X$ for either compressed diagram and $Z$ for their common full region. We claim
+\begin{equation}\label{eq:clip}
+             C_t(X^{<T})=C_t(X)^{<T-2t}
+\end{equation}
+for every $t\ge0$, with the empty-box convention when $T-2t\le0$. Where $p+2t$ exits the box, all shifted maps have zero target, so the structure kernel kills the retained part completely. Inside the smaller box the structure map is monic. Any global comparison before truncation restricts to the truncated diagram by setting maps with target outside the box to zero. Naturality holds because a path that exits through an upper face never re-enters. For $t\ge g$ the untruncated ambient operators include all endomorphisms, so only full values survive, as in \eqref{eq:clip}. At those full fibres every map preserves the entire subspace.
+
+For $t<g$, there are no extra operators inside the smaller box. Indeed the part of the box where both modules are full contains a late subquadrant relative to the upper cut. That region is directed and cofinal in the smaller box. Naturality forces a single matrix there and its restriction at every point of the smaller box. All nontrivial flag conditions are still tested at $a_j+u\one$ with $u+2t<2g$, since these points and their shifts lie strictly below the cut. Thus the matrix satisfies all the untruncated conditions. The pointwise iteration of Section 2 proves \eqref{eq:clip}.
+
+When $t+\beta<g$, compare at a common upper cut $U=T-2t-\beta$. The source of \eqref{eq:prune} for the truncated diagrams has this precise upper cut by \eqref{eq:clip}, and the target has upper cut $T-2t\ge U$. Restrict the target to $[0,U)^2$. This restriction on its support is a quotient by the submodule on the upper complement. Source and target now have equal terminal dimension on a cofinal region of the box. Their indecomposable decompositions agree with the restrictions of the untruncated ones. Indeed their endomorphism algebras are unchanged, by the same terminal-matrix argument applied to the pruned flags and their translations. The box still contains all flag witnesses, including the translated anchors. The shifted Hom spaces used in testing embeddings of the summands are also unchanged by the same reasoning.
+
+A refinement of truncated diagrams restricts to one at the common cut. Equal terminal dimensions then turn subquotients into embeddings by Lemma~\ref{lem:terminal}, whose proof works on the cofinal region of this box. These embeddings extend to the untruncated comparison using their terminal matrices. Conversely untruncated embeddings restrict to the common cut and give submodules of the corresponding quotients of the target summands. This gives the required subquotients of the actual truncated target. When $t+\beta\ge g$, the truncated source is either zero or a sum of delayed full-region copies with the common upper cut. Taking the same quotient of the target, one assigns the source directions along a basis adapted to its summands on the full region. On that region the target is constant and each summand is constant up to the chosen identification. Thus the two refinements hold automatically, as before truncation. This proves preservation of $d_P$.
+
+For $d_I$, the delay-$2g$ comparisons truncate by zero. Conversely, for a smaller delay $\delta$ take a full point $p=(4L+3g,4L+3g)$ and use $p,p+\delta,p+2\delta$ in the interleaving equations. All remain within the box. Naturality forces inverse matrices there and their restrictions at the flag witnesses. These matrices would extend to an interleaving before truncation, a contradiction.
+\end{proof}
+
+\subsection{A geometric version at first homology}
+
+\begin{corollary}\label{cor:cloud}
+For each fixed integer $H\ge2$ the promise $d_P=1$ versus $d_P=H$ is NP-hard also on the ordinary $H_1$ bifiltrations obtained from a single rational Euclidean point cloud with two different coordinate heights. Each bifiltration uses a height sublevel and the Vietoris--Rips diameter parameter. The cloud and both coordinates are computable in polynomial time. Ambient dimension may grow.
+\end{corollary}
+\begin{proof}
+Use the five-flag version with $g=H+1$ and fixed $k_0$ as in Section 6. First realize the untruncated diagrams on $H_1$ of finite simplicial filtrations. Represent the terminal space by a bouquet of triangulated circles with one circle per basis vector. For each flag choose an adapted basis for its largest proper value, using the explicitly nested bases in Section 3 and the coordinate copies in the compression. Each basis vector is an integral column in the terminal basis. Map its own polygonal circle to the terminal bouquet along the corresponding word of oriented circles, with coefficients as signed multiplicities. These give a simplicial map of a separate bouquet for each flag. The basis vectors in this construction use only polynomially many letters.
+
+Include the source bouquets as the free ends of simplicial cylinders glued at the terminal bouquet. One elementary model for a map $f$ uses disjoint source and target vertices and adds all faces of $\sigma\cup f(\sigma)$ for each source simplex $\sigma$. This retracts to the target by the straight homotopy to the map induced by $f$ on the source. A proper flag value uses the corresponding subbouquet at its free end and a basepoint edge to the terminal basepoint. A zero value uses that basepoint alone and a full value uses the union of cylinders. Thus inclusions give the specified maps on $H_1$, and all complexes have bounded dimension and polynomial size. This construction uses multiple births for a simplex when convenient.
+
+We recall the point-cloud step from \cite[Section 7]{Hard}, specifying its effect on $H_1$. On the finite nonnegative indexing grid replace each diagram of complexes $K$ by the union at $p$ of the products
+\[
+            |K_{q_0}|\times[q_0,\ldots,q_a],
+                    \qquad q_0<\cdots<q_a\le p .
+\]
+Compatible staircase triangulations give each simplex one birth, the largest of its indexing vertices. The natural projection at $p$ is a homotopy equivalence by coning the indexing coordinate to $p$. The grid is fixed for the chosen gap, so this step is polynomial. Choose $T$ as above, larger also than the birth coordinates. Let the resulting complexes for the two diagrams be $K_1,K_2$, each with an initial vertex at $(0,0)$.
+
+Share a single point $o$ for the singleton face of the initial vertex in both complexes. For each remaining nonempty face $\sigma$ in either complex take points $x_\sigma,y_\sigma$, and include one more point $w$. For a birth $(a,b)$ in $K_1$ assign the two heights $(a,T)$ to $x_\sigma$ and $(T,a)$ to $y_\sigma$. Reverse the two height coordinates for $K_2$. Give $o$ heights $(0,0)$ and $w$ heights $(T,T)$. Let $N_0$ be the number of points and put $C=8N_0T$. Assign the following pair distances.
+\begin{itemize}
+\item All distances from $w$ to other points are $C$.
+\item For distinct comparable faces in one model give their $x$ points distance $C+\max(b_\sigma,b_\tau)$, using $o$ for the initial singleton face.
+\item Give $y_\sigma$ distance $C+b_\sigma$ to $o$. All other distinct pairs have distance $C+T$.
+\end{itemize}
+For completeness, these distances admit rational coordinates extending the two heights. Let $Q$ be the height matrix, $D_2$ the squared distance matrix and $J_0$ orthogonal projection off the constants. The matrix $-J_0D_2J_0/2-J_0QQ^tJ_0$ is positive semidefinite. On vectors $z$ orthogonal to constants, comparison with an equilateral simplex gives
+\[
+ -z^tD_2z\ge(C^2-N_0(2CT+T^2))\|z\|^2,\qquad
+                    \|Q^tz\|^2\le2N_0T^2\|z\|^2 .
+\]
+Rational symmetric elimination produces positive pivots with polynomial bit lengths by the bounds on minors. For a pivot $a/b>0$, expand $ab$ in binary and write each power of two as one or two integer squares. Dividing the resulting integers by $b$ produces a sum of rational squares for $a/b$. Thus one obtains a rational Gram factor with polynomial size. Adjoining it to the two height coordinates realizes the distance table, as seen by evaluating on differences of coordinate vectors.
+
+At height $0\le s<T$ and radius $C\le u<C+T$, the main complex for each height is the barycentric subdivision of $K_i(s,u-C)$. Cliques of comparable faces are precisely chains. Extra points are leaves at $o$ or isolated vertices, so the main inclusions induce natural isomorphisms on $H_1$. Before radius $C$ all present points are isolated. At height at least $T$ and radius at least $C$ the complex has cone vertex $w$, and at radius at least $C+T$ it is a simplex whenever nonempty. We therefore obtain the two diagrams of Lemma~\ref{lem:truncate} translated by the common second-coordinate amount $C$. Such a translation preserves \eqref{eq:prune}. This proves the claim.
+\end{proof}
+
+\paragraph{Boundary of the results.}
+The target decomposition in a refinement is essential. When it splits, the assignment of vertex summands to different target summands enforces colouring. At scales with an indecomposable target, the two incidences of an edge can instead be assigned independently. The reductions require no conjecture about comparison of $d_I$ and $d_P$. The field-uniform constructions give hardness on integer matrices interpreted over the chosen field. Membership in NP and the upper bounds in Theorem~\ref{thm:exact} use the stated fixed finite field and explicit input model. No claim is made for a succinct input encoding or for a polynomial-time algorithm to find a witness whenever it exists.
+
+\begin{thebibliography}{9}\small
+\bibitem{B} H. B. Bjerkevik, \href{https://doi.org/10.1007/s10208-025-09695-w}{Stabilizing decomposition of multiparameter persistence modules}. See the \href{https://d-nb.info/1363329588/34\#page=30}{published discussion of computability} and \href{https://arxiv.org/pdf/2305.15550v3\#page=21}{arXiv:2305.15550v3}, Definitions 4.15--4.17, pp.~21--23 and Lemmas 5.2--5.3.
+\bibitem{J} J. Jendrysiak, \href{https://albanymath.github.io/comper25/Slides/Stable_Decomposition_CompPer_abstract.pdf\#page=72}{Computing stabilized decompositions}, ComPer 2025 slides.
+\bibitem{N} R. N. Nehme, \href{https://arxiv.org/abs/2602.15243}{Pruning distance of upset-decomposable persistence modules}, 2026.
+\bibitem{GJS} M. R. Garey, D. S. Johnson and L. Stockmeyer, \href{https://doi.org/10.1016/0304-3975(76)90059-1}{Some simplified NP-complete graph problems}, Theoretical Computer Science 1 (1976), 237--267.
+\bibitem{WZ} M. Wrochna and S. \v Zivn\'y, \href{https://arxiv.org/pdf/1907.00872\#page=5}{Improved hardness for H-colourings of G-colourable graphs}, Theorem 2.6.
+\bibitem{Z} D. Zuckerman, \href{https://toc1234.cs.uchicago.edu/articles/v003a006/v003a006.pdf\#page=2}{Linear degree extractors and the inapproximability of Max Clique and Chromatic Number}, Theory of Computing 3 (2007), 103--128, Theorem 1.2.
+\bibitem{Arith} \emph{Integral witnesses and the space of interleavings}, companion research note, R1, Section 2.
+\bibitem{Hard} \emph{Approximation gaps for the interleaving distance}, companion research note, R1, Section 7.
+\bibitem{K} M. W. Krentel, \href{https://doi.org/10.1016/0022-0000(88)90039-6}{The complexity of optimization problems}, Journal of Computer and System Sciences 36 (1988), 490--509.
+\end{thebibliography}
+\end{document}

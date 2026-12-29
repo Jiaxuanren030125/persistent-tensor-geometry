@@ -1,0 +1,847 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Sampling the matching distance in any dimension}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad MULTIPARAMETER PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Sampling the matching distance in any dimension\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\begin{abstract}
+For the matching distance of multiparameter persistence modules, we prove attainment on a line with all direction coordinates strictly positive under a common lower bound and stabilization in each coordinate. This includes the finite-critical-value setting in a question of Bapat et al. and allows infinitely many internal changes. For prescribed grids with \(n\) cuts in total and fixed \(d\ge2\), the worst-case number of lines whose largest score always gives the answer is \(\Theta_d(n^{4d-2})\). At a fixed positive threshold the exponent is \(4d-4\). If the observer can process the two full barcodes jointly across queries, the exact complexity is \(\Theta_d(n^{2d})\). For additive sampling we obtain sharp query bounds and use an external Kakeya maximal estimate to treat entire directions of corrupted observations. For fixed dimension and presentations of size \(N\) we give a deterministic exact algorithm using \(O_d(N^{4d-3}\log^2(2N))\) operations and a separate polynomial-time algorithm using linear auxiliary space. When \(d\) varies, equality of rank invariants for graph filtrations is coNP-complete. For free modules we exclude every fixed polynomial approximation factor in the dimension unless \(\mathsf P=\mathsf{NP}\).
+\end{abstract}
+
+\section{The question}
+
+How many one-dimensional restrictions suffice to measure the separation of two persistence modules? The answer depends both on the description of the modules and on what information a restriction returns. We study the ordinary matching distance, with the weight given by the smallest direction coordinate. Every line used for evaluation has strictly positive slope in every coordinate.
+
+Bapat, Brooks, Hacker, Landi, Mahler and Stephenson \cite[Definition 2.7, \S2.3, Theorems 3.1 and 4.4]{Bapat} prove planar attainment using critical values and switch points. Their concluding question \cite[\S6, p.~29]{Bapat} asks about attainment in three or more parameters. Theorem~\ref{attain} gives an affirmative answer under their Property (P). It also describes a more general sufficient condition and shows why an unrestricted assertion fails. The proof uses a compact family of paths and a comparison after restricting both barcodes to a common time interval.
+
+Further planar work includes geometric filtering of switch points \cite{Switch} and conditions for attainment on the extended Pareto grid of smooth data \cite{Pareto}.
+
+The exact planar algorithms of Kerber, Lesnick and Oudot \cite{KLO} and Bjerkevik and Kerber \cite{BK} use arrangements. Bjerkevik and Kerber explicitly propose a decision arrangement in dimension \(2d-2\) and a lift to dimension \(2d-1\) for more parameters \cite[\S7, p.~23]{BK}. We verify those dimensions and the quadratic number of walls. We give a deterministic optimization algorithm and a separate answer to their question about linear working space, with the field and storage conventions made explicit. For two parameters our deterministic exact time bound saves a logarithm compared with the expected bound of \cite{BK} in the arithmetic model. The relevant antecedents include the vineyard updates of Cohen-Steiner, Edelsbrunner and Morozov \cite{Vine}, the augmented arrangements of Lesnick and Wright \cite{LW}, and the decision and matching updates of \cite[\S4]{BK}. We use this machinery, including the idea of lifting by the threshold.
+
+\subsection*{Three observation models}
+
+A grid has \(n\) specified cuts in total across its \(d\) axes. Unless otherwise specified, the modules are zero whenever any coordinate is below its first cut. A \emph{score} is the weighted bottleneck distance on one line. In the first two rows of the table a list can depend on the cuts and, in the second row, on the threshold. Its only use is to take the largest score on it. In the third row a randomized observer has adaptive access to scalar scores alone. The fourth row allows full barcode queries, still knowing the grid. The last row allows any number of unknown cuts in \([0,1]\) on each axis. Counts are worst-case orders for fixed \(d\ge2\).
+\[
+\begin{array}{@{}ll@{}}
+\toprule
+\text{Required output} & \text{Number of lines}\\
+\midrule
+\text{Exact maximum on a universal list} & \Theta_d(n^{4d-2})\\
+\text{Comparison to a fixed positive threshold on a universal list}
+ & \Theta_d(n^{4d-4})\\
+\text{Exact distance from scalar scores, expected queries} & \Theta_d(n^{4d-4})\\
+\text{Exact distance from full barcode queries} & \Theta_d(n^{2d})\\
+\text{Additive error }\varepsilon\text{ from full barcode queries}
+ & \Theta_d(\varepsilon^{-(2d-2)})\\
+\bottomrule
+\end{array}
+\]
+The adaptive query lower bounds allow randomization with success at least \(2/3\) per input. Simple lists give the additive upper bound. Earlier approximation methods include Cerri and Frosini \cite{CF} and Kerber and Nigmetov \cite{KN}. For recent results about embeddings and dimension of finite sets of slices, see \cite{Complex,Coarse} and \cite[\S6]{MMV}. Those estimates concern measurement on the selected slices. We ask how many slices are needed to control the full supremum. Our exact list bounds are worst-case bounds for a prescribed grid shared by a whole class of modules. They do not bound the running time of an algorithm that reads the matrices.
+
+The separate bounds for injective-arrow modules in Theorem~\ref{injective} show that the two query models can still have different costs when every bar is immortal.
+
+The universal list lower bounds use sums of bounded boxes. A discrepancy of ranks supported on a product of two small boxes requires a line meeting both. To force a unique maximizing line we add the \emph{same} boxes to both modules. These extra bars provide alternative matchings, each controlled by a different affine inequality. This step uses a distinction between cancellation in rank differences and the effect of shared bars on bottleneck distance.
+
+\section{Positive lines and the two tails}\label{tails}
+
+Fix a field \(\kw\). Modules are pointwise finite-dimensional functors from coordinatewise ordered \(\R^d\) to \(\kw\)-vector spaces. Write \(r_M(p,q)\) for the rank of the map from \(p\) to \(q\) for \(p\le q\). Write \(\kw_B\) for the indicator module of a box, with identity maps inside its support. All finite grid cells and boxes used below are left closed and right open at finite endpoints.
+
+For a positive line \(L(s)=a+sv\), put \(w=\min_i v_i>0\). Its score is \(w\) times the bottleneck distance of the two restrictions parametrized by \(s\). This is independent of the positive affine parametrization. Use \(t=ws\), and write
+\begin{equation}\label{times}
+ L_i(t)=(t-\beta_i)/\alpha_i,\qquad
+ T_i(c)=\alpha_i c+\beta_i,\qquad
+ 0<\alpha_i\le 1,\quad \max_i\alpha_i=1.
+\end{equation}
+Here \(\alpha_i=w/v_i\), \(\beta_i=-\alpha_i a_i\), and \(T_i(c)\) is the arrival time at coordinate \(c\). The score \(F(L)\) is precisely the unweighted bottleneck distance in time \(t\). Translating all \(\beta_i\) equally has no effect. We write \(D=\sup_L F(L)\). We use one-parameter isometry \cite[Theorem 3.4]{Lesnick}, so scores also equal interleaving distances. An \(h\)-interleaving consists of natural maps in both directions shifted by \(h\), with the two composites equal to the structure maps for shift \(2h\).
+
+\begin{definition}\label{definition}
+A pair is \emph{bounded in its changes} by \(C>0\) if both modules are, up to isomorphism, pullbacks along the coordinatewise map to \(J^d\), where \(J=\{\bot\}\sqcup[-C,C]\), \(\bot<-C\), and
+\[
+ \rho(u)=\begin{cases}\bot&u<-C,\\ \min(u,C)&u\ge-C.\end{cases}
+\]
+The \emph{corners} are the elements of \(\{\bot,C\}^d\). A common zero lower (respectively upper) tail in coordinate \(i\) means both diagrams vanish on the entire face \(x_i=\bot\) (respectively \(x_i=C\)). A finite grid is the special case in which the diagrams factor through the numbers of cuts passed on the axes, with each cut in \([-C,C]\).
+\end{definition}
+
+We first establish the following assertion. In the corner conditions, ranks refer to the diagrams on \(J^d\).
+\begin{theorem}[Finiteness and attainment]\label{attain}
+For a pair bounded in its changes by \(C\), the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item \(D<\infty\) if and only if \(r_M(u,v)=r_N(u,v)\) for all comparable corners \(u\le v\). In that case \(D\le 2C\).
+\item If \(D<\infty\) and every coordinate admits a common zero tail on at least one side, some strictly positive line has score \(D\). The side can depend on the coordinate.
+\item If \(D=\infty\), a line attains \(D\) exactly when some rank differs among the three pairs formed by the bottom and top corners. In that event every line has infinite score.
+\end{enumerate}
+In particular, under common zero lower tails in all coordinates, the supremum is always attained. The finite bound \(2C\) is sharp.
+\end{theorem}
+
+\begin{proof}
+For \(\alpha_i=0\) allow an auxiliary coordinate path jumping from \(\bot\) to \(C\) at \(\beta_i\). In general at time \(t\) use the largest \(c\in[-C,C]\) such that \(T_i(c)\le t\), or \(\bot\) if there is none. This defines the same restriction as \eqref{times} when all \(\alpha_i>0\). If two arrival arrays differ uniformly by at most \(\eta\), each coordinate path lies below the other shifted by \(\eta\). Structure maps give \(\eta\)-interleavings of the corresponding restrictions of each module. Thus their scores are simultaneously finite or infinite, and in the finite case
+\begin{equation}\label{lip}
+ |F(\alpha,\beta)-F(\alpha',\beta')|
+ \le 2\big(C\|\alpha-\alpha'\|_\infty+\|\beta-\beta'\|_\infty\big).
+\end{equation}
+
+First set all \(\alpha_i=0\), temporarily dropping the normalization. The paths now use only corners. A finite chain of vector spaces is classified by its ranks. Indeed the number of bars present from index \(i\) through index \(j\) is that rank, and differencing in both endpoints gives all multiplicities. Thus equality of corner ranks gives score zero on every such path. Restoring the \(\alpha_i\) costs at most \(2C\).
+
+Conversely, for \(u\le v\) jump at \(-3R\) on axes already high in \(u\), at \(0\) on the axes changing between \(u,v\), and at \(3R\) on the remaining axes. At \(-R,R\) the states are \(u,v\). An \(h\)-interleaving for \(h<R\) forces equality of the two ranks. For example the map of the first module from \(-R-h\) to \(R+h\) factors through the map of the second from \(-R\) to \(R\). Reversing roles gives the other inequality. Any mismatch therefore gives a collapsed score at least \(R\), hence a genuine score at least \(R-2C\) by taking all \(\alpha_i=1\). Let \(R\) grow. Equality in the finite bound occurs for two free generators, one in each module at \(-C\one\) and \(C\one\), on the diagonal.
+
+On every genuine line both diagrams are constant sufficiently far to the left and right. The dimensions at the extreme corners and the rank between them count the bars extending to the left, those extending to the right, and those extending in both directions. A mismatch of these counts precludes finite matching. When they agree, pair the infinite bars by type and delete the finite ones. All finite endpoints lie in a bounded interval for that line. This proves (iii).
+
+It remains to compactify offsets for finite \(D\). First assume a finite grid. Sort the \(\beta_i\) and reduce every consecutive gap greater than \(7C\) to \(7C\), translating so the largest entry is zero. Across a shortened gap, the two groups of events differ by at least \(5C\) both before and after the change. Within each unchanged group all times translate together. The chain of grid cells visited, including event ties, is unchanged. Therefore bar endpoints retain their event labels. For every threshold \(0\le\lambda\le2C\) these changes preserve all comparisons between finite endpoints at distance \(\lambda\) and all comparisons of lifetimes with \(2\lambda\). Those comparisons and the infinite endpoint types determine feasibility of a bottleneck matching. Hence the score is unchanged.
+
+For a general pair as in Definition~\ref{definition}, discretize \([-C,C]\) by rounding down to a mesh of width at most \(\eta\) including both endpoints, leaving \(\bot\) fixed. The rounded path lies below the original, which lies below the rounded path shifted by \(\eta\), since \(0\le\alpha_i\le1\). This includes jumps. The two respective scores differ by at most \(2\eta\). The corners are unchanged, so the finite-grid argument applies, and passing to the limit gives the same offset reduction. We can now maximize on the compact set
+\begin{equation}\label{domain}
+ 0\le\alpha_i\le1,\quad\max_i\alpha_i=1,\qquad
+ -7(d-1)C\le\beta_i\le0,\quad\max_i\beta_i=0.
+\end{equation}
+Continuity follows from \eqref{lip}. Positive parameters are dense, so the maximum is \(D\).
+
+For every collapsed coordinate choose a common zero side. On the lower-side choices replace \((0,\beta_i)\) by \((1,\beta_i-C)\). On the upper-side choices use \((1,\beta_i+C)\). Write \(b\) for the largest lower-side jump time and \(e\) for the smallest upper-side jump time, using \(-\infty,+\infty\) for missing bounds. The new line has positive velocities. Its two restrictions agree with the collapsed ones on \([b,e)\). Outside that interval both collapsed restrictions vanish. This includes the case of an empty interval.
+
+Simultaneously setting two modules to zero outside an interval cannot increase interleaving distance. Keep shifted maps only when both endpoints are in the interval. Whenever source and final target remain inside, so do all intermediate indices, and all other naturality and return identities have zero source or zero target. The genuine line thus has score at least \(D\), as required. Under all lower zero tails, failure of the corner test can occur only at the top dimension, giving attainment also in the infinite case.
+\end{proof}
+
+\begin{corollary}[Finite critical sets]\label{p}
+Every pair satisfying Property (P) of \cite[\S2.3]{Bapat} has a maximizing positive line. This includes finitely presented modules in every dimension.
+\end{corollary}
+\begin{proof}
+Take all coordinate cuts of the two critical sets. Property (P) says that ranks are read at the largest points of the join closures below the endpoints, and are zero when the lower endpoint bounds no critical point. These choices are constant within each cell. On a comparable pair within a cell the rank equals both dimensions, so the map is an isomorphism. Maps from the lower corners of cells identify the module naturally with its grid pullback. Cells lacking such a finite corner carry zero. An empty critical set gives the zero module. For a finite presentation one can also see this directly by keeping exactly the generators and relations whose grades have been reached.
+\end{proof}
+
+The theorem allows a continuum of internal changes. For example the indicator of the upset \(x,y\ge0,\ x+y\ge1\) satisfies Definition~\ref{definition} with \(C=1\).
+
+\begin{example}[Three losses of attainment]\label{examples}
+First let \(M=\kw_{\R\times[0,2)}\) and
+\[
+ N=\kw_{[0,\infty)\times[0,2)}\oplus\kw_{(-\infty,1)\times[0,2)} .
+\]
+Translate time so the first barcode is \([0,2\alpha_2)\). The second consists of \([s,2\alpha_2)\) and \([0,t)\), dropping empty bars, with \(s,t\) the clamps of \(\beta_1,\beta_1+\alpha_1\) to this interval's closure. Deletion gives score at most \(\alpha_2\). If \(\alpha_2=1\), then \(0\le t-s\le1\), and equality \(s=t\) occurs only at a boundary. When \(s<1\) and \(t<2\), match to the first bar of \(N\) and delete the other, at cost below one. Otherwise \(s>0\) and \(t>1\), and the opposite choice costs below one. Taking \(\alpha_2=1,\ \beta_1=1-\alpha_1/2\) yields cost at least \(1-\alpha_1/2\) by inspecting the partner of the bar of \(M\). Thus \(D=1\) is unattained. This finite grid lacks a common zero tail in the first coordinate.
+
+Second, \(M=\kw_{[0,\infty)\times(-\infty,0)}\) against zero gives a finite score on each line and unbounded scores overall. Its zero sides are mixed. Third, even with lower zero tails, omitting stabilization can matter. Take \(M\) to be the sum of boxes \([3j,3j+2-1/j)\times[0,2)\) for positive integers \(j\), against zero. Each positive line meets only finitely many boxes and every bar has length below two in normalized time. Diagonals through the lower corners give scores tending to one.
+\end{example}
+
+\section{Arrangements and universal lists}\label{arrangements}
+
+For a grid write \(C_i\) for the finite set of cuts on axis \(i\) and \(n=\sum_i|C_i|\). One can insert a redundant cut on any axis without cuts. Put \(k=2d-2\), and assume \(d\ge2\) from now on. In one parameter a single line suffices. A chart of \eqref{domain} fixes one \(\alpha_i=1\) and, independently, one \(\beta_j=0\), with all other variables in their indicated boxes. There are \(d^2\) charts, each with \(k\) free coordinates.
+
+\begin{lemma}[Decision walls]\label{walls}
+For each cut event \(a=(i,c)\), write \(T_a=T_i(c)\). In each chart use the domain walls and the zero sets of
+\begin{equation}\label{hyperplanes}
+ T_a-T_b-q\lambda,\qquad
+ q\in\{-2,-1,0,1,2\},\qquad a,b\text{ cut events}.
+\end{equation}
+Constant forms need no walls. The predicate \(F>\lambda\) is constant on each relatively open face, both at fixed \(\lambda\ge0\) and when \(\lambda\) is an extra variable. For a finite supremum, testing the full-dimensional open cells at a fixed threshold suffices.
+\end{lemma}
+\begin{proof}
+At \(q=0\) the signs give the weak event order and hence the finite chain through the grid, with simultaneous events applied together. Its ranks fix the two barcodes with endpoint labels. For finite threshold, infinite endpoints must agree by type, finite paired endpoints must differ by at most \(\lambda\), and only finite bars of length at most \(2\lambda\) can be deleted. The other signs determine these conditions exactly, including equality. The existence of a feasible matching follows from the resulting finite bipartite graph, with vertices repeated according to multiplicity. The last assertion follows from continuity and density of the open cells. In particular an isolated equality at the threshold never creates a missed strict violation.
+\end{proof}
+
+\begin{theorem}[Universal upper bounds]\label{lists}
+For pairs on a fixed grid having zero lower tails, a list of \(O_d((1+n)^{4d-2})\) positive lines, independent of all arrow matrices and multiplicities, realizes \(D\) as its largest score. For a prescribed threshold, a list of \(O_d((1+n)^{4d-4})\) lines suffices to decide \(D\le\lambda\) by the same rule. With rational cuts the exact list is rational, and a rational threshold gives a rational decision list. All coordinates have polynomial bit size.
+\end{theorem}
+\begin{proof}
+Use the \(O_d((1+n)^2)\) walls in Lemma~\ref{walls}. For decision, use one point per nonempty open cell. The number cut out by \(m\) affine hyperplanes in dimension \(k\) is at most \(\sum_{j=0}^k\binom mj\), by adding each wall and counting the regions in its induced arrangement. Rational points can be obtained by maximizing a common bounded slack in the strict inequalities. A constructive alternative is given in Lemma~\ref{probes} below.
+
+For exact evaluation include the bounds \(0\le\lambda\le2C\) and list all intersections of \(k+1\) independent walls of the lifted arrangement that belong to the chart box. Drop the threshold coordinate. At every such point replace any collapsed coordinates by the lower-side rule in Theorem~\ref{attain}. Add one arbitrary positive line. The count is \(O_d((1+n)^{2(k+1)})\).
+
+If \(0<D<\infty\), some relatively open face with \(F>\lambda\) has points with \(\lambda\) arbitrarily close to \(D\) from below, by finiteness of the arrangement. Its compact closure is obtained by weakening its strict inequalities, as is seen by taking convex combinations with one interior point of the face. Maximizing \(\lambda\) there gives \(D\) at a vertex. Continuity gives score at least \(D\) at this vertex, and replacing collapsed coordinates cannot decrease it. In the zero and infinite cases every line suffices. Rationality and the size assertion follow by solving fixed-size linear systems, choosing \(C\) rational with the same order of bit length as the cuts.
+\end{proof}
+
+\begin{remark}[Arbitrary tails]\label{arbitrary}
+The corner test followed by the lifted vertex search computes the supremum on any finite grid. In the finite case, evaluate the auxiliary restrictions themselves at the vertices. This step works even when jumps cannot be replaced. For rational data in fixed dimension one can also decide attainment. At a positive finite value \(D\), test all faces at \(\lambda=D\) meeting the positive domain. The signs determine both strict and weak versions of the edge tests, hence whether \(F=D\). A nonempty relatively open rational face has a rational witness. All faces can be obtained by successively inserting walls, testing all three signs by linear programming. The polynomial face bound follows by choosing independent equations of each affine hull and applying the open-cell bound inside the hull. The argument covers lower-dimensional equalities, which matter for attainment.
+\end{remark}
+
+\section{Why the two universal list exponents are sharp}\label{sharp}
+
+We will force different choices of cuts from a single grid to give different unique optimizers. The basic building block uses a signed difference of two actual sums of boxes.
+
+\begin{lemma}[Two boxes of observation]\label{two}
+Let \(U=\prod_i[l_i,r_i)\) and \(V=\prod_i[p_i,q_i)\), with \(r_i<p_i\) on every axis. There are sums \(A,B\) of bounded box modules, with \(4^d\) summands in total, such that
+\[
+ r_A(x,y)-r_B(x,y)=\mathbf 1_U(x)\mathbf 1_V(y)
+ \qquad(x\le y).
+\]
+Their slice barcodes agree unless the line meets both boxes. If it meets them in time intervals \([s,s')\), \([t,t')\), the formal difference of the two barcode multisets, writing \([a,b)\) as the point \((a,b)\), is
+\begin{equation}\label{rectangle}
+ (s,t')+(s',t)-(s,t)-(s',t').
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand the product over \(i\) of
+\((\mathbf 1_{x_i\ge l_i}-\mathbf 1_{x_i\ge r_i})
+(\mathbf 1_{y_i<q_i}-\mathbf 1_{y_i<p_i})\).
+Each signed term is a box rank with that sign. Assign positive terms to \(A\), negative terms to \(B\). On a line the same expansion in the two time variables gives \eqref{rectangle} by the inversion of ranks. Empty intersections give zero.
+\end{proof}
+
+\subsection*{Implementing minima of affine differences}
+
+We detail a realization lemma to control all the extra matching choices. Index the coordinates \(0,\ldots,d-1\). For this construction only, use spatial coordinates \(z_i=s_i x_i\) with \(s_0=1,\ s_i=1/2\) otherwise. This is a convenient notation for specifying the boxes in the original metric. Along a normalized line denote the arrival at \(z_i=z\) by
+\[
+ P_i(z)=a_i z+b_i,\qquad a_i=\alpha_i/s_i,\qquad b_i=\beta_i.
+\]
+Translate time to \(b_0=0\). Fix \(h\ge1\), \(W=4h+20\), \(H=200W\), and in these spatial coordinates take
+\[
+ U=[0,W)^d,\qquad V=[H,H+W)^d.
+\]
+Let \(\mathcal L\) be the lines meeting both boxes. For such a line the time difference between one point in each box is simultaneously \(a_i\) times a number in \([H-W,H+W]\) for every \(i\). Thus
+\[
+ \frac{H-W}{H+W}\le\frac{a_i}{a_0}\le\frac{H+W}{H-W}.
+\]
+It follows that \(\alpha_0=1\), \(P_0(z)=z\), and
+\begin{equation}\label{rough}
+ 1/2<a_i<2,\qquad |b_i|\le2W,\qquad |P_i(H)-H|\le2W.
+\end{equation}
+The last two estimates follow by evaluating at the two points. A neighborhood \(\mathcal L_0\subset\mathcal L\) of the line with all \(P_i(z)=z\) is specified in this chart by
+\begin{equation}\label{local}
+ |P_i(z)-z|<1/10\quad(-16W\le z\le H+16W,\ \text{all }i).
+\end{equation}
+These inequalities guarantee that the line meets both boxes, for instance at \(W/2\) and \(H+W/2\).
+
+Choose \(h\) ordered pairs of axes \(i_e,j_e\) and numbers \(l_e,r_e\in[3,W-3]\). Write
+\[
+ g_e=P_{j_e}(r_e)-P_{i_e}(l_e),\qquad g=\min_{1\le e\le h} g_e .
+\]
+
+\begin{lemma}[Realizing a minimum]\label{rails}
+There are sums \(M,N\) of \(O_{d,h}(1)\) bounded boxes with
+\begin{align*}
+ F&=0 &&\text{outside }\mathcal L,\\
+ F&\le\max(1/4,g) &&\text{on }\mathcal L,\\
+ F&=g &&\text{on }\mathcal L_0\text{ whenever }1/2\le g\le3/2 .
+\end{align*}
+If each number \(l_e,r_e\) is selected from at most \(m\) prescribed values, all resulting modules use one grid with \(O_{d,h}(1+m)\) cuts. Rational choices give rational boxes.
+\end{lemma}
+
+\begin{proof}
+Start with \(A,B\) from Lemma~\ref{two}. We add identical summands to both. On \(\mathcal L\) a bar at
+\[
+ (P_i(u),P_j(v)),\qquad
+ |u|\le16W,\quad |v-H|\le16W
+\]
+is realized by a single box. Use \(u\) as lower cut on axis \(i\) and \(-100W\) on other axes, \(v\) as upper cut on \(j\) and \(H+100W\) on the others. By \eqref{rough} the prescribed two times belong to \([-34W,34W]\) and \([H-34W,H+34W]\), whereas the spare cuts are reached before \(-48W\) and after \(H+48W\), respectively. A literal time in a bar coordinate below uses axis \(0\).
+
+In a variable range take the endpoints and the multiples of \(1/8\) inside the range. Add one common bar for each listed occurrence. Duplicate bars may be kept.
+\begin{enumerate}[label=(\alph*)]
+\item For all \(i,j\) take \((P_i(u),P_j(H))\) with \(u\in[-16W,0]\) or \(u\in[W,16W]\).
+\item On each of the two vertical lines of births \(x=\pm5W\) take \((x,P_j(v))\) for all \(j\) and \(v\in[H-16W,H]\). Also take \((x,v)\) for \(v\in[H-5W,H]\).
+\item For every \(j\) take \((u,P_j(H+W))\) for \(u\in[-5W,5W]\).
+\item For each \(e\), put \(v_e=H-3e\). At death \(v_e\) take the bars
+\[
+  (P_{i_e}(u),v_e)\quad(-16W\le u\le l_e),\qquad
+  (P_{j_e}(u),v_e)\quad(r_e\le u\le16W).
+\]
+\end{enumerate}
+All ranges have bounded length for fixed \(h\). Each moving endpoint in (d) involves one input choice, proving the cut count.
+
+Here is a schematic in the birth--death plane for three choices. Open and solid dots indicate the positive and negative terms of \eqref{rectangle}. Horizontal segments stand for finite strings of common bars. The two strings in each lower row end at the prescribed times.
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(340,122)
+\put(35,112){\line(1,0){208}}
+\put(254,109){\small upper row}
+\put(35,87){\line(1,0){53}}\put(190,87){\line(1,0){53}}
+\put(88,87){\circle*{4}}\put(190,87){\circle{4}}
+\put(88,112){\circle{4}}\put(190,112){\circle*{4}}
+\put(254,84){\small lower corners}
+\put(35,14){\line(0,1){73}}\put(243,14){\line(0,1){73}}
+\put(35,63){\line(1,0){70}}\put(128,63){\line(1,0){115}}
+\put(35,42){\line(1,0){98}}\put(154,42){\line(1,0){89}}
+\put(35,21){\line(1,0){128}}\put(186,21){\line(1,0){57}}
+\put(254,60){\small gap \(g_1\)}\put(254,39){\small gap \(g_2\)}\put(254,18){\small gap \(g_3\)}
+\put(115,1){\small birth \(\longrightarrow\)}
+\put(6,34){\vector(0,1){40}}\put(0,80){\small death}
+\end{picture}
+\end{center}
+
+If the line misses one of the boxes, Lemma~\ref{two} still gives equal barcodes. On \(\mathcal L\) cancel equal bars of \(A,B\) using zero-cost edges, leaving \eqref{rectangle}. Two opposite signs can be paired along a string of common bars with cost at most the largest step of the string in the sup norm. Indeed pair the surplus to the first common copy on the opposite side, its mate to the next, and so on to the deficit. A walk can be shortened to a simple path by removing repeated vertices.
+
+The two corners at death \(t'\) can be linked by (c), since \(t'=P_j(H+W)\) for some \(j\), and \(s,s'\in[0,W]\). At death \(t=P_j(H)\), the two births are \(P_i(0)\) and \(P_{i'}(W)\) for some \(i,i'\). By (a) the former connects left to birth \(-5W\), the latter right to \(5W\). Indeed \(P_i(-16W)\le-6W\) and \(P_i(16W)\ge6W\), and consecutive mesh values differ in time by at most \(1/4\). By (b) one can descend to \(H-5W\) and reach any \(v_e\) on each side. The strings in (d) reach the respective vertical lines and have inner endpoints between \(-2W\) and \(4W\). Their union can be traversed with steps at most \(\max(1/4,g_e)\), including when the two ranges overlap. These two corner pairings use different lists of common copies. Choosing the best \(e\) proves the upper bound.
+
+For the lower bound keep \emph{all} copies, including the coincident bars of \(A,B\). On \(\mathcal L_0\), every bar has length greater than three. The row (c) and all original bars with death near \(H+W\) are separated by more than \(3/2\) from every remaining bar. Among the remaining bars label as left those near birth \(0\) in the original pair, those in the first range of (a), those on the negative vertical line in (b), and those in the first range of (d). The others are right. Outside (d) left births are at most \(1/10\), right births at least \(W-1/10\). In (d) left births are at most \(W-3+1/10\), right births at least \(3-1/10\). Opposite labels in different rows of (d) differ in death by at least three. Within one row the birth gap is at least \(g\). Hence for cost below \(g\in[1/2,3/2]\), no deletion, passage to the upper group or change of label is possible. By \eqref{rectangle} the left counts differ by one. This rules out such a matching.
+\end{proof}
+
+\subsection*{An isolated optimum using all the endpoint choices}
+
+\begin{theorem}[Sharp universal lists]\label{tight}
+For \(d\ge2\), the two orders in Theorem~\ref{lists} are necessary in the worst case, with the decision lower bound at any fixed positive threshold. Already on rational grids with \(O_d(\log(2+n))\)-bit cuts, the lower bounds hold for the exact problem and threshold one. Each tested pair can have a bounded number of boxes depending only on \(d\).
+\end{theorem}
+
+\begin{proof}
+Put \(p=d-1\). In the chart \(P_0(z)=z\) the variables \(x=(a_i,b_i)_{i=1}^p\) have dimension \(2p\). First take \(h=2p+1\). A directed edge \(i\to j\) with endpoint times \(l,r\) denotes the gap \(P_j(r)-P_i(l)\). Use the cycle
+\[
+ 0\longrightarrow1\longrightarrow\cdots\longrightarrow p\longrightarrow0 .
+\]
+On the edge leaving \(i\) set \(l=q_i=4+2i,\ r=q_i+1\). For each \(i=1,\ldots,p\) add an edge \(0\to i\) with \(l=q_i,\ r=q_i+1\). All slots, even those initially equal, will be allowed to vary independently. At \(P_i(z)=z\) all gaps equal one.
+
+Let \(G\) be the matrix with rows the linear parts of these affine functions. A dependence of its rows requires at each \(i>0\) balance of the weights and balance of their moments in the respective endpoint coordinates. If the entering cycle edge has weight \(w\), the extra edge weight \(u\), and the leaving edge weight \(v\), the two equations at the initial configuration are
+\[
+ w+u=v,\qquad (q_i-1)w+(q_i+1)u=q_i v.
+\]
+Thus \(u=w,\ v=2w\). Starting with weight one on the first edge determines a strictly positive dependence, unique up to scale. Consequently \(G\) has rank \(2p\), and the square matrix \([G,-\one]\) is invertible.
+
+These facts persist for all sufficiently small independent perturbations of the endpoint slots. The solution of \(g_e(x)=\lambda\) for all \(e\) then belongs to \(\mathcal L_0\) with \(\lambda\in(1/2,3/2)\). A positive weighted average of the gaps is constantly \(\lambda\), so their minimum is at most \(\lambda\), with equality only at that solution. Lemma~\ref{rails} makes this line the unique global maximizer.
+
+For each of the \(2h\) slots choose \(m\) rational options nearby. Generically all \(m^{2h}\) resulting maximizing lines are distinct. To see this, compare two different tuples and vary an option used by only one of them in a differing slot. For that tuple a fixed \(x\) would force a fixed \(\lambda\) by any unchanged edge. But the chosen edge changes at nonzero rate \(\pm a_i\), with \(a_0=1\). Thus equality of the two maximizing vectors imposes a nontrivial polynomial equation after clearing determinants. The degrees are bounded in terms of \(d\) alone. A finite family of \(m^{O_d(1)}\) such exceptional equations can be avoided with \(O_d(\log(2+m))\)-bit rationals. Indeed on a product of sets of \(Q\) values a nonzero polynomial of total degree \(b\) vanishes on a fraction at most \(b/Q\), by induction using the univariate root bound. Use sufficiently large polynomial \(Q\) and evenly spaced rationals in fixed small intervals. The common grid has \(O_d(m)\) cuts. Even the union of the input grade sets in the usual box presentations has size \(O_d(m)\), since only one coordinate per varying box changes. Thus a universal list must contain \(\Omega_d(m^{4d-2})\) distinct lines.
+
+For the threshold one take \(h=4p\). For each \(i>0\) impose two target equalities \(P_i(z)=y\), one with \(z,y\) close to \(6\), one with \(z,y\) close to \(10\). For each equality use the two gaps
+\[
+ P_i(z)-P_0(y-1-\delta),\qquad
+ P_0(y+1+\delta)-P_i(z).
+\]
+Choose \(m\) independent options for each \(z,y\). By the same polynomial avoidance argument the \(m^{4p}\) solutions of all target equalities are distinct and belong to \(\mathcal L_0\). At a solution the minimum gap is \(1+\delta\). A line of score greater than one must satisfy \(|P_i(z)-y|<\delta\) for every target. The two target coordinates per axis stay a fixed distance apart. Thus the solution of these inequalities is within \(O_d(\delta)\) of the corresponding center. Choose \(\delta>0\) so small that these neighborhoods are disjoint and \(\delta<1/2\). An inverse polynomial suffices since the centers are distinct rationals of logarithmic bit size. Each tuple now needs a different witness for a strict violation. The number of cuts is again \(O_d(m)\). Scaling coordinates handles any other positive threshold. Redundant cuts can be inserted to reach a prescribed larger grid size.
+\end{proof}
+
+\section{What full barcode queries can recover}\label{oracle}
+
+A query specifies a positive line and receives the two complete barcodes in the same normalized time. The observer has no other access to either module. In the next proofs \(d\ge2\), and worst-case query bounds count calls, with unrestricted local computation. This is distinct from preprocessing a given module to answer slice queries quickly \cite{LW}.
+
+\begin{lemma}[Hiding one alternative]\label{hide}
+Suppose there are \(J\) ordered pairs \(U_i,V_i\) as in Lemma~\ref{two}, and a positive line meets both members of at most one pair. Write \(A_i,B_i\) for the associated sums and let
+\[
+ X=\bigoplus_i A_i,\qquad
+ Y_i=B_i\oplus\bigoplus_{j\ne i} A_j.
+\]
+Queries on \((X,Y_i)\) return exactly the same answer as on \((X,X)\) until the queried line meets both \(U_i,V_i\). If the required correct outputs on the null pair and on each alternative are disjoint, even randomized adaptive algorithms with success at least \(2/3\) on each input require at least \(J/3\) expected queries on the null pair.
+\end{lemma}
+\begin{proof}
+The first assertion follows from equality of the complete restrictions outside the specified lines. Couple a null run and an alternative run by their random bits. With probability at least \(1/3\) both outputs are correct, so some query in the null run must have met the designated pair. Sum these probabilities over the alternatives. A null query can witness at most one of them.
+\end{proof}
+
+\begin{theorem}[Known cuts]\label{known}
+The worst-case full barcode query complexity of exact evaluation on a prescribed grid is \(\Theta_d(n^{2d})\). The same holds for deciding zero or comparing with a prescribed finite positive threshold. At threshold zero even a universal list of scores suffices at this order.
+\end{theorem}
+\begin{proof}
+There are at most \(\prod_i(1+|C_i|)^2\) ordered pairs of cells. For every comparable pair choose one point strictly below the other in all coordinates, using two interior points in coordinates where the cells agree. Their positive line recovers the rank between the cells by counting the bars covering both times. This includes the dimensions. These ranks reconstruct every needed slice barcode by differencing, after which Theorem~\ref{lists} applies. In particular, equal barcodes on the chosen lines are equivalent to equal ranks, and hence to zero distance.
+
+For the lower bound take \(m\) possible lower coordinates on each axis in \((0,1/4)\), and \(m\) possible upper coordinates in \((1/2,3/4)\). Let \(u,v\) range independently over the two Cartesian products. Choose the coordinate lists so the \(m^{2d}\) lines through \((u,v)\) are distinct. Indeed, for two different pairs there is an endpoint \(z\) in the second differing from the corresponding endpoint of the first, say in coordinate \(i\). In coordinates \(i,j\) with \(j\ne i\), collinearity forces
+\[
+ (z_i-u_i)(v_j-u_j)-(z_j-u_j)(v_i-u_i)=0 .
+\]
+The variable \(z_i\) is independent of the two first-pair choices in its coordinate and has nonzero coefficient. As in Theorem~\ref{tight}, the exceptional polynomials can be avoided on a grid of common denominator \(m^{O_d(1)}\).
+
+Use \(U=u+[0,w)^d,\ V=v+[0,w)^d\) for each pair. For sufficiently small \(w>0\), no line meets two such pairs. To see this, any such line would give three collinear points differing from the preceding \(u,v,z\) by at most \(w\) per coordinate. Each nonzero determinant has size at least the inverse square of the common denominator and changes by \(O(w)\). Hence \(w\) can be inverse polynomial in \(m\). The grid uses \(O_d(m)\) cuts. Each line through \(u,v\) gives a rank difference on its own alternative even in the presence of all shared summands, so the two finite barcodes differ and their distance is positive. Lemma~\ref{hide} gives the lower bound. Scaling the whole finite family by a common large factor makes all the positive scores exceed any prescribed threshold.
+\end{proof}
+
+\begin{theorem}[Unknown bounded cuts]\label{epsilon}
+For any number of unknown cuts in \([0,1]\), the worst-case number of queries for absolute error at most \(\varepsilon\) in the matching distance is \(\Theta_d(\varepsilon^{-(2d-2)})\) as \(\varepsilon\downarrow0\). The upper bound uses only a maximum of scores. The lower bound holds in the full model of Lemma~\ref{hide}. With full barcodes the upper bound extends to arbitrary tails under Definition~\ref{definition} with \(C=1\), and reports infinite distance exactly.
+\end{theorem}
+
+\begin{proof}
+Use the chart boxes \eqref{domain} with \(C=1\), choosing positive \(\alpha_i\) and a mesh of width at most \(\varepsilon/4\) in every free coordinate. Equation~\eqref{lip} proves the upper bound for finite values. For the enlarged class in Definition~\ref{definition}, one must first test corner ranks if arbitrary tails are allowed. This costs \(O_d(1)\) additional queries. For each comparable pair choose strictly ordered points in the corresponding constant outer regions, using values below \(-1\) or above \(1\) as appropriate. Their ranks are read from a single line. Under zero lower tails the infinite case is detected on every line.
+
+For the lower bound let \(w=6\varepsilon\) with \(w<1/32\). On axis \(0\) take the windows \([0,w)\), \([1/2,1/2+w)\). On each other axis take \([u_i,u_i+w)\), \([v_i,v_i+w)\), where \(u_i\) and \(v_i\) range independently over meshes of spacing \(6w\) in \([0,1/8]\) and \([3/4,7/8]\) respectively. There are \(\Omega_d(w^{-2(d-1)})\) choices of the resulting pair \(U,V\). Any line meeting such a pair has slopes in the other coordinates relative to axis \(0\) below three. Its positions at coordinates \(0,1/2\) on axis \(0\) determine each \(u_i,v_i\) to within the intervals \([u_i-3w,u_i+w]\), \([v_i-3w,v_i+w]\) for the respective positions. These intervals are disjoint between choices. Thus a line witnesses at most one pair.
+
+For a fixed alternative query the line through the two lower corners, with normalized times \(0,1/2\). Its coefficients satisfy \(\alpha_0=1\) and \(\alpha_i=(1/2)/(v_i-u_i)>1/2\). By \eqref{rectangle}, the multiplicity of the bar \((0,1/2)\) differs by one. Every cut time in the entire family either equals the corresponding endpoint under consideration or is at least \(w/2\) away from it. Indeed each relevant cut on its own axis is identical to, or at least \(w\) away from, the chosen lower corner coordinate. Thus no other bar can compensate at cost below \(w/2\), and deleting the bar costs \(1/4\). This proves \(D\ge w/2>2\varepsilon\) even with all the shared bars. Lemma~\ref{hide} applies.
+\end{proof}
+
+\begin{remark}
+With arbitrary tails and unknown bounded cuts, a pure maximum of finitely many scores cannot always detect infinity. Example~\ref{examples} gives a pair with finite value on every single line. The extra corner queries in the last theorem use the barcodes themselves. For finite distance alone the mesh argument works with arbitrary tails.
+\end{remark}
+
+\begin{theorem}[Adaptive scalar scores]\label{scalar}
+For an observer given the grid who can query only scores, the following worst-case bounds hold.
+\begin{enumerate}[label=(\roman*)]
+\item Adaptive threshold decision at a fixed positive threshold costs \(\Theta_d(n^{4d-4})\) queries.
+\item The expected number of queries for zero-error exact evaluation has the same order. The same bound holds with a worst-case query cap and success probability at least \(2/3\).
+\item Deterministic exact evaluation takes \(O_d(n^{4d-4}\log(2n))\) queries. The logarithm can be removed in every \(d\ge4\), or in every \(d\ge2\) under a promise of \(O_d(n)\) presentation size over a given fixed finite field.
+\end{enumerate}
+These are query bounds, allowing unbounded computation between observations.
+\end{theorem}
+\begin{proof}
+For the lower bounds use the threshold-one construction of Theorem~\ref{tight}. Add one immortal bar to each side by a free generator. Its scaled spatial grade is \(-100W\) on all axes except axis \(0\), where it is zero on the first side and one on the second. Their score alone is at most one on every line by \eqref{times}, and equals one on \(\mathcal L\) by \eqref{rough}. They have to match each other, since the remaining bars are finite. Thus each score function agrees with the function of this fixed pair of generators alone except on its own strict violation set. Those sets are disjoint. The coupling argument of Lemma~\ref{hide} gives the lower bounds. Rescale for other positive thresholds. The decision upper bound is Theorem~\ref{lists}. For deterministic exact evaluation, all possible finite values are heights of lifted vertices or zero. This gives a polynomial-size list depending only on the grid. Check infinity on one line and then use binary search.
+
+For the sharper bounds let \(P\) be the universal exact list from Theorem~\ref{lists}, with size \(s=O_d(n^{4d-2})\). Draw \(r=n^2\) independent uniform members and let \(b\) be their largest score. Infinity ends the algorithm. Otherwise classify \emph{every} member of \(P\) according to whether its score exceeds \(b\), using only \(O_d(n^{4d-4})\) additional queries. Indeed partition \(P\) by charts and the signs of \eqref{hyperplanes} at threshold \(b\), and query one member of each nonempty class. We may use the unbounded charts fixing just \(\alpha_i=1,\ \beta_i=0\) for some \(i\) by translation. This permits lines obtained by replacing jumps. Lemma~\ref{walls} applies also on the relatively open faces, whose total number has the same order as the open-cell bound by the affine hull argument of Remark~\ref{arbitrary}.
+
+Now evaluate every member of score greater than \(b\). If their number is \(Z\), ordering \(P\) by decreasing true score gives
+\[
+ \Pr[Z\ge j]\le (1-j/s)^r,\qquad \E Z\le s/(r+1).
+\]
+Indeed, the sample must miss the first \(j\) positions. Summing the decreasing tail bound and comparing to its integral proves the expectation bound. This gives the zero-error algorithm, and a cap of three times the expectation bound for this last stage gives the stated success guarantee.
+
+For determinization, suppose a finite, enumerable family of at most \(A\) score tables on \(P\) includes every possible one. A fixed sample of
+\[
+ r=\left\lceil\frac{s}{n^{4d-4}}\log(2A)\right\rceil
+\]
+works with \(Z\le n^{4d-4}\) for all of them by the same tail bound and a union bound. It can be found by exhaustive search. If \(s\le n^{4d-4}\), simply use the whole list. Over a fixed finite field, presentations with \(O_d(n)\) generators and relations at allowed grid grades have \(\log(2A)=O_d(n^2)\) by counting matrix entries and grade labels. Here the promise on presentation size uses grades in the given grid.
+
+For a bound independent of rank or presentation size, regard all the \(O_d(n^{2d})\) ranks on comparable grid cells of both modules as variables. At each line in \(P\) every bar multiplicity is a linear form in these variables. There are \(O(n^2)\) possible bar types per side. For any candidate cost from that line, use the bipartite graph of Section~\ref{fast}, grouping identical bars and dummies by type. By Hall's theorem it suffices to check the inequality in total multiplicities for every subset of left types and its neighborhood. Indeed all copies of a given type have identical neighbors, so including all copies only strengthens a test. This gives at most \(2^{O(n^2)}\) linear tests, even after taking all lines and their polynomially many costs, including zero. Include nonnegativity of the multiplicities. A joint sign face determines the whole score table. In dimension \(u=O_d(n^{2d})\), the number of faces of \(h\) hyperplanes is at most \((2+h)^{O(u)}\), by the same independent-equations and chamber count as before. Thus \(\log(2A)=O_d(n^{2d+2})\). Enumerate feasible sign vectors by linear inequalities, allowing extra tables from unrealizable ranks, assigning infinity if all finite tests fail. The sample size bound becomes \(O_d(n^{2d+4})\), at most \(O_d(n^{4d-4})\) when \(d\ge4\).
+\end{proof}
+
+\subsection*{When a whole direction of observations may be unreliable}
+
+Here a small region in parameter space can invalidate an entire acquisition direction, including translations of the line that do not meet that region. This is an additional observation model. The following theorem uses a maximal inequality only for this model.
+
+Let \(0<\delta,\tau\le1\). Fix a finite union \(E\) of cells of a spatial cubical grid of side \(\delta\) before the sampling bits are drawn. A unit direction \(\omega\) is bad if some unit segment parallel to it spends length at least \(\tau\) in \(E\). The scores reported for \emph{all} lines in a bad direction can be arbitrary. In every other direction they are correct. The sampler knows \(\delta\) and the target accuracy, and need not know \(E\).
+
+For a unit segment centered at \(x\) parallel to \(\omega\), let \(T_\delta(x,\omega)\) be its open Euclidean \(\delta\)-neighborhood. Write \(K_\delta f(\omega)\) for the supremum over centers of the averages of \(|f|\) on these tubes. Use spherical surface measure \(\sigma\). We separate the analytic input
+\begin{equation}\label{maximal}
+ \|K_\delta f\|_{L^d(S^{d-1})}
+ \le A_d\, L(\delta)\,\|f\|_{L^d(\R^d)}
+\end{equation}
+from the sampling argument.
+
+\begin{theorem}[Corrupted directions]\label{corrupt}
+Assume \eqref{maximal} and the unknown-cut setting of Theorem~\ref{epsilon} with zero lower tails. For \(0<\varepsilon\le1\), there is a randomized sampler using \(O_d(\varepsilon^{-(2d-2)})\) rational lines. With probability at least \(2/3\) its answer has absolute error at most \(\varepsilon\), reporting infinity exactly, provided
+\begin{equation}\label{budget}
+ |E|\le c_d\,\tau^d\varepsilon^{2d-3} L(\delta)^{-d}.
+\end{equation}
+Here \(c_d>0\) may depend also on the constant in \eqref{maximal}. For \(L(\delta)=[\log(2/\delta)]^{2(d-1)/d}\), the resulting budget has logarithm to power \(-2(d-1)\). The alternative \(L(\delta)=\delta^{-\eta}\) for each fixed \(\eta>0\) gives a factor \(\delta^{d\eta}\) with a constant allowed to depend on \(\eta\).
+\end{theorem}
+\begin{proof}
+Enlarge each bad cube concentrically by a factor five, using closed cubes, to form \(E^*\). If \(\omega\) is bad and \(\|\omega'-\omega\|_2\le\delta\), the two segments with the same center differ at corresponding parameters by at most \(\delta/2\). At each parameter of the original bad part, the entire open transverse disk of radius \(\delta\) for the second segment lies in \(E^*\). Integrating these disjoint cross-sections yields \(K_\delta\mathbf1_{E^*}(\omega')\ge c'_d\tau\), since the full tube volume is at most a dimension constant times \(\delta^{d-1}\). Thus all directions within \(\delta\) of any bad one belong to a measurable set \(G\) with
+\begin{equation}\label{measure}
+ \sigma(G)\le C_d L(\delta)^d |E|/\tau^d
+\end{equation}
+by \eqref{maximal}, Chebyshev's inequality and \(|E^*|\le5^d|E|\).
+
+Set \(r=1/\lceil4/\varepsilon\rceil\). In each chart \(\alpha_j=1\) divide every other reciprocal coordinate in \([0,1]\) into intervals of length \(r\). In each product cell retain the middle half of every interval. These rectangles \(B\) have volume \((r/2)^{d-1}\) in the free coordinates. Each maps to the sphere by
+\[
+ u_i=\alpha_i^{-1},\qquad \omega(\alpha)=u/\|u\|_2.
+\]
+Their spherical images are disjoint across cells and charts, since the maximizing index \(j\) is unique. The spherical Jacobian is
+\[
+ J(\alpha)=\frac{\prod_{i\ne j}\alpha_i^{-2}}{\|u\|_2^d}
+ \ \ge\ d^{-d/2}(\min_i\alpha_i)^{d-2}
+ \ \ge\ d^{-d/2}(r/4)^{d-2}.
+\]
+Indeed central projection from the plane \(u_j=1\) has Jacobian \(\|u\|_2^{-d}\), as follows by taking the determinant with the unit normal to the sphere and the \(d-1\) derivative columns. Coordinate inversion supplies the product.
+
+Subdivide each \(B\) into congruent dyadic subrectangles of side at most \(\delta r^2/(32d)\), and choose uniformly one subrectangle's rational midpoint. This uses \(O_d(\log(2/(\varepsilon\delta)))\) random bits per direction by taking the first sufficient refinement. Over \(B\) the normalization map above has Lipschitz constant at most \(32\sqrt d/r^2\) from the sup norm to Euclidean distance. This follows by differentiating inversion on \([r/4,1]\) and normalizing vectors of norm at least one. If a midpoint is bad, the whole subrectangle maps into \(G\). Consequently its rectangle's probability of producing a bad direction is at most
+\[
+ C_d r^{-(2d-3)}\,\sigma\big(G\cap\omega(B)\big).
+\]
+Sum over the disjoint images and use \eqref{measure}. Under \eqref{budget} the probability that \emph{any} chosen direction is bad is at most \(1/3\) for a suitable \(c_d\). For each chosen direction use every offset from the mesh of Theorem~\ref{epsilon}, of width \(r\). On the good event \eqref{lip} bounds the error of the largest score by \(4r\le\varepsilon\). Reusing each direction for all offsets gives the asserted query count.
+\end{proof}
+
+\begin{remark}[Input and limitations]\label{analytic}
+The printed Corollary 9.1 of \cite[p.~27, \S\S9.2--9.3]{Wave} gives \eqref{maximal} with logarithmic power \(4/p_c\) for \(p_c=2d/(d-1)\). The pinned Lean comparator solution \cite{WaveLean} states the bound with loss \(\delta^{-\eta}\) for every fixed \(\eta>0\), with the same open tubes. We invoke those two statements separately. We have not replayed the formal development, and make no claim of formal verification of the logarithmic loss or of the sampling theorem. In dimension three the earlier power-loss estimate \cite[Theorem 1.1]{Kakeya} for flat cylinders also suffices, by the same disk argument. The exponent \(2d-3\) describes the smallest angular volume of these reciprocal bins up to constants. Indeed one free coordinate of order \(r\) and all other coordinates bounded away from zero give \(J\asymp_d r^{d-2}\). Optimality of the full corruption budget is a separate question.
+\end{remark}
+
+\begin{proposition}[Deterministic obstruction]\label{adversary}
+Suppose \(\tau=1\), \(\varepsilon<1/2\), and the allowed volume is \(V>0\). Any deterministic score algorithm valid for every such corruption must make at least \(c_d V\delta^{1-d}\) queries in the worst case.
+\end{proposition}
+\begin{proof}
+Follow the transcript of all zero replies. For each of its directions one can cover a closed unit segment by at most \(C_d/\delta\) grid cubes, by splitting it into pieces of length at most \(\delta\) and taking all cells meeting each piece. The union has volume at most \(C_d\delta^{d-1}\) per direction. If the query count is too small, fix this union as the bad set in advance. It allows the same transcript on the zero pair and on the two free generators at grades \(0\) and \(\one\), whose distance is one. The two allowed answers are disjoint. Determinism ensures the stipulated transcript is followed on both inputs.
+\end{proof}
+
+\section{Deterministic exact algorithms}\label{fast}
+
+We distinguish \(n\), the total cut count, from \(N\ge2\), the total number of generators and relations in two given finite presentations, including repeated grades. Matrices are given explicitly with grade labels. Each nonzero coefficient respects the partial order. Alternatively use two explicitly given finite one-critical filtered simplicial complexes, with \(N\) the total number of simplices, for homology in a specified degree. A simplex has one entrance grade and every face enters weakly earlier. In either model \(n\le dN\). We charge one operation for a field operation or zero test, a real arithmetic operation or comparison on grades and their derived quantities, or a word operation on indices. Bit guarantees below assume a fixed finite field and rational grades. The direct finite-grid algorithm of Section~\ref{arrangements} also applies to arbitrary explicit grid diagrams, with polynomial work per line to recover their ranks.
+
+\begin{theorem}[Time bound]\label{time}
+For fixed \(d\ge2\) in either input model, deciding \(D\le\lambda\) for a given threshold takes \(O_d(N^{4d-3}\log(2N))\) operations. Exact evaluation takes \(O_d(N^{4d-3}\log^2(2N))\) deterministic operations. Both bounds allow \(O_d(N^2)\) auxiliary words. A maximizing line can be returned. The algorithms run in polynomial bit time under the stated bit conventions.
+\end{theorem}
+
+For comparison, \cite[\S\S4--5]{BK} gives planar decision in \(O(N^5\log N)\) and randomized exact evaluation in expected \(O(N^5\log^3 N)\) with quadratic space. The deterministic optimization below adds a single logarithm to the decision cost in every fixed dimension. We give the details of the traversal because coincidences of many grades and of many walls are allowed.
+
+\subsection*{Traversing enough cells by straight lines in parameter space}
+
+\begin{lemma}\label{probes}
+Let \(m\) affine walls in \(\R^k\) include the walls of a bounded full-dimensional box. One can sample all full-dimensional open cells inside the box by \(O_k(m^{k-1})\) straight probes, with \(O_k(m)\) samples per probe and \(O_k(m\log(2m))\) operations to produce the samples of a single probe in order. The probes may use one positive infinitesimal.
+\end{lemma}
+\begin{proof}
+Write the walls as \(A_i x=b_i\). For every \(k-1\) independent normals and every choice of signs, intersect the shifted equations \(A_i x=b_i\pm\tau\) for that subset, with \(\tau>0\) infinitesimal. This gives a line. Skip a line lying wholly in an original wall. Otherwise intersect it with the original walls, sort the distinct crossing parameters and sample midpoints of bounded consecutive intervals inside the box. All needed parameters are affine in \(\tau\), so lexicographic comparisons suffice. Domain walls can be used to clip to the interior of the box.
+
+For coverage take a vertex \(x_0\) of the closure of a chosen open cell. Orient its active inequalities inward. The system \(A_i z\ge1\) for these oriented normals is feasible by rescaling a vector into the cell. It has a vertex since the normals span \(\R^k\). At that vertex \(z\), choose \(k\) independent tight rows. The point \(x_0+\tau z\) is strictly in the cell and on a probe obtained by retaining any \(k-1\) of the chosen rows with appropriate signs. Such a probe could not have been skipped. This also proves the claim for nonsimple vertices. A concrete positive \(\tau\) can be chosen small enough to respect any finite set of these comparisons. On rational data its bit length is polynomial, by fixed-dimensional determinants.
+\end{proof}
+
+\subsection*{Barcodes and matchings on a probe}
+
+A label of grade \(c\) enters at \(f_c=\max_i T_i(c_i)\). Along a probe this is the maximum of \(d\) affine functions of the probe parameter. For each pair of labels the comparisons of \(f_c-f_{c'}\) with \(0,\pm\lambda,\pm2\lambda\) change \(O_d(1)\) times. This follows by partitioning at the breakpoints of both envelopes and comparing affine functions on each piece, including identical pieces. Use a fixed index order to break ties within each label type. Over a whole probe the total number of pairwise order reversals and threshold status changes is \(O_d(N^2)\). This count charges multiplicities directly.
+
+We recall why barcode pairings can be updated in linear time per adjacent transposition, as in \cite{Vine,BK}. For an ordered presentation matrix \(A\), use \(A=RU\) with \(U\) upper triangular invertible and \(R\) having distinct last nonzero rows in its nonzero columns. Such a reduction takes \(O(N^3)\) operations. A pivot pairs its row generator to its column relation. Other rows have infinite death. Indeed the relations present at time \(t\) span the corresponding prefix of reduced columns. Their intersection with the generators present at \(s\le t\) has dimension the number of those pivots in the row prefix for \(s\), by distinctness. Subtracting this from the prefix dimension gives the slice rank, including at ties. Discard pairs of zero length.
+
+For homology in degree \(b\), reduce both boundary matrices \(\partial_b,\partial_{b+1}\) with separate row and column orders. The births are zero columns of the reduced \(\partial_b\). Pivots of the reduced \(\partial_{b+1}\) kill the corresponding births, since a nonzero cycle with last index \(j\) expresses boundary column \(j\) of \(\partial_b\) in terms of earlier columns. For \(s\le t\) the image rank is the dimension of cycles on the prefix for \(s\), minus the dimension of boundaries at \(t\) supported on this prefix. The preceding pivot argument thus proves the rule also in this model.
+
+For a row swap, swap the rows of \(R\). Only columns with pivot at one of these rows can change pivot. At most two collide. Clearing the later one restores reduction since the two original columns restricted to those two pivot coordinates were independent. Update \(U\) by the inverse elementary operation. For a column swap with permutation \(P\) exchanging \(j,j+1\), take \(V=I+cE_{j,j+1}\) so that \((V^{-1}U)_{j,j+1}=0\). Then
+\[
+ AP=(RVP)(P V^{-1}U P)
+\]
+has upper triangular second factor. Only the two swapped columns can collide in pivot. If they do, clearing the later column restores the other old pivot or a zero column, since it cancels the multiple of the original column \(j\). Each update costs \(O(N)\) and changes only a bounded number of barcode pairs. If a simplex order changes in two boundary matrices, apply both updates. Between successive samples sort the old orders into the new by adjacent inversions, at \(O(N)\) overhead plus the swaps per order. All intermediate reductions are just matrix operations. The barcode rules need only be applied at the actual samples.
+
+For clarity, consider the bipartite graph with real bars of the first barcode on the left and real bars of the second on the right. Add a dummy on the opposite side for each real bar. Join compatible real pairs, join every deletable real bar to all opposite dummies, and join all opposite dummies to each other. A perfect matching is equivalent to a bottleneck matching at threshold \(\lambda\), by filling the remaining dummy pairs arbitrarily.
+
+One augmentation, or proof that none is possible, costs \(O(N\log(2N))\) operations. Search alternately from unmatched left vertices. Keep unseen right finite bars indexed by their birth and death coordinates. A real finite left bar requests a closed square of radius \(\lambda\) around its own coordinates. We explain how to find and delete neighbors in logarithmic time.
+
+For each coordinate sort the values on \emph{both} sides and form consecutive groups greedily. A group starting at \(u\) includes all remaining values through \(u+\lambda\). Two compatible coordinates must be in the same or adjacent groups. In the same group the coordinate test is automatic. In an adjacent group only one of its two inequalities needs checking. Thus each request examines at most nine products of groups. Store only nonempty products of right points in an ordered dictionary. Within a product, use a balanced tree ordered by birth, with subtree minima and maxima of death. The allowed births are a prefix, a suffix or the whole tree. Decompose them into \(O(\log(2N))\) subtrees and use the appropriate extremum to find an admissible death, descending in at most one subtree to obtain a witness. Deletion updates the extrema along one path. This works also at \(\lambda=0\), with indices to distinguish copies.
+
+Use sorted birth order for infinite bars and lists for dummies and deletable bars, synchronized with removals. A matched left vertex was reached from its own matched neighbor, which has already been removed. Each right vertex is discovered once per search, and each left vertex requires at most one unsuccessful neighbor request after reporting all desired neighbors. The cost allows rebuilding the structures on every search. This implements the augmenting-path criterion without storing a dense edge table.
+
+At the first sample start with an empty matching. After a successful test retain the perfect matching. At the next sample remove disappeared vertices and incident matches, check the remaining matched edges for feasibility, and introduce newly present bars and their dummies. Index persistent bars by their endpoint labels, including the single birth label for an infinite bar. Across an entire probe, changes of pairings cost \(O_d(N^2)\) affected vertices by the transposition count. A pair can also become or cease to be a zero-length bar, charged to the equality comparison of its two labels. For unchanged pairs, a lost matched edge must change an endpoint or deletion comparison. At a sample each label supplies at most one bar endpoint in the relevant barcode, so each changed comparison is charged only constantly many times at that step. A change of deletability costs at most one lost match even though many dummy edges change. Added or lost vertices and lost matches therefore require \(O_d(N^2)\) augmentations in total, including initialization. If any search fails the decision algorithm stops with a strict violation.
+
+There are \(m=O_d(N^2)\) walls. Computing grades, scanning an existing matching and setting the next orders costs at most \(O_d(N\log(2N))\) per sample apart from the updates. One probe therefore costs \(O_d(N^3\log(2N))\), including matrix initialization, and uses \(O_d(N^2)\) words. Lemmas~\ref{walls} and \ref{probes} give the claimed decision bound because \(2(k-1)+3=4d-3\).
+
+\subsection*{Deterministic search of lifted vertex heights}
+
+Our implementation uses Megiddo's parametric search and the weighting idea of Cole \cite{Megiddo,Cole}. We spell out the batching and storage, since enumerating all the candidates would increase the polynomial exponent. Detect infinity from the terminal dimensions and zero by decision. Maintain \(a<D\le b\), initially \(a=0,b=2C\). Theorem~\ref{lists} gives a lifted vertex at height \(D\) in one of the charts.
+
+In each chart intersect every independent \(k-1\) lifted walls, giving \(O_d(m^{k-1})\) affine two-planes. If \(\lambda\) is constant on a plane, keep its value as a scalar candidate. On each remaining plane choose affine coordinates \((\lambda,z)\). Intersect the other walls with this plane. Ignore empty or whole-plane intersections, keep vertical lines \(\lambda=\lambda_0\) as scalar candidates, and write the rest as \(z=u\lambda+v\). Every lifted vertex height is now a scalar candidate or a crossing abscissa of two nonparallel functions in one of these lists. Indeed choose \(k+1\) independent walls at the vertex and retain \(k-1\) of them first.
+
+Our objective is to narrow \((a,b)\) until no candidate remains in this \emph{open} interval. We may then return \(b\), since \(a<D\le b\). Each test at an interior candidate \(r\) replaces \(b\) by \(r\) if \(D\le r\), and otherwise replaces \(a\) by \(r\). A comparison of affine functions with no interior root is fixed throughout the current open interval, so it can be settled at the midpoint. Break permanent ties by indices.
+
+\paragraph{First batch.}
+Partition each list into groups of size at most \(\lceil\sqrt m\rceil\), using consecutive full groups except possibly the last. Collect the scalar candidates and all crossing abscissas \emph{within} groups. The total count over all planes is \(O_d(m^{k+1/2})\). By repeatedly testing a constant-fraction pivot of the remaining interior candidates we remove them from the open interval in \(O_d(\log(2m))\) decision calls. Each group now has a fixed sorted order there.
+
+\paragraph{Second batch.}
+For each function use binary search to determine its insertion position in each other group of its plane. There are \(O_d(m^{k+1/2})\) separate searches, each of depth \(O(\log(2m))\). Given a current interval, replay each search from the start until it terminates or reaches a comparison with a root in \((a,b)\). In the latter case call this comparison active and give its root weight \(2^{-j}\), where \(j\) is the depth of the comparison. If no active comparisons remain, every function has a fixed position relative to all groups, so no two nonparallel functions in a list cross in \((a,b)\). The answer is then \(b\).
+
+Otherwise choose an active root with at least a fixed fraction of the total weight weakly on each side. Test at it. Every previously settled comparison remains settled. In each search whose active root leaves the open interval, its replacement weighs at most half as much, or there is no replacement. Every other active comparison retains its weight. The total active weight therefore decreases by a constant factor. It starts polynomially bounded, and any nonzero weight is at least inverse polynomial in \(m\). This takes \(O_d(\log(2m))\) further decisions.
+
+\paragraph{Pivot selection in small space.}
+For an unweighted stream of \(s\le L\) numbers, with \(L\) a known polynomial upper bound, use buffers of even size \(B_0=16\lceil\log_2(2L)\rceil\). Items start at level zero. When a buffer at level \(j\) fills, sort it, clear it and send every second item to level \(j+1\), doubling its weight from \(2^j\). For any initial segment of the real line a compaction changes the represented count by at most \(2^j\). There are at most \(s/(B_0 2^j)\) compactions on level \(j\). Summing over levels gives error at most \(s/8\). The weighted median of the final buffers thus has at least \(3s/8\) original items weakly on each side.
+
+Use this procedure directly for the first batch. For the second, maintain an unweighted stream separately for each search depth. Take the weighted median of their pivots with each nonempty depth given its total active weight. This leaves at least \(3/16\) of the overall weight weakly on each side. Weights can be scaled to polynomial-size integers. The buffers use \(O_d(\log^3(2m))\) words, and all compactions take \(O(s\log(2B_0))\) time for \(s\) streamed roots, plus polynomial logarithmic time for the final medians.
+
+Each pass generates the lists one plane at a time, sorting groups at the current midpoint when replaying searches. It uses \(O_d(m)\) space and \(O_d(m^{k+1/2}\log(2m))\) operations. The number of passes and decisions is logarithmic. Since \(m=O_d(N^2)\) and \(2k+1=4d-3\), their combined time is \(O_d(N^{4d-3}\log^2(2N))\).
+
+To obtain a line, run decision once more at \(D-\xi\) with \(\xi>0\) infinitesimal and \(0<\tau\ll\xi\) in Lemma~\ref{probes}. The normals in decision space are independent of the threshold, so all sample coordinates are affine in these infinitesimals. The returned violating sample has a limit in the closed chart. By continuity this limit has score \(D\). Replace jumps by the common lower-side rule. Zero and infinite values require no search. For rational grades all geometric calculations use fixed-dimensional systems, affine comparisons, or midpoints of candidate heights. These have polynomial bit size, including the coefficients used for the two infinitesimals. Field entries stay in the fixed finite field. This completes the proof of Theorem~\ref{time}.
+
+\subsection*{A different algorithm using linear space}
+
+Bjerkevik and Kerber \cite[Theorem 28 and \S7]{BK} isolate the question of computing barcodes in linear space and polynomial time. For completeness we establish a suitable variant by rank computation. The underlying algebra is the weighted characteristic polynomial method of Mulmuley \cite{Mulmuley} and the division-free recurrence of Berkowitz \cite{Berkowitz}. We include the details about storage and the field.
+
+\begin{lemma}[Rank in linear workspace]\label{rank}
+For a read-only matrix \(A\) with at most \(N\) rows and \(N\) columns over a fixed finite field, its rank is computable deterministically in polynomial time and \(O(N)\) auxiliary words of \(O(\log(2N))\) bits.
+\end{lemma}
+\begin{proof}
+Write \(D_j(t)=\operatorname{diag}(t,t^2,\ldots,t^j)\). For an \(r\times s\) matrix use
+\[
+ B(t)=A D_s(t)A^{\mathsf T}D_r(t),\qquad
+ [z^j]\det(I+zB(t))
+ =\sum_{|I|=|J|=j}
+ t^{\sum I+\sum J}\det(A_{I,J})^2.
+\]
+This is expansion by principal minors followed by Cauchy--Binet. All coefficients with \(j>\rk A\) vanish. At \(j=\rk A\) the coefficient is nonzero as a polynomial in \(t\), even in characteristic two. The nonsingular maximal minors are exactly pairs of row and column bases, as seen by a rank factorization. In each set of bases the one chosen greedily in index order has its \(i\)-th index at most the \(i\)-th index of any other basis. It uniquely minimizes the sum. The lowest power of \(t\) therefore occurs just once. The degree is at most \(2N^2\).
+
+Evaluate at more than \(2N^2\) distinct elements of a finite extension of polynomial size, and take the largest surviving index. Such an extension can be constructed in polynomial time by trying monic polynomials of the required logarithmic degree and testing trial divisors through half that degree. Irreducible polynomials exist in every positive degree over a finite field. Each element takes \(O(\log(2N))\) bits.
+
+For one evaluation multiply a vector by \(B(t)\) using the two diagonal scalings and scans of \(A,A^{\mathsf T}\). Trailing submatrices act by zero padding and restriction. To compute the characteristic polynomial of a block
+\(\left(\begin{smallmatrix}u&R\\ S&Q\end{smallmatrix}\right)\)
+of size \(j\) from that of its trailing block \(Q\), use
+\[
+ \det(xI-Q)
+ \left(x-u-\sum_{i\ge0} RQ^i S\, x^{-i-1}\right)
+\]
+and keep only nonnegative powers. This follows from the Schur complement at formal infinity. Only \(i\le j-2\) are needed. Starting at the empty trailing block and working upwards, retain the previous polynomial, the next polynomial, and one current vector with temporary work vectors. All operations are polynomial in number and use linear storage. The coefficients of \(\det(I+zB)\) are read from the characteristic polynomial by reversal and signs.
+\end{proof}
+
+\begin{theorem}[Space bound]\label{space}
+For fixed \(d\) over a fixed finite field, the two read-only input models of Theorem~\ref{time} admit deterministic polynomial-time exact evaluation and a maximizing line with \(O_d(N)\) auxiliary words. With at most \(b\) bits per rational grade coordinate the bound is \(O_d(N(b+\log(2N)))\) bits.
+\end{theorem}
+\begin{proof}
+Stream the lifted vertices of Theorem~\ref{lists} with \(k+1\) counters. Dependence of wall normals and membership in the box use constant-size systems. Keep just the best value and line. On each line store the grade orders and recover the barcode by recomputing each required rank difference. For a presentation the rank at \(s\le t\) is
+\[
+ \#\{\text{generators by }s\}
+ -\rk A_{\le t}+\rk (A_{\le t})_{>s},
+\]
+where the column prefix is for relations at \(t\) and the last restriction is to generator rows later than \(s\). The two ranks give the dimension of the intersection of the relation space with the earlier generator space by projection. For homology replace the first count by the dimension of the cycle space at \(s\), computed by one further rank, and use the boundary matrix from the next degree in the two other terms. Consecutive ranks give each bar multiplicity with a constant number of calls to Lemma~\ref{rank}. Only \(O(N)\) bars can occur. A rank table need never be stored.
+
+Scan all candidate endpoint differences and half-lifetimes, together with zero. At each threshold compute a matching by augmenting paths, generating neighbors by repeated scans, storing only the matching, visited labels and search parents. This is polynomial time with \(O(N)\) words. Handle unequal terminal dimensions separately. All counters are logarithmic for fixed \(d\), and the constant-size geometric systems increase the rational bit size by a factor depending only on \(d\). The input matrix may itself occupy quadratic space. The assertion concerns additional working storage.
+\end{proof}
+
+\section{When the number of parameters is part of the input}\label{hardness}
+
+The following bounds use explicit lists of generators, relations, simplices or boxes with their \(d\) coordinates. Copies are expanded. The ambient product of all coordinate intervals is \emph{not} supplied. Its cardinality can be exponential in the input length. We use rational coordinates in binary and a fixed finite field. These bounds concern the matching distance itself. Hardness of interleaving distance \cite{BBK} does not imply them.
+
+\begin{proposition}[Certificates]\label{cert}
+For these input models, \(D>\lambda\) at a rational threshold \(\lambda\ge0\) belongs to \(\mathsf{NP}\), including when \(d\) varies.
+\end{proposition}
+\begin{proof}
+A normalized positive rational line is a certificate. There is one of polynomial length whenever a strict violation exists. Indeed choose a violating open cell from Lemma~\ref{walls} and maximize a common slack, bounded by one, for its strict linear inequalities. The closed chart is bounded, and a vertex with positive slack has polynomial bit size by determinant bounds in dimension \(O(d)\). There are polynomially many walls to specify, and the verifier only needs the line. Computing the one-dimensional restrictions, their barcodes, and a maximum bipartite matching takes polynomial time. The same proof of membership works for explicit bounded box sums by intersecting each box with the line.
+\end{proof}
+
+\begin{theorem}[Zero versus one in degree zero]\label{graphs}
+Deciding \(D=0\), equivalently equality of the rank invariant, is \(\mathsf{coNP}\)-complete for ordinary \(H_0\) of explicitly listed one-critical filtered graphs. The hardness holds with all coordinates in \(\{0,2\}\) and \(D\in\{0,1\}\).
+\end{theorem}
+\begin{proof}
+Equality of rank invariants and zero distance are equivalent on finite grids by the rank readout in Theorem~\ref{known} and rank inversion on each line. Membership follows from Proposition~\ref{cert}.
+
+Given a 3-CNF formula with \(s\ge1\) clauses and at least one variable, use one coordinate per literal, the positive and negative literal of each variable being distinct. A flag is on at coordinate value at least two. Introduce vertices \(v_0,\ldots,v_s,z\) at grade zero in each of two graphs. In the first add a permanent edge \(v_0v_s\), in the second a permanent edge \(v_0z\), also at zero. Insert the same further connections in both graphs.
+\begin{itemize}
+\item For every literal occurrence in clause \(j\), connect \(v_{j-1}\) to \(v_j\) when its flag turns on.
+\item Whenever the two flags of any variable are both on, connect all base vertices, for example by a star at \(v_0\).
+\end{itemize}
+Each requested connection uses a new subdivision vertex and two edges at its triggering grade, which has entries two on the required flags and zero elsewhere. Thus the graphs are simple one-critical filtrations, including when several triggers request the same connection. Subdivisions never create additional components at a grade.
+
+In the nonnegative orthant every component contains a base vertex and every map is surjective. Off that orthant both modules vanish. If flags are inconsistent the two graphs are connected. Otherwise the two component counts agree unless the entire consecutive path is present. Indeed before adding the permanent edge, \(z\) is isolated and \(v_0,v_s\) are connected exactly when the path is complete. In that event the first graph has one extra component. A consistent set of flags producing the path is exactly a partial assignment extendible to a satisfying one, with every clause already witnessed by a true literal. Thus an unsatisfiable formula gives equal dimensions at every grade and equal ranks by surjectivity.
+
+For a satisfying assignment set exactly its true literal flags to two and all other coordinates to zero, obtaining \(p\). On \(p+t\one\) both modules begin at time zero, and both graphs are connected by time two. The first barcode has one extra bar \([0,2)\) in addition to the common infinite bar. This costs one. On every normalized line the time from entry into the orthant to activation of every flag is at most two. There is a common infinite bar and all other bars can be deleted for cost at most one. This proves the gap and the reduction.
+\end{proof}
+
+\subsection*{Free modules and positive gaps}
+
+A finite free module is a sum of principal upsets \(\kw_{[a,\infty)}\), where \([a,\infty)=\{p:p\ge a\}\). Write \(H_X(p)=\dim X(p)\). On each line all bars have infinite death.
+\begin{lemma}\label{free}
+For finite free modules, \(D\le h\) if and only if for every \(p\)
+\[
+ H_X(p)\le H_Y(p+h\one),\qquad H_Y(p)\le H_X(p+h\one).
+\]
+Only positive diagonal lines are needed to test these inequalities.
+\end{lemma}
+\begin{proof}
+Necessity follows from the line through \(p\) with velocity \(\one\). Conversely on any normalized line \(L(t+h)\ge L(t)+h\one\). Monotonicity gives the two inequalities of birth counts on that line. They guarantee equal terminal dimensions and imply that the two sorted lists of births differ entrywise by at most \(h\).
+\end{proof}
+
+
+\begin{theorem}[Injective arrows]\label{injective}
+On a given grid with zero lower tails, suppose all arrows are injective. For fixed \(d\ge2\), the worst-case complexity of exact evaluation from full barcode queries is \(\Theta_d(n^{d-1})\). From scalar scores it is \(\Theta_d(n^d)\), and a universal list of diagonals suffices for this latter bound. The same orders hold at a prescribed positive threshold. Lower bounds allow adaptive randomization with success at least \(2/3\) and hold for free modules.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{free} holds verbatim for these modules since only infinite bars occur. A failing dimension comparison also fails at the lower corner of the cell containing its left argument, by monotonicity on the right. Thus the diagonals through all finite lower corners give an exact universal list. For full barcodes, fix the cells on all but the first axis. A sufficiently fast traversal of that first axis passes all its cuts while staying inside the chosen transverse cells. More explicitly, choose interior transverse coordinates, give them velocity one, and choose the first velocity so large that the time from its first to last cut is smaller than every available transverse margin. The barcode gives all the dimensions in this column of cells. There are \(O_d(n^{d-1})\) columns.
+
+For the lower bounds let \(m\ge2\), \(w=1/(8m)\). Take \(m^d\) cubes \(U_u=u+[0,w)^d\), with \(u_i\) independently of the form \(j/(2m)\), \(1\le j\le m\), except on axis \(1\), where the denominator is \(2m+1\). Use indices starting at zero. The offset vectors \((u_0-u_i)_{i>0}\) are all distinct by coprimality of the two denominators and the range of \(j\). Their minimum sup separation is at least \(\Delta=1/(2m(2m+1))\).
+
+Expand \(\mathbf1_{U_u}\) as the signed sum of its principal upset indicators, obtaining a difference of free-module dimensions \(H_{A_u}-H_{B_u}\). Form \(X=\bigoplus_u A_u\) and \(Y_u\) by replacing just \(A_u\) by \(B_u\). On a line missing \(U_u\), the birth lists agree. On a line meeting it in \([s,t)\), there is a single extra birth at \(s\) on the first side and one at \(t\) on the second, after cancellation. Thus the score is at most \(t-s\le w\). On the diagonal through \(u\), these times are \(0,w\), and no common birth lies strictly between them, by the mesh spacings. The score is \(w\) since the sorted lists differ by that much. A positive line meets \(O_d(m)\) cubes, since it crosses only \(O_d(m)\) cuts and their interiors are pairwise disjoint. The coupling in Lemma~\ref{hide}, now allowing \(O_d(m)\) alternatives per query, gives the full-barcode lower bound.
+
+For scalar scores we must also hide weak detections by a fast traversal. Put \(\lambda=w(1-\Delta/10)\). Include the following additional free generators in the null pair \((X,X)\) and the alternatives \((X,Y_u)\). For every axis \(i\) choose \(d\) numbers \(V_{i,j}\), all of the form \(16^{a_\nu}\) with distinct indices \(\nu=0,\ldots,d^2-1\), where \(a_\nu=1+2d^4\nu+\nu^2\). Add a generator of grade \(V_{i,j}e_i\) to the first module and one of grade \((V_{i,j}+\lambda)e_i\) to the second. These constants are large but depend only on fixed \(d\). Their natural pairing costs at most \(\lambda\).
+
+On a line meeting \(U_u\) take time zero at a point in that cube. All old births are at most one. The new births are \(\alpha_i V_{i,j}+\beta_i\) and \(\alpha_i(V_{i,j}+\lambda)+\beta_i\), with \(-1\le\beta_i\le0\). Fix \(i\) with \(\alpha_i=1\). Each of its first-side new births is at distance exactly \(\lambda\) from its designated partner, and all other second-side births on that axis are farther. A different axis \(l\) can supply a closer partner for at most one \(j\). Indeed such a partner would require
+\[
+ |V_{i,j}-\alpha_l V_{l,t}|<3
+\]
+for some \(t\), putting \(\alpha_l\) within a factor two of \(V_{i,j}/V_{l,t}\). Different ordered ratios of distinct numbers in our list differ by a factor of at least sixteen. Indeed a nonzero exponent difference determines \(\nu-\mu\) by rounding after division by \(2d^4\), since \(|\nu^2-\mu^2|<d^4\). Its residual square difference then determines \(\nu+\mu\). At least one of the \(d\) tested births is therefore forced to pay \(\lambda\) or more. Thus the null and alternative scores agree whenever \(t-s\le\lambda\), and they also agree off \(U_u\) by the identical old barcodes there. The diagonal score on the alternative is still \(w\), since the new births there are separated from the old ones by more than one.
+
+If \(t-s>\lambda\), then every \(\alpha_i>\lambda/w\) and the times \(T_i(u_i)\) differ pairwise by less than \(w-\lambda\). In the common translation with \(\beta_0=0\) this yields
+\[
+ |\beta_i-(u_0-u_i)| < (w-\lambda)+2(1-\lambda/w)<\Delta/2.
+\]
+These exceptional sets of lines are disjoint between alternatives. The coupling argument now gives \(\Omega_d(m^d)\) scalar queries. All inputs use a common grid of \(O_d(m)\) cuts. Scaling by a common positive factor gives either lower bound at any prescribed positive threshold.
+\end{proof}
+
+We use signed sums of principal upset indicators to specify differences of two nonnegative dimension functions. Similarities with high-dimensional box discrepancy \cite[\S3.3.2]{Discrepancy} explain the choice of a clique encoding. The two shifted inequalities and the preservation of a positive gap require additional control.
+
+\begin{lemma}[Shifting the negative terms]\label{shift}
+Suppose \(f=A_0-B_0\) is given as a difference of finite sums of principal upset indicators with nonnegative even integer grades. Suppose all entries are at most an even \(R\ge2\), \(f=0\) at the top, and \(f\ge-M\) for an integer \(M\ge1\). Add the same function
+\[
+ L(p)=M\sum_{j=1}^{R/2}\mathbf1_{\{p\ge2j\one\}}
+\]
+to both sums, giving \(A=A_0+L\), \(B=B_0+L\). Take free modules \(X,Y\) with \(H_X(p)=A(p)\) and \(H_Y(p)=B(p-\one)\). Then
+\begin{enumerate}[label=(\roman*)]
+\item \(1\le D\le R+1\), and \(D=1\) if \(f\le0\) everywhere.
+\item If \(f(p)>0\) at an even nonnegative integral point \(p\), then \(D\ge3\). If also \(f\le M\) everywhere, then \(D\le3\).
+\item More generally \(D\ge h_0\) whenever \(A(p)>B(p+(h-1)\one)\) holds at some \(p\) for every \(1\le h<h_0\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The two generator lists have equal positive size. On the unshifted diagonal all births of \(X\) are even and all births of \(Y\) are odd. All lie between zero and \(R+1\), giving the lower bound one and the global upper bound \(R+1\) by pairing generators arbitrarily. For \(p\ge0\) with \(\min_i p_i<R\) we have \(L(p+2\one)-L(p)\ge M\). Otherwise \(B(p)=0\) below the orthant, or the counts agree at the top. Hence \(B(p)\le A(p+2\one)\) everywhere, giving the reverse inequality in Lemma~\ref{free} at delay one. The forward inequality at one is exactly \(f\le0\). When \(f\le M\), the same increment gives \(A(p)\le B(p+2\one)\), the forward inequality at delay three. At a positive even witness for \(f\), no raw grade of \(B\) changes along \(p+t\one\) for \(0\le t<2\), giving the lower bound three. Part (iii) is Lemma~\ref{free} applied directly.
+\end{proof}
+
+\begin{theorem}[A parameterized gap]\label{clique}
+For free modules, distinguishing \(D=1\) from \(D=3\) is \(\mathsf{NP}\)-hard. The larger-value side is \(\mathsf{W[1]}\)-hard with parameter \(d\). Deciding \(D\le1\) is \(\mathsf{coNP}\)-complete. The same assertions hold for sums of bounded boxes with a common upper corner.
+\end{theorem}
+\begin{proof}
+Given an undirected graph on \(r\) vertices \(0,\ldots,r-1\) and a clique size \(s\), take \(d=s+1\). In the nonnegative orthant, label slot \(i\le s\) by \(u\) if \(2u\le p_i<2u+2\), or mark it as overflow if \(p_i\ge2r\). Let \(V(p)\) count overflow slots plus pairs of labeled slots with equal or nonadjacent labels. Put
+\[
+ f(p)=\mathbf1_{\{p_{s+1}<2\}}(1-V(p))\quad(p\ge0),
+ \qquad f(p)=0\quad(p\not\ge0).
+\]
+Each label indicator is a difference of two half-line indicators. Expanding products and imposing the orthant gives a signed sum as in Lemma~\ref{shift}, with \(O(1+s^2r^2)\) terms, \(R=2r\), \(M=1+s+\binom{s}{2}\). A positive value occurs exactly when a clique exists, and a witness uses \(p_i=2u_i\), \(p_{s+1}=0\). Since \(f\le1\), Lemma~\ref{shift} gives exactly the promised values. This is a polynomial and parameter-preserving reduction from Clique, using its standard \(\mathsf{W[1]}\)-completeness \cite[\S3.3.2]{Discrepancy}. Proposition~\ref{cert} gives the upper complexity class.
+
+For the bounded version truncate each upset to the box with the same lower corner and common upper corner \(4(R+1)\one\). Every slice is simultaneously truncated to an initial interval, so the score cannot increase. On the diagonal through the origin all bars are too long for deletion below cost one, and the parity argument still applies. For a clique witness \(p\) and \(1\le h<3\), the map of the truncated first module from \(p\) to \(p+2h\one\) has rank \(A(p)\). The second dimension at \(p+h\one\) is smaller, so an \(h\)-interleaving on this diagonal is impossible.
+\end{proof}
+
+The previous construction does not by itself give a gap larger than three. The common terms of \(L\) can increase the second count before a larger delay is reached. The next argument pays for every such increment.
+
+\begin{theorem}[Polynomial inapproximability with positive values]\label{pcp}
+For each integer \(a\ge1\), a polynomial-time reduction from a fixed gap version of 3-SAT produces pairs of free modules with \(D=1\) in the negative case and \(D>d^{2a}\) in the positive case. There is also an absolute \(c>0\) for which a two-sided factor \(B^c\) is impossible in polynomial time unless \(\mathsf P=\mathsf{NP}\), where \(B\) is the bit length of the explicitly listed pair. Here a factor \(q\) means an estimate in \([D/q,qD]\). Both conclusions hold for bounded boxes with a common upper corner as well.
+\end{theorem}
+\begin{proof}
+By H{\aa}stad \cite[Theorem 6.5]{Hastad}, it is \(\mathsf{NP}\)-hard to distinguish satisfiable 3-CNF instances from those where no assignment satisfies more than \(15/16\) of the clauses. Let \(v\) be the number of variables, \(m\) the number of clauses, \(d=v+1\), and choose an integer \(K\ge2\) of polynomial size in \(v+m\). We first construct a polynomial-size list of \(M\) conjunctions of clauses, with all satisfied in the positive case by one assignment and at most \(M/K\) satisfied by any assignment in the negative case.
+
+Repeat each clause \(m\) times and label the \(m^2\) vertices of the explicit 8-regular Margulis graph by these copies. Its normalized adjacency \(P\) has second largest eigenvalue at most \(\rho=5\sqrt2/8<9/10\), by the Gabber--Galil estimate \cite[Theorem 8.2]{HLW}. Include all walks of \(q=160\lceil\log_2 K\rceil\) steps, counting labeled choices with multiplicity. Each produces the conjunction at its \(q+1\) visited vertices. Thus \(M=m^2 8^q\). For a fixed assignment let \(S\) be the set of satisfied vertices, with density \(\sigma\), and \(E\) its diagonal projector. On vectors supported in \(S\), the squared projection to constants is at most \(\sigma\) times the squared norm. The Rayleigh quotient for \(EPE\) is therefore at most \(\rho+(1-\rho)\sigma\). Its operator norm has the same upper bound by entrywise nonnegativity and symmetry, taking absolute values of vectors. The fraction of satisfied walks is
+\[
+ m^{-2}\mathbf1_S^{\mathsf T}(EPE)^q\mathbf1_S
+ \le \sigma(\rho+(1-\rho)\sigma)^q
+ \le (159/160)^q\le 1/K
+\]
+when \(\sigma\le15/16\). A satisfying assignment passes all walks.
+
+Put \(R=2(K-1)\). In the nonnegative orthant, read bit \(i\le v\) as \(\mathbf1_{\{p_i\ge R\}}\). If \(S(p)\) counts the satisfied walks, use
+\[
+ f(p)=\mathbf1_{\{p_d<R\}}\big(K S(p)-M\big)
+\]
+there, extending it by zero off the orthant. Each clause indicator is one minus the product of its three false-literal indicators. It expands into at most eight signed monomials after canceling constants if all three literals are positive. Products of indicator monomials are principal upset indicators after including the orthant. Hence the explicit expansion takes \(O(KM8^{q+1})\) terms, even counting all coefficient copies. Grades have coordinates zero or \(R\). The hypotheses of Lemma~\ref{shift} hold with the displayed \(M\).
+
+In the negative case \(f\le0\) and \(D=1\). In the positive case take \(p\) with coordinates zero or \(R\) encoding a satisfying assignment and \(p_d=0\). Then \(f(p)=(K-1)M\). For \(0\le t<R\) the raw sum \(B_0(p+t\one)\) is unchanged. The common sum \(L\) can increase by at most \((K-2)M\), since its last term still fails in coordinate \(d\). Thus \(A(p)>B(p+t\one)\) throughout. Lemma~\ref{shift} gives \(D=R+1=2K-1\). Truncation at \(4(R+1)\one\) preserves both values by the proof of Theorem~\ref{clique}, since \(p+2h\one\) remains below the upper corner for all \(h<R+1\).
+
+Taking \(K\) larger than \(d^{2a}\) proves the first claim. For the second take \(K=m+v+2\). The explicit list, including the common terms, has \(O(m^2 K^{961})\) entries since \(64^q=O(K^{960})\). Each needs \(O(d\log(2K))\) bits. Thus \(B=O(K^{965})\) in a direct list encoding. For instance \(c=1/2000\) gives \(B^{2c}<2K-1\) for all sufficiently large inputs. The two allowed intervals for the estimates are disjoint, which proves the claim.
+\end{proof}
+
+\begin{remark}
+A free module is \(H_0\) of a filtration consisting of isolated vertices with the given entrance grades. The bounded boxes in Theorems~\ref{clique} and \ref{pcp} also admit finite presentations of polynomial size, with one generator and one killing relation per coordinate in each summand. These reductions use no large compressed multiplicities. They give no hardness conclusion for a representation supplying the full product grid, and the polynomial gap in Theorem~\ref{pcp} is stated in the indicated list encoding.
+\end{remark}
+
+\section{Scope}
+
+The positive-line theorem addresses the maximum question of \cite{Bapat} in its stated finite-critical-value setting and beyond, while Example~\ref{examples} separates it from the unrestricted case. The two arrangement dimensions proposed in \cite{BK} work with degeneracies. Linear auxiliary space and the faster deterministic bound are obtained by different algorithms. The universal list lower bounds concern a fixed rule for reading scores. For adaptive scalar scores the deterministic exact complexity still has a logarithmic gap on unrestricted grids in dimensions two and three. Faster algorithms on presentations remain possible. None of the arguments gives an inverse stability estimate for isomorphism of modules from a family of barcodes.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.8pt}
+\small
+
+\bibitem{Bapat}
+A. Bapat, R. Brooks, C. Hacker, C. Landi, B. I. Mahler and E. R. Stephenson.
+\emph{Computing the Matching Distance of 2-Parameter Persistence Modules from Critical Values}.
+\href{https://arxiv.org/abs/2210.12868v3}{arXiv 2210.12868v3}, 2025.
+
+\bibitem{Berkowitz}
+S. J. Berkowitz.
+\href{https://doi.org/10.1016/0020-0190(84)90018-8}{On computing the determinant in small parallel time using a small number of processors}.
+\emph{Information Processing Letters} 18, 147--150, 1984.
+
+\bibitem{BBK}
+H. B. Bjerkevik, M. B. Botnan and M. Kerber.
+\href{https://arxiv.org/abs/1811.09165}{Computing the interleaving distance is NP-hard}.
+\emph{Foundations of Computational Mathematics} 20, 1237--1271, 2020.
+
+\bibitem{BK}
+H. B. Bjerkevik and M. Kerber.
+\href{https://doi.org/10.20382/jocg.v14i1a12}{Asymptotic improvements on the exact matching distance for 2-parameter persistence}.
+\emph{Journal of Computational Geometry} 14, 309--342, 2023.
+References by number and PDF page use \href{https://arxiv.org/abs/2111.10303v2}{arXiv 2111.10303v2}.
+
+\bibitem{Switch}
+R. Brooks, C. Hacker, C. Landi, B. I. Mahler and E. R. Stephenson.
+\emph{Switch Points of Bi-Persistence Matching Distance}.
+\href{https://arxiv.org/abs/2312.02955v1}{arXiv 2312.02955v1}, 2023.
+
+\bibitem{CF}
+A. Cerri and P. Frosini.
+\href{https://doi.org/10.4208/jcm.1809-m2018-0043}{A new approximation algorithm for the matching distance in multidimensional persistence}.
+\emph{Journal of Computational Mathematics} 38, 291--309, 2020.
+
+\bibitem{Vine}
+D. Cohen-Steiner, H. Edelsbrunner and D. Morozov.
+\href{https://doi.org/10.1145/1137856.1137877}{Vines and vineyards by updating persistence in linear time}.
+\emph{Proceedings of SoCG}, 119--126, 2006.
+
+\bibitem{Cole}
+R. Cole.
+\href{https://doi.org/10.1145/7531.7537}{Slowing down sorting networks to obtain faster sorting algorithms}.
+\emph{Journal of the ACM} 34, 200--208, 1987.
+
+\bibitem{Discrepancy}
+C. Doerr, M. Gnewuch and M. Wahlstr\"om.
+\href{https://arxiv.org/abs/1405.1653}{Calculation of discrepancy measures and applications}.
+\emph{Lecture Notes in Mathematics} 2107, 621--678, 2014.
+
+\bibitem{Pareto}
+P. Frosini, E. M\'osig Garc\'ia, N. Quercioli and F. Tombari.
+\href{https://doi.org/10.1137/24M1680398}{Matching distance via the extended Pareto grid}.
+\emph{SIAM Journal on Applied Algebra and Geometry}, 2025.
+
+\bibitem{Hastad}
+J. H{\aa}stad.
+\href{https://doi.org/10.1145/502090.502098}{Some optimal inapproximability results}.
+\emph{Journal of the ACM} 48, 798--859, 2001.
+
+\bibitem{HLW}
+S. Hoory, N. Linial and A. Wigderson.
+\href{https://doi.org/10.1090/S0273-0979-06-01126-8}{Expander graphs and their applications}.
+\emph{Bulletin of the American Mathematical Society} 43, 439--561, 2006.
+We use the numbering of the \href{https://www.ias.edu/sites/default/files/math/csdm/05-06/shoory_expander_graphs_and_their_applications.pdf}{IAS manuscript}.
+
+\bibitem{KLO}
+M. Kerber, M. Lesnick and S. Oudot.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2019.46}{Exact computation of the matching distance on 2-parameter persistence modules}.
+\emph{Proceedings of SoCG}, article 46, 2019.
+
+\bibitem{KN}
+M. Kerber and A. Nigmetov.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2020.53}{Efficient approximation of the matching distance for 2-parameter persistence}.
+\emph{Proceedings of SoCG}, article 53, 2020.
+
+\bibitem{Lesnick}
+M. Lesnick.
+\href{https://arxiv.org/abs/1106.5305v4}{The theory of the interleaving distance on multidimensional persistence modules}.
+\emph{Foundations of Computational Mathematics} 15, 613--650, 2015.
+Numbering follows arXiv 1106.5305v4.
+
+\bibitem{LW}
+M. Lesnick and M. Wright.
+\emph{Fast Queries of Fibered Barcodes}.
+\href{https://arxiv.org/abs/2511.05837v2}{arXiv 2511.05837v2}, 2026.
+
+\bibitem{MMV}
+S. Majhi, A. Mitra and \v Z. Virk.
+\emph{Asymptotic Dimension of Persistence Modules of Bounded Presentation}.
+\href{https://arxiv.org/abs/2611.16965v2}{arXiv 2611.16965v2}, 2026.
+
+\bibitem{Coarse}
+S. Majhi, A. Mitra and \v Z. Virk.
+\href{https://arxiv.org/abs/2611.12866v2}{Coarse embeddings beyond doubling. Persistence diagrams and multiparameter modules}.
+arXiv 2611.12866v2, 2026.
+
+\bibitem{Complex}
+S. Majhi, A. Mitra, \v Z. Virk and P. Bagchi.
+\href{https://arxiv.org/abs/2609.22012v1}{COMPLEX. A closed-form certified embedding of multiparameter persistence modules}.
+arXiv 2609.22012v1, 2026.
+
+\bibitem{Megiddo}
+N. Megiddo.
+\href{https://doi.org/10.1145/2157.322410}{Applying parallel computation algorithms in the design of serial algorithms}.
+\emph{Journal of the ACM} 30, 852--865, 1983.
+
+\bibitem{Mulmuley}
+K. Mulmuley.
+\href{https://doi.org/10.1007/BF02579205}{A fast parallel algorithm to compute the rank of a matrix over an arbitrary field}.
+\emph{Combinatorica} 7, 101--104, 1987.
+\bibitem{Kakeya}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-Kakeya-maximal-conjecture-in-three-dimensions-September-23-2026/paper.pdf}{The Kakeya maximal conjecture in three dimensions}.
+Research manuscript, 23 September 2026, Theorem 1.1.
+
+\bibitem{Wave}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf}{Local smoothing for the Euclidean wave equation}.
+Research manuscript, 25 October 2026, Corollary 9.1.
+
+\bibitem{WaveLean}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean\#L120-L127}{Local smoothing comparator solution},
+\texttt{kakeya\_maximal}, lines 120--127 and
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/079.md}{scope notes}.
+The three OpenAI references use repository revision \texttt{0364b3e06d1c}.
+\end{thebibliography}
+
+\end{document}

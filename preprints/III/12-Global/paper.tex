@@ -1,0 +1,847 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Globally Lipschitz Hilbert features for multiparameter persistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad METRICS AND KERNELS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Globally Lipschitz Hilbert features\\for multiparameter persistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\newcommand{\di}{d_{\mathrm I}}
+\newcommand{\dd}{d_{\mathrm{dur}}}
+\newcommand{\ddp}{d_{\mathrm{dur}}^+}
+\newcommand{\dhil}{d_{\Phi}}
+\newcommand{\dabs}{d_{\mathrm{abs}}}
+\newcommand{\gr}{\mathcal G}
+\newcommand{\clg}{\widehat{\mathcal G}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\kapp}{\mathsf k}
+\newcommand{\sign}{\operatorname{supp}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\dif}{\,\mathrm d}
+\newcommand{\N}{\mathbb N}
+\begin{abstract}
+We give a bounded Hilbert feature on finite rectangular grid modules, including modules with unbounded tails. Its norm distance is globally $1$-Lipschitz for interleaving over every field. A second distance has distortion at most $32(m+1)$ when just one input has $m$ grid cuts in total. The Hilbert distance incurs an additional logarithmic loss at small scales. We characterize the possible losses for this family of scale weights. Both constructions retain the multiplicities of interval summands. The kernel and scalar distance are exactly computable in deterministic polynomial bit time in variable parameter dimension on explicit rational grids over finite fields or number fields, and without field arithmetic on barcodes given by unions of boxes. Multiplicities may be binary. The kernel metrizes weak convergence of Radon probabilities on the interleaving completion. We measure how long each entire sampled diagram occurs as the erosion radius varies. Recording the excess of this duration above every threshold yields Hilbert stability without a bound on ranks, support or the number of summands.
+\end{abstract}
+
+\section{The question}
+
+Ali, Needham, Stefanou and Zhou \cite[p.~1]{Ali} ask for a distance on multiparameter barcodes with two properties. It should be polynomial-time computable from the input and Lipschitz stable for interleaving. Our answer applies to diagonal shifts of $\R^d$ and to specified finite representations. It covers every finite barcode of intervals on finite rectangular grids. No closure of the intervals under intersections is required. The distance also applies to the modules themselves when no interval decomposition is given or exists.
+
+\paragraph{Domain.}
+Fix $d\ge1$ and a field $\kw$. Let $\gr$ consist of isomorphism classes of functors from the product order on $\R^d$ to finite-dimensional $\kw$-vector spaces pulled back from finite product grids. Each axis is cut at finitely many real numbers into successive intervals, closed at finite left endpoints and open at finite right endpoints. We include both tails and allow an uncut axis. A module is constant on each product cell with all maps induced from the grid diagram. The grid may vary. Write $m_X$ for the total number of cuts on the axes of \emph{any} grid for $X$, and put
+\[
+                   C_X=1+m_X,\qquad C_{XY}=\min(C_X,C_Y).
+\]
+These bounds can use redundant cuts. The distances are independent of the chosen presentations.
+
+Write $p+h=p+h\one$ for the diagonal shift and $X[p,q]$ for the structure map. An $h$-interleaving is a pair of natural maps $X(p)\to Y(p+h)$ and $Y(p)\to X(p+h)$ whose composites, with the indicated shifts, are the structure maps over $2h$. Let $\di$ be the infimum of feasible $h\ge0$, possibly infinite \cite[Example~4.2 and Definition~4.9]{Ali}. We write $\delta=\di(X,Y)$ and $\rho=\min(1,\di)$. The underlying metric completion below is taken for $\rho$. Separation follows also from the proofs here.
+
+\begin{theorem}[Two stable distances]\label{th:main}
+There is a bounded map $\Phi$ into a real Hilbert space and an extended metric $\dd$ on $\gr$. The distance $\dhil(X,Y)=\|\Phi(X)-\Phi(Y)\|$ is a metric. One has
+\begin{equation}\label{eq:main}
+ \dhil(X,Y)\le\dd(X,Y)\le\delta,\qquad
+ \delta\le 32 C_{XY}\,\dd(X,Y).
+\end{equation}
+For $u=\rho(X,Y)>0$ put $n=\min\{j\ge0:2^{1-j}<u\}$, and define
+\begin{equation}\label{eq:weights}
+ i(j)=\lfloor\log_2(j+1)\rfloor,\qquad
+ r_j=\frac{2^{-i(j)}}{(i(j)+1)(i(j)+2)},\qquad
+ w_j=r_j-\tfrac14 r_{j+1}\quad(j\ge0).
+\end{equation}
+Then
+\begin{equation}\label{eq:near}
+                \dhil(X,Y)\ \ge\ \frac{u\sqrt{r_n}}{64 C_{XY}} .
+\end{equation}
+Thus both distances induce the interleaving topology. Their values are unchanged by extending the coefficient field. The factor linear in the cut count cannot in general be replaced by a sublinear one for these constructions, even in one parameter at fixed positive $\delta$.
+\end{theorem}
+
+Here $1/\sqrt{r_n}$ has order $\sqrt{n+1}(1+\log(n+1))$ and $n$ has order $1+\log(1/u)$. There is also a bounded version $\ddp$ of $\dd$ with $\rho\le32 C_{XY}\ddp$. A third, rational-valued distance on rational inputs has negative type. We give the formulas and comparisons in Section~\ref{sec:norms}.
+
+\begin{theorem}[Exact evaluation]\label{th:alg}
+Suppose all finite cut coordinates are binary-encoded rationals. The kernel $\kapp(X,Y)=\langle\Phi(X),\Phi(Y)\rangle$, the squared norm distance, and the two bounded scalar distances just described are rational and computable in deterministic polynomial bit time. The extended distance $\dd$ has the same guarantee, with an extra output symbol for infinity. The parameter dimension is part of the input, with the axes listed. The following inputs are allowed.
+\begin{enumerate}[label=(\roman*)]
+\item A barcode lists finitely many nonempty interval supports, each as a union of finitely many axis-parallel half-open boxes, with infinite endpoints allowed. Multiplicities are binary. The algorithm uses no operations in $\kw$. Its output satisfies Theorem~\ref{th:main} over every field.
+\item A module is specified by an explicit product grid with a basis of each fibre and matrices on covering arrows. The field may be a finite field or a number field, specified by a dense monic irreducible polynomial over its prime field, with elements given in the power basis. More generally each input can be a sum of a list of such modules on separate grids, with binary multiplicities. The input may also include summands of type (i).
+\end{enumerate}
+Over arbitrary fields the second algorithm uses polynomially many field operations and zero tests in addition to polynomial bit computation on the discrete data.
+\end{theorem}
+
+A barcode is a multiset of nonempty order-convex supports connected by zigzags of comparisons \cite[Definitions~2.1, 2.7 and 2.8]{Ali}. Its module is the direct sum of the indicators, with identity maps between active comparable points. These are promise inputs. Empty components can be discarded. All nonempty multiplicities are retained. Section~\ref{sec:algorithm} gives the reduction for explicit multifiltrations in fixed dimension. We do not assume a polynomial expansion of an arbitrary succinct input into an explicit grid.
+
+\begin{theorem}[Completion and laws]\label{th:lawintro}
+On the completion $\clg$, the extended feature still induces the interleaving topology. The distance between means of $\Phi$ metrizes weak convergence of Radon probability measures on $\clg$. If the field is countable, this covers all Borel probability measures.
+\end{theorem}
+
+We also prove a Lipschitz extension theorem for Banach-valued data on families with bounded cut counts. The extension is defined on all of $\clg$. A separate result uses a theorem on $\ell^1$ to extend assignments on empirical laws to arbitrary inputs in the ambient Hilbert space. Neither extension is required for Theorems~\ref{th:main}--\ref{th:lawintro}.
+
+\paragraph{Comparison with previous results.}
+Theorem~6.2 of \cite{Ali} gives Hausdorff distance at most $2\di$ on families of intervals over posets with a real flow, assuming the family contains the empty interval and is closed under intersections and the flow. Their Hausdorff distance forgets multiplicity \cite[Remark~4.11]{Ali}. Their Example~6.1 explains the role of hypotheses on the family. Ali and Needham \cite[Theorem~4.4]{AN} identify bottleneck distance on their rectangle class with the \emph{intrinsic} interleaving distance on that class. We estimate a different distance and do not construct a matching of the given intervals. Bjerkevik, Botnan and Kerber \cite[Theorems~6--8]{BBK} prove hardness for approximation factors below three already on sums of staircases in two parameters over a fixed finite field. The inverse bound in~\eqref{eq:main} grows with the cut count.
+
+Corbet et al.\ \cite[Theorems~2 and 5]{CFKLW} construct a kernel on bifiltrations from slices, with a size- and area-dependent matching-distance estimate and a polynomial approximation result under their feature assumptions. Loiseaux, Carrière and Blumberg \cite[Theorem~1 and Remark~1]{LCB} study candidate decompositions under lower bounds on average weights. Their first two estimates use bottleneck distance. Their interleaving estimate concerns a supremum over summands, unchanged by repeating the whole decomposition. Section~\ref{sec:examples} tests multiplicity and indistinguishability on lines directly.
+
+There are basic limitations on the form a solution can take. Corollary~A.22 of Bauer, Br\"ustle and Scoccola \cite{BBS} forces an additive uniformly continuous map to a normed space to be constant on each finite-distance component when the source is closed under shifts, finite sums and pullbacks. Our grid category has these closure properties by common refinement, and $\Phi$ is nonlinear. Bubenik and Wagner \cite[Theorem~21 and Remark~22]{BW} rule out a coarse Hilbert embedding for unrestricted bottleneck diagrams, even finite ones. Our Hilbert feature is bounded.
+
+We use smoothing and restriction to a lattice as in the discretization discussion of Bauer, Gusel and Scoccola \cite[p.~26]{BGS}. We make no use of the fixed-sample necessity implication in their Proposition~4.29. The companion study \cite{Phase} integrates disagreements over lattice phases on bounded supports. Here the spacing is fixed while each time interval is measured. The use of the duration of each full class, an integral over duration thresholds and a deterministic shift of lattice sites will give a size-independent Lipschitz bound and exact evaluation even with unbounded tails.
+
+\section{The duration of a sampled diagram}\label{sec:durations}
+
+\subsection{A fixed grid at each scale}
+
+Take an integer $n$, possibly negative, and write $a=a_n=2^{-n}$ and $\alpha=\alpha_n=a/4$. The time interval is $I_n=(0,\alpha)$. We use one increasing sequence $s_n(m)$ of sites, $m\in\Z$, on every axis. For $n<0$ put $s_n(m)=a(m+1/2)$. For $n\ge0$ put $B_n=2^{\lfloor n/2\rfloor}$ and set
+\begin{equation}\label{eq:site}
+ s_n(m)=
+ \begin{cases}
+ am+a/2,&[am-a/4,am+a/4]\text{ contains a rational of denominator at most }B_n,\\
+ am,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Here and below denominators are positive and reduced. This sequence is fixed independently of the data. The perturbation facilitates exact evaluation of the infinitely many fine scales.
+
+\begin{lemma}\label{lem:sites}
+Consecutive gaps belong to $[a/2,3a/2]$. For $n\ge0$, every rational of denominator at most $B_n$ is at distance at least $\alpha$ from every site.
+\end{lemma}
+\begin{proof}
+The gap bounds follow from the two possible offsets. Distinct rationals of denominator at most $B_n$ differ by at least $1/B_n^2\ge a$. When a site moves, the rational causing the move is at distance between $a/4$ and $3a/4$ from the new site. Every other such rational is at distance at least $a/4$ as well.
+\end{proof}
+
+Use $s_n(v)$ coordinatewise for $v\in\Z^d$. For $t\ge0$ define
+\[
+ E_tX(p)=\im X[p-t,p+t],\qquad
+ G_{n,X}(t)(v)=E_tX(s_n(v)).
+\]
+Both endpoints are transported by the diagram arrows. The label $L_{n,X}(t)$ is the isomorphism class of this entire diagram on $\Z^d$, keeping all indices fixed. We may take a set $\LL$ of possible labels by using coordinate vector spaces. Each label is constant up to coherent isomorphism on a finite product of partitions into consecutive runs, with infinite end runs. Indeed the cell of each endpoint on each axis changes only across the finitely many cuts.
+
+For $L\in\LL$ put
+\[
+   b_{n,L}(X)=\len\{t\in I_n:L_{n,X}(t)=L\},
+   \qquad p_{n,L}(X)=b_{n,L}(X)/\alpha_n .
+\]
+Here $\len$ denotes Lebesgue measure. A cut $\xi$ on one axis can affect the time dependence only at a solution of $s_n(m)\pm t=\xi$. The open intervals of radius $\alpha$ about consecutive sites are disjoint. Thus each cut gives at most \emph{one} interior breakpoint, counting both signs together. Between successive breakpoints every map is fixed. In particular $p_n(X)$ is a probability vector with at most $C_X$ nonzero entries. Simultaneous changes and the values at the finitely many breakpoints need no convention in these integrals.
+
+\subsection{The comparison and decoding arguments}
+
+\begin{lemma}[Duration stability]\label{lem:duration}
+Each label occurs on an interval of times, allowing the empty set and singletons. For every $n$ and every label,
+\begin{equation}\label{eq:duration}
+             |b_{n,L}(X)-b_{n,L}(Y)|\le 2\di(X,Y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix the sites. When $u\ge t$, the arrow defining $E_uX$ factors naturally through the one defining $E_tX$. Thus $G_{n,X}(u)$ is a subquotient of $G_{n,X}(t)$. Explicitly the intermediate image of the longer arrow in the shorter image is a subdiagram, and the last arrow maps it onto the required image. If all vertex dimensions are unchanged, these inclusions and surjections are pointwise isomorphisms. They give isomorphisms of diagrams even on the infinite lattice. Equal labels at two times therefore force the same label between them.
+
+Suppose $f,g$ give an $h$-interleaving in the forward and backward directions. For $t\ge h$ we have
+\[
+ Y[p-t,p+t]
+   = f_{p+t-h}\,X[p-t+h,p+t-h]\,g_{p-t}.
+\]
+The analogous identity with $X,Y$ reversed gives the natural subquotient comparisons
+\[
+           G_{n,X}(t+h)\preceq G_{n,Y}(t)\preceq G_{n,X}(t-h).
+\]
+If $t-h$ and $t+h$ lie in the same interval for label $L$ of $X$, then $Y$ also has label $L$ at $t$. Trimming $h$ from both ends of that interval leaves length at least $b_{n,L}(X)-2h$. Reverse the roles, then take the infimum over interleavings.
+\end{proof}
+
+\begin{lemma}[One label decodes at its own scale]\label{lem:decode}
+For each $n$ and $L$ there is a grid module $R_n(L)$ such that
+\[
+     L_{n,X}(t)=L,\quad t\in I_n
+       \quad\Longrightarrow\quad \di(X,R_n(L))\le t+3a/4<a .
+\]
+Consequently a common label at two possibly different times implies $\di(X,Y)<2a$.
+\end{lemma}
+\begin{proof}
+Send each coordinate to its nearest site, breaking ties upwards, and denote the resulting map of $\R^d$ to itself by $c$. It is monotone and moves each coordinate by at most $3a/4$. Pulling the labelled lattice diagram back by the corresponding index map gives $R_n(L)$. The finitely many changes of runs give a finite rectangular grid, including both tails. For any module $U$, the maps comparing $U$ and $U\circ c$ at delay $e=3a/4$ are the structure maps from $p$ to $c(p+e)$ and from $c(p)$ to $p+e$. The return identities follow by composition. Finally $X$ and $E_tX$ are $t$-interleaved, using $X(p)\to\im X[p,p+2t]$ and the inclusion $E_tX(p)\hookrightarrow X(p+t)$. Compose the two comparisons.
+\end{proof}
+
+\begin{lemma}[Fine-scale recovery]\label{lem:fine}
+Let $\gamma$ be the smallest positive difference between successive distinct cuts on any axis of the union grid for $X,Y$, taking $\gamma=\infty$ if there is none. If $2a<\gamma$, a common label at this scale implies $X\simeq Y$. In particular $\di=0$ implies isomorphism.
+\end{lemma}
+\begin{proof}
+In each finite axis cell the interior remaining after removing $\alpha$ at each end has length greater than $3a/2$. It contains a site. Choose sites also in all unbounded cells with the same margin. Restricting to products of the chosen indices recovers the original union-grid diagrams, since both ends of every window stay inside the same cell. An isomorphism on the chosen indices therefore pulls back to the original modules. At distance zero, Lemma~\ref{lem:duration} gives equal duration vectors at every scale, hence common positive-duration labels.
+\end{proof}
+
+\begin{remark}[Field extension]\label{rem:field}
+Two sampled diagrams can be restricted to representatives in a common product of finite run partitions. Isomorphism is equivalent before and after this restriction. A simultaneous extension of scalars preserves and reflects isomorphism of these finite diagrams. Indeed an isomorphism over an extension solves the finitely many polynomial equations for mutually inverse natural maps. A maximal ideal of the resulting nonzero finitely generated coordinate algebra gives a solution over a finite extension by Zariski's lemma. Restrict scalars to obtain isomorphic positive equal multiples and use Krull--Schmidt for finite-dimensional diagrams. This applies because finite poset diagrams are modules over a finite-dimensional algebra. Image formation commutes with scalar extension. Thus duration lists only undergo a consistent relabelling. We do not require $\di$ itself to be unchanged.
+\end{remark}
+
+\section{The Hilbert kernel and two scalar constructions}\label{sec:norms}
+
+\subsection{From scalar durations to a Hilbert feature}
+
+Define
+\begin{align*}
+ \dd(X,Y)&=\tfrac12\sup_{n\in\Z,\,L\in\LL}|b_{n,L}(X)-b_{n,L}(Y)|,\\
+ \ddp(X,Y)&=\tfrac12\sup_{n\ge0,\,L\in\LL}|b_{n,L}(X)-b_{n,L}(Y)|.
+\end{align*}
+These satisfy the triangle inequality, and $\ddp\le\dd\le\di$ by Lemma~\ref{lem:duration}. Below we work on $n\ge0$. The weights in~\eqref{eq:weights} obey
+\[
+ \sum_{n\ge0}r_n=\sum_{j\ge0}\frac{1}{(j+1)(j+2)}=1,\qquad
+             \tfrac34 r_n\le w_n\le r_n.
+\]
+Let $(z)_+=\max(z,0)$. In the Hilbert direct sum of the spaces $L^2([0,\alpha_n],\ell^2(\LL))$ use the components
+\begin{equation}\label{eq:phi}
+        \Phi_n(X)(s)_L=
+        \frac{\sqrt{w_n}}{2\sqrt{\alpha_n}}\,(b_{n,L}(X)-s)_+,
+        \qquad\Phi(X)=\bigoplus_{n\ge0}\Phi_n(X).
+\end{equation}
+At a given scale a duration is represented by a line of slope $-1$ stopped when it reaches zero, before multiplication by the common factor. Its squared integral is one third of the cube of the duration. In particular
+\begin{equation}\label{eq:norm}
+ \|\Phi_n(X)\|^2=\frac{w_n}{12\alpha_n}\sum_L b_{n,L}(X)^3
+                 \le \frac{w_n\alpha_n^2}{12}.
+\end{equation}
+The full map is bounded and strongly measurable in the threshold variable for each input, even when the set of possible labels is uncountable.
+
+\begin{lemma}[Threshold integral]\label{lem:hinge}
+For nonnegative finitely supported vectors $b,c$ of common sum $\alpha>0$,
+\[
+ \frac13\sum_L|b_L-c_L|^3
+ \ \le\ \int_0^\alpha\sum_L|(b_L-s)_+-(c_L-s)_+|^2\dif s
+ \ \le\ \alpha\|b-c\|_\infty^2 .
+\]
+\end{lemma}
+\begin{proof}
+For one coordinate put $u=\min(b_L,c_L)$ and $z=|b_L-c_L|$. Its integral equals $uz^2+z^3/3$. This lies between $z^3/3$ and $(b_L+c_L)z^2/2$. Sum over the coordinates.
+\end{proof}
+
+This use of thresholds is essential to the estimate. A bound on changes of individual durations alone would give a factor depending on their number in the ordinary Euclidean norm of the duration list.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}, except the examples]
+By Lemma~\ref{lem:hinge}, $\|\Phi_n(X)-\Phi_n(Y)\|^2\le w_n\ddp(X,Y)^2$. Hence $\dhil\le\ddp$. At any scale with $2a<\delta$ the positive-duration label sets are disjoint by Lemma~\ref{lem:decode}. One coordinate of $X$ has duration at least $\alpha/C_X$. Consequently $\dd\ge a/(8C_X)$. For $0<\delta<\infty$ take the largest dyadic $a$ with $2a<\delta$, so $a\ge\delta/4$. For $\delta=\infty$ let $a$ tend to infinity. This proves the second estimate of~\eqref{eq:main} by symmetry. The same argument with $u=\rho(X,Y)$ gives $\ddp\ge u/(32C_{XY})$.
+
+At the index $n$ of Theorem~\ref{th:main}, disjointness and~\eqref{eq:norm} give
+\[
+ \dhil(X,Y)^2\ \ge\ \frac{w_n}{12\alpha}\sum_L b_{n,L}(X)^3
+ \ \ge\ \frac{w_n\alpha^2}{12 C_X^2}
+ \ \ge\ \frac{a^2 r_n}{256 C_X^2}.
+\]
+We used convexity and the support bound on the duration vector. Since $a\ge u/4$, this proves~\eqref{eq:near}. The bounds with one endpoint fixed imply the topology assertion and Lemma~\ref{lem:fine} gives separation. Remark~\ref{rem:field} gives field invariance.
+\end{proof}
+
+\subsection{A negative-type metric and uniform comparisons}
+
+Set $v_n=r_n-\tfrac12r_{n+1}$ and define
+\begin{equation}\label{eq:lone}
+ \dabs(X,Y)=
+   \sum_{n\ge0}\frac{v_n}{4\alpha_n}
+        \sum_{L\in\LL}|b_{n,L}(X)^2-b_{n,L}(Y)^2|.
+\end{equation}
+This is a weighted $\ell^1$ distance, bounded above by $\ddp$ since $\sum_L(b_{n,L}(X)+b_{n,L}(Y))=2\alpha_n$. At the scale of Theorem~\ref{th:main}, disjointness and $\sum_L b_{n,L}(X)^2\ge\alpha_n^2/C_X$ give
+\[
+                          \dabs(X,Y)\ge u r_n/(128C_{XY}).
+\]
+It is of negative type, meaning here that it is a squared Hilbert distance. Represent each nonnegative scalar coordinate by the indicator of the interval from zero to its value, incorporating its weight in the interval length.
+
+\begin{proposition}\label{prop:equiv}
+There is a numerical $c>0$ independent of $d$ and the field such that
+\[
+ c(\ddp)^{3/2}\le\dhil\le\ddp,\qquad
+                 4\dhil^2\le\dabs\le\sqrt2\,\dhil .
+\]
+The power $3/2$ in the first estimate is attained in order on one-dimensional barcodes.
+\end{proposition}
+\begin{proof}
+For the first inequality use Lemma~\ref{lem:hinge} at one coordinate and take a supremum. The infimum of $w_n/\alpha_n$ is positive since this ratio tends to infinity. For the second pair, at a fixed scale write $D_L(s)=(b_{n,L}(X)-s)_+-(b_{n,L}(Y)-s)_+$. Set
+\[
+ A_n=\frac{1}{2\alpha_n}\int\sum_L|D_L(s)|\dif s,
+ \qquad H_n^2=\frac{1}{4\alpha_n}\int\sum_L D_L(s)^2\dif s .
+\]
+Then $\dabs=\sum v_n A_n$ and $\dhil^2=\sum w_n H_n^2$. The measure of the support in label and threshold is at most $2\alpha_n$, while $|D_L|\le\alpha_n$. Thus $A_n\le\sqrt2 H_n$ and $H_n^2\le \alpha_n A_n/2$. Use $v_n\le w_n\le2v_n$, $\alpha_n\le1/4$ and Cauchy--Schwarz. The sharpness example is in Section~\ref{sec:examples}.
+\end{proof}
+
+\paragraph{The rational kernel formula.}
+At each $n,L$ put $u=\min(b_{n,L}(X),b_{n,L}(Y))$ and $z=\max(b_{n,L}(X),b_{n,L}(Y))$. Integrating the product in~\eqref{eq:phi} gives
+\begin{equation}\label{eq:kernel}
+             \kapp(X,Y)=\sum_{n\ge0}\frac{w_n}{24\alpha_n}
+                                    \sum_L u^2(3z-u).
+\end{equation}
+This formula uses equality of labels across \emph{different} times. Comparing labels only at simultaneous times would compute a different statistic.
+
+\section{Exact algorithms with unbounded tails}\label{sec:algorithm}
+
+We prove Theorem~\ref{th:alg}. The algorithms compare pairs of labels. They never enumerate all possible module classes or construct an infinite vector.
+
+\subsection{Only polynomially many scales and times are needed}
+
+Let $B\ge1$ be the maximum denominator among all finite coordinates, taking $B=1$ if there are none. Choose $N\ge0$ with $B_N\ge B$ and $2a_N<\gamma$ as in Lemma~\ref{lem:fine}. One may take $N=2\lceil\log_2 B\rceil+2$, since distinct cuts on the same axis differ by at least $B^{-2}$. For every $n\ge N$, Lemma~\ref{lem:sites} excludes all interior breakpoints. The unique positive-duration label has duration $\alpha_n$. For the two inputs these labels agree precisely when the inputs are isomorphic, by Lemma~\ref{lem:fine}. Test this once at $n=N$.
+
+The tail contributions follow by telescoping. With $E$ equal to $1$ for isomorphic inputs and $0$ otherwise, the terms for $n\ge N$ contribute
+\begin{equation}\label{eq:tail}
+ \begin{array}{ccc}
+ \kapp & \dabs & \text{supremum in }\ddp\text{ or }\dd\\[2pt]
+ \dfrac{E a_N^2 r_N}{192} & \dfrac{(1-E)a_N r_N}{8} & \dfrac{(1-E)a_N}{8}.
+ \end{array}
+\end{equation}
+Indeed $\sum_{n\ge N}w_n a_n^2=r_N a_N^2$ and $\sum_{n\ge N}v_n a_n=r_N a_N$. The perturbation in~\eqref{eq:site} avoids having to sum an infinite series of varying fractional parts of rational grades.
+
+Only $\dd$ uses coarse indices $n<0$. Take $A\ge1$ bounding all absolute cut coordinates. For $a>4A$ the sites $a(m+1/2)$ keep both endpoints of every window strictly in the same extreme axis cell according to the sign of $m+1/2$. Thus each input has one constant label independent of $a$ throughout this range. Comparing the labels at one such scale gives either an infinite supremum or zero contribution throughout. Together with the finite fine tail this also detects infinite interleaving distance, by~\eqref{eq:main}. The number of intervening scales is polynomial in the input bit length.
+
+For a fixed listed scale and a cut $\xi$ we need examine only a constant number of integers near $\lfloor\xi/a\rfloor$. The offset is between $0$ and $a/2$ and the time radius is at most $a/4$. Solving $s_n(m)\pm t=\xi$ gives the finite time partition by sorting rational numbers. Use any rational interior point, for example the midpoint, of each open piece. Group equal labels and sum the lengths of their pieces. Single times contribute zero. There are at most one plus the total listed cut count many pieces. It remains to compute the sites and compare the labels in polynomial time.
+
+\begin{lemma}\label{lem:sitealgorithm}
+Each site required by this procedure is computable in polynomial bit time.
+\end{lemma}
+\begin{proof}
+Compute a fraction of smallest positive denominator in the rational closed interval in~\eqref{eq:site}, then compare the denominator to $B_n$. Here is a direct implementation. If the interval contains an integer, choose its least integer. Otherwise subtract the common floor $k$ of the endpoints, take reciprocals with reversed order, recurse, and return $k+1/y$ from the recursive answer $y$. On positive intervals the recursion minimizes both numerator and denominator among positive reduced fractions simultaneously. In the integer case this follows from the lower endpoint. In the recursive case $P/Q$ goes to $(kP+Q)/P$ without cancellation and $k\ge0$. At an initial negative floor only the denominator conclusion is needed. The steps are Euclidean divisions on the rational endpoints, interchanging their order, so their number and bit costs are polynomial. The original integers $m$ have polynomial bit length even when the lattice indices are very far apart.
+\end{proof}
+
+\subsection{Intervals represented by unions of boxes}\label{sec:boxes}
+
+For a single interval $J$ the sampled support consists of indices $v$ with
+\begin{equation}\label{eq:intersection}
+        s_n(v)\in(J+t\one)\cap(J-t\one).
+\end{equation}
+Both window endpoints must belong to $J$. All arrows between active comparable points are identities by order convexity. A union of $b$ input boxes gives at most $b^2$ intersections of translated pairs. Replace a finite endpoint $x$ of each resulting box by the least integer $m$ with $s_n(m)\ge x$. This preserves the half-open convention. Such an index is found by checking a constant number of candidates near $\lfloor x/a\rfloor$. Retain unbounded ends and discard empty boxes. In the following argument use inclusive bounds on the integer boxes, subtracting one from each finite open upper bound.
+
+The union in~\eqref{eq:intersection} is order convex but can disconnect. Join two integer boxes when some point of one compares with some point of the other. This is equivalent to the lower corner of one being coordinatewise at most the upper corner of the other, in one of the two directions. The criterion holds with infinite bounds as well, by choosing endpoints sufficiently far out in the finitely many unbounded coordinates. Each box is connected through coordinatewise minima. The graph components therefore give exactly the comparison-connected components of the union. Each such component $S$ is order convex, since a point between two of its points belongs to the union and compares to them. The sampled summands are precisely the indicators of these components.
+
+A connected nonempty indicator has endomorphism ring $\kw$, since all its component scalars agree along comparisons. It is indecomposable. Thus a label of a sum of such indicators is determined exactly by the multiset of its component supports, using Krull--Schmidt on the common finite product of runs for the existence argument. Restriction to representatives and pullback preserve this description. A direct summand of a diagram constant on runs is itself constant up to coherent isomorphism on the same runs. Indeed the idempotent cutting it out has identical values throughout each run cell by naturality with identity maps. Two points in a cell can be compared through their coordinatewise minimum. The same argument on the original real grids confirms the multiset interpretation of barcodes, over every field.
+
+\begin{lemma}[Canonical data for one component]\label{lem:corners}
+A nonempty order-convex union $S$ of finitely many integer boxes is determined by the minimal lower corners and the maximal upper corners of the boxes. Remove duplicates and take both antichains in the extended coordinate order. These lists depend only on $S$.
+\end{lemma}
+\begin{proof}
+Order convexity gives $S=\mathord{\uparrow}S\cap\mathord{\downarrow}S$. The upward closure is the union of the principal upper orthants at the lower corners, interpreting $-\infty$ as no constraint. An upper orthant with corner $p$ lies in a finite union of upper orthants only if some candidate corner is at most $p$. To see this take the finite coordinates equal to those of $p$ and choose all unconstrained coordinates below every finite candidate bound. Membership forces the claimed domination. Applying this criterion in both directions proves uniqueness of the minimal list. Reverse the order for upper corners.
+\end{proof}
+
+Sorting the two lists and summing the binary multiplicities for identical component data compares the complete labels. The total number of components before binary weighting is at most the sum of the squared box counts. Neither counting lattice points of an overlapping union nor forming a common product grid is needed.
+
+\subsection{General modules and binary sums of separate grids}
+
+At a fixed time, partition each integer axis into consecutive runs on which the two endpoint cells are fixed. If an input grid has $m_i$ cuts on axis $i$, there are at most $1+2m_i$ such runs. They are found by the preceding monotone inversion of $s_n$. For $A_X=\prod_i(1+m_i)$ the total product has at most $A_X^2$ cells. This is polynomial because \emph{every} input grid cell, including zero fibres, is explicitly listed. At one representative per product run take the image of the structural arrow and the maps between images induced by upper endpoints. These are linear algebra operations on explicitly given spaces. Isomorphism of the full samples is equivalent to isomorphism after restriction to a common product of runs. For two atoms with grid sizes $A_X,A_Y$ the common size is at most $(A_X A_Y)^2$, since
+\[
+           1+2m_i+2m'_i\le (1+m_i)^2(1+m'_i)^2 .
+\]
+This bound holds even for the comparison of two different times. It also covers cut-free axes.
+
+To use ordinary module algorithms on a finite diagram, take the direct sum of all its vertex spaces with operators consisting of the vertex projections and the individual covering arrows, each supported on its own matrix block. The projections force intertwiners to be vertexwise. Commutation with covers is exactly naturality, by composition. Direct summands also coincide in these two descriptions. The usual isomorphism test is polynomial over finite and number fields \cite[Corollary~3]{CIK}. We give more detail because a single combined grid or explicit repetition can have exponential size.
+
+\begin{proposition}[Comparison of binary sums]\label{prop:binary}
+Consider lists of diagrams on finite products of runs, with possibly different run partitions, and binary multiplicities. Suppose a common grid for each \emph{pair} of the listed diagrams has polynomial size. Isomorphism of the two sums can be decided with polynomially many field operations and zero tests by an algorithm that is bit polynomial over explicitly represented finite fields. There is also a deterministic polynomial bit algorithm over the number fields of Theorem~\ref{th:alg}.
+\end{proposition}
+\begin{proof}
+Discard zero atoms. First use the common-summand algorithm of Brooksbank and Luks \cite[Theorem~3.5 and proof]{BL}, which works over arbitrary fields in the arithmetic model and exhibits complementary summands. Keep a list of pieces of the original atoms, each piece carrying its original multiplicity and side. Never duplicate a piece according to that multiplicity. For each pair of nonisomorphic pieces having a nonzero common summand, split off maximal isomorphic summands and retain the nonzero complements. At least one piece splits properly. The test and the split take place on the common grid of the pair.
+
+Every resulting piece can be compressed back to its own parent's original grid by the idempotent argument in Section~\ref{sec:boxes}. In particular no refinement needs to be accumulated. On each original atom's own grid the sum of the dimensions of its descendants, over all vertices and ignoring their binary multiplicities, stays constant. This bounds the final number of nonzero pieces by the original unweighted total dimension. Each proper refinement increases their count. Rechecking all pairs at each stage therefore has polynomial cost. When no split is possible, different isomorphism classes of pieces share no indecomposable constituent. Krull--Schmidt now says exactly that the total binary multiplicity of each piece class must agree on the two sides. This proves the arithmetic assertion. In a finite field given by a prime and an irreducible polynomial with dense coefficients, all field operations and tests used here have polynomial bit cost. The field data are promised valid.
+
+For number fields a different test avoids coefficient growth in iterative splitting. Index all the original nonzero atoms by $i$, with signed multiplicities $c_i$ positive on the first side and negative on the second. On the common finite grid of each pair $U_i,U_j$, compute the rank $t_{ij}$ of the bilinear pairing
+\begin{equation}\label{eq:pairing}
+ \Hom(U_i,U_j)\times\Hom(U_j,U_i)\longrightarrow\kw,\qquad
+                  (f,g)\longmapsto \tr(gf)
+\end{equation}
+on the direct sum of vertex spaces. We claim that the test is
+\begin{equation}\label{eq:gram}
+                         \sum_{i,j}c_i c_j\,t_{ij}=0
+\end{equation}
+as an equality of integers.
+
+Pass to an algebraic closure for the proof. Hom spaces are kernels of linear systems, so the pairing rank does not change. Let $n_{iH}$ count indecomposable constituents $H$ of the extended atom, with types identified as diagrams on the original infinite index set. These types and multiplicities are preserved under common refinement by the idempotent argument. For nonisomorphic indecomposables a composite in~\eqref{eq:pairing} cannot be invertible, since it would split one as a nonzero summand of the other. Such an endomorphism is nilpotent by the kernel-image decomposition for a high power. For a single indecomposable $H$ the trace pairing on its endomorphism ring has rank one. Indeed the finite-dimensional endomorphism ring is local by the same kernel-image decomposition, and the quotient by its radical is the algebraically closed field. The radical is nilpotent and pairs to zero. The identity pairs with itself to the total dimension of $H$ on this grid, which is nonzero in characteristic zero. In block matrices the trace pairs each ordered block with its reverse. Hence
+\[
+             t_{ij}=\sum_H n_{iH}n_{jH},\qquad
+             \sum_{i,j}c_i c_j t_{ij}=\sum_H\Big(\sum_i c_i n_{iH}\Big)^2 .
+\]
+This vanishes exactly for isomorphism over the algebraic closure, which descends by Remark~\ref{rem:field}. The argument need not compute any decomposition. In particular we do not apply this trace test in small positive characteristic.
+
+For the bit bound let $e$ be the degree of the number field. In its power basis the multiplication table is computed by reducing powers through degree $2e-2$. Repeated multiplication by the companion matrix gives these entries in polynomial bit length, since a common denominator is raised to at most the power $2e$ and the logarithm of the numerator bound grows at most linearly in the number of factors. Expand linear maps over this rational basis. A structure arrow is obtained by a product along a path of polynomial length. After clearing denominators separately for each matrix, product bit lengths are bounded by sums of the factor bit lengths and logarithms of the expanded dimensions.
+
+Bases of image spaces, induced maps, Hom spaces and the ranks in~\eqref{eq:pairing} require only a fixed number of successive stages of polynomial-size linear systems. Over the rationals, determinant bounds for minors give polynomial bit lengths for echelon bases and solutions by exact elimination. Divide rational ranks by $e$ to obtain field ranks. From any rational spanning list for a field subspace, select a field basis greedily using these rank tests on the original list. For~\eqref{eq:pairing} take traces over the number field itself and expand the resulting pairing matrix only for the rank test. All costs are polynomial even when $e$ varies because the defining polynomial is dense. The integer products and sums in~\eqref{eq:gram} also have polynomial bit length.
+\end{proof}
+
+\paragraph{Mixed inputs.}
+First cancel identical component supports coming from the box lists on opposite sides. Every remaining such indecomposable, if the two total labels agree, must be a summand of some opposite explicit grid atom by Krull--Schmidt. It must therefore be constant on the runs of that atom. For each candidate atom test membership at representatives and reconstruct the union of the corresponding full run cells. This union is order convex because the representative section is monotone and membership on the index grid is then pulled back by a monotone map. Compare with the proposed support using Lemma~\ref{lem:corners}. If no atom works, equality is impossible. Otherwise write that indicator once, with its binary coefficient, on any successful grid. This step tests compatibility with a grid only. Proposition~\ref{prop:binary} then tests the resulting equality of sums.
+
+\paragraph{End of the bit argument.}
+Only polynomially many pairs of time pieces need be compared. All time lengths have polynomial bit length, as do the weights, powers of two and tail terms. Sums and products in~\eqref{eq:lone}, \eqref{eq:kernel} and~\eqref{eq:tail} involve polynomially many rational terms of bounded algebraic degree in these lengths. A common denominator obtained simply by multiplying their denominators has polynomial bit length. The norm distance is represented by the nonnegative square root of a rational. This proves Theorem~\ref{th:alg}. It asserts exact pairwise evaluation, without requiring a fixed finite-dimensional feature representation.
+
+\begin{corollary}[Explicit filtrations]\label{cor:filter}
+In fixed parameter dimension, a finite simplicial multifiltration given by its faces, boundary data and one rational entry grade per face admits the same bit guarantees for the homology modules in any specified degree, over the fields in Theorem~\ref{th:alg}(ii).
+\end{corollary}
+\begin{proof}
+Use the entry coordinates as axis cuts. The product grid is polynomial in the face count for fixed $d$. Compute cycles, boundaries, bases of the quotients and induced maps for inclusions by exact linear algebra. These are the input data of Theorem~\ref{th:alg}(ii). No interval decomposition algorithm is assumed.
+\end{proof}
+
+\begin{corollary}[Other endpoint conventions]\label{cor:endpoints}
+Allow separate cells on all cut hyperplanes, including their intersections. On these finite grids the same results hold on the quotient by zero interleaving distance. Box lists may use arbitrary endpoint inclusions in this assertion.
+\end{corollary}
+\begin{proof}
+Refine the axis partitions into open intervals and singletons at cuts. For each $p$ take the cell index reached by $p+e\one$ for all sufficiently small $e>0$, and pull the diagram back by this index map. The result $X^+$ is on the half-open grid. For every $h>0$ the old index at $p$ precedes the new one at $p+h$, and the new one at $p$ precedes the old one at $p+h$. Here precedence allows equality. The original structure maps give an $h$-interleaving, so $\di(X,X^+)=0$. Lemma~\ref{lem:fine} now identifies quotient classes exactly with isomorphism classes of the regularized grids.
+
+For a box this operation discards zero widths and makes every finite left endpoint closed and every finite right endpoint open. It commutes with finite unions. Order convexity is preserved, as seen by simultaneously shifting any three ordered points. If connectedness is lost, the component calculation of Section~\ref{sec:boxes} still computes the required labels. For explicit diagrams one may select the open cells directly. This proves the same bit bounds. Keeping all distinctions between raw barcodes would be impossible for a Lipschitz metric, since a singleton indicator is at distance zero from the zero module.
+\end{proof}
+
+\section{The interleaving completion}\label{sec:completion}
+
+Use the metric completion $\clg$ of $(\gr,\rho)$. A Cauchy sequence eventually stays in one finite-distance component of $\di$. Extend $\di$ by limits on each such component and by infinity across components. We make no identification of this space with a larger category of modules. A difficulty with the full lattice is that pointwise rank stabilization need not, on a general index set, give stabilization of the whole labelled diagram.
+
+\begin{lemma}[No loss of probability at a fixed scale]\label{lem:compact}
+Fix $n\in\Z$ and an interleaving Cauchy sequence $X_j$ of grid modules. For almost every $t\in I_n$ the labels $L_{n,X_j}(t)$ are eventually constant. The probability vectors $p_n(X_j)$ converge in $\ell^1(\LL)$ to a probability vector.
+\end{lemma}
+\begin{proof}
+Write $R_j(v,t)=\dim G_{n,X_j}(t)(v)$. For fixed $t$ this function extends continuously in $v$ to
+\[
+              \Omega=(\Z\cup\{-\infty,+\infty\})^d,
+\]
+where finite integers are isolated and neighborhoods at either added endpoint contain the corresponding tails. Indeed each grid has finitely many axis changes. This is a countable compact space. Ranks are nonincreasing in $t$. For an $h$-interleaving of $X_i,X_j$ we have $R_i(v,t+h)\le R_j(v,t)$ and the reverse inequality with $i,j$ interchanged. These inequalities extend from the dense integer indices to $\Omega$.
+
+For $\omega\in\Omega$ and $k\ge1$ let $\tau_{j,k}(\omega)$ be the supremum of times $t\ge0$ with $R_j(\omega,t)\ge k$, using zero for the empty set. The rank comparison bounds a change of threshold by $h$, with infinite thresholds remaining infinite. Hence the thresholds converge in $[0,\infty]$. Exclude their countably many finite limits over $k,\omega$. Fix a remaining $t>0$. For all late $j$ and all times above $t/2$, the ranks are uniformly bounded by the maximum dimension of one fixed late input. This follows by interleaving with that input at delay less than $t/4$.
+
+At each $\omega$ only finitely many thresholds can now matter. Choose $\eta>0$ with $t-3\eta>t/2$ so small that for all sufficiently late inputs the ranks at $\omega$ are constant and identical on $[t-3\eta,t+3\eta]$. Choose an anchor input this late which admits comparisons of delay less than $\eta$ with all subsequent inputs. Its two endpoint ranks are constant in a neighborhood of $\omega$. By the rank comparison, all subsequent inputs have the same plateau there on $[t-2\eta,t+2\eta]$. Take a finite subcover of $\Omega$, the minimum of its positive $\eta$'s, and the maximum of the starting indices. For any two sufficiently late inputs we may use a comparison of smaller delay. At every integer index the two outside ranks in the subquotient comparison of Lemma~\ref{lem:duration} agree. The entire diagrams at time $t$ are therefore isomorphic.
+
+Almost everywhere the eventual label belongs to the countable union of the label sets of the sequence. It is measurable as an eventual value of step functions. Integrating its unit coordinate vector and using dominated convergence in $\ell^1$ proves the last claim.
+\end{proof}
+
+\begin{corollary}\label{cor:pcompletion}
+At every $n$ there is a well-defined continuous extension $p_n:\clg\to\ell^1(\LL)$ with values in the discrete probability simplex. A positive coordinate $p_{n,L}(x)$ implies
+\[
+                           \di(x,R_n(L))\le a_n .
+\]
+The duration formulas with $b_{n,L}=\alpha_n p_{n,L}$ and the Hilbert feature extend to $\clg$. They still satisfy the forward estimates and Proposition~\ref{prop:equiv}. Each of $\dhil,\dabs,\ddp,\dd$ induces the interleaving topology there.
+\end{corollary}
+\begin{proof}
+Interlace two equivalent approximating sequences to obtain the same limit in Lemma~\ref{lem:compact}. Inequality~\eqref{eq:duration} passes to the limit. At fixed $n$ it gives coordinatewise continuity, which implies continuity in $\ell^1$ for probability vectors with a probability-vector limit. Indeed retain a finite set of coordinates carrying all but an arbitrarily small part of the limiting mass and use the sum constraint. A positive limiting coordinate is positive for sufficiently late approximants, so Lemma~\ref{lem:decode} passes to the limit.
+
+The same norm and threshold calculations apply to the limiting countably supported vectors. In particular the forward estimates hold on each finite-distance component and prove continuity there. For the inverse, convergence in $\dhil$ forces convergence of every duration coordinate by the lower bound of Lemma~\ref{lem:hinge}. At an arbitrarily fine fixed scale choose a positive coordinate of the proposed limit. All sufficiently late inputs share it, and their interleaving distances to the limit are at most $2a_n$. This also proves separation. The other metrics follow by comparison.
+\end{proof}
+
+\begin{proposition}[A criterion for precompactness]\label{prop:tight}
+For $S\subset\clg$ the following are equivalent.
+\begin{enumerate}[label=(\roman*)]
+\item The interleaving closure of $S$ is compact.
+\item For each $n\ge0$ and $\varepsilon>0$ there is a finite label set carrying at least $1-\varepsilon$ of $p_n(x)$ for all $x\in S$.
+\item For arbitrarily large $n$ there is a finite label set to which every $p_n(x)$ with $x\in S$ assigns positive mass.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+A compact subset of $\ell^1$ consisting of probability vectors is uniformly concentrated on finite coordinate sets. Take a finite norm net and truncate each of its elements. Apply this to the continuous images in Corollary~\ref{cor:pcompletion} to get (ii). Condition (ii) implies (iii). Decoding the finite set in (iii) gives covers by finitely many balls of radius $2a_n$. Completeness for $\rho$ gives (i).
+\end{proof}
+
+\section{Mean embeddings and weak convergence}\label{sec:laws}
+
+For a Radon probability measure $\mu$ on $\clg$ define
+\[
+  M(\mu)=\int\Phi(x)\dif\mu(x),\qquad
+  P_n(\mu)=\int p_n(x)\dif\mu(x),\qquad
+  D(\mu,\nu)=\|M(\mu)-M(\nu)\|.
+\]
+The integrals are Bochner integrals. A Radon probability measure is carried by a countable union of compact sets. On this union the continuous images under $\Phi,p_n$ are separable, so the bounded maps are strongly measurable for the law. Each averaged label distribution is an actual probability vector. In particular the union of the supports needed for one such integral is countable up to a null set, by taking a countable dense subset of the separable $\ell^1$ image.
+
+\begin{proposition}[Decoding mean vectors]\label{prop:means}
+For every $n\ge0$,
+\begin{equation}\label{eq:plaw}
+ D(\mu,\nu)^2\ \ge\ \frac{w_n\alpha_n^2}{12}
+              \sum_L |P_{n,L}(\mu)-P_{n,L}(\nu)|^3 .
+\end{equation}
+If a set of $k$ labels carries mass at least $1-\tau$ of $P_n(\mu)$, then for any $f$ with $\|f\|_\infty\le1$ and $\Lip_\rho(f)\le1$,
+\begin{equation}\label{eq:bl}
+ \left|\int f\dif(\mu-\nu)\right|
+ \le 2a_n+2\tau+
+              2 k^{2/3}\left(\frac{12 D(\mu,\nu)^2}{w_n\alpha_n^2}\right)^{1/3}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+For each coordinate the expected unscaled threshold curve
+\[
+                      s\longmapsto\int(b_{n,L}(x)-s)_+\dif\mu(x)
+\]
+is nonincreasing and $1$-Lipschitz. It represents the corresponding mean coordinate in $L^2$ by Fubini. The difference of two such curves is also $1$-Lipschitz, since both increments over a positive step $h$ lie in $[-h,0]$. Its value at zero is $\alpha_n(P_{n,L}(\mu)-P_{n,L}(\nu))$. The integral of its square is at least one third of the cube of the absolute initial value. Sum and apply the normalization in~\eqref{eq:phi}.
+
+Decoding each label to $R_n(L)$ changes either expectation by at most $a_n$ by Corollary~\ref{cor:pcompletion}. On the given set of $k$ labels the $\ell^1$ discrepancy is at most $k^{2/3}$ times the $\ell^3$ discrepancy. Outside this set it is at most $2\tau$ plus the discrepancy on the set, by equality of total masses. This proves~\eqref{eq:bl}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:lawintro}]
+Fix the target law $\mu$. In~\eqref{eq:bl} choose $a_n$ small and then a finite set carrying all but small $\tau$ of its label mass. Convergence to $\mu$ in mean distance therefore implies convergence against all bounded Lipschitz functions. This implies weak convergence in the metric space, for instance by approximating closed-set indicators from above by the functions $(1-j\rho(\,\cdot\,,F))_+$ for closed nonempty $F$, and applying the closed-set criterion. The bound also gives separation of laws.
+
+Conversely choose a compact set carrying all but arbitrarily small mass of $\mu$. Approximate its compact feature image uniformly by orthogonal projection onto a finite-dimensional subspace using a finite net. The norm of the residual is bounded continuous on the whole space and has small $\mu$-mean. By weak convergence its means for the approaching laws are eventually small as well. The projected means converge in finite dimension by weak convergence of each coordinate. The triangle inequality proves convergence in $D$. These arguments work for nets. The conclusion does not require local compactness or a general criterion for kernels vanishing at infinity, hypotheses that matter for some other kernel tests \cite{SG}.
+
+For a countable field, rational grids and finite matrix data give a countable dense family. Indeed moving each cut by at most $e$ while retaining its order gives an $e$-interleaving. The old cell index of $p$ is no greater than the new one of $p+e$, and conversely. Use the common cell diagram to give the two comparisons. Thus $\clg$ is Polish in this case and every Borel probability measure on it is Radon.
+\end{proof}
+
+\begin{corollary}[Empirical bound with a one-sided complexity assumption]\label{cor:emp}
+Let $\mu,\nu$ be equally weighted empirical laws of $N$ modules each. Write $u_*$ for the minimum over permutations of the maximum paired $\rho$ distance. At a scale $n\ge0$ with $2a_n<u_*$ suppose the first sample uses at most $C$ positive-duration labels per member. Then
+\[
+            \frac{\alpha_n\sqrt{w_n}}{\sqrt{12}\, C N^2}
+                  \le D(\mu,\nu)\le u_* .
+\]
+\end{corollary}
+\begin{proof}
+Join indices on opposite sides if they share a positive-duration label at this scale. There is no perfect matching by decoding. Hall's theorem gives a subset of the first sample with fewer neighbors than members. Its union of labels carries excess mass at least $1/N$ for the first law. Retain only its labels with positive excess $q_L=P_{n,L}(\mu)-P_{n,L}(\nu)$. Let $k_L$ count the members of the whole first sample using $L$, so $\sum_L k_L\le NC$ on this retained set.
+
+The difference of expected unscaled curves at this label starts at $\alpha_n q_L$ and can decrease no faster than $k_L/N$, since only the first curve can cause a decrease. Also $q_L\le k_L/N$. Thus its squared integral is at least $\alpha_n^3 q_L^3 N/(3k_L)$. H\"older's inequality gives
+\[
+   N^{-3}\le\Big(\sum_L q_L\Big)^3
+       \le\Big(\sum_L q_L^3/k_L\Big)\Big(\sum_L\sqrt{k_L}\Big)^2
+       \le (NC)^2\sum_L q_L^3/k_L.
+\]
+Sum the integral bounds and normalize as in~\eqref{eq:phi}. This lower bound already holds for the difference of the means of the single component $\Phi_n$. For the upper bound average paired differences and use $\dhil\le\ddp\le\rho$.
+\end{proof}
+
+\begin{proposition}[Sharp sample-size power at one scale]\label{prop:empiricalsharp}
+Fix $n\ge2$. For $r\ge2$ and $N=2r-1$ there are two equally weighted samples of $N$ one-parameter barcodes each with $u_*=1$, at most six finite cuts per member, and
+\[
+               \left\|\int\Phi_n\dif(\mu-\nu)\right\|^2
+                       =\frac{w_n\alpha_n^2}{6r^2N^2}.
+\]
+Thus the preceding $N^{-2}$ norm bound has the right order for a single component. No sharpness for the full mean distance is asserted.
+\end{proposition}
+\begin{proof}
+Use constant backgrounds of dimension one and two. Within either background a label $k$ means an additional $k$ copies of the singleton diagram at index zero. Any strictly decreasing list of at most three positive integer labels with prescribed positive durations adding to $\alpha=\alpha_n$ is realizable. At each cumulative time $t$ drop the rank by the prescribed amount, dropping to zero at the end, by using that many copies of $[a_n/2-t,a_n/2+t)$. Only the site $s_n(0)=a_n/2$ can see any of these bars.
+
+Put $p_i=i/r$, $q_i=(r-1-i)/r$ and $P_i=3r+i$, $Q_i=2r+i$, $Z_i=i+1$. In each background form two lists of barcodes by the following rule, omitting zero durations.
+\begin{itemize}
+\item The longer list has one barcode for each $0\le i<r$ with labels $P_i,Q_i,Z_i$ for time fractions $p_i,q_i,1/r$ respectively.
+\item The shorter list has one barcode for each $1\le i<r$ with labels $P_i,Q_{i-1}$ for time fractions $p_i,q_{i-1}$ respectively.
+\end{itemize}
+Take the longer list on the first background and the shorter on the second for $\mu$, and reverse those choices for $\nu$. Any permutation must pair different backgrounds somewhere, forcing infinite interleaving distance there by the tail ranks. Thus $u_*=1>2a_n$. Within each background the $P$ and $Q$ labels and durations agree as multisets. Exactly $2r$ distinct $Z$ coordinates remain in the mean difference, each with duration $\alpha/r$ and coefficient of magnitude $1/N$ before the normalization in~\eqref{eq:phi}. Integrating their squares gives the formula.
+
+Alternatively replace each constant summand by the bar $[-4,4)$. This uses at most eight cuts and makes all distances finite. The background label stays fixed by Lemma~\ref{lem:sites}, and the rank comparison at $-2$ still forces cost at least one across different backgrounds.
+\end{proof}
+
+\section{What the distances see and what they lose}\label{sec:examples}
+
+\begin{example}[Multiplicity and identical rank tables]\label{ex:rank}
+For $I=[0,1)$ the multisets $\{I\}$ and $\{I,I\}$ have Hausdorff distance zero in the sense of \cite[Remark~4.11]{Ali}. Their interleaving distance is $1/2$. The rank of a window of radius less than $1/2$ at its midpoint distinguishes the two by the interleaving factorization. At delay $1/2$ the zero comparisons suffice. Thus both our distances separate these barcodes.
+
+In the plane put
+\[
+       A=[0,1)\times[1,2),\qquad B=[1,2)\times[0,1),\qquad P=[1,2)^2 .
+\]
+Consider
+\[
+ X=\kw_{A\cup B\cup P}\oplus\kw_P,\qquad
+ Y=\kw_{A\cup P}\oplus\kw_{B\cup P}.
+\]
+All supports are intervals. Every comparable pair has the same arrow rank in the two modules. The arms $A,B$ are incomparable and each maps with rank one into the two-dimensional space on $P$. On any totally ordered restriction at most one arm is visited, so the restricted diagrams are isomorphic. At the tip, however, the two incoming lines coincide for $X$ and span the plane for $Y$. The modules are nonisomorphic.
+
+In fact $\di(X,Y)=1/2$. All structure arrows over a unit diagonal shift are zero. For the reverse bound, a comparison of delay $h<1/2$ would give an isomorphism on the common grid. Choose grade representatives in each axis interval which remain in that interval after a shift by $2h$. The two comparison maps at these grades are mutually inverse after identifying spaces within each cell, by naturality and the return identities. This contradicts the two incoming images. Thus the distances are positive even on a pair invisible to the rank invariant and all fibre barcodes.
+\end{example}
+
+\begin{example}[A sampled interval can split]\label{ex:split}
+Consider the following lower and open upper corners in two parameters,
+\[
+   U=\{(-1,7/5),(7/5,-1)\},\qquad
+   V=\{(0,3),(3,0),(8/5,8/5)\}.
+\]
+Take the union of all nonempty half-open boxes $[u,v)$ with $u\in U,v\in V$. It is order convex as an intersection of an upper set with a lower set. The two arms are connected through the boxes with upper corner $(8/5,8/5)$. At $n=0$ the sites are half-integers. For $0<t<1/10$ the rows and columns through $3/2$ still connect the two arms. For $1/10<t<1/4$, the inequalities $z-t\one\ge u$ and $z+t\one<v$ strictly in every upper coordinate leave only the sites $(-1/2,5/2)$ and $(5/2,-1/2)$. They are incomparable. Omitting the component step would assign a single bar to this disconnected sample.
+\end{example}
+
+
+\begin{proposition}[A linear dependence on cuts is necessary here]\label{prop:many}
+For each integer $m\ge1$ there are one-parameter inputs with $O(m)$ cuts, $\di=1/2$ and $\dd\le1/(2m)$. Moreover the extensions of $\dd,\ddp,\dabs,\dhil$ need not be complete on $\clg$.
+\end{proposition}
+\begin{proof}
+Let
+\[
+       Z_m=\bigoplus_{j=1}^{2m}\kw_{[-j/m,\,2)},\qquad
+                 X_m=Z_m\oplus\kw_{[0,1)},\qquad Y_m=Z_m .
+\]
+For $h<1/2$ the rank of the radius-$h$ window of $X_m$ at $1/2$ exceeds $\dim Y_m(1/2)$. Deleting the last bar costs $1/2$, proving equality for $\di$.
+
+For $a\ge2$ no sampled site lies in $[0,1)$, hence the two labels agree at every time. For $a\le1$ the site $s=s_n(-1)$ belongs to $[-a,-a/2]$. Throughout $I_n$ we have $-2<s-t<0$ and $s+t<0$. At this site the common sum loses one dimension as $t$ crosses each interior value $s+j/m$. The additional bar has no effect there. The gaps between successive changes, including the intervals at the ends, have length at most $1/m$. Thus all positive durations of either input are at most $1/m$, giving the bound on $\dd$. Together with Theorem~\ref{th:main} this proves the asserted order in the cut count. Adding common summands can change the distances drastically.
+
+For $Z_m$ alone the same duration bound holds also for $a=2$, using $s=-1$. For $a\ge4$ all its samples at positive times are zero diagrams. Thus $\dd(Z_m,Z_l)\le\max(1/m,1/l)/2$, while $\di(Z_m,Z_l)\ge1/2$ for $m\ne l$ by the same rank comparison at $1/2$. This gives a Cauchy sequence in all four constructed distances with no limit in $\clg$, by Corollary~\ref{cor:pcompletion}.
+\end{proof}
+
+\begin{proposition}[Sharpness in Proposition~\ref{prop:equiv}]\label{prop:sharp}
+There are barcodes with $\ddp\to0$ and $\dhil$ of order $(\ddp)^{3/2}$.
+\end{proposition}
+\begin{proof}
+Fix $0<h<1/4$ and an integer $m\ge h^{-2}$. Put
+\[
+   W_m=\bigoplus_{j=1}^{m}\kw_{[0,\,j/(2m))},\qquad
+   J_h=[1/2-h,1/2+h).
+\]
+Compare $W_m\oplus\kw_{J_h}$ with $W_m\oplus\kw_{J_h}^{\oplus2}$. At $n=0$ the common term is invisible at every positive time. The two inputs have distinct nonzero diagrams of duration $h$ and the same zero diagram of duration $\alpha_0-h$. This gives $\ddp\ge h/2$ and contributes exactly $w_0 h^3/(6\alpha_0)$ to the squared norm distance.
+
+For $n\ge1$ use $s=s_n(0)=a/2$. Throughout the time interval we have $0<s-t<s+t<3a/4\le3/8$. At this site $J_h$ is absent and $W_m$ changes rank each time $s+t$ crosses an interior multiple of $1/(2m)$. Thus every duration is at most $1/(2m)$. It follows that $\ddp=h/2$ and the squared norm contribution of all $n\ge1$ together is at most $1/(16m^2)$ by Lemma~\ref{lem:hinge}. This proves the assertion.
+\end{proof}
+
+\subsection{Which small-scale losses are possible?}
+
+There is an exact restriction on how slowly the weights in~\eqref{eq:phi} can decay. In the following theorem replace $w_n$ there by arbitrary nonnegative $\lambda_n$, leaving all sites and time intervals fixed. Write $\Phi^\lambda$ for the resulting map and $n(u)=\min\{j\ge0:2^{1-j}<u\}$ for $0<u\le1$.
+
+\begin{theorem}[A criterion for the scale weights]\label{th:profile}
+The map $\Phi^\lambda$ is globally Lipschitz for interleaving if and only if $\sum_n\lambda_n<\infty$. Necessity already holds on single bars in $[0,2)$. For a positive nonincreasing sequence $(\sigma_n)$ there exists such a globally Lipschitz map with a numerical $c>0$ satisfying
+\[
+ \|\Phi^\lambda(X)-\Phi^\lambda(Y)\|
+                 \ge c\,\frac{u\,\sigma_{n(u)}}{C_{XY}},
+                 \qquad u=\rho(X,Y)>0,
+\]
+if and only if $\sum_n\sigma_n^2<\infty$. For the default weights the order in~\eqref{eq:near} at $C_{XY}=1$ is attained along a sequence tending to zero.
+\end{theorem}
+\begin{proof}
+Summability suffices by Lemma~\ref{lem:hinge}. For necessity suppose the Lipschitz constant is $L$. We may pull all the following bars back along the first coordinate when $d>1$, repeating the same diagrams in the other coordinates. Compare the bars $[\xi,2)$ and $[\xi+h,2)$, which are at distance at most $h$ for small $h>0$ by movement of the birth. At each $n\ge0$ consider
+\[
+           U_n=\bigcup_{m=0}^{2^n-1}(s_n(m)-\alpha_n,s_n(m)).
+\]
+These disjoint intervals lie in $[0,1]$ and have total length $1/4$. Here $s_n(0)=a_n/2$. For $\xi\in U_n$ the sampled birth changes once at an interior time. The death never changes there, by Lemma~\ref{lem:sites} applied to $2$. For sufficiently small $h$, the same two distinct labels occur, with durations differing by $h$ in opposite directions. By the exact integral in Lemma~\ref{lem:hinge}, the squared contribution divided by $h^2$ tends to $\lambda_n/4$. For any finite $N$ this gives $\sum_{n=0}^N\lambda_n\one_{U_n}(\xi)\le4L^2$ by sending $h$ to zero first. Integrating in $\xi$ yields $\sum_n\lambda_n\le16L^2$.
+
+Now take $X_N=\kw_{[0,2^{-N})}$ and $Y=0$, so $u=2^{-N-1}$ and $n(u)=N+3$. The radius-$h$ rank at the midpoint and the zero interleaving maps give this value of $u$. For $n<N$ the leftmost nonnegative site $a_n/2$ is at or beyond the right endpoint. These scales contribute zero. Equation~\eqref{eq:norm} and nonnegativity of all kernel coordinates give
+\[
+ \frac{\|\Phi^\lambda(X_N)-\Phi^\lambda(0)\|^2}{u^2}
+          \le\frac1{24}\sum_{n\ge N}4^{N-n}\lambda_n.
+\]
+The right side is summable over $N$ whenever $\lambda$ is summable. This proves necessity for $\sigma$. With the default weights the right side equals $r_N/24$, of the same order as $r_{N+3}$.
+
+Conversely take $\lambda_n=\sigma_n^2-\sigma_{n+1}^2/4$. Then $\lambda_n\ge3\sigma_n^2/4$, and the proof of~\eqref{eq:near} applies verbatim with $\sigma_n$ in place of $\sqrt{r_n}$. If the squared profile is rational and computable in time polynomial in $n+1$, the same tail telescoping gives exact polynomial bit evaluation of this kernel. Scaling all weights by a fixed factor can normalize the Lipschitz constant with a corresponding change of $c$.
+\end{proof}
+
+These results concern the specified feature family. They do not give a lower bound on the distortion of every possible Hilbert feature. For example the companion draft \cite[Theorem~1.1]{Embed} gives an existence argument for a bi-Lipschitz Hilbert map on each finite-distance component with a fixed cut bound. Our map is defined at once for all cut counts and comes with an exact evaluation algorithm.
+
+\section{Extending data given on a smaller family}\label{sec:extension}
+
+Suppose $S\subset\clg$ is nonempty and
+\begin{equation}\label{eq:support}
+       |\sign p_n(x)|\le C\quad(x\in S,\ n\ge0)
+\end{equation}
+for an integer $C\ge1$. This holds, for example, for all grid modules with at most $C-1$ cuts, with no restriction on their dimensions or arrow data. We distinguish extending to the whole space of modules from extending to arbitrary vectors in the ambient Hilbert space. We make no claim about an efficient choice of an extension.
+
+\subsection{A linear extension operator on the module space}
+
+\begin{theorem}\label{th:banach}
+Let $B$ be a real Banach space. There is a linear operator extending every Lipschitz function $f:(S,\rho)\to B$ to $F:(\clg,\rho)\to B$ with
+\[
+                  \Lip_\rho(F)\le2048 C\,\Lip_\rho(f).
+\]
+The range is contained in the closed convex hull of $f(S)$. The construction also works with $\ddp$ in both the domain hypothesis on $f$ and the conclusion, with the same constant.
+\end{theorem}
+\begin{proof}
+Write $d_0$ for either $\rho$ or $\ddp$. Extend $f$ first by continuity to the closure of $S$, which does not increase the support bound by coordinatewise continuity. Replace $S$ by this closure. Both choices of $d_0$ are bounded by one and have the same topology. Two facts suffice for the construction,
+\begin{equation}\label{eq:extensionfacts}
+ \|p_n(x)-p_n(y)\|_\infty\le8d_0(x,y)/a_n,\qquad
+ p_{n,L}(x)p_{n,L}(y)>0\ \Longrightarrow\ d_0(x,y)\le2a_n.
+\end{equation}
+They follow from the duration bound and decoding, also when the truncation in $\rho$ is active.
+
+Put $r(x)=d_0(x,S)$ and $h_n=a_n/(64C)$. For each $n,L$ used by $S$, choose $x_{n,L}\in S$ using that label with positive probability. All choices are independent of $f$. For $r(x)\le h_n$ put
+\[
+     u_L(x)=\left(p_{n,L}(x)-\frac{1}{4C}\right)_+,\qquad
+     U(x)=\sum_L u_L(x),\qquad
+     F_n(x)=\sum_{L:u_L(x)>0}\frac{u_L(x)}{U(x)}f(x_{n,L}).
+\]
+Indeed choose $z\in S$ within $2h_n$ of $x$. Then $\|p_n(x)-p_n(z)\|_\infty\le1/(4C)$. On the at most $C$ labels of $z$ the mass of $p_n(x)$ is at least $3/4$, and every positive $u_L(x)$ belongs to that set. We obtain $U(x)\ge1/2$, and every representative used by $F_n(x)$ lies within $2a_n$ of $x$.
+
+Let $L_f=\Lip_{d_0}(f)$. Two such unnormalized vectors have at most $8C$ active coordinates between them, a loose bound from the cutoff. Their $\ell^1$ difference is at most $64C d_0(x,y)/a_n$. Normalizing increases this bound by a factor at most four. If $d_0(x,y)\le a_n$, all representatives used by either point have mutual distances at most $5a_n$. Subtract one representative value from both convex combinations. This gives
+\[
+                 \|F_n(x)-F_n(y)\|\le1280 C L_f d_0(x,y).
+\]
+When $d_0(x,y)>a_n$ the representatives have mutual distances at most $d_0(x,y)+4a_n$, so the same bound holds.
+
+Take $F_{-1}$ constant at one chosen value of $f$. For a parameter $s\ge r(x)$ define $G(x,s)$ to be $F_{-1}$ for $s\ge h_0$. On $[h_{n+1},h_n]$ interpolate affinely from $F_n(x)$ at the left end to $F_{n-1}(x)$ at the right end. Both values are defined whenever required, and differ by at most $6a_n L_f$ since the representatives are within $2a_n$ and $4a_n$ of $x$ respectively. For $n=0$ the diameter bound suffices. Thus $G$ is $768 C L_f$-Lipschitz in $s$ at fixed $x$. It tends to $f(x)$ as $s$ decreases to zero when $x\in S$, which defines $G(x,0)$ there.
+
+Now put $F(x)=G(x,r(x))$. If $r(x)\le r(y)$, first change the parameter at $x$ to $r(y)$, then change $x$ to $y$ at this common parameter. Since $r$ is $1$-Lipschitz, the two bounds give the asserted constant. Only convex combinations and limits with choices independent of the data $f$ were used.
+\end{proof}
+
+\subsection{Extending from individual modules to the ambient feature space}
+
+For $s>0$ define
+\[
+ j(s)=\max\{0,\lfloor\log_2(1/s)\rfloor\},\qquad
+ \omega(s)=\min\{1,s\}\sqrt{1+j(s)}\,\big(1+\log(1+j(s))\big),
+ \qquad\omega(0)=0.
+\]
+The factor $\omega(s)/s$ is smaller than every fixed positive power of $1/s$ near zero. We use this expression as an upper bound up to a numerical factor. Write $\hsp$ for the real Hilbert space of~\eqref{eq:phi}.
+
+\begin{proposition}[Banach targets in the ambient space]\label{prop:ambbanach}
+For this result one may weaken~\eqref{eq:support} to
+\[
+                          \sum_L p_{n,L}(x)^3\ge C^{-2}
+                           \quad(x\in S,\ n\ge0).
+\]
+For any real Banach space $B$ there is a linear operator taking Lipschitz maps $f:(S,\rho)\to B$ to functions $F:\hsp\to B$ with $F(\Phi(x))=f(x)$ and
+\[
+       \|F(z)-F(z')\|\le K_2\Lip_\rho(f)\,\omega(16C\|z-z'\|),
+\]
+where $K_2$ is numerical.
+\end{proposition}
+\begin{proof}
+Put $h_n=a_n\sqrt{r_n}/(256 C)$ for this proof. By~\eqref{eq:norm} each $x\in S$ satisfies $\|\Phi_n(x)\|\ge16h_n$. If the feature distance of two such points is less than $16h_n$, they share a label at this scale, giving $\rho$ distance at most $2a_n$. It follows that feature Cauchy sequences in $\Phi(S)$ come from interleaving Cauchy sequences. Passing to the closure of $S$ in $\clg$ preserves the hypothesis and makes $\Phi(S)$ closed. Extend $f$ to this closure first.
+
+Write $r(z)=\operatorname{dist}(z,\Phi(S))$. For a label used by the family put $A_L=\{\Phi(x):x\in S,\ p_{n,L}(x)>0\}$ at the current scale and choose one representative $x_{n,L}$ with image in $A_L$. Denote the norm of the $(n,L)$ coordinate function of $z$ by $V_L(z)$. For $r(z)\le h_n$ form
+\[
+    v_L(z)=V_L(z)\min\left(1,
+          \frac{(4h_n-\operatorname{dist}(z,A_L))_+}{2h_n}\right),\qquad
+    P_L(z)=\frac{v_L(z)^2}{\|v(z)\|_2^2},
+\]
+using zero for unused labels. Take $x\in S$ with $\|z-\Phi(x)\|\le2h_n$. On the labels of $x$ the cutoff is one. Thus
+\[
+              \|v(z)\|_2\ge14h_n,\qquad
+              \|V(z)\|_2\le\|v(z)\|_2+4h_n\le2\|v(z)\|_2 .
+\]
+Every active representative shares a label with some $y\in S$ whose image is within $4h_n$ of $z$. The images of $x,y$ are then less than $16h_n$ apart, so $\rho(x,x_{n,L})\le4a_n$ by two uses of decoding.
+
+Use $F_n(z)=\sum_L P_L(z)f(x_{n,L})$ on this neighborhood. The series converges absolutely since $f$ is bounded and the probability vector has countable support. For two points there write $D=\|z-z'\|$. Since $V$ is $1$-Lipschitz into $\ell^2$, the cutoff gives
+\[
+     \|v(z)-v(z')\|_2\le D+\|V(z)\|_2D/(2h_n).
+\]
+Normalizing to unit vectors costs at most a factor $2/\|v(z)\|_2$, and squaring their entries costs at most two from $\ell^2$ to $\ell^1$. Hence $\|P(z)-P(z')\|_1\le6D/h_n$. For $D\le h_n$ the chosen nearby points $x,x'$ have images within $5h_n$ and therefore $\rho(x,x')\le2a_n$. Subtracting $f(x)$ from each average gives
+\[
+               \|F_n(z)-F_n(z')\|\le36 a_n D\,\Lip_\rho(f)/h_n .
+\]
+
+Use the same affine interpolation $G(z,s)$ over $s\ge r(z)$ as in Theorem~\ref{th:banach}, with these new $h_n$. Its endpoint values at each step differ by at most $12a_n\Lip_\rho(f)$, by comparing both to $f(x)$. It extends continuously at $s=0$ on the image. Set $F(z)=G(z,r(z))$. If $0<D\le h_0$, choose $k$ with $h_{k+1}<D\le h_k$. Move both parameters to $\max(r(z),r(z'),D)$, a change of at most $D$ each. On intervals indexed by $n\le k$ the slopes are bounded by $24a_k\Lip_\rho(f)/h_k$ because $h_{n+1}\le h_n/2$ and $a_n/h_n$ is nondecreasing. All finer steps together cost at most $12a_k\Lip_\rho(f)$ per point. At the common parameter only indices at most $k$ occur, so the preceding local comparison applies. The resulting difference is bounded by $108a_k\Lip_\rho(f)$.
+
+Finally $h_{k+1}\ge h_k/(2\sqrt6)$ by~\eqref{eq:weights}, and $j(16CD)\ge k$. Thus $a_k\le K_3\omega(16CD)$ for a numerical $K_3$. For $D>h_0$ use the diameter bound on the closed convex hull of the data and $\omega(16CD)\ge\min(1,16Ch_0)$. All weights and representatives are independent of $f$.
+\end{proof}
+
+\subsection{Extending assignments on empirical laws}
+
+For individual modules one shared label at a fine scale gives a close comparison. A single shared label between empirical laws need not give a matching. Here we instead use the quantitative estimate for means, followed by a Hilbert space extension theorem.
+
+\begin{theorem}[Assignments on empirical laws]\label{th:ambient}
+Let $S$ satisfy~\eqref{eq:support}. Let $\mathcal A$ be any family of equally weighted empirical laws of $N$ members of $S$, repetitions allowed. Give $\mathcal A$ the optimal permutation distance $u_*$ of Corollary~\ref{cor:emp}. Let $f:(\mathcal A,u_*)\to\ell^1(\N)$ be Lipschitz. There exists $F:\hsp\to\ell^1(\N)$ with $F(M(\mu))=f(\mu)$ for $\mu\in\mathcal A$ and
+\[
+       \|F(z)-F(z')\|_1
+          \le K\,\Lip_{u_*}(f)\,\omega(16 C N^2\|z-z'\|),
+\]
+where $K$ is universal. If $f$ takes values in the probability simplex, one can keep the extension in that simplex, changing only $K$. Taking $N=1$ covers individual modules.
+\end{theorem}
+
+The external input to this theorem alone is \cite[Corollary~6.2]{OAI}. It gives a universal multiplicative Lipschitz extension constant from any subset of any real Hilbert space to the full Hilbert space for target real $\ell^1(\N)$. Corollary~\ref{cor:emp} has a scale-dependent loss. To apply that result one must first absorb the loss in a Hilbert distance.
+
+\begin{proof}
+Let $\lambda_0=1/r_0$ and $\lambda_j=1/r_j-1/r_{j-1}$ for $j\ge1$. These numbers are nonnegative. There is a Hilbert map $J$ on $\hsp$ with distance function
+\begin{equation}\label{eq:bernstein}
+ \|J(z)-J(z')\|^2=\eta(\|z-z'\|)^2,\qquad
+ \eta(s)^2=\sum_{j\ge0}4^{-j}\lambda_j(1-\exp(-4^j s^2)).
+\end{equation}
+Indeed the Gaussian kernel $\exp(-4^j\|z-z'\|^2)$ is an inner product of unit vectors. Expand $\exp(2\cdot4^j\langle z,z'\rangle)$ in the Hilbert tensor powers and multiply each vector at $z$ by $\exp(-4^j\|z\|^2)$. Weight the $j$th such vector by $\sqrt{4^{-j}\lambda_j/2}$ and take the direct sum. This is summable in squared norm by~\eqref{eq:weights}.
+
+We have $\eta(s)\le K_0\omega(s)$ for a numerical $K_0$. For $0<s\le1$ put $k=j(s)$. Up to $j=k$ bound $1-e^{-u}$ by $u$, giving $s^2/r_k$. The remaining sum is at most a numerical constant times $4^{-k}/r_k$ since
+\[
+              r_{k+l}^{-1}\le K_1(l+1)^3 r_k^{-1}
+              \quad(l\ge0)
+\]
+by~\eqref{eq:weights}. Also $4^{-k}<4s^2$. For $s>1$ use boundedness. In the reverse direction, for $a_n=2^{-n}$,
+\[
+              \eta(a_n\sqrt{r_n})^2\ge(1-e^{-1})a_n^2 .
+\]
+Indeed for every $j\le n$ the argument $4^j a_n^2 r_n$ is at most one. Use $1-e^{-u}\ge(1-e^{-1})u$ there and sum $\lambda_j$.
+
+For distinct $\mu,\nu\in\mathcal A$ choose the scale $n$ of Theorem~\ref{th:main} with $u=u_*(\mu,\nu)$. Since $2a_n<u$ and $w_n\ge3r_n/4$, Corollary~\ref{cor:emp} gives
+\[
+                    16C N^2\|M(\mu)-M(\nu)\|\ge a_n\sqrt{r_n}.
+\]
+As $\eta$ is increasing and $a_n\ge u/4$, the map taking $J(16 C N^2 M(\mu))$ to $f(\mu)$ is Lipschitz with constant at most $4\Lip_{u_*}(f)/\sqrt{1-e^{-1}}$. Apply the cited extension theorem on the real Hilbert space containing the image of $J$, and precompose its extension with $z\mapsto J(16 C N^2 z)$. This gives the claim.
+
+For simplex data, finally apply the retraction
+\[
+       y\longmapsto \frac{y_+}{\max(1,\|y_+\|_1)}
+                  +(1-\|y_+\|_1)_+ e_1.
+\]
+It is $3$-Lipschitz by contraction of the positive part, the $2$-Lipschitz bound for radial truncation to the unit ball, and the triangle inequality.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{Ali}
+M.~Ali, T.~Needham, A.~Stefanou and L.~Zhou.
+\href{https://arxiv.org/pdf/2601.16947v1}{On the Hausdorff stability of barcodes over posets}.
+arXiv:2601.16947v1, 2026. See pp.~1--5, 8--10 and 14.
+
+\bibitem{AN}
+M.~Ali and T.~Needham.
+\href{https://arxiv.org/pdf/2612.04235v1}{Intrinsic interleaving distance on the space of rectangle-decomposable persistence modules}.
+arXiv:2612.04235v1, 2026.
+
+\bibitem{BGS}
+U.~Bauer, C.~Gusel and L.~Scoccola.
+\href{https://arxiv.org/pdf/2603.12049v1}{A metrically complete and Krull--Schmidt space of multiparameter persistence modules}.
+arXiv:2603.12049v1, 2026.
+
+\bibitem{BBS}
+U.~Bauer, T.~Br\"ustle and L.~Scoccola.
+\href{https://arxiv.org/pdf/2604.07022v2}{An algebraic introduction to persistence}.
+See Corollary~A.22 in arXiv:2604.07022v2, 2026.
+
+\bibitem{BBK}
+H.~B.~Bjerkevik, M.~B.~Botnan and M.~Kerber.
+\href{https://arxiv.org/pdf/1811.09165v2}{Computing the interleaving distance is NP-hard}.
+arXiv:1811.09165v2, 2019, pp.~10--11.
+
+\bibitem{BL}
+P.~A.~Brooksbank and E.~M.~Luks.
+\href{https://ix.cs.uoregon.edu/~luks/ModIso.pdf}{Testing isomorphism of modules}.
+Manuscript of 31 October 2008, pp.~1--2 and 8--9.
+
+\bibitem{BW}
+P.~Bubenik and A.~Wagner.
+\href{https://arxiv.org/pdf/1905.05604v3}{Embeddings of persistence diagrams into Hilbert spaces}.
+arXiv:1905.05604v3, 2020.
+
+\bibitem{CIK}
+A.~Chistov, G.~Ivanyos and M.~Karpinski.
+\href{https://theory.cs.uni-bonn.de/marek/publications/85169-cs.pdf}{Polynomial time algorithms for modules over finite dimensional algebras}.
+Manuscript of 13 May 1997, pp.~5--6 and 12.
+
+\bibitem{CFKLW}
+R.~Corbet, U.~Fugacci, M.~Kerber, C.~Landi and B.~Wang.
+\href{https://arxiv.org/pdf/1809.10231v2}{A kernel for multi-parameter persistent homology}.
+arXiv:1809.10231v2, 2019.
+
+\bibitem{LCB}
+D.~Loiseaux, M.~Carrière and A.~J.~Blumberg.
+\href{https://arxiv.org/pdf/2306.11170v1}{A framework for fast and stable representations of multiparameter persistent homology decompositions}.
+arXiv:2306.11170v1, 2023, pp.~5--6.
+
+\bibitem{OAI}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Metric-Markov-Cotype-Two-of-l1-October-5-2026/l1-markov-cotype.pdf}{Metric Markov cotype two of $\ell^1$}.
+Manuscript of 5 October 2026, Corollary~6.2 on p.~9.
+
+\bibitem{SG}
+C.-J.~Simon-Gabriel, A.~Barp, B.~Sch\"olkopf and L.~Mackey.
+\href{https://www.jmlr.org/papers/v24/21-0599.html}{Metrizing weak convergence with maximum mean discrepancies}.
+Journal of Machine Learning Research 24 (184), 1--20, 2023.
+
+\bibitem{Phase}
+Persistent Tensor Geometry III.
+\emph{A computable Hilbert embedding of multiparameter persistence}.
+Companion research draft, 2026.
+
+\bibitem{Embed}
+Persistent Tensor Geometry III.
+\emph{Finite-dimensional embeddings of persistence modules}.
+Companion research draft, 2026.
+
+\end{thebibliography}
+\end{document}

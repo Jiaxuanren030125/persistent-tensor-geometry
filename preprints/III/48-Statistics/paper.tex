@@ -1,0 +1,999 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Statistical recovery of laws of persistence modules}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad STATISTICAL PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Statistical recovery of laws of persistence modules\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+
+\newcommand{\dI}{d_{\mathrm I}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\D}{\mathcal D}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Prob}{\mathcal P}
+\newcommand{\A}{\mathcal A}
+\newcommand{\LA}{\mathcal L}
+\newcommand{\Prd}{d_{\rm Pr}}
+\newcommand{\m}{\mathsf m}
+\newcommand{\Ener}{\mathcal E}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Rad}{\mathfrak r}
+\newcommand{\head}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\eps}{\varepsilon}
+
+\begin{abstract}
+We determine the metric entropy of persistence modules in a common box over a finite field under bounds on fibre dimensions, mass or energy. In several parameters the integral budgets admit packings of optimal order even with every generalized rank and every higher pointwise tensor power prescribed. For laws of whole modules we derive sharp inverse and minimax rates, also when the budget is bounded only in a moment. The dyadic kernel of the companion paper attains the best inverse orders possible for bounded kernels. We construct a second kernel with those rates whose feature is globally Lipschitz for interleaving distance and whose mean discrepancy metrizes weak convergence. It uses fixed erosion times, a rational normalization of phase probabilities and cutoffs controlled by smaller erosions. Both kernels admit exact polynomial-time evaluation on explicit rational grids. We give an equality test using linearly many kernel evaluations and a polynomial-time estimator of transport distance at minimax precision.
+\end{abstract}
+
+\section{The question}
+
+Let $k=\F_q$, let $d\ge1$ and fix $L>0$. Write $\G$ for the isomorphism classes of functors $X$ from the product order on $\R^d$ to finite-dimensional $k$-spaces, supported in $[0,L)^d$ and pulled back from finite rectangular grids of left-closed, right-open cells. There is no common grid. Write $p+a=p+a\one$, $X[p,p']$ for an arrow and $X[a](p)=X(p+a)$. An $a$-interleaving consists of natural maps $X\to Y[a]$ and $Y\to X[a]$ whose two shifted composites are the structure maps of delay $2a$. The infimum of such $a\ge0$ is $\delta=\dI$ \cite{Lesnick}. Composition gives the triangle inequality. Delays can be increased by postcomposition with structure maps. Zero comparisons give diameter at most $L/2$. Write $S$ for the metric completion. Separation on $\G$ is recalled below.
+
+Define the centred rank, maximum fibre dimension, mass and energy by
+\begin{align*}
+ r_X(p,t)&=\rk X[p-t,p+t],&
+ R(X)&=\sup_p\dim X(p),\\
+ \m(X)&=\int_{\R^d}\dim X(p)\dd p,&
+ \Ener(X)&=\int_0^\infty\int_{\R^d}r_X(p,t)\dd p\dd t .
+\end{align*}
+For a budget function $B$, put $K_M=\overline{\{X\in\G:B(X)\le M\}}$ in $S$. Write $N(K,h)$ for the minimum number of closed radius-$h$ balls with centres in $K$ covering $K$. For laws on $S$, let $\Pi(\mu,\nu)$ denote their couplings and use
+\[
+ W_p=\inf_{\pi\in\Pi(\mu,\nu)}\Big(\int\delta^p\dd\pi\Big)^{1/p},
+ \qquad
+ \Prd=\inf\{h>0:\exists\pi\in\Pi(\mu,\nu),\ \pi(\delta>h)\le h\}.
+\]
+Here $1\le p<\infty$. We use the coupling definition of Prokhorov distance. Both metrics obey the triangle inequality by gluing couplings. Write $\Prob(K)$ for Borel probability laws on $K$ and $D$ for either metric. Write $\D$ for the maximum mean discrepancy of the bounded dyadic kernel defined in Section~\ref{sec:kernel}. The transport in $W_p$ moves probability mass between \emph{whole modules} at ground distance $\delta$. Thus a one-parameter barcode counts as one observation regardless of the number of bars.
+
+\begin{theorem}[Fixed budgets]\label{thm:headline}
+Fix $M>0$, with $M\ge1$ for $R$. The sets $K_M$ are compact and
+\[
+ \log N(K_M,h)\asymp h^{-\beta},\qquad
+ \sup_{\substack{\mu,\nu\in\Prob(K_M)\\ \D(\mu,\nu)\le u}}D(\mu,\nu)
+       \asymp (\log(1/u))^{-1/\beta}.
+\]
+The lower order for the inverse modulus applies to every fixed bounded Hilbert mean feature. For independent, identically distributed observations of entire modules, each of the following minimax quantities has order $(\log n)^{-1/\beta}$.
+\begin{enumerate}[label=(\roman*)]
+\item Expected $D$-loss in estimating a law from $n$ observations.
+\item Expected absolute error in estimating $D(\mu,\nu)$ from two independent samples of size $n$.
+\item Separation in $D$ for testing $\mu=\nu$ with both worst-case errors at most $1/9$ from those samples, or for testing against a specified reference law in the worst case over references.
+\end{enumerate}
+The exponents are
+\[
+\begin{array}{lccc}
+\toprule
+ & R & \m & \Ener\\
+\midrule
+ d=1 & 1 & 1 & 4/3\\
+ d\ge2 & d & 2d & 2d+2\\
+\bottomrule
+\end{array}
+\]
+The empirical law attains (i). On explicit rational grids for fixed $d,q$, polynomial bit time suffices for (ii) with fixed rational $p$ or $\Prd$, and for the two-sample test in (iii). The test uses $O(n)$ exact kernel evaluations. The inverse modulus and testing result also hold for the globally Lipschitz feature of Theorem~\ref{thm:lip}.
+\end{theorem}
+
+All orders concern $h,u\downarrow0$ or $n\to\infty$. Constants may depend on fixed class parameters. All logarithms are natural unless marked otherwise. By a separation rate we mean success for all alternatives above a sufficiently large constant times the rate, and impossibility for a sufficiently small constant. The lower bounds permit randomized procedures and use only finitely supported laws on rational grids.
+
+\head{Why the dimensions differ.}
+In two or more parameters, a small box can record a matrix with quadratically many independent entries in the fibre dimension. Such a box has little mass and even less energy. In one parameter, the order of the bars' endpoints constrains the number of available types. The distinction is already visible in the optimal cover at one fixed sampling phase. We prove an extended version of Theorem~\ref{thm:headline} for powers of the centred rank and for bounds on the budget in expectation. The extended statements are Theorems~\ref{thm:entropy}, \ref{thm:inv}, \ref{thm:minimax} and \ref{thm:compute}.
+
+\head{Related work.}
+Bauer, Gusel and Scoccola \cite[Corollary~4.32]{BGS} give a qualitative sufficient condition for precompactness using uniform support and persistent ranks over a finite field. Our counts use a direct sampling argument. Majhi, Mitra and Virk \cite[Section~6]{MMV} give coarse nonembedding results for rank bounds with the support range allowed to vary. Our common box fixes the diameter. Divol and Lacombe \cite{DL} study the expected persistence diagram. Bagchi et al.\ \cite[Proposition~3.2 and Theorem~5.2]{BMMV} relate additive mean embeddings to expected counts and prove testing bounds for structured prevalence models. Our target is the full distribution. For example, the law giving equal mass to $0$ and $X\oplus X$ and the point mass at $X\ne0$ agree on all additive means, yet their distance here is positive.
+
+Singh and P\'oczos \cite[Theorems~1--2 and p.~12]{SP} derive minimax Wasserstein bounds from coverings and packings, including logarithmic rates for exponential covering growth. Deng, Li and Wu \cite{DLW} study Wasserstein identity testing. Lee, Kim and Park \cite[Section~3]{LKP} give testing bounds in terms of coverings under differential privacy. Vayer and Gribonval \cite[Lemma~9 and Proposition~10]{VG} give obstructions to power bounds by kernel norms. These results motivate distinguishing the geometric counts, the comparison to one computable kernel and the statistical lower bounds. We give direct proofs, including for laws with rare high-complexity observations.
+
+
+
+\section{The sampled diagrams and their kernel}\label{sec:kernel}
+
+We recall the construction from \cite{PTG} and give the details needed here. Put $E_tX(p)=\im X[p-t,p+t]$, transporting both endpoints to define its arrows. At a sample $\theta=(t,z)$, take
+\[
+ 2^j\le t<2^{j+1},\qquad b(t)=2d\,2^j,\qquad
+ z\in[0,b(t))^d,\qquad w(t)=\min(1,2^{-(d+2)j}).
+\]
+Let $L_\theta(X)$ be the indexed isomorphism class of
+$u\mapsto E_tX(z+b(t)u)$ on $\Z^d$, retaining all maps. The sample measure is $\dd\lambda=w(t)\dd z\dd t$, with total mass
+\[
+ \A=(2d)^d\left(2+\frac1{2^{d+1}-1}\right).
+\]
+Write $e_\ell$ for orthonormal vectors indexed by sampled classes. These classes form a countable set over a finite field. On each shell, finitely many lattice sites can contribute and all endpoint indices are given by measurable comparisons. Thus the agreement feature
+\[
+ F(X)(\theta)=2^{-1/2}e_{L_\theta(X)},\qquad
+ H(X,Y)=\|F(X)-F(Y)\|_{L^2(\lambda)}^2
+       =\int\one_{\{L_\theta(X)\ne L_\theta(Y)\}}\dd\lambda
+\]
+is well defined. Its kernel $k_{\rm agr}(X,Y)=(\A-H(X,Y))/2$ is a scaled random partition kernel \cite[Definition~1]{DG}. Subtracting $F(0)$ gives the centred feature of \cite{PTG} with the same discrepancy
+$\D(\mu,\nu)=\|\int F\dd(\mu-\nu)\|$.
+For finite laws on $\G$, write $P_\theta,Q_\theta$ for their label distributions. Then
+\begin{equation}\label{eq:label}
+ \D^2=\tfrac12\int\|P_\theta-Q_\theta\|_2^2\dd\lambda .
+\end{equation}
+We will only need this identity for finite laws.
+
+\begin{lemma}[Resolution and continuity]\label{lem:kernel}
+If $X,Y\in\G$ share a label at $(t,z)$, then $\delta(X,Y)\le 2t+b(t)$. If they lie on a common grid of minimum positive cut spacing $\tau$ and are nonisomorphic, then $\delta(X,Y)\ge\tau/2$. For $a\ge0$,
+\begin{equation}\label{eq:drop}
+ H(X,Y)\le \frac{(2d)^d a^{d+1}}{d+1}
+       +\delta(X,Y)\big(\m(E_aX)+\m(E_aY)\big).
+\end{equation}
+The feature extends continuously to $S$, where its diameter is at most $\sqrt{\A}$.
+\end{lemma}
+\begin{proof}
+Round $p+t$ upward to a lattice point $c(p)$. With $u=2t+b(t)$ one has
+$p\le c(p)-t\le c(p)+t\le p+u$. Factor through $E_tX(c(p))$, apply the label isomorphism and map $E_tY(c(p))$ into $Y(p+u)$. Reverse using the inverse. The windows at $p$ and $p+u$ are ordered with the first ending no later than the second begins. The passage between them is the sampled arrow, so naturality cancels the chosen isomorphisms and gives both returns. On a common grid a delay $h<\tau/2$ keeps each lower corner and its two shifts in one cell. The return identities then give inverse natural isomorphisms on the grid. Pullback gives an isomorphism on all grades.
+
+For an $h$-interleaving the long arrow for $Y$ at radius $t+h$ factors through that for $X$ at radius $t$. Thus $r_X(p,t)\ge r_Y(p,t+h)$ and conversely with $X,Y$ exchanged. If the ranks of each module agree at its two radii, all four are equal. The comparison out of $X(p+t)$ then sends $E_tX(p)$ isomorphically onto $E_{t+h}Y(p)$, by containment of the latter in the image and equality of dimensions. The structure map similarly identifies $E_tY(p)$ with $E_{t+h}Y(p)$. These identifications are natural. A disagreement therefore costs at least one unit of rank drop summed over the two modules and all sites.
+
+For $t\ge a$, integrate the drops over the phase, using the same lattice at both radii. For each $W=X,Y$ the result, before weighting, is $\m(E_tW)-\m(E_{t+h}W)$. Integrating in $t$ and using $w\le1$ bounds the contribution by $h\m(E_aW)$. The discarded volume is bounded by the first term of \eqref{eq:drop}. Take the infimum in $h$.
+
+On a Cauchy sequence, for fixed $a>0$ the masses $\m(E_aX_i)$ stay bounded. Each late term is interleaved with one fixed member at delay below $a$, so the same rank factorization applies. First take $a$ small in \eqref{eq:drop}, then the indices large. The features are Cauchy. Interlacing sequences gives a well-defined extension, continuous by diagonal approximation. The diameter bound passes to the limit.
+\end{proof}
+
+\begin{proposition}[Exact evaluation]\label{prop:exact}
+For fixed $d,q$, the kernel on explicit rational grids is rational and computable in deterministic polynomial bit time.
+\end{proposition}
+\begin{proof}
+The input lists all cells, fibre bases and matrices, allowing cover maps since their products recover the other arrows. In particular dimensions contribute at least their value to the input size. Test isomorphism on the common refinement first. For a finite grid, put the spaces in a direct sum and take as generators the vertex projections and all arrow matrices in their prescribed blocks. An intertwiner for the two lists is exactly a diagram morphism. Brooksbank and Luks \cite[Theorem~3.5]{BL} find maximal isomorphic summands of two nonzero finite-dimensional modules presented by generators in polynomially many field operations. Testing whether those summands exhaust the modules suffices, treating zero separately.
+
+For distinct inputs with combined minimum spacing $\tau$, all samples at $t<\tau/(4d+4)$ disagree by Lemma~\ref{lem:kernel}. The shells entirely below this cutoff sum geometrically, splitting at $j=0$ if needed. Above an integer bound on the support side lengths all samples vanish. Only polynomially many intervening shells occur, since the cuts are binary rationals or ratios of binary integers.
+
+In a shell with lower end $a$ and spacing $b=2da$, the walls in the phase-time box are $z_i+bu_i\pm t=\xi$ for cuts $\xi$. Each cut and sign gives at most three integers $u_i$, obtained by rounding the possible range, of polynomial bit length. All endpoint cell indices are constant on a full-dimensional chamber. At a rational interior point compress the integers on each axis into consecutive runs where both endpoints have unchanged cut indices for both inputs. The run boundaries are ceilings of rational numbers. Select one representative per nonempty run, including the two tails. The diagrams are pullbacks from the product of these representative lists since all maps depend only on the endpoint cells. Isomorphism on this polynomial grid is equivalent to isomorphism on the whole lattice.
+
+In fixed dimension the number of chambers is polynomial by the hyperplane arrangement recurrence. One may clip by successive walls, enumerating vertices by intersections of fixed-size sets of boundaries. Averages of vertices give interior points, and subdivision into simplices along flags of faces gives exact volumes. Face counts, determinants and the bit lengths of the rational sums are polynomial. The walls have zero measure. Summing weighted volumes of disagreeing chambers proves the assertion.
+\end{proof}
+
+
+
+\section{Sharp entropy and the role of the arrows}\label{sec:entropy}
+
+It is useful to allow a variable budget, even for studying a single class of laws. For $s>0$ and $\alpha\ge0$ use
+\begin{align*}
+ B_{s,0}(X)&=\int_{\R^d}(\dim X(p))^s\dd p,\\
+ B_{s,\alpha}(X)&=\int_0^\infty\alpha t^{\alpha-1}
+                  \int_{\R^d}r_X(p,t)^s\dd p\dd t\qquad(\alpha>0).
+\end{align*}
+Here $B_{1,0}=\m$ and $B_{1,1}=\Ener$. The separate choice $B=R$ is always permitted. For $R$ use $s=1$ in formulas involving $s$ outside the table. For $B_{s,\alpha}$ set $\xi=2s+\alpha$.
+
+\begin{theorem}[Entropy with variable budget]\label{thm:entropy}
+Use the following exponents.
+\[
+\begin{array}{llcc}
+\toprule
+ &B&\beta&\theta\\
+\midrule
+d\ge2&R&d&2\\
+d\ge2&B_{s,\alpha},\ s\le2&2(d+\alpha)/s&2/s\\
+d\ge2&B_{s,\alpha},\ s\ge2&d+2\alpha/s&2/s\\
+\midrule
+d=1&R&1&1/2\\
+d=1&B_{s,\alpha},\ \xi\ge1&1+\alpha/\xi&1/\xi\\
+d=1&B_{s,\alpha},\ \xi\le1&2(1+\alpha)/(1+\xi)&2/(1+\xi)\\
+\bottomrule
+\end{array}
+\]
+For all sufficiently small $h>0$, uniformly over $M\ge1$, put
+\begin{equation}\label{eq:gamma}
+ \Gamma(h,M)=
+ \begin{cases}
+ h^{-2}(1+\log(Mh^{2s})) & d=1,\ Mh^{2s}>1,\\
+ M^\theta h^{-\beta} & \text{otherwise}.
+ \end{cases}
+\end{equation}
+Then $K_M$ is compact and
+\begin{equation}\label{eq:entropy}
+ \log N(K_M,h)\asymp \Gamma(h,M).
+\end{equation}
+The same two-sided estimate holds for the log number of different labels at \emph{every} fixed time $h$ and phase $z$ on $\{X\in\G:B(X)\le M\}$. For $B_{s,\alpha}$ the estimates also hold for any fixed $0<M<1$, with constants depending on $M$.
+\end{theorem}
+
+The two formulas in \eqref{eq:gamma} join since $\beta+2s\theta=2$ in one parameter. Multiplying $h$ by a fixed positive constant changes $\Gamma$ by at most constant factors. To prove the upper bounds it suffices to count labels, since at $t=h/(4d+4)$ each label has diameter at most $h/2$. Representatives give a net whose closed balls also cover $K_M$. Total boundedness and completeness yield compactness. For the lower bounds it suffices to pack distinct modules on a common rational mesh $\tau\asymp h$ with $\tau/2>(2+2d)h$, by Lemma~\ref{lem:kernel}. We now supply the matching counts.
+
+\subsection{Counting sampled representations in two or more parameters}
+
+There are at most $J=(1+L/h)^d$ possible sites in a rectangular lattice box. Write $a_u=r_X(z+b(h)u,h)$. The cubes of side $h$ about the sites have disjoint interiors. On such a cube, at any radius $v\le h/2$, the corresponding rank is at least $a_u$ by factorization. Hence
+\[
+ \sum_u a_u^s\le 2^\alpha M h^{-d-\alpha}
+              \quad(B_{s,\alpha}\le M).
+\]
+For $s\le2$ use $\sum a_u^2\le(\sum a_u^s)^{2/s}$. For $s\ge2$ insert the additional factor $J^{1-2/s}$. Under $R\le M$ use $JM^2$. In all cases
+\begin{equation}\label{eq:squares}
+ \sum_u a_u^2\le C M^\theta h^{-\beta}.
+\end{equation}
+The nonnegative integer dimension vectors with sum bounded by $D_0$ number at most $2^{J+\lfloor D_0\rfloor}$, by stars and bars. We can use the right side of \eqref{eq:squares} for $D_0$ since $a_u\le a_u^2$. For each vector the choices of cover maps number at most
+\[
+ q^{\sum_{u\lessdot v}a_ua_v}\le q^{d\sum_u a_u^2}.
+\]
+Each vertex meets at most $2d$ covers, and their arrows determine the representation. Commutation and changes of bases can only reduce the count. This gives the upper bound.
+
+\subsection{Packings invisible to generalized ranks and higher powers}
+
+The following construction strengthens the simple count by simultaneous conjugacy. It gives exponentially many distinct choices even after substantial information about the module is fixed.
+
+\begin{lemma}[Six source spaces]\label{lem:sources}
+For $m\ge2$ there are at least $q^{(m-1)^2}$ representations on a fixed $6$ by $6$ grid, of maximum fibre dimension $3m$, with scalar endomorphism rings and zero Hom between distinct members. All have the same generalized ranks. For each integer $j\ge2$, their pointwise tensor powers of order $j$ are isomorphic.
+\end{lemma}
+\begin{proof}
+In $U=k^m$ let $J e_i=e_{i+1}$ for $i<m$, $J e_m=0$, and put $A=I+J$. Use any invertible $C$ with $Ce_1=e_m$. There are
+$\prod_{i=1}^{m-1}(q^m-q^i)\ge q^{(m-1)^2}$ such choices. In fact the exact count is
+\begin{equation}\label{eq:group}
+ q^{m(m-1)}\prod_{i=1}^{m-1}(1-q^{-i}).
+\end{equation}
+Use the three coordinate copies of $U$ in $W=U^3$ and the three spaces
+\[
+  \{(v,v,0)\},\qquad \{(v,0,v)\},\qquad \{(v,Av,Cv)\},
+     \qquad v\in U .
+\]
+Place them in order at $(i,5-i)$ for $0\le i\le5$. Use $W$ at strictly larger sites inside the grid and zero elsewhere. The arrows on the support are inclusions. All spaces have paths to the common sink $(5,5)$, which determines every morphism. A map to the representation for $C'$ must be $g\oplus g\oplus g$ by the first five spaces. The last space imposes $gJ=Jg$ and $gC=C'g$. If the first component of $ge_1$ is $a$, then $ge_m=J^{m-1}ge_1=ae_m$. Thus $C'ge_1=ae_m$, whence $ge_1=ae_1$ and $g=aI$. This proves the Hom assertions.
+
+The generalized rank on a nonempty connected subposet is the rank of the canonical limit-to-colimit map. It vanishes on meeting a zero space. Otherwise the limit is the intersection of all the spaces, and the map is injective since its composite to $W$ is inclusion. Any two distinct proper source spaces intersect trivially, as their nonzero vectors have different sets of nonzero coordinates. This proves the rank claim.
+
+In $W^{\otimes j}$ the six tensor powers of the source spaces form a direct sum. Project first to coordinate pattern $(2,3,\ldots,3)$, which detects the last space injectively and kills the others. Next use $(1,2,\ldots,2)$ and $(1,3,\ldots,3)$ on the remaining spaces, then the pure coordinates. A basis change at the sink can now match the six powers in order and extend across a complement. This gives the claimed isomorphisms.
+\end{proof}
+
+\begin{corollary}[Entropy with prescribed invariants]\label{cor:invariants}
+In $d\ge2$ the lower bound in \eqref{eq:entropy} holds in a single fibre of all generalized ranks and all pointwise tensor powers of orders $j\ge2$. This holds for $B_{s,\alpha}$ at any positive budget and for $R$ at $M\ge3$. The fibre may depend on $h,M$. The generalized ranks of all external tensor powers may also be prescribed.
+\end{corollary}
+\begin{proof}
+Scale a copy of the grid by $\tau$, using one cell in every further coordinate. A tile fits in a box of side $6\tau$, has rank at most $3m$, and all its centred arrows vanish for $t>3\tau$. Its $B_{s,\alpha}$ is at most
+\[
+             (3m)^s (6\tau)^d(3\tau)^\alpha .
+\]
+Disjoint tiles can be used independently as direct summands. Their costs add, including for $s\ne1$, since their supports are disjoint. The pullback to half-open cells preserves the sink calculation. Distinct choices on even one tile give nonisomorphic modules on restriction to that tile. The log number of choices on each tile is at least $c_q m^2$ by \eqref{eq:group}.
+
+For $s\le2$ take one tile with $m=\lfloor c M^{1/s}\tau^{-(d+\alpha)/s}\rfloor$ and $c$ small. For $s\ge2$ take $\asymp\tau^{-d}$ tiles with $m=\lceil 2 M^{1/s}\tau^{-\alpha/s}\rceil$, reducing the fixed subbox to respect the budget. For a fixed $M<1$ one may first replace $M$ by $1$ in this last choice and shrink the subbox further. For $R\le M$ and $M\ge6$ take the same number of tiles with $m=\lfloor M/3\rfloor$. For $3\le M<6$ use the three axes of $k^3$, the line spanned by $(1,1,0)$ and a fifth line spanned by either $(1,0,1)$ or $(0,1,1)$, at five incomparable sites with full space above. The two choices are inequivalent by the axes. Their tensor powers are independent by the same coordinate projections. Thus each regime gives the stated count.
+
+For generalized ranks, a connected test crossing a zero arrow has zero rank. Otherwise all its sites lie in one tile. In an external power this argument applies to each factor separately. Within a fixed product of tiles the limit is the intersection of tensor products, hence the tensor product of the coordinatewise intersections. Indeed each tensor subspace is the intersection of the restrictions in the individual slots, as is seen by extending bases. Intersecting first within each slot proves the assertion. These arguments also apply after pullback along order-preserving maps. For pointwise powers, disjoint supports remove the cross terms.
+\end{proof}
+
+For the remaining rank budgets $1\le M<3$, independent presence or absence of a one-dimensional cube summand on each mesh cell of a fixed subbox gives the required $\exp(c\tau^{-d})$ packing. This completes the proof for $d\ge2$. Corollary~\ref{cor:invariants} concerns generalized ranks. It places no restriction on the ranks of arbitrary block matrices combining arrows, such as those in \cite{Orbit}.
+
+The dependence of the fibre on $h$ is essential on $\G$. Any module with the same arrow ranks as a fixed finite-grid module is constant up to isomorphism on that same grid. Indeed all within-cell arrows have full rank in equal dimensions, so the lower corners identify the cells naturally. Over a finite field there are only finitely many representations of this grid with the prescribed dimensions.
+
+Each packing of Corollary~\ref{cor:invariants} also has identical barcodes on every increasing line. The ranks on each resulting finite chain determine its interval multiplicities. This comparison is relevant to kernels built by integrating one-parameter features on line restrictions, as in Corbet et al.\ \cite[Theorems~2 and 5]{CFKLW}. A feature depending only on those barcodes is constant on the packing.
+
+
+
+\section{The one-parameter count}\label{sec:bars}
+
+On a finite chain every diagram is a sum of intervals over any field. For a quick proof, take the first nonzero vertex and a vector surviving as far as possible. Follow it to its last nonzero image. A functional taking value one on this image, pulled back to the preceding vertices of this interval, splits off the interval. Iterate on the kernel. The multiplicities are determined by second differences of arrow ranks. For bar lengths $\ell_i$, integration gives
+\[
+ B_{1,\alpha}=\frac{2^{-\alpha}}{1+\alpha}\sum_i \ell_i^{1+\alpha}.
+\]
+In particular the exponent for a bound on total persistence of order $v\ge1$ is $2v/(v+1)$.
+
+\subsection{Upper bound}
+
+Fix the sample time $h$ and its phase. The contribution of one bar to the label is empty or a consecutive string of lattice sites. Index each nonempty string by its first site $i$ and its number of sites $n$. With $p_i=z+b(h)i$, the original bar contains $[p_i-h,p_{i+n-1}+h]$. We first treat $B_{s,\alpha}$. For $R\le M$ the same upper estimate follows from $\m\le LM$.
+
+Group strings by $K\le n<2K$ for dyadic $K\ge1$. Partition the possible first indices into consecutive blocks of $b_K=\max(1,\lfloor K/4\rfloor)$ indices, padding the last block. There are $O((Kh)^{-1})$ blocks since $K\le C/h$. In a block $I$ let $N_{K,I}$ count strings with multiplicity. With $i_*$ the last index of the block, put
+\[
+ J_{K,I}=[p_{i_*}+Kh/8,\ p_{i_*}+Kh/4).
+\]
+For $x\in J_{K,I}$ and $0\le u\le Kh/8$, all $N_{K,I}$ bars contribute to $r_X(x,u)$. Indeed $x-u\ge p_i$, and
+\[
+ x+u\le p_{i_*}+3Kh/8\le p_i+(K-1)b(h)+h.
+\]
+The last inequality uses $b(h)\ge h$ and the block width, including $K=1$. The intervals $J_{K,I}$ are disjoint for fixed $K$. For $\alpha>0$, use the further disjoint time ranges $Kh/16\le u<Kh/8$. Thus, setting $y_{K,I}=N_{K,I}/K^2$, $U=Mh^{-\alpha}$ and $V=U/h$, we have
+\begin{equation}\label{eq:blocks}
+ \sum_I y_{K,I}^{\,s}\le C V K^{-1-\xi},\qquad
+ \sum_{K,I} K^{1+\xi} y_{K,I}^{\,s}\le C V \quad(\alpha>0).
+\end{equation}
+The first inequality holds also for $\alpha=0$.
+
+There are at most $K^2$ string types per block. Put
+$f(y)=(1+y)\log(1+y)-y\log y$, with $f(0)=0$. The logarithm of the number of labels is at most a constant times the maximum over feasible counts of
+\begin{equation}\label{eq:bits}
+ h^{-1}+\sum_K F_K,\qquad
+ F_K=K^2\sum_I f(y_{K,I}).
+\end{equation}
+To include the choice of the counts themselves, encode $N=N_{K,I}$ by the binary digits of $N+1$ preceded by a unary length. Then encode the multiset by its index among at most $\bin{N+K^2}{K^2}$ choices. The binomial theorem bounds the log of this number by $K^2 f(N/K^2)$, which also dominates $\log(1+N)$. Rounding costs a constant per block. Summing the block counts gives $O(h^{-1})$. A bound on binary code length bounds the log cardinality as claimed.
+
+For $0<r<1$, $f(y)\le C_r y^r$ by its behaviour at zero and infinity. When $r\le s$, \eqref{eq:blocks} and the block count give
+\begin{equation}\label{eq:smallr}
+ F_K\le C_r h^{-1}K (U/K^\xi)^{r/s}.
+\end{equation}
+If $\xi>1$, take $r<s/\xi$ below $K=U^{1/\xi}$ and $s/\xi<r<\min(1,s)$ above it. Both dyadic sums are bounded by $C h^{-1}U^{1/\xi}$.
+
+If $\xi<1$, then $s<1/2$. Below $K=V^{1/(1+\xi)}$ use $r=s$ to get $F_K\le C V K^{1-\xi}$. Above it choose $2s/(1+\xi)<r<1$, so $r>s$. Now $\sum y_{K,I}^r\le(\sum y_{K,I}^s)^{r/s}$ and
+$F_K\le C K^2(VK^{-1-\xi})^{r/s}$. The sums are bounded by $C V^{2/(1+\xi)}$.
+
+If $\xi=1$ and $\alpha>0$, use $f(y)\le C y^s$ and the second bound of \eqref{eq:blocks} to obtain $C V$. At $\xi=1,\alpha=0$ we have $s=1/2$. At any point $x$ with $a=\dim X(x)$,
+\[
+ \sum_{K\ge1\ {\rm dyadic}} K f(a/K^2)\le C\sqrt a .
+\]
+For $a>0$ use the power bound with $r=1/4$ below $K=\sqrt a$ and $r=3/4$ above. Integrate over $x$, using monotonicity of $f$ and the disjoint intervals $J_{K,I}$ of length $Kh/8$ at each $K$. This bounds $\sum F_K$ by $C M/h$ and removes a possible extra logarithm.
+
+Finally, for $Mh^{2s}>1$ use
+$f(y)\le 1+\log(1+y)\le C_s(1+\log(1+y^s))$. Pad the list of blocks by zeroes to $\lceil C/(Kh)\rceil$ and use concavity of the logarithm in \eqref{eq:blocks}. This gives
+\[
+ F_K\le C h^{-1}K[1+\log(1+C U/K^\xi)] .
+\]
+Since $U/K^\xi=Mh^{2s}(Kh)^{-\xi}$, the sum over dyadic $K\le C/h$ is at most $C h^{-2}[1+\log(Mh^{2s})]$. This finishes all upper estimates.
+
+\subsection{Packings by intervals}
+
+Use a rational mesh $\tau$ as in Section~\ref{sec:entropy}. With consecutive allowed starts and allowed lengths $\tau,2\tau,\ldots,K\tau$, choose each start-length pair independently zero or one time. At most $K(K+1)/2$ bars meet a point, and the erosion vanishes for $t>K\tau/2$. All bars will lie in the box by choosing the constants below sufficiently small.
+
+If $M\tau^{2s}\le1$ and $\xi\ge1$, take $\asymp\tau^{-1}$ possible starts in a fixed subinterval and
+$K\asymp(M\tau^{-\alpha})^{1/\xi}$. The cost is at most $C K^{2s}(K\tau)^\alpha$. Choose a small prefactor in $K$, rounding down. If this gives less than one, use $K=1$ and shorten the fixed subinterval. This suffices since in that case $M\tau^{-\alpha}$ is bounded below by a positive constant. The number of independent choices in bits has order $\tau^{-1}K$. The same construction with $s=1,\alpha=0$ respects a rank budget $R\le M$ by $K(K+1)/2\le M$.
+
+For $M\tau^{2s}\le1$ and $\xi<1$, take $K$ possible starts with
+$K\asymp(M\tau^{-1-\alpha})^{1/(1+\xi)}$. The support now has length at most $2K\tau$ and the cost is at most $C K^{2s}(K\tau)^{1+\alpha}$. A small prefactor suffices. The number of bits is $K^2$.
+
+For $M\tau^{2s}>1$, take $K$ starts and $K$ lengths with $K=\lfloor c/\tau\rfloor$. Allow multiplicities from zero up to $\lfloor(M\tau^{2s})^{1/s}\rfloor$ independently. The fibre bound is at most $c^2 M^{1/s}$. This respects the budget for small $c$, also for $R$ with $s=1$. The log count is at least $c'\tau^{-2}[1+\log(M\tau^{2s})]$. All these barcodes are distinguished by ranks. This completes Theorem~\ref{thm:entropy}.
+
+
+\section{Inverting the kernel on laws}\label{sec:inverse}
+
+Extend each budget to $S$ by
+\[
+ B(x)=\lim_{\eps\downarrow0}
+       \inf\{B(X):X\in\G,\ \delta(x,X)<\eps\}.
+\]
+This function is lower semicontinuous since strict lower bounds on one ball persist on smaller nearby balls. On $\G$ it agrees with the original function. Indeed for $X_i\to X$ take interleavings of delays $h_i\to0$. Then $r_X(p,t+h_i)\le r_{X_i}(p,t)$, with the left side converging to $r_X(p,t)$ off the cell walls of the endpoints. Apply Fatou's lemma, using $t=0$ for $B_{s,0}$. For $R$ use a point in the interior of a cell of maximum dimension. The space $S$ is separable by the countable union of the compact $K_m$, $m\in\mathbb N$, being dense. In particular $F$ has Bochner means for all laws on $S$.
+
+Consider two kinds of law class $\mathcal C$,
+\[
+ \mathcal C_{\rm fixed}=\Prob(K_M),\qquad
+ \mathcal C_{\rm moment}=\{\mu\in\Prob(S):\int B^\eta\dd\mu\le M\},
+ \qquad 0<\eta<\infty .
+\]
+For the second class $M$ can be any positive constant, including for $R$. This class is weakly compact. Indeed $\{B\le m\}$ is closed and contained in $K_{m+1}$. Markov's inequality gives uniform tightness and lower semicontinuity gives closedness, so Prokhorov's theorem applies. Define a rate $\Rad_D(T)$ for large $T$. In the fixed class put $\Rad_D(T)=T^{-1/\beta}$. In the moment class put
+\begin{align}
+ \Rad_{W_p}(T)&=
+ \begin{cases}
+ T^{-\min\{1/\beta,\,\eta/(p\theta)\}} & d\ge2,\\
+ T^{-\min\{1/\beta,\,1/2+s\eta/p\}} & d=1,
+ \end{cases}\label{eq:rW}\\
+ \Rad_{\Prd}(T)&=
+ \begin{cases}
+ (\log T/T)^{1/2} & d=1,\ 2s\eta<1,\\
+ T^{-1/(\beta+\theta/\eta)} & \text{otherwise}.
+ \end{cases}\label{eq:rP}
+\end{align}
+For example, in one parameter a bound on expected energy gives $\Rad_{\Prd}(T)=T^{-3/5}$, while the fixed energy class gives $T^{-3/4}$. The $W_p$ rates agree there through $p=4$.
+
+\begin{theorem}[Sharp inverse modulus]\label{thm:inv}
+For either class, as $u\downarrow0$,
+\[
+ \sup_{\substack{\mu,\nu\in\mathcal C\\\D(\mu,\nu)\le u}}D(\mu,\nu)
+ \asymp \Rad_D(\log(1/u)).
+\]
+The upper estimate holds even for $\nu$ arbitrary in $\Prob(S)$. For the lower estimate one can replace $F$ by any Hilbert-valued feature with bounded diameter. For a common bound on that diameter, the constants are uniform over features. Finite laws suffice for the lower estimate, so measurability of those other features is immaterial there.
+\end{theorem}
+
+\subsection{A simultaneous coupling at many scales}
+
+The single-sample identity \eqref{eq:label} controls one marginal at a time. Separately minimizing the mass that travels farther than each of several radii may use incompatible couplings. Nested partitions give a standard remedy \cite[Proposition~1]{WB}. Here one must first arrange nesting of the entire sampled diagrams while controlling the sampling densities.
+
+\begin{lemma}[Nested lattices]\label{lem:nest}
+There is a fixed dyadic integer $b_*>1$ depending only on $d$ with the following property. Take dyadic $h_0$ and $h_j=b_*^j h_0$ up to $j=J$, where $h_J$ is below a sufficiently small fixed constant and bounded below by another positive constant. Given finite laws on $\G$, thresholds $M_j\ge1$ and $\D\le u$, one coupling $\pi$ satisfies, simultaneously,
+\begin{equation}\label{eq:coupling}
+ \pi(\delta>C_d h_j)
+ \le\mu\{B>M_j\}
+  +C\sqrt{J+1}\,h_0^{-(d+1)/2}
+       \exp(C\Gamma(h_j,M_j))u .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose $b_*$ large enough that some integer $l$ gives $1<v=2dl/(b_*-1)<3/2$. Draw a single uniform offset $a\in[0,h_0/4)$ and put $t_j=vh_j+a$. Independently draw a uniform phase $z$ on $[0,2d h_J)^d$ and reduce it modulo $b_j=2d h_j$ coordinatewise to get $z_j$. These are samples in the specified dyadic shells. Each coarser lattice is a sublattice of the preceding translated lattice, and $t_{j+1}-t_j=l b_j$.
+
+The coarser label is a function of the finer label. In fact $E_u(E_tX)$ is canonically $E_{t+u}X$, since the image of the arrow between the two $t$-windows is exactly the image of the full arrow across both. This identification respects maps. At each coarser site, both endpoints needed for the extra erosion belong to the finer lattice. Hence the coarser sampled representation, including all arrows, is recovered from the finer one.
+
+For each $j$, $(t_j,z_j)$ has density at most $C/(h_0 h_j^d)$ against $\lambda$, since $w=1$ on our shells. By \eqref{eq:label},
+\[
+ \E\sum_{j=0}^J\|P_j-Q_j\|_2^2\le C(J+1)h_0^{-d-1}u^2 .
+\]
+Fix offsets for which the sum is at most twice this bound, with the obvious zero case. There are at most $\exp(C\Gamma(h_j,M_j))$ labels attainable under $B\le M_j$. Summing the positive part of $P_j-Q_j$ on these labels by Cauchy--Schwarz, and charging the other labels to the first law, bounds $\TV(P_j,Q_j)$ by the right side of \eqref{eq:coupling}.
+
+Match the two masses as far as possible within each finest label. Then match residuals within each next coarser label, and continue. All previous matches were internal to each current label, so after this step the matched mass in it is the smaller of its two original masses. Couple any final residuals arbitrarily. At level $j$ at most $\TV(P_j,Q_j)$ mass is left, and all matched pairs have distance at most $C_d h_j$ by Lemma~\ref{lem:kernel}. This proves the simultaneous assertion.
+\end{proof}
+
+\begin{proof}[Upper estimate in Theorem~\ref{thm:inv}]
+First work with finite laws on $\G$. Set $T=c\log(1/u)$ for a small fixed $c>0$ and take $h_0$ the smallest dyadic at least $T^{-1/\beta}$. Stop the chain at the last scale below a small fixed constant. In the fixed case use $M_j=\max(1,M)$ for finite laws with the stated pointwise budget. In the moment case use
+\begin{equation}\label{eq:cut}
+ M_j=\begin{cases}
+ h_j^{-2s}\exp(T h_j^2) & d=1,\ h_j>T^{-1/2},\\
+ (T h_j^\beta)^{1/\theta} & \text{otherwise}.
+ \end{cases}
+\end{equation}
+In one dimension the second line has $M_j h_j^{2s}\le1$ whenever used. Consequently $\Gamma(h_j,M_j)\le C T$ in all cases. Taking $c$ sufficiently small in Lemma~\ref{lem:nest} makes the error after the tail term at most $\sqrt u$ for all sufficiently small $u$.
+
+For $\Prd$ the fixed case follows at $h_0$. In the moment case take the first scale above $\Rad_{\Prd}(T)$, increasing the threshold by a large fixed factor when needed. Under the second line of \eqref{eq:cut} the tail is bounded by $M(T h_j^\beta)^{-\eta/\theta}$, at most a constant times the asserted rate. At $d=1,\,2s\eta=1$ the adjacent upper branch also gives this bound. For $2s\eta<1$ in one parameter take $h_j\asymp C_0\sqrt{\log T/T}$ with $C_0$ large. The tail is bounded by $M h_j^{2s\eta}\exp(-\eta T h_j^2)=O(h_j)$.
+
+For $W_p$, integrating the tail of this \emph{one} coupling by geometric intervals gives
+\begin{equation}\label{eq:Wp}
+ W_p^p\le C\left[h_0^p+\sqrt u+\sum_{j=0}^J h_j^p\,\mu\{B>M_j\}\right].
+\end{equation}
+The last interval uses the fixed diameter and $h_J$ bounded away from zero. In the fixed case the sum vanishes. For the second line of \eqref{eq:cut} the sum, before expectation, is bounded by
+\[
+ C\min\big\{H_*^p,\ (B^\theta/T)^{p/\beta}\big\},\qquad
+ H_*=\begin{cases}1&d\ge2,\\T^{-1/2}&d=1.\end{cases}
+\]
+Indeed every contributing $h_j$ is below $(B^\theta/T)^{1/\beta}$ and the powers sum geometrically. If $\eta\ge\theta p/\beta$ the expectation is $O(T^{-p/\beta})$. Otherwise use $\min(x,y)\le x^{1-a}y^a$ with $a=\eta\beta/(\theta p)$. This gives
+$O(H_*^{p(1-a)}T^{-\eta/\theta})$, which in one parameter equals $O(T^{-p/2-s\eta})$. The remaining one-parameter scales contribute at most
+\[
+ C\sum_{h_j>T^{-1/2}} h_j^{p+2s\eta}\exp(-\eta T h_j^2)
+ \le C' T^{-p/2-s\eta}.
+\]
+This proves \eqref{eq:rW}, including equality at the moment threshold.
+
+Finally approximate the laws. In the fixed case use finite nets of representatives from the defining class of $K_M$. In the moment case the graph $\{(X,B(X)):X\in\G\}$ has a countable dense subset since $S\times\R$ is separable metric. For each $x$ of finite budget take the first representative $Y$ within $1/n$ with $B(Y)\le B(x)+1/n$. This is a Borel choice by the defining infimum and lower semicontinuity. Replace the exceptional null set and all but finitely many selected values of total tail probability at most $1/n$ by zero. This gives finite laws with moment bounded by a constant depending only on $M,\eta$. Approximate arbitrary $\nu$ using a countable dense set and the same truncation. These approximations converge in $D$ by the displayed couplings to their originals, and in $\D$ by continuity and boundedness of $F$. Applying the finite bound with $2u$ and passing to the limit gives the result.
+\end{proof}
+
+
+\subsection{A lower bound for every bounded kernel}
+
+\begin{lemma}[Separated finite supports]\label{lem:witness}
+For any fixed $C_0>0$ and all large $T$, choose a set of at least $\exp(C_0T)$ rational-grid modules at pairwise distances above $h$, also at distance above $h$ from zero. There is a number $0<a\le1$ such that every law
+\[
+                (1-a)\delta_0+a\rho
+\]
+with $\rho$ supported on this set belongs to $\mathcal C$. Here $\delta_0$ denotes the point mass at the zero module. The choices may depend on $D$ and satisfy
+\[
+ h a^{1/p}\gtrsim\Rad_{W_p}(T)\quad\text{for }W_p,\qquad
+ \min(h,a)\gtrsim\Rad_{\Prd}(T)\quad\text{for }\Prd .
+\]
+\end{lemma}
+\begin{proof}
+Use a mesh packing from Theorem~\ref{thm:entropy} with budget $B\le M'$ and separation greater than $2h$. Delete at most one module within $h$ of zero. In the fixed case set $M'=M$, $a=1$ and $h\asymp T^{-1/\beta}$. For moments take $a=\min(1,M/(M')^\eta)$.
+
+For $W_p$ in the moment case the same $h$ with $M'=1$ gives $T^{-1/\beta}$ up to constants. In $d\ge2$ a small constant $h$ with $M'=T^{1/\theta}$ gives the alternative $T^{-\eta/(p\theta)}$. In $d=1$ use $h=T^{-1/2}$ and $M'=h^{-2s}$ to obtain $T^{-1/2-s\eta/p}$. Choose the larger rate in each case.
+
+For $\Prd$ set $h=T^{-1/(\beta+\theta/\eta)}$ and $M'=h^{-1/\eta}$ when $d\ge2$ or $2s\eta\ge1$. Then $\Gamma(h,M')=T$ and $a\gtrsim h$. In the remaining case take $h=\sqrt{\log T/T}$ and again $M'=h^{-1/\eta}$. Now
+$\Gamma(h,M')=h^{-2}[1+(1/\eta-2s)\log(1/h)]\asymp T$.
+Throughout, replacing $T$ by a large constant multiple secures the specified cardinality without changing any order. For the small constant $h$ use the uniform variable-budget lower bound at one sufficiently fine fixed mesh.
+\end{proof}
+
+\begin{proof}[Lower estimate in Theorem~\ref{thm:inv}]
+Take $T=\log(1/u)$ and pair $2m$ packing points $x_i,y_i$ with $m\ge e^{3T}$. For any Hilbert feature $G$ of diameter at most $D_G$, independent fair signs give
+\[
+ \E\left\|\frac{a}{m}\sum_i\epsilon_i(G(x_i)-G(y_i))\right\|^2
+   =\frac{a^2}{m^2}\sum_i\|G(x_i)-G(y_i)\|^2\le a^2D_G^2/m .
+\]
+Choose signs realizing at most this value. Use opposite selections from each pair as the two uniform laws $\rho$ of Lemma~\ref{lem:witness}. The mean discrepancy is below $u$ for large $T$. Every coupling must move at least mass $a$ farther than $h$. The two lower bounds in that lemma give the result.
+\end{proof}
+
+\begin{corollary}[Features defined on the whole class]\label{cor:all}
+The lower order in Theorem~\ref{thm:inv} applies even to an unbounded feature $G$ if every scalar projection of $G$ is integrable under every law in $\mathcal C$. This includes all Hilbert features with Bochner or Pettis means everywhere on the stated law class.
+\end{corollary}
+\begin{proof}
+For each Hilbert vector $v$, the integrals of $|\langle G,v\rangle|$ are uniformly bounded over $\mathcal C$. Otherwise a mixture with weights $2^{-j}$ of laws with integrals above $2^j$ belongs to $\mathcal C$ and has infinite integral. Thus the family of linear functionals on $v$ given by
+\[
+ v\longmapsto \langle a(G(x)-G(0)),v\rangle,\qquad
+              (1-a)\delta_0+a\delta_x\in\mathcal C ,
+\]
+is pointwise bounded. Uniform boundedness gives $\|a(G(x)-G(0))\|\le C_G$ throughout that family. In the sign argument $a\|G(x_i)-G(y_i)\|\le2C_G$ suffices.
+\end{proof}
+
+\begin{corollary}[Law separation and approximation]\label{cor:approx}
+On $S$ convergence in $\D$ to a specified law is equivalent to weak convergence. On $K_M$, for the reproducing kernel Hilbert space $\mathcal H_{\rm agr}$ of the agreement kernel and large $r$,
+\[
+ \sup_{\substack{\|f\|_\infty\le1\\ {\rm Lip}_\delta(f)\le1}}
+ \inf_{\|g\|_{\mathcal H_{\rm agr}}\le r}\|f-g\|_{\infty,K_M}
+      \asymp (\log r)^{-1/\beta}.
+\]
+The lower estimate holds for every bounded kernel.
+\end{corollary}
+\begin{proof}
+For an arbitrary target law $\mu$ and any fixed $h>0$, choose finitely many centres $x_i\in S$ whose small $\delta$-balls cover mass at least $1-\eps$ and on which $F$ varies by at most $\varepsilon h^{(d+1)/2}$. Such a finite list exists by separability and continuity. Approximate the centres and laws by finite grids as in the proof of Theorem~\ref{thm:inv}. We spell out the single-scale bound to avoid evaluating an $L^2$ vector at a point.
+
+For finite laws and centres, average over $h/(4d+4)\le t<h/(2d+2)$, with $h$ sufficiently small. This band has $\lambda$-measure at least $c h^{d+1}$. At a fixed sample, couple equal labels first. The excess outside the labels of the $m$ centres is at most the first law's probability of missing all these labels. On the labels of the centres the excess is at most $\sqrt m\|P_\theta-Q_\theta\|_2$. Averaging and using the best centre for each input in feature norm gives
+\[
+ \inf_{\pi\in\Pi(\mu,\nu)}\pi(\delta>h)
+ \le \int\min\{1,C h^{-d-1}\min_i\|F(x)-F(x_i)\|^2\}\dd\mu(x)
+       +C h^{-(d+1)/2}\sqrt m\,\D(\mu,\nu).
+\]
+It suffices to pass the resulting bound on $\Prd$ by taking the maximum with $h$. The integrand is bounded continuous, and approximating the centres changes it uniformly by a quantity tending to zero. Let $\D\to0$, then $\eps\to0$ and $h\to0$. This proves weak convergence and separation. Conversely weak convergence gives convergence in $\D$ by integrating the bounded continuous kernel against product laws.
+
+For the approximation estimate take signed measures $\sigma$ on $K_M$ of total variation norm at most one. By the same label identity for signed measures, the feature integral controls $\sigma$ on the band above. In detail, for a finite signed measure supported on finitely many modules of budget at most $M$, approximate $f$ on each occupied label by its value at one of its inputs, at cost at most $h$. Summing over labels, applying Cauchy--Schwarz and averaging yields
+\[
+ \left|\int f\dd\sigma\right|\le h+\exp(C h^{-\beta})\left\|\int F\dd\sigma\right\| .
+\]
+Approximate general signed measures by moving the positive and negative parts to finite nets inside the defining class of $K_M$. The inequality passes to the limit. By Hahn--Banach separation in $C(K_M)$ and the Riesz representation theorem, the distance of $f$ to the image of the Hilbert ball of radius $\exp(C h^{-\beta})$ is at most $h$. Indeed the support function of that image at $\sigma$ is the radius times $\|\int F\dd\sigma\|$. This proves the upper estimate.
+
+For the lower estimate use the opposite selections above with $a=1$, $T=2\log r$. Assign $h/2$ and $-h/2$ to the two parts, and extend by the infimum of value plus distance, clipped to $[-1,1]$. The mean contrast is $h$, whereas functions in the radius-$r$ ball have contrast at most $r e^{-T}=o(h)$. Uniform error is therefore at least $h/4$ for large $r$.
+\end{proof}
+
+
+\section{Minimax estimation and testing}\label{sec:minimax}
+
+\begin{theorem}[Statistical rates]\label{thm:minimax}
+For either class $\mathcal C$ in Section~\ref{sec:inverse}, all three quantities in Theorem~\ref{thm:headline} have order $\Rad_D(\log n)$. Estimators of laws may take values in $\Prob(S)$. The empirical law attains the first rate. One two-sample test, independent of the choice of metric and budget, attains all the separation rates.
+\end{theorem}
+\begin{proof}
+For the empirical law $\widehat\mu_n$ and independent $X,X'\sim\mu$,
+\[
+ \E\D(\mu,\widehat\mu_n)^2=\frac{1}{2n}\E\|F(X)-F(X')\|^2
+       \le\frac{\A}{2n}.
+\]
+On the event $\D\le n^{-1/4}$ use the one-sided upper bound in Theorem~\ref{thm:inv}. On its complement use bounded diameter and Markov's inequality. This proves the upper rate in (i). The triangle inequality gives (ii) using the distance of the two empirical laws. Section~\ref{sec:compute} makes the rate attainable without exact interleaving computation.
+
+For a two-sample test write $V_i=F(X_i)-F(Y_i)$ and $m=\lfloor n/2\rfloor$. Use the linear-time statistic of Gretton et al.\ \cite[Lemma~14]{Gretton},
+\[
+ T_m=\frac1m\sum_{i=1}^m\langle V_{2i-1},V_{2i}\rangle,\qquad
+ \text{reject if }\quad T_m>3\A/\sqrt m .
+\]
+This is for $n\ge2$. Its expectation is $\D^2$, and independence gives variance at most $\A^2/m$. Both errors are at most $1/9$ when the alternative has $\D^2\ge6\A/\sqrt m$. By Theorem~\ref{thm:inv}, $D\ge C\Rad_D(\log n)$ suffices for all large $n$ with a sufficiently large $C$. Each summand uses four kernel evaluations. For exact comparison check positivity and square both sides. Against a known reference one can use its exact feature mean in the same proof, or sample independently from it. Computational claims for general reference laws would require an input model for the reference.
+
+For lower bounds, choose $2m$ packing points from Lemma~\ref{lem:witness} with $T=\log n$ and $m=16n^2$. Write $\mu_*$ for the specified mixture with $\rho$ uniform on all $2m$ points. Under the alternatives replace $\rho$ by the uniform law on a uniformly random subset of $m$ points. Every alternative $\nu$ differs from $\mu_*$ by mass at least $a/2$ that must travel farther than $h$. Thus $D(\mu_*,\nu)\ge c\Rad_D(\log n)=:r_n$.
+
+In $n$ observations condition on the positions of the nonzero draws. These positions have the same law in both experiments. Given those positions and no repeat among the nonzero draws, the ordered tuple is uniform without replacement in both mixture experiments, by symmetry. The probability of a repeat is at most $\bin n2/m<1/32$ under either experiment. The total variation between the experiments is at most $1/32$, since their common conditional component has at least that complementary mass. The sum of worst-case errors is at least $31/32$. Adding an independent sample from $\mu_*$ changes nothing. This proves the testing lower bounds, including the case of a given reference in the worst case over references.
+
+An estimator of the scalar distance with uniformly small expected error would give a test by thresholding at $r_n/2$. The sum of its errors is at most four times its worst expected absolute error divided by $r_n$. Likewise estimate one law from the potentially varying sample and use its distance to $\mu_*$, applying the triangle inequality. This proves both estimation lower bounds.
+\end{proof}
+
+The squared norm of the two empirical means' difference gives another test. Its contrast vector has mean squared error at most $\A/n$, so rejection above $9\A/n$ for the squared norm works at population $\D\ge6\sqrt{\A/n}$. The paired statistic needs a larger signal in $\D$. The logarithmic conversion in Theorem~\ref{thm:inv} gives the same minimax orders for $D$.
+
+\begin{corollary}[Giving the invariant distributions to the statistician]
+In $d\ge2$, the lower bounds persist if one supplies the exact joint law of every generalized rank, every pointwise power of order at least two up to isomorphism and every generalized rank of every external power. This applies to all the integral budgets, to the rank moment classes, and to fixed rank at least three.
+\end{corollary}
+\begin{proof}
+Use the packings of Corollary~\ref{cor:invariants} in Lemma~\ref{lem:witness}. In the rank moment case one can replace the constant choice $M'=1$ by $M'=3$, costing only a constant factor in the mixing weight. The zero atom has a fixed mass and every remaining atom has the same specified invariants. Thus the supplied data agree in all the finite experiments for each $n$.
+\end{proof}
+
+\section{Computing the distance estimate at statistical precision}\label{sec:compute}
+
+\begin{theorem}[Polynomial bit complexity]\label{thm:compute}
+Fix $d,q,L$. Suppose the observations are explicit rational-grid modules, with probability laws satisfying the assumptions of Theorem~\ref{thm:minimax}. For $\Prd$ or $W_p$ with fixed rational $p\ge1$, a deterministic algorithm of polynomial bit complexity in the total input length attains the minimax order for estimating the scalar distance in (ii). It needs no knowledge of $s,\alpha,\eta$ or $M$.
+\end{theorem}
+\begin{proof}
+For $d=1$, obtain bar multiplicities by arrow ranks and second differences. The isometry theorem for pointwise finite-dimensional one-parameter modules \cite[Theorem~3.4]{Lesnick} identifies $\delta$ with bottleneck distance. This is computed by bipartite matching at candidate thresholds given by endpoint differences and half-lengths. All lists are polynomial for explicit inputs.
+
+Let $d\ge2$. Put $A=\max(1,\lfloor\log_2 n\rfloor)$. Use dyadic $h$ from $2^{-\lceil\log_2 A\rceil}$ through $1$. Compute the sampled diagrams at $t=h$, phase zero and spacing $b=2dh$. Only $O((1+L/h)^d)$ sites need inspection. Declare $h$ usable for $X$ if the sum of squared sampled dimensions is at most $A$. Write $r(X)$ for the first scale from which every scale through $1$ is usable, or $2$ if none exists. By \eqref{eq:squares}, increasing the constant for the finitely many larger shells,
+\begin{equation}\label{eq:adaptive}
+ r(X)\le C\min\{1,(\max(1,B(X))^\theta/A)^{1/\beta}\}.
+\end{equation}
+Indeed all scales above a sufficiently large constant times the power on the right are usable, and $\beta\ge1$. If that threshold exceeds $1$, the fallback costs at most a constant times the displayed bound.
+
+For a pair $X,Y$, take $h=\max(r(X),r(Y))$. If $h=2$ use cost zero. Otherwise extend the two sampled diagrams constantly from the lower corners of their common $b$-grid to obtain $\widetilde X,\widetilde Y$. Erosion is at distance at most $h$ from the original, by factoring the two structure maps through the corresponding images. Flooring to a lattice of spacing $b$ costs at most $b$, since $\lfloor x+b\rfloor_{\rm grid}\ge x$ and $\lfloor x\rfloor_{\rm grid}\le x$. Thus each extension is within $h+b$ of its input.
+
+Search in increasing order over delays $k b$ up to an integer multiple exceeding $L+2d$. This suffices by zero comparisons. For such delays interleaving the extensions is equivalent to interleaving the lattice diagrams by $k$ steps, by restriction and flooring. The two lists of comparison maps have at most $2A$ scalar entries in total. For instance the first has at most
+\[
+ \sum_u a_u(X)a_{u+k\one}(Y)
+ \le \tfrac12\sum_u\big(a_u(X)^2+a_u(Y)^2\big)\le A.
+\]
+Enumerate at most $q^{2A}$ assignments. Naturality and the two return identities require only polynomially many matrix checks. Outside the finite union of the supports and their relevant shifts the equations are zero. The least successful delay lies at most $b$ above the infimum, by monotonicity of the interleaving condition. This gives a rational cost $c(X,Y)$ with
+\[
+ |c(X,Y)-\delta(X,Y)|\le C(r(X)+r(Y)).
+\]
+The fallback case follows by the fixed diameter. The enumeration is polynomial since $q$ is fixed. The guarantee is additive and at a sample-dependent precision. It is consistent with the multiplicative hardness theorem of Bjerkevik, Botnan and Kerber \cite[Theorem~8]{BBK}.
+
+For the Wasserstein estimate use the minimum $p$-mean cost over matchings of the samples. This equals the infimum over couplings by the doubly stochastic matrix theorem. By Minkowski's inequality applied to each coupling, its difference from the empirical $W_p$ is at most a constant times
+\[
+ \left(\frac1n\sum_{i=1}^n(r(X_i)^p+r(Y_i)^p)\right)^{1/p}.
+\]
+In the fixed case \eqref{eq:adaptive} suffices. Under the moment bound, take expectations and use concavity of the root. The expectation of $r^p$ is $O(A^{-\min(p/\beta,\eta/\theta)})$ by \eqref{eq:adaptive}, using $\min(1,x)\le x^b$ for $0<b\le1$.
+
+For $\Prd$ use the same coupling definition with cost $c$. Excluding rows and columns with $r>v$ changes the allowed unmatched mass by at most their combined empirical proportions. Elsewhere the cost error is at most $2Cv$. Thus the absolute error is bounded by $2Cv$ plus those proportions. A sufficiently large constant times $v_0=\Rad_{\Prd}(A)$ suffices for $v$. In the fixed case there are no excluded rows for this choice. For the moment case the expected excluded proportion is $O((A v^\beta)^{-\eta/\theta})=O(v_0)$ by \eqref{eq:adaptive}.
+
+Threshold feasibility for $\Prd$ uses maximum matching on edges with cost at most the threshold, testing the finitely many costs and values $j/n$. The minimum $p$-mean uses minimum-cost assignment. For rational $p$, approximate the $p$th powers to absolute precision $n^{-\lceil p\rceil-1}$ by rational bisection, and approximate the final root to $1/n$. The total additional error is $O(1/n)$ since the root is $1/p$-H\"older. These operations have polynomial bit complexity. The empirical risk bound in Theorem~\ref{thm:minimax} completes the proof.
+\end{proof}
+
+\begin{corollary}[Bounded observation error]\label{cor:noise}
+Suppose the latent observations are independent as above, but each supplied module $\widetilde X_i$ is within a known interleaving tolerance $e$ of its latent module $X_i$ almost surely. Allow arbitrary joint errors and require only the same common box for the supplied modules. For small $e$ and large $n$ the three minimax orders in Theorem~\ref{thm:minimax} become
+\[
+                         e+\Rad_D(\log n).
+\]
+The empirical law of the supplied inputs and the scalar estimator in Theorem~\ref{thm:compute} still attain these estimation orders. For testing one can threshold a scalar distance estimate.
+\end{corollary}
+\begin{proof}
+The given pairing bounds either distance between empirical laws of true and supplied modules by $e$. Thus empirical estimation and the exact empirical-distance upper bound follow by the triangle inequality. To keep the computational guarantee in $d\ge2$, at scales $h>4e$ the sampled ranks of $\widetilde X_i$ are bounded by the ranks of $X_i$ at radius $h/2$, by the same interleaving factorization. For completed latent inputs this statement uses finite approximants within a further $h/4$ with budget at most $B(X_i)+1$. The disjoint cube argument of \eqref{eq:squares} costs only a constant factor when halving the radius. Thus \eqref{eq:adaptive} for $r(\widetilde X_i)$ holds with the latent budget and an extra $C e$ on the right. The previous expectation bounds apply, choosing the exclusion threshold for $\Prd$ to include this extra error. The scalar estimator itself needs no value of $e$. A test at a sufficiently large multiple of the risk order has both errors bounded by $1/9$ at twice that separation by Markov's inequality.
+
+The noiseless lower bounds still apply. Additionally compare the zero law with a law putting a small fixed positive fraction on a cube of side between $e$ and $2e$ and the remainder at zero. Both obey the budget for small $e$, choosing the fraction to respect the rank moment if necessary. All these observations can be supplied as zero, even on the alternative side of a test. The two latent laws have $D$-distance at least $c e$. This proves the extra lower bound.
+\end{proof}
+
+
+\section{Sharp forward continuity}\label{sec:forward}
+
+The inverse modulus is logarithmic. The opposite direction has a power law. Write $s=1,\kappa=0$ for $R$, and otherwise set
+\[
+ \kappa=\alpha/s+d(1/s-1)_+,\qquad
+ \lambda_*=\frac{d+1}{d+1+\kappa}.
+\]
+Use the same formula for $\lambda_*$ when $B=R$.
+
+\begin{theorem}\label{thm:forward}
+For either class of laws, as $v\downarrow0$,
+\[
+ \sup_{\substack{\mu,\nu\in\mathcal C\\D(\mu,\nu)\le v}}\D(\mu,\nu)
+                 \asymp v^{\,\gamma_D}.
+\]
+In the fixed class $\gamma_D=\lambda_*/2$. In the moment class,
+\[
+ \gamma_{W_p}=\min\left\{\lambda_*/2,\ (1/p+1/(s\eta))^{-1}\right\},
+ \qquad
+ \gamma_{\Prd}=\min\{\lambda_*/2,s\eta\}.
+\]
+In particular the forward exponent for a fixed energy bound is $(d+1)/(2d+4)$.
+\end{theorem}
+\begin{proof}
+At any $a>0$,
+\[
+ \m(E_aX)\le C B(X)^{1/s}a^{-\kappa}.
+\]
+For rank this follows from the volume bound. Otherwise $\int r_X(p,a)^s\dd p\le B(X)a^{-\alpha}$ by monotonicity. If $s\ge1$, apply H\"older on the box. If $s<1$, use $\sup_p r_X(p,a)^s\le C B(X)a^{-d-\alpha}$ by the cube argument of Section~\ref{sec:entropy}, and bound $r_X^{1-s}$ by its supremum. Put $Z=\max(1,B(X),B(Y))$. Optimizing \eqref{eq:drop} gives
+\[
+ \|F(X)-F(Y)\|\le C\min\{1,(\delta(X,Y)Z^{1/s})^{\lambda_*/2}\}.
+\]
+This passes to finite-budget limits by the definition of the extended budget. Average under any coupling. For $W_p$ use the smaller power $\gamma_{W_p}$ and H\"older with $\gamma_{W_p}/p+\gamma_{W_p}/(s\eta)\le1$ in the moment case. For $\Prd$ discard mass at most $2v$ and use $\delta\le2v$ on the rest. The fixed case uses $Z\le\max(1,M)$.
+
+For sharpness take a small dyadic $a$ and $b=2da$. Place disjoint boxes of side $12b$ inside the support. In each use $N$ rectangular indicator summands, all with the box's lower corner, side $8b$ in the last $d-1$ directions and first side between $7b$ and $8b$. With $P$ boxes put $\eps=b/(2PN)$ and give the $PN$ first-coordinate upper endpoints, modulo $b$, the successive residues $0,\eps,\ldots,(PN-1)\eps$. In the second module extend all those endpoints by $\eps$. The budget per box is at most $C N^s a^{d+\alpha}$ for $B_{s,\alpha}$ and the global rank is at most $N$. Corresponding rectangles admit $\eps$-interleavings, using identity where both shifted spaces are present and zero elsewhere.
+
+At each $a\le t<2a$, the newly active strips in the first coordinate have disjoint phase intervals of length $\eps$ after the common shift by $-t$. Every phase in the other coordinates reaches an eroded rectangle in that box, as its remaining side exceeds $b$. All changes are increases of dimension. Consequently $H\ge a b^d/2$.
+
+For $s\le1$ with $B_{s,\alpha}$ take $P=1$ and $N\asymp a^{-(d+\alpha)/s}$. For $s>1$ take $P\asymp a^{-d}$ and $N\asymp a^{-\alpha/s}$. For rank take $P\asymp a^{-d}$ and $N=1$. The constants can enforce any fixed positive budget, with $M\ge1$ for rank, by reducing the count of summands or the fraction of occupied boxes. Now $\eps\asymp a^{d+1+\kappa}$. Point masses give the claimed lower order by choosing $a$ dyadically. Mixing a fixed small proportion of each with zero also respects any prescribed moment bound.
+
+Finally keep one such box and $a$ fixed and let $N\to\infty$. The norm difference stays bounded below, $\eps\asymp N^{-1}$ and $B\le C N^s$. Mix the two point masses separately with zero using weight $c N^{-s\eta}$ on each nonzero module. Then $\D\gtrsim N^{-s\eta}$, $W_p\lesssim N^{-1-s\eta/p}$ and $\Prd\le C N^{-1}$. Choosing $N$ according to the desired upper bound $v$ proves both remaining lower estimates.
+\end{proof}
+
+
+
+\section{A globally Lipschitz kernel at the same statistical rates}\label{sec:lip}
+
+One can retain the sharp inverse estimates while making the forward map Lipschitz. There are two obstacles. Taking an average of labels makes its norm depend on the input, even at arbitrarily small scales. Also, a small perturbation can change the sampled ranks on many phases when fibres are large. We give a rational normalization for the first problem and use cutoffs based on ranks at a smaller erosion for the second.
+
+Giusti and Lee \cite[Theorems~5.3--5.4]{GL} give characteristic normalized signatures for paths in their bounded-variation setting. Pegoraro \cite{Peg} studies sharp inverse bounds of Lipschitz Fourier feature families on Euclidean balls. The law comparison here uses interleaving geometry. It allows the obstruction of Steinwart and Ziegel \cite[Theorem~3.7]{SZ}, where characteristic kernels on infinite-dimensional measure spaces admit arbitrarily small discrepancy at maximal total variation.
+
+\begin{theorem}[Lipschitz and statistically optimal]\label{thm:lip}
+There is a bounded Hilbert map $F_*$ with
+\[
+                 \|F_*(X)-F_*(Y)\|\le C_d\,\delta(X,Y)
+\]
+on all bounded-support finite-grid modules, without a common box or a bound on dimensions. It extends to the completion of this union. Over a finite field its mean discrepancy $\D_*$ metrizes weak convergence there. Over any field it distinguishes Radon laws and detects precisely weak convergence of sequences of Radon laws. For fixed $d,q$ its kernel is exactly rational and computable in polynomial bit time on the explicit inputs of Proposition~\ref{prop:exact}.
+
+On the common-box classes of Theorem~\ref{thm:inv}, the same sharp inverse estimates hold with $\D_*$, including the one-sided upper bound for the second law arbitrary in that box. The two-sample test of Theorem~\ref{thm:minimax} with this kernel attains all the same minimax rates. On these classes,
+\[
+       \sup_{\mu,\nu\in\mathcal C,\ D(\mu,\nu)\le v}
+                     \D_*(\mu,\nu)\asymp v .
+\]
+The same conclusions about the rates hold for the short-bar budgets of Theorem~\ref{thm:short}.
+\end{theorem}
+
+\subsection{Uniform control at a fixed erosion time}
+
+At $h=2^{-j}$, $j=0,1,\ldots$, take the erosion time and the lattice spacing both equal to $h$. Write $p_h(X)$ for the probability vector of the indexed label of $E_hX$ on $z+h\Z^d$ with a uniform phase $z\in[0,h)^d$. This pools the phases. If two modules have a common label of positive probability, then
+\begin{equation}\label{eq:pooled}
+                         \delta(X,Y)\le4h .
+\end{equation}
+Indeed translate one input to align the two phases. This costs at most $h$ since translation by a vector of maximum norm $a$ admits an $a$-interleaving by the structure maps. Lemma~\ref{lem:kernel} with spacing $h$ then costs $3h$. The label counts of Theorem~\ref{thm:entropy} apply to the union over phases at this spacing. All possible sites lie in a single integer box with $O((1+L/h)^d)$ sites, and the counting proofs use only this box and the lower spacing bound $h$.
+
+Put
+\[
+ N_h(X,v)=\sum_{u\in\Z^d} r_X(hu,v),\qquad n_h(X)=1+N_h(X,h/4).
+\]
+These are finite even though the support may depend on $X$.
+
+\begin{lemma}[Rank variation at a fixed time]\label{lem:fixedtime}
+For $0<e\le h/8$,
+\begin{equation}\label{eq:spatial}
+ \int_{\R^d}\left(r_X(x,h-e)-r_X(x,h+e)\right)\dd x
+              \le 4d e h^{d-1}N_h(X,h/4).
+\end{equation}
+In particular,
+\begin{align}
+ \|p_h(X)-p_h(Y)\|_1
+       &\le C_d h^{-1}\delta(X,Y)(n_h(X)+n_h(Y)),\label{eq:pvar}\\
+ \|p_h(X)\|_2^2&\ge c_d n_h(X)^{-d}.\label{eq:pdiag}
+\end{align}
+\end{lemma}
+\begin{proof}
+Tile space by the cubes $C_u=hu+[-h/2,h/2)^d$. Put $V=E_{h/4}X(hu)$. For $x$ within maximum distance $h/8$ of $C_u$, the window from $x-h$ to $x+h$ contains the anchor window at $hu$ of radius $h/4$. In $V$ put
+\[
+ A(x)=\im(X(x-h)\longrightarrow V),\qquad
+ B(x)=\ker(V\longrightarrow X(x+h)).
+\]
+Both are increasing under inclusion as $x$ increases in the product order. For $x\in C_u$ the rank at radius $h-e$ is the dimension of the image of $A(x+e)$ in $V/B(x-e)$, and the rank at $h+e$ uses $A(x-e)$ and $B(x+e)$. The rank drop is bounded by the sum of the two dimension increments. For either function, integration of its increment over $C_u$ is at most
+$[h^d-(h-2e)^d]\dim V$ by subtracting the two translated cubes. Sum over the anchors to get \eqref{eq:spatial}.
+
+For an $e$-interleaving the disagreement bound of Lemma~\ref{lem:kernel} at time $h$ now integrates over phases alone. Divide by $h^d$ and apply \eqref{eq:spatial} to both modules. Total variation is bounded by disagreement under this common phase. Larger delays use the trivial bound of two on the $\ell^1$ distance. This proves \eqref{eq:pvar}.
+
+Take $e=h/(16d n_h(X))$. By \eqref{eq:spatial}, at least half the phases have equal ranks at $h-e$ and $h+e$ at every sampled site. At such a phase all shifts of the phase by maximum norm at most $e$, remaining in the phase box, preserve the entire label. Indeed each shifted window of radius $h$ lies between the two windows at the original site. The image of the shifted window maps isomorphically to the long-window image by the target arrow, using containment and equal dimensions. These identifications are natural on the lattice. An independent second phase has probability at least $(e/h)^d$ of lying in the indicated neighborhood. The probability of label agreement is $\|p_h(X)\|_2^2$, giving \eqref{eq:pdiag}.
+\end{proof}
+
+\subsection{A rational unit vector with a probability coordinate}
+
+For a probability vector $p$ define $x=\|p\|_2^2$ and
+\[
+ U(p)=p\otimes
+ \left(\tfrac12,\ \big((1-x/4)(1-x/2)^m\big)_{m\ge0}\right).
+\]
+Its first component is $p/2$. For a second vector $q$ put $y=\|q\|_2^2$. The geometric sum gives
+\begin{align}
+ \langle U(p),U(q)\rangle
+     &=\langle p,q\rangle\,\frac{8-x-y}{2(2x+2y-xy)},\label{eq:normkernel}\\
+ \|U(p)-U(q)\|^2
+     &=\frac{(x-y)^2+(8-x-y)\|p-q\|_2^2}{2(2x+2y-xy)} .
+       \label{eq:normdistance}
+\end{align}
+In particular $\|U(p)\|=1$ and the last expression is at most $6\|p-q\|_2^2/(x+y)$. Orthogonality holds for disjoint label supports. Keeping the first component will let us recover the probabilities themselves from a Hilbert mean.
+
+For each integer $l\ge0$ define
+\begin{align}
+ D_{h,l}&=2^l h^{-d-1},&
+ w_{h,l}(X)&=\frac8h\int_{h/8}^{h/4}
+       \one_{\{N_h(X,v)\le D_{h,l}\}}\dd v .\label{eq:guards}
+\end{align}
+The cutoff is between zero and one. Its positivity implies $n_h(X)\le 1+D_{h,l}$ by monotonicity. It is $8/h$-Lipschitz for $\delta$. Indeed $N_h(X,v+e)\le N_h(Y,v)$ under an $e$-interleaving, so the two nondecreasing indicators sandwich one another up to a shift by $e$. Integrating over the fixed interval gives the assertion.
+
+Take integers $a=d+2$, $b=2+(d+1)a$ and set
+\begin{equation}\label{eq:newmap}
+ F_*(X)=\bigoplus_{j,l\ge0} h^b2^{-al}w_{h,l}(X)U(p_h(X)),
+                    \qquad h=2^{-j}.
+\end{equation}
+Its squared diameter is at most
+\[
+                \A_*=\frac4{(1-2^{-2b})(1-2^{-2a})}.
+\]
+
+\begin{proof}[Proof of the forward bound in Theorem~\ref{thm:lip}]
+At fixed $h,l$, if both cutoffs are positive then \eqref{eq:pvar}, \eqref{eq:pdiag} and \eqref{eq:normdistance} give a Lipschitz bound $C_d h^{-1}D_{h,l}^{1+d/2}$ for the difference of the unit vectors on this pair. The cutoff difference costs at most $8\delta/h$. If one cutoff vanishes, that last cost alone suffices. Since $a>1+d/2$ and $b>1+(d+1)(1+d/2)$, the squared bounds multiplied by $h^{2b}2^{-2al}$ are summable. This proves the claimed uniform Lipschitz estimate. The map therefore extends to the completion.
+
+For any two laws on the common box, Jensen's inequality gives $\D_*\le C_d W_1\le C_d W_p$. A coupling witnessing $\Prd$ gives $\D_*\le C'_d\Prd$ by splitting off the exceptional mass and using the diameter bound. For sharpness take the path of cube indicators on $[0,t)^d$, $0\le t\le t_0$, with the initial module zero. It is $1$-Lipschitz and lies in the fixed class for small $t_0$. In a moment class one may mix the same small positive proportion of this path with zero. The endpoint means differ by \eqref{eq:pooled} at a fine enough scale with a large enough cutoff. Dividing the path into $\lceil t_0/v\rceil$ pieces proves the lower bound by the triangle inequality.
+\end{proof}
+
+\subsection{Exact evaluation and recovery of laws}
+
+\begin{proof}[Proof of exact evaluation in Theorem~\ref{thm:lip}]
+At a fixed $h$, the phase probabilities of each indexed class are rational. Partition each phase axis at the residues of the cuts shifted by $\pm h$. Test the classes over the resulting product cells using run compression and Proposition~\ref{prop:exact}. To compare labels obtained at \emph{different} phases, take the common refinement of the two run partitions in the integer indices. Each restriction still pulls back to the full lattice. The same method computes all entries of \eqref{eq:normkernel} needed for two inputs.
+
+For the cutoffs, partition $[h/8,h/4]$ at $hu_i\pm v=\xi$ for cuts $\xi$. Each cut and sign gives at most two candidate integers. The sum $N_h(X,v)$ is constant between these walls and is obtained from the finite run grid by weighting ranks by run cardinalities. Infinite tail runs have rank zero. All finite run counts have polynomial bit length. Integrating the indicators is rational.
+
+For the two inputs choose an integer $C\ge1$ with polynomial bit length such that $N_h(X,v),N_h(Y,v)\le C h^{-d}$ throughout. The largest dimension times the number of lattice sites in a bounding box gives such a bound after taking out $h^{-d}$. For $2^l\ge C$ all cutoffs are one. For $h\le C^{-1}$ every cutoff is one, including $l=0$. In that fine range the unweighted unit-vector inner product is exactly one on isomorphic inputs and zero on distinct inputs as soon as $4h<\tau/2$, where $\tau$ is the combined minimum cut spacing. Use \eqref{eq:pooled} and Lemma~\ref{lem:kernel}. For two zero inputs use the diagonal value directly. This leaves only polynomially many $j,l$ and two geometric tails. Every contribution is rational with polynomial bit cost. The normalization avoids summing an infinite sequence of phase collision probabilities for a single input.
+\end{proof}
+
+\begin{proof}[Proof of weak convergence in Theorem~\ref{thm:lip}]
+The completion of the union of the boxes is separable over a finite field, by countably many integer boxes and rank budgets. For each fixed $h$, the vector $p_h$ extends continuously in $\ell^1$. Indeed on a Cauchy sequence even $N_h(X,h/8)$ is bounded by comparison to one late term at radius $h/16$. Apply \eqref{eq:pvar}. Also the cutoffs extend, with $w_{h,l}(x)=1$ for all sufficiently large $l$ at each fixed $x,h$. The formula for the extended map follows from continuity in each component. Positive label probabilities at two limit points still imply \eqref{eq:pooled} by approximation.
+
+Over any field a countable family of Radon laws is concentrated on one closed separable support, by compact exhaustion in measure. On it $F_*$ has separable range and Bochner means. All nonzero coordinates of the continuous $\ell^1$ maps $p_h$ occur already on a countable dense set, hence only countably many labels are involved. Weak convergence on this closed support is equivalent to weak convergence in the ambient metric space by bounded continuous extension. This reduces the general assertion to the same argument.
+
+Write $P_h=\int p_h\dd\mu$ and $Q_h=\int p_h\dd\nu$. If $\D_*(\mu,\nu_i)\to0$, the first component of $U$ yields convergence of the weighted probabilities
+$\int w_{h,l}p_h\dd\nu_i\to\int w_{h,l}p_h\dd\mu$
+in every coordinate for fixed $h,l$. Taking the lower limit of the unweighted probabilities and then letting $l\to\infty$ gives at least the target probability in every coordinate. Since the target sums to one, there is convergence in total variation by truncation to finite sets. Couple equal labels, using the conditional laws obtained by weighting each input law by its label probability. By \eqref{eq:pooled} this leaves at most $\TV(P_h,Q_h)$ mass needing to travel farther than $4h$. Let $h\downarrow0$. This proves weak convergence and separation. The converse follows from bounded continuity of the kernel.
+\end{proof}
+
+\subsection{One coupling after averaging out the phases}
+
+\begin{proof}[Proof of the inverse and statistical assertions in Theorem~\ref{thm:lip}]
+The pooled labels alone need not determine the next coarser label. To align them introduce a common uniform $z\in[0,1)^d$ and, at each $h=2^{-j}$, append the mark $u_h=\lfloor z/h\rfloor$ to the label with phase $z-hu_h$. The mark is independent of this phase and of the input. Thus adjoining it leaves total variation between the two pooled label distributions unchanged. From a marked label one recovers the parent at $2h$. The parent mark is $\lfloor u_h/2\rfloor$ and the parent phase differs by $h(u_h\bmod2)$. The parent sites and both endpoints for the additional erosion by $h$ lie on the finer lattice. Use the composition of images in Lemma~\ref{lem:nest}.
+
+For finite laws match on the marked labels as in that lemma. This gives one coupling with
+\[
+              \pi(\delta>4h)\le\TV(P_h,Q_h)
+\]
+at all levels of any finite chain. The labels describe randomized observations, so do the matching on the masses of pairs consisting of an input and a finest marked label, then project to the inputs. Equation~\eqref{eq:pooled} justifies the distance bound on projection.
+
+At a threshold $M_h\ge1$, choose $l$ so $w_{h,l}=1$ for every input of budget at most $M_h$. This is possible with
+\[
+          l\le C(1+\log(1/h)+\log M_h).
+\]
+Indeed $N_h(X,h/8)\le C_d h^{-d}\m(E_{h/16}X)$ by the disjoint cube argument, and the mass bound in Theorem~\ref{thm:forward} is polynomial in $1/h,M_h$. In one parameter with $0<v<1$, use $\m\le L^{1-v}B$. If at most $m_h$ labels can occur below the budget, then
+\begin{equation}\label{eq:starinverse}
+ \TV(P_h,Q_h)
+ \le\mu\{B>M_h\}+2\sqrt{m_h}\,h^{-b}2^{al}\D_*(\mu,\nu).
+\end{equation}
+To see this, charge the contributions above budget under $\mu$ to the first term. On the remaining labels the positive excess of the restricted first law above the full second law is at most the positive excess of the two cutoff-weighted label measures. This uses $w_{h,l}=1$ on the good first inputs and $w_{h,l}\le1$ everywhere. Use Cauchy--Schwarz and the first component in \eqref{eq:newmap}.
+
+At the thresholds of \eqref{eq:cut} the count has $\log m_h=O(T)$ and $\log M_h=O(T)$. The same holds for the fixed classes and for the thresholds in Theorem~\ref{thm:short}. Hence $T=c\log(1/u)$ with sufficiently small $c$ again makes the error in \eqref{eq:starinverse} at most $\sqrt u$ when $\D_*\le u$. Use the proof of \eqref{eq:Wp} and its Prokhorov counterpart on these dyadic scales. Passage to limits and all lower estimates are unchanged. Finally substitute $\A_*$ for $\A$ in the paired test of Theorem~\ref{thm:minimax}.
+\end{proof}
+
+The approximation order of Corollary~\ref{cor:approx} also holds for the kernel of $F_*$. At a fixed budget choose a cutoff equal to one everywhere on the class. Give each pooled label the value of the Lipschitz function at any representative in its support. Averaging these values incurs error at most $4h$ by \eqref{eq:pooled}. The probability component of $U$ realizes this approximation with Hilbert norm at most $2h^{-b}2^{al}\sqrt{m_h}\le\exp(C h^{-\beta})$. The same lower bound applies.
+
+\begin{remark}[What the cutoffs change]
+The new point distance loses invariance under adding a common summand. Take $X_m$ to be $m$ copies of a single cube of positive side. Their interleaving distances for distinct multiplicities equal half the side by the rank of a return. Yet $F_*(X_m)$ is Cauchy. At a fixed $h$ with a nonzero label of positive probability, some anchor at radius $h/4$ is nonzero by rounding a site to the nearest $hu$. Each fixed cutoff in \eqref{eq:guards} then eventually vanishes. Otherwise the label is constant and the cutoffs converge by monotonicity in $m$. The geometric weights permit dominated convergence. Thus the inverse on the full image is continuous but fails to be uniform.
+
+The loss of invariance is forced by the stabilization argument of \cite{Cost}. If $E_T X=0$, put $Z_n=\bigoplus_{i=1}^{n-1}E_{iT/n}X$. Pairing successive erosions gives $\delta(X\oplus Z_n,Z_n)\le T/n$. Any uniformly continuous point map whose induced distances are unchanged by a common summand must therefore identify $X$ and $0$.
+\end{remark}
+
+\section{Finite supports without a budget}\label{sec:sparse}
+
+Return to the original discrepancy $\D$. There is a comparison that uses only the number of atoms. It controls a full transport cost at the original dyadic spacing $2d\,2^j$, even though adjacent shells need not be nested. In this section $\mu,\nu$ are laws on the common box. Write
+\[
+ \mathcal B_{P,p}(r)=
+ \begin{cases}
+ r^{p/P}&p<P,\\
+ r&p\ge P .
+ \end{cases}
+\]
+
+\begin{proposition}\label{prop:sparse}
+For the two rows below, $W_p^p\le C\mathcal B_{P,p}(r)$ whenever $p\ne P$. Both orders are sharp up to constants.
+\[
+\begin{array}{lcc}
+\toprule
+\text{Laws}&P&r\\
+\midrule
+\text{Two empirical laws with $N$ equally weighted entries each}
+    &d+1&N\D^2\\
+\text{$\mu$ with at most $m$ atoms and arbitrary $\nu$}
+    &(d+1)/2&\sqrt m\,\D\\
+\bottomrule
+\end{array}
+\]
+At $p=P$, for $0<r<1/2$, the bounds are respectively
+\[
+ W_p^p\le C r (1+\log N)^{c_d},
+ \qquad
+ W_p^p\le C r (1+\log(1/r))^{1/2+c_d}
+\]
+for some finite $c_d\ge0$, with $c_1=0$. The square-root logarithm in the second estimate is necessary even for $m=1$. We leave open the loss $c_d$ for $d>1$ in these budget-free estimates.
+\end{proposition}
+\begin{proof}
+First use finite laws on $\G$. Let $H_0\le1$ be dyadic and $h_j=H_0 2^{-j}$ for $0\le j\le J$. Draw $T$ uniformly on $[0,d H_0)$ and independently $z$ uniformly on $[0,2d H_0)^d$. Put
+\[
+ t_j=h_j+((T-h_j)\bmod d h_j),\qquad
+ z_j=(z+t_j\one)\bmod (2d h_j).
+\]
+Keep $j$ when $t_j<2h_j$. Conditional on keeping it, the sample is uniform on its shell and phase box. For kept $i<j$, $t_i-t_j$ is a multiple of $d h_j$ and $z_i\pm(t_i-t_j)\one$ both reduce to $z_j$ modulo $2d h_j$. By the image composition in Lemma~\ref{lem:nest}, the finer label determines the coarser one.
+
+Write $u_j=\TV(P_j,Q_j)$ if kept, and zero otherwise. In the first row $u_j\le N\|P_j-Q_j\|_2^2/2$ by integrality of the counts. In the second $u_j\le\sqrt m\|P_j-Q_j\|_2$ by summing positive differences on the first law's labels. Since shell volume is $(2d)^d h_j^{d+1}$, \eqref{eq:label} implies
+\begin{equation}\label{eq:row}
+ \E \sum_{j=0}^J (h_j^P u_j)^b\le C r^b
+ \quad\text{with $b=1,2$ respectively}.
+\end{equation}
+
+In dimension one every index is kept. Otherwise keeping $j$ means that the fractional part of $2^j T/(d H_0)$ lies in $[1/d,2/d)$. Fix a dyadic subinterval of positive length inside this interval. Membership in the subinterval tests a fixed finite block of independent binary digits. Checking disjoint such blocks shows that the chance of no kept index in any $k$ consecutive places is at most $C\exp(-c k)$.
+
+It suffices to consider small $r>0$. Choose $J$ minimal with $h_J\le r^{1/P}$. Use $H_0=1$ in the second row. In the first row take $H_0$ to be the smaller of $1$ and the smallest dyadic at least $C_0(Nr)^{1/P}$, for a large constant $C_0$. Thus $J=O(1+\log N)$ in the first row. Fix a large constant $k_0$ so that, except with probability at most $1/8$, a kept index occurs among both the first and last $k_0$ positions. We can ensure $J\ge k_0$ by taking $C_0$ large and $r$ small. If $H_0<1$, the first kept index has $u_j=0$ except on a further event of probability at most $1/8$. Indeed a positive $u_j$ is at least $1/N$, so \eqref{eq:row} bounds the probability of any positive $u_j$ in the first $k_0$ positions by $C 2^{k_0 P}Nr/H_0^P$.
+
+At each kept $j$ write $g_j$ for the gap to the preceding kept index, taking $g_j=j$ if there is none. For $p\ne P$ use a fixed $0<\eps<|1-P/p|$. Outside a further event of probability at most $1/4$, all gaps satisfy
+\[
+ g_j\le
+ \begin{cases}
+ C_1+\eps(J-j)&p<P,\\
+ C_1+\eps j&p>P,\\
+ C_1\log(J+2)&p=P .
+ \end{cases}
+\]
+This follows by summing the exponential gap bounds for large $C_1$. Use $g_j\le1$ in dimension one. We have retained an event of probability at least $1/2$.
+
+On this event, the simultaneous matching of Lemma~\ref{lem:nest} from fine to coarse gives
+\[
+ W_p^p\le C\left(h_J^p+\sum_{j=0}^J h_j^p 2^{p g_j}u_j\right),
+\]
+where omitted indices have zero summands. The finest kept scale costs $O(h_J^p)$ by the last $k_0$ condition. The residual after each step costs at most the next coarser diameter to the power $p$ per unit of mass matched there. At the top either $H_0=1$ covers the fixed diameter up to a constant or no residual remains.
+
+Average on the event and use \eqref{eq:row}. For $p<P$ the coefficient of $h_j^P u_j$ is at most $C h_J^{p-P}2^{-(P-p-p\eps)(J-j)}$. For $p>P$ it is at most $C H_0^{p-P}2^{-(p-P-p\eps)j}$. Either geometric factor has bounded supremum and bounded $\ell^2$ norm, proving both noncritical claims. At equality the factor is at most $C(J+2)^{c_d}$, constant if $d=1$. Cauchy--Schwarz in the second row costs another $\sqrt{J+1}$. These give the displayed bounds. Finite-grid approximation as above preserves the number of atoms or equal weights when required.
+
+For sharpness let $C_a$ denote the indicator of $[0,2a)^d$ for small $a>0$. Distinct positive multiplicities have distance $a$ by the return ranks at zero. Their labels are all distinct when active, and simultaneously zero otherwise. The active volume is $\asymp a^{d+1}$ by Lemma~\ref{lem:kernel} at small times and extinction for $t\ge a$. Uniform laws on the odd and even multiplicities among $1,\dots,2m$ give $\D^2\asymp a^{d+1}/m$, $W_p=a$. This gives sharpness for $p<P$ with $m=N$ in the first row. For $p>P$ fix $a$ and compare a single mass $1/N$ at $C_a$ with all mass at zero, the rest being at zero on both sides. In the second row move a fraction $v$ of the odd uniform law to the even one, giving $r\asymp v$ and $W_p^p=va^p$.
+
+At the second-row endpoint take $\mu=\delta_0$ and let $\nu$ put mass $c\,2^{(j-J)P}$ at $C_{a2^{-j}}$ for $1\le j\le J$, with $c$ small and the remainder at zero. The inner products of $F(C_{a2^{-j}})-F(0)$ are nonnegative, are bounded by $C 2^{-2P\max(i,j)}$ for indices $i,j$, and have diagonal entries comparable to $2^{-2Pj}$. Hence $\D^2\asymp J2^{-2PJ}$ by summing the geometric off-diagonal bounds, whereas $W_P^P\asymp J 2^{-PJ}$. This proves necessity of the square-root logarithm.
+\end{proof}
+
+
+\section{Short bars and total persistence below order one}\label{sec:short}
+
+For completeness we give the remaining positive orders of total persistence. Work in one parameter over any field and put $B(X)=\sum_i\ell_i^v$ with $0<v<1$. Extend this budget to $S$ by the same lower semicontinuous formula. It agrees on $\G$ by interval matching \cite[Theorem~3.4]{Lesnick}, since each bar of a fixed finite barcode eventually has a partner with converging endpoints.
+
+\begin{theorem}\label{thm:short}
+Put $J=h^{-1}$ and $U=M h^{-v}$. Uniformly for $M\ge1$ and small $h$,
+\[
+ \log N(K_M,h)\asymp
+ \begin{cases}
+ U[1+\log(J/U)] & U\le J,\\
+ (J^v U)^{1/(1+v)} & J<U,\ Mh^2\le1,\\
+ J^2[1+\log(Mh^2)] & Mh^2>1 .
+ \end{cases}
+\]
+This also counts labels on a fixed sample of time $h$ on the logarithmic scale. The sharp inverse and minimax conclusions of Theorems~\ref{thm:inv} and \ref{thm:minimax} hold with the following rates. For each fixed $M>0$, use $h_0=(\log T/T)^{1/v}$ as the rate for both metrics. In the moment class use
+\begin{align*}
+ \Rad_{W_p}(T)&=\max\{h_0,T^{-1-\eta(1-v)/p},T^{-1/2-\eta/p}\},\\
+ \Rad_{\Prd}(T)&=
+ \begin{cases}
+ (\log T/T)^{1/(v+1/\eta)}&\eta>1/(1-v),\\
+ T^{-\eta(1+v)/(1+2v\eta)}&1/2\le\eta\le1/(1-v),\\
+ (\log T/T)^{1/2}&\eta<1/2 .
+ \end{cases}
+\end{align*}
+\end{theorem}
+\begin{proof}
+A sampled string of length $n$ comes from a bar of length at least $nh$. There are at most $C J$ possible starts, and the sum of the sampled lengths to power $v$ is at most $U$. For any $u>0$, the log number of multisets is bounded by
+\[
+ uU + C J\sum_{n\ge1}-\log(1-e^{-u n^v}).
+\]
+Indeed weight a multiset by the exponential of $-u$ times its total cost and use the geometric series for each type. The sum is $O_v(e^{-u})$ for $u\ge1$, by comparison with $\sum_n e^{-u} e^{1-n^v}$. It is also $O_v(u^{-1/v})$ by expanding the logarithm and bounding $\sum_{n\ge1} e^{-ku n^v}$ by its integral from zero. Use $u=1+\log(J/U)$ in the first range and $u=(J/U)^{v/(1+v)}$ in the second. In the last range group $K\le n<2K$ dyadically. There are $O(JK)$ types and at most $U K^{-v}$ entries. Stars and bars gives log count at most
+\[
+ C\sum_{K\le C J\ {\rm dyadic}} JK[1+\log(1+C U/(J K^{1+v}))].
+\]
+This is $O(J^2[1+\log(Mh^2)])$ as in Section~\ref{sec:bars}.
+
+On a common mesh $\tau\asymp h$, use the same three expressions with $h$ replaced by $\tau$, which changes the orders by bounded factors. In the first range choose $\lfloor c U\rfloor$ distinct one-cell bars among $\asymp J$ positions. The log count follows from $\bin ab\ge(a/b)^b$ with $c$ small. This also works for a fixed $0<M<1$. In the second range choose lengths $1$ through $K\asymp (U/J)^{1/(1+v)}$ in mesh units and $\asymp J$ starts. Arbitrary binary choices cost at most $C J \tau^v K^{1+v}$. In the third range use $K\asymp J$ starts and lengths with multiplicities through $\lfloor M\tau^2\rfloor$. Taking the constant fractions small respects the budgets and fits the box. The resulting counts give all lower estimates.
+
+For the inverse and statistical claims, the proof of Lemma~\ref{lem:nest} uses only the log number of labels. The fixed-budget count at $h_0$ has order $T$. For the moment case use the thresholds
+\[
+ m(h)=1\vee
+ \begin{cases}
+ T h^v/(1+\log(1/(Th)))&h_0\le h\le T^{-1},\\
+ T^{1+v}h^{2v}&T^{-1}< h\le T^{-1/2},\\
+ h^{-2}\exp(T h^2)&h>T^{-1/2}.
+ \end{cases}
+\]
+Substituting into the count shows that the log size at budget $m(h)$ is comparable to $T$ uniformly over $h_0\le h\le c_0$ for a sufficiently small fixed $c_0$. In the first row this uses $1+\log(x(1+\log x))\asymp1+\log x$ for $x\ge1$.
+
+The rate for $W_p$ is comparable to $\sup_h h\,m(h)^{-\eta/p}$ on this range. Indeed use the first dyadic scale at least $h_0$ in \eqref{eq:Wp}. For a point of budget $B$, the sum over indices with $m(h_j)<B$ is at most a constant times the largest contributing $h_j^p$. This is bounded by $C B^\eta$ times the $p$th power of the supremum. For $\Prd$ the corresponding rate is $\sup_h\min(h,m(h)^{-\eta})$, by using a scale just above the crossing of the two monotone functions. For both lower bounds choose any such $h$, use the packing at $m(h)$ and put weight $\min(1,M/m(h)^\eta)$ away from zero. The proof of Lemma~\ref{lem:witness} and the sign and testing arguments then apply.
+
+For $W_p$ the first range contributes at most a constant times the larger endpoint value. When $p>v\eta$ use boundedness of $x^{1-v\eta/p}(1+\log(1/x))^{\eta/p}$ for $0<x\le1$, with $x=Th$. Otherwise the maximum occurs at $h_0$ up to constants. The second range is a power and the last decays exponentially in $Th^2$ after a fixed multiple of the transition. Evaluating at $h_0,T^{-1},T^{-1/2}$ gives the asserted maximum. For $\Prd$ the crossing lies in the first range if $\eta>1/(1-v)$, where $\log(1/(Th))\asymp\log T$ at the crossing. In the middle range solve $h^{1+2v\eta}=T^{-(1+v)\eta}$, including both boundary cases up to constants. Below $\eta=1/2$ the last range gives $Th^2\asymp\log T$. This proves the rates.
+\end{proof}
+
+\section{Field and model boundaries}
+
+\begin{proposition}\label{prop:fields}
+The metric and statistical conclusions for $d=1$ hold over every field. For infinite fields with $d\ge2$ the fixed $B_{s,\alpha}$ classes and the fixed rank classes with $M\ge2$ contain infinite separated sets. The same is true for rank one if $d\ge3$. In $d=2$ the rank-one class has entropy exponent $2$ over every field, and the fixed-budget inversion and minimax conclusions still hold there.
+\end{proposition}
+\begin{proof}
+The chain proof used only interval multiplicities. For two or more parameters place four ordered source lines of slopes $0,\infty,1,\lambda$ in $k^2$, with full space above and zero elsewhere, as in Lemma~\ref{lem:sources}. The first three force a scalar at the sink, so varying $\lambda$ outside $0,1$ gives an infinite separated family on any fixed mesh. Choose a sufficiently small mesh to meet the integral budget. For $d\ge3$ one may instead use the thin example of \cite[Section~4.2]{ABENY} on $\{0,1\}^3$, extended by one cell along extra axes. The six weight-one or weight-two vertices carry $k$ and the nonzero edges form a hexagon. Give five arrows value $1$ and the last value $\lambda\ne0$. There is no supported two-step chain. The five unit edges force one common scalar under isomorphism, so the last value is invariant.
+
+In a planar sampled grid with pointwise dimension at most one, nonzero edge scalars can all be normalized to one. This follows from \cite[Theorem~4.4]{ABENY} by decomposing into indecomposables, whose supports must be disjoint. Directly, a closed walk in the nonzero edge graph has product one, taking reciprocals on backwards steps. Cancel backtracks and examine a visit to the rightmost column. Orient the walk so the intervening vertical segment runs upwards. Each right-up pair has nonzero composite and can be replaced by up-right by commutation. Slide the right step across the segment and cancel it with the exit to the left. Induct on walk length. Normalizing along a spanning forest proves the assertion. The binary vertex and edge patterns give log count $O(h^{-2})$. Binary occupancy gives the opposite bound. The previous fixed-budget proofs apply on the completion of this thin class.
+\end{proof}
+
+An infinite separated family rules out any vanishing uniform inverse for bounded kernel means and uniform consistency for estimation or testing at arbitrarily small fixed separations. Apply the sign and random-subset arguments to arbitrarily large finite subfamilies. The same obstruction applies in the moment classes over infinite fields in $d\ge2$, using a fixed positive mixture weight at suitably bounded ranks. All negative assertions use finite laws. On a finite field, omitting every budget permits unbounded multiplicities of a single cube, separated by half its side length. Omitting the common box allows separated translates of one small cube. Finally $W_\infty$ is excluded even on two fixed modules since an arbitrarily small positive transferred mass can force a fixed maximum distance.
+
+The observations here are entire modules with their maps, with no bound on the number of input cuts. Corollary~\ref{cor:noise} allows a supplied tolerance. Deriving that tolerance from a point-cloud or filtration model is a separate problem. The computations use fixed fields and explicit matrices. The results do not entail tractable exact interleaving on arbitrary inputs or formal certification of the statistical claims.
+
+
+\begin{thebibliography}{99}
+\bibitem{ABENY} H.~Asashiba, M.~Buchet, E.~G.~Escolar, K.~Nakashima and M.~Yoshiwaki. \href{https://arxiv.org/abs/1812.05261v2}{On interval decomposability of 2D persistence modules}. arXiv:1812.05261v2.
+\bibitem{BMMV} P.~Bagchi, S.~Majhi, A.~Mitra and \v Z.~Virk. \href{https://arxiv.org/abs/2609.07691v1}{Statistical inference for persistence diagrams via landmark embeddings. Minimax theory and finite approximation}. arXiv:2609.07691v1.
+\bibitem{BGS} U.~Bauer, C.~Gusel and L.~Scoccola. \href{https://arxiv.org/abs/2603.12049v1}{A metrically complete and Krull--Schmidt space of multiparameter persistence modules}. arXiv:2603.12049v1.
+\bibitem{BBK} H.~B.~Bjerkevik, M.~B.~Botnan and M.~Kerber. \href{https://arxiv.org/abs/1811.09165v2}{Computing the interleaving distance is NP-hard}. arXiv:1811.09165v2.
+\bibitem{BL} P.~A.~Brooksbank and E.~M.~Luks. \href{https://ix.cs.uoregon.edu/~luks/ModIso.pdf}{Testing isomorphism of modules}. Manuscript dated 31 October 2008.
+\bibitem{CFKLW} R.~Corbet, U.~Fugacci, M.~Kerber, C.~Landi and B.~Wang. \href{https://arxiv.org/abs/1809.10231v2}{A kernel for multi-parameter persistent homology}. arXiv:1809.10231v2.
+\bibitem{DG} A.~Davies and Z.~Ghahramani. \href{https://arxiv.org/abs/1402.4293v1}{The random forest kernel and other kernels for big data from random partitions}. arXiv:1402.4293v1.
+\bibitem{DLW} S.~Deng, W.~Li and X.~Wu. \href{https://arxiv.org/abs/1710.10457v1}{Wasserstein identity testing}. arXiv:1710.10457v1.
+\bibitem{DL} V.~Divol and T.~Lacombe. \href{https://arxiv.org/abs/2105.04852v1}{Estimation and quantization of expected persistence diagrams}. arXiv:2105.04852v1.
+\bibitem{GL} C.~Giusti and D.~Lee. \href{https://arxiv.org/abs/2108.02727v2}{Signatures, Lipschitz-free spaces, and paths of persistence diagrams}. arXiv:2108.02727v2.
+\bibitem{Gretton} A.~Gretton, K.~M.~Borgwardt, M.~J.~Rasch, B.~Sch\"olkopf and A.~Smola. \href{https://jmlr.org/papers/volume13/gretton12a/gretton12a.pdf}{A kernel two-sample test}. JMLR 13 (2012), 723--773.
+\bibitem{LKP} B.~Lee, I.~Kim and C.~Park. \href{https://arxiv.org/abs/2610.14432v1}{Minimax Wasserstein testing under differential privacy}. arXiv:2610.14432v1.
+\bibitem{Lesnick} M.~Lesnick. \href{https://arxiv.org/abs/1106.5305v4}{The theory of the interleaving distance on multidimensional persistence modules}. arXiv:1106.5305v4.
+\bibitem{MMV} S.~Majhi, A.~Mitra and \v Z.~Virk. \href{https://arxiv.org/abs/2611.12866v2}{Coarse embeddings beyond doubling. Persistence diagrams and multiparameter modules}. arXiv:2611.12866v2.
+\bibitem{Peg} M.~Pegoraro. \href{https://arxiv.org/abs/2612.02715v1}{Kernel mean embeddings. Universal Fourier families with sharp inverse bounds}. arXiv:2612.02715v1.
+\bibitem{SP} S.~Singh and B.~P\'oczos. \href{https://arxiv.org/abs/1802.08855v3}{Minimax rates of distribution estimation in Wasserstein distance}. arXiv:1802.08855v3.
+\bibitem{SZ} I.~Steinwart and J.~F.~Ziegel. \href{https://arxiv.org/abs/1712.05279v1}{Strictly proper kernel scores and characteristic kernels on compact spaces}. arXiv:1712.05279v1.
+\bibitem{VG} T.~Vayer and R.~Gribonval. \href{https://www.jmlr.org/papers/volume24/21-1516/21-1516.pdf}{Controlling Wasserstein distances by kernel norms with application to compressive statistical learning}. JMLR 24 (2023), 1--51.
+\bibitem{WB} J.~Weed and F.~Bach. \href{https://arxiv.org/abs/1707.00087v1}{Sharp asymptotic and finite-sample rates of convergence of empirical measures in Wasserstein distance}. arXiv:1707.00087v1.
+\bibitem{Cost} PTG II. \emph{The cost of stabilization in multiparameter persistence}. Article 32.
+\bibitem{PTG} PTG III. \emph{A computable Hilbert embedding of multiparameter persistence}. Companion manuscript.
+\bibitem{Orbit} PTG III. \emph{How tensor order changes the cost of reconstructing a persistence module}. Companion manuscript.
+\end{thebibliography}
+\end{document}
+

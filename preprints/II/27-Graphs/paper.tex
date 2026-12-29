@@ -1,0 +1,963 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Graph distortion and persistent configurations}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad GRAPH ALGORITHMS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Graph distortion and\\persistent configurations\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\opti}{\operatorname{OPT}}
+\newcommand{\GH}{d_{\mathrm{GH}}}
+\newcommand{\GW}{\mathrm{GW}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\VR}{\operatorname{VR}}
+\newcommand{\homc}{\operatorname{hom}}
+\newcommand{\WL}{\mathrm{WL}}
+\newcommand{\tl}{\operatorname{tl}}
+\begin{abstract}
+For a graph $F$ we filter labelled configurations of a finite metric space by the longest edge of $F$ and a Rips scale. On cones the observations through treewidth $k$ recover exactly the homomorphism counts through width $k$, preserving the least order of a distinguishing test. Known Weisfeiler--Leman lower bounds thus apply to the entire observation family. Nevertheless equal observations through width $o(\log n)$ allow an asymptotically maximal discrepancy in uniform fractional transport. We study the alignment problem separately. For trees we obtain a sublinear multiplicative approximation at each finite order, even against fractional transport, and determine the optimal power of the input size in the additive error under $\mathrm{P}\ne\mathrm{NP}$. For maximum distortion we give parameterized algorithms, a single-exponential approximation scheme on the line and on caterpillars, and NP-completeness for the two bijective variants. For ordinary Gromov--Hausdorff distance on finite rational line sets of possibly unequal cardinalities, we give a separate exact polynomial algorithm.
+\end{abstract}
+
+\section{Observations and alignments}
+We distinguish two tasks. An observation can be computed on each input separately and compared afterwards. An alignment must use the same assignment of vertices throughout a family of pair tests. The distinction persists even when the observation retains all the information accessible to a prescribed dimension of graph refinement.
+
+All unqualified graphs are finite, simple and undirected. Shortest-path metrics on unit graphs use the vertices of connected graphs. Inputs are explicit vertex and edge lists or adjacency matrices. Metrics on the line use rational coordinates given in binary, with repeated coordinates allowed for bijections. We index Rips filtrations by \emph{edge length}: a simplex has diameter at most the indicated parameter. In a radius convention the Rips coordinate is divided by two. The other coordinates are unchanged.
+
+For a correspondence $R\subseteq X\times Y$, meaning that both projections are onto, set
+\[
+        \Delta(R)=\max_{(x,y),(u,v)\in R}|d_X(x,u)-d_Y(y,v)|.
+\]
+The ordinary Gromov--Hausdorff distance $\GH$ is half the minimum. On spaces of equal order $n$, one may instead minimize $\Delta$ over bijections, or minimize
+\begin{equation}\label{eq:objective}
+    \Phi_p(P)=\left(\sum_{x,u,y,v}P_{xy}P_{uv}
+                          |d_X(x,u)-d_Y(y,v)|^p\right)^{1/p}
+\end{equation}
+for $1\le p<\infty$ over permutation matrices or all doubly stochastic matrices. In both cases every row and column sums to one. The first finite-order optimum is global entrywise distortion in the convention of Breitung, Gervens and P\"orzgen~\cite[Sections 6--7]{BGP}. The second is $2n^{2/p}\GW_p$ for uniform probability measures. We count ordered pairs and use the same coupling twice. Local operator norms and entropy penalties are outside these definitions.
+
+\paragraph{Questions addressed.}
+The next sections separate exact information, complexity transfers and the cost of producing a witness.
+\begin{itemize}
+\item Sections~\ref{sec:config}--\ref{sec:blind} establish the observation theorems. The graph-theoretic inputs in Section~\ref{sec:wl} are cited results. The conversion to persistence tests, their order and the extension from relabelling to fractional transport are proved here.
+\item Sections~\ref{sec:gap}--\ref{sec:max} address the additive gap and the tree and parameterized approximation questions in~\cite[Sections 6.2 and 8]{BGP}. At global order one, the achievable additive error is $o(n^3)$, while an error $O(n^{3-\eta})$ for any fixed $\eta>0$ would imply $\mathrm{P}=\mathrm{NP}$. The slow factor is undetermined. The weighted-subtree argument in Section~\ref{sec:heavy} is separate from the maximum-distortion algorithm.
+\item Sections~\ref{sec:line}--\ref{sec:x3c} address the line questions in~\cite[pp.~2 and 36]{MVW} and the exact bijective problems in~\cite[Sections 5 and 8]{BGP}. We give a short approximation scheme for ordinary line $\GH$ and an independent, longer exact polynomial-time argument in Section~\ref{sec:exact}. The capacity-based hardness proofs are for bijections.
+\end{itemize}
+All positive algorithmic results produce witnesses. Every reference to polynomial time uses the explicit bit model unless a sequential machine is specified. Fixed orders in the computational claims are rational, with no general assertion of exact comparison for sums of irrational radicals.
+
+\section{A family of two-parameter observations}\label{sec:config}
+For a nonempty pattern graph $F$, possibly disconnected, give $X^{V(F)}$ the sup metric. Keep the labels on its coordinates, permitting equal entries. Put
+\[
+ A_F(a;X)=\{x\in X^{V(F)}: d_X(x_i,x_j)\le a\text{ for all }ij\in E(F)\},
+ \quad
+ \PP_F(X)_{a,b}=H_0(\VR_b(A_F(a;X))).
+\]
+Use any fixed coefficient field. Both parameters are nonnegative, with zero module outside that quadrant and inclusions for structure maps. The observable is a family of persistence modules indexed by tests $F$. No graph refinement is used to construct these modules. For a different use of persistent homology in conjunction with graph refinement see~\cite{Rieck}.
+
+\begin{lemma}\label{lem:config}
+For every $F$, $\PP_F$ is $2$-Lipschitz from $\GH$ to diagonal interleaving distance. For every common $R\ge1$, restriction to $(a,b)=(t,t/R)$ is $2R$-Lipschitz. These stability statements hold in every homological degree.
+\end{lemma}
+\begin{proof}
+Select partners on either side of a correspondence of distortion $D$. Coordinatewise application increases each parameter by at most $D$, and the maps commute with the inclusions. Each point is at distance at most $D$ from its returned point. A simplex and its return therefore span a simplex after shifting by $2D$, which proves contiguity with inclusion and hence the interleaving identities. On the ray use the shift $RD$ so both coordinates increase by at least $D$.
+\end{proof}
+
+For a connected graph $G$ take $R\ge\max(1,\diam G)$. Before $R$ the admissible configurations are isolated at Rips scale $t/R$. At $R$ all assignments have entered and the Rips graph is connected, since one coordinate at a time can move along graph edges. Thus a single bar from zero is infinite. Every other nonempty bar dies at $R$. For $0\le t<R$ the cumulative birth count, including the infinite bar, is
+\begin{equation}\label{eq:birth}
+             B_F^G(t)=|A_F(t;G)|=\homc(F,G_{\le t}^{\circ}),
+\end{equation}
+where the reflexive graph on the right has an edge for every pair at distance at most $t$. Here $\homc$ counts all graph homomorphisms, including noninjective maps. To see the interval decomposition directly, reserve one constant configuration and subtract its vector from each other generator when that generator enters.
+
+Let $C(G)$ add a new universal vertex to an arbitrary nonempty graph $G$. Let $Z(G)$ be the metric with distance one on edges and two on other distinct pairs. This gives a metric even on disconnected graphs. On $C(G)$ it is the shortest-path metric. A width-$k$ profile at $R$ is the labelled collection of ray barcodes for all patterns of treewidth at most $k$. A full profile keeps their two-parameter isomorphism classes. Treewidth uses bag size minus one.
+
+\begin{theorem}\label{thm:equiv}
+For any $k\ge1$ the following data induce exactly the same equivalence relation on graphs $G$.
+\begin{enumerate}[label={(\roman*)}]
+\item The counts $\homc(F,G)$ for $\tw(F)\le k$.
+\item The width-$k$ profile of $C(G)$ at $R=2$.
+\item The full width-$k$ profile of $C(G)$.
+\end{enumerate}
+The equivalences hold at every common cutoff on $|V(F)|$. Thus the least distinguishing orders agree. For $Z(G)$ with $G$ connected, (i) and the ray version without a cone are equivalent at the same cutoffs. On arbitrary connected shortest-path graphs and a common $R\ge\max(2,\diam G,\diam H)$, (i) and the ray comparison are equivalent for $k\ge2$ without an order cutoff.
+\end{theorem}
+\begin{proof}
+For an $N$-vertex cone the birth count at zero is $N^{c(F)}$, with $c(F)$ the number of components. At one it equals
+\begin{equation}\label{eq:expand}
+     \sum_{S\subseteq V(F)}\
+       \sum_{\pi\in\mathsf{Conn}(F[S])}\homc(F[S]/\pi,G).
+\end{equation}
+The set $S$ contains positions assigned away from the apex. Among those positions the edges whose endpoint values coincide generate the partition $\pi$ into nonempty connected blocks. Contract the blocks, discard internal edges and merge parallel edges. Adjacent blocks must differ and map to adjacent vertices. Nonadjacent blocks may coincide. This describes a bijection, including the empty contribution one. Without an apex keep just $S=V(F)$. In either formula the only full-order term is $\homc(F,G)$. The remaining patterns are strictly smaller minors and treewidth cannot increase. Induction proves equivalence at every cutoff. The one-position test recovers the order.
+
+On a cone the configuration sets form a nested flag of discrete spaces at every $b<1$, with sizes given by the two counts above and finally by $N^{|V(F)|}$. At $b\ge1$ every vertex is adjacent to the constant apex configuration. Compatible bijections of the discrete flags intertwine the entire collapse to a single component. Conversely one can restrict an isomorphism to the ray.
+
+For a general shortest-path graph, $t=1$ still suffices to recover ordinary counts. In the other direction, for $r=\lfloor t\rfloor\ge1$ use $W=(I+A_G)^r$ counting lazy walks. A common rational polynomial on the two input matrices can interpolate zero at zero and one at every occurring positive entry. Apply it entrywise and expand the edge tests. Each factor $W_{ij}^s$ is counted by $s$ independent length-$r$ paths between the two old endpoints, with steps expanded into equality or adjacency. Attach each path to a bag containing its endpoints, carrying one endpoint along bags of size at most three. Contracting equalities preserves the width bound $\max(k,2)$, and loops requiring adjacency give zero. This can increase the pattern order. At $r=0$ only the component count matters.
+\end{proof}
+
+Width one cannot replace two in the final assertion. The cube and the eight-cycle with antipodal chords are both 3-regular on eight vertices and agree on all forests. Only the latter has diameter two, so the single-edge observation at $t=2,R=3$ separates them. On equal-order cones the supremum of ray bottleneck distances is exactly zero or $1/2$. Only the multiplicities at $[1,2)$ can differ and any excess requires cost $1/2$. Ordinary Rips and degree-selected Rips homology on these same cones are identical. Before scale one the spaces are empty or discrete, and at or after one any nonempty degree threshold keeps the apex, giving a cone with the natural component collapse.
+\section{Complexity and the OpenAI graph results}\label{sec:wl}
+We use joint-update $k$-dimensional Weisfeiler--Leman refinement ($k$-WL). For $k\ge2$, start with equality and adjacency types of $k$-tuples. Retain the old colour and record the multiset of $k$-vectors of replacement colours, using the same replacing vertex in all coordinates of one vector. At $k=1$ use ordinary neighbour colour refinement. Use common colour names across the two inputs. By~\cite[Theorem 3]{DGR}, equality of all bounded-treewidth counts in Theorem~\ref{thm:equiv}(i) is precisely this version of $k$-WL equivalence. Separate-coordinate updates use a different bag convention.
+
+\subsection{One pattern, the family and identification}
+For one supplied pattern and a supplied width-$k$ tree decomposition, the birth count~\eqref{eq:birth} takes $N^{k+1}$ times a polynomial in the explicit inputs per threshold. Assign each edge test to one containing bag. For every assignment of a bag multiply its local tests by the child tables indexed by intersections, summing over the positions forgotten toward its parent. The connected-occurrence condition separates the child interiors. Counts have $O(1+|V(F)|\log(2N))$ bits. Multiplicities are returned in binary. A literal list of all configurations has a different output length.
+
+For the family problem the inputs are two explicit graphs and $k$, with no pattern list. For identification the input is one graph and $k$, asking if equality of the indicated observations with another space forces isometry.
+
+\begin{corollary}\label{cor:complex}
+The following are transfers of the graph results~\cite{O1,O2,O3,O4}.
+\begin{enumerate}[label={(\roman*)}]
+\item Equality of width-$k$ profiles on cones at $R=2$, or of full profiles, is EXPTIME-complete with $k$ binary. This holds on cones of connected subcubic graphs. With $k\ge2$ the ray problem on connected subcubic shortest-path graphs themselves is EXPTIME-complete for $R=\max(2,n)$ and equal order $n$.
+\item Identification of one cone by its full profile, even among all finite metric spaces, is EXPTIME-complete for binary or unary $k$.
+\item For all sufficiently large fixed $k$, equality of cone profiles requires $N^{\Omega(k)}$ worst-case time at every sufficiently large order $N$ for deterministic multitape Turing machines and the sequential logarithmic-word machines of~\cite[Theorem 1.1]{O3}, on explicit adjacency matrices.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+With $k$ capped at the graph order, the standard tuple algorithm takes $n^{O(k)}$ time and is in EXPTIME\@. At or above that order a tuple containing all vertices suffices to detect isomorphism. Compare orders separately. For (i), apply~\cite[Theorem 1.1]{O4} using Theorem~\ref{thm:equiv}, distinguishing the subcubic core from the high-degree apex.
+
+For (ii), the one-position test and the single-edge test at $b=0$ recover the order and the multiset of all distances with multiplicity. Any mate of an $N$-vertex cone is therefore $Z(J)$ for some simple graph $J$ with $N$ vertices. At $(1,0)$ the contraction argument without an apex recovers the ordinary counts into $J$. In particular the stars recover every degree moment, hence the number of universal vertices by interpolation on $\{0,\ldots,N-1\}$. Thus $J$ also has an apex. Deleting any one of its universal vertices gives the same isomorphism type. Formula~\eqref{eq:expand} now identifies the decision problem exactly with identification of the core by $k$-WL\@. Use~\cite[Theorem 1.1 and Corollary 7.3]{O2}. Membership can also be seen by enumerating all graphs of the recovered order.
+
+For (iii), use~\cite[Theorem 1.1]{O3} on diameter-two hard inputs and add one apex. The quadratic writing cost can be absorbed by reducing the absolute exponent constant and taking $k$ sufficiently large. The lower bound applies in the stated sequential models with $O(\log N)$-bit words and addresses, bounded memory accesses per instruction and fixed instructions computable in polynomial bit time. Its order threshold may depend on the algorithm and on $k$.
+\end{proof}
+
+\subsection{A particular test already encodes compatible choices}
+For $k\ge4$ put $t=k+1$. A choice system has $t$ finite domains, with a label map from each of two domains to a common label set for each pair of distinct domains. A choice is successful if every pair of selected elements gives equal labels. In~\cite[Theorem 1.2]{O1}, OpenAI constructs two parity lifts $G_0,G_*$ of equal order, equivalent under joint $k$-WL precisely when no successful choice exists. We use the following more specific part of that construction.
+
+\begin{proposition}\label{prop:single}
+Let $F_k$ consist of a clique on $t$ vertices, with three new independent common neighbours for each triple, each helper adjacent just to its triple. The multiplicity of $[1,2)$ on the ray $R=2$ for this particular pattern is greater on $C(G_0)$ than on $C(G_*)$ exactly when a successful choice exists. Otherwise these multiplicities agree.
+\end{proposition}
+\begin{proof}
+The order is $t+3\binom t3$. The clique bag and one four-vertex bag for each helper give width $k$. For any simple pattern $Q$ the homogeneous lift count is at least the affine one. Indeed on fixing a projection into the common base graph, the unknown tag bits satisfy linear equations with the same coefficient matrix. The homogeneous solution set is a kernel. The affine one is empty or a translate of this kernel. Summing over projections preserves the sign. A successful choice gives strict inequality for $Q=F_k$ by~\cite[Lemma 3.3]{O1}. The smaller terms in~\eqref{eq:expand} cannot cancel the strict inequality. The zero-time counts agree since the lift orders agree. In the opposite case the graph equivalence theorem gives equality for every pattern through width $k$.
+\end{proof}
+
+\paragraph{Running-time qualification.}
+A positive-rate Exponential Time Hypothesis cannot supply a lower bound in this collection. We use the fixed-width counting algorithm of \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf}{OpenAI, family 378, Theorem 1.1}. The unconditional bounds for the entire family do not automatically hold for one test. None of the polynomial-time hardness reductions below needs a positive exponential rate.
+
+\subsection{The size of arbitrary witnesses}
+Curticapean, Liu, Neuen and Seppelt~\cite[Theorems 1.1, 1.2 and 1.4, Corollaries 8.1 and 9.12]{CLNS} give further bounds for coloured graphs. Here are the details required to use them for uncoloured cones. Given a common palette of $c$ occurring colours, attach an ordered path of $c$ tag vertices. Join every old vertex to its tag and to two private leaves. Give every tag three private leaves, using four at the first one. This adds linearly many vertices and edges.
+
+Classify every position of an uncoloured pattern according to whether it maps to an original vertex, one of two private leaf slots of an original vertex, or a specified vertex of the fixed tag path with its own leaves. In the second case use the owner as the variable. Edges involving such a leaf force equality of its owner with an original position, or give zero. Contract these equalities. Original--original edges test adjacency and tag incidences impose colours. Sum over colours of any remaining unrestricted variables. Terms with no variables are constants. Every count is thus a sum of coloured counts on minors of no greater order or width. In particular a small distinguishing uncoloured pattern would give a small coloured witness.
+
+Conversely, indicators of the original vertices of a given colour are linear combinations of rooted tree counts on the common target pair. Degree is a rooted edge count. Interpolate the degree-one indicator and sum it over neighbours. The resulting leaf-neighbour count detects originals, the first tag and all other tags by values two, four and three. Identify successive tags by adjacency to the preceding tag after excluding already identified ones. An original vertex's tag now determines its colour. All these tests use sums over neighbours, products and interpolation on finite ranges, realized on counts by adjoining a root edge, gluing at a root and taking linear combinations. Attaching the resulting trees at pattern vertices gives the converse with width at most $\max(k,1)$, without an order guarantee in this direction.
+
+It follows that the cone profile problem parameterized by $k$ is XP-complete under fixed-parameter many-one reductions. XP and EXPTIME are complement closed, so the choice of equality versus distinguishing can be reversed by starting from the complement language. For every fixed $k\ge3$ and every $\gamma>0$ there is no deterministic multitape algorithm in $O(N^{k-1-\gamma})$ time on explicit list inputs. Indeed the reductions of~\cite[Corollary 8.1]{CLNS} use total list size $O_k(s\log^3s)$ in vertices plus edges for computation input length $s$. Sorting the colours and writing the gadget and cone are quasilinear list operations, absorbed by the exponent slack in the cited time-hierarchy proof. Writing matrices instead is also absorbed for $k\ge4$ after reducing the slack if needed. For $k=3$ on matrices, consider two equal cones of edgeless cores. A correct deterministic decider must query at least one symmetric adjacency bit for every possible edge of the second core, since adding an unseen edge changes the one-edge test. This gives $\Omega(N^2)$ queries.
+
+For arbitrarily large $N$ there are pairs of $N$-vertex cones with different width-$k$ profiles, for which \emph{every} distinguishing pattern of that width has at least $2^{\Omega_k(N^{k-1})}$ vertices. The gadget uses a common palette of size at most the sum of the two orders and increases the order only by a constant factor. Apply the small-witness implication above and Theorem~\ref{thm:equiv}. An upper bound $2^{O_k(N^{k-1}\log N)}$ follows from~\cite[Corollary 9.12]{CLNS}. These are bounds on explicit distinguishing patterns, compatible with a polynomial-time decision algorithm at fixed $k$.
+\section{Interleaving counts and the limits of the observations}\label{sec:blind}
+\subsection{An algebraic realization of each birth count}
+The following construction specializes a regular-representation argument used for constrained graph assignments in the first round of this project. We give its details because auxiliary weights in a witness count can change the conclusion.
+
+\begin{proposition}\label{prop:count}
+For a nonempty pattern $F$ and an $h$-vertex undirected graph $J$, possibly with loops and with $h\ge1$, there is a pair of inclusion diagrams on a constant-size plane grid over $\F_q$ having exactly $(q-1)\homc(F,J)$ interleavings at delay one. In particular~\eqref{eq:birth} is an actual interleaving count over $\F_2$.
+\end{proposition}
+\begin{proof}
+Index the target vertices by $0,\ldots,h-1$, put $T=\Z/(2h+1)$ and use the product algebra
+\[
+       L=\prod_{u\in V(F)}\F_q[T]\ \times
+            \prod_{uv\in E(F)}\F_q[T^2],
+\]
+orienting the edges for indexing purposes. In $W^+$ retain the indicated nonnegative target exponents in vertex blocks, and the ordered adjacent pairs in edge blocks. Impose both incidence marginals by evaluating the other variable at one, and require one common augmentation across all blocks. Let $W^-$ be its image under exponent negation and $E$ the line of the algebra unit.
+
+For $b=|V(F)|+|E(F)|$ label the blocks by distinct binary words of length $\ell=\max(1,\lceil\log_2 b\rceil)$ and write $D_i$ for the diagonal bit operators. On $U=\F_q^{\ell+3}\otimes L$ let $A$ shift the slots forward, killing the last. Let
+\[
+ B=A^\top+\operatorname{diag}(0,D_1,\ldots,D_\ell,S_1,S_2),
+\]
+where $S_1,S_2$ are cyclic translations of the two exponent coordinates, the second trivial on vertex blocks. In $U\oplus U$ the two axes, diagonal and graphs of $A,B$ are five fixed subspaces. An invertible operator preserving them is two copies of a common operator on $U$ commuting with $A,B$. The first slot is $\ker B$ by successive row equations, and $A$ propagates its restriction to all slots. The bits separate the blocks. Commutation with translations forces multiplication in each block by the image of its unit. Thus these operators correspond exactly to $P\in L^\times$.
+
+Place anchors at $(3i,15-3i)$, $0\le i\le5$. Below all anchor upsets use zero, and on overlap of two upsets use the full space. In just one upset let $s$ be the smaller coordinate increment. At $s\ge2$ use the full ambient space. Before then use the corresponding fixed subspace at each of the first five anchors. At the sixth use slots two and three in the first copy only, with values
+\[
+\begin{array}{c|cc}
+ &0\le s<1&1\le s<2\\ \hline
+ M&(E,0)&(E,W^-)\\
+ N&(0,E)&(W^+,E).
+\end{array}
+\]
+Naturality into the common full region forces any comparison to be made of restrictions of two inverse terminal matrices. The fixed flags impose the five conditions just proved. The last flag at delay one imposes precisely $P\in W^+$ and $P^{-1}\in W^-$. Crossings to a full region impose no further condition.
+
+All exponents in each lifted product lie in $[-(h-1),h-1]$ in each variable. Thus reduction modulo $2h+1$ identifies no distinct ones. Each block product equals one in the ordinary Laurent ring. Its lexicographic extreme exponents are sums of the corresponding extremes in its two factors. Each factor must therefore be a single monomial. The incidence marginals force equality of chosen labels at every incidence and the augmentation forces one nonzero scalar even across disconnected components of $F$. Conversely every homomorphism and every such scalar work. The ambient dimension is $O((|V(F)|h+|E(F)|h^2)\log(2b))$, with explicit bases obtainable by elimination in polynomial time for fixed field.
+\end{proof}
+
+\subsection{The first odd cycle}
+Take two disjoint copies of a graph $G$ and add an apex to obtain $Y$. Instead lift every edge to the opposite layers and add an apex to obtain $X$. If $G$ has finite odd girth $h$, the smallest distinguishing pattern among all patterns of any fixed width at least two has order exactly $h$. All forests agree. In fact
+\[
+ B_{C_h}^Y(1)-B_{C_h}^X(1)
+     = 2\homc(C_h,G)
+     =4h\cdot\#\{\text{unoriented simple }h\text{-cycles in }G\}.
+\]
+For each connected pattern, each map to $G$ lifts in two ways to the two copies. It lifts in two ways to the bipartite double cover when the pattern is bipartite and in zero ways otherwise. Components multiply. A smaller nonbipartite pattern cannot map to $G$, as its odd cycle would give a shorter odd closed walk. Apply~\eqref{eq:expand}. Every closed walk of odd length $h$ is a simple cycle, since cutting at a repetition would give a shorter odd closed walk. If $G$ is bipartite the spaces are isometric by flipping layers on one colour class. These are the two spaces used in the first round's transport reduction. The width-two conclusion concerns deciding whether their cost vanishes, without determining its positive value from that decision.
+
+\subsection{Almost maximal disagreement simultaneously for all couplings}
+The edit-distance theorem of Pikhurko and Verbitsky~\cite{PV} concerns relabellings. For the extension to fractional assignments it is crucial to allow repeated target points when testing the random array.
+
+\begin{theorem}\label{thm:pv}
+For any positive integer-valued $k(N)=o(\log N)$ and all sufficiently large $N$ there are two $N$-vertex cones with equal full profiles of width $k(N)$, for which simultaneously for all $1\le p<\infty$,
+\[
+   \frac12-o(1)\le (2\GW_p)^p
+      \le N^{-2}\min_{\sigma\ \mathrm{bijective}}\Phi_p(\sigma)^p
+      \le \frac{1-1/N}{2}.
+\]
+The right endpoint bounds every equal-profile pair of cones. The error on the left is independent of $p$.
+\end{theorem}
+\begin{proof}
+Set $L=\lceil\log_2 N\rceil$, $t=\max(2,k(N))$, $Q=L^2/t$ and
+\[
+           D=\lfloor\log_2((N-1)/Q)\rfloor,\qquad
+           q=\lfloor(N-1)/2^D\rfloor.
+\]
+Thus $D\sim L$, $q\asymp L^2/t$, $q/\log N\to\infty$ and $n_0=q2^D=N-o(N)$. Choose $\phi_1,\ldots,\phi_q$ in $\F_2^D$ such that every set of at most $t$ is independent. Random independent columns suffice by the union bound $2^{-D}\sum_{j=1}^t\binom qj=o(1)$, since $t\log_2(e q/t)=o(L)$.
+
+For a symmetric binary array $f$ with zero diagonal, make distinct points $(i,u),(j,v)$ of $[q]\times\F_2^D$ adjacent exactly when
+\[
+                     u\cdot\phi_j+v\cdot\phi_i+f_{ij}=0.
+\]
+Pad by $N-1-n_0$ isolated vertices and add an apex. Compare this graph with its version at $f=0$. In the bijective $(t+1)$-pebble game maintain translations $u\mapsto u+w_i$ on the occupied fibres satisfying $w_i\cdot\phi_j+w_j\cdot\phi_i=f_{ij}$ between them. When one pair is lifted at most $t$ fibres remain occupied. For each unoccupied fibre solve its equations against those occupied, possible by independence. These translations and the identity on padding and apex form a bijection. Placing one new pebble requires only the new fibre's constraints against previously occupied fibres. This proves $t$-WL equivalence by the game characterization~\cite[Theorem 3.1]{CLNS}, also on the cores before adding the apex.
+
+Choose independent fair bits above the diagonal of $f$. For a fixed source transversal $x_i$ of the $q$ fibres and \emph{any} target tuple $y_i$, permitting repetitions, padding and the apex, the number of unordered adjacency disagreements is binomial with parameters $\binom q2,1/2$. Target loops have adjacency zero. There are at most $N^{2q}$ choices of tuples. Set $\alpha=2\sqrt{\ln N/(q-1)}=o(1)$. The probability that some choice has fewer than $(1/2-\alpha)\binom q2$ disagreements is at most
+\[
+                  N^{2q}\exp\!\left(-2\alpha^2\binom q2\right)<1.
+\]
+Fix such a good $f$. For any doubly stochastic $P$, sample the $x_i$ uniformly and independently in their fibres. Then choose each $y_i$ independently according to row $P_{x_i,\cdot}$. Every adjacency disagreement incurs metric discrepancy at least one, even if two images coincide. Taking expectations and retaining both orders gives
+\[
+            N^{-2}\Phi_p(P)^p\ge(n_0/N)^2(1-1/q)(1/2-\alpha).
+\]
+For the upper bound, equal profiles imply equal edge counts. At density $\rho$ a random permutation has expected off-diagonal disagreement fraction $2\rho(1-\rho)\le1/2$. Every such mismatch costs one on the cones.
+\end{proof}
+
+These examples also agree in ordinary and degree-selected Rips persistence. Their positive-degree cup products vanish because the nonempty complexes are discrete or contractible. At every degree threshold the ordinary degree-zero algebra is either zero, a product of $N$ copies of the field or the field, with the same restriction maps under any fixed labelling. Constructions functorially determined by this algebra diagram give no additional distinction here. Theorem~\ref{thm:pv} compares the ordered inputs $(X,X)$ and $(X,Y)$ with the same separate profiles and respectively zero and positive transport. This precludes any finite multiplicative guarantee based only on those profiles.
+
+\subsection{What changes if the edge thresholds are retained separately?}
+Give a four-vertex path edge lengths $3/2$ and nonedge distances $2$, with an apex at distance one from every vertex. Shorten one edge to length one, choosing an end edge in $X$ and the middle edge in $Y$. All distances satisfy the triangle inequality. The apex is unique, and the endpoint degrees of the shortened edge at threshold $3/2$ show nonisometry. Each threshold graph separately is isomorphic to its counterpart. Hence at $b<1$ the discrete configuration sets have nested flags with identical sizes, and at $b\ge1$ both have the constant apex as a cone vertex. All full observations $\PP_F$ agree without a width bound.
+
+On a path of three edges impose successive bounds $(3/2,1,3/2)$. For each ordered middle pair at distance at most one multiply the sizes of its endpoints' closed $3/2$-balls. These sizes are $5,3,4,4,3$ with the apex first. The diagonal and apex terms contribute $215$, and the shortened edge contributes $24$ or $32$. The counts are $239$ and $247$, already for a width-one pattern.
+
+Here is an exact inverse comparison. On equal-order metric spaces with positive distances in $[1,2]$ and connected distance-one graphs, label the edges of $F$ by $c_{ij}\in[0,2]$. For entry time
+\[
+           e_c(x)=\max_{ij\in E(F)} |d_X(x_i,x_j)-c_{ij}|
+\]
+use maximum zero if $F$ is edgeless. Take Rips scale $t/2$ on assignments with $e_c(x)\le t$. For the supremum $d_k^{\rm win}$ of resulting degree-zero barcode bottleneck distances over such labelled tests through width $k$ we have
+\begin{equation}\label{eq:inverse}
+ d_k^{\rm win}(X,Y)\le\min_\sigma\Delta(\sigma),\qquad
+ d_{n-1}^{\rm win}(X,Y)=\min_\sigma\Delta(\sigma)\quad(n\ge2).
+\end{equation}
+Before two all assignments are isolated, and at two all have entered and merge by connectivity. The first birth gives the infinite bar and all other bars end at two, allowing zero lengths. A vertex bijection inducing entry-time errors at most $D$ gives the same bound on sorted entry times, proving the upper bound. For equality label $K_n$ by the distances in $X$. Its first birth is zero in $X$. In $Y$ any repeated coordinate incurs error at least one, whereas every bijection costs at most one. Matching the infinite bars proves the lower bound. The observation uses a test of order $n$ and implies no polynomial runtime for alignment.
+
+On the two-distance cones these tests still have exactly the width-$k$ equality relation of Theorem~\ref{thm:equiv}. At each grade the edge indicator is a linear combination of the constant, equality and adjacency predicates. Expand the product, contract equalities and delete unused edges. Each contribution uses a minor, or vanishes on a required loop. Conversely labels all equal to $1/2$ at threshold $1/2$ impose precisely distance zero or one, recovering~\eqref{eq:expand}.
+\section{The additive exponent on trees}\label{sec:gap}
+We now take explicit metrics as input. The positive-order estimates below use the vertex sets of the trees with equal weights, including every internal vertex. The argument adapts the branch construction of~\cite[Theorems 1 and 15]{BGP}. The main issue for fractional assignments is how much mass can move between leaves and other vertices. For separate hardness results on general finite spaces see also~\cite{Soh}.
+
+\begin{theorem}\label{thm:hard}
+For every fixed rational $1\le p<\infty$ and $\eta>0$, estimating either optimum of~\eqref{eq:objective} within two-sided additive error $O(n^{1+2/p-\eta})$ is NP-hard on unweighted trees. This holds separately on trees of pathwidth at most two and on trees of maximum degree at most three. For uniform $\GW_p$ the corresponding error is $O(n^{1-\eta})$. On diameter-four trees the exclusions are respectively $O(n^{2/p-\eta})$ and $O(n^{-\eta})$.
+\end{theorem}
+
+\subsection{The transport table}
+Use strong 3-PARTITION in unary~\cite{GJ}. The $3m$ positive items $B/4<a_i<B/2$ sum to $s=mB$ and $m\ge2$. For a real nonnegative table $z$ with row sums $a_i$ and $m$ column sums $B$ put
+\[
+       A=mB^2-\sum_i a_i^2,\qquad
+       E(z)=\sum_i a_i^2+mB^2-2\sum_{ij}z_{ij}^2.
+\]
+The minimum of $E$ is $A$ on a yes instance and at least $A+4$ on a no instance. Indeed, maximize the sum of squares. If the positive support has a cycle, change the entries alternately by opposite amounts along it, preserving all margins. By convexity at least one endpoint of the feasible segment does not decrease the sum of squares, and removes an entry. A forest table with integral margins is integral by leaf removal. A table with no split rows gives exactly a partition into triples by the bounds on the $a_i$. Any split row in an integral table has
+\[
+               a_i^2-\sum_j z_{ij}^2
+                     =2\sum_{j<j'}z_{ij}z_{ij'}\ge2.
+\]
+Multiplication by two in $E$ gives the claimed four. In particular the lower bound applies to all real tables.
+
+\subsection{Two trees with leaves in groups}
+From one root on each side attach $3m$ internally disjoint paths of length $L\ge1$. At their tips on the first side add $Ma_i$ leaves per item. On the second add $MB$ leaves at each of the first $m$ tips, leaving the other paths empty. There are
+\[
+                   r=1+3mL,\quad S=Ms,\quad n=r+S
+\]
+vertices outside the added leaves, added leaves and total vertices, respectively. A path decomposition keeps the root while processing each path in order with consecutive pairs, then its tip with each added leaf. Every bag has size at most three. Distinct added leaves within a group have distance two, and across groups distance $2L+2$.
+
+A full transport on the added leaves with unit margins has group masses $M z_{ij}$. Its ordered pair mass lying in the same group on exactly one side equals $M^2 E(z)$ by adding the two same-group masses and subtracting twice their intersection. Each such mismatch costs at least $(2L)^p$, even if two leaves coincide on one side. For a leaf bijection the total cost to the $p$-th power is exactly $(2L)^p M^2 E(z)$.
+
+On a yes instance extend the partition bijection arbitrarily over the other vertices. On a no instance take \emph{any} doubly stochastic $P$ and restrict it to the leaf rectangle. Its missing mass $s_0$ is at most $r$. The residual margins have equal totals so we can complete them by a nonnegative table. Completion creates at most $S^2-(S-s_0)^2\le2rS$ ordered pair mass. Subtract this error from the mismatch mass of the completed table. For either optimum $V$,
+\begin{equation}\label{eq:threshold}
+\begin{aligned}
+ \text{yes}\quad & V^p\le (2L)^p M^2 A+2rn(2L+2)^p,\\
+ \text{no}\quad & V^p\ge (2L)^p\big(M^2(A+4)-2rS\big).
+\end{aligned}
+\end{equation}
+This controls exchanges with the internal vertices as well as arbitrary fractional splitting.
+
+\begin{proof}[Proof of Theorem~\ref{thm:hard}]
+Take $M=2^{\lceil p\rceil+6}rs$, so $n\le2Ms$. After dividing by $(2L)^p M^2$ each error in~\eqref{eq:threshold} is at most $1/16$. Weaken the upper and lower cutoffs to
+\[
+          U=2L M^{2/p}(A+1)^{1/p},\qquad
+          V_0=2L M^{2/p}(A+3)^{1/p}.
+\]
+Using $A\le s^2$ and the mean value theorem gives
+\begin{equation}\label{eq:separation}
+ V_0-U\ge c_p L M^{2/p}s^{2/p-2}
+         \ge c'_p L n^{2/p}/s^2
+         \ge c''_p n^{1+2/p}/s^5 ,
+\end{equation}
+where $n=O_p(Ls^3)$. With $L=s^J$ and a fixed integer $J>\max(3,5/\eta)$, the ratio $n^\eta/s^5$ tends to infinity. The separation dominates every constant times the proposed error and the explicit graphs are polynomial in unary input size. Bounded source sizes can be handled by enumeration. For diameter four use $L=1$ and multiply $M$ by an additional $s^J$. The penultimate inequality of~\eqref{eq:separation} suffices. Normalize by $2n^{2/p}$ for $\GW_p$.
+
+For the degree-three claim replace the root by a balanced full binary tree with $3m$ leaves as path starts. Add $L$ vertices per path. At each occupied tip attach one binary subtree with exactly the prescribed number of payload vertices, for instance a breadth-first initial segment of the infinite binary tree, rooted at a child of the tip. Now $r=6m-1+3mL$ and we use the original rule for $M$. For analysis only, replace distances between payload vertices by zero in a group and $2L$ across groups. Each change is $O(\log n)$. All other distances are at most $2L+O(\log n)\le4L$ for large $s$. For these auxiliary arrays~\eqref{eq:threshold} holds with $4L$ in the upper error, still giving scaled errors at most $1/16$. For every feasible $P$, Minkowski bounds the change in $\Phi_p$ by $O(n^{2/p}\log n)$, since total pair mass is $n^2$. This is $o(Ln^{2/p}/s^2)$. The same derivative estimate as in~\eqref{eq:separation} on the intervals $[A+1/16,A+1]$ and $[A+3,A+4-1/16]$ shows that this perturbation preserves the weakened cutoffs.
+\end{proof}
+
+\paragraph{Exact decision and arithmetic.}
+For fixed rational $p$, bisection of fixed integer powers computes the separated thresholds to inverse-polynomial accuracy in polynomial bit time. To evaluate a feasible permutation or a polynomial-bit rational coupling, approximate the sum first and use $|u^{1/p}-v^{1/p}|\le|u-v|^{1/p}$. For fixed positive \emph{integer} $p$ the threshold decisions for both objectives with rational bounds are NP-complete on the stated tree families. Pick a rational point between the cutoffs for hardness. For membership in the fractional model restrict a minimizing coupling to its positive support, denote the margin equations by $Ax=b$, and write the cost to the $p$-th power as a rational symmetric quadratic form $x^\top Qx$. At the relative interior optimum $2Qx=A^\top y$ for some $y$, by vanishing on $\ker A$. The rational linear system comprising this equality, $Ax=b$ and $x\ge0$ admits a polynomial-bit rational solution by basic feasible solution bounds after splitting free variables. All its solutions have the same cost, as the difference of their $x$-coordinates annihilates the sum of their gradients. This yields a certificate. The argument does not establish NP membership for nonintegral $p$.
+
+Every hard pair here has identical ordinary persistent Rips homology in all degrees. Before scale one there are only isolated vertices. At every larger scale a leaf in the corresponding tree power has closed neighbourhood contained in its parent's neighbourhood. Its removal preserves the clique complex up to homotopy and the remaining tree distances. Repeating gives a contractible complex. In contrast the width-one profile recovers each tree among trees. Ordinary stable colour refinement determines the multiset of neighbour colours of each colour. Starting from vertices of a common colour, pair equal-coloured neighbours recursively, removing the parent's colour once at every nonroot. There are no other edges between descendants in a tree. Thus the rooted trees are isomorphic. Global alignment is an optimization problem even for inputs determined by the observations.
+
+\subsection{Additive algorithms on all connected graphs}
+\begin{proposition}\label{prop:additive}
+For every $2\le k\le n$ one can return a feasible solution to either finite-order problem of cost at most $\opti+O_p(n^{1+2/p}/k)$ in time $2^{O_p(k^2\log k)}\poly(\text{input bits})$. For maximum bijective distortion the error is $16n/k$ in time $2^{O(k\log k)}\poly(\text{input bits})$.
+\end{proposition}
+\begin{proof}
+For each input use a depth-first tour of a spanning tree, splitting its $2n-1$ positions into $k$ consecutive pieces whose sizes differ by at most one. Assign each vertex to the piece of its first visit. Delete empty cells. Cell diameters are at most $2n/k$. Replacing vertices by cell representatives changes each discrepancy by at most $8n/k$ and hence changes $\Phi_p$ by at most $8n^{1+2/p}/k$. Only the table of masses between cells now matters. Its margins are cell sizes. An integral table lifts by pooling and matching individual vertices. A fractional table lifts by spreading each entry uniformly on its rectangle.
+
+Set $K=k^{2+\lceil p\rceil}$. For fractional masses take mesh $h=n/K$, and for integral masses take $h=\max(1,\lfloor n/K\rfloor)$. Enumerate the nonnegative multiples of $h$ up to $n$ in each entry, at most $2K+1$ choices. Discard margin violations and fill remaining margins greedily. One choice is the floor on this mesh of an optimal table, which loses at most $n/k^p$ mass. There are at most $k^2$ entries and integral entries lose nothing at mesh one. The refilled probability table has total variation distance at most $1/k^p$ from the normalized optimum, hence its product with itself has distance at most $2/k^p$. Each representative discrepancy to power $p$ is at most $n^p$. The extra error in the norm is at most $2^{1/p}n^{1+2/p}/k$. Choose a best completion up to an additional $n^{1+2/p}/k$ of numerical error, and undo the replacement.
+
+At maximum order, cancel support cycles of an optimal aggregate table. Deleting support cannot enlarge the maximum. Enumerate supports of at most $2k-1$ cells, check the margins by bipartite flow and lift an integral flow. Both representative replacements together cost at most $16n/k$.
+\end{proof}
+
+Take $k$ of order $\sqrt{\log n/\log\log n}$ for finite $p$ and of order $\log n/\log\log n$ at maximum order. Both algorithms are polynomial with errors $o(n^{1+2/p})$ and $o(n)$, respectively. For finite order, $k$ here counts the coarsening cells and has no connection with the pattern width. At $p=1$ this refines the accuracy-dependent polynomial exponent of~\cite[Theorem 18]{BGP}.
+
+\section{A sublinear multiplicative bound at every finite order}\label{sec:heavy}
+The additive estimates above are uniform in the optimum. A different construction gives a relative guarantee even against the best fractional transport between two trees. We compare trees with all their vertices included. Distances are graph distances. As before $P$ has unit row and column sums, so its total mass is $n$.
+
+\begin{theorem}\label{thm:heavy}
+Let $T,T'$ be two unweighted trees of order $n$ and let $1\le q\le n^{1/3}$ be an integer. In deterministic time
+\[
+                     2^{O(q\log(2q))}\poly(n)
+\]
+one can construct a vertex bijection $\tau$ satisfying
+\[
+             \Phi_1(\tau)\le O(n/q)\min_{P}\Phi_1(P).
+\]
+The minimum on the right permits all doubly stochastic matrices. For each fixed rational $1\le p<\infty$ this gives a polynomial-time multiplicative approximation of order
+\[
+                  O_p\left(n\left(\frac{\log\log n}{\log n}\right)^{1/p}\right)
+\]
+for both the global permutation distortion and the uniform Gromov--Wasserstein distance. The same single bijection can be used for every $p$.
+\end{theorem}
+
+The comparison uses the subtrees at integer depths of a rooted tree. A selected pair of subtrees contributes a lower bound on how many pairs of vertices can retain a common ancestor at that depth. A restriction to matching every parent of a selected pair would be costly. Large subtrees may need a comparison that skips several unmatched ancestors.
+
+\subsection{Two charges of a rooted comparison}
+Try all pairs of roots of the two trees. Write $h(x)$ for the depth of $x$ and $b(x,z)$ for the depth of the least common ancestor. Use primes on the other tree. Put
+\begin{align*}
+ A(P)&=\sum_{x,y}P_{xy}|h(x)-h'(y)|,\\
+ C(P)&=\sum_{x,z,y,w}P_{xy}P_{zw}|b(x,z)-b'(y,w)|.
+\end{align*}
+Averaging the cost of a root pair drawn with probability $P_{xy}/n$ gives a choice with $nA(P)\le\Phi_1(P)$. Since $2b(x,z)=h(x)+h(z)-d_T(x,z)$,
+\begin{equation}\label{eq:AC}
+ 2C(P)\le 2nA(P)+\Phi_1(P),\qquad
+ \Phi_1(P)\le 2nA(P)+2C(P).
+\end{equation}
+Fix such roots for the analysis, abbreviating $A=A(P)$ and $C=C(P)$. The algorithm uses no knowledge of $P$.
+
+At each depth $j$ consider the disjoint descendant subtrees rooted there, called clusters. Shallow vertices of depth less than $j$ belong to no cluster at this level. For clusters $U,V$ on the two sides at depth $j$ let $a=|U|$, $b=|V|$, $z=z_{UV}=P(U,V)$, with sizes understood from the cluster in each summand. Then
+\begin{equation}\label{eq:cluster}
+ C=\sum_{j\ge0}\left(\sum_{U} |U|^2+\sum_V |V|^2
+                                -2\sum_{U,V} z_{UV}^2\right).
+\end{equation}
+Indeed the events $b(x,z)\ge j$ and $b'(y,w)\ge j$ record common clusters. The absolute difference between integer depths counts levels on which exactly one event occurs. The level-zero contribution is zero. In particular no depth correction should be added to~\eqref{eq:cluster}.
+
+
+\paragraph{A three-variable interpretation.}
+For clarity, the rooted comparison is a transport of component observations with the vertex labels retained. At positive integer level $j$ take the superlevel forest of the root depth. Let $S_j$ have one column per component, the indicator of its descendant cluster. The indicator matrix of connectivity there, extended by zero on omitted vertices, is $B_j=S_{j}S_j^\top$. The overlap matrix has entries $z_{UV}$ and equals $S_j^\top P S'_j$. In particular the joint term of~\eqref{eq:cluster} is
+\[
+         \sum_{U,V}z_{UV}^2=\operatorname{tr}(B_{j}P B'_{j}P^\top).
+\]
+The same vertex weights must be used at every level and in both slots. The unlabelled levelwise dimensions alone cannot give this expression for a specified transport.
+
+The root itself can also be integrated with the same coupling. For arbitrary finite metrics write $b_r(x,z)=(d_X(r,x)+d_X(r,z)-d_X(x,z))/2$, the Gromov product. For equal order $n$ put
+\[
+ T_p(P)^p=\frac1n\sum_{r,s,x,y,z,w}P_{rs}P_{xy}P_{zw}
+                       |b_r(x,z)-b'_s(y,w)|^p.
+\]
+Then $\Phi_p(P)/2\le T_p(P)\le3\Phi_p(P)/2$. The upper bound is Minkowski on the defining three distance terms. Conversely $d_X(r,x)=b_r(x,z)+b_x(r,z)$, and swapping the first two paired slots leaves the product measure unchanged. Apply Minkowski again. At $p=2$ the exact expression is
+\[
+   4T_2(P)^2=3\Phi_2(P)^2-2n\sum_{r,s}P_{rs}m_{rs}^2,
+   \qquad
+   m_{rs}=\frac1n\sum_{x,y}P_{xy}\big(d_X(r,x)-d_Y(s,y)\big).
+\]
+Indeed the three squared terms in the expansion agree, and the three cross terms have equal unsigned expectations of products by permutation of the slots. Conditioning on the shared slot gives the square of the conditional mean. This explains why the rooted cluster computation can be compared to the original metric cost. Its hierarchical factorization by connected components uses the tree hypothesis.
+
+\subsection{A finite search over large subtrees}
+Put $m=\lceil n/q\rceil$ and try each integer cutoff $t\in[m,2m-1]$. A cluster is heavy if it has size at least $t$ or is the root, and light otherwise. The root convention covers $q=1$.
+
+A collection of same-depth cluster pairs is admissible when it is a partial matching and the inclusion relation among selected clusters is the same on the two sides, in both directions. Require that the two roots be paired. Only heavy--heavy and light--light pairs are used. Heavy pairs may skip ancestors. A selected light pair must have its immediate parents paired to each other. Cluster pairs are nested or disjoint, exactly as on either side.
+
+The heavy vertices form a rooted subtree with at most $\max(1,n/t)$ leaves, since its leaves carry disjoint descendant sets of size at least $t$. Partition this subtree into chains. A chain starts at the root or at a child of a branching heavy vertex, follows unique heavy children and ends just before the next split, including the branching vertex or leaf itself. There are $O(n/t)$ chains. If two such chains are paired at any common depth, extend that pairing to all depths where the two chains coexist. This preserves admissibility among the heavy pairs. To see it, insert pairs one level at a time. At an upward insertion both new parents have exactly one heavy child, so each previously selected descendant lies in one new subtree exactly when its mate lies in the other. The same fact applies at a downward insertion. At a newly used depth any preexisting partner of one of the vertices must be the specified one, by nesting. A paired light subtree attached to a previously selected heavy pair remains compatible, since its ancestors down to the heavy parent were all selected and it is disjoint from every heavy child of that parent.
+
+Each distinct coupled pair of chains starts at the first common depth, hence consumes a chain start on at least one side. No start can be consumed twice. Thus there are $O(n/t)$ coupled pairs, selected among $O((n/t)^2)$ possibilities. Enumerate every such list, expand pairs over their common intervals, and discard inadmissible expansions. This costs $2^{O(q\log(2q))}\poly(n)$.
+
+\subsection{Weights and the actual bijection}
+Partition depths into bins of width $q$ by assigning depth $i$ the index $\lfloor(i+r)/q\rfloor$, trying all offsets $0\le r<q$. For a selected heavy pair $U,V$ put
+\[
+  Q(U,V)=\sum_{\text{bins }B}
+       \min\{\#(U\text{ in }B),\#(V\text{ in }B)\}.
+\]
+For selected light pairs use the same formula with exact depths as bins. For any admissible list of heavy pairs, maximize $\sum Q(U,V)^2$ over the light extension. A light pair has weight $Q^2$ plus the maximum total weight of a partial matching of its children, computed recursively by weighted bipartite matching. For each selected heavy pair, include such an optimal matching of its directly attached light children. The light subproblems for different heavy pairs are disjoint even when heavy ancestors are skipped.
+
+Construct the actual bijection from below. In a selected light pair match as many remaining vertices of equal depth as possible. In a heavy pair first match as many equal-depth vertices as possible, then as many as possible in each common bin. The total matched inside the pair by this stage is exactly $Q$. Indeed every earlier match in a selected descendant consumed one vertex from each side of the same required depth or bin. At the root match any remaining vertices in sorted order of their bin indices. This yields a bijection $\tau$. Keep the least actual $\Phi_1$ among the tried solutions. In particular
+\begin{equation}\label{eq:surrogate}
+ C(\tau)\le W:=
+   \sum_U|U|^2+\sum_V|V|^2
+          -2\sum_{\text{selected }U,V} Q(U,V)^2 ,
+\end{equation}
+where the size sums now extend over all levels. Equation~\eqref{eq:cluster} proves the inequality since each selected pair retains at least its constructed overlap.
+
+\subsection{A comparison selection derived from the unknown transport}
+We analyze one choice of heavy pairs that the enumeration includes. At every depth call $U,V$ strong when $z>3a/4$ and $z>3b/4$. Such pairs form a partial matching. Define
+\[
+  B_0=\sum_{\text{strong pairs}}\big(a^2+b^2-2z^2\big)
+       +\sum_{\text{unpaired clusters on either side}} a^2 ,
+\]
+using $a$ here for the unpaired cluster's own size. We have
+\begin{equation}\label{eq:strong}
+ B_0=O(C),\qquad
+ \sum_{\text{strong pairs}}\big(a(a-z)+b(b-z)\big)\le B_0.
+\end{equation}
+For a strong row, $a^2-\sum_V z_{UV}^2\ge 2z(a-z)$, controlling $a^2-z^2$. For an unpaired row with largest overlap at most $3a/4$, the same row deficit is at least $a^2/4$. Otherwise some $z>3a/4$ has $z\le3b/4$ in its column. Charge $a^2=O(z(b-z))$ to that column. The sum of these charges is bounded by a constant times the column deficits since $\sum_U z_{UV}\le b$. The symmetric reasoning for columns proves~\eqref{eq:strong}.
+
+Start with strong heavy pairs for which $a-z<t/2$ and $b-z<t/2$, including the root. They are admissible. Indeed a descendant heavy pair with one side inside an earlier selected cluster and its other side outside the mate would require more than $3t/4$ mass to leave that pair. Call the remaining heavy clusters skipped. If $H$ is the sum of their sizes across both trees and all levels, then for uniformly chosen $t$,
+\begin{equation}\label{eq:heavy-bound}
+                       \E H=O(C/m).
+\end{equation}
+Unpaired heavy clusters cost at most $a^2/m$ each in this sum. For a strong pair with both clusters heavy, failure of a deficit test gives the same bound in aggregate by comparability of $a,b$ and~\eqref{eq:strong}. A strong pair can straddle the threshold with probability at most $|a-b|/m$. Its expected contribution is bounded by $\max(a,b)|a-b|/m=O((a^2+b^2-2z^2)/m)$. This last step is why the search tries all cutoffs.
+
+Before extending the chains, add all strong light pairs whose parents are paired, recursively. We bound the total squared size of unused light clusters. If a light cluster is the first unused one on its root path from a selected parent, charge its entire subtree. If its parent was skipped heavy, charge the same way at every light child of that parent. These cases cover all unused light clusters. A subtree of size $a$ has total squared cluster size at most $a^3$. Thus the charges under skipped heavy parents total at most $t^2 H$. Under a selected parent the first unused light cluster of size $a<t$ has one of three causes.
+\begin{enumerate}[label={(\roman*)}]
+\item It has no strong mate. Charge $a^3\le t a^2$ to the unpaired sum in $B_0$.
+\item Its strong mate is heavy. Charge $a^3\le t^2 b$ to the skipped heavy mate of size $b$. Each such mate is used in this charge at most once.
+\item Its strong mate lies outside the matched parent. For a parent of size $a_0$ and overlap $z_0$, the total sizes of these children are at most $4(a_0-z_0)/3$. Multiply this by $\min(a_0,t)^2\le t a_0$ to bound their total charge.
+\end{enumerate}
+The other side is identical. Thus the expected total squared size of the unused light clusters is $O(mC)$. Skipped heavy clusters have expected total squared size $O(nC/m)$. For a selected light pair, let $v$ be the amount of the original overlap with unequal depths. Then $Q\ge z-v$ and the extra loss in~\eqref{eq:surrogate} beyond the strong-pair charge is at most $4t v$. Each unequal-depth entry of $P$ belongs to at most $n$ such pairs. Its total mass is at most $A$ by integrality of depths. For a selected heavy pair use unequal bins instead. A pair of depths is separated by a random bin offset with probability at most their absolute difference divided by $q$. Hence the expected additional loss over all heavy pairs is at most $4n^2 A/q$.
+
+Extending heavy chains preserves all the selected light pairs and only adds nonnegative squared overlap rewards. Optimizing the light matching for the extended choice can only improve the bound. Since $n/m\le q\le m$, we obtain
+\begin{equation}\label{eq:Wbound}
+              \E W=O\big(m(C+nA)\big)
+\end{equation}
+for the algorithm's light choices with these extended heavy selections. The expectations only concern the finite cutoffs and offsets searched by the algorithm.
+
+\subsection{Depth errors after matching}
+We still need depth control. The bound on a common-ancestor cost would be insufficient by itself. For each paired heavy cluster remove the subtrees of its closest selected heavy descendants. The remaining sets form a partition of the two trees into corresponding parts, one per selected heavy pair. Write
+\[
+               Z=\sum_{\text{selected heavy pairs}} (a+b-2z).
+\]
+For the initial strong heavy pairs $Z=O(C/m)$ by~\eqref{eq:strong}. The newly selected chain pairs use only previously skipped vertices of the heavy subtree, hence add at most $H$ to this sum. Thus $\E Z=O(C/m)$.
+
+At most $Z$ mass of the original coupling has endpoints in different parts. Such endpoints differ in membership of some selected heavy pair and are counted by its deficit. At most $A$ further mass is on different depths. Within corresponding parts the algorithm makes at least the sum over depths of the smaller of the two depth counts in the parts. Indeed the directly attached light selections consume only equal-depth pairs within these parts. Before completing each heavy pair all the other vertices of its own part are available, possibly with additional leftover vertices from heavy descendants. The equal-depth greedy step can therefore realize at least this many equal-depth matches in total over the parts. Consequently at most $A+Z$ pairs of the resulting bijection have different depths.
+
+The final bin assignment has minimum total absolute difference of bin indices: same-bin pairs saturate each common bin at the root and the remaining indices are matched in order. This is also minimal against fractional couplings, since for every cut between bins the net excess across the cut is a lower bound, attained by ordered matching. Its expected value is at most $A/q$ by comparison with $P$ and uniformity of the offset. Two different depths differ by at most $q$ times one plus the difference of their bin indices in absolute value. It follows that
+\[
+       \E A(\tau)\le q(A+\E Z)+ A,\qquad
+       n\E A(\tau)=O\big(m(nA+C)\big),
+\]
+where $nq/m\le q^2\le m$.
+\begin{proof}[Completion of Theorem~\ref{thm:heavy}]
+For an optimal fractional $P$ at order one use~\eqref{eq:AC},~\eqref{eq:surrogate} and~\eqref{eq:Wbound}. The least actual cost found is at most the average cost over the indicated comparison choices, which is $O(m)\Phi_1(P)$. The search over roots, cutoffs and offsets is polynomial, and the chain-pair enumeration has the claimed dependence on $q$. All required weights are polynomially bounded integers. No optimal transport is computed in the algorithm.
+
+For every $p\ge1$, graph distances are integers between $0$ and $n-1$. Therefore, for every doubly stochastic $P$,
+\[
+       \Phi_p(\tau)^p\le n^{p-1}\Phi_1(\tau)
+        \le O(n^p/q)\Phi_1(P)
+        \le O(n^p/q)\Phi_p(P)^p.
+\]
+Choosing $q$ of order $\log n/\log\log n$ for sufficiently large $n$ keeps the time polynomial and proves the result. Zero optima are returned exactly.
+\end{proof}
+
+\begin{remark}
+This argument compares two choices of a vertex assignment and also compares a bijection with a fractional coupling. It does not give a constant approximation, or an exact algorithm for mapping a tree to a path at order one. The factor at finite order comes from a sum over all ordered pairs. Sending $p$ to infinity in that factor loses the sublinear improvement. A separate construction for maximum distortion follows below.
+\end{remark}
+\subsection{A constant factor with a path target}
+When one side can be located reliably from a few distance readings, there is a shorter argument. It covers every connected graph mapped to the unit path of the same order and even compares a bijection with the fractional optimum.
+
+\begin{proposition}\label{prop:anchors}
+Suppose a target metric $Y$ of order $n$ has $s$ nonempty subsets $B_i$, each of size at least $\alpha n$, such that for every choice $y_i\in B_i$,
+\[
+      d_Y(y,w)\le\lambda\max_{1\le i\le s}
+            |d_Y(y,y_i)-d_Y(w,y_i)|\qquad(y,w\in Y).
+\]
+For fixed $s,\alpha,\lambda$, rational distance matrices and fixed rational $1\le p<\infty$, a polynomial-time algorithm produces a bijection of cost $\Phi_p$ at most
+\[
+       \left(1+4\lambda(s/\alpha)^{1/p}+\eta\right)
+                 \min_{P}\Phi_p(P)
+\]
+for every fixed $\eta>0$. The minimum permits all doubly stochastic matrices. For a unit path of order $n\ge2$ one can take $s=2,\alpha=1/4,\lambda=2$.
+\end{proposition}
+\begin{proof}
+Enumerate $s$ pairs $(x_i,y_i)$ in the input product. For these anchors let
+\[
+       c(x,y)=\max_i |d_X(x,x_i)-d_Y(y,y_i)|.
+\]
+Find a minimum weight assignment with weights $c^p$, first assuming exact comparisons. Of all resulting bijections retain the one with least actual cost. For the analysis take any doubly stochastic $P$. Independently draw each pair from the entries of $P$ restricted to $y_i\in B_i$, normalized by $|B_i|$. By bounding the maximum to power $p$ by the sum,
+\[
+       \E\sum_{x,y}P_{xy}c(x,y)^p
+                 \le \frac{s}{\alpha n}\Phi_p(P)^p.
+\]
+Fix a choice attaining this bound. Its minimizing assignment $\sigma$ has $\sum_x c(x,\sigma x)^p$ no larger than the fractional sum, by integrality of bipartite assignment. For every $(x,y)$,
+\[
+              d_Y(\sigma x,y)\le\lambda\big(c(x,\sigma x)+c(x,y)\big).
+\]
+Minkowski first bounds the $p$-norm of the left side with weights $P_{xy}$ by $2\lambda(s/(\alpha n))^{1/p}\Phi_p(P)$. Applying it a second time to the two endpoints in~\eqref{eq:objective} adds at most twice $n^{1/p}$ times that norm to $\Phi_p(P)$. The algorithm needs no user-supplied subsets.
+
+All comparisons can be made with arbitrarily small fixed relative slack. One may multiply all input distances on both sides by a common integer clearing denominators, with bit length at most the sum of the denominator lengths. Every nonzero permutation objective to the $p$-th power, including an anchor assignment objective, is then at least one. Zero costs are recognized exactly. Approximate each summand by bisection to small fixed error divided by $n^2$, solve the rational assignment problem and compare output costs with the same accuracy. This gives the stated additive slack in the factor, with exact output for zero optima.
+
+For the unit path, take the outer quarters of its coordinate interval, including the two quarter cut points when integral. Each contains at least $n/4$ vertices. If either anchor is outside the open interval between $y,w$, it reads their distance exactly. Otherwise the two distance differences in absolute value are $|2y_i-y-w|$, one of which is at least the separation of the anchors, at least half the diameter.
+\end{proof}
+
+\section{Maximum distortion on vertices}\label{sec:max}
+The next construction gives an explicit error depending on the optimum. Other approaches for bounded doubling or geometric trees concern different promises. We count the bijective tree-approximation question in~\cite[Section 8]{BGP} just once, even when it has more than one proof.
+
+\begin{theorem}\label{thm:max}
+For two $n$-vertex trees let $D_*$ be the least maximum distortion of a vertex bijection. A deterministic polynomial-time algorithm returns an isomorphism if $D_*=0$ and otherwise a bijection of distortion at most
+\[
+                 8\big(\lceil\sqrt{3nD_*}\rceil+D_*\big).
+\]
+In particular the multiplicative bound is $O(\sqrt n)$. Taking the better result with Proposition~\ref{prop:additive} gives an $o(n)$ additive guarantee as well.
+\end{theorem}
+\begin{proof}
+Test tree isomorphism by comparing rooted child multisets from the leaves upward, trying all target roots for one fixed source root. Otherwise try budgets $D=1,\ldots,n-1$, again trying all target roots. A feasible root-preserving bijection satisfies
+\[
+   |h(x)-h'(\sigma x)|\le D,\qquad
+   |b(x,z)-b'(\sigma x,\sigma z)|\le\lfloor3D/2\rfloor
+\]
+by the formula for the depth of a least common ancestor.
+
+Fix a trim $t\ge0$. A vertex is significant if two of its children have remaining height at least $t$. Delete the vertices of remaining height less than $t$ in each tree. The leaves of the remaining tree account for disjoint paths of $t+1$ original vertices. Thus at most $n/(t+1)$ branching vertices remain, precisely the significant vertices. For every significant depth $b$ on either side forbid levels $b+1,\ldots,b+\lfloor3D/2\rfloor$. From a formal level zero, successively take the first allowed integer at least $D$ beyond the preceding one. The next gap, including a hypothetical final gap, is at most
+\[
+                         H=D+3nD/(t+1).
+\]
+
+At any selected positive depth $d$, for each vertex $u$ there take the descendant sets
+\[
+        C_u=\{x\succeq u:h(x)\ge d+t\},\qquad
+        L_u=\{x\succeq u:h(x)\ge d+t+D\}.
+\]
+Keep the nodes with nonempty $C_u$, calling those with nonempty $L_u$ mandatory. Use as parent the ancestor at the preceding chosen level, and use a formal root with $C_*=L_*$ the entire vertex set. Each child upper set is contained in the parent's lower set. Optional nodes have no children.
+
+For a feasible $\sigma$, keep at depth $d$ the pairs of vertices both of depths at least $d+t$, and project both entries to depth $d$. This relation between kept nodes is a partial matching. Otherwise two least common ancestors have depths $b\ge d>b'$ on opposite sides. The two departing children at the latter vertex have remaining height at least $d+t-b'-1\ge t$. Thus $b'$ was significant, and the depth discrepancy would have forbidden $d$. Either direction gives the same contradiction. Deeper matched nodes project to matched parents. Every member of a lower set has a partner in the corresponding upper set, and therefore all mandatory nodes are paired and
+\begin{equation}\label{eq:capac}
+             \max(|L_u|,|L_v|)\le\min(|C_u|,|C_v|)
+\end{equation}
+at every matched pair $u,v$.
+
+Check for such a matching from below. Accept a pair of nodes on the same level if~\eqref{eq:capac} holds and the graph of accepted child pairs has a matching covering all mandatory children on both sides. This reduces to perfect matching by adding one dummy opposite each real child, allowing all dummy--dummy edges and allowing only optional real children to meet dummies. Require the formal root pair. The test is complete by the preceding argument. At most $(n+1)^2$ candidate pairs per root and budget are needed. Direct cubic matching and the root and budget loops give $O(n^7)$ elementary operations.
+
+Use the stored matchings. At a paired node choose the $\min(|C_u|,|C_v|)$ deepest vertices on each side in the two upper sets. These choices contain the lower sets. At unpaired nodes choose nothing. Subtract the already selected child sets from each node's chosen set. The residuals have the same cardinality on both sides and can be matched arbitrarily. Every vertex is accounted for once.
+
+The deepest selected level shared by a vertex and its image is some $d$. Their depths are both between $d$ and $d+H+t+D$, since any vertex at least $t+D$ beyond the next selected level would be mandatory there. For two vertices, use their deepest common chosen node at level $d$, possibly the formal root. Their least common ancestor has depth at least $d$. If both vertices are at least $t+D$ beyond the next level then their choices there must differ, so that ancestor lies strictly above the next level. Otherwise the shallower vertex bounds the ancestor depth. On each side the ancestor depth is therefore between $d$ and $d+H+t+D$. The distance formula bounds distortion by $4(H+t+D)$. Take $t=\lceil\sqrt{3nD}\rceil$, giving $H\le D+t$. The first accepted budget is at most $D_*$, which proves the assertion without assuming monotonicity of the test.
+\end{proof}
+\subsection{An exact test with small-diameter separators}
+\begin{theorem}\label{thm:FPT}
+For connected unit graphs $G,H$ of equal order, existence of a vertex bijection with distortion at most an integer $D\ge0$ is fixed-parameter tractable in
+\[
+                         D+\tl(G)+\Delta_{\deg}(H).
+\]
+Here tree-length $\tl$ minimizes the largest bag diameter in the original metric over tree decompositions. A decomposition need not be supplied. With a supplied decomposition of bag diameter at most $\lambda$ the more precise parameter is $b=\max_v|B_H(v,\lambda+2D+1)|$. For a tree source the radius can be $2D+1$.
+\end{theorem}
+
+\begin{proof}
+We give the decomposition, the information stored and the conditions for forgetting interior assignments.
+
+\paragraph{A decomposition from distance layers.}
+Layer $G$ by distance from a root. At depth $i$ cluster vertices connected by a path using only depths at least $i$. Every cluster at positive depth has a unique parent at depth $i-1$, as its predecessors are connected at the lower threshold. Take a bag consisting of each cluster and its parent, with a singleton root bag. Each edge is within a cluster or connects it to its parent. The bags containing a given vertex form a star.
+
+Let $\ell=\tl(G)$. For two vertices in a cluster take root geodesics to them and a connecting path at or above the depth threshold. In an optimal decomposition the bags hitting each of these three paths form a connected subtree. The subtrees intersect in pairs, hence have a common node by taking the median of three pairwise intersection points. That bag meets the connecting path at depth at least $i$. Its witnesses on the root geodesics have depths at least $i-\ell$. Each endpoint is therefore within $\ell$ of its own witness and the cluster diameter is at most $3\ell$. The union with a parent cluster has diameter at most $3\ell+1$ by using a predecessor. This polynomial construction bounds $b$ by a function of the claimed parameters.
+
+\paragraph{Partial assignments.}
+At a nonempty current bag $S$ let $U\supseteq S$ be the processed vertices, with $S$ separating $U\setminus S$ from the exterior. Use bottom-up forget, introduce and binary join steps. Adjacent bags can be linked through their intersection. In a connected graph an empty intersection across an edge of the decomposition separates off an empty vertex set, which can be pruned.
+
+For a partial injection $f:U\to H$ of distortion at most $D$ store $\phi=f|_S$, the set $I=f(U)$ and a set of matrices indexed by the different types among interior vertices. Use the internal boundary and the comparison indices
+\[
+          \partial I=\{y\in I:N_H(y)\not\subseteq I\},\qquad
+          P=\partial I\cup\phi(S).
+\]
+For $x\in U\setminus S$ store the value
+\begin{equation}\label{eq:Mx}
+       M_x(a,p)=d_G(x,a)-d_H(f(x),p),\qquad a\in S,\ p\in P.
+\end{equation}
+All distances use the full graphs. Keep one witness per state. Reject if some $p\in P$ is farther than $R=\lambda+2D$ from some bag image. In a complete feasible bijection, an internal boundary point $f(x)$ is adjacent to $f(z)$ for some $z\notin U$. Hence $d_G(x,z)\le D+1$ and a shortest path hits $S$ within $D$ steps of $x$. Thus $d_G(x,a)\le D+\lambda$ for every $a\in S$, proving the filter. The same bound is immediate for bag images.
+
+\paragraph{Transitions.}
+Begin at a bag alone by enumerating injections satisfying the pair constraints. Forgetting leaves $I$ fixed, restricts rows and comparison indices, and adds the matrices of the newly forgotten vertices with known images. When introducing new vertices choose unused target images and test new bag pairs. For a new bag coordinate $a'$ and new comparison index $p'$, update each old interior matrix by
+\[
+        \min_{a\in S}\ \max_{p\in P}
+             \big(M_x(a,p)+d_G(a,a')-d_H(p,p')\big).
+\]
+The source distance factors through the old bag. The target point $p'$ is outside $I$ or already an old comparison index, so the target distance factors through $P$. The formula subtracts the two independent minima. Check absolute value at most $D$ at each introduced $a'$ with $p'=\phi'(a')$. This tests all new interior--bag pairs.
+
+At a join require equal bag maps and $I_1\cap I_2=\phi(S)$. For every matrix $M$ of the first interior and every $N$ of the second require
+\[
+ \left|\min_{a\in S}\ \max_{p\in P_1,\,q\in P_2}
+          \big(M(a,p)+N(a,q)-d_H(p,q)\big)\right|\le D.
+\]
+The source geodesic meets $S$. A target geodesic meeting $\phi(S)$ can take $p=q$ there. Otherwise the last vertex before first exit from $I_1$ and the first vertex after last entrance to $I_2$ are internal boundary points in that order. Thus the target distance is the minimum of the three successive lengths over $p,q$. Rewrite each child's interior matrices on the new index set via $\max_{p\in P_i}(M_x(a,p)-d_H(p,p'))$. Any new index inside a child image was already one of its indices. Take the union of the resulting sets. Equal matrices impose the same universal checks, and full image sets ensure injectivity. Thus one representative per state suffices and a global solution survives every transition. At the root an injection of all vertices is a bijection.
+
+\paragraph{Number of states.}
+Assume $D<n-1$, since larger budgets are automatic, and cap $\lambda$ at $n-1$. Then $D,\lambda\le b$ by connectivity. A bag larger than $b$ rules out feasibility. Fix one bag image. The others have at most $b^{|S|-1}$ choices together. The boundary is in the radius-$R$ ball of the fixed image. Each component outside the ball lies either entirely in $I$ or entirely outside it and meets the next shell. There are at most $b$ such components, giving at most $2^{2b}$ possible image sets. Matrix dimensions are at most $b\times b$, with entries bounded in magnitude by $D+R$ by distortion to the bag and the boundary filter. Even retaining all subsets of possible matrices gives only $2^{2^{O(b^2\log(2b))}}$ possibilities. Joins and reconstruction have polynomial exponents independent of the parameters.
+
+When $G$ is a tree, root it and process one subtree at a time with its single root $u$ as separator. Fix $v=f(u)$, so each child root image must lie within $D+1$ of $v$. The boundary argument above uses $\lambda=0$ at this separator. For all subtree vertices use vectors $r_x(p)=d_G(x,u)-d_H(f(x),p)$ on the boundary of that subtree image. On lifting a child, the discrepancy to a point $w$ outside the child image or on its boundary, measuring source distance to the new root, is $1+\max_p(r_x(p)-d_H(p,w))$. Use $w=v$ for testing and use the parent's boundary for updating. For different children the cross discrepancy is $2+\max_{p,q}(r_x(p)+r_z(q)-d_H(p,q))$. Add the root vector explicitly and insist on disjoint child images avoiding $v$. A proper image has nonempty boundary by connectivity. There are at most $b-1$ children and each child has at most $b$ candidate root images after fixing $v$. Hence the radius $2D+1$ suffices without an $n^b$ loop.
+\end{proof}
+\section{An approximation scheme on the line and on caterpillars}\label{sec:line}
+We distinguish the correspondence problem on finite nonempty line sets, the bijection problem on equal-size line lists, and vertex bijections of unit caterpillars. A caterpillar has a spine with every other vertex a leaf adjacent to it. We can take the nonleaves as the spine, using the entire path for orders one and two.
+
+\begin{theorem}\label{thm:line}
+All three problems admit deterministic witness algorithms of ratio $1+\epsilon$ in time
+\[
+                  2^{O(1/\epsilon)}\poly(L_{\rm bits})
+                  \quad(0<\epsilon\le1,\ \epsilon\text{ rational}).
+\]
+For integer coordinates or unit caterpillars the threshold problem at integer budget $D$ takes $2^{O(D+1)}\poly(L_{\rm bits})$ time. On rational lines it is also fixed-parameter tractable in the largest number $b_D$ of distinct coordinates of either side in a closed interval of length $3D$ on that side.
+\end{theorem}
+
+Here $L_{\rm bits}$ includes the explicit point or vertex lists. For ordinary $\GH$ the budget $D$ refers to twice the distance. Taking any fixed $\epsilon<1/4$ improves the line approximation bound questioned in~\cite[Section 4]{MVW}. The result leaves intact the sharp example for their specific Hausdorff-under-isometry proxy. In the bijective case it improves the factor two from~\cite{HP} discussed in~\cite[p.~2]{MVW}, as well as the $7/4$ bound for the monotone-or-antitone strategy in~\cite[Section 5]{BGP}. It does not conflict with results on bi-Lipschitz distortion, which compare distance ratios.
+
+\subsection{A two-function certificate}
+A line point has height zero. Describe a caterpillar vertex by its spine coordinate $x$ and height $\alpha\in\{0,1\}$. The distance between distinct vertices is $|x-x'|+\alpha+\alpha'$, including between two distinct leaves at the same position. For an assignment $e:(x,\alpha)\mapsto(y,\beta)$ write $w_e=\beta-\alpha$, $d_e=y-x$, $s_e=y+x$. For two assignments $e,f$ of a bijection with distinct source vertices, the signed discrepancy is
+\begin{equation}\label{eq:signed}
+          |y_f-y_e|-|x_f-x_e|+w_e+w_f.
+\end{equation}
+For the ordinary line formula the same equality holds even for a shared endpoint.
+
+\begin{lemma}\label{lem:cert}
+On the line, and for caterpillar assignments at $D\ge2$, a feasible set of assignments of distortion at most $D$ has two $1$-Lipschitz real functions $V,U$ satisfying
+\begin{equation}\label{eq:VU}
+ y_e+w_e\le V(x_e)\le y_e-w_e+D,\qquad
+ x_e-w_e\le U(y_e)\le x_e+w_e+D
+\end{equation}
+for every assignment. Conversely any family satisfying these bounds has the required distortion whenever used in a correspondence on the line or a bijection on caterpillars. Integer inputs and $D$ permit integer values on integer arguments.
+\end{lemma}
+\begin{proof}
+For a nonempty feasible set use
+\[
+    V(x)=\max_e(y_e+w_e-|x-x_e|),\qquad
+    U(y)=\max_e(x_e-w_e-|y-y_e|).
+\]
+The same assignment gives the lower bounds. The upper bounds are the two ordered inequalities from~\eqref{eq:signed}. On the diagonal they require $2|w_e|\le D$, which holds in the stated cases. Conversely for instance $y_f+w_f-y_e+w_e\le V(x_f)-V(x_e)+D\le |x_f-x_e|+D$. Interchange the indices and then use $U$ to obtain the opposite discrepancy bound.
+\end{proof}
+
+\subsection{Restricting the candidate pairs}
+Put $h=0$ on the line and $h=1$ for caterpillars, $B=D+2h$. Every feasible assignment projects to line pairs of distortion at most $B$. The identity governing them is
+\begin{equation}\label{eq:sign}
+       \big||y_f-y_e|-|x_f-x_e|\big|
+              =\min\{|d_f-d_e|,|s_f-s_e|\}.
+\end{equation}
+Try both orientations of the target. In a feasible solution choose assignments over the extreme source coordinates $x_-,x_+$ and orient so $y_+\ge y_-$. Then $y_+-y_-\ge x_+-x_--B$. The two inequalities $y_e-y_-\le x_e-x_-+B$ and $y_+-y_e\le x_+-x_e+B$ give
+\[
+                   y_--x_--2B\le d_e\le y_--x_-+B.
+\]
+For a single projected source coordinate we can use the same assignment twice. Guess two used pairs attaining $a=\min d_e$ and $b=\max d_e$, with $b-a\le3B$. Keep only candidates $a\le d\le b$. Let $q(d)=\max(b-d,d-a)$.
+
+If $q(d)\le D-2h$, call the pair free. It is compatible with every candidate by~\eqref{eq:sign} and the bound $2h$ on the heights' contribution. If $q(d)>B$, call the pair distant. In that case require $|s-s_b|\le B$ whenever $b-d>B$, where $s_b$ is the sum at the guessed maximum. Similarly require $|s-s_a|\le B$ when $d-a>B$. Impose both when necessary. Each of these two regions has a $d$-range of length at most $2B$ and an $s$-range of length at most $2B$. Thus candidate $x=(s-d)/2$ and $y=(s+d)/2$ lie in unions of at most two intervals of length $2B$ on each side.
+
+For rational lines this already gives the density-parameter bound. The free and distant cases are exhaustive. In a feasible correspondence discard a cycle edge in its bipartite support until it becomes a forest, preserving coverage. For bijections aggregate repeated coordinates into an integer table, cancelling cycles by alternating integer changes preserving margins until a support edge vanishes each time. Choose the extrema \emph{after} this thinning. A forest among the distant edges uses $O(b_D)$ edges from $O(b_D^2)$ candidates. Enumerate all such subsets, retain the pairwise compatible ones and add the free edges. Test coverage for correspondences, or a perfect matching on the individual copies for bijections. A feasible witness is retained by some guess. Conversely every accepted solution works whether or not it uses the guessed extrema. The cost is $2^{O(b_D\log(2b_D))}\poly(L_{\rm bits})$.
+
+\subsection{Integer thresholds in single-exponential time}
+For integer coordinates, enumerate the two functions of Lemma~\ref{lem:cert} only on the short source and target intervals supporting the distant assignments. At every used source coordinate $x$ and used target coordinate $y$ the witness formulas give
+\[
+              x+a-h\le V(x)\le x+b+h,\qquad
+              y-b-h\le U(y)\le y-a+h.
+\]
+For example $y_e+w_e-|x-x_e|\le b+h+x$. A used edge at $x$ supplies the lower bound. Every input coordinate is used. Intersect each interval with the span of its actual candidate coordinates, skip empty intervals and merge overlaps. An initial value has $O(D+1)$ possibilities, and each integer step lies in $\{-1,0,1\}$. Across any omitted interval check the Lipschitz inequality between adjacent boundary values. Only $O(D+1)$ unit steps are needed. The two enumerations together cost $2^{O(D+1)}$. Retain each distant candidate satisfying~\eqref{eq:VU}. If $h=1$ and $D=0,1$, directly enumerate all subsets of distant assignment types $(x,\alpha,y,\beta)$ instead. There are then constantly many types. A repeated type with $w\ne0$ is impossible in a bijection, since a spine vertex is unique at one end. Repeated types with $w=0$ cost zero against themselves.
+
+There is no remaining band on a line. For caterpillars the intermediate band is $D-2<q(d)\le D+2$. One of $b-d,d-a$ lies in $(D-2,D+2]$, so there are at most eight integer values of $d$ and at most 24 classes $(d,w)$. For each class guess absence, or the two extreme sums $s$ attained among used pairs. Retain every type in the class with $s$ between them. The exponent of this polynomial enumeration is absolute.
+
+To justify this enlargement put $z=d_f-d_e$ and $v=s_f-s_e$. The signed discrepancy~\eqref{eq:signed} is
+\[
+                  (|v+z|-|v-z|)/2+w_e+w_f,
+\]
+monotone in $v$ for fixed $z$. Thus all cross-class discrepancies lie between the values at used extrema. Within a class the discrepancy is $2w$. If $2|w|>D$, a feasible class has a single used pair and the guessed sum is a singleton. Here $w\ne0$ determines the heights, and $(s,d)$ determines the positions. Repetition is impossible. Reject guesses with incompatible distinct intermediate types. Discard distant types \emph{individually} if they conflict with any allowed intermediate type. Monotonicity against that fixed distant type ensures that no required witness pair is lost. Rejecting the entire function guess upon such a conflict would be unjustified, as the certificate may retain extra distant pairs. In the small-budget enumeration check all distinct retained distant types against each other as well.
+
+Add the free pairs. Check coverage for ordinary correspondences, or test a perfect matching on the original copies in the bijective case. By the preceding arguments every returned witness works, and some choice retains all pairs of any feasible solution. All polynomial loops use binary integers of polynomial bit length. No step traverses the full coordinate range.
+
+\begin{proof}[Completion of Theorem~\ref{thm:line}]
+The optimum is an absolute difference of two input distances, including zero distances in both lists. Try every candidate $D$, testing zero exactly. For caterpillars with $\epsilon D<8$, use the exact threshold test. At every other positive guess put $u=\epsilon D/8$ and project each coordinate $x$ to $\lfloor x/u\rfloor$, discarding heights and keeping copies. A projected distance changes by at most $u$ in original units. A discrepancy changes by at most $2u+2h$, including the deleted heights. Run the integer line algorithm with budget $\lfloor(D+2u+2h)/u\rfloor=O(1/\epsilon)$. For the true optimum the rounded solution passes. Each witness lifts on the original labels at cost at most
+\[
+                         D+4u+4h\le(1+\epsilon)D.
+\]
+For ordinary correspondences expand repeated coordinates using all their copies, including pairs sharing an endpoint. On the line one can even use $u=\epsilon D/4$. Keep the least actual distortion among returned solutions. All floors of rational quotients have polynomial bit length. Divide by two in the ordinary $\GH$ convention.
+\end{proof}
+\section{Hardness of the two bijective decisions}\label{sec:x3c}
+The approximation result does not settle exact computation. The following capacity argument applies to bijections. It uses the multiplicity of an anchor in an essential way.
+
+\begin{theorem}\label{thm:x3c}
+Deciding whether an equal-order pair admits a bijection of maximum distortion at most integer $D$ is NP-complete both for distinct integer line sets and for unweighted caterpillars. All coordinates in the line problem and the budget can be polynomially bounded in the number of points. Neither problem admits a fully polynomial approximation scheme unless $\mathrm{P}=\mathrm{NP}$.
+\end{theorem}
+\begin{proof}
+A permutation is a certificate. Use Exact Cover by 3-Sets~\cite[Problem SP2]{GJ} on elements $1,\ldots,3k$ and triples $C_0,\ldots,C_{m-1}$. Assume $k\ge1$, $m\ge k$ and a covered universe, rejecting trivial failures separately. Set
+\[
+ R=10k,\quad M=13k,\quad S=5M,\quad D=mS+M+2,\quad
+ K=6k+1,\qquad r_{i,\pm}=R\pm i.
+\]
+The $6k$ radii are distinct and lie in $[7k,13k]$. Their spread $6k$ is smaller than every radius, and complementary radii sum to $2R$.
+
+\paragraph{Lists with capacities.}
+The target list has $K$ copies of each anchor $a_j=jS$ for $0\le j\le m$, and for $0\le j<m$ a block
+\[
+                   B_j=\{a_j+r_{i,\pm}:i\in C_j\}.
+\]
+Its size is $N=(m+1)K+6m$ and its diameter $mS<D$. The source list has one red entry $-r$ for each radius and $N-6k$ blue copies of $D$. The colours only label the proof. Distortion at most $D$ is equivalent to every red target of a source $-r$ being at distance at least $r$ from every blue target. Indeed same-colour source distances are at most $6k$, while a red--blue distance is $D+r$.
+
+Each anchor has more copies than the entire red population, so at least one copy is blue, hence all are blue. Each block must be monochromatic since its internal distances are at most $6k<7k$. Exactly $k$ blocks are red. A red entry $-r$ assigned to $a_j+r'$ satisfies $r\le r'$ by comparison with $a_j$. The total capacity of every red block is $6R$ and total demand is $6kR$. Thus every such inequality is equality. The radii identify both element and sign, proving exact cover. Conversely an exact cover gives such equality assignments, with blue used elsewhere. All other blocks and anchors apart from $a_j$ are at least $S-M$ away from a red point $a_j+r$, as required.
+
+\paragraph{Distinct integer coordinates.}
+Index each list independently by $0,\ldots,N-1$. Replace coordinate $z$ at index $i$ by $cz+i$, where $c=4N+1$. Now all coordinates on each side are distinct. For every permutation the new distortion differs from $c$ times the old one by at most $2(N-1)$. Take budget $cD+2N$. A no permutation had old integer distortion at least $D+1$, hence new distortion at least $c(D+1)-2(N-1)>cD+2N$. A yes permutation passes. Translation makes all entries nonnegative. Since $mS=65mk$ and $N\ge6mk$, all resulting integers are $O(N^2)$.
+
+\paragraph{Unit caterpillars.}
+Use the original lists and budget. Take the full integer spine from $-M$ to $D$ on the source side, and from $0$ to $mS$ on the target. The spine sizes $s_X=D+M+1$ and $s_Y=mS+1$ differ by $2M+2$. Set $P=s_X+1$. For every list entry attach $P$ active leaves at its spine position, including a separate group for each repeated entry. Add $M+1$ extra target leaves at each of $2M$ and $4M$. These positions are at spine distance at least $M$ from every active target position. Both trees have $PN+s_X=O(N^2)$ vertices and the target diameter is $mS+2\le D$.
+
+Lift a valid list bijection to active leaf groups. Distances between distinct active leaves are their position distances plus two on each side. Send the source spine vertices in $[-M,0]$ bijectively to the extra leaves at $2M$, and those in $[D-M,D]$ to the extra leaves at $4M$. Map remaining spine vertices arbitrarily to the target spine. Every remaining source vertex is within $D$ of every source vertex. Within one exceptional end group distances are at most $M$. Between the two groups source distance is at most $D+M$ and target distance is $2M+2$. For an exceptional vertex versus an active leaf the source distance is at most $D+M+1$ and the target distance at least $M+2$. Since no target distance exceeds $D$, these inequalities prove feasibility.
+
+Conversely for any feasible tree bijection join two list entries if at least one active leaf of the source group maps to an active leaf of the target group. For a subset $A$ of source list entries,
+\[
+                         P|A|\le P|N(A)|+s_X,
+\]
+since the target has only $s_X$ nonactive vertices. Thus $P>s_X$ implies Hall's condition. A perfect matching gives a list bijection. For any two of its edges take witnessing leaf pairs. These are distinct on both sides. Subtract two on each side of the distance comparison to get the exact list discrepancy. The original instance is a yes instance.
+
+The reductions have integer distances, polynomially bounded budgets and a gap of at least one. An approximation scheme polynomial both in input size and $1/\epsilon$ at $\epsilon<1/(2(D'+1))$ for the relevant budget $D'$ would decide them in polynomial time.
+\end{proof}
+
+\begin{corollary}\label{cor:cater}
+For each fixed $\eta>0$, additive $O(n^{1-\eta})$ estimation on unweighted $n$-vertex caterpillars is NP-hard for maximum distortion of bijections.
+\end{corollary}
+\begin{proof}
+For the additive claim multiply all list coordinates and the list budget by an integer $L$, using $\widehat M=LM$, $\widehat S=LS$, $\widehat D=LD$. Now $s_X-s_Y=2\widehat M+2L$. Use $P=s_X+1$ and at least $\widehat M+1$ extra leaves at each of $2\widehat M,4\widehat M$, putting the $2L-2$ surplus leaves at the first site. Map the exceptional source end intervals as before. Send remaining spine points to remaining targets including surplus leaves. These source points are within $\widehat D$ of every vertex and all target distances are at most $\widehat D$. Hall extraction still works and all extracted list discrepancies are multiples of $L$. A no optimum is at least $L(D+1)$, whereas $n=O(LN^2)$. Taking $L=N^J$ for integer $J>2/\eta$ gives $L/n^{1-\eta}\to\infty$.
+
+The bounded-occurrence variant used to discuss running times in earlier work has a linear-size encoding by a fixed-width Boolean formula, see also~\cite[proof of Theorem 4]{TS}. Consequently positive-rate exponential time lower bounds from that source are not invoked here.
+\end{proof}
+
+The unperturbed list construction cannot prove hardness for ordinary $\GH$. After identifying repeated entries, send every red to the last anchor $mS$ and the blue coordinate to all other targets. The last anchor is at distance at least $S-M$ from the rest. This is a feasible correspondence of distortion at most $D$ even on no instances. Thus the exact line question for ordinary correspondences is separate.
+
+\begin{corollary}[Sparse witnesses at fixed distortion]\label{cor:sparse}
+Given two distinct-coordinate line sets of common size $n$ and a distortion budget, suppose a covering correspondence is guaranteed to exist at that budget. For each fixed $\eta>0$, approximating its \emph{minimum cardinality} to within additive $O(n^{1-\eta})$ is NP-hard. The budget can be fixed to one on rational coordinates.
+\end{corollary}
+\begin{proof}
+In the list instance above there always exists a feasible correspondence between the labelled copies. Pair every red with all copies of the last anchor and every blue with all other targets. The distance between the anchor and the other targets is at least $S-M$, and within one colour all discrepancies are at most $D$.
+
+Make $P$ copies of every labelled entry of each original list, so $n=PN$. Apply the distinct-coordinate perturbation with $c=4n+1$ and budget $D'=cD+2n$. The feasible list correspondence lifts by taking every copy pair on each of its edges. Its distortion is at most $D'$ by the same perturbation bound, valid also for repeated endpoints. On a yes instance a bijection lifts to a bijection, so the minimum cardinality is $n$.
+
+Conversely project any feasible correspondence back to the two original labelled lists. Its distortion is at most $D$, by integrality and $c(D+1)-2(n-1)>D'$. If the perturbed correspondence had fewer than $n+P$ pairs, the sum of target degrees in excess of one would be less than $P$. For any set $A$ of original source entries its copies require at least $P|A|$ pairs, and their neighbours can receive fewer than $P|N(A)|+P$. Here $N(A)$ denotes neighbours after projection to the original lists. Hall's condition follows, producing a feasible original bijection. Thus on a no instance every witness has size at least $n+P$. Choose $P=N^J$ with fixed $J>1/\eta$ so $P/n^{1-\eta}\to\infty$. Divide all coordinates by $D'$ to set the distortion budget to one. The proof concerns a prescribed feasible budget, with no requirement that this budget be the optimal distortion.
+\end{proof}
+
+\section{Exact correspondence distance on the line}\label{sec:exact}
+Here we give a separate proof for the noninjective problem. Its searches have high polynomial degree. The shorter scheme in Section~\ref{sec:line} remains independent of this section.
+
+\begin{theorem}\label{thm:exact}
+For nonempty finite subsets of the rational line there is a deterministic polynomial-bit-time algorithm deciding whether a correspondence of distortion at most a given rational budget exists, and constructing one whenever it exists. In particular it computes ordinary $\GH$ exactly.
+\end{theorem}
+
+\subsection{Width and a gap lemma}
+Zero budget is tested by sorting up to translation and reflection. For a positive budget divide all coordinates by that budget. The test now uses distortion one. Write $(u,v)$ for a pair and use the two numbers
+\[
+                d=u+v,\qquad s=v-u.
+\]
+This choice of names puts the narrow direction first. Absolute discrepancy between pairs is $\min(|\Delta d|,|\Delta s|)$. A horizontal conflict means $|\Delta u|>1+|\Delta v|$ and a vertical one means the reverse with $u,v$ exchanged. If the second pair has larger $d$, a conflict requires $d_2>d_1+1$ and either $s_2<s_1-1$ in the horizontal case or $s_2>s_1+1$ in the vertical case.
+
+First test whether one can cover both coordinate lists by all pairs in a strip $t\le v-u\le t+1$, allowing either orientation. It suffices to try all pair differences as $t$. Such a cover is automatically feasible.
+
+\begin{lemma}\label{lem:onegap}
+If $X,Y$ have a feasible correspondence, $Y$ has no consecutive gap greater than one and $X$ has at most one such gap, a strip as above succeeds.
+\end{lemma}
+\begin{proof}
+Translate the minima to zero and put $L=\max X$, $T=\max Y$, so $|L-T|\le1$. For
+\[
+                  t\in[-1,0]\cap[T-L-1,T-L],
+\]
+the intervals $[y-t-1,y-t]$ cover $[0,L]$ by the gap assumption on $Y$. The intervals $[x+t,x+t+1]$ cover the target endpoints. With no large source gap this suffices. Otherwise let $(a,b')$ be the one gap, $h=b'-a-1>0$ and $C=L-b'$. The only possible hole is $(z,z+h)$, $z=a+t+1$, with
+\begin{equation}\label{eq:hole}
+             \max(a,T-C-h-1)\le z\le \min(a+1,T-C-h).
+\end{equation}
+
+Colour each target coordinate by whether its partners lie to the left or right of the gap. A coordinate cannot see both sides, since all cross-side distances exceed one. Choose target partners $y_L,y_R$ of $0,L$, reflecting and translating the target if needed so $y_L<y_R$. Between them some consecutive target coordinates $s<r$ have left and right colours respectively. Then $r-s\ge h$, $r\ge y_L+a+h$, and $s\le y_R-C-h$ by comparing these pairs to each other and to the chosen endpoints. In particular $r\ge a+h$ and $s\le T-C-h$. Also $s\le a+1$ by comparison with the minimum target if it is left. If it is right then $y_R\le C+1$ and $s\le1-h$. Similarly $r\ge T-C-1$ by comparison with the maximum target if it is right. If it is left then $y_L\ge T-a-1$ and $r\ge T-1+h$. Consequently the interval $[s,r-h]$ intersects~\eqref{eq:hole}. Placing $z$ there loses no target coordinate.
+\end{proof}
+
+For any witness one can orient the axes so the $d$-range $W$ is no larger than the $s$-range $H$, by negating one side. Here $W\le3$ by the orientation bound of Section~\ref{sec:line}, since interchanging the signs swaps the two ranges. Guess two actual pairs realizing the minimum and maximum of $d$, translating them to $A=(0,0)$ and $B=(q,p)$. Swap the lists if needed to obtain $q\ge p$. When $W\le1$ the strip test succeeds. Otherwise put
+\[
+        W=q+p,\qquad g=q-p,\qquad \delta=W-1.
+\]
+The anchor test gives $0\le g\le1$, hence $p>0$ and $q\le2$. Restrict to candidates with $0\le d\le W$ satisfying
+\begin{equation}\label{eq:eligible}
+        d>1\ \Longrightarrow\ |s|\le1,\qquad
+        d<\delta\ \Longrightarrow\ |s+g|\le1.
+\end{equation}
+These are exactly the checks against the anchors.
+
+Suppose $W>2$. Every pair then has $-1-g\le s\le1$, so $H\ge W$ implies $g\ge W-2$ and $p\le1$. Each $v$ is at least $-1$ from $2v=d+s$. Reflection $(u,v)\mapsto(q-u,p-v)$ gives $v\le p+1$. Since $0,p$ occur, the second list has no gap greater than one. If $u<0$, then $s>d$, forcing $d\le1<\delta$ and $s\le1-g$. Hence $u\ge-(1-g)/2$. Reflection gives $u\le q+(1-g)/2$. The first list has diameter at most $q+1-g=1+p\le2$ and thus at most one gap greater than one. Lemma~\ref{lem:onegap} applies. We need only pursue guesses with
+\[
+                       1<W\le2,\qquad 0<p\le1.
+\]
+There is no need to enforce $W\le H$ during these searches. The inequality was only used to prove that some successful witness falls in the searched cases.
+
+\subsection{Compression at the two ends}
+Include both anchors and all pairs with $\delta\le d\le1$. These latter pairs are free since their $d$-differences from all candidates are at most one. In what follows a required coordinate is one still needing coverage. A nonfree pair with $v<0$ has $d\le1$ and can have only vertical conflicts. Indeed $s<0$ and any horizontal conflict would require $d'>d+1$ and $s'<s-1<-1$, contrary to~\eqref{eq:eligible}. Reflection gives the same conclusion for $v>p$. A pair with $u<0$ has $d\le1$ and $s>0$, so only a horizontal conflict is possible. Reflect for $u>q$. No nonfree pair has both coordinates exterior. For instance $u<0$ and $v>p$ would give $d<\delta$ and $s\le1-g$, hence $2v<\delta+1-g=2p$. The remaining possibilities follow by reflection or from the range of $d$.
+
+All required $u<0$ can be covered by the same partner $v_*\in[0,p]$. Choose the witness partner of the least such $u_*$. Moving its first coordinate toward zero keeps $0\le d\le p\le1$ and decreases $s$ while $s\ge0$. Thus the anchor conditions persist. A horizontal conflict in the only possible direction would already have occurred at $u_*$. A vertical conflict would require $s'>s+1\ge1$ at $d'>1$, also impossible. The argument includes $u=0$, so each former nonfree pair $(u,v)$ with $u<0$ can be replaced by $(0,v)$ to preserve coverage of $v$. Use the reflected operation above $q$. All replacements are valid against currently compatible pairs and can be made sequentially.
+
+Guess one required partner at each nonempty end. Call these fixed exterior assignments $P$ and check their mutual and anchor compatibility. Apart from free and fixed pairs, only $u\in X_0=X\cap[0,q]$ are now needed. If $q\le1$ apply the same compression to $v$ outside $Y_0=Y\cap[0,p]$. The central rectangle then has both side lengths at most one, so all remaining central pairs are mutually compatible. Add all of them passing the fixed checks and test coverage.
+
+For the rest of the proof put $b=q-1>0$. The central source rows are $b\le u\le1$, the low rows are $0\le u<b$, and the high rows are $1<u\le q$. We have $b\le p$ and $b<1$.
+
+\subsection{Certificates for the two directions}
+Seek a $1$-Lipschitz function $V$ on $X_0$ and a $1$-Lipschitz function $U$ on $Y_0$. Their respective tests on proposed pairs are
+\begin{equation}\label{eq:paths}
+                  v\le V(u)\le v+1,\qquad
+                  u\le U(v)\le u+1.
+\end{equation}
+The first prevents vertical conflicts and the second prevents horizontal ones. Require both on the anchors and the second on $P$. The pairs in $P$ have no vertical conflicts. Apart from free and fixed pairs require the first test on every remaining assignment. The second test can be dropped for $v$ outside $Y_0$ by the preceding conflict rule. On central rows replace the second test by direct horizontal compatibility with $P$, since a central row is within one of every row in $X_0$. Every candidate still passes the range and anchor tests. Free pairs are added separately without path requirements.
+
+For $v\in Y_0$ the second test on $B$ implies $U(v)\ge q-p\ge b$. Thus in low rows the only horizontal requirement is $U(v)\le1+u$. The reflected coordinates have the identical formulas, with
+\[
+  \bar u=q-u,\quad\bar v=p-v,\quad
+  \bar V(\bar u)=p+1-V(u),\quad\bar U(\bar v)=q+1-U(v).
+\]
+This treats the high rows by the same rule.
+
+To show completeness, on any feasible witness stripped of free pairs use
+\[
+ U(v)=\max_{(u',v'):\,v'\in Y_0}\{u'-|v-v'|\}.
+\]
+Let $V(u)$ be the median of $p$ and the two functions
+\[
+ L(u)=\max_{(u',v'):\,u'\in X_0}\{v'-|u-u'|\},\qquad
+ T(u)=\min_{(u',v'):\,u'\in X_0}\{v'+1+|u-u'|\}.
+\]
+All maxima and minima refer to the witness including the anchors. Compatibility gives $L\le T$, and the median is $1$-Lipschitz and satisfies the vertical test. Each of its values belongs to a list of polynomial size obtained by considering every possible term in the formulas, including $p$. Use the corresponding finite list also for $U$ and the reflected quantities. Since every nonfree candidate has $-1\le v\le1+p$ by~\eqref{eq:eligible} and reflection, we may require $0\le V\le1+p$.
+
+Put $F(u)=(V(u)-1)_+$ and $\bar F(q-u)=(p-V(u))_+$. For the witness median,
+\[
+      F(u)=\max\left(\{0\}\cup
+           \{v'-1-|u-u'|:v'>1,\ u'\in X_0\}\right).
+\]
+The reflected formula gives $\bar F$, since both $p$ and its reflected baseline one lie in $[p,1]$. If $v'=1+r>1$ then~\eqref{eq:eligible} and $d\le W$ give $r\le u'\le\delta-r$. In particular $F(u)=0$ for $u\ge1$ and $\bar F(q-u)=0$ for $u\le b$. Require these bounds and
+\begin{equation}\label{eq:median}
+                V(u)\ge\min(p,1-u)\quad(0\le u\le1)
+\end{equation}
+together with its reflection. Indeed every upper-envelope term defining $T$ is at least $1-u$ by $u'+v'\ge0$. For the reflected bound use $W-(u'+v')\ge0$.
+
+\subsection{Guessing extrema of the large exterior groups}
+Treat pairs with $v>1$ and, separately by reflection, with $v<p-1$. If there are no pairs of the first kind in the chosen nonfree witness, try this case by setting $F=0$ and requiring all such coordinates to have free coverage. Otherwise guess their least and greatest $v$ and a partner $u_1$ of the greatest:
+\[
+              v_0=1+\sigma,\qquad v_1=1+\tau,
+              \qquad0<\sigma\le\tau.
+\]
+All rows touched by this group belong to $I=[\sigma,\delta-\sigma]\subset(0,1)$. We may pair all those rows with $v_0$ and retain all second coordinates of this group by pairing them with $u_1$. Decreasing an exterior value within $[v_0,v_1]$ weakens its only possible conflicts, vertical ones against lower values. Within this group the second-coordinate range is at most $p\le1$. Each decreased value still gives $1<d\le W$ and $0\le s\le1$. The two reflected compressions only decrease the gap between the groups.
+
+Require both extremes and all required $v$ in this interval at $u_1$, and require free coverage of every $v>1$ outside the interval. The only other allowed pairs for this group use $v_0$ at rows of $I$. Denote by $J$ the nonempty set of rows paired to $v_0$ in the compressed witness. The median construction now gives
+\[
+      F(u)=\max\left\{0,\tau-|u-u_1|,\
+                           \max_{a\in J}(\sigma-|u-a|)\right\}.
+\]
+Guess the two extreme members of $J$, requiring the corresponding assignments. Outside $I$ these extrema suffice to determine $F$ by this display. Inside $I$ require just
+\begin{equation}\label{eq:cone}
+       f_0(u)\le F(u)\le \max(f_0(u),\sigma),\qquad
+       f_0(u)=\max(0,\tau-|u-u_1|).
+\end{equation}
+Also guess and verify $m_V=\min_{u\in X_0\cap I}V(u)$. Apply the identical construction to the reflected group. These restrictions are unary conditions on a path together with a constant number of extrema. We only need the envelope formulas to retain a witness when one exists. Any passing paths directly certify their assigned pairs by~\eqref{eq:paths}.
+\subsection{Separating the remaining coverage tests}
+For $u\in X_0$, $v\in Y_0$, the vertical test is equivalent to
+\begin{equation}\label{eq:inside}
+               F(u)\le v,\qquad \bar F(q-u)\le p-v.
+\end{equation}
+The first inequality is known from the guesses except when $u\in I$ and $v<\sigma$. Indeed for $v\ge\sigma$ condition~\eqref{eq:cone} makes the test equivalent to $f_0(u)\le v$. There is a reflected exception for the second inequality. Call the first exception special. Empty groups give no exceptions.
+
+A special pair has $v<\sigma\le u$ and $u+v<\delta\le1$, so $s<0$. It cannot have a horizontal conflict, since that would require a pair with $d'>1$ and $s'<s-1<-1$. Also $v\le p$ and $v<\sigma\le1-u$, so~\eqref{eq:median} gives $V(u)\ge v$. Its only remaining vertical requirement is $V(u)\le1+v$. Thus we can drop the horizontal path test for special pairs and determine whether a specified $v<\sigma$ has such a partner by $m_V\le1+v$. Reflection gives the symmetric assertion. The two exceptions cannot coincide, since then both $d$ and $W-d$ would be strictly below $\delta=W-1$, forcing $W>2$.
+
+We list the residual coverage requirements in a form that uses one path at a time.
+\begin{enumerate}[label={(\roman*)}]
+\item For each $v\in Y_0$ with no fixed, free or special coverage in either orientation, try every $u\in X_0$. The vertical tests are now known. The horizontal test uses only $U(v)$ or direct comparisons with $P$ on a central row. Existence of one such $u$ is a unary condition on $U(v)$.
+\item For a required central row try each $v$, using the permitted exterior options, the vertical test and the fixed checks. The result is unary in $V(u)$.
+\item For a low row $u$ we have $V(u)\ge p$. If $F(u)=0$, the coordinate $v=0$ works, since the anchor gives $U(0)\le1$. If $u\notin I$ and $F(u)>0$, the value $V(u)=1+F(u)$ is known. Test all allowed exterior choices directly. Failing these, the requirement is
+\begin{equation}\label{eq:suffix}
+             \min\{U(v):v\in Y_0,\ v\ge F(u)\}\le 1+u,
+\end{equation}
+a suffix test on $U$. The reflected exception cannot occur on low rows, since $q-u>1$.
+\item For low rows in $I$ guess and verify the one scalar
+\[
+              m_U=\min\{U(v):v\in Y_0,\ v\ge\sigma\}
+\]
+with empty minimum $+\infty$. If $V(u)\ge1+\sigma$, the permitted exterior value $v_0$ passes, since $u\in I$, $V(u)\le1+p\le2$ and the anchor conditions hold. Otherwise every $v\ge\sigma$ in $Y_0$ passes the vertical test, so coverage in this range is equivalent to $m_U\le1+u$. All smaller interior choices are special and use $V(u)$ alone. Exterior choices are tested directly against $V(u)$. Thus their disjunction is unary on $V$ once the guesses are fixed. Apply the low-row rules by reflection to the high rows.
+\item The remaining exterior coordinates have $p-1\le v<0$ or $p<v\le1$. Write $v=-r$ in the first case, $0<r\le1-p$. Its requirement is
+\begin{equation}\label{eq:neargap}
+                \min_{u\in X_0\cap[r,1+r]} V(u)\le1-r.
+\end{equation}
+Indeed $0\le d\le1$ gives precisely the displayed interval, and~\eqref{eq:eligible} at $B$ follows from $v\ge p-1$, $u\le q$ and $s<0\le1-g$. No horizontal conflict is possible and $V\ge0$. The reflected interval is $[b-r,q-r]$ and uses a maximum of $V$.
+\end{enumerate}
+In these rules keep the range and anchor checks throughout. In particular, for interior pairs they are automatic when both path tests hold on the anchors and on the pair, or when the stated direct horizontal checks apply. A solution of the two sets of requirements gives a single feasible correspondence by taking any passing assignment for each requested coordinate and including the fixed and free pairs. Every resulting conflict is excluded by one path, a fixed check or one of the automatic compatibility arguments. This use of the union of passing assignments is specific to unrestricted correspondences.
+
+\subsection{Polynomial reachability tests}
+The path on $Y_0$ has only unary tests, Lipschitz conditions between neighbouring values, a constant number of prescribed extrema and queries of prefix or suffix extrema as in~\eqref{eq:suffix}. Process coordinates in order. Store the running prefix minimum and maximum and guess suffix minima and maxima as part of each state. Check their recurrences on successive states with empty extrema $+\infty,-\infty$ at the appropriate ends. Use inclusive tests at closed endpoints and interpose events for query keys between coordinates. Each value ranges over a polynomial-size list. A prescribed minimum or maximum is verified by bounding all relevant entries and remembering whether equality has occurred. Reachability through the resulting layered graph is polynomial.
+
+For the vertical path use a two-direction scan. A chosen value $V(u)$ covers precisely those requests $r$ in~\eqref{eq:neargap} satisfying
+\[
+                          u-1\le r\le\min(u,1-V(u)).
+\]
+As $u$ increases the left endpoints of these intervals are nondecreasing, regardless of the path values. Keep the length of the covered prefix of the ordered requests. If the first uncovered request is below the next left endpoint, no later point can cover it. Otherwise the interval covers an initial segment of the still-uncovered requests, possibly empty. Induction shows that the covered set is a prefix on every viable scan. This is one deterministic update of an integer counter. For reflected requests use the same update in reverse order with $\bar u=q-u,\bar V=p+1-V$.
+
+In the forward layered graph retain the last chosen value, the forward prefix counter, a guess of the reverse counter after processing the unvisited suffix, and the constant number of extrema or occurrence flags. Start with forward count zero and reverse count equal to the number of reflected requests. At an edge choosing the next value, update the forward count and require the old reverse count to be obtained from the new reverse count by the reflected update at this very value. At the final layer require all forward requests covered and reverse count zero. Include the neighbouring Lipschitz checks. All states and even all consecutive pairs of states can be enumerated in polynomial time. This construction enforces arbitrarily overlapping exterior queries.
+
+\begin{proof}[Completion of Theorem~\ref{thm:exact}]
+For each orientation, choice of anchors and constant-size list of further endpoint and scalar guesses, apply the two reachability tests. The witness transformations prove completeness, while direct compatibility proves soundness. Recover path values by predecessor pointers, select the witnessing pairs and undo translations, reflections, swaps and scaling. Each guessed quantity is an input coordinate, one of the listed envelope values, or an extremum of that finite list. All expressions use rational operations of polynomial bit length. Finally try the polynomially many absolute differences of two input distances, including zero distances on both sides, and halve the least feasible distortion.
+\end{proof}
+
+\clearpage
+\section{Evidence and unresolved questions}
+The proof of Theorem~\ref{thm:heavy} is a paper argument. We also tested its intermediate inequalities on 572 choices of rooted trees, cutoffs and reference couplings, counting each comparison before the inner offset and cutoff loops. These included 294 permutation comparisons, 98 half mixtures, 90 random comparisons and 90 tests on unions of long branches at a common root. The checks included chain extension, the surplus in unmatched clusters, the equal-depth allocation and ordered bin matching. The small matching solver used for these tests has exponential dependence on degree. The theorem uses ordinary polynomial weighted bipartite matching instead.
+
+Further exact finite checks included the 2,080 unordered pairs with repetition among all labelled four-vertex graphs for the observation tests, and 2,761 threshold comparisons for the general separator algorithm. A separate line computation checked 973 ordinary threshold cases and 242 multiset bijection thresholds. For instance $X=(0,12,20,21)$ and $Y=(0,15,16,18)$ have $\GH=3$, while the best Hausdorff distance after a line isometry is $7/2$. With zero-based positions a relation attaining distortion six is
+\[
+                  (0,0),\ (1,3),\ (2,1),\ (2,2),\ (3,1).
+\]
+All $2^{16}$ relations can be checked directly. For the proxy, in either orientation an optimal translation for a fixed covering relation centres its two extreme offsets. Testing midpoints of all pairs of offsets suffices. For Theorem~\ref{thm:exact} we implemented the full threshold search, including the path recurrences and reconstruction, independently of a supplied witness. On 24,959 small threshold inputs it agreed with covering-relation backtracking on 12,289 feasible and 12,670 infeasible cases. Of the feasible cases, 120 required a search beyond the initial strip. Another 500 calls fixed just the two anchors and tested recovery from the coordinate sets, forcing additional cases of the exterior-group search. In an additional stress test we compared the anchored subproblem against direct backtracking on 11,924 trials, with 5,878 negative and 6,046 positive outcomes. These calls tested the internal decision branches even where a separate strip might succeed. Of these, 1,174 returned a solution using a large exterior group. We also checked 100 rational-coordinate optima by testing the returned relation and ruling out the next smaller candidate whenever one existed. These finite calculations do not prove the general statements.
+
+The three transfer issues have different answers. The configuration construction preserves the least size of a distinguishing bounded-width pattern on cones. Without mixed thresholds it can fail to determine a five-point metric even at unrestricted width. Finally the full family may identify trees while exact global distortion between trees remains NP-hard. Improving the sublinear relative factors to constants on general trees, resolving the remaining additive scale, and the complexity of global order-one distortion from a tree to a path remain separate problems. No oracular input model for arbitrary compact sets is assumed.
+
+\begin{thebibliography}{99}\small
+\bibitem{BGP} J. Breitung, T. Gervens and J. P\"orzgen, \href{https://arxiv.org/abs/2610.16926v1}{Graph distortion distances, Gromov--Hausdorff and the hardness of Gromov--Wasserstein}, 2026.
+\bibitem{MVW} S. Majhi, J. Vitter and C. Wenk, \href{https://arxiv.org/abs/1912.13008v3}{Approximating Gromov--Hausdorff distance in Euclidean space}, version 3, 2022. See also the \href{https://www.sciencedirect.com/science/article/pii/S0925772123000548}{published article}.
+\bibitem{HP} A. Hall and C. Papadimitriou, \href{https://doi.org/10.1007/11538462_10}{Approximating the distortion}, APPROX--RANDOM 2005, 111--122.
+\bibitem{Rieck} B. Rieck, C. Bock and K. Borgwardt, \href{https://proceedings.mlr.press/v97/rieck19a.html}{A persistent Weisfeiler--Lehman procedure for graph classification}, ICML 2019, 5448--5458.
+\bibitem{DGR} H. Dell, M. Grohe and G. Rattan, \href{https://doi.org/10.4230/LIPIcs.ICALP.2018.40}{Lov\'asz meets Weisfeiler and Leman}, ICALP 2018, Theorem 3.
+\bibitem{O1} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Parity-lifts-and-bounded-treewidth-witnesses-for-Weisfeiler-Leman-equivalence-September-25-2026/paper.pdf}{Parity lifts and bounded-treewidth witnesses for Weisfeiler--Leman equivalence}, 25 September 2026.
+\bibitem{O2} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-complexity-of-identifying-a-graph-by-Weisfeiler-Leman-refinement-September-25-2026/paper.pdf}{The complexity of identifying a graph by Weisfeiler--Leman refinement}, 25 September 2026.
+\bibitem{O3} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Unconditional-time-lower-bounds-for-Weisfeiler-Leman-equivalence-September-25-2026/paper.pdf}{Unconditional time lower bounds for Weisfeiler--Leman equivalence}, 25 September 2026.
+\bibitem{O4} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Variable-dimension-Weisfeiler-Leman-equivalence-on-general-and-subcubic-graphs-September-25-2026/paper.pdf}{Variable-dimension Weisfeiler--Leman equivalence on general and subcubic graphs}, 25 September 2026.
+\bibitem{CLNS} R. Curticapean, M. Liu, D. Neuen and T. Seppelt, \href{https://arxiv.org/abs/2612.37711v1}{Lower bounds for the Weisfeiler--Leman algorithm via implicit parity systems}, 2026.
+\bibitem{PV} O. Pikhurko and O. Verbitsky, \href{https://arxiv.org/abs/2612.11574v1}{Edit distance and domination within Weisfeiler--Leman classes}, 2026.
+\bibitem{Soh} Y. S. Soh, \href{https://arxiv.org/abs/2611.00479}{A note on the NP-hardness on quadratic optimization over doubly stochastic matrices and the Gromov--Wasserstein problem}, 2026.
+\bibitem{GJ} M. R. Garey and D. S. Johnson, \emph{Computers and Intractability}, W. H. Freeman, 1979, Section 4.2 and problems SP2 and SP15.
+\bibitem{TS} \'E. Bonnet, T. Miltzow and P. Rz\k{a}\.zewski, \href{https://arxiv.org/abs/1607.07676}{Complexity of token swapping and its variants}, proof of Theorem 4.
+\end{thebibliography}
+\end{document}

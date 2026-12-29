@@ -1,0 +1,829 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Random inclusion matrices and unlabelled persistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad DISTRIBUTED PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Random inclusion matrices and\\unlabelled persistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Sn}{\mathcal{S}}
+\newcommand{\Aa}{\mathcal{A}}
+\newcommand{\MM}{\mathcal{M}}
+\newcommand{\Wplus}{W^+}
+\newcommand{\gb}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{Q}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\dif}{\mathop{}\!\mathrm{d}}
+\newcommand{\rr}{\varrho}
+\newcommand{\kk}{\kappa}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\sh}{\partial^+}
+\newcommand{\pg}{\mathrm{PG}}
+\newcommand{\hp}[2]{#1\preceq#2}
+
+\begin{abstract}
+For fixed $r>s\ge1$, sample the $r$-sets of an $n$-set in random order. We prove that with probability tending to one, the rows of the unsigned $r$-versus-$s$ inclusion matrix generate the complete integer row lattice exactly when the last $s$-set is covered. This remains true after any $b$ erasures at $(b+1)$-fold coverage, for fixed $b$, with or without replacement. We give the Poisson window and the corresponding theorem for subspaces over a fixed finite field, with its characteristic inverted. A sparse lifting argument gives sharp deterministic deletion thresholds for bounded and growing rank loss. For one rank loss in the subspace case we prove the column-star bound throughout $n\ge2r$ in cross-characteristic and classify equality. Finally, from random unlabelled one-skeleton persistence observations of a metric space with distinct distances, the entire distance table is identifiable at the analogous coverage time. A nonzero kernel in a deliberately chosen characteristic supplies the decoder.
+\end{abstract}
+
+\section{Results and scope}
+For $Q=1$ take the subsets of $[n]=\{1,\ldots,n\}$. For $Q>1$ a prime power take the subspaces of $\F_Q^n$. In either lattice write $\Omega_j$ for level $j$, use $\preceq$ for inclusion, and write $\gb{v}{j}$ for the number of elements of level $j$ in an ambient object of size or dimension $v$. This is a binomial coefficient for sets and a Gaussian coefficient for subspaces. For $0\le s<r\le n/2$ let
+\[
+ W=W_{r,s}=(\one_{\{S\preceq E\}})_{E\in\Omega_r,S\in\Omega_s},
+ \qquad
+ \Wplus=[W_{r,0}\ W_{r,1}\ \cdots\ W_{r,s}].
+\]
+These are unsigned incidence matrices. Write
+\begin{align*}
+ M&=\gb ns,\quad R=\gb nr,\quad a=\gb rs,\quad
+ D=\gb{n-s}{r-s},\quad \theta=\frac{D}{R}=\frac aM,\\
+ L&=\gb{n-s-1}{r-s-1},\qquad K=\gb{2r+s}{r}.
+\end{align*}
+Thus every row of $W$ has $a$ entries equal to one, each column has $D$, and two distinct columns have at most $L$ common rows. When $s\ge1$ the latter bound is attained by pairs spanning an element of level $s+1$. A coefficient field is called admissible if $Q$ is nonzero in it. All fields are admissible for sets. Put $\Lambda=\Z[1/Q]$ and denote by $\mathcal{L}$ the $\Lambda$-span of the complete rows of $W$ in $\Lambda^M$. Already for sets $\mathcal{L}$ can be a proper sublattice of $\Z^M$, since each row has sum $a$.
+
+\begin{theorem}[Hitting time and window]\label{thm:random}
+Fix $Q$, $r>s\ge1$ and an integer $b\ge0$. Take independent uniform rows of $W$ with replacement or expose all rows in uniformly random order. With probability tending to one as $n\to\infty$, the first time every column has been covered at least $b+1$ times is the first time such that, after any erasure of at most $b$ row occurrences, the remaining rows generate $\mathcal{L}$. On that same event and simultaneously over all admissible fields, the corresponding first time for retention of the complete matrix rank is the same.
+
+For fixed $c\in\R$, put
+\[
+       u=\log M+b\log\log M+c,\qquad m=\lfloor u/\theta\rfloor.
+\]
+The success probability at $m$ draws converges to $\exp(-e^{-c}/b!)$. The same limit holds for independent retention of rows with probability $u/D$.
+\end{theorem}
+
+For $Q=1$, $b=0$ in characteristic zero, this gives the threshold
+\[
+                   p\sim s(r-s)!\frac{\log n}{n^{r-s}}
+\]
+asked for by Grosu, Person and Szab\'o~\cite[Section 6.3]{GPS}. Their lower bound is the zero-column scale. The case $r=s+1$ in characteristic two is the simplicial boundary problem, with prior work including~\cite{KP,NP}. Over the integers, signs in a simplicial boundary map change the model. The integer and large-prime arguments here are related to~\cite{NP,Newman}, for distinct signed incidence settings. In particular the lattice claim does not assert existence of a nonnegative design.
+
+For $\HH\subseteq\Omega_s$ put $\sh\HH=\{E\in\Omega_r:S\preceq E\text{ for some }S\in\HH\}$.
+
+\begin{theorem}[Deterministic deletions]\label{thm:deletions}
+Over any admissible field, if $n\ge2r$, $1\le s<r$ and $h\ge1$ satisfies
+\begin{equation}\label{eq:deletion-range}
+                            2Kah L<D ,
+\end{equation}
+then the minimum number of rows whose deletion decreases the rank of $W$ by at least $h$ is
+\[
+                           \min_{|\HH|=h}|\sh\HH|.
+\]
+Every extremal deletion family is such a shadow. The same formula holds for $\Wplus$ provided~\eqref{eq:deletion-range} holds with $K$ replaced by $K_+=K\sum_{j=0}^s\gb rj/a$ and $h$ is small enough that $K_+ah <D_{s-1}/D$, where $D_j=\gb{n-j}{r-j}$.
+
+Within the stated range for $W$, the threshold is $D$ for $h=1$ and $2D-L$ for $h=2$. In the set case the complete formula under~\eqref{eq:deletion-range} is
+\begin{equation}\label{eq:KK}
+              \binom{n-s+1}{r-s+1}-\binom{n-s+1-h}{r-s+1}.
+\end{equation}
+\end{theorem}
+
+For fixed $r,s$, the range in~\eqref{eq:deletion-range} includes $h$ up to a small constant times $n$ for sets and a small constant times $Q^n$ for subspaces with $Q$ fixed. Indeed $L/D=(r-s)/(n-s)$ for sets and $(Q^{r-s}-1)/(Q^{n-s}-1)$ for subspaces. For $h=1$ one may take the lower bound on $n$ independent of $Q$ for fixed $r,s$, since $Ka$ is bounded by a fixed polynomial in $Q$ while $L/D\le2Q^{r-n}$ when $Q>1$.
+
+The characteristic-zero result~\eqref{eq:KK} for sets is due to Grosu, Person and Szab\'o~\cite[Theorem 5]{GPS}. Plaza and Xiang~\cite[Section 4]{PX} ask whether deleting fewer than $D$ rows preserves rank under the hypotheses of their Theorems 4 and 6. Theorem~\ref{thm:deletions} answers both versions for large ambient size. In the set version the assertion for \emph{all} $n\ge2r$ is false. For $(n,r,s)=(4,2,1)$ over $\Q$ assign $(1,1,-1,-1)$ to the vertices. Only the two same-sign edges give nonzero sums, yet $D=3$. More generally for $n=2r$, $s=r-1$ and any fixed $r$-set $X$, the function
+\[
+          E\longmapsto \binom{|E\cap X|-1}{r-1}
+\]
+with the polynomial binomial convention is supported just on $X$ and its complement. It belongs to $\im W$ over $\Q$, since it is a polynomial of degree $r-1$ in the intersection size and the binomial basis terms of degree $j$ are sums of $j$-stars. Every lower star is a rational combination of $(r-1)$-stars by counting intermediate sets. This yields support two instead of $D=r+1$ for every $r\ge2$. The negative answer for the full range already follows from Kiermaier, Mannaert and Wassermann~\cite[Remark 4.12]{KMW}, who give the two complementary triples for $(n,r,s)=(6,3,2)$. Their paired construction~\cite[Corollary 6]{KMWpair} gives the Boolean minimum two for all odd $r$ in this family. The signed example above also covers even $r$. At the other extreme, $s=0$ is immediate from the single constant column. In Section~\ref{sec:full} we give a separate proof for one rank loss throughout the subspace range. The subspace problem for all $n\ge2r$ in arbitrary cross-characteristic fields is distinct from the minimum-support problem for real Boolean functions on Grassmann graphs~\cite{FI,Le}.
+
+\begin{theorem}[Hidden subsets]\label{thm:hidden}
+Fix $k\ge3$ and an error budget $b\ge0$. Draw uniform $k$-subsets of an unknown metric space of known cardinality $n$, independently or in random order without replacement. Each observation reports the Euler curve, or the homology barcodes, of the Vietoris--Rips one-skeleton on that subset, with its vertex labels suppressed. Suppose all positive pair distances are distinct.
+
+With probability tending to one, recovery up to isometry against arbitrary changes of $b$ observations is guaranteed at $(2b+1)$-fold coverage of the pairs. This works simultaneously for all metrics satisfying the distinctness condition, even against competitors with ties, and admits a polynomial-time decoder for fixed $k,b$. On the class permitting individual perturbations of all edge lengths this is the exact first time of adversarial identifiability. That class includes an open set of Euclidean simplices in dimension $n-1$. Its probability window is Theorem~\ref{thm:random} with $(r,s,b)$ there replaced by $(k,2,2b)$.
+\end{theorem}
+
+This gives a concrete result for the unlabelled question in Solomon, Wagner and Bendich~\cite[Section 8]{SWB}. The topology is essential to the choice of the observation. The Euler curve of the one-skeleton exposes every edge length. The Euler curve of the full complex generally does not. We use the coefficient field of a second, combinatorial incidence matrix as a decoding parameter. It is independent of the homology field.
+
+\paragraph{Proof strategy.}
+We give a common choice of bases for all levels, then prove an estimate for representing vectors whose images are supported on few rows. For subspaces the latter step must account for all different graph lifts with the same projection. We use the finite Fourier transform to keep their contributions separate. The deterministic theorem follows by choosing pivot columns. For the random theorem the main point is to count sparse supports in the critical window and to avoid counting coefficient values for large primes. Section 7 recovers hidden labels from the full row space in a selected finite characteristic. The proof in Section~\ref{sec:full} depends only on elementary linear algebra and finite character expansions. It can be read independently of the sampling results.
+
+
+\section{Compatible bases at all levels}
+We use the usual product identity
+\begin{equation}\label{eq:composition}
+                  W_{\ell,j}W_{j,t}=\gb{\ell-t}{j-t} W_{\ell,t}
+                      \qquad(0\le t\le j\le\ell).
+\end{equation}
+Each entry counts the intermediate elements of level $j$. We give a proof of the compatible-basis statement we need, to specify precisely the field assumptions. For sets this is the Bier basis method. For subspaces the resulting rank formula is Frumkin--Yakir's, as used in~\cite{PX}. Compare also Srinivasan's recursive decomposition in characteristic zero~\cite{Srini}.
+
+\begin{lemma}\label{lem:compatible}
+Over an admissible field, after a field extension if needed, there exist finite lists $\mathcal{B}_t$ of vectors on $\Omega_t$, for $0\le t\le n/2$, such that for every $0\le\ell\le n$ the list
+\begin{equation}\label{eq:basis}
+        \bigl(W_{\ell,t}b: 0\le t\le\min(\ell,n-\ell),\
+                                 b\in\mathcal{B}_t\bigr)
+\end{equation}
+is a basis of the vectors on $\Omega_\ell$.
+\end{lemma}
+\begin{proof}
+For subspaces write $Q=p^e$ and work in a field containing a primitive $p$-th root of unity. Choose any nontrivial additive character $\psi$ of $\F_Q$ there. Whenever we take the Fourier transform on a finite $\F_Q$-space, the characters are the compositions of $\psi$ with its linear functionals. Distinct functionals give distinct characters by surjectivity of a nonzero functional. Orthogonality follows by translating a sum by an element where the character is nontrivial. The order of the space is a unit, so these characters form a basis.
+
+Induct on $n$, starting at $n=0$. For subspaces split the ambient space into an $(n-1)$-space $U$ and a fixed coordinate line $P$ identified with $\F_Q$. A level-$\ell$ subspace containing $P$ corresponds to a level-$(\ell-1)$ subspace of $U$. A subspace avoiding $P$ is a graph of a linear map $\lambda:Y\to\F_Q$ over $Y\in\Omega_\ell(U)$. In this latter part separate the constant functions of $\lambda$ and the nontrivial characters $\psi(\lambda(v))$ for $0\ne v\in Y$. The part with any fixed $v\ne0$ is a copy of the vectors on level $\ell-1$ of $U/\langle v\rangle$, since $Y$ must contain $v$. For sets take one distinguished point $P$ and split by containment of it. There are just the constant part and the containing part, with $Q=1$ in the formulas below.
+
+For each $b\in\mathcal{B}_t(U)$ put the vector constant on the graph fibres, with values $b$ and zero on the containing part, into $\mathcal{B}_t$. Also put $b$ on the containing part and zero elsewhere into $\mathcal{B}_{t+1}$ whenever $t+1\le n/2$. Their lifts to level $\ell$ in the constant and containing coordinates, respectively, are
+\begin{equation}\label{eq:Bier}
+        \big(W^U_{\ell,t}b,\ Q^{t}W^U_{\ell-1,t}b\big)
+        \quad\text{and}\quad
+        \big(0,W^U_{\ell-1,t}b\big).
+\end{equation}
+Use zero for a nonexistent level. Indeed a graph row containing the indicated projected $t$-space contains only one graph over it. A row containing $P$ contains all $Q^t$ graphs over that $t$-space.
+
+For $\ell\le n/2$ the first components of the first list form a basis by induction. At the middle level for even $n$ the top available label in $U$ is $\ell-1$, as required there. The second list supplies the remaining containing basis. For $\ell>n/2$ the first components with $t<n-\ell$ form the basis of the constant part. The second list spans the containing components with $t<n-\ell$. The first list at $t=n-\ell$ supplies exactly the missing containing components, since $Q^t$ is invertible. Subtracting earlier vectors to remove their first components changes their containing components only in the span already available. This proves the assertion for these two parts, including the endpoint levels.
+
+For each $0\ne v\in U$, use the inductive lists on $U/\langle v\rangle$. Lift each member of its $\mathcal{B}_t$ to the character part at level $t+1$ upstairs, zero on other parts, and add it to $\mathcal{B}_{t+1}$. Its inclusion to level $\ell$ is just the inclusion from level $t$ to level $\ell-1$ in the quotient, in the same character part. Graphs containing the required projected space restrict $\lambda$ and hence preserve $\psi(\lambda(v))$. A containing row sums a nontrivial character over all lifts, giving zero. The upper label $t+1\le\min(\ell,n-\ell)$ is exactly the inductive range. This completes the basis.
+\end{proof}
+
+\begin{corollary}\label{cor:rank}
+Put $d_t=|\Omega_t|-|\Omega_{t-1}|$ with $|\Omega_{-1}|=0$. For $s\le r\le n/2$, over any admissible field,
+\[
+        \rk W=\sum_{\substack{0\le t\le s\\
+                   \gb{r-t}{s-t}\ne0\text{ in the field}}} d_t,
+                    \qquad \rk \Wplus=M.
+\]
+In particular $W$ has full column rank in characteristic zero and for all primes outside a finite set depending only on $r,s,Q$.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:compatible} gives $|\mathcal{B}_t|=d_t$ by subtracting the dimensions at consecutive levels. The diagonal coefficients in~\eqref{eq:composition} give the first formula. For the second formula the columns from all levels through $s$ span exactly the target basis vectors with labels at levels at most $s$. Indeed each such vector occurs already via inclusion at its own level. Matrix ranks are unchanged under field extension.
+\end{proof}
+
+Here is a useful version for simultaneous levels. Let $\mathcal{J}$ be either $\{s\}$ or $\{0,\ldots,s\}$ and let $W_{\mathcal{J}}$ be the concatenation of the corresponding matrices with target level $r$. A tuple $(z_j:j\in\mathcal{J})$ is in its kernel if and only if, writing
+\[
+              z_j=\sum_{t\le j}\sum_{b\in\mathcal{B}_t}
+                               c_{b,j} W_{j,t}b,
+\]
+we have for every $t,b$ the relation
+\begin{equation}\label{eq:relations}
+                     \sum_{\substack{j\in\mathcal{J}\\j\ge t}}
+                       \gb{r-t}{j-t}c_{b,j}=0.
+\end{equation}
+This follows by~\eqref{eq:composition} and independence in~\eqref{eq:basis}. Each relation in~\eqref{eq:relations} stays valid if the vector $b$ is replaced by any single coordinate vector at its level, with the same coefficients. In particular a tuple in the kernel is a sum of relations supported on upper shadows of individual lower labels.
+
+\section{Lifting sparse supports}
+Assign a column of level $j$ weight
+\[
+                 w_j=\frac{D_j}{D},\qquad D_j=\gb{n-j}{r-j}.
+\]
+In particular a top-level column has weight one. In this section $K_{\mathcal{J}}=K\sum_{j\in\mathcal{J}}\gb rj/a$, equal to $K$ or $K_+$.
+
+\begin{lemma}[One set of columns for a whole subspace]\label{lem:anchor}
+Let $B\subseteq\Omega_r$. There is a set $T$ of columns of $W_{\mathcal{J}}$ of total weight at most
+\begin{equation}\label{eq:anchor}
+             K_{\mathcal{J}} M |B|/R=K_{\mathcal{J}}a |B|/D
+\end{equation}
+whose span contains every vector in the image supported on $B$. The same $T$ works for every admissible field.
+\end{lemma}
+\begin{proof}
+Fix an anchor $A$ of level $2r$. For sets the exterior part of a column is its difference from $A$. For subspaces fix a complement to $A$ and project onto that complement along $A$. Call an exterior part $H$ good if the join $A\vee H$ contains no member of $B$. Goodness is hereditary. We claim that every $x$ with $W_{\mathcal{J}}x$ supported on $B$ may be changed by an element of the complete kernel to vanish on all columns with good exterior part.
+
+Process good exterior parts $H$ in increasing order of their level $d$. Denote the current residual vector by $z$. It vanishes on all columns whose exterior parts are proper subobjects of $H$. Put $k=r-d$ and
+\[
+             \mathcal{J}_d=\{j:0\le j\le s-d,\ j+d\in\mathcal{J}\}.
+\]
+We need correct the coefficients with exterior part exactly $H$, without affecting previously corrected coordinates.
+
+\paragraph{Sets.}
+For $E\subseteq A$ of size $k$ the row $H\cup E$ has zero sum. Its only potentially nonzero terms are $z_{H\cup J}$ for $J\subseteq E$ with $|J|\in\mathcal{J}_d$. Thus the tuple on $A$ is in the corresponding complete kernel. Expand these relations by~\eqref{eq:relations} with target $k$. For each lower label $T'\subseteq A$ at level $t$ the coefficients $(c_j)$ obey
+\[
+                      \sum_{j\in\mathcal{J}_d,\ j\ge t}\gb{k-t}{j-t}c_j=0.
+\]
+Lift its level-$j$ indicator to the indicator of all level-$(j+d)$ columns containing $H\cup T'$. Every global row containing $H\cup T'$ gives the displayed sum and all other rows give zero. Thus this is a global relation agreeing with the desired correction on the fibre over $H$. It can affect only columns whose exterior parts contain $H$.
+
+\paragraph{Subspaces.}
+Let $\Gamma=\Hom_{\F_Q}(H,A)$. For $F\in\Gamma$ let $G_F$ be its graph over $H$. At level $d+j$ the coefficient on $G_F+J$, where $J\le A$ has dimension $j$, is a function $z_J(F)$ invariant under translations by $\Hom(H,J)$. For $E\le A$ of dimension $k$ the row $G_F+E$ yields the equation
+\begin{equation}\label{eq:rowfiber}
+   \sum_{j\in\mathcal{J}_d}\ \sum_{\substack{J\le E\\ \dim J=j}}\
+      \sum_{U\in\Hom(H,E)/\Hom(H,J)} z_J(F+U)=0.
+\end{equation}
+The innermost sum uses any representatives. Every lift inside that row with exterior part $H$ occurs exactly once. In particular for a fixed $J$ the row has $Q^{d(k-j)}$ such columns. Restricting just to the coefficient $z_J(F)$ would omit the other graphs.
+
+Over the extension used in Lemma~\ref{lem:compatible}, the characters of $\Gamma$ are
+\[
+              \chi_B(F)=\psi(\tr(BF)),\qquad B:A\longrightarrow H.
+\]
+Here $B$ in a subscript denotes a linear map, unrelated to the set of exceptional rows. The trace pairing is nondegenerate by testing individual matrix entries. For the coefficient $\widehat z_J(B)$ in the character expansion to be nonzero, translation invariance requires $J\le\ker B$. For each fixed $B$, put $A_B=\ker B$, of dimension at least $2r-d\ge2k$. For any $k$-space $E\le A_B$, the coefficient of $\chi_B$ in~\eqref{eq:rowfiber} gives
+\[
+      \sum_{j\in\mathcal{J}_d}\ \sum_{\substack{J\le E\\ \dim J=j}}
+                                  Q^{-dj}\widehat z_J(B)=0
+\]
+after division by $Q^{dk}$. Thus the tuple $Q^{-dj}\widehat z_J(B)$ on $A_B$ is a complete kernel vector. Apply~\eqref{eq:relations} there and expand its basis vectors into coordinate vectors. This yields coefficients $c_{T',j}$ for $T'\le A_B$ such that
+\begin{align}
+       Q^{-dj}\widehat z_J(B)&=\sum_{T'\le J}c_{T',j},
+                 && J\le A_B,\quad \dim J=j, \label{eq:Fourierproject}\\
+       0&=\sum_{j\in\mathcal{J}_d,\ j\ge t}
+                         \gb{k-t}{j-t}c_{T',j},
+                 && t=\dim T'.\label{eq:Fourierzero}
+\end{align}
+Set coefficients with $j<t$ to zero. Define the following correction for a global column $S$ of dimension $d+j$:
+\begin{equation}\label{eq:Fourierlift}
+               y_B(S)=\sum_{F\in\Gamma}\ \sum_{T'\le A_B}
+                         \chi_B(F)c_{T',j}\one_{\{G_F+T'\le S\}}.
+\end{equation}
+Set it to zero at lower levels. This lies in the global kernel by~\eqref{eq:Fourierzero}, summing at each global row first for fixed $F,T'$. It can affect only projections containing $H$.
+
+For $S=G_{F_0}+J$ the indicator in~\eqref{eq:Fourierlift} is one precisely when $T'\le J$ and $F-F_0$ maps $H$ to $J$. The character sum over this coset is zero when $J\nleq A_B$, and is $Q^{dj}\chi_B(F_0)$ otherwise. Equation~\eqref{eq:Fourierproject} now gives
+\[
+                      y_B(G_{F_0}+J)=\chi_B(F_0)\widehat z_J(B)
+\]
+in both cases. Summing over $B$ gives the required correction, by Fourier inversion. The result descends to the original field because the existence of a representative on a prescribed support is consistency of a finite linear system.
+
+\paragraph{Averaging.}
+In either lattice the remaining columns of an adjusted representative have bad exterior part. Take $A$ uniformly and, independently, a uniform column $S$ on level $j$. The join $A\vee S=A\vee H$ is uniform conditional on its level, by transitivity. Its level is at most $2r+s$, so its expected number of rows from the exceptional set is at most $K|B|/R$. The expected fraction of bad columns on that level is at most the same number. Their total available weight before imposing badness is
+\[
+         \sum_{j\in\mathcal{J}}\gb nj w_j
+                   =\frac{R}{D}\sum_{j\in\mathcal{J}}\gb rj.
+\]
+Some anchor therefore gives~\eqref{eq:anchor} for the set of all its bad columns. This set depends only on the exceptional rows and the anchor.
+\end{proof}
+
+For a vector $x$ let $t(x)$ be the minimum total weight of the support of a vector congruent to $x$ modulo $\ker W_{\mathcal{J}}$, and $f(x)$ the fraction of nonzero positions in $W_{\mathcal{J}}x$. A minimum exists since there are only finitely many supports. Lemma~\ref{lem:anchor} gives
+\begin{equation}\label{eq:expansion}
+                         t(x)\le K_{\mathcal{J}}M f(x).
+\end{equation}
+For $W$ this is an estimate in ordinary support size even in a characteristic in which the complete matrix has nonzero kernel.
+
+
+\section{Resilience under deterministic deletions}
+\begin{proof}[Proof of Theorem~\ref{thm:deletions}]
+Rank loss of at least $h$ means that some $h$-dimensional subspace of the complete image is supported on the deleted rows. This is the kernel criterion for projecting the image onto the surviving coordinates. Any $h$ top columns are independent under~\eqref{eq:deletion-range}. Each has at least $D-(h-1)L>0$ private rows meeting no other one of those columns. Their shadow gives the proposed upper bound, at most $hD$.
+
+For the converse take an $h$-dimensional subspace $\U$ of the complete image with union of supports $B$, where $|B|\le hD$. By Lemma~\ref{lem:anchor}, $\U$ is contained in the span of a family $T$ of total column weight at most $K_{\mathcal{J}}ah$. For the augmented version the extra hypothesis excludes columns of lower levels, since $w_j\ge w_{s-1}$ whenever $j<s$. Thus all the columns in $T$ are top-level and they are independent by the same private-row argument. Remove any column never used in the now unique lifts of $\U$, and write $t=|T|$.
+
+Choose $h$ pivot coordinates $P\subseteq T$ on which the lifted vectors project onto the full $h$-space. Write $Z=T\setminus P$ and $z=|Z|$. Every row meeting $P$ but avoiding $Z$ belongs to $B$, since the sum over a nonempty subset of free coordinates is a nonzero linear functional. At most $hzL$ rows in $\sh P$ also meet $Z$. Each member of $Z$ supplies at least $D-(t-1)L$ private rows which belong to $B$, are disjoint from $\sh P$, and are distinct for different members. Consequently
+\[
+                 |B|\ge|\sh P|+z\{D-(t+h-1)L\}.
+\]
+The bracket is positive by the stated range. A minimum requires $z=0$, in which case $B=\sh P$. This also proves the classification of extremizers.
+
+For sets, complementation turns the problem into minimizing a lower shadow at level $n-r$ of $h$ sets of size $n-s$. By the Kruskal--Katona theorem, as stated for instance in~\cite[Theorem 1]{GPS}, an initial segment of colexicographic order suffices. Our bound gives $h\le n-s+1$, so these are $h$ different $(n-s)$-subsets of a single $(n-s+1)$-set. This gives~\eqref{eq:KK}. For two columns in either lattice maximize their overlap, giving $2D-L$.
+\end{proof}
+
+\subsection{A local deletion budget}
+Instead of the total number of deletions, consider the maximum number through any one $s$-element. Let $m_{\rm loc}$ denote the largest integer budget guaranteeing no rank loss. If rank drops, take a new kernel vector of minimum support modulo the old kernel. Every row of $W$ giving a nonzero value is deleted and meets its support. By~\eqref{eq:expansion} at least one column therefore loses at least $Rf(x)/t(x)\ge D/(aK)$ rows. A complete column star suffices for failure. Hence
+\[
+              \left\lceil\frac D{aK}\right\rceil-1
+                      \le m_{\rm loc}\le D-1.
+\]
+For sets in characteristic zero this gives the order of the answer to~\cite[Problem 1]{GPS}. We record an exact special case.
+
+\begin{proposition}\label{prop:local}
+For sets, $s=1$, each fixed $r\ge2$ and sufficiently large $n$, the characteristic-zero local budget is
+\[
+ m_{\rm loc}=D-1-
+       \max\left\{
+        \left\lfloor n/r\right\rfloor
+            \binom{n-\lfloor n/r\rfloor-1}{r-2},
+           \binom{n-\lceil n/r\rceil}{r-1}\right\}.
+\]
+In particular $m_{\rm loc}/D\to1-(1-1/r)^{r-1}$.
+\end{proposition}
+\begin{proof}
+For nonzero vertex weights $x$, write $g_v(x)$ for the number of rows containing $v$ on which the sum of the weights is zero. Since the complete matrix has full column rank,
+\[
+                  m_{\rm loc}=D-1-\max_{x\ne0}\min_v g_v(x).
+\]
+If three vertices have distinct weights, any $(r-1)$-set disjoint from them makes a zero sum with at most one of them. Thus the minimum is at most $D-\frac23\binom{n-3}{r-1}=(1/3+o(1))D$. A single nonzero weight value common to all vertices gives zero successful rows.
+
+For two different values, with multiplicities $u,n-u$, a zero sum requires a unique prescribed count $t$ from the first group. To have positive minimum requires $1\le t\le r-1$. Every such count can be prescribed by choosing the two weights $r-t,-t$. The two successful degrees are
+\[
+       f_t(u)=\binom{u-1}{t-1}\binom{n-u}{r-t},\qquad
+       g_t(u)=\binom{u}{t}\binom{n-u-1}{r-t-1}.
+\]
+In the feasible range their ratio is $t(n-u)/(u(r-t))$. Thus the smaller is $g_t$ below $nt/r$ and $f_t$ above it. The first is nondecreasing up to that cutoff, and the second is nonincreasing thereafter, by consecutive binomial ratios. Indeed $g_t(u+1)\ge g_t(u)$ whenever $t(n-u-1)\ge(u+1)(r-t-1)$, which holds for $u+1\le nt/r$. The other side follows by swapping the groups.
+
+For fixed $t$, the best minimum divided by $D$ thus tends to
+\[
+             p_t=\binom rt (t/r)^t(1-t/r)^{r-t}.
+\]
+The maximum is at $t=1,r-1$, strictly larger than interior values when there are any. This follows from $p_{t+1}/p_t=(1+1/t)^t/(1+1/(r-t-1))^{r-t-1}$ and strict increase of $(1+1/x)^x$ for $x>0$. Moreover $p_1>e^{-1}>1/3$. Since there are only finitely many $t$, only the two symmetric endpoint choices can maximize the minimum for large $n$. Evaluating the floor and ceiling at $t=1$ proves the formula.
+\end{proof}
+
+
+\section{Random rows at a fixed prime}\label{sec:random}
+For the rest of the proof of Theorem~\ref{thm:random}, use
+\[
+       N=\begin{cases}n& Q=1,\\Q^n&Q>1,\end{cases}
+       \qquad \omega=\log\log\log N.
+\]
+All asymptotics fix $Q,r,s,b$. Then $M=\Theta(N^s)$, $R=\Theta(N^r)$, $D=\Theta(N^{r-s})$ and $w_j=\Theta(N^{s-j})$. Set
+\[
+ u_\pm=\log M+b\log\log M\pm\omega,\qquad
+ m_-=\lfloor u_-/\theta\rfloor,\quad m_+=\lceil u_+/\theta\rceil.
+\]
+The following estimates hold in both sampling models. We initially fix an admissible prime $\ell$ and work over $\F_\ell$. Write $H=W_{\mathcal{J}}$ for either matrix and $H_m$ for its first $m$ sampled rows.
+
+\begin{lemma}[Just before coverage]\label{lem:early}
+With probability tending to one the following assertions hold for this prime and matrix.
+\begin{enumerate}[label={(\roman*)}]
+\item If $b\ge1$, every vector whose image in $H_{m_-}$ has at most $b$ nonzero entries has a representative modulo $\ker H$ supported on at most one top column.
+\item If $b=0$ and $U$ denotes the top columns uncovered at $m_-$, then
+\[
+                 \ker H_{m_-}=\ker H+\Span\{e_S:S\in U\}.
+\]
+\end{enumerate}
+\end{lemma}
+
+We give the proof in parts. Choose representatives of minimum weighted support, writing $t=t(x)>0$ and $f=f(x)$ as in~\eqref{eq:expansion}. Let $Z_x$ be the number of nonzero observations of $Hx$ in the first $m_-$ draws. For either sampling model,
+\begin{equation}\label{eq:tail}
+           \PP(Z_x\le b)\le C_b(1+m_- f)^b e^{-m_- f}.
+\end{equation}
+Here and below constants may depend on the fixed parameters. For independent sampling this follows from the binomial sum. Without replacement, specifying $j\le b$ positions as nonzero costs at most $f^j$, and the conditional probability that all others are zero is at most
+\[
+                 \exp\left[-(m_--j)\frac{Rf-j}{R-j}\right]
+\]
+when the specified positions are feasible. The exponent differs from $-m_-f$ by $O_b(1)$, since $m_-\le R$. Sum over position sets. The same estimate holds for the count of hits of any specified row family of density $f$.
+
+\subsection{Small supports}
+For $t<\eta N$ with sufficiently small constant $\eta>0$, a support of that weight has only top columns. Given one such column in a random row, any other specified top column is covered with probability at most $L/D=O(1/N)$. The density $f_1$ of rows touching exactly one supported column satisfies
+\begin{equation}\label{eq:single}
+         t\theta(1-Ct/N)\le f_1\le f\le t\theta.
+\end{equation}
+Rows touching at least two have density $O(t^2\theta/N)$. We exclude all representatives of size $t\ge2$ with $Z_x\le b$ when $b\ge1$. For $b=0$ we exclude those with $Z_x=0$ on supports consisting entirely of covered columns.
+
+For $2\le t\le N^{1/4}$, we have $m_- f\ge t u_- -o(1)$ uniformly since $t^2\log N/N=o(1)$. There are at most $\binom Mt(\ell-1)^t$ choices. The union bound from~\eqref{eq:tail} is at most
+\begin{equation}\label{eq:small}
+       C\frac{((\ell-1)e^\omega)^t}{t!}
+                   (\log M)^{-bt}(1+t\log M)^b.
+\end{equation}
+For $b\ge1$ summing this over $t\ge2$ gives $O(e^{2\omega}/(\log M)^b)=o(1)$, using $e^\omega=\log\log N$. For $b=0$, any covered support on which there is no nonzero observation needs at least one draw touching two or more of its coordinates. Specify such a position and require it to give zero. In either model the conditional probability of no violations on the other draws is at most $\exp[-(m_--1)f]$. Thus~\eqref{eq:small} acquires the extra factor $O(t^2\log N/N)$. Summing gives
+\[
+       O\left(\frac{\log N}{N}(1+e^{2\omega})
+                       \exp((\ell-1)e^\omega)\right)=o(1).
+\]
+
+For $N^{1/4}<t<\eta N$ choose $\eta$ with $C\eta s<1/10$ in~\eqref{eq:single}. The logarithm of the union bound is at most
+\[
+ t\left\{\log(eM(\ell-1)/t)-(1-C\eta)(\log M-\omega)\right\}
+                 +O(\log N)\le -\tfrac1{10}t\log N
+\]
+for large $N$. This needs no coverage restriction. Importantly, both small-support bounds also hold \emph{simultaneously} for all fields if we use only $f_1$ and count supports alone. No coefficient choices then need to be enumerated, since a single hit is always a nonzero evaluation.
+
+\subsection{Intermediate and large supports}
+If $t\ge\epsilon N^s$ for fixed $\epsilon>0$,~\eqref{eq:expansion} gives a positive lower bound on $f$. Then~\eqref{eq:tail} beats the $\ell^{O(M)}$ possible vectors since $m_-=\Theta(M\log M)$. We treat $\eta N\le t<\epsilon N^s$ next. For $s=1$ take $\epsilon<\eta$, so this range is empty.
+
+For $s\ge2$, a level-$j$ element, $1\le j<s$, is called heavy when its containing supported columns have total weight at least $\epsilon N^{s-j}$. The number of such elements is at most $\gb sj t/(\epsilon N^{s-j})$ by weighted double counting. Each lies in $O(N^{s-j})$ top columns. Record all heavy elements, the supported top columns above them, and all supported columns below the top level. The last group has size $O(t/N)$. Listing the heavy elements and the last group, including values where needed, costs $\exp(O_\epsilon(t\log N/N+\log N))$ choices. The top-level shadows contain only $O_\epsilon(t)$ columns, so specifying arbitrary coefficients there costs at most $\exp(O_{\epsilon,\ell}(t))$.
+
+Write $t_0$ for the number of remaining supported top columns. Counting vectors in a unit weight bin $T\le t<T+1$ and at fixed $t_0$ gives logarithmic cost
+\begin{equation}\label{eq:cost}
+               O_{\epsilon,\ell}(T)+t_0\log(eM(\ell-1)/t_0),
+\end{equation}
+where the last term is zero for $t_0=0$. We used $T=\Omega(N)$. The cost of counting just possible supports satisfies the same estimate with no field dependence and $\ell-1$ replaced by one.
+
+Condition on covering one of those remaining top columns $S$. For any other supported level-$l$ column meeting $S$ at level $j$, the conditional coverage probability is $O(N^{-(l-j)})$, by counting the rows containing their join of level $s+l-j$. The bound holds also if no such rows exist. For each particular intersection with $j\ge1$, all these level-$l$ columns have combined weight less than $\epsilon N^{s-j}$ by lightness. For $j=0$ use the total weight bound. No other column has $j=s$. Since $w_l=\Theta(N^{s-l})$, summing over the bounded number of intersections and levels gives conditional probability $O(\epsilon)$ of any additional hit. This includes lower columns contained in $S$. In particular the density of rows touching precisely one supported column and with that column among these $t_0$ is at least
+\begin{equation}\label{eq:light}
+                        (1-C'\epsilon)t_0\theta.
+\end{equation}
+
+Choose $\epsilon$ with $C'\epsilon s<1/4$. If $t_0\ge\alpha T$ for a fixed $\alpha>0$, then $\log(eM/t_0)\le(s-1)\log N+O_{\alpha,\eta}(1)$. Equations~\eqref{eq:tail},~\eqref{eq:cost} and~\eqref{eq:light} give a logarithmic union bound at most $-\frac12 t_0\log N+O_{\epsilon,\ell,\alpha}(T)$. As for small supports one may use only single hits here, omitting all field dependence.
+
+For $t_0<\alpha T$, equation~\eqref{eq:expansion} gives
+\[
+              m_- f\ge \frac{T(\log M-\omega-o(1))}{aK_{\mathcal{J}}}.
+\]
+The second term in~\eqref{eq:cost} is at most $\alpha T\log(eM(\ell-1))$. Choose $\alpha<1/(3aK_{\mathcal{J}})$ to obtain a log bound at most $-c'T\log N$ for a fixed $c'>0$ and large $N$. There are $O(M^2)$ choices of the weight bin and $t_0$. This proves the exclusions for all the intermediate and large sizes.
+
+\begin{proof}[Completion of Lemma~\ref{lem:early}]
+For $b\ge1$ the only positive weight left is a single top-level coordinate. For $b=0$, if a kernel vector of the sample were outside the indicated sum, minimize its weight modulo that entire sum. The resulting vector still vanishes on the sample, is minimum modulo $\ker H$, and uses only covered top columns and possibly lower columns. It cannot have weight one. The preceding exclusions rule it out.
+\end{proof}
+
+
+\section{The window and the integral statement}
+\subsection{Multiplicity of the final uncovered columns}
+Let $u=\log M+b\log\log M+c$ where $c$ is fixed or $c=\pm\omega$. At time $m=\lfloor u/\theta\rfloor$, for $h$ distinct specified top columns with fixed $h$, the probability that all have coverage at most $b$ is, uniformly in these columns,
+\begin{equation}\label{eq:joint}
+                   (1+o(1))e^{-hu}\frac{u^{hb}}{(b!)^h}.
+\end{equation}
+One row misses them all with probability $1-h\theta+O_h(\theta/N)$, hits exactly any specified one with probability $\theta(1+O_h(1/N))$, and hits at least two with probability $O_h(\theta/N)$. For independent draws the dominant pattern has exactly $b$ single hits on each column. The multinomial count gives~\eqref{eq:joint}, since $m\theta^2=o(1)$ and $m\theta/N=o(1)$. If $hb>0$, every other permitted pattern has at most $hb-1$ nonempty positions, giving a total $O_{h,b}(e^{-hu}(1+u)^{hb-1})$.
+
+For sampling without replacement let $v$ be the number of rows touching these columns. Then $v/R=h\theta+O_h(\theta/N)$. Conditional on specifying any bounded number of touching rows in specified positions, the probability that all remaining draws miss the columns is $(1+o(1))e^{-hu}$. This follows by summing the logarithms of the conditional miss probabilities, since $m/R=O(u/D)=o(1)$ and $m^2\theta/R=O(u^2/D)=o(1)$. The singleton categories have cardinality $(1+o(1))D\to\infty$, so their fixed falling factorials give the same main term as before. The other patterns again give a lower order contribution.
+
+For fixed $c$, equation~\eqref{eq:joint} gives convergence of every factorial moment of the number of deficient columns to that of a Poisson variable of mean $e^{-c}/b!$. Equivalently one can obtain the probability of none by Bonferroni inequalities with increasing fixed truncations. For $c=-\omega$ and $+\omega$, the second and first moment estimates respectively place the $(b+1)$-coverage time $\tau$ in $(m_-,m_+]$ with high probability.
+
+If $b\ge1$, Lemma~\ref{lem:early} excludes all obstructions at $\tau$ after at most $b$ erasures for each fixed admissible prime. A single top column would still have an observation. If $b=0$ the set $U$ of uncovered columns at $m_-$ has size at most $\log N$ with high probability by~\eqref{eq:joint} and Markov's inequality. Until $m_+$ the probability that any new row touches two members of $U$ is at most
+\[
+              O\left(\frac{m_+|U|^2\theta}{N(1-m_+/R)}\right)=o(1)
+\]
+on that size event, by conditional sampling. Every newly covered column therefore removes its own free kernel coordinate. A nonzero combination supported on $U$ cannot already lie in the complete kernel by~\eqref{eq:single}. This proves the hitting-time upper bound for any fixed admissible prime, for $W$ and $\Wplus$. Before coverage one can delete all occurrences through a deficient column. The corresponding coordinate vector lies in the resulting kernel and is outside the complete kernel, giving the lower bound over every field.
+
+\subsection{Uniform control at the other primes}
+Call an admissible prime exceptional if it divides any of the positive integers $\gb{r-t}{s-t}$, $0\le t\le s$. There are finitely many, independent of $n$. For these use the preceding argument on $\Wplus$ simultaneously. For all other admissible primes the complete matrix $W$ has trivial kernel. We now obtain simultaneous full column rank of its surviving sample at $\tau$.
+
+First fix one nonexceptional admissible prime $\ell_0$. For $b=0$, with high probability at $m_-$ the columns outside $U$ are independent over $\F_{\ell_0}$, hence over $\Q$. For $b>0$, with high probability at $\tau$ all columns are independent after any $b$ erasures over $\F_{\ell_0}$, hence over $\Q$. Work on these events for the next deterministic implication only. A dependent support $T$ of size $t$ modulo another prime $\ell$ at the indicated time and after the indicated erasures, restricted to covered columns for $b=0$, has a nonzero integer $t$-row minor on those columns, divisible by $\ell$. By the row norm bound and Hadamard's inequality,
+\begin{equation}\label{eq:primes}
+                              \ell\le a^{t/2}.
+\end{equation}
+This gives a deterministic list of at most $\exp(O(t))$ primes at each size. No probabilistic estimate below conditions on the event for $\ell_0$.
+
+The single-hit bounds of Section~\ref{sec:random} already exclude all small supports of size at least two and all intermediate supports with $t_0\ge\alpha t$, simultaneously over fields. For $b=0$ we apply these exclusions on the covered columns at $m_-$. For $b>0$ a bad vector at $\tau$ has at most $b$ nonzero entries in its observation list at $m_-$. Single-column obstructions are already accounted for by coverage.
+
+For the remaining supports fix $T$, a nonexceptional prime on the list~\eqref{eq:primes}, and at most $b$ prescribed positions to ignore among the first $m_-$ draws. Track the kernel of the observed matrix on the $t$ specified columns. While there is a kernel vector with support exactly $T$, select one by a deterministic rule. Its extension by zero off $T$ has $t(x)=t$, since the complete kernel is trivial. The next unignored row reduces the kernel dimension with conditional probability at least
+\[
+                               u_0=\frac{t}{2KM}.
+\]
+With replacement~\eqref{eq:expansion} gives even $t/(KM)$. Without replacement every unignored row used so far vanishes on this vector, and only the at most $b$ ignored rows can have been removed from its violating set. The estimate follows since $R/M\to\infty$. One may reveal even the ignored draws as they occur.
+
+Once no vector of full support $T$ remains, that situation persists. Count every subsequent trial as an artificial dimension reduction. The count stochastically dominates $\operatorname{Bin}(m_--b,u_0)$, by using successive independent uniform variables for the conditional Bernoulli trials. A full-support vector surviving at the end requires at most $t-1$ actual reductions and no artificial ones. Hence for large $N$ its probability is at most
+\begin{equation}\label{eq:dim}
+    \PP\{\operatorname{Bin}(m_--b,u_0)\le t-1\}
+                         \le \exp[-t\log M/(32aK)]
+\end{equation}
+by the multiplicative Chernoff bound, since the mean is asymptotic to $t\log M/(2aK)$.
+
+For $t\ge\epsilon N^s$ there are at most $2^M=\exp(O_\epsilon(t))$ supports. For $\eta N\le t<\epsilon N^s$ and $t_0<\alpha t$,~\eqref{eq:cost} on supports gives at most $\exp(O_\epsilon(t)+\alpha t\log(eM))$ choices. Take $\alpha<1/(100aK)$, decreasing it if necessary in Section~\ref{sec:random}. Equation~\eqref{eq:dim} beats both of these costs, the prime count~\eqref{eq:primes}, and the polynomial number of choices of ignored positions, $t$ and $t_0$. When $b>0$, any later surviving vector has an early surviving vector on exactly the same support after ignoring the erased positions in the prefix. When $b=0$, this proves full rank on the covered columns at $m_-$ over every nonexceptional prime. The field-independent no-double-hit event carries the conclusion through $\tau$. This is why we used the earlier minor bound specifically on the covered columns in the zero-erasure case.
+
+\subsection{From rank to row generation}
+\begin{proof}[Completion of Theorem~\ref{thm:random}]
+At $\tau$ the surviving rows of $\Wplus$ have rank $M$ for all admissible primes simultaneously. For nonexceptional primes this follows already from $W$, and for the others we used the enlarged matrix directly. Let $L_+$ be the integer lattice generated by all rows of $\Wplus$ and $L'_+$ the subgroup generated by one of the surviving samples. Both have rank $M$ by Corollary~\ref{cor:rank} and a nonzero minor. Choose an integral basis of $L_+$. In that basis $L'_+$ spans modulo every prime not dividing $Q$, since its reduction in the original coordinates already has rank $M$. Thus no such prime divides $[L_+:L'_+]$, by the Smith normal form. Inverting $Q$ gives equality. Projecting onto the top-level coordinates now gives exactly the asserted equality for the lattice of $W$. For $Q=1$ no inversion took place.
+
+Over any admissible field the resulting row spans agree by applying the coefficient map from $\Lambda$. Missing coverage prevents equality in all these statements. For Bernoulli retention of rows, one can take a uniform random ordering up to an independent binomial stopping size of mean $u/\theta$ and variance at most $u/\theta$. For any fixed $\epsilon>0$, $\epsilon/\theta$ dominates the standard deviation. Squeeze the monotone success event between the two windows at $c\pm\epsilon$ and then let $\epsilon$ tend to zero.
+\end{proof}
+
+
+\section{Recovering distances from unlabelled persistence}
+Let $X$ be an $n$-point metric space. At scale $t\ge0$ let $G_t(S)$ be the graph on a $k$-subset $S$ with edges of length at most $t$. Regard it as a one-dimensional complex, so triangles are not filled. An observed \emph{card} is its Euler characteristic curve, or its persistent homology in degrees zero and one over any fixed field. The component count minus the cycle rank gives
+\[
+                       \chi(G_t(S))=k-\#\{e\subseteq S:d(e)\le t\}.
+\]
+The downward jumps with multiplicities give exactly the unordered list of the $\binom k2$ edge lengths. This extraction also works with ties. We regard the cardinalities $k$ and $n$ as known.
+
+\paragraph{The complete collection.}
+When all global edge lengths are distinct, the complete unlabelled collection of $k$-subset cards determines $X$ for every $3\le k<n$. The result for weighted triples has precedents in Boutin and Kemper~\cite{BK}. Indeed a candidate metric must exhibit all $\binom n2$ different lengths, so it has no ties. Cards are then different for different $k$-subsets, even if multiplicities were discarded. Two labels occur together $\binom{n-3}{k-3}$ times if incident and $\binom{n-4}{k-4}$ times if disjoint, with impossible terms interpreted as zero. The difference $\binom{n-4}{k-3}$ is positive. This gives the line graph of the complete graph. For $n\ge5$ its cliques of size $n-1$ are precisely the vertex stars. In fact any family of pairwise incident edges containing $uv,uw$ either lies on the star of $u$ or is contained in the triangle on $u,v,w$. For $n=4$, the available triple cards are the triangles and the other cliques of size three are the stars. Intersections of stars assign each distance to its endpoints.
+
+The random case needs fewer observations than frequency comparison at every pair of edge labels would suggest. Its essential feature is that a suitable row space determines incidence even when many pairs of labels have never co-occurred.
+
+\begin{lemma}[Decoding a permuted row space]\label{lem:decode}
+Let $k\ge3$ and $n\ge\max(6,k+2)$. Use $W_{k,2}$ for sets, over $\F_\ell$ with $\ell$ any prime dividing $k-1$. Given the complete row space with columns arbitrarily permuted, the incidence relation between the unknown pairs, and hence their vertex labels up to permutation, is determined and computable in polynomial time.
+\end{lemma}
+\begin{proof}
+The complete kernel on pair coordinates is
+\begin{equation}\label{eq:kernel}
+ \{(c_i+c_j)_{i<j}:c_i\in\F_\ell\}
+  +\begin{cases}
+       \F_\ell\one&\text{if }\binom k2=0\text{ in }\F_\ell,\\
+       0&\text{otherwise}.
+    \end{cases}
+\end{equation}
+To check this directly, take four different indices $i,j,u,v$ and a disjoint set of $k-2$ further vertices. Augment that set separately by $\{i,u\},\{j,u\},\{i,v\},\{j,v\}$. The alternating sum of the four row equations gives $x_{iu}-x_{ju}=x_{iv}-x_{jv}$. The differences on the left are thus independent of the third vertex. They are additive in $i,j$ by choosing the same third vertex for three indices. Hence they have the form $c_i-c_j$, and symmetry gives $x_{ij}=c_i+c_j+c$ for a constant $c$. Substitution proves~\eqref{eq:kernel}.
+
+The row space is the orthogonal complement of this kernel. If $\ell$ is odd, labels $e,f$ are disjoint precisely when two other distinct labels $g,h$ have
+\[
+                         e_e+e_f-e_g-e_h
+\]
+in that row space, where $e_e$ is the coordinate unit at label $e$. Indeed this means that the two edge pairs have equal vertex degrees modulo $\ell$, hence equal integer degrees since these are between zero and two. Two edges sharing a vertex are the unique pair with their degrees. Disjoint edges admit two other pairings.
+
+If $\ell=2$, a vector of weight four is in the row space exactly when the four edges form a cycle. Its four ones must give even degree at every vertex, and the possible constant equation in~\eqref{eq:kernel} holds automatically. A simple even-degree graph with four edges has to be a four-cycle. An incident pair occurs in $n-3$ such cycles and a disjoint pair in two, which are distinct for $n\ge6$. Either test can be done by examining quadruples of columns and using linear algebra. To recover the stars, for each triple of mutually incident edges collect the labels meeting all three, treating a label as meeting itself. Keep the distinct collections of size $n-1$. Three edges on one star recover the star, and a triangle gives only its three edges. The resulting vertices and their intersections give the required labelling.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hidden}]
+Choose the prime in Lemma~\ref{lem:decode}. A clean list exposing every pair has a dictionary of $\binom n2$ distinct lengths. Assign these arbitrary column numbers and make one incidence row from each card. This is exactly the sampled $W_{k,2}$ in a common unknown column permutation. Under Theorem~\ref{thm:random} with $2b$ erasures, at the $(2b+1)$-coverage time every sublist obtained by dropping at most $2b$ cards contains the full dictionary and spans the complete row space with high probability. The event depends only on the sampled subsets.
+
+For any assignment of the dictionary to a competing metric that explains such a sublist, all distances must be distinct. The complete row space in that assignment contains the observed rows and has the same dimension as the true complete row space. These spaces therefore agree. Lemma~\ref{lem:decode} forces the same metric up to permutation. Every explanation of an observed list within $b$ changes agrees with the original clean list on some such sublist.
+
+For an explicit decoder omit in turn every choice of at most $b$ positions. Reject malformed retained cards or a retained dictionary of the wrong size. Run the reconstruction, discarding any output failing the incidence or metric conditions, and test how many observations it explains. Require all but at most $b$ to be explained. For sampling without replacement count at most one match per distinct predicted subset. The omitted set of truly corrupted positions yields a correct candidate, and uniqueness proves correctness of any candidate that passes. For a genuine metric with distinct distances an explained list identifies its vertex subset uniquely. When the input includes barcodes, the final comparison can use the actual predicted barcodes. The running time is polynomial for fixed $k,b$, with unit-cost comparisons of exact labels or ordinary bit costs for rational distances.
+
+Before the indicated time some distance occurs on at most $2b$ sampled cards. When it can be individually varied, perturb it by a small nonzero amount preserving distinctness. The two possible clean transcripts on the very same subsets differ at at most $2b$ positions. Splitting those positions produces an observed transcript within $b$ changes of both, though the global distance multisets differ. In particular generic lengths chosen sufficiently close to a positive common value have the perturbation property even among Euclidean simplices. Indeed the Gram matrix relative to one vertex of an equilateral simplex is positive definite and remains so under sufficiently small squared-distance perturbations. This proves the sharp statement and its window.
+\end{proof}
+
+\begin{remark}[Bounded error in measured lengths]
+Suppose there are no whole-card alterations and measured lengths have absolute error at most $\xi$, with distinct true labels spaced at least $\gamma>4\xi$. Clustering by separation at most $2\xi$ recovers the dictionary classes exactly. The incidence decoder is unchanged. Midpoints of the observed ranges give a table within $\xi$ of the true one after relabelling. It is a metric if the minimum distance exceeds $\xi$ and every triangle has slack at least $3\xi$. More generally one can impose the linear triangle inequalities and intersect all the individual intervals of radius $\xi$ for each edge. A positive metric is feasible, since the true one is feasible. Maximizing the minimum distance gives a metric table within $2\xi$ even without a slack assumption.
+\end{remark}
+
+\subsection{The error distance of complete decks}
+For two complete collections of cards of the same size, count discrepancies as the number of unmatched cards on one side after optimal pairing by equality. Assume distinct distances.
+
+\begin{proposition}\label{prop:discrepancy}
+For fixed $k\ge3$ and sufficiently large $n$, the least discrepancy between nonisometric metrics is $D=\binom{n-2}{k-2}$. If their dictionaries are required to coincide, the least discrepancy is $2\binom{n-3}{k-2}$. Both statements hold for Euler cards and for one-skeleton barcode cards.
+\end{proposition}
+\begin{proof}
+A missing label causes all $D$ of its cards to fail. Changing just one edge of a nearly equilateral simplex attains this. With a common dictionary, transposing two incident labels gives exactly $2\binom{n-3}{k-2}$ unmatched Euler cards. A subset containing just one of the two edges fails because two distinct complete $k$-graphs cannot differ by a single edge replacement. A subset containing both or neither retains its edge list. This transposition is not induced by a permutation of vertices for $n\ge5$. To attain the same bound for barcodes, take the two smallest distances to be transposed. When both occur they are both component mergers. After these two edges the graphs are identical, with all subsequent component and cycle events unchanged.
+
+For the converse take the preimage of a vertex star under a dictionary permutation not induced by the vertices. For at least one star its preimage $x$ is not a star, since otherwise pairwise intersections of stars give the inducing vertex permutation. Regard $x$ as a zero-one vector of weight $n-1$ over the field of Lemma~\ref{lem:decode}. A row evaluating nontrivially on $x$ cannot be matched, since a complete $k$-graph meets a vertex star in zero or $k-1$ edges.
+
+The minimum support size $t(x)$ modulo~\eqref{eq:kernel} is at least two. Indeed any vector of that kernel with weight at most $n$ has a vertex incident to at most two nonzero entries. By~\eqref{eq:kernel} at least $n-3$ other vertices have the same potential. Their internal edges must be zero for large $n$, since otherwise there are too many nonzero entries. Each vertex of another potential has nonzero edges to that entire class. At most one such exceptional vertex is possible. The kernel vector is therefore zero or a scalar multiple of a star. Neither is within one coordinate of a non-star indicator of weight $n-1$.
+
+For $t(x)=2$, rows meeting exactly one of the two residual coordinates give at least $2(D-L)=2\binom{n-3}{k-2}$ failures. For $3\le t(x)\le2aK$, inequality~\eqref{eq:single} gives more than $2D$ failures for large $n$. For $t(x)>2aK$, inequality~\eqref{eq:expansion} gives more than $2D$. This proves the claimed minimum. The second minimum exceeds $D$ for large $n$, completing the unrestricted statement as well.
+\end{proof}
+
+
+
+\section{The full range for subspace deletion}\label{sec:full}
+This section gives a separate proof for one rank loss in the entire subspace range. It is independent of the random theorem. Write $C(n,r,s)$ for the functions on the $r$-spaces of $\F_Q^n$ spanned by all stars of dimensions at most $s$. In particular $C(n,r,s)=\im\Wplus$. In characteristic zero this equals $\im W$, while in some positive characteristics it is larger.
+
+\begin{theorem}\label{thm:full}
+Let $Q>1$ be a prime power. For every $n\ge2r$, $0\le s\le r$, and every admissible coefficient field, any nonzero $f\in C(n,r,s)$ has
+\[
+                         |\supp f|\ge\gb{n-s}{r-s}.
+\]
+Equality is attained by each $s$-star. In particular the minimum number of row deletions decreasing the rank of $W$ is $D$ throughout the subspace range of Plaza and Xiang's second question~\cite[Section 4]{PX}.
+\end{theorem}
+
+The nonnegative real and Boolean cases have separate precedents~\cite{FI,Le}. Our proof uses neither nonnegativity nor an ordering of the coefficient field. We include the scalar estimates and a finite rational check in detail because they are the most delicate part of the argument.
+
+\subsection{Projection along one point}
+Work in a coefficient extension containing the characters in Lemma~\ref{lem:compatible}. This preserves the support of $f$. We induct on $r$. The cases $s=0$ and $s=r$ are immediate, so assume $1\le s<r$. Fix a line $P$ lying in at least one member of $\supp f$. The part of $f$ on spaces containing $P$ belongs to $C(n-1,r-1,s)$ by passing to the quotient. It is nonzero. Thus the induction hypothesis accounts for at least $\gb{n-s-1}{r-s-1}$ support positions.
+
+Identify a complement to $P$ with an $N$-space $U$, $N=n-1$. This variable is local to the present section. As before, an $r$-space avoiding $P$ is the graph of $\lambda:Y\to\F_Q$ on some $r$-space $Y\le U$. Write $f_Y(\lambda)$ for the value there. Expand it as a linear combination of $\psi(\lambda(v))$, $v\in Y$. For each $v\in U\setminus\{0\}$ its coefficient, as a function of $Y$ containing $v$, belongs to
+\[
+                           C(n-2,r-1,s-1)
+\]
+on the quotient by $\langle v\rangle$. Indeed a star of dimension $j\le s$ through $P$ contributes nothing on these graphs. An avoiding star projects to a $j$-space $J$, with a fixed graph map on $J$. It contributes only for $J\le Y$. Its coefficient at $v$ is zero unless $v\in J$, in which case it is a constant, independent of $Y$, times the indicator that $Y$ contains $J$. Quotienting by $\langle v\rangle$ leaves a star of dimension $j-1$. The constant star contributes no nontrivial character.
+
+Suppose for the moment that some such $P$ has at least one nonzero character coefficient function at $v\ne0$. Put
+\[
+     d=r-s,\qquad T=Q^r,\qquad D'=\gb{n-s-1}{d}.
+\]
+Every nonzero coefficient function occurs on at least $D'$ different $Y$ by induction. We prove below that this forces
+\begin{equation}\label{eq:packet}
+                            \sum_Y|\supp f_Y|\ge Q^{d}D'.
+\end{equation}
+Together with the contribution from the spaces containing $P$, this gives $D$ by the Gaussian Pascal identity.
+
+It remains to justify that if no such $P$ works then the theorem follows anyway. In this case $f$ is invariant under every transvection with direction a line $P$ in some support space. Indeed a map $x\mapsto x+\alpha(x)u$ with $u\in P$ and $\alpha(u)=0$ fixes every space containing $P$ and merely permutes the graphs over each $Y$. All graph functions for this $P$ are constant. Choose a basis of the span $B$ of the support spaces consisting of vectors from those spaces. The elementary transvections in that basis generate $\operatorname{SL}(B)$, which acts transitively on the $r$-spaces of $B$. Thus $f$ is a nonzero constant times the indicator of all $r$-spaces inside $B$.
+
+Its codimension $c=n-\dim B$ is at most $s$. To see this, fix an $r$-space $X\le B$ and a complement $Z$ in the ambient space. On graphs of maps $F:X\to Z$, a star of dimension at most $s$ restricts either to zero or to a condition on $F$ restricted to a subspace $J\le X$ of dimension at most $s$. Under the trace pairing its Fourier support consists of maps $Z\to X$ with image in $J$, hence of rank at most $s$. On the other hand the indicator of $F(X)\le B\cap Z$ has nonzero Fourier coefficient at every map $Z\to X$ vanishing on $B\cap Z$, by character orthogonality. Such maps include one of rank $s+1$ if $c>s$. This proves $c\le s$. Consequently $|\supp f|\ge\gb{n-s}{r}\ge\gb{n-s}{r-s}$ by symmetry and unimodality of the Gaussian coefficients, using $n\ge2r$.
+
+\subsection{A counting inequality for the graph fibres}
+Let $\mathcal{A}$ be the set of nonzero vectors $v\in U$ where the coefficient function is not identically zero, and write $m=|\mathcal{A}|\ge1$. Let $a_Y$ be the number of nonzero \emph{frequencies} $v\ne0$ with nonzero coefficient at $Y$, and let $h_Y=|\supp f_Y|$. In particular $a_Y\le|\mathcal{A}\cap Y|$. In this section put $I=\sum_Y a_Y$ and $B_*=\sum_Y h_Y$. Two elementary bounds are
+\begin{equation}\label{eq:packbounds}
+                I\ge mD',\qquad h_Y(a_Y+1)\ge T\quad(a_Y>0).
+\end{equation}
+The second is the support uncertainty inequality. Translates of $f_Y$ lie in the span of at most $a_Y+1$ characters. Choose a basis of their span among these translates. Its union of supports must cover all $T$ positions, since the entire family of translates does so. This proves the inequality over any admissible field.
+
+For $s\le t<r$ define
+\[
+    P_t(x)=\prod_{j=1}^t (x+1-Q^j)_+,\qquad u_+=\max(u,0).
+\]
+This is convex and nondecreasing for $x\ge0$. Above the last root it is a polynomial in the distance to that root with nonnegative coefficients, and below it the function vanishes. Count ordered independent $(t+1)$-tuples of active frequencies inside each $Y$. After $j$ independent choices at most $Q^j-1$ nonzero vectors lie in their span. Each fixed tuple lies in exactly $\gb{N-t-1}{r-t-1}$ possible $Y$. Thus
+\begin{equation}\label{eq:tuple}
+                 \sum_Y a_Y P_t(a_Y)
+                          \le m^{t+1}\gb{N-t-1}{r-t-1}.
+\end{equation}
+
+Define $y>1$ by $y(y-1)=mQ^s$. If $y\ge T$, then $a_Y\le T-1$ and~\eqref{eq:packbounds} gives $B_*\ge I/(T-1)\ge Q^{d}D'$. If $m\le Q^s-1$, then $a_Y\le m$ and $h_Y\ge Q^d$ whenever $a_Y>0$. There are at least $D'$ such $Y$. The same conclusion holds by integrality of $h_Y$ if $m+1<T/(Q^d-1)$. Since $\lceil T/(Q^d-1)\rceil-1=\lfloor (T-1)/(Q^d-1)\rfloor$, we may therefore assume
+\begin{equation}\label{eq:mranges}
+      \max\left(Q^s,\left\lfloor\frac{T-1}{Q^d-1}\right\rfloor\right)
+         \le m < m_*=(T-1)Q^d,\qquad Q^s<y<T.
+\end{equation}
+
+Use the probability measure on $Y$ with weights $a_Y/I$. If its mean $\bar a=\sum_Y a_Y^2/I$ is at most $y-1$, then by convexity of $x\mapsto1/[x(x+1)]$ on $x>0$,
+\[
+       B_*\ge T\sum_{Y:a_Y>0}\frac{a_Y}{a_Y(a_Y+1)}
+                \ge\frac{TI}{\bar a(\bar a+1)}
+                \ge\frac{T mD'}{mQ^s}=Q^{d}D'.
+\]
+By~\eqref{eq:tuple}, convexity of $P_t$ and $I\ge mD'$, it suffices that, for some $s\le t<r$ with $y>Q^t$,
+\begin{equation}\label{eq:Gcertificate}
+ G_t(y):=\frac{\prod_{j=1}^{t}(y-Q^j)}
+                    {(y(y-1)/Q^s)^t}
+           \prod_{j=s}^t\frac{Q^{2r-1-j}-1}{Q^{r-j}-1}\ \ge\ 1.
+\end{equation}
+Indeed $D'/\gb{N-t-1}{r-t-1}=\prod_{j=s}^t (Q^{N-j}-1)/(Q^{r-j}-1)$, at least the product used in~\eqref{eq:Gcertificate}. This makes $P_t(\bar a)\le P_t(y-1)$, and $P_t$ is strictly increasing above its last root.
+
+\paragraph{A second certificate near the upper end.}
+The number $R_1$ of $Y$ with $h_Y=1$ satisfies
+\[
+       R_1\le\prod_{j=0}^{r-1}\frac{(m+1-Q^j)_+}{T-Q^j}
+          \le \gb{r+d}{r}\left(\frac{m}{Q^{r+d}-1}\right)^r.
+\]
+Indeed all nonzero vectors of such a $Y$ are in $\mathcal{A}$. In selecting a basis of $Y$, after $j$ choices all $Q^j-1$ nonzero vectors in their span are already in $\mathcal{A}$. Counting possible extensions and dividing by the number of ordered bases gives the first estimate. For the second compare each numerator with $Q^{r+d}-Q^j$, using $m\le Q^{r+d}-1$. Put $z=m/m_*$. Since $D'\ge\gb{r+d-1}{d}$, the last bound gives
+\[
+   R_1\le Q^{d}D'z^r,\qquad
+   B_*\ge\frac{2I}{T-1}-R_1\ge Q^{d}D'(2z-z^r).
+\]
+The first inequality uses $\gb{r+d}{r}/\gb{r+d-1}{d}=(Q^{r+d}-1)/(T-1)$. The second uses $h_Y\ge2$ on other nonempty fibres. For $r\ge3$ and $2/3\le z\le1$ we have $2z-z^r\ge1$. This covers in particular $y\ge9T/10$, because $z=y(y-1)/(T(T-1))$.
+
+\paragraph{Two endpoint families.}
+If $r=2$, then $s=1$. For $m\le Q$,~\eqref{eq:packbounds} gives $h_Y\ge Q$ on the active fibres. For $m\ge Q+1$ we have $Q+1\le y\le Q^2$ in the remaining range. Here $G_1(y)\ge1$ is exactly $(y-Q-1)(y-Q^2)\le0$.
+
+For $Q=2$, $d=1$, $r\ge3$, the desired bound is $2D'$. If no singleton fibre occurs it already holds. If one occurs, then $m\ge T-1$. When $z<2/3$ that fibre $Y_0$ is unique, since two different $r$-spaces have at least $3T/2-1$ nonzero vectors in their union. If some active frequency lies outside $Y_0$, it occurs on at least $D'$ other fibres, each of size at least two in the support. Otherwise $m=T-1$ and every other fibre has $a_Y\le T/2-1$. So there are at least $(T-1)(D'-1)/(T/2-1)\ge D'$ such active fibres, using $D'\ge2$. This completes these families.
+
+
+\subsection{Covering the interval by the certificates}\label{sub:scalar}
+We give the scalar bounds including a short, reproducible finite calculation. In this subsection $r\ge3$, and the binary case $d=1$ is excluded. For each $t$, the set of $y>Q^t$ where $G_t(y)\ge1$ is an interval. Indeed
+\[
+ (y-1)(\log G_t)'=
+      \sum_{i=1}^{t}\frac{Q^i-1}{y-Q^i}-t\frac{y-1}{y}
+\]
+is decreasing. For fixed $s,t,y,Q$ the function $G_t$ is increasing in $r$. Each factor of its last product is $(Q^{j-1}x^2-1)/(x-1)$ at $x=Q^{r-j}\ge2$, an increasing function of $x$.
+
+Write $\phi_l=\prod_{i=1}^l(1-Q^{-i})$. We use $\phi_l>0.28$, by multiplying the first three factors at $Q=2$ and bounding the remaining product below by $1-\sum_{i\ge4}2^{-i}$. At $Q\ge7$ we have $\phi_l\ge1-1/(Q-1)$. The following bounds result by extracting powers of $Q$ in~\eqref{eq:Gcertificate}. At $Y=Q^t+\Delta$, $\Delta>0$,
+\begin{align}
+ G_t(Y)&\ge
+ \frac{\Delta\,Q^{(t-s+1)(r-t-1)}\phi_{t-1}}
+      {(1+\Delta/Q^t)^{2t}},\label{eq:delta}\\
+ G_{t-1}(Y)&\ge
+ \frac{Q^{(t-s)(r-t)}\phi_{t-1}}
+      {(1+\Delta/Q^t)^{2(t-1)}}\qquad(t>s).\label{eq:deltaprev}
+\end{align}
+In both, the omitted ratios $(1-Q^{-(2r-1-j)})/(1-Q^{-(r-j)})$ are at least one. In~\eqref{eq:delta} at $\Delta=1/2$ the displayed denominator can be replaced by one, since $Y(Y-1)\le Q^{2t}$.
+
+\paragraph{First interval.}
+Write $m_0$ for the lower endpoint of~\eqref{eq:mranges}. Since $y\ge Q^s+1/2$, it suffices to start the interval for $G_s$ at that point whenever $Q^{d-1}\phi_{s-1}/2\ge1$. This holds for $d\ge4$, and also for $Q\ge7$, $d\ge2$. For $Q\ge7$ and $d=1$ we have $s\ge2$. Take $\Delta=2$, since $m_0\ge Q^s+Q^{s-1}$ and~\eqref{eq:delta} is at least $2(5/6)/(1+2/49)^4>1$. For $2\le Q\le6$, $d\le3$ and $s\ge10$, take $\Delta=4$. Indeed $m_0\ge Q^s+Q^s/(Q^d-1)-1$ exceeds $(Q^s+4)(Q^s+3)/Q^s$ in this range. Also $4(0.28)\exp(-8s/2^s)>1$. The smaller cases are in the finite check below.
+
+\paragraph{Overlaps.}
+For $s<t<r$ we seek a point $Y=Q^t+\Delta$ with both~\eqref{eq:Gcertificate} for $t$ and for $t-1$. For $t\ge10$ take $\Delta=4$ in~\eqref{eq:delta}--\eqref{eq:deltaprev}. Both bounds exceed one by $4(0.28)\exp(-8t/2^t)>1$ if $Q^{(t-s)(r-t)}\ge4$. For $Q=3$ the value $3$ is sufficient too, since $\phi_{t-1}\ge1/2$. The only remaining configuration in this range has $Q=2$, $d=2$, $t=r-1$ and will be treated separately. For $Q\ge7$ and $2\le t<10$ take $\Delta=2$ as for the first interval, using $t/Q^t\le2/49$. The finite check treats $2\le Q\le6$ and $2\le t<10$, using monotonicity in $r$ so only the least applicable $r$ is required.
+
+\paragraph{Last interval.}
+For $Y=9T/10$,
+\[
+ G_{r-1}(Y)\ \ge\
+         {(10/9)}^{r-1}\prod_{i=1}^{r-1}\left(1-\frac{10}{9Q^i}\right).
+\]
+For $Q\ge7$ the product is at least $1-10/(9(Q-1))$, sufficient since $r\ge3$. For all $Q\ge2$ the product is at least $(4/9)(13/18){(31/36)}^2$, by bounding the tail after the third factor by one minus its geometric sum. This suffices for $r\ge16$.
+
+\paragraph{Split interval for $Q=2$, $d=2$, $r\ge5$.}
+We verify
+\begin{equation}\label{eq:split}
+             G_{r-2}(47T/100)\ge1,\qquad
+             G_{r-1}(T/2+3)\ge1.
+\end{equation}
+For $r\ge14$ the first expression is bounded below by
+\[
+ 2(50/47)^{r-2}\prod_{i=1}^{r-2}(1-50/(47\cdot2^i))
+       \ \ge\ 2(50/47)^{r-2}(22/47){(69/94)}^2>1.
+\]
+For the second use~\eqref{eq:delta} at $t=r-1$ retaining the factor $(1-2^{-r})/(1-2^{-1})\ge3/2$ omitted there. This gives at least $(9/2)(0.28)\exp[-6(r-1)/2^{r-1}]>1$. Smaller $r$ are verified below. Since $m=4y(y-1)/T$, the only possible gap between these two intervals lies inside
+\begin{equation}\label{eq:gap}
+                              4T/5\le m\le T+11.
+\end{equation}
+Indeed the left test gives $m=0.8836T-1.88>4T/5$ for $T\ge32$, and the right one gives $m=T+10+24/T\le T+11$.
+
+\paragraph{Finite check with rational arithmetic.}
+For completeness, the following is the full algorithm for the finite endpoint and overlap assertions. Each line checks only integer products or rational comparisons using~\eqref{eq:Gcertificate}. Let $\mathcal{D}=\{1/2,1,2\}$. The first test requests an element of $\mathcal{D}$ and succeeds at the first valid entry. The prime power assumption is unnecessary for these numerical inequalities, so $Q=6$ is included.
+\begin{enumerate}[label={(\roman*)}]
+\item For $Q=2,\ldots,6$, $s=1,\ldots,9$, $d=1,2,3$, $r=s+d$, skip $r=2$ and $(Q,d)=(2,1)$. Find $\Delta\in\mathcal{D}$ with $(Q^s+\Delta)(Q^s+\Delta-1)\le m_0 Q^s$ and $G_s(Q^s+\Delta)>1$. All 122 tests succeed.
+\item For $Q=2,\ldots,6$, $t=2,\ldots,9$, $s=1,\ldots,t-1$, use $r=t+1$ except that for $Q=2$, $s=t-1$, $t\ge4$ use $r=t+2$. Use $\Delta=3/2$ and check $\min(G_t,G_{t-1})(Q^t+\Delta)>1$. All 180 tests succeed. When $Q=2$, $s=t-1$, $t=2,3$ this includes the binary cases $r=3,4$ and monotonicity covers larger $r$.
+\item Check $G_{r-1}(9Q^r/10)>1$ for $Q=2,\ldots,6$, $3\le r\le15$, $1\le s<r$, except $(Q,r-s)=(2,1)$. All 507 tests succeed.
+\item For $5\le r\le13$ at $Q=2$, $s=r-2$, both inequalities of~\eqref{eq:split} hold strictly in each of the nine cases.
+\end{enumerate}
+Consecutive intervals therefore meet from the first required $y$ through the upper-end certificate, except possibly~\eqref{eq:gap}. The accompanying script \texttt{verify\_bounds.py} in the Inclusion article directory implements the four finite loops and the two last rational bounds below.
+
+\subsection{The remaining binary case}
+Assume $Q=2$, $s=r-2$, $r\ge5$ and~\eqref{eq:gap}. Thus $T=2^r$, $D'\ge D_0=(2T-1)(T-1)/3$. A fibre is called full in this subsection if $a_Y=T-1$. Since $m\le T+11<3T/2-1$, at most one fibre is full.
+
+For $h_Y=2$, the two supported points in the domain of $f_Y$ yield character coefficients proportional to a nonzero character times $u\pm v$ for two nonzero field elements $u,v$. Here the coefficient field has characteristic different from two. Outside the full case the set of active characters including any active zero frequency is exactly a linear or affine hyperplane of $Y$. Thus $a_Y=T/2-1$ or $T/2$. For $h_Y=3$ factor out one character. The other two point differences are independent over $\F_2$. Of the four sums $u\pm v\pm w$, for nonzero $u,v,w$, at most one vanishes. In the nonfull case this gives $3T/4-1\le a_Y\le3T/4$. It follows that outside the full case $a_Y\le Th_Y/4$ in every fibre, including the ones of support size at least four. If $m\ge T+1$, the contrary assumption $B_*<4D'$ gives $mD'\le I<TD'+T$, impossible since $D'>T$.
+
+It remains to handle $4/5\le z=m/T\le1$. Put $b_0=5T/32$. We estimate the excess of $I$ over $b_0 B_*$. For $h_Y=2$ and the linear hyperplane case the number of possible $Y$ is at most
+\[
+ (T-1)\left(\frac{m}{T-2}\right)^{r-1}\gb{N-r+1}{1}.
+\]
+Indeed the active set contains every nonzero vector of a hyperplane of $Y$. Count such $(r-1)$-spaces by the same ordered-basis argument as for the singleton bound, comparing against all hyperplanes in an $r$-space. For $0\le j\le r-2$ the ratio for the $j$-th choice is at most $(m+1-2^j)/(T-2^j)\le m/(T-2)$. The latter bound follows at both endpoints $2^j=1,T/4$ by $m\le T$ and then by linearity after clearing denominators. Each can extend to $Y$ in the indicated number of ways. Dividing this bound by $D'$ gives at most
+\begin{equation}\label{eq:hyperplane}
+        H(z)=\frac{3(T-1)}{2T-1}
+                       \left(\frac{zT}{T-2}\right)^{r-1},
+\end{equation}
+since $D'=\gb{N-r+2}{2}$ and $N\ge2r-1$.
+
+Every other positive excess can be charged to ordered bases of $Y$ consisting of active frequencies. A basis determines $Y$, so there are at most $m^r$ such bases in total. Define
+\begin{align*}
+ P_1^*&=\prod_{j=0}^{r-1}(T-2^j),
+ &P_2^*&=\frac T2\prod_{j=0}^{r-2}(T/2-2^j),\\
+ P_3^*&=\prod_{j=0}^{r-1}(3T/4-2^j),
+ &P_4^*&=\prod_{j=0}^{r-1}(5T/8+2-2^j).
+\end{align*}
+A full fibre contributes $P_1^*$ bases. In the two-point affine case its active set is a hyperplane coset avoiding zero. After $j\ge1$ independent choices, their span meets that coset in exactly $2^{j-1}$ points. This gives $P_2^*$. In the three-point nonfull case there are at least $P_3^*$ by the lower bound on $a_Y$. For $h_Y\ge4$ a positive excess requires $a_Y\ge 5T/8+1$, giving at least $P_4^*$ by the same independent-choice count. Thus the total excess from these four cases is at most $c_r m^r$, with
+\[
+ c_r=\max\left\{\frac{T-1-b_0}{P_1^*},
+                 \frac{T/2-2b_0}{P_2^*},
+                 \frac{3T/4-3b_0}{P_3^*},
+                 \frac{T-1-4b_0}{P_4^*}\right\}.
+\]
+If $B_*<4D'$, dividing the incidence bound by $TD'$ consequently yields
+\begin{equation}\label{eq:last}
+       z\le \frac{I}{TD'} <
+       F_r(z):=\frac{4b_0}{T}
+          +\frac{T/2-1-2b_0}{T}H(z)
+          +\frac{c_r(zT)^r}{T D_0}.
+\end{equation}
+But $F_r$ is convex and $F_r(z)<z$ at $z=4/5,1$. For $5\le r\le11$ direct substitution in~\eqref{eq:hyperplane}--\eqref{eq:last} gives maximum endpoint values
+\[
+  \max F_r(4/5)=\frac{174666335293}{230698125000}<\frac45,\qquad
+  \max F_r(1)=\frac{351972493}{369117000}<1.
+\]
+For $r\ge12$ both $P_3^*,P_4^*$ exceed $(5T/8)^r/14$, since
+$\prod_{i\ge1}(1-8/(5\cdot2^i))\ge(1/5){(3/5)}^2>1/14$ by the tail sum after the second factor. Using $\phi_l>0.28$ also for $P_1^*,P_2^*$ gives $c_r\le14T(2/T)^r$. As $D_0\ge T^2/2$,
+\[
+     F_r(z)\le \frac58+
+         \frac9{32}\exp\left(\frac{2(r-1)}{T-2}\right)z^{r-1}
+                        +\frac{28}{T}.
+\]
+This is below $z$ at both endpoints already at $r=12$, and the bound there decreases with $r$. Convexity now contradicts~\eqref{eq:last} throughout the interval. This proves~\eqref{eq:packet} in the last range, completing the induction and Theorem~\ref{thm:full}. \hfill$\square$
+
+
+
+\subsection{Equality and the coefficient field}
+\begin{theorem}\label{thm:equality}
+Let $Q>1$, $n\ge2r$, $1\le s<r$ and work over an admissible field. In $C(n,r,s)$ the functions attaining Theorem~\ref{thm:full} are the nonzero multiples of indicators of the following families:
+\begin{enumerate}[label={(\roman*)}]
+\item all $r$-spaces containing a fixed $s$-space,
+\item if $n=2r$, all $r$-spaces inside a fixed $(n-s)$-space.
+\end{enumerate}
+In $\im W_{r,s}$ the second family occurs if and only if $W_{r,s}$ has full column rank over the coefficient field. This classifies the minimum rank-decreasing deletion families as well.
+\end{theorem}
+\begin{proof}
+Use the notation of the preceding proof. If every line in the support gives only constant graph functions, that proof already gives the second type. Indeed $\gb{n-c}{r}\ge\gb{n-s}{r}\ge\gb{n-s}{r-s}$ is strict unless $c=s$ and $n=2r$.
+
+Otherwise choose the line $P$ with a nonzero coefficient function as above. Equality requires $B_*=Q^{d}D'$ and exactly $\gb{n-s-1}{d-1}$ support positions through $P$. We first check that the only possibility is $m=Q^s-1$.
+
+The upper-end certificate is strict when $r\ge3$ and $2/3\le z<1$, and at $m=m_*$ the singleton bound is strict even for $r=2$ because $m_*<Q^{r+d}-1$. For $m>m_*$ the elementary incidence bound is strict. Throughout the intervals in Section~\ref{sub:scalar}, one has $G_t(y)>1$ for some $t$, by the strict endpoint and overlap checks. In the exceptional binary band~\eqref{eq:gap}, the same contradiction works under $B_*\le4D'$ by replacing the strict signs before $TD'+T$ and $F_r$ by weak ones. For $r=2$, the point $m=Q+1$ where $G_1=1$ would require $a_Y=Q$ in every active fibre by strict convexity, and then $h_Y=Q^2/(Q+1)$ by equality in the uncertainty bound, impossible. The remaining interior of $Q+1<y<Q^2$ has $G_1>1$.
+
+For $Q=2,d=1$, the singleton argument with $z<2/3$ gives strict inequality because the other active fibres alone contribute at least $2D'$. This leaves only cases in which every active fibre has $h_Y\ge Q^d$, including the low-end estimates. For equality, exactly $D'$ fibres are active and each contains every frequency in $\mathcal{A}$, since each such frequency is active on at least $D'$ fibres. No other fibre contributes. The span $J$ of $\mathcal{A}$ must have dimension at most $s$ by counting the $r$-spaces that contain it in $U$. On the other hand $h_Y=Q^d$ forces $a_Y\ge Q^s-1$. Hence $\dim J=s$, $\mathcal{A}=J\setminus\{0\}$, and the active $Y$ are exactly those containing $J$.
+
+Each nonzero coefficient function at $v\in J$ is constant on its support. Indeed, in the quotient by $v$ it is supported exactly on the star of $J/\langle v\rangle$. Subtracting a multiple of that star indicator to cancel any one value would yield smaller support in the same function space, impossible by Theorem~\ref{thm:full}. Thus on the active $Y$, the graph functions depend only on $\lambda|_J$ and differ, as functions on $J^*$, by constants. Each is supported at exactly one argument of $J^*$, since $h_Y=Q^d$. If $Q^s>2$, two such functions have a common zero and hence coincide.
+
+When $Q^s=2$, the only issue is the constant Fourier coefficient $g(Y)$ on the $r$-spaces of $U$. Here $Q=2$, $s=1$, and $g$ is a constant plus a sum of point weights on $Y$, by averaging the original point stars over $\lambda$. It vanishes for every $Y$ avoiding the point $J$. If $N\ge r+2$, restrict to any hyperplane of $U$ avoiding $J$. All sums of $r$-spaces there agree, so all point weights there are equal. This last claim follows inside each $(r+1)$-space by summing its hyperplane equations over those hyperplanes through a given point. The difference between the diagonal and off-diagonal incidence counts is $Q^{r-1}$, a unit. Any two points in the hyperplane lie in such an $(r+1)$-space. Hyperplanes of $U$ avoiding $J$ have nonzero pairwise intersections and cover all other points, so $g$ is constant on the star of $J$.
+
+The last case $N=r+1$ forces $r=2$, $n=4$. Write the original function as a constant plus point weights. Let $b_x$ be the sum of the weights of the points projecting onto a given point $x$ of $U$. The values through $P$ are $c+b_x$ with a constant $c$, so all $b_x$ are equal except at one point $x_0$. Also $g(Y)$ is a constant plus $\frac12\sum_{x\le Y} b_x$. Because $g$ vanishes off the star of $J$, we must have $x_0=J$. Otherwise a plane through $x_0$ missing $J$ and one missing both give different values. Thus $g$ is constant on that star in this case too.
+
+We have proved that on the graphs avoiding $P$, the function agrees with a fixed multiple of the star of a graph over $J$. The difference on the remaining part has support at most $2\gb{n-s-1}{d-1}<D$, hence vanishes by Theorem~\ref{thm:full}. This proves the first type.
+
+\paragraph{Testing a dual star.}
+For $n=2r$ fix $B$ of dimension $n-s$ and put $d=r-s$. At an $r$-space $E$ the intersection dimension $k=\dim(E\cap B)$ runs from $d$ to $r$. For $0\le j\le s$ the function $\gb{k}{j}$ on these rows is the sum of the $j$-stars inside $B$. The matrix
+\[
+        A_s(d)=\left(\gb{d+i}{j}\right)_{0\le i,j\le s}
+\]
+has determinant $Q^{d s(s+1)/2}$, a unit. Subtract consecutive rows in descending order of the row index. Off the first row and column the entry is $Q^{d+i-j}\gb{d+i-1}{j-1}$, yielding the determinant recursion. Consequently the dual star lies in $C(n,r,s)$ with expansion
+\begin{equation}\label{eq:dual}
+ \one_{\{E\le B\}}=\sum_{j=0}^s c_{s,j}\gb{k}{j},
+ \qquad c_{s,j}={(-1)}^{s-j}
+       Q^{-ds-\binom s2+\binom j2}\gb{r-j-1}{s-j}.
+\end{equation}
+For completeness, the same row differences give $c_{s,j}=Q^{j-d-s}c_{s-1,j-1}$ for $j\ge1$ with $d$ fixed. Cramer's rule for $j=0$ gives the stated expression. The complementary minor has determinant $\gb{d+s-1}{s}\det A_{s-1}(d-1)$ by extracting the row and column factors in $(Q^j-1)\gb{d+i}{j}=(Q^{d+i}-1)\gb{d+i-1}{j-1}$, first over the rationals. The resulting identity involves only powers of $Q$ in the denominators, so it applies in all admissible fields.
+
+Let $\lambda_j=\gb{r-j}{s-j}$. If these are all nonzero, then $\im W=C(n,r,s)$ by Corollary~\ref{cor:rank}. Otherwise take the largest $j$ with $\lambda_j=0$. Every term of~\eqref{eq:dual} at a higher level lies in $\im W$ by~\eqref{eq:composition}. Also $c_{s,j}\ne0$, since $\lambda_j=\gb{r-j-1}{s-j}+Q^d\lambda_{j+1}$ and $\lambda_{j+1}\ne0$. The vector on $j$-spaces indicating containment in $B$ has nonzero component at label level $j$ in Lemma~\ref{lem:compatible}. For $j=0$ this is immediate. For $j>0$, the graph-chart Fourier test used in Section 8.1 shows it cannot have degree at most $j-1$, since $B$ has codimension $s\ge j$. Inclusion to level $r$ preserves its label-$j$ coefficients by~\eqref{eq:composition}. No lower term can cancel them. But $\im W$ has zero label-$j$ part since $\lambda_j=0$. This excludes the dual star in that case. A rank-decreasing deletion family of size $D$ is exactly the support of a nonzero image vector of that size, completing the classification.
+\end{proof}
+
+
+\paragraph{Computational cross-checks.}
+The endpoint calculations of Section~\ref{sub:scalar} are part of the proof. Separately, the optional script \texttt{verify\_incidence.py} enumerates all $7{,}174{,}453$ nonzero projective words of $C(4,2,1)$ over $\F_3$ for $Q=2$. It finds exactly 30 minimum supports of size seven, comprising 15 stars and 15 dual stars, with just the stars in $\im W$. It also tests the graph correction, the coefficients in~\eqref{eq:dual} and the finite local optimization. Its small random experiments deliberately report failures as well as successes. For example, at $n=7,r=3,s=2$, the row lattice was complete at coverage in only four of 45 sampled orders. This illustrates the size dependence in the asymptotic theorem.
+
+\paragraph{Limits of the results.}
+The rank and lattice thresholds are asymptotic with fixed parameters. The local deletion constant for general $s$ and the exact higher shadow minimum for subspaces are separate questions. For the subspace lattice the argument deliberately inverts the defining characteristic. The persistence theorem requires distinct distances for exact identification and reports the one-skeleton. Its adversarial lower bound concerns the information in the realized observations. It makes no assertion about recovering a metric from the full probability law of observations in a different model.
+
+\begin{thebibliography}{99}\small
+\bibitem{GPS} C. Grosu, Y. Person and T. Szab\'o,
+\href{https://arxiv.org/pdf/1306.2197\#page=16}{On the rank of higher inclusion matrices}, Journal of the London Mathematical Society 90 (2014), 333--349. See Theorems 1 and 5 and Sections 6.3--6.4.
+\bibitem{PX} R. Plaza and Q. Xiang,
+\href{https://arxiv.org/pdf/1612.08124\#page=16}{Resilience of ranks of higher inclusion matrices}, Journal of Algebraic Combinatorics, \href{https://doi.org/10.1007/s10801-017-0791-1}{published version}. Theorems 4, 6 and 8, and Section 4. This paper also records the Wilson and Frumkin--Yakir rank formulas.
+\bibitem{Srini} M. K. Srinivasan,
+\href{https://arxiv.org/abs/1304.6244}{The Goldman--Rota identity and the Grassmann scheme}.
+\bibitem{KP} M. Kahle and B. Pittel,
+\href{https://arxiv.org/abs/1301.1324}{Inside the critical window for cohomology of random $k$-complexes}.
+\bibitem{NP} A. Newman and E. Paquette,
+\href{https://arxiv.org/abs/1808.10647}{The integer homology threshold in $Y_d(n,p)$}.
+\bibitem{Newman} A. Newman,
+\href{https://arxiv.org/abs/2111.10641}{Abelian groups from random hypergraphs}.
+\bibitem{SWB} E. Solomon, A. Wagner and P. Bendich,
+\href{https://arxiv.org/pdf/2101.12288\#page=14}{From geometry to topology: inverse theorems for distributed persistence}, Section 8.
+\bibitem{BK} M. Boutin and G. Kemper,
+\href{https://arxiv.org/pdf/0710.1870\#page=10}{Lossless representation of graphs using distributions}, Theorem 2.3 and Corollary 2.4.
+\bibitem{FI} Y. Filmus and F. Ihringer,
+\href{https://arxiv.org/abs/2612.11396}{The structure of low degree Boolean functions on Grassmann graphs}, Section 7.
+\bibitem{Le} L. V. H. Le,
+\href{https://hexagonmath.org/pdf/2612.05122v1}{Minimum support of low-degree Boolean functions on Grassmann graphs}, Hexagon 2612.05122v1, Theorem 1. Its hypotheses concern nonnegative real or Boolean functions.
+\bibitem{KMW} M. Kiermaier, J. Mannaert and A. Wassermann, \href{https://arxiv.org/pdf/2405.07572\#page=17}{The degree of functions in the Johnson and $q$-Johnson schemes}, Remark 4.12.
+\bibitem{KMWpair} M. Kiermaier, J. Mannaert and A. Wassermann, \href{https://arxiv.org/pdf/2510.02804\#page=24}{The paired construction for Boolean functions on the slice}, Corollary 6.
+\end{thebibliography}
+\end{document}
+

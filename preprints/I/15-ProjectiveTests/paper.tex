@@ -1,0 +1,308 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Finite projective tests for derived persistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R1}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\hsp}{\mathcal H}
+\newcommand{\Ccuts}{\mathcal C}
+\newcommand{\Sp}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf k}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\newcommand{\D}{\mathcal D}
+\newcommand{\T}{\mathcal T}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\cone}{\operatorname{Cone}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad DERIVED PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Finite projective tests for derived persistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted proof draft for independent review. No claim of publication or priority.}
+\vspace{9pt}\hrule
+\begin{abstract}
+On a finite poset with coefficients $\Z/e$, consider complexes with finite cohomology in $w$ consecutive degrees. The orders of individual derived Hom groups out of projective complexes in $w+1$ consecutive degrees determine the object. We bound the number of generators per degree in terms of vertex cohomology orders, and reconstruct interleavings from a finite diagram of finite groups. The test length $w+1$ is necessary, even on a fixed six-by-six grid. A pair built from the boundary of a simplex has identical orders for every shorter test, irrespective of the number of generators, yet its derived interleaving distance in $w$ parameters is one.
+\end{abstract}
+
+\section{Which objects and which observations?}
+Let $I$ be a finite nonempty poset of size $n$, $R=\Z/e$ for $e\ge2$, and $\D=D(\operatorname{Fun}(I,R\text{-Mod}))$. We form complexes of diagrams and then pass to the derived category. We do not replace each vertex separately by a derived object before forming diagrams. Use cohomological degrees, so $H^i(X[j])=H^{i+j}(X)$. The representable projective $P_x$ takes value $R$ on $\uparrow x$, zero elsewhere, with identity maps on its support.
+
+Fix integers $l\le u$, write $w=u-l+1$, and suppose $H^i(X)=0$ for $i\notin[l,u]$. Assume $\log_2|H^i(X)(x)|\le b$ at every vertex and degree, where $b\ge1$ is an integer. A test is a bounded complex of finite sums of $P_x$ with specified differential. Its length is the number of consecutive degrees needed to support its terms. Define
+\[
+                  h_X(P)=\Hom_\D(P,X),\qquad
+                  a_X(P)=\log_2|h_X(P)|.
+\]
+The labels include the differential of $P$. Only the individual numbers $a_X(P)$ will be given. All groups here are finite by the term filtration of $P$.
+
+\paragraph{Source and distinction.}
+Definition 52.14 and Lemma 52.15 in \cite{SAC} use the \emph{whole presheaf} on projective tests, with the precomposition maps, and prove full faithfulness in a larger range. Their Section 52.6 uses simultaneous kernel counts to recover finite diagrams, and the discussion on pages 357--358 gives finite detection under amplitude and size bounds. Their Corollary 52.16 already uses a truncation one degree below the cohomology range and counts maps by inclusion-exclusion. We adapt that finite-amplitude argument to individual Hom orders only. It uses a cone recurrence to reconstruct joint zero patterns, an explicit width bound after that recurrence, and a matching lower bound on the number of degrees. We use no Galois comparison, real length category or arithmetic vanishing hypothesis.
+
+\begin{theorem}\label{thm:finite}
+Set
+\[
+ B=nb(1+n\lceil\log_2 e\rceil)^w,\qquad
+ L=wbB,\qquad K=(1+L)B.
+\]
+The numbers $a_X(P)$ for all tests supported in $[l-1,u]$ with at most $K$ representable summands per degree determine $X$ up to isomorphism. On the same object class, the restriction $X\mapsto h_X|_{\T_B}$ is fully faithful for the category $\T_B$ of tests with this support and at most $B$ summands per degree. Take morphisms in $\D$. Both test lists are finite up to the chosen ordered normal forms.
+\end{theorem}
+
+\section{Finite recovery without retaining chosen bases}
+\begin{lemma}[A bounded approximation]\label{lem:approx}
+Each such $X$ admits a map $q:Q\to X$ with $Q\in\T_B$ and $C=\cone(q)\in \D^{\le l-2}$. For any test $P$ supported in $[l-1,u]$ and any $Y\in\D^{\ge l}$,
+\[
+ \Hom(P,Q)\twoheadrightarrow\Hom(P,X),\qquad
+                  \Hom(X,Y)\xrightarrow{\ \sim\ }\Hom(Q,Y).
+\]
+\end{lemma}
+\begin{proof}
+Start with $Q=0$. At degree $j=u,u-1,\ldots,l-1$, choose cycles generating $H^j(C)$ at every vertex and map the corresponding sum of $P_x[-j]$ to $C$. Take its cone. This kills $H^j(C)$ and leaves higher degrees zero. It adds generators only at degree $j$ of $Q$. To see the last assertion, use $C^i=X^i\oplus Q^{i+1}$ with the cone differential. Each cycle consists of an $X^j$ component and a $Q^{j+1}$ component. They give the map to $X^j$ and, with the cone sign, the differential of the new generator into $Q^{j+1}$. Equivalently the cone of the map to $C$ still contains $X$ as a graded summand and the shifted quotient gives the new $Q$.
+
+If all remaining vertex log-orders are at most $b'$, at most $nb'$ projective generators suffice. Adjoining a generator to a proper subgroup of a finite group at least doubles its order. At the next degree the log-order increases by at most $nb'\lceil\log_2 e\rceil$, since a representable has at most one copy of $R$ at each vertex. Lower degrees are unchanged. After $w$ preceding steps the last term therefore still satisfies the bound $B$.
+
+For the first asserted map, $\Hom(P,C)=0$ by the projective term filtration and the degree support of $C$. For the second, $\Hom(C,Y)=\Hom(C[-1],Y)=0$ by the standard truncation orthogonality. Apply the two exact sequences.
+\end{proof}
+
+If $\theta:h_X|_{\T_B}\to h_Y|_{\T_B}$ is a natural transformation of group-valued presheaves, the element $\theta_Q(q)$ gives a unique $f:X\to Y$ by Lemma~\ref{lem:approx}. Every $P\to X$ in these tests factors through $q$. Naturality then gives $\theta_P=h_f(P)$ on every element. This proves the fully faithful assertion. It is the bounded counterpart of the source lemma.
+
+\begin{lemma}[Kernel counts from single orders]\label{lem:rec}
+For a map $v:P\to Q$ of tests, let $r_i$ be the order of the image of
+\[
+                 h_X(Q[i])\longrightarrow h_X(P[i]).
+\]
+Then
+\begin{equation}\label{eq:rec}
+ |h_X(\cone(v)[i])|
+           =\frac{|h_X(P[i+1])|}{r_{i+1}}
+                         \frac{|h_X(Q[i])|}{r_i}.
+\end{equation}
+For tests $P,Q$ supported in $[l-1,u]$ the kernel order at $i=0$ is determined by the single-test orders in the same degree window with summand bound the sum of the two original bounds.
+\end{lemma}
+\begin{proof}
+All test morphisms are represented by chain maps, since the sources are bounded projective complexes. The exact sequence of the triangle gives \eqref{eq:rec}. For $i\ge w$ all the Hom groups in the definition of $r_i$ vanish, so their orders and $r_i$ are one. Recur backwards to $i=0$. The kernel order is $|h_X(Q)|/r_0$. A shifted test or cone in this recursion may extend below $l-1$ but does not extend above $u$. Delete the terms below $l-1$ by taking the upper brutal subcomplex. The quotient is supported in degrees $\le l-2$, so it and its shift by $[-1]$ have no maps to $X$. Thus this deletion preserves $h_X$. In a cone a given degree uses at most the sum of the two original term bounds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+It remains to recover the presheaf without assuming any precomposition data. Suppose $X,Y$ have equal measured orders and use $q:Q\to X$ from Lemma~\ref{lem:approx}. In the finite sets $h_X(Q),h_Y(Q)$ consider the predicates on an element $z$,
+\[
+                           zf=0,\qquad f:P\to Q,\quad P\in\T_B .
+\]
+These are finitely many predicates since the ring, lists of tests and Hom groups of tests are finite. A conjunction of $a$ predicates is the kernel of precomposition with a single map out of $\bigoplus_{j=1}^aP_j$. For $a\le L$ its cardinality is determined by Lemma~\ref{lem:rec} and the bound $K$.
+
+For a test $Q$ in $\T_B$ the term filtration bounds $\log_2|h_X(Q)|$ by $wbB=L$, since terms in degree $l-1$ make no contribution to the degree-zero group on their own. Intersecting kernels strictly decreases group order by at least a factor two. Every conjunction therefore has a subconjunction of at most $L$ predicates giving the same intersection in $h_X(Q)$. The same holds separately in $h_Y(Q)$. In each group the full intersection order is the minimum of these short intersection orders. The two minima agree. Inclusion-exclusion now gives equality of the counts of every Boolean pattern of these predicates, including negative answers.
+
+Choose $z\in h_Y(Q)$ realizing the exact zero pattern of $q$. By Lemma~\ref{lem:approx} it is $f_0q$ for a unique map $f_0:X\to Y$. For each $P\in\T_B$ the induced map $h_X(P)\to h_Y(P)$ is injective: lift an element of its kernel to $v:P\to Q$, so $zv=0$ forces $qv=0$. The two finite groups have equal orders. The resulting natural isomorphism lifts to an isomorphism in $\D$ by full faithfulness. The converse is invariance of Hom groups.
+\end{proof}
+
+\paragraph{Effective reconstruction.}
+All $Q$ in the smaller list can be enumerated. Alternatively enumerate the finite group-valued additive presheaves on that list with the prescribed object sizes, maps and composition laws. The measured joint kernel counts involving the smaller tests are a finite filter on the candidates. The actual presheaf occurs. Any other candidate passing all these counts is isomorphic to it: use the same Boolean pattern at the approximating $Q$ and send $qv$ to the candidate's action on the matching element by $v$. Equality of zero patterns for $v-v'$ gives well-definedness and injectivity, and naturality is by composition. The test list can be extremely large. Finiteness here does not give a polynomial-time bound.
+\section{Exact comparison for shifts}
+Let $\tau:I\to I$ preserve order with $x\le\tau x$ and write $T=\tau^*$. This includes shifts rounded on a finite integer grid with the last cell continued. A $\tau$-interleaving uses arrows $X\to TY$, $Y\to TX$ with the two prescribed composites into $T^2$. The left derived Kan extension $L=\mathbf L\tau_!$ sends $P_x$ to $P_{\tau x}$, by adjunction and evaluation. Hence on projective tests it acts term by term, preserving the summand bound and degree window. Its action on the ordered list is understood up to the fixed identifications of sums. There is a natural map $L P\to P$ induced by $x\le\tau x$ on representables, corresponding to the structure maps into $T$.
+
+\begin{theorem}\label{thm:shift}
+For every such $\tau$, the set of interleavings in $\D$ is in bijection with the pairs of additive natural transformations
+\[
+       h_X\to h_Y\circ L,\qquad h_Y\to h_X\circ L
+                \quad\text{on }\T_B
+\]
+whose two composites into the presheaves composed with $L^2$ are precomposition by $L^2P\to P$. All these finite problems can be recovered up to isomorphism from the two lists of orders in Theorem~\ref{thm:finite}.
+\end{theorem}
+\begin{proof}
+The cohomology bounds are unchanged by restriction along any $\tau^j$. The adjunction gives $h_{TY}(P)=h_Y(LP)$ naturally. The structure comparison $Y\to T^2Y$ corresponds to precomposition by $L^2P\to P$ by evaluation on projectives and then termwise on complexes. Full faithfulness on the bounded object class lifts the comparisons uniquely and reflects their two equations. Replacing one presheaf by an isomorphic one conjugates the whole test, including the two returns. The reconstructed finite tables thus decide existence, without a particular preferred set of bases.
+\end{proof}
+
+In particular the interleaving distance is preserved for any specified shift semigroup acting this way. For an independently specified cost on shifts one can take the infimum over the same feasible set on either side. On a fixed finite poset there are only finitely many order maps. This assertion about interleavings in the derived category does not identify them with strict interleavings of spaces.
+
+\section{A lower bound for all shorter complexes}
+\begin{theorem}\label{thm:lower}
+For every $w\ge1$, on the Boolean $w$-cube there are objects with cohomology in $[1-w,0]$ for which all individual test orders agree for every projective test of length at most $w$ in \emph{any} degree window, yet a test of length $w+1$ separates them. They arise from reduced chains of two finite simplicial filtrations. With the indicated real extension, the derived interleaving distance equals one.
+\end{theorem}
+\begin{proof}
+Take $I=2^{[w]}$. Put $A$ equal to $R$ at the bottom only and $B=P_{[w]}$ at the top only. A projective resolution $Q$ of $A$ has term $\bigoplus_{|S|=i}P_S$ in degree $-i$ for $0\le i\le w$. Delete one element at a time with the alternating boundary signs. Evaluation at a nonempty $S$ gives the acyclic augmented simplex complex on $S$ with shifted numbering, and evaluation at the bottom gives $R$ in degree zero. In particular
+\[
+ \Hom_\D(A,B[i])=
+     \begin{cases}R&i=w,\\0&i\ne w,\end{cases}
+\]
+since the only summand with a nonzero map to $B$ is the top term.
+
+Remove degree $-w$ of $Q$ by taking the brutal subcomplex $X$ in degrees $[1-w,0]$, and set $Y=Q\oplus B[w-1]$. The short exact sequence with quotient $B[w]$ yields the triangle
+\[
+ B[w-1]\longrightarrow X\longrightarrow A
+          \xrightarrow{\alpha}B[w].
+\]
+The quotient projection $Q\to B[w]$ represents the unit in the displayed Ext group. This remains the correct extension triangle when $w=1$. Then $X$ is the corresponding nonsplit extension, not a two-stage cohomology object.
+
+For a test $P$ of length at most $w$, both connecting maps
+\[
+ \Hom(P,A[-1])\to\Hom(P,B[w-1]),\qquad
+ \Hom(P,A)\to\Hom(P,B[w])
+\]
+are zero. Indeed a nonzero group on both sides would require two terms of $P$ in degrees separated by $w$, impossible in $w$ consecutive degrees. Thus $|h_X(P)|=|h_Y(P)|$. For the length-$w+1$ test $Q$, the map $\Hom(A,A)\to\Hom(A,B[w])$ sends $1$ to $\alpha$ and is an isomorphism of copies of $R$. The other end $\Hom(A,B[w-1])$ vanishes. Hence $|h_X(Q)|=1$, $|h_Y(Q)|=e$.
+
+\paragraph{Realization.}
+At each $S$ use the simplicial complex of faces of $S$ which are \emph{proper subsets of $[w]$}, joined with a fixed two-point complex. Its diagram of reduced chains, viewed in negative cohomological degrees, is naturally quasi-isomorphic to $X$. Indeed the augmented chain complex of a simplicial join is the tensor product of the two augmented chain complexes, shifted by one in homological degree. This follows by splitting a face into its two uniquely ordered parts and using the signed boundary. The augmented chains of the two-point complex split into one reduced generator in degree zero and a contractible pair. The face of size $i$ in the first complex therefore gives a generator in degree $-i$, including the empty face, with precisely the indicated birth. This convention makes the join with the complex containing just the empty face equal to two points.
+
+For $Y$, take the analogous join with the entire simplex on $S$ and attach at the top only an additional sphere $S^{w-1}$ at a chosen suspension vertex. Reduced chains split off the additional summand by the wedge, using a triangulated sphere. This also works for $w=1$, where the extra zero-sphere adds a component. These diagrams are actual inclusions of finite complexes. The lower-bound argument is unchanged by their natural quasi-isomorphisms.
+
+\paragraph{Real parameters.}
+For $p\in\R^w$ with all coordinates nonnegative, evaluate the cube at $S(p)=\{i:p_i\ge1\}$. Before the nonnegative quadrant take zero, realized by a point at the chosen base vertex. At delay one every point of the nonnegative quadrant reaches the terminal value. The two terminal complexes are isomorphic in the derived category since each is equivalent to $R[w-1]$. Map each diagram to its constant terminal diagram on that quadrant, use the chosen terminal isomorphism and its inverse, then include in the opposite shifted diagram, using zero outside the quadrant. Both composites are the prescribed structure maps. These operations are defined by the actual structure transformations followed by the exact pullback and extension of the chosen derived isomorphisms on the quadrant.
+
+At a shift $\delta<1$, restriction along $S\mapsto\one_S$ gives an ordinary derived morphism $X\to Y$ because $\one_S+\delta\one$ is in the same cell. At the top this morphism must be an isomorphism. Indeed all later maps there are identities and the interleaving equations provide an inverse by naturality. But composing with $Y\to B[w-1]$ would give a map $X\to B[w-1]$ invertible at the top. There is none: $X$ has no term containing the top representable, so its ordinary Hom complex to $B$ is zero, and $X$ is bounded projective. This proves the lower bound. The same argument after restriction works for any field as coefficient ring, using vector-space dimension in place of log-order.
+\end{proof}
+
+\begin{corollary}[A stable scalar observation]
+Write $j_a:I\to\R^w$ for $S\mapsto\one_S+a\one$. The persistence diagram of groups $a\mapsto\Hom_\D(Q,j_a^*X)$ is zero for the first example. For the second it is the indicator $R_{[0,1)}$. This difference is detected by a stable functor of the whole filtered chain diagram.
+\end{corollary}
+\begin{proof}
+On $[0,1)$ the computation is that above. For $-1\le a<0$ only the top of the cube can be nonzero and it has value at the original empty face, equivalent to $R$ in degree zero. The Hom group out of $A$ into $B$ vanishes for $w\ge1$. At earlier times the diagram is zero. At $a\ge1$ the diagram is constant with value $R[w-1]$. The Hom complex from $Q$ to the constant $R$ diagram is the dual augmented simplex complex, contractible by the usual contraction at a vertex. Translations commute with the sampling $j_a$, so applying the test carries any interleaving to one of the same shift. The resulting group-valued distance in this example is $1/2$. The single test detects a difference but need not recover the full derived distance.
+\end{proof}
+
+\section{Smaller scalar lists and arbitrary coefficient fields}
+Here are two refinements of the finite argument. Keep the interval $[l,u]$ of $w$ cohomological degrees. For a field $k$ take $a_X(P)=\dim_k h_X(P)$ and assume each vertex cohomology dimension is at most $b$. Let $c_I$ be the number of nonempty strict chains in $I$, including singletons. For a product of finite chains of sizes $n_i$ one may instead use
+\[
+                               c_I=\prod_i(2n_i-1).
+\]
+In this section width means the maximum number of representable summands in any one degree.
+\begin{theorem}\label{thm:scalar-refined}
+Individual scalar measurements on $[l-1,u]$ classify all the stated objects with the following sufficient width bounds:
+\[
+ \begin{array}{c|c|c}
+ \text{coefficients}&\text{approximation width }B_*&\text{measurement width}\\\hline
+ \Z/e& wb c_I&B_*+nb\\
+ k\text{ any field}& b c_I&B_*+2wb B_*^2
+ \end{array}
+\]
+In the field case the statement bounds the size of each test and need not give a finite coefficient list.
+\end{theorem}
+
+\begin{proof}
+For an ordinary diagram $M$ one has the normalized bar resolution with terms
+\[
+          \bigoplus_{i_0<\cdots<i_q}P_{i_q}\otimes_R M(i_0)
+\]
+in degree $-q$. Use the alternating face maps, with the first and last deletions using the structure and representable maps. Evaluation at $x$ is contractible after augmentation by appending the terminal vertex $x$ in its lower ideal, using the usual sign and zero on chains already ending at $x$.
+
+On a product grid use instead the cubical resolution with terms $P_{i+\one_S}\otimes M(i)$ for each choice of $q$ different available forward unit steps $S$ at $i$. Indeed in coordinate $j$ take the sums of $M(x_{-j},a)$ for $a<x_j$ and $a\le x_j$ respectively, where only coordinate $j$ is replaced by $a$. Map each summand of the former to its copy in the latter minus its image at the immediate successor. This gives an injection whose cokernel is $M(x)$ by telescoping. These two exact functors commute with the corresponding ones in other coordinates. Iterating and taking the signed total complex gives the asserted resolution by computing homology one direction at a time. The total number of vertex and step labels is $\prod_i(2n_i-1)$.
+
+Over $\Z/e$ each coefficient module of order at most $2^b$ is a direct sum of at most $b$ cyclic groups of orders $a\mid e$, resolved by alternating $a$ and $e/a$ on free rank-one modules. To replace the terms of the resolution by their projective complexes, successively reconstruct the whole from the term filtration, taking cones of the connecting maps lifted to bounded-above projective resolutions. Each label contributes at most $b$ copies in a given degree. Reconstructing an object from its $w$ successive cohomology objects by the same cone procedure gives width $wb c_I$. Over a field the coefficients are already free, so at a given total degree each label receives copies from only one cohomological degree. This gives $b c_I$. Brutally truncating the projective resolution below $l-1$ now gives Lemma~\ref{lem:approx} with $B_*$.
+
+For the finite ring use $Q=Q_X$. As in the proof of \cite[Corollary 52.16]{SAC}, it suffices to count elements of $h_Y(Q)$ inducing injections on $H^j(Q(i))$ for $l\le j\le u$. A nonzero vector there gives a map $P_i[-j]\to Q$, and the count excludes by inclusion-exclusion the kernels of precomposition with those maps. At each vertex and degree any selected set of vectors generates a group generated by at most $b$ of them, since each strict enlargement at least doubles its order. Thus a simultaneous kernel always uses a map into $Q$ from a test of width at most $nb$. Lemma~\ref{lem:rec} gives its size from the stated tests. The count equals that for $X$ and is positive by the approximation. The representable measurements give equal cohomology orders, so a successful map becomes an isomorphism on truncating to $[l,u]$.
+
+For arbitrary fields use a multiplicity argument. The bounded derived category with finite-dimensional cohomology is Krull--Schmidt. Indeed the finite projective resolutions above reduce the assertion to bounded finite projective complexes. Split off contractible pairs of invertible differential blocks to obtain minimal complexes with radical differentials. Null-homotopic endomorphisms are then componentwise radical and form a nilpotent ideal. Idempotents lift across such an ideal, for instance by iterating $x\mapsto3x^2-2x^3$ to square the error up to polynomial factors, and chain idempotents split termwise. Finite-dimensional endomorphism algebras now give Krull--Schmidt.
+
+Choose representatives $Z_i$ of the indecomposable types in $X\oplus Y$. For each such $Z$ take a basis of the radical maps $Z\to Z_i$ for every $i$. These are all maps when $Z_i\not\simeq Z$, and the radical of the local endomorphism ring otherwise. Assemble them as a single morphism $v:Z\to D=\bigoplus_i Z_i^{d_i}$, with $d_i$ the respective basis counts. For $L=X,Y$ the image of $\Hom(D,L)\to\Hom(Z,L)$ is exactly the radical, by expanding each component. Its codimension is the multiplicity of $Z$ in $L$ times $\dim_k(\End(Z)/\operatorname{rad})$. Lift $v$ to a map $Q_Z\to Q_D$ of approximations by Lemma~\ref{lem:approx}, using the corresponding direct sum for $Q_D$. Its precomposition rank computes the desired rank. The dimension form of \eqref{eq:rec} applies, and
+\[
+         \sum_i d_i\le \dim\Hom(Z,X\oplus Y)
+                      =\dim h_{X\oplus Y}(Q_Z)\le2wbB_*.
+\]
+This proves the asserted width bound. Equality of the scalar data forces equality of all multiplicities.
+\end{proof}
+
+\section{Sharpness on a fixed bipersistence grid}
+We give a separate algebraic lower bound which also preserves every transported test rank. Put $I=\{0,1,2,3,4,5\}^2$. On the plane extend a diagram along
+\[
+                  q(p)_i=\min(5,\max(0,\lfloor p_i\rfloor)).
+\]
+\begin{theorem}\label{thm:six-square}
+For each $w\ge1$ over every field $k$ there exist bounded diagrams of complexes $M,N$ on $I$ with cohomology in $[1-w,0]$, every vertex cohomology dimension at most two, and $d_I(q^*M,q^*N)=1$ in the derived category. For any finite poset $J$, monotone maps $a\le b:J\to\R^2$ and test $P$ on $J$ supported in any $w$ consecutive degrees, the ranks of
+\[
+           \Hom(P,(qa)^*M)\longrightarrow \Hom(P,(qb)^*M)
+\]
+and the corresponding map for $N$ agree. A test of length $w+1$ distinguishes the objects. Over $\Z/e$ the same statement holds using image orders, with vertex cohomology groups of order at most $p^{2}$ for a chosen prime divisor $p$ of $e$.
+\end{theorem}
+
+\begin{proof}
+Assume $w\ge2$ and work over a field. Label six vertices
+\[
+ u=(2,1),\quad x=(3,1),\quad r=(1,3),\quad
+ y=(4,2),\quad s=(2,4),\quad f=(4,3).
+\]
+Start with the direct sum of the three indicators
+\[
+                [u,x]\cup[u,s],\quad [r,s]\cup[r,f],\quad [y,f]
+\]
+on closed coordinate rectangles. At $s$ identify the first and second generators, and at $f$ the second and third. This is a quotient by differences supported at the two terminal vertices of these regions. Call the resulting module $A$. It has total dimension $11$. The values at $u,r,y$ are one-dimensional and generate the diagram. Their scalars in any endomorphism agree by the identifications, so $\End A=k$.
+
+Let $L$ be its cubical projective resolution in degrees $-2,-1,0$ and let $z=s+(1,1)$. The square based at $x$ has both intermediate values zero in $A$ and in $P_y$. Its term with label $y$ therefore supplies nonzero classes
+\[
+           \xi\in\operatorname{Ext}^2(A,A),\qquad
+           \zeta\in\operatorname{Ext}^2(A,P_y).
+\]
+Indeed in the ordinary Hom complex the coefficient at this square is unhit by the previous differential. Represent $\xi$ by mapping this summand $P_y$ of $L^{-2}$ identically to the $P_y$ summand of $L^0$ born at $y$, and represent $\zeta$ by mapping it identically to $P_y$, with all other entries zero.
+
+Build $Z$ on the graded sum
+\[
+                   \bigoplus_{j=0}^{w-2} L[j]\ \oplus\ P_y[w-1].
+\]
+Add to the diagonal shifted differentials an off-diagonal map from the degree $-2$ term of each copy to the degree zero term of the next copy, using $\xi$, and at the last step $\zeta$. This has degree one and square zero since it leaves the first term and enters the last. The tails of the displayed sum are subcomplexes representing successive lower truncations. Indeed each quotient has cohomology in the one degree immediately above the cohomology of the remaining tail. Thus $H^{-j}Z=A$ for $0\le j\le w-2$ and $H^{1-w}Z=P_y$, with adjacent connecting classes $\xi,\zeta$ up to sign. Every endomorphism acts by scalars on these objects. Naturality of the nonzero connecting classes equates all the scalars. Their common value defines a linear functional $\lambda:\End Z\to k$ taking $1$ to $1$ and vanishing exactly on nonunits, since invertibility is detected by cohomology.
+
+A test on $w$ consecutive degrees cannot contain $Z$ as a retract. In fact $\Hom(Z,S_u)\ne0$ by projection onto the generating simple at $u$. Also $\Hom(Z,S_z[w])\ne0$. Use the square based at $s$ in the last copy of $L$. Its outgoing faces have zero intermediate values of $A$, so in the Hom complex into $S_z$ the coefficient is untouched. The added map only uses the distinct square at $x$. Thus both degrees $0,-w$ would be needed. This works with simultaneous shifts as well.
+
+Apply the Nakayama functor $\nu$ termwise, sending $P_i$ to the injective $I_i=k_{\downarrow i}$. Use the standard Serre pairing
+\[
+              \Hom(W,\nu Z)\simeq\Hom(Z,W)^* .
+\]
+It follows from $\Hom(W,I_i)=W(i)^*$ and $\Hom(P_i,W)=W(i)$ by the Hom complexes, with the signed sum of the evaluation pairings. See also \href{https://www.math.uni-bielefeld.de/~hkrause/HomTheRep.pdf\#page=227}{Krause, Lemma 6.4.5}. The map $\alpha:Z\to\nu Z$ corresponding to $\lambda$ has only one entry. In degree zero use $P_u\to I_u$ supported at $u$ with coefficient one. This is a chain map since $d_Z^{-1}$ vanishes at $u$. Its pairing with an endomorphism reads the coefficient at $H^0Z(u)$, as required.
+
+Put $A'=\nu Z[-1]$ and form the triangle
+\[
+           A'\longrightarrow E\xrightarrow{\pi}Z
+                         \xrightarrow{\alpha}A'[1].
+\]
+Take $M=A'\oplus Z$, $N=E$. For any $g:W\to Z$ with no right inverse, $\alpha g=0$ since every $gv$ for $v:Z\to W$ is a nonunit and the pairing reads $\lambda(gv)$. Thus whenever $Z$ is not a retract of any shift of $W$, both connecting maps for $\Hom(W,-)$ vanish. This gives $\dim\Hom(W,M)=\dim\Hom(W,N)$. For $W=Z$ the identity is sent to $\alpha\ne0$, so this test of length $w+1$ distinguishes.
+
+The only potentially excess cohomology of $A'$ is in degree one, with value $\Hom(Z,P_i)^*$ at vertex $i$. This vanishes by the truncations: $A$ has zero terminal value while $P_i$ is monic, and positive shifts of ordinary modules have no maps to $P_i$. Each degree of $Z$ has at most $4\cdot11+1=45$ summands, since in any degree at most one copy contributes each given resolution term. Thus there is already a uniform bound of $90$.
+A sharper bound is two. To see this, put $a(v)=\dim A(v)$ and $b(v)=a(v-(1,1))$, setting $a$ to zero outside the grid. At $v$, the complex $\nu L$ has cohomology only in degree $-2$, of dimension $b(v)$. Indeed at fixed second label the horizontal differential goes from the sum of the spaces with first label $i\ge v_1-1$ to those with $i\ge v_1$, and is the identity minus the forward arrow, dropping terms below the target threshold. The absent last edge causes no loss because $A$ vanishes on the last row and column. On labels $i\ge v_1$ this differential is triangular invertible. Its kernel identifies by projection with the space at $v_1-1$, compatibly with vertical maps. The same argument vertically proves the assertion.
+
+Consequently each $L[j]$ contributes at most $b(v)$ to $A'$ in degree $-j-1$, and the final $P_y[w-1]$ contributes at most $\mathbf1_{v\le y}$ in degree $2-w$. In that last contribution one may subtract one at $v=y$. Indeed the adjacent connecting map induced by $\zeta$ there is onto. The component at the square based at $x$ represents its generator since both intermediate $A$ values vanish and the lower-corner projection in the kernel calculation is the identity on it. The displayed map defining $\zeta$ carries that component identically to the corresponding $I_y$ fibre. This loss persists in the term-filtration bound when the remaining layers are attached. For each of $M,N$ the resulting upper bound in degree $1-w$ is $b(v)+\mathbf1_{y\le v}$ and in other degrees it is
+\[
+             a(v)+b(v)+\mathbf1_{v\le y}-\mathbf1_{v=y}.
+\]
+Both are at most two by inspection of the three supports. Indeed $a=2$ only at $(2,3)$ and $b=2$ only at $(3,4)$, with the other value zero there. On the region $v\le y$ the only simultaneous nonzero values of $a,b$ occur at $y$.
+
+
+The test arrow is precomposition with $\mathbf L(qb)_!P\to\mathbf L(qa)_!P$. Its two ends have length at most $w$. At the terminal vertex this map is an isomorphism of complexes since each formal summand acts by the identity there. Its cone is acyclic at that vertex, whereas $H^{1-w} Z$ is nonzero there. Thus neither the cone nor any of its shifts has $Z$ as a retract. Applying the preceding scalar equality also to those cones and shifts proves the transported-rank assertion by \eqref{eq:rec} in dimension form.
+
+For any delay below one restriction at the grid vertices gives a morphism $M\to E$ which must be an isomorphism at the top by the return condition. The top value of $\nu Z$ vanishes, since no representable in $Z$ is labelled at the top. Hence $\pi$ is also an isomorphism there. The composite $Z\to M\to E\to Z$ must act by a nonzero scalar on terminal cohomology, making it a unit. This contradicts $\alpha\pi=0$. Conversely the cone differential on $E$ differs from the split differential only by the entry supported at $u$ and landing in $I_u$. A shift by one kills this entry on either side by naturality, since every point of the cell at $u$ moves strictly above $u$. The diagonal structure maps between the graded sums are therefore chain maps in both directions at delay one, whose returns are precisely the structure maps.
+
+For $R=\Z/e$, restrict the diagrams from $k=\F_p$. A projective $R$-test reduces to a field test of the same length, and bounded projective tensor--Hom adjunction gives all the stated image orders. Moreover $Z$ itself lifts to an $R$-test $\widetilde Z$ by the integer construction above. At the top the lift has one free copy of $R$ in degree $1-w$ in cohomology. A smaller interleaving over $R$ would therefore give a map $\widetilde Z\to Z\to M\to E$ nonzero on terminal cohomology. By the same adjunction this gives a field map $Z\to E$ nonzero there, again impossible. The upper interleaving restricts directly.
+
+For $w=1$ use the incomparable anchors $(1,2),(2,1)$ in a common two-dimensional space. In the first diagram put the same line $ke_1$ at both anchors. In the second use $ke_1,ke_2$. Use zero before the anchors, the indicated line at a single active anchor, and the full space from two active anchors onwards. A one-term test reads sums of single-arrow ranks which agree. A shift below one would match the two pairs of lines by a common isomorphism, contradicting their different span dimensions. A shift of one suffices by the ambient identity. The test with source generators at both anchors and one difference relation at their join has a one-dimensional Hom group into the first diagram and zero into the second. Over the finite coefficient ring restrict from the prime field as above.
+\end{proof}
+The fixed-grid construction is algebraic. The topological realization of Theorem~\ref{thm:lower} concerns the Boolean cube.
+
+\section{What the bound does and does not measure}
+The degree threshold is uniform over finite indexing posets. The fixed-grid obstruction is algebraic. The Boolean realization allows the number of parameters to grow with $w$. Shorter tests may suffice on a fixed simpler poset. The result counts consecutive degrees, independently of the number of projective summands. The Boolean lower bound uses single Hom orders. The fixed-grid example also handles transported test ranks as stated. Recording actual precomposition maps is a richer observation model. The finite upper bound uses the finiteness of $\Z/e$ at the Boolean-pattern step. For $p$-adic coefficients one can instead use compatible finite truncations with a separate inverse-limit argument, as in the source. The present width estimate does not assert its own extension to that setting.
+
+\begin{thebibliography}{9}\small
+\bibitem{SAC} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-II-Comparison-to-Galois-cohomology-December-25-2026/paper.pdf}{Synthetic arithmetic cohomology II. Comparison to Galois cohomology}, 25 December 2026, Section 52.6 and Definition 52.14, Lemma 52.15 and Corollary 52.16, pp.~349--350 and 355--358.
+\bibitem{Stacks} The Stacks Project, \href{https://stacks.math.columbia.edu/tag/0643}{projective resolutions}, for computation of derived Hom using bounded projective complexes.
+\end{thebibliography}
+\end{document}

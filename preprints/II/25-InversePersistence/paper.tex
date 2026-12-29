@@ -1,0 +1,505 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.02in,bottom=1in,left=1.02in,right=1.02in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Rigidity and reconstruction from persistence and circumradii}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Inverse problems \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{3.5em}
+\setcounter{MaxMatrixCols}{14}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Rigidity and reconstruction from\\[3pt] persistence and circumradii\par}
+\smallskip
+{\large Euclidean recovery, sparse attachments and a polyhedral obstruction\par}
+\end{center}
+
+
+\textbf{R2 research draft for independent review, 29 December 2026.} We give a sufficient global identifiability criterion for Euclidean \v{C}ech persistence with a reconstruction algorithm and inverse stability. Higher simplices resolve ambiguities left by the entire graph of critical pairs. Sections 8 and 9 give Rips grid families and local attachment tests. Section 10 shows that in the maximum-norm plane $10m+2$ points can admit $2^m$ different configurations sharing all barcodes despite global rigidity on labelled critical edges. Sections 11 and 12 treat unlabelled uniform circumradii under adversarial erasures, a richer input than ordinary persistent homology. Section 13 lists the proof dependencies and finite certificates. These arguments use rigidity and algebraic geometry. They require no conjecture in arithmetic geometry.
+
+\section{The question and the claimed scope}
+
+\href{https://arxiv.org/pdf/2411.08201v1\#page=28}{Beers et al., \emph{Fibers of point cloud persistence}, §9, Question 5} ask, in the first sentence,
+
+\begin{quote}\itshape Is there a global identifiability criterion for \v{C}ech persistence analogous to Theorem 3?\end{quote}
+
+The formulation of their \href{https://arxiv.org/pdf/2411.08201v1\#page=22}{Theorem 3} is a sufficient condition in terms of a graph attached to the input cloud. Their \href{https://arxiv.org/pdf/2411.08201v1\#page=25}{Definition 68 and Theorem 4} concern a hypergraph and \emph{local} identifiability for \v{C}ech. We give a global sufficient condition on this hypergraph. This does not assert that arbitrary global circumsphere rigidity of the labelled critical hypergraph alone is sufficient. A separate result below gives an exact criterion on fixed open semialgebraic chambers by testing equality of measurement varieties and admissibility. We distinguish these conclusions from a classification by a purely graph-theoretic condition.
+
+Use closed balls of radius $r$, not diameter $r$, and positive finite endpoints. A cloud has $n$ distinct points in $\mathbb{R}^d$, $d\ge2$. Two clouds are identified up to isometry and relabelling. A competitor has the same cardinality in the same ambient dimension; it need not be in general position. Use the following unlabelled sets, with no pairings or multiplicities required.
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}$B(P)$ consists of twice every positive finite death in degree zero and twice every positive birth in degree one.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}$E(P)$ consists of all positive finite endpoints, in radius units.
+
+Here and below $R_S(P)$ is the radius of the sphere through the affinely independent vertices of $S$ with centre in their affine span. A simplex with at least two vertices is called \emph{visible} if its circumcentre belongs to its relative interior and the closed circumball contains no additional point of $P$. In particular a visible pair has empty closed diametral ball apart from its endpoints. For a generic cloud these are exactly the non-singletons of Definition 68. Their pair graph is the strict Gabriel graph.
+
+A seed is either
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 1.}a set $K$ of at least $d+2$ labels supporting a generically globally rigid Euclidean graph $G$ of visible pairs, or
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 2.}a set of $d+1$ labels supporting every pair and every triple as visible simplices.
+
+Starting with the seed, allow a new point $x$ if there are $d$ distinct earlier anchors $a_1,\ldots,a_d$ with visible pairs $xa_i$ and a visible simplex $\{x\}\cup S$ with $S$ a set of earlier labels, $1\le |S|\le d$, such that $S\not\subseteq\{a_1,\ldots,a_d\}$. The extra simplex may be a further pair, but can instead be a triangle or larger simplex. Call the resulting condition \textbf{mixed lateration}. The ordinary term lateration refers to recovery by distances to known anchors. The extra measurement here is allowed to be a circumradius.
+
+\textbf{Theorem 1 (global \v{C}ech criterion).} Suppose the critical hypergraph of a generic cloud $P$ admits such a seed and ordering of all vertices. Then $P$ is globally identifiable from $B(P),E(P)$, hence also from its full \v{C}ech barcode. In fact, only the following one-way data are required of the competitor $Q$.
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}The visible pair lengths used for the seed and the $d$ pairs in each extension step occur among arbitrary pair distances of $Q$.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}The radii used as extra tests in the second seed type and at each extension step occur among arbitrary minimum enclosing radii of subsets of $Q$.
+
+The labels of the subsets in these two tests are \emph{not} supplied, and different sizes are allowed at the second test. The conclusion holds for generic $P$ in the sense of \href{https://arxiv.org/pdf/2411.08201v1\#page=9}{Definition 25}, outside a proper real algebraic set depending only on $n,d$. It holds for every coefficient field.
+
+The assertion with a seed of the first type and no additional vertices follows immediately from the existing unlabelled global rigidity theorem \href{https://arxiv.org/pdf/1806.08688\#page=3}{Gortler, Theran and Thurston, Theorem 1.5} once the pair events have been located. The substantive extra assertion concerns assignment of mixed measurements to \emph{unknown} vertices, even if the new point has only $d$ visible pair edges. Section 6 gives explicit examples in every dimension where the pair graph fails global rigidity, and the set of pair birth and death data alone is inadequate for \textbf{global} identification. We do not count the seed-only implication as a new rigidity theorem.
+
+\section{Endpoint type and genericity of a competitor}
+
+A death in degree zero requires a new edge. A birth in degree one also requires a new edge, since in the absence of a new edge the inclusion on one-cycles is onto and hence so is the induced map on first homology. This holds even with simultaneous simplex events. Therefore $B(Q)$ consists of genuine pair distances. Every positive endpoint of a finite simplicial filtration is the entry time of at least one simplex. A minimum enclosing ball has its centre in the convex hull of its active boundary points, by the closest-point separating argument. Extract a minimal positive convex combination for the centre. The selected set has affinely independent vertices, at least two at a positive radius, and gives its circumradius. This proves the required containment for $E(Q)$, including at nongeneric clouds.
+
+For a generic configuration every subset of at most $d+1$ points is affinely independent. Distinct subsets of sizes $2,\ldots,d+1$ have distinct circumradii. Indeed, the squared radii are rational functions and a point in the symmetric difference can move arbitrarily far from a fixed other member of its subset. This gives a nonidentity. For the same reason we may exclude another point on any of these circumspheres, and exclude a circumcentre lying on the relative boundary of its simplex. The latter would give equal radii for nested subsets.
+
+At any given positive entry time all the entering simplices are exactly $S\cup T$ for a unique minimal support $S$ of its enclosing ball and all subsets $T$ of the remaining points inside that ball. The enclosing ball of $S$ is unique, as follows by comparing squared distances to the midpoint of two candidate centres. The relative chain complex of that step is the augmented simplex on the remaining inside points, shifted by $|S|$. It is acyclic if there is an inside point. Otherwise it is one-dimensional in degree $|S|-1$, creating a class in that degree or killing one in the previous degree. This proves the assertions on visibility and pair events. It is the elementary empty-sphere case of \href{https://pub.ista.ac.at/~edels/Papers/2017-03-DCech.pdf}{Bauer and Edelsbrunner, \emph{The Morse theory of \v{C}ech and Delaunay complexes}}. The argument uses neither a persistence-pairing rule nor a constraint on the coefficient characteristic.
+
+\textbf{Generic-rank reduction.} First assume the coordinates of $P$ are algebraically independent over $\mathbb{Q}$. Write $h(d,N)=dN-\binom{d+1}{2}$ for $N\ge d+1$. The squared lengths of the specified seed pairs have transcendence degree $h(d,|K|)$. This is standard generic rigidity for the first seed and the free Gram matrix for the second. Equivalently, full rank of the differential on shapes follows from local rigidity and the constant rank theorem at maximal rank. In characteristic zero the differential rank over the rational function field equals the transcendence degree by differentiating the algebraic relations and a transcendence basis. Adding the $d$ squared spoke lengths at each successive point increases rank by exactly $d$. Their gradients in that point are independent and the earlier rows have zero new columns. Thus the specified pair list already has transcendence degree $h(d,n)$.
+
+Every $Q$ realizing the list has a generic representative up to isometry. To see this, first fix a base vertex and take the Gram matrix of differences from that vertex. Configurations of affine dimension $e$ have shape dimension at most $en-\binom{e+1}2$ by selecting a basis and scalar products with it. This is strictly smaller than $h(d,n)$ for $e<d$. Thus $Q$ has full affine dimension. Use $d+1$ independent points to put $Q$ into triangular coordinates by a Euclidean motion. Exactly $h(d,n)$ coordinates remain, and all specified squared distances are polynomial in them. They must be algebraically independent. For the usual full-coordinate convention one may apply a generic translation and a Cayley rotation with $d(d-1)/2$ free skew-matrix parameters, independently of these coordinates. The parameters and the triangular slice are recovered algebraically by reversing orthogonalization and the Cayley transform. Thus the resulting representative has $nd$ algebraically independent entries. Statements about distances and radii are unchanged.
+
+After identifying any initial segment $K'$ including the seed, align it with its congruent copy in $Q$. The remaining vertices of $Q$ are algebraically independent over the field $F$ generated by the actual coordinates of $K'$ in $P$, or over its real algebraic closure. Indeed the remaining specified spoke lengths on the $P$ side have squared values of transcendence degree $d(n-|K'|)$ over this field by the same triangular argument. These numbers are obtained from the coordinates still to be recovered in $Q$ over that field. This proves the independence even though a chosen aligning isometry need not be defined over $\mathbb{Q}$.
+
+\section{Recovering the seed and recognizing an unlabelled star}
+
+For a globally rigid seed use \href{https://arxiv.org/pdf/2105.04363\#page=17}{Garamvölgyi, Gortler and Jordán, \emph{Globally rigid graphs are fully reconstructible}, Theorem 3.6}. The genericity reduction in §2 is important. The theorem there applies to \emph{generic} frameworks and allows an unknown number of vertices in the graph matching the selected lengths. The graph on the $Q$ side consists of the chosen pair edges and their endpoints only, with isolated vertices discarded. Real genericity of coordinates is also genericity for the complex polynomial relations in the cited result. It identifies the seed graph and its edge association under a vertex bijection. Real global rigidity then identifies its placement.
+
+For the simplex seed, we need the following elementary identity recognition.
+
+\textbf{Lemma 2.} On an algebraically generic configuration, a circumradius of a subset $U$ of size between two and $d+1$ can satisfy the triangle circumradius identity with three distinct squared pair distances $a,b,c$ only if $U$ is the corresponding triangle and the three selected edges are its sides.
+
+\textbf{Proof.} The identity reads
+\[
+        R_U^2\big(4ab-(a+b-c)^2\big)=abc.
+\]
+It is a rational identity on generic coordinates. The three-edge graph is either a triangle or a forest. The three lengths are algebraically independent in both cases for $d\ge2$. The right hand quotient $abc/(4ab-(a+b-c)^2)$ depends nontrivially on each vertex of the edge support. For the triangle this follows by moving a vertex far away. For a forest, fix all other vertices and vary a selected vertex $v$. To see the dependence rigorously, collapse it onto the other endpoint of an incident edge. At the collision, the other two lengths are generically nonzero and different, since the three edges do not form a triangle. The quotient extends with value zero, while at a generic position it is nonzero. Conversely $R_U^2$ depends nontrivially on every vertex of $U$. Thus $U$ consists exactly of the edge support. For a forest let the four or more points of this support tend to a collinear configuration in which the denominator of the quotient is nonzero. Such positions exist by freely assigning the three edge lengths along a forest on a line, avoiding collisions and signed triangle equalities. The sphere radius must tend to infinity, since a bounded sequence of centres would limit to a sphere through three or more distinct collinear points. The quotient remains bounded. This contradiction excludes the forest. \hfill$\square$
+
+Hence every triangle of the simplex seed has its three edge images incident on a true triangle in $Q$. An injective edge map from a complete graph with at least three vertices that takes every triangle to a triangle comes from an injection of vertices. First align a triangle. The three new edges to any additional vertex together with the three old edges form the specified triangles, forcing them to be spokes to one new vertex. Namely the two new edges meeting one old edge have a common external endpoint, and each successive triangle must use that same endpoint because one spoke is shared. Distinct new vertices use distinct endpoints by edge injectivity. The remaining edges are forced by triangles through an original vertex. This proves identification of the second seed.
+
+We now fix the already identified anchors $K'$ and use squared distances and squared radii. All field arguments below are over $F$, the field of the anchors enlarged by real algebraic elements as needed. Let $x$ be the next point of $P$. Put $A=(a_1,\ldots,a_d)$, $t_i=\|x-a_i\|^2$, $\eta=R_{\{x\}\cup S}^2$. Suppose the $d$ values $t_i$ are assigned to pair distances in $Q$ and $\eta$ to a squared radius of an unknown simplex $U$ in $Q$.
+
+\textbf{Lemma 3.} The following are true for $P$.
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 1.}The $t_i$ are independent over $F$. The field $F(x)$ is a quadratic extension of $F(t_1,\ldots,t_d)$, with conjugation given by reflection across $\operatorname{aff} A$.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 2.}The extra value $\eta$ generates this extension. The $d+1$ measurements form a minimal algebraic dependence over $F$.
+
+\textbf{Proof.} Subtracting the first squared distance from the others determines the projection of $x$ to $\operatorname{aff} A$. If $G$ is the Gram matrix of $a_i-a_1$ for $2\le i\le d$, put $z_i=t_1-t_i+\|a_i-a_1\|^2$. The signed normal coordinate has square
+\[
+                 D_A(t)=t_1-\tfrac14 z^{\mathsf{T}}G^{-1}z.
+\]
+The variables $t_1,t_1-t_i$ are independent by the spoke gradients. In them $D_A$ is monic linear in $t_1$ and its remaining part does not depend on $t_1$. Hence it is irreducible and not a square in their rational function field. The normal sign is the only conjugation.
+
+For an affinely independent nonempty set $S$ with $|S|\le d$, centre $c_S$, squared radius $\rho_S$ and affine hull $L_S$, elementary orthogonal projection gives
+\[
+ f_S(x):=R_{\{x\}\cup S}^2=
+ \rho_S+\frac{(\|x-c_S\|^2-\rho_S)^2}{4\,\operatorname{dist}(x,L_S)^2}.       \tag{1}
+\]
+Indeed the new centre lies on the line from $c_S$ in the direction $x-\operatorname{proj}_{L_S}x$. Equating squared distances gives the displayed expression. For a singleton the expression simplifies to $\|x-c_S\|^2/4$. For $|S|\ge2$ the indicated denominator is reduced up to a scalar. In normal coordinates its quadratic factor is a square of a linear form in codimension one and an irreducible sum of at least two squares in higher codimension over a real field. The numerator does not vanish identically on $L_S$. Thus the denominator detects $L_S$. Reflection across $\operatorname{aff} A$ does not preserve $L_S$ for a generic set of anchors if $S\not\subseteq A$. In fact a point $c\in S\setminus A$ would then have its nonzero normal displacement in the direction space of $L_S$. A generic span of at most $d-1$ differences of points of $S$ does not contain that fixed normal. For fixed $A$ this follows, for instance, by specializing all points of $S$ into $\operatorname{aff} A$ in relative general position, showing that the determinant for dependence with the normal is not identically zero. For a singleton the reflected point changes. This proves non-invariance and the quadratic assertion.
+
+For minimality remove one spoke. The remaining $d-1$ spoke gradients are independent. The derivative of $\eta$ in the variable $x$ is $2\lambda_x(x-c)$, where $c$ is the sphere centre of $\{x\}\cup S$ and $\lambda_x$ its barycentric coefficient at $x$. This follows by differentiating the equal-distance equations and taking their barycentric average to cancel the centre velocity. The coefficient is nonzero generically. Vary the position of a point of $S\setminus A$ while keeping $x$ and the other points fixed. Equivalently specialize the remaining anchors and $x$ into a common hyperplane that also contains the other $S$ points, in general position there, and move that extra point far in the normal direction. The new centre has a nonzero normal component, and $\lambda_x\ne0$ can be arranged by avoiding right-face conditions in the initial support. Here it suffices that $x$ and $S$ minus the extra point form an affinely independent set of at most $d$ points. Taking the extra point along the normal through $x$ gives the same tangential centre and nonzero normal displacement. Moving slightly if necessary avoids a zero barycentric coefficient. The resulting determinant is not identically zero, so $\eta$ together with any $d-1$ spokes has full differential rank at a generic configuration. This proves minimality. \hfill$\square$
+
+\textbf{Lemma 4 (recognition among unlabelled candidates).} In $Q$ the $d$ assigned pair edges are incident to the same point $y$ outside $K'$. Their other endpoints are $d$ distinct members of $K'$. The assigned extra simplex is $\{y\}\cup S'$ for some $\varnothing\ne S'\subseteq K'$ with $|S'|\le d$.
+
+\textbf{Proof.} The pair edges are distinct, and each involves an outside point, since $t_i$ is transcendental over $F$. All assigned quantities have the same minimal dependence as in Lemma 3. Compute gradients now only in the outside coordinates of $Q$. They are algebraically independent over $F$ as established above. In characteristic zero the Jacobian criterion for algebraic independence applies. There is a dependence among these $d+1$ gradient rows with all coefficients nonzero. Any outside endpoint $v$ of an assigned edge lies in $U$. Otherwise at $v$ we get a dependence of at most $d$ independent edge directions. Conversely every outside point of $U$ is incident to an assigned edge, since its radius gradient is nonzero.
+
+At an outside vertex $v$ whose assigned degree $k$ is less than $d$, every other vertex of $U$ must be among its $k$ neighbours. Otherwise $v-c_U$ is generically outside the span of those $k$ incident directions. This is the same determinant argument as in Lemma 3, taking a hyperplane through $v$, all neighbours and all other points of $U$ except the missing one. Both the $k$ incident directions and the $|U|-2$ other required directions can separately be independent in that hyperplane. The missing point is specialized along the normal. This argument concerns a polynomial nonidentity in the full configuration, valid since the complete aligned $Q$ is algebraically generic, including $K'$. With all vertices of $U$ now present among the neighbours, $v-c_U$ is already in the span of those directions. Independence of the incident vectors and the nonzero dependence coefficients exclude any further neighbour at $v$.
+
+If every outside degree is less than $d$, all internal distances of $U$ are either anchor distances or among the assigned edges. Its squared radius is rational in them by the Cayley–Menger formula, contradicting Lemma 3. Some outside vertex $y$ must therefore have degree $d$. Every assigned edge contains it. If there were a second outside vertex, it would have degree one, forcing $U$ to be that pair. Its radius would again be rational in an assigned edge. Thus $y$ is the only outside vertex, proving the lemma. \hfill$\square$
+
+\section{Which anchors and which side?}
+
+\textbf{Lemma 5 (recovering the ordered anchors).} The ordered anchors $A'=(a'_1,\ldots,a'_d)$ obtained in Lemma 4 have the same labelled distance table as $A$.
+
+\textbf{Proof.} Both $F(x)$ and $F(y)$ have degree two over $F(t)$ by the spoke construction. Both contain $\eta$, of degree two over $F(t)$, so coincide. Hence the quotient $D_A/D_{A'}$ is a rational square. Indeed if $\sqrt{D_{A'}}=a+b\sqrt{D_A}$ then squaring gives $2ab=0$ and $b\ne0$. Both polynomials are irreducible and have coefficient one on $t_1$ in the common coordinates $t_1,t_1-t_i$. Unique factorization gives $D_A=D_{A'}$. The homogeneous quadratic part in the differences recovers $G^{-1}$ and therefore the Gram matrix and labelled table. \hfill$\square$
+
+\textbf{Lemma 6 (recovering the point).} With the true seed alignment, $y=x$.
+
+\textbf{Proof.} For $d\ge3$ there are at least three anchors. Distinct pair lengths in $K'$ force $a'_i=a_i$ for every $i$. For $d=2$ the two anchors may also be swapped. It follows that $y=T x$ with $T$ one of the identity, reflection in the anchor hyperplane, or in the planar case also reflection in the perpendicular bisector of the anchors or the half-turn around their midpoint. Each $T$ is defined over the anchor field. Equality of radii and algebraic independence of $x$ imply the rational identity
+\[
+                           f_S(X)=f_{S'}(T X).
+\]
+If $|S|=1$ the other side must also have a singleton support by the denominator test, and $TS=S'$. Otherwise (1) and its reduced denominator force $T L_S=L_{S'}$.
+
+For reflection in the anchor hyperplane take $c\in S\setminus A$. If $c\notin S'$, the reflected $c$ cannot lie in $L_{S'}$ by independence of $c$ over all the other anchors. If $c\in S'$, the normal direction would belong to the direction space of $L_{S'}$, excluded in Lemma 3. The same argument holds in the plane for perpendicular-bisector reflection, since the fixed nonzero displacement direction cannot be spanned by the difference of $c$ and another anchor. For a half-turn in the plane, membership of the image of $c$ in a line through $c$ and any other anchor would put the anchor midpoint on that line, again a proper algebraic exception. No other anchor is generically the midpoint. For singleton support, a nontrivial listed motion cannot take $c$ to itself or to a different anchor. Therefore $T$ is the identity. In fact $S=S'$ as well, since an affine span of at most $d$ generic points contains no additional anchor. \hfill$\square$
+
+Apply these lemmas successively to prove Theorem 1 for algebraically generic inputs. To pass to the generic convention in the question, note that for fixed $n,d$ and a specified witnessing seed and ordering, the failure set for the one-way measurement conditions of Theorem 1 is semialgebraic over $\mathbb{Q}$. This follows by enumerating the finitely many assignments of supports and writing the affine-face distances and ball conditions algebraically. Non-isometry is tested on all finitely many permutations. Quantifier elimination removes the competitor coordinates. The failure set has no interior since points with algebraically independent coordinates are dense. Its Zariski closure has smaller dimension, and a finite union over all choices still has smaller dimension. This is exactly the principle of \href{https://arxiv.org/pdf/2411.08201v1\#page=9}{Beers et al., §2.4}. The proof did not require the competitor to be generic in the statement.
+
+\textbf{Consequence.} The same theorem applies to another finite filtration in $\mathbb{R}^d$ if one can extract a set of true pair distances and a set of true face circumradii from its data and those sets contain the indicated certificates. The proof uses only these one-way extraction conditions. This is a transfer criterion, not an assertion that every filtration exposes the needed events.
+
+\section{A reconstruction procedure and a quantitative inverse}
+
+\textbf{Theorem 7 (recognition from two lists).} For fixed $d$ and fixed upper bound $b$ on the size of the seed, an algebraically generic cloud as in Theorem 1 can be recovered using a polynomial number of exact real operations and bounded-size real algebraic solves. The two input sets may also contain arbitrary further true pair lengths and true face circumradii of that cloud, respectively. Below we assume each selected radius for a singleton extension is in the second list, adding one half of each available pair length if needed. No correspondence between any two input numbers is given.
+
+\textbf{Proof.} For a seed of the second type, enumerate its ordered pair assignments, check the triangle equations against the second list, and require a full-dimensional Euclidean simplex. Lemma 2 and edge incidence recognition show that every accepted assignment gives actual points of the cloud up to an isometry. For a seed of the first type, the tested graphs have bounded size and can be fixed in advance. Among all graphs without isolated vertices with exactly the given number of ordered edges, precompute the varieties of edge measurements over $\mathbb{C}$. This is a finite list, since such a graph has at most twice the number of edges in vertices. A measurement variety here is the Zariski closure of squared edge lists on configurations in dimension $d$. A finite defining list can be obtained by eliminating coordinates from the polynomial equations for squared edge lengths. Use the same ambient order for the measurement coordinates of every graph.
+
+At a generic input every proposed list of distinct pair measurements lies on precisely the measurement varieties which contain the measurement variety of its actual labelled edge support. Indeed all coefficients can be taken rational. Select assignments lying on the proposed seed graph's variety but on none of its proper subvarieties from this finite list. Then the actual supporting variety is exactly that of the seed graph. The characterization in \href{https://arxiv.org/pdf/2105.04363\#page=12}{Garamvölgyi–Gortler–Jordán, Theorem 2.19 and Theorem 3.6} forces the edge assignment to be a relabelling of the requisite graph. Solve for its placement, unique up to Euclidean motion. These finite seed operations have cost depending only on $d,b$ apart from the number of measurement assignments.
+
+Now take any real seed obtained and keep it fixed. Attempt the following extensions in every possible order. Remove from the pair pool the lengths already realized inside the identified set $K'$. Propose $d$ distinct pair lengths from the remaining pool, assign them in order to $d$ anchors, and solve by subtraction for the two possible points. Require a match of a sphere radius from such a point to a nonempty subset $S$ of at most $d$ already known points, with $S$ not contained in the $d$ anchors. If found, add this point.
+
+No false extension is possible. Align $K'$ with an actual subset of the generic cloud. The $d$ selected pair lengths each involve at least one outside vertex. Their squares are independent over the anchor field: in a linear dependence of differential rows, each outside vertex separately sees at most $d$ independent vectors, so all coefficients vanish. The candidate point therefore has $d$ independent coordinates over the current anchor field. Apply Lemmas 3–6 from this candidate to the actual outside vertices, which are generic over the aligned anchors. The proofs do not use the candidate having any other neighbouring points. They show the candidate is an actual outside point. Since the aligning motion after a full-dimensional seed is fixed, every accepted addition is consistent. A seed whose closure stalls may be discarded. For a correct seed there is always a legal next point until the full cloud is recovered, by taking the earliest omitted label in a valid ordering. A previously unused pair length needed for that point cannot equal a known internal length. This procedure gives polynomially many operations for fixed $d,b$, since the input contains at most $\binom n2$ distinct pair lengths and $O_d(n^{d+1})$ distinct face radii, and one successful addition reduces the number of missing vertices by one. The claim is in an exact algebraic computation model. It is not a uniform bit bound for noisy inputs. \hfill$\square$
+
+\textbf{Theorem 8 (one-sided inverse stability).} Fix a generic $P$ and a certificate as in Theorem 1. If $Q$ is any $n$-point cloud in $\mathbb{R}^d$ and each selected pair length or radius of $P$ is within $\epsilon$ of \emph{some} value of the respective type in $Q$, then for some constants $\epsilon_P>0$ and $C_P<\infty$, for $\epsilon<\epsilon_P$,
+\[
+ \min_{\sigma,T}\max_i\|Tq_{\sigma(i)}-p_i\|\le C_P\epsilon ,
+\]
+where $T$ ranges over Euclidean isometries. This holds for the same type of pair and radius lists as in Theorem 1, without endpoint pairings in the input. As a consequence the maximum over degrees of the bottleneck distances of the \v{C}ech barcodes bounds this configuration distance from above, up to a factor depending on $P$, for \emph{all} $Q$.
+
+\textbf{Proof.} Suppose a sequence has errors tending to zero. Pass to fixed assignments for the selected pairs and higher supports by finiteness. The assigned pair graph on the $Q$ labels must have squared measurement rank $h(d,n)$, since every polynomial relation for it passes to the limit, and the target list has that rank. Equivalently, even without assuming all coordinates of $P$ independent, discard assignments whose varieties do not contain the target pair variety. There are finitely many such proper algebraic exceptions. A full rank graph is connected, since otherwise one component could translate infinitesimally relative to another, changing some cross distance. The points therefore remain bounded after fixing one vertex at the origin, by the triangle inequality along this fixed connected graph.
+
+After taking a subsequence the limit exists. The full pair rank excludes coincidences and lower affine dimension by the shape argument. The finitely many assigned minimum enclosing radii are continuous functions, so the limit is isometric to $P$ by Theorem 1. The same conclusion holds for assigned face circumradii since the limit has no affinely dependent supports of sizes at most $d+1$. These generic properties follow from the rank argument over algebraically independent inputs, followed by removal of finitely many lower-dimensional measurement varieties for the stated generic convention. The latter can also be seen from the fact that assignments with a coincidence or lower-dimensional support on a normalized shape slice have dimension less than $h(d,n)$.
+
+Near a fixed matching limit use a triangular shape slice. Select $h(d,n)$ independent rows in the pair measurement map of the assigned graph. The measurement differential has full rank at the limit for generic $P$. Its inverse on this choice of rows is locally Lipschitz by the inverse function theorem, giving the desired inequality. Formally, if the quotient of configuration distance by $\epsilon$ were unbounded, the preceding subsequence would converge to such a limit and violate this local bound. This argument permits extra candidate values and needs no selection that depends continuously on $Q$.
+
+For bottleneck errors below half the minimum lifetime among the finitely many selected finite bars, all their endpoints survive with their original types, and the displayed estimate applies with twice the error. The minimum may be taken over all finite bars of $P$. For larger errors $\delta$, every finite $H_0$ death of $Q$ is at most $\max\{2\delta,\delta+D_0(P)\}$, where $D_0(P)$ is the largest finite zero-dimensional death of $P$. All distances in $Q$ are then bounded by $2(n-1)$ times this maximum, by connectivity at the last zero-dimensional merge. Aligning one point gives the claimed global bound after enlarging $C_P$. \hfill$\square$
+
+\section{A genuinely mixed example in every Euclidean dimension}
+
+Start in the plane with the fourteen points in the following order, numbered from zero, and the additional point $x=(0,0)$:
+\[
+\begin{array}{rrrrrrr}
+(2,0)&(3,4)&(-3,4)&(-2,0)&(-3,-4)&(3,-4)&(7,0)\\
+(8,7)&(0,10)&(-8,7)&(-7,0)&(-8,-7)&(0,-10)&(8,-7).
+\end{array}
+\]
+All stated strict conditions persist in an open neighbourhood. We use a generic perturbation within it. The symmetric central configuration itself is only a witness for the inequalities.
+
+Of the 30 strict Gabriel pairs, exactly two touch $x$, namely $x0$ and $x3$. Discard these two and discard $12,16$ (here these mean the pairs $(1,2),(1,6)$). The resulting graph $G$ on fourteen vertices is three-connected with 26 edges forming a planar rigidity circuit. Indeed check the following three integer conditions.
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 1.}For every pair $i,j$ compute $m_{ij}=\min_{k\ne i,j}(\|p_i-p_k\|^2+\|p_k-p_j\|^2-\|p_i-p_j\|^2)$. The minimum absolute $|m_{ij}|$ equals four. Retain exactly the positive pairs.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 2.}After the stated deletions, for every pair of removed vertices the remaining graph is connected. There are 91 such tests.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 3.}Every proper subset of $s$ vertices with $s\ge2$ spans at most $2s-3$ edges. The 16,368 subset tests with the total count imply every single-edge deletion is a Laman graph.
+
+These are small finite parts of the proof. {The verification script} and {edge and minor certificate} implement them with exact arithmetic. The generic global rigidity of $G$ follows from \href{https://doi.org/10.1007/BF01534980}{Laman} and \href{https://doi.org/10.1016/j.jctb.2004.11.002}{Jackson–Jordán}.
+
+The triangle $(x,1,2)$ has centre $(0,25/8)$ with barycentric coefficients $(14/64,25/64,25/64)$. The squared radius is ${(25/8)}^2$. Every other point has squared distance exceeding this by at least four. This is a visible triangle. Thus Theorem 1 applies. The full Gabriel graph has a vertex of degree two, so it is generically not globally rigid. More concretely, reflecting just $x$ across the line through $0,3$ preserves all the specified pair distances. At the symmetric example $x$ lies on that line. Consequently for a sufficiently small perturbation both the original and reflected clouds preserve the strict Gabriel statuses, and their critical pair data remain identical. Generically the clouds are non-isometric, since at least one unmeasured pair changes and the remaining labelled core has no nontrivial symmetry. Equivalently exclude the finitely many equalities of a changed distance with any original distance. Thus the extra radius resolves an actual ambiguity even when the competitor must preserve the entire unlabelled $B(P)$.
+
+For dimension $d+1$ from dimension $d$, send every old point $p$ to $(p,\sqrt{R^2-\|p\|^2})$ for sufficiently large real $R$ and add the origin as an apex. After subtracting the common last-coordinate translation by $R$, the lifted points converge to the original configuration in a hyperplane. Every strict visibility or strict obstruction on the old pairs and on the specified triangle persists. The far apex lies outside those balls. All apex–old edges are strict Gabriel since the old points all have radius $R$ and are distinct. The cone of the seed is generically globally rigid in the next dimension by \href{https://doi.org/10.1007/s00454-009-9220-0}{Connelly–Whiteley, \emph{Global Rigidity: The Effect of Coning}}. Add the apex to the list of anchors of $x$. The same extra triangle still uses an anchor outside that list.
+
+The reflection argument persists as well. The hyperplane through the old anchors and the apex converges locally in the translated chart to the product of the earlier anchor hyperplane with the last coordinate axis. Hence at large $R$ the reflected cloud still has the same strict Gabriel statuses. Perturb generically after choosing $R$. This gives nonempty open families for $n=d+13$ in every dimension $d\ge2$. For the lower-dimensional seed coordinates the strict generic perturbation can be made before the next coning step. The proof does not presume the special spherical placement is algebraically generic.
+
+\section{A second global criterion through critical face varieties}
+
+Here is a more general, algebraic sufficient criterion for the first part of Question 5. It is useful when the graph test does not apply. For an ordered support list $H$ of distinct faces of sizes $2,\ldots,d+1$, let $V_H$ be the complex Zariski closure of the vector of rational squared circumradii. Use the domain of affine independence. Given a generic cloud, take $H$ to be all its positive visible faces, in increasing radius order. A candidate matching barcode at a generic cloud has these same ordered arities, since a birth in degree $j$ enters at arity $j+1$ and a death in degree $j$ enters at arity $j+2$.
+
+\textbf{Proposition 9.} Suppose $H$ at generic $P$ is globally rigid as a real labelled circumsphere framework on the independent-face domain. Suppose, among lists $H'$ of the same ordered arities on $n$ vertices, equality $V_H=V_{H'}$ forces the edge correspondence to be induced by a permutation of the labels. Then $P$ is globally identifiable from its typed critical endpoints.
+
+\textbf{Proof.} The first hypothesis implies generic full measurement rank, by the constant rank theorem at a generic input. Any competitor with the same endpoints realizes the ordered list by some minimal enclosing supports. These supports may initially have different arities. They still yield rational squared radii on independent faces, and the total numerical transcendence degree $h(d,n)$ forces a generic representative of this competitor by §2. If the data are the typed endpoints, the arities must now match, regardless of the first assignment. The common rank and generic associations show the two varieties are equal, since both are the locus of the same tuple over $\mathbb{Q}$ (equivalently, use the finitely many polynomial identities on generic inputs). This identifies the labels, and the first assumption finishes. The usual removal of lower-dimensional semialgebraic sets gives the claimed generic convention. \hfill$\square$
+
+In fact the second hypothesis can be weakened. Retain only those $H'$ whose ordered observations occur in a full-dimensional family of real placements, with the required visibility and critical barcode pairing, admitting the same target on some open family. This is a finite real quantifier elimination test, with dimension fixed by the question. If all those assignments come from vertex maps then the conclusion still holds. More precisely, one can subdivide each strict weak-order region by the semialgebraic existence conditions for all assignments and noncongruent competitors. This gives a finite cellwise decision of identifiability, but that decision by itself is an immediate semialgebraic consequence and is not our main criterion. \textbf{We leave open whether the labelled global hypothesis alone implies the conclusion.}
+
+\section{Rectangular grids whose Vietoris–Rips critical graph is globally rigid}
+
+The first question in the same \href{https://arxiv.org/pdf/2411.08201v1\#page=28}{§9} asks for sufficient conditions on the input cloud making its critical graph locally or globally rigid. We give explicit conditions in every dimension. Only distance order and short common-neighbour comparisons are used. No \v{C}ech mixed-support assumptions are needed in this part.
+
+Take an integer box
+\[
+                \mathcal{B}=\prod_{i=1}^d \{0,\ldots,n_i-1\},\qquad n_i\ge2.
+\]
+Let $\sigma_{ij}=\pm1$ for $i<j$. Include every unit axial step and, in each elementary $ij$ square, the diagonal whose two step signs multiply to $\sigma_{ij}$. Call this graph $G(\mathcal{B},\sigma)$. A point cloud indexed by $\mathcal{B}$ is admissible for the following test if it has distinct positive pair distances and satisfies:
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}The order of all pairs with lattice squared norm $1$, then $2$, then $\ge3$, is preserved between these three groups. No order is required within a group except as follows.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}In every $ij$ plane every selected diagonal is shorter than every unselected parallel-plane diagonal of the other sign type, across all translates of elementary $ij$ squares.
+
+Here a diagonal of the other sign type spans the opposite direction in the same coordinate plane. For each $\sigma$ the conditions describe a nonempty open set of Euclidean placements. Take a basis with Gram diagonal one and off-diagonal entries $-\epsilon\sigma_{ij}$, say $\epsilon=1/(64d)$. The Gram eigenvalues are between $1-1/64$ and $1+1/64$. Selected diagonal squares are $2-2\epsilon$, the others $2+2\epsilon$. A small generic perturbation breaks the remaining ties without changing these strict inequalities.
+
+\textbf{Theorem 10.} Every such cloud has all edges of $G(\mathcal{B},\sigma)$ in its Vietoris–Rips critical graph. They are also in the strict Gabriel graph on the indicated small neighbourhoods of the Gram placements, or under the additional explicit Gabriel inequalities below. Already the jumps of the Euler characteristic of the Vietoris–Rips complex contain those distances, in diameter units. For generic placements the graph is locally rigid in every dimension. It is globally rigid under any of the following choices.
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}$d=3$, at least one $n_i\ge3$, and every $\sigma_{ij}=1$.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}$d\ge4$, all $n_i\ge2$, and $\sigma_{12}=-1$ with all other $\sigma_{ij}=1$.
+
+For $d=2$ and both $n_i\ge3$, impose instead the first group-order condition and choose the shorter diagonal of each square, requiring all four corner squares to contain the corresponding rectangle corner on that shorter diagonal. The same global conclusion holds. This condition is realizable near the rectangular lattice by moving each outer corner a little inward along the diagonal and then perturbing generically. For simultaneous \v{C}ech visibility in this planar variant one can additionally require every selected diameter disk to be strictly empty. It is an open condition and is attained by the same small inward corner motions with a suitable perturbation of the other squares, as explained below.
+
+\textbf{Proof of the critical-edge claim.} At an edge $uv$ of unique length $L$ let $C$ be the clique complex on all points whose distances to $u,v$ are both strictly less than $L$, using the same strict threshold on their mutual edges. The relative complex for the step is the augmented chain complex of $C$ shifted by two, because the entering simplices have the form $\{u,v\}\cup F$. Thus the Euler jump is $\chi(C)-1$. This elementary link computation appears also in the preceding round's {Seven Points, §2}.
+
+For a unit edge there is no common shorter neighbour, giving jump $-1$. For a selected diagonal, the lattice points with squared distances at most two to both endpoints are precisely the two other square vertices $m_1,m_2$ and possible translates $m_s\pm e_l$ along a third axis. To verify it, the two differing coordinates must each be one of the two endpoint entries, and they must match opposite endpoints. The remaining integer squared displacements sum to at most one. Each of the two groups of common shorter neighbours forms a cone on $m_s$, because each retained translate is adjacent to $m_s$ by a unit step. Across the two groups the lattice squared distance is at least three, except when the extra displacement is identical, in which case the connecting diagonal is unselected and longer by hypothesis. Thus $C$ consists of two disjoint contractible components and the Euler jump is $+1$. In the plane there are no third-axis translates and it suffices that the opposite diagonal of the current square is longer. The selected pair is always an endpoint in homological degrees at most two.
+
+For the Gabriel claim, continue to work in a sufficiently small open neighbourhood of the indicated Gram placement. For a unit edge or a diagonal, the only lattice points that could be in its diametral ball are the other two vertices of the square in the diagonal case. At the Gram placement the two other vertices are farther from the midpoint than half the chosen length, by the strict diagonal comparison for a parallelogram. Thus all selected edges are strict Gabriel on that open neighbourhood. More generally the same conclusion holds under the explicit extra tests $d_{ik}^2+d_{jk}^2>d_{ij}^2$ for selected edges $ij$. The two order conditions alone are used only for the Rips assertion.
+
+For the planar corner variant take a small affine shear making one family of diagonals shorter throughout the rectangle. Move each of the two corners incident to no chosen diagonal slightly inward along its own diagonal by an amount dominating the shear. This affects the lengths only in that corner's elementary square among norm-two pairs. At the original unperturbed square, moving one endpoint toward the other along a diagonal makes the angles at the two remaining vertices strictly acute, so the chosen diagonal is strictly Gabriel. First choose the movement, then choose a sufficiently small nonzero shear for the remaining squares, and finally perturb generically.
+
+\textbf{Proof of local rigidity.} At the undeformed integer lattice an infinitesimal motion $v$ preserving the unit steps satisfies $\Delta_i v_i=0$, where $\Delta_i$ is forward difference. Either diagonal in a square imposes $\Delta_i v_j+\Delta_j v_i=0$ there, using the unit-step equations. For three distinct indices, commutation of the differences and these skew equations give
+\[
+ \Delta_i\Delta_{j}v_k=-\Delta_i\Delta_{k}v_j
+      =\Delta_k\Delta_{j}v_i=-\Delta_j\Delta_{i}v_k=0.
+\]
+Repeated-index cases are zero from $\Delta_i v_i=0$ and the skew equations, also for $\Delta_i^2v_j$. These identities hold on every rectangle where the differences are defined. Thus every first difference is constant, since the set of basepoints of a unit step of any fixed direction is a connected grid. Hence the motion is affine with skew linear part. This proves maximal differential rank at the undeformed lattice for \textbf{any} choice of one diagonal per square, and hence at generic placements.
+
+\textbf{Global rigidity from a shared stress kernel.} For a stress $\omega$ let $\Omega$ be the symmetric matrix with off-diagonals $-\omega_{ij}$ on edges, zero elsewhere, and row sums zero. It is an equilibrium stress exactly when the coordinate columns are annihilated. \href{https://arxiv.org/pdf/0710.0926\#page=22}{Gortler, Healy and Thurston, Theorem 4.4} characterize generic global rigidity by the common kernel of all such matrices at a generic realization having dimension $d+1$. We may verify that dimension at the integer lattice here. Indeed its rigidity matrix has maximal rank by the preceding paragraph. A fixed nonzero maximal minor allows every stress there to be continued locally as a rational function of the coordinates by solving for pivot entries while holding free entries fixed. The rank of finitely many stacked stress matrices cannot drop near a nonzero minor. Consequently a common kernel of dimension $d+1$ at the lattice gives the same dimension generically. This reasoning would fail if the lattice were not infinitesimally rigid.
+
+For the $2\times2\times3$ prism with all signs positive, order vertices lexicographically, then edges by their ordered endpoints with smaller vertex first. On the 31 edges take the weights
+\[
+ (2,0,-1,0,-1,1,0,1,1,1,1,-2,-1,-1,1,-1,-1,1,-1,1,-1,0,-1,-1,1,-1,1,-1,0,0,2).
+\]
+The matrix annihilates coordinates and constants. Deleting rows and columns indexed by the origin and the three unit vectors gives determinant $-4$. Thus its kernel is exactly the affine functions. Every three-dimensional box with an axis of size at least three is covered by translates of this prism, using that axis as the last direction. Their common kernel at the special lattice need not already be affine over all translates, since consecutive prisms may meet in lower-dimensional sets. Instead first conclude generic global rigidity of each prism. At a generic realization neighboring prisms share at least four vertices, hence four affinely independent points. Their congruences therefore agree on the entire connected cover.
+
+For the four-cube $\{0,1\}^4$ use signs as in the theorem. Write $x_i=2v_i-1$ at vertex $v$, and choose
+\[
+       a_{12}=a_{34}=a_{13}=a_{24}=1,\qquad a_{14}=a_{23}=-2
+\]
+symmetrically. For the two complementary indices $k,l$ let $q_{ij}(x)=\sigma_{ij}a_{ij} x_{k}x_l$. Assign a side in direction $i$ weight $-\sum_{j\ne i}q_{ij}$ and a selected $ij$ diagonal weight $2q_{ij}$. The formulas agree at the two ends. At vertex $x$ the sum of incident weights on edges changing coordinate $i$ is
+\[
+   -\sum_j q_{ij}+\sum_{j\ne i}(1+\sigma_{ij}x_{i}x_j)q_{ij}
+    =\Big(\prod_j x_j\Big)\sum_{j\ne i}a_{ij}=0.
+\]
+The first sum omits $j=i$. This proves equilibrium. Deleting rows and columns of the origin and four unit vectors gives determinant $327680$ (see {the standalone integer checker}). Hence the kernel is the affine functions on that four-face.
+
+For every $d\ge4$, put this four-face stress on each two-level coordinate box with four varying axes containing axes $1,2$ and the other coordinates fixed, extending it by zero. It remains an equilibrium stress in dimension $d$. On a single $d$-cube, every pair of axes is contained in at least one such four-axis list. Therefore every function in the common kernel has zero mixed second differences on every square. On a binary grid this makes the function affine, because each first difference is independent of the other coordinates and its own varying coordinate has only one step. The shared stress criterion now gives generic global rigidity of the $d$-cube. Adjacent unit $d$-cubes share $2^{d-1}\ge d+1$ vertices, so the same gluing argument handles the whole box.
+
+For $d=2$, an interior vertex together with its neighbours in the indicated triangulation forms a wheel as a subgraph. A wheel on at least four vertices is generically globally rigid in the plane, by three-connectivity and redundant rigidity. For the latter, deletion of a rim edge leaves a fan of successive nondegenerate triangles, and after deletion of a spoke first build the fan without that rim vertex and then use its two rim edges. Adjacent interior vertices belong to wheels sharing at least three vertices. The interior is a nonempty connected grid, and every other vertex belongs to such a wheel, using the inward diagonals at the corners. Global rigidity follows. \hfill$\square$
+
+\textbf{Corollary 11.} For the stated generic open families, even the \emph{set of jump locations of the Rips Euler characteristic} determines the cloud among all same-size Euclidean clouds, regardless of ties. In the simultaneous \v{C}ech families the set $B(P)$ alone also suffices.
+
+Indeed these sets give all lengths of a spanning generically globally rigid graph, and any corresponding jump in a second cloud is a pair length. Apply \href{https://arxiv.org/pdf/1806.08688\#page=3}{Gortler–Theran–Thurston, Theorem 1.5}. The argument of Theorem 8 gives a point-dependent Lipschitz inverse with respect to one-way length matching for small errors. In fixed dimension a constructive procedure can also use the bounded size globally rigid patches in this proof. Enumerate them by the seed test in Theorem 7. Two true patches sharing $d+1$ vertices are aligned from the complete distances in their recovered coordinates, by distinctness and the complete graph incidence on at least three points. Merging such patches along the connected cover recovers the entire cloud.
+
+\section{Combinatorial tests for generic local circumsphere rigidity}
+
+\href{https://arxiv.org/pdf/2411.08201v1\#page=28}{Beers et al., §9, Question 3} ask for combinatorial conditions implying generic local rigidity of a hypergraph with prescribed circumradii, beyond ordinary graph rigidity and complete families. Here are two exact attachment tests, including constructions with no measured pairs. The tests concern labelled constraints. They do not assume that the hyperedges occur as critical simplices of a point cloud.
+
+Suppose a generically locally rigid old configuration contains at least $d+1$ labels, with $d\ge2$. Introduce one new label $x$, whose incident hyperedges are $\{x\}\cup S$ for a family $\mathcal{S}$ of nonempty subsets of the old labels, each of size at most $d$. There are no duplicate hyperedges. Let $\rho(\mathcal{S})$ be the generic rank of the differentials of these squared circumradii with respect to $x$ alone.
+
+\textbf{Theorem 12 (one-vertex attachments).} The extended hypergraph is generically locally rigid if and only if $\rho(\mathcal{S})=d$. The following formulas compute $\rho$ in two classes.
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 1.}If every $S$ has size one or two, form the graph on the old labels in which a singleton gives a loop and a doubleton gives an edge. Write $e_C,v_C$ for the numbers of edges and vertices in a connected component, counting each loop once. Then
+\[
+                  \rho(\mathcal{S})=
+         \min\left(d,\sum_C\min(e_C,v_C)\right).
+\]
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 2.}If every $S$ has size $d$, the rank is the largest $m\le d$ for which some subfamily $S_1,\dots,S_m$ satisfies
+\[
+           \left|\bigcap_{i\in I}S_i\right|\le d+1-|I|
+           \qquad(\varnothing\ne I\subseteq\{1,\dots,m\}).
+\]
+
+These are independence tests for arbitrary selected subfamilies as well. The second formula has the familiar incidence condition for lines obtained by intersecting generic hyperplanes. We supply the linear algebra establishing that this incidence test applies to the circumradius Jacobian.
+
+\textbf{Proof.} A generic old configuration affinely spans the ambient space. An equivalent nearby old configuration can be aligned by a unique nearby Euclidean isometry. With that alignment fixed, rank $d$ gives a locally isolated solution by the inverse function theorem. Rank below $d$ at a generic point gives a positive-dimensional solution manifold with the old configuration fixed, by the constant rank theorem. Indeed the generic rank is maximal, a nonzero minor stays nonzero nearby and all larger minors vanish identically. None of the distinct nearby points can be identified by an isometry fixing the old labels.
+
+Translate so $x=0$ and put $z_i=2p_i/\|p_i\|^2$ for each old point. This change of variables is a rational involution away from zero. The circumcentre $c_S$ is the unique vector satisfying
+\[
+           c_S\in\operatorname{span}(z_i:i\in S),\qquad
+           c_S\cdot z_i=1\quad(i\in S).
+\]
+The gradient in $x$ of the squared radius is $-2\lambda_{x}c_S$ at $x=0$, where $\lambda_x$ is the barycentric coordinate of the centre at $x$. Differentiate the equal squared distances and sum with the barycentric weights, so that the centre derivative cancels. The factor $\lambda_x$ is generically nonzero, as a regular simplex demonstrates. Thus it suffices to prove independence of the $c_S$. Even a zero barycentric factor at a specialization used to prove a centre minor nonzero does not affect the argument, since the nonvanishing conditions for the minor and the generic factors hold simultaneously on a nonempty Zariski open set.
+
+In the first case all vectors of a component lie in the span of its vertices, proving the upper bound. Each tree contributes all its edges to a spanning pseudoforest. Each component with a cycle contributes a spanning tree plus one extra edge. So one can choose $\min(d,\sum_C\min(e_C,v_C))$ edges forming a graph with at most one cycle per component. We prove their independence.
+
+First realize all cycle vertices in independent coordinate directions, assigning disjoint coordinate blocks to the cycles. A loop contributes a nonzero multiple of its own vector. For an ordinary edge $ij$ the centre is proportional to
+\[
+       (g_{jj}-g_{ij})z_i+(g_{ii}-g_{ij})z_j,\qquad
+                 g_{ij}=z_i\cdot z_j.
+\]
+In cycle order the coefficient matrix has determinant equal up to sign to the product of the first coefficients plus ${(-1)}^{k-1}$ times the product of the second coefficients, with $k$ the length of the cycle. For odd $k$ the identity Gram matrix works. For even $k$ take a positive diagonal Gram matrix with unequal first two entries and add just a small nonzero symmetric off-diagonal entry in positions $12,21$. In the two products the factors originally corresponding to entries $g_{11}$ and $g_{22}$ are diminished by the same nonzero amount in opposite products. Thus the products become unequal. This construction uses one dimension per cycle vertex, which equals one per cycle edge.
+
+Next root each remaining tree at its cycle or at an arbitrary vertex if it has no cycle. Give an unassigned root any nonzero vector. Process edges outwards. For a fixed nonzero parent vector $z_i$, all $c$ in the affine hyperplane $c\cdot z_i=1$ off the line of $z_i$ are possible centres, by choosing $z_j=c/\|c\|^2$ at the new vertex. Such vectors span the whole ambient space. Therefore until rank $d$ is reached the new centre can always be chosen outside the span of its predecessors. This finishes the first formula.
+
+For the second formula, all centres indexed by $I$ have scalar product one with each of the $r$ common vectors. Those vectors are generically independent, so the centres lie in a linear space of dimension at most $d-r+1$ if $r>0$. This gives necessity. Conversely prescribe coordinate $i$ of $z_j$ to equal one whenever $j\in S_i$, for $1\le i\le m$, and leave every other entry an independent variable. To see that the $d$ columns indexed by $S_i$ are generically independent within this specialization, subtract row $i$ from each other row. Each constrained row $\ell\ne i$ can use any column in $S_i\setminus S_\ell$ and each unconstrained row can use any column in $S_i$. For a collection $J$ of constrained rows other than $i$ their available columns have union of size
+\[
+              d-\left|S_i\cap\bigcap_{\ell\in J}S_\ell\right|
+              \ \ge\ |J|.
+\]
+Any collection containing an unconstrained row has the whole column set available. By Hall's theorem the $d-1$ other rows can be matched to distinct columns, leaving one column for the all-ones row. The matching gives a noncancelling monomial in the determinant since the free entries have distinct variables. All $m$ required determinants can therefore be made nonzero simultaneously. The unique solutions are now $c_{S_i}=e_i$, proving sufficiency. \hfill$\square$
+
+\textbf{Corollary 13 (sparse triangle-only families).} Start with the complete triple system on $\max(5,d+1)$ labels. At every step attach a vertex by any $d$ triangles whose opposite edges form a pseudoforest. The resulting hypergraph is generically locally rigid. This uses exactly $d$ further measurements per vertex and no measured pairs. The starting assertion follows from the preceding round's {\emph{Circumspheres}, Theorem 1.2}. Alternatively one may use an ordinary rigid graph as the starting set for Theorem 12 without that dependency. A triangle-only star of $d$ triangles sharing a common old label and having distinct other labels is allowed. For full-dimensional simplices an attachment by $d$ such simplices using $d$ distinct $d$-subsets of a fixed $(d+1)$-set works as well.
+
+\textbf{Scope and obstruction.} The tests above apply repeatedly in a chosen order, and arbitrary additional constraints may then be included. A failed test on the \emph{last} vertex is an obstruction even if the old framework itself is not rigid, provided the old points affinely span. A failed earlier step need not obstruct rigidity after subsequent vertices are added. For intermediate face sizes a matching of anchor labels alone does not suffice. In dimension four, four distinct triples $S_i$ sharing two labels can each use a private third label, yet all four centres lie in a linear subspace of dimension at most three. We have not proved a Laman-type characterization of all hypergraphs.
+
+\section{Exponential failure of the direct global criterion for another norm}
+
+The final part of \href{https://arxiv.org/pdf/2411.08201v1\#page=28}{Beers et al., §9, Question 5} asks what happens to the Rips global rigidity argument when the norm is changed. Here is a quantitative obstruction. We use diameters for the Rips filtration.
+
+\textbf{Theorem 14.} For every integer $m\ge1$ there is a nonempty open set of configurations of $n=10m+2$ points in the plane with the maximum norm such that, at algebraically generic points of this set, the following hold simultaneously.
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}The labelled Vietoris–Rips critical framework is globally rigid in that norm.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}The same full Vietoris–Rips barcode over every field is realized by at least $2^m$ pairwise nonisometric clouds of $n$ points. All of them can be taken algebraically generic, with the same critical graph on the given labels, and all these labelled frameworks are globally rigid.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}All pair distances are distinct, with a unique dominant coordinate for every pair.
+
+The same statements hold in the plane with the $\ell_1$ norm via the isometry $(x,y)\mapsto(x+y,x-y)$ from $\ell_1^2$ to $\ell_\infty^2$. The first assertion uses \href{https://arxiv.org/pdf/2504.02139v1\#page=4}{Sean Dewar, \emph{Uniquely realisable graphs in polyhedral normed spaces}, Theorem 1.4}. We give the rest of the proof including the exact finite certificates.
+
+\textbf{The edge test in the maximum norm.} Suppose an edge $ij$ of length $t$ has dominant coordinate one. The points at distance strictly less than $t$ from both endpoints have first coordinate strictly between their first coordinates. The clique complex on these common neighbours at strict threshold $t$ is therefore a unit interval clique complex on the second coordinates. Each nonempty connected component is contractible. Indeed, in a nonsingleton component the vertex of smallest second coordinate is dominated by the next such vertex, and deletion continues by induction. The same argument applies interchanging the coordinates. The relative link formula in Section 8 now gives an exact test. The edge is critical precisely if its common-neighbour graph is empty or disconnected. In the connected nonempty case the relative homology is zero, and the inclusion induces isomorphisms in all degrees.
+
+\textbf{The twelve-point block.} Let $p_0,\ldots,p_{11}$ be the integer points given by the rows of
+\[
+ \begin{pmatrix}
+ 95159&56448\\1081720&-998059\\2006066&-1944945\\3026256&-2997487\\
+ 1014234&1060763\\2094794&47361\\3019479&-953578\\4069496&-1968398\\
+ 2070405&2032932\\3071912&1052206\\4040816&52135\\5016633&-978404
+ \end{pmatrix}.
+\]
+Put $s=(0,0,0,0,1,0,0,-1,0,-1,-1,-1)$ and use as template the points
+\[
+                       r_i=p_i+(0,265s_i).
+\]
+There is an intentional tie at the template. For nearby configurations the ordered lengths of $e=04$ and $f=59$ are $a=y_4-y_0$ and $b=y_9-y_5$. Both equal $1004580$ at the template. Apply the transformation
+\[
+                       y_i\longmapsto y_i+s_i(b-a).
+\]
+It is a rational linear involution, exchanges $a,b$, and fixes the template. For the half-turned template use the same formula in the original labels with the signed differences as written. Both differences are then negative, and their absolute values are still exchanged.
+
+The following finite assertions are certified by {polyhedral.py}, with the edge list, colours and checks recorded in {polyhedral.json}.
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 1.}In sufficiently small generic perturbations the critical graph $C$ has 23 edges. Of these, 11 have dominant coordinate one and 12 have dominant coordinate two. Both colour classes connect all 12 vertices. In every critical edge of the second colour except $e$ and $f$, the two entries of $s$ coincide. Thus the involution preserves all the other critical lengths.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 2.}Each nonempty proper subset of $k$ vertices spans at most $2k-2$ edges of $C$. This requires only 4094 checks. Together with the total of $2\cdot12-1$ edges, this makes $C$ a circuit of the $(2,2)$-sparsity matroid.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{\bfseries 3.}The first seven edges, including $e,f$ at the top of this list, form a forest. The endpoints of the pair $01$ lie in distinct components, as do the endpoints of $10,11$ (indices ten and eleven). The edge joining vertices 8 and 10 has dominant coordinate two.
+
+Connectivity in each colour implies rigidity. A sufficiently nearby placement with the same labelled lengths preserves all signs and dominant coordinates, so each coordinate is fixed up to translation by the corresponding connected graph. A circuit is matroid-connected. By Dewar's theorem a generic realization that is rigid and whose graph is matroid-connected is globally rigid in the maximum-norm plane. This proves the required labelled conclusion for one block. It is essential here to use the polyhedral rigidity theorem. Mere connectivity of the two colours only proves local rigidity directly.
+
+\textbf{Concatenating blocks.} Number the blocks $0,\ldots,m-1$. Use $r_i$ in the first block and form the next one by a half-turn about the midpoint of the seam pair $10,11$ of its predecessor. For the next transition use the pair $01$, then alternate. The two seam labels are identified in reverse order. Write $A=r_0+r_1$, $B=r_{10}+r_{11}$. The even and odd blocks have coordinates
+\[
+  X_{2k,i}=r_i+k(B-A),\qquad
+  X_{2k+1,i}=B-r_i+k(B-A).
+\]
+After these identifications perturb the $10m+2$ distinct points independently. The half-turn equations specify only the template. The perturbed points satisfy no such equations.
+
+We next prove that all sufficiently close generic perturbations have precisely the union of the critical graphs of the individual blocks. Moreover, at the template no noncritical pair has length equal to any critical level, and all pairs through level $1004580$ come from the seven-edge forests. These properties concern arbitrary $m$. Here are the finite test and the argument reducing the unbounded assertion to it.
+
+For a pair $ij$ of template distance $t$, let $D$ be the set of mandatory common neighbours, with both distances strictly below $t$. Let $U$ be the possible common neighbours, with both distances at most $t$, excluding the endpoints. On $D$ use strict edges of length below $t$ and on $U$ also allow ties. Two tests suffice.
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}If some nonempty connected component of $D$ meets or is strictly adjacent to each vertex of $U$, the perturbed link must be connected and nonempty.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}If $U$ is empty, or two members of $D$ are disconnected even in the enlarged graph on $U$, the perturbed link must be empty or disconnected.
+
+The checker uses the component containing the least numbered mandatory point in the first test. It checks \textbf{every pair} in runs of one through five consecutive blocks, with either starting parity, by integer comparisons alone. Each pair passes a test, the critical list is precisely the indicated union, and no other pair has a critical template length or lies in the early forest range. This deals explicitly with ties from the repeated geometry.
+
+To see why five blocks suffice, express coordinates and distances for this paragraph in millions. Let $u_h$ be the least first coordinate of block $h$. The explicit formulas give
+\[
+   3.93<u_{h+1}-u_h<3.96,\qquad
+   4.92<\max_i X_{h,i}^{(1)}-u_h<4.93,\qquad
+   -3.01<X_{h,i}^{(2)}-0.007406h<2.08.
+\]
+Here the superscripts refer to coordinates after rescaling. These inequalities persist under sufficiently small perturbations. Two points of distance at most $5.5$ have block indices differing by at most two. All their possible common neighbours lie in the five-block window centred at a block of the first point, truncated at the ends of the chain. If the endpoints belong together to any block, that block also lies in the window. Thus the template tests cover all pairs at or below this threshold.
+
+For a longer pair with distance $t\ge5.5$ and block gap $g$ we have $g\le(t+4.93)/3.93$. Their second-coordinate difference is at most $5.1+0.008g<t$, so the first coordinate is dominant. All points whose first coordinates lie strictly between those of the endpoints have block indices ranging from at most one block before the left endpoint's block to at most one after the right endpoint's block. Their second coordinates, together with those of the endpoints, range over an interval of length at most
+\[
+                   5.1+0.008\left((t+4.93)/3.93+2\right)<t.
+\]
+There is at least one such intermediate point, since the projected block intervals overlap consecutively and their lengths are below $4.93$. These intermediate points form a nonempty clique of common neighbours, and they are the entire common-neighbour set. This proves the claim for all lengths.
+
+The union graph is globally rigid at generic placements. Align each individual block by its global rigidity. Two consecutive alignments agree on both seam points. A plane maximum-norm isometry fixing those two points is the identity, because its linear part is a signed permutation and the two coordinate differences are nonzero with unequal absolute values. Thus the block alignments agree throughout the chain.
+
+\textbf{Independent ambiguities and the full barcode.} For any subset $J$ of the blocks perform the involution within those blocks. To keep seam points identified, hold the first block's translation fixed and add a uniform vertical translation to each successive block so that its incoming seam agrees with the preceding one. The translation exists since $s$ agrees on the two labels of either seam. More formally use as coordinates the absolute position of the first point, the relative coordinates in each block, and the linear equalities identifying the two seam difference vectors in reverse order. Each involution acts only on its own relative coordinates, preserving the seam differences. Fix the first point, which has $s_0=0$ in the first block. This defines commuting rational linear involutions $T_J$ on the full configuration space. They fix the template and preserve algebraic genericity. Shrink the neighbourhood for each fixed $m$ so that all the finitely many images remain in the certified neighbourhood and every distance varies by less than $1/4$ in the original integer units.
+
+The union of the early forests is still a forest. At each step the new forest is glued along two vertices in distinct components of that new forest, which cannot close a cycle. Thus through the end of the tied template cluster the only events are mergers in degree zero, and their multiset of times is preserved. After this cluster every critical edge has its original numerical length on its original labels.
+
+Here is why subsequent persistence pairings are preserved as well. Separate the distance axis into disjoint small windows around the integer template levels, using the $1/4$ bound. At each gap the full labelled complexes agree. A window with no critical edges induces only isomorphisms in homology. Each later window containing a critical edge contains only critical edges, by the finite tests. In that window the labelled complexes agree at every parameter. Restricting to the gaps and these latter windows retains the entire persistence information after the forest stage, since the omitted structure maps are isomorphisms. Before the first gap after the forest stage, positive-degree homology vanishes and degree-zero maps are surjective. For structure maps from there to a later time the rank is therefore the rank from that first gap to the later time. Within the early stage the component counts suffice. All ranks and hence all barcodes agree in every degree and field.
+
+Finally let $J$ be nonempty. In one changed block the signed vertical difference for the pair $8,10$ becomes
+\[
+                        y_8-y_{10}+y_9-y_5-y_4+y_0.
+\]
+This coordinate is still dominant. Its absolute value cannot equal any original pair length at an algebraically generic placement, since the displayed linear form uses six distinct labels and a pair length uses only two. Taking the symmetric difference of any two choices of $J$ proves pairwise nonisometry of all $2^m$ clouds. \hfill$\square$
+
+\textbf{Consequences.} In the same norm the \v{C}ech complex of radius $r$ is exactly the Rips complex at diameter $2r$, since the balls are axis-parallel boxes and pairwise intersection is sufficient for a common point. Thus the ambiguity persists for the entire \v{C}ech filtration as well. The obstruction to extending the Euclidean sufficient criterion is already present in the assignment of unlabelled critical lengths to edges. It does not arise from an infinitesimal flex, an accidental equality of distances, or a loss of persistence pairings by passing to a summary. The construction proves that the \emph{direct} global rigidity implication fails for these norms. It does not rule out a more restrictive criterion using additional hypotheses.
+
+\section{Unlabelled uniform circumradii with adversarial missing data}
+
+There is a further inverse theorem on the \emph{measurement} side. It works with arbitrary unknown deletions, without any visible pairs. The data are circumradii of affinely independent $r$-subsets, not minimum enclosing radii of arbitrary subsets. In particular, a generic \v{C}ech barcode need not contain enough of these data. This distinction prevents using a dense reconstruction theorem to claim unconditional \v{C}ech identifiability.
+
+Fix $d\ge2$ and $3\le r\le d+1$. Set
+\[
+ s=\max\{d+1,r+2,d(r-1)\},\qquad a=8dr,\qquad
+ L=a+(d-1)(r-1),\qquad c=2L+1.
+\]
+Use the deliberately nonoptimal size condition
+\[
+ n-1\ge \max\left\{s+a,\ 8r\binom sr,\ c(r-1)+2\right\}.
+\]
+Write $T=\binom nr$, $D=\binom{n-1}{r-1}$ and $B=\binom{n-2}{r-2}$. For a cloud $P$ let $\mathcal{R}_r(P)$ be the set of its $r$-point circumradii, omitting dependent supports. Distinct $r$-sets have distinct values for generic $P$.
+
+\textbf{Theorem 15 (overlap and reconstruction).} Let $P$ be generic and $Q$ an arbitrary $n$-point cloud in the same dimension. If
+\[
+          |\mathcal{R}_r(P)\cap\mathcal{R}_r(Q)|
+            > \binom{n-1}{r}+c\binom{n-2}{r-2},
+\]
+then $P,Q$ are isometric up to relabelling. Furthermore, every assignment of these shared radii to supports in $Q$ comes from a single permutation of the vertices.
+
+The conclusion is sharp at leading order in the number of deletions. A generic replacement of just one point need not change any of the $\binom{n-1}r$ radii on the other vertices. Thus the smallest number of missing entries among noncongruent competitors of a fixed generic cloud is between $D-cB$ and $D$. In particular the ratio of this number to $\binom{n-1}{r-1}$ tends to one as $n\to\infty$ at fixed $d,r$. This compares exact support lists with adversarial erasures. The threshold is unrelated to a probabilistic sampling model.
+
+\textbf{Proof of the density bound.} We first give an auxiliary assertion on $N$ vertices with $N\ge\max\{s+a,8r\binom sr\}$. Use $D_N,B_N$ with $N$ replacing $n$ in their definitions. For an $r$-uniform simple hypergraph $F$ let $M$ be the number of its missing edges.
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}If $M<D_N-LB_N$, the generic circumradius rank is $h(d,N)$.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}If $M<2D_N-2LB_N$, the generic rank is strictly above $h(d,N-1)$ unless there is an isolated vertex.
+
+Choose a uniformly random ordered sample of $s$ distinct labels. The expected number of missing edges in it is at most $2r\binom sr/N\le1/4$. In the sample prescribe $d$ disjoint groups of size $r-1$. For each outside vertex try to form the $d$ hyperedges obtained by adjoining that vertex to those groups. Using a full random ordering, each tested edge is uniform before conditioning. The expected number of failed outside vertices is at most $2dr$. By Markov's inequality and the union bound some sample has a complete core and at most $a$ failed vertices.
+
+The complete core has generic full rank by {R1, \emph{Circumspheres}, Theorem 1.2}. Indeed $\binom sr\ge\binom s2\ge h(d,s)$. An attachment through $d$ disjoint groups has full rank in the new vertex. To see this, set the new vertex to zero and realize each group with it as a regular simplex, independently rotating the simplices so their nonzero centre vectors point in the $d$ independent coordinate directions. The barycentric gradient formula of Theorem 12 gives a nonzero minor. Its generic nonvanishing is compatible with every earlier full rank minor. Thus we have a generically locally rigid induced subsystem of size at least $N-a$.
+
+Continue such attachments until stuck. If $q$ vertices are left, the current size is $t=N-q\ge N-a$. Fix one remaining vertex $v$. The family of old $(r-1)$-sets to which it is joined has no matching of size $d$. A maximal matching of size at most $d-1$ meets every member. Consequently this family has at most
+\[
+                (d-1)(r-1)\binom{t-1}{r-2}
+\]
+members. Thus at least $D_N-LB_N$ missing edges contain $v$ and no other remaining vertex. Here we have used $\binom t{r-1}\ge D_N-(a-1)B_N$. These missing-edge counts are disjoint for distinct remaining vertices. The first bound on $M$ therefore leaves no vertex. The second leaves at most one, and if that vertex is not isolated then any one incident edge adds rank at least one by its nonzero gradient in that vertex. This proves both assertions.
+
+\textbf{Proof of Theorem 15.} Start with algebraically independent coordinates of $P$. Choose one match in $Q$ for each common radius. The two matched support hypergraphs $H,H'$ each have $T-M$ edges with $M<D-cB$. Their edge correspondence is a bijection. The density bound makes $H$ generically locally rigid, and every deletion of one vertex from $H$ is generically locally rigid as well. For the latter observe that at most $M$ edges are missing on the remaining vertices, $D_{n-1}=D-B$ and $B_{n-1}\le B$. Moreover $Q$ can be represented with algebraically independent coordinates by the shape argument in Section 2, since the common squared radii already have transcendence degree $h(d,n)$.
+
+For every vertex $v$ of $H$, consider the image $J_v$ in $H'$ of the edges avoiding $v$. Its generic rank is $h(d,n-1)$, as follows from that same transcendence degree calculation for the common subtuple on the deletion. Its number of missing edges relative to the complete $n$-point system is at most $D+M<2D-2LB$. By the second density bound, $J_v$ has an isolated vertex $w_v$. There is only one. Indeed two isolated vertices would give at least $2D-B$ missing edges.
+
+Distinct $v,u$ give distinct $w_v,w_u$. Their union $J_v\cup J_u$ contains at least $T-M-B>T-D$ edges because only the edges through both $u,v$ are excluded from the matched list. Such a large union has no isolated vertex. This proves that $v\mapsto w_v$ is a permutation. The image of each edge avoids $w_v$ whenever the edge avoids $v$. Since edge sizes agree, the image is exactly the permuted edge.
+
+At this point the labelled vertex-deletion theorem {R1, \emph{Circumspheres}, Section 6, Theorem 6.1} gives global congruence on the independent-support domain. This input from R1 is a separate proof dependency. The overlap estimates and the recovery of the permutation above use only its local theorem. Finally the finite semialgebraic argument of Section 4 gives the generic convention without algebraic independence. The lower example follows by replacing one point generically while leaving the others fixed. \hfill$\square$
+
+\textbf{Consequences.} Even the $r$-uniform list with no correspondence, no pair values, and up to $D-cB-1$ unknown omissions suffices. A received list with $u$ erasures and $v$ arbitrary spurious values has at most one generic source up to congruence if $u+v<D-cB$. Indeed two such sources must overlap in at least $T-u-v$ true values, by looking at the values of the first retained in the received list and discarding at most $v$ that are spurious for the second. For a fixed generic source and sufficiently small one-way numerical errors on any allowed matched sublist, the argument of Theorem 8 gives a local Lipschitz inverse. For compactness, each matched radius bounds every pair in its support by twice that radius and the support graph is connected by full rank. In a putative limiting sequence a dependent support cannot simply be assigned its limiting face radius. Instead fix the assignment and take the closure of the graph of the rational measurement map on a normalized shape chart. Its boundary over dependent supports has dimension strictly less than $h(d,n)$ by semialgebraic dimension, so its projected measurement list excludes a generic target. Details of this boundary step are given below.
+
+For that last assertion, translate a fixed first vertex to zero. At each element of the sequence use an orthogonal matrix to make the first $d$ subsequent vectors triangular. Gram–Schmidt with arbitrary orthonormal completion when a residual vanishes works also on deficient spans. The resulting bounded chart has $h(d,n)$ scalar entries. The graph of the rational squared-radius map over its independent-support domain is semialgebraic of dimension at most $h(d,n)$. Its closure minus the graph has strictly smaller dimension, and so does the measurement projection of that difference. There are only finitely many assignments. A generic target tuple of full rank avoids every such projected exceptional set. This justifies passing to the limit on the independent domain. At the limit all placements are congruent and full rank. One may now switch to an independent triangular frame, where the inverse function argument applies without any boundary condition.
+
+\section{A rank extremum and a polynomial recovery algorithm for erasures}
+
+The small-core argument can be strengthened to remove the need to search through factorially many possible label assignments in Theorem 15. Here and throughout this section, $d,r$ are fixed and the observations are exact. The algorithm allows unknown erasures, with no additional spurious values.
+
+\textbf{Lemma 16.} For all sufficiently large integers $k$, any simple $r$-uniform support family $F$ on any number of labels with generic circumradius rank at most $h(d,k)$ has at most $\binom kr$ edges. Equality forces a complete $r$-uniform system on $k$ labels, up to isolated vertices.
+
+\textbf{Proof.} Suppose $|F|\ge\binom kr$. Remove isolated vertices at the outset. The support size is at most $r h(d,k)$, since a basis of the measurement rows must cover every label. Indeed an uncovered label would contribute a nonzero gradient block to some row and a zero block to every basis row.
+
+Fix $0<\delta<1/(4dr\,r!)$. Repeatedly remove a vertex of current degree below $\delta k^{r-1}$, counting vertices becoming isolated during this process as removed too. Write $q$ for the number removed and $b$ for the number retained. The retained system $F_0$ has minimum degree at least $\delta k^{r-1}$ if nonempty. The number of lost edges is at most $\delta q k^{r-1}$. Furthermore
+\[
+              \operatorname{rank} F\ \ge\
+              \operatorname{rank} F_0+q/r.
+\]
+In fact extend a basis of the retained system to a basis of $F$. All $q$ lost labels must be covered by the additional rows. If $b<k$, comparison of edge counts gives, for sufficiently large $k$,
+\[
+ \frac{(k-b)k^{r-1}}{2r!}
+ \le \frac{k-b}{k}\binom kr
+ \le \binom kr-\binom br
+ \le\delta q k^{r-1}.
+\]
+The middle inequality uses monotonicity of $\binom br/b$ for positive $b$. The case $b=0$ is immediate with the zero binomial convention. Thus always $b\ge k-2r!\delta q$, in particular $b\ge k/2$ by the initial support bound.
+
+We first bound the generic rank of $F_0$ from below by $db-O(\log k)$. Choose a random ordering of its $b$ vertices and use an initial sample of length $t=\lceil C\log k\rceil$, with $C$ a sufficiently large constant. Conditional on a vertex $v$ lying outside the sample, expose consecutive disjoint groups of $r-1$ sampled vertices. Even after any previous exposures, at least
+\[
+        \delta k^{r-1}-t\binom{b}{r-2}
+                      \ge \delta k^{r-1}/2
+\]
+edges at $v$ have all other vertices still available. Therefore each next group completes an edge to $v$ with conditional probability at least a constant $\gamma>0$ depending only on $d,r,\delta$, since $b\le rd k$. Split the groups into $d$ consecutive batches of length at least $\lfloor t/(d(r-1))\rfloor-1$. Each batch fails with probability at most $(1-\gamma)^{\lfloor t/(d(r-1))\rfloor-1}$ by successive conditioning. By a union bound over all vertices and batches, a choice exists giving $d$ disjoint attachments to every outside vertex. The gradient proof of Section 11 gives rank $d$ per such vertex even without any prior rank hypothesis on the sample, since their new coordinate blocks are disjoint. This proves the lower bound.
+
+Combining the rank estimates with $b\ge k-2r!\delta q$ and $2dr!\delta<1/(2r)$ gives $q=O(\log k)$ and $b=k+O(\log k)$. Consequently $F_0$ misses only $O(k^{r-1}\log k)$ edges among its $b$ vertices. Repeat the constant-size sampling argument of Section 11 on $F_0$ with the same fixed $s$. The failure probability for the complete core is $O(\log k/k)$, and the expected number of outside vertices failing the prescribed $d$ attachments is $O(\log k)$. Thus there is a generically locally rigid core containing all but $O(\log k)$ vertices after those attachments. Every remaining vertex still has at least $\delta k^{r-1}-O(k^{r-2}\log k)$ edges into the core. This exceeds the bound for a link with no matching of size $d$. All remaining vertices attach. Hence $\operatorname{rank} F_0=h(d,b)$ exactly.
+
+Now $d(k-b)\ge q/r$, whereas $k-b\le 2r!\delta q$. These inequalities force $q=0$ and $b=k$. The edge count gives completeness. \hfill$\square$
+
+\textbf{Theorem 17.} Under the erasure bound of Theorem 15, an algebraically generic $n$-point source can be reconstructed from the unlabelled remaining $r$-point circumradii using a polynomial number of exact real operations and real algebraic solves of bounded size, for fixed $d,r$. Neither the omitted supports nor the retained supports are supplied.
+
+\textbf{Proof.} Choose a fixed $k$ large enough that Lemma 16 and Theorem 15 hold at both $k$ and $k+1$. For $n$ below any fixed threshold one can use exhaustive assignments and real algebraic feasibility, so assume $n$ sufficiently large. The implicit threshold in Lemma 16 is effective from its bounds. Alternatively test successively larger $k$ by finite enumeration of supports on at most $r h(d,k+1)$ labels with generic ranks determined by symbolic differentiation. Increase $k$ until both tests and the size conditions of Theorem 15 succeed.
+
+Enumerate ordered distinct assignments from the received list to a complete $k$-vertex system. Test for a realizing Euclidean configuration with independent faces. This has bounded size. Every feasible test gives an actual complete subcloud of the source. Indeed, the generic rank of the true supports of the tested values equals their numerical transcendence degree, and this is at most $h(d,k)$ by feasibility. Lemma 16 identifies their support as a complete system. Theorem 15 on that actual generic subcloud recovers the assigned placement up to isometry and the assignment up to vertex permutation. The same procedure applies at size $k+1$.
+
+For each accepted ordered core, test all complete one-point extensions using $k+1$ and the same core assignment. All accepted new points in the fixed core frame are true source points, by the preceding argument. The incidence of the complete $r$-sets fixes the core labels uniquely, since distinct vertices have distinct incident-edge sets when $k>r$. The core affinely spans, so the isometry is unique. Keep the distinct extension points.
+
+Some core will now be missing at most a constant number of points. Indeed the erased fraction is at most $r/n$. For a random ordered core of size $k$ the chance of any missing internal measurement is at most $\binom kr r/n$. The expected number of vertices outside it having a missing measurement with $r-1$ members of the core is at most $r\binom{k}{r-1}$. Markov's inequality gives a complete core missing at most $4r\binom{k}{r-1}$ extensions for large $n$.
+
+Discard any core with more unknown vertices than this bound. If $u$ vertices are still unknown, the true measurement Jacobian restricted to their $du$ coordinates has full column rank. Indeed the retained hypergraph has full generic shape rank by Section 11 and the known points include an affine frame. Enumerate $du$ retained numbers and their possible ordered supports and solve the corresponding system for the unknown points, retaining its isolated regular solutions. These systems have bounded size and bounded degree after clearing denominators and excluding dependent faces. The true assignment occurs with an invertible minor. For each candidate check whether the whole received list occurs among its $r$-face radii. Theorem 15 guarantees that every successful candidate gives the desired cloud. All enumerations have polynomial size in $n$ with the fixed constants above. This is a complexity result in the exact algebraic model. The exponents are too large to suggest a practical implementation. \hfill$\square$
+
+The rank argument also applies to other rational Euclidean-invariant measurement families whenever a large complete core has full Euclidean shape rank, each incident gradient is generically nonzero, and disjoint opposite groups allow a full-rank attachment. The last reconstruction step additionally needs labelled uniqueness. We have used these hypotheses only for circumradii here.
+
+\section{Review status and reproducibility}
+
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}\textbf{Existing results used.} The starting questions are in the \href{https://arxiv.org/abs/2411.08201}{preprint by Beers, Harrington, Leygonie, Lim and Theran}. The unlabelled graph results, planar rigidity, coning, the shared stress criterion and polyhedral rigidity are cited at their points of use. The \href{https://shonan.nii.ac.jp/docs/c6021bffb1d13b8e5dac236bebf97a2346591735.pdf\#page=18}{Shonan problem list, printed page 17} separately asks for inductive sufficient conditions for local circumsphere rigidity. Theorem 12 provides examples and exact single-step tests for that request. It overlaps with Question 3 and should not be counted as another unrelated open problem. For the distinction between ordinary distance or area distributions and the uniform circumradius data in Section 11, see also \href{https://arxiv.org/abs/math/0304192}{Boutin and Kemper}.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}\textbf{Internal dependencies.} The complete-core local theorem and the labelled deletion theorem used in Sections 9, 11 and 12 come from the preceding draft, not from an independently published source. Theorems 1, 10, 12 and 14 do not require either of those results. Theorems 15 and 17 and Lemma 16 use the internal results identified in their proofs. Theorem 14 uses Dewar's preprint. Its barcode construction and nonisometry proof are independent of that global rigidity input.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}\textbf{Candidate results with proofs.} Sections 1–6 give a mixed sufficient criterion and reconstruction theorem for the first part of Question 5. Section 8 supplies explicit families for Question 1. Section 9 gives two combinatorial attachment tests for Question 3. Section 10 gives a negative answer for the direct norm substitution in the last part of Question 5. Sections 11 and 12 give an overlap theorem, a rank extremum and a reconstruction algorithm on a different input model. They should not be counted as a solution to another stated question in Beers et al.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}\textbf{Finite certificates.} From this directory run Python 3.10 or later with the commands below. No package installation is required. The first checks the planar example, the two stress minors and several additional finite grids. The second checks the block circuit and the link tests in all required windows. The {third} separately reduces simplicial boundary matrices, with no use of the link test, for integer perturbations with 12, 22 and 32 points. It verifies 2, 4 and 8 distinct distance spectra respectively, with identical barcodes in each family over the prime fields of orders 2, 3 and 5. The {output} is a consistency check and does not prove generic global rigidity of any individual integer positioning. The additional grid sweep is corroboration only. The all-dimensional and all-length arguments in the text are needed.
+\par\hangindent=1.4em\noindent\makebox[1.4em][l]{$\bullet$}\textbf{Literature and limits.} The arXiv landing page inspected for the original questions listed v1. Searches by title, critical graph, global identifiability, circumsphere rigidity, reconstruction from circumradii and the max-norm variant did not establish a prior occurrence of these exact results. This is an incomplete priority search. Neither publication, independent peer review nor machine formalization is claimed. In particular, whether arbitrary globally rigid labelled Euclidean critical hypergraphs already imply unlabelled \v{C}ech recovery remains open in this draft.
+
+\par\quad\texttt{python -I verify.py}
+\par\quad\texttt{python -I polyhedral.py}
+\par\quad\texttt{python -I barcode\_check.py}
+\end{document}

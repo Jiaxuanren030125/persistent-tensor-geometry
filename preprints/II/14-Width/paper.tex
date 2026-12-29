@@ -1,0 +1,551 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Interleaving hardness at fixed rank and growing observation width}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad COMPUTATIONAL PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Interleaving hardness at fixed rank\\and growing observation width\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\di}{d_{\rm I}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\gr}{\operatorname{gr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\colim}{\operatorname{colim}}
+\newcommand{\od}{\mathcal{O}}
+\newcommand{\evn}{\mathcal{E}}
+\newcommand{\lmul}{\mathsf{L}}
+\newcommand{\flag}{\mathcal{F}}
+
+\begin{abstract}
+We study how much of a bipersistence module must be observed simultaneously to estimate interleaving distance. For each fixed approximation factor we construct hard pairs of uniformly bounded fibre dimension and lifetime. For grids of side $b$ all restrictions of width a fixed positive fraction of $b$ can be isomorphic. The fraction depends only on the gap. The two modules have scalar endomorphisms, zero mutual Hom and identical generalized ranks. On finite CW realizations even a quadratic number of coupled output grades can be necessary for classification by transported cup-product tensors. Over $\F_q$ the maximum number of classes with common width-$w$ data and fibre dimension at most $r$ on a $b$ by $b$ grid is $q^{\Theta(r^2 b^2/w)}$ for $r\ge2$ and $b$ sufficiently large compared with $w$. A planar arrangement of linear comparisons separates the cost of wider observations from the size of the fibres. In characteristic zero a first-moment identity on short Laurent products gives a linear dimension bound in the approximation gap. We give exact graph-distance formulae, spell out the field dependence and show why reduction of the moment identity modulo a small prime fails.
+\end{abstract}
+
+\section{The problem and the quantitative result}
+Use the coordinate order on the plane and the diagonal shift $M[\delta](x)=M(x+\delta\one)$ with $\one=(1,1)$. A $\delta$-interleaving is a pair of natural maps $M\to N[\delta]$, $N\to M[\delta]$ whose two composites are the respective structure maps through $2\delta$. Write $\di$ for the infimum of feasible nonnegative shifts. A finite input lists vector spaces and covering matrices on an integer rectangle. Extend by zero outside the rectangle and use coordinatewise flooring on $\R^2$. These modules are finitely presented. Indeed, add zero rows and columns beyond the upper boundary, use basis generators at each point and impose the relations from the adjacent arrows. The generators at earlier points then reduce to the given basis at each query.
+
+The width of a subposet is the supremum of cardinalities of its antichains. Two modules agree at width $w$ if their restrictions to every subposet of width at most $w$ are isomorphic. The isomorphism can depend on the subposet. On a nonempty connected subposet $P$ the generalized rank is the rank of the canonical map from the limit to the colimit. Connectedness refers to finite paths of comparabilities. Write $r$ for the maximum fibre dimension across the pair. A lifetime bound $L$ means that the structure maps through shift $L$ are all zero.
+
+\begin{theorem}\label{thm:gap}
+Fix an odd integer $c\ge1$ and let $g=c+1$. For any $w\ge1$ the problem of distinguishing $\di=1$ from $\di=g$ is NP-hard with the following simultaneous guarantees.
+\begin{enumerate}[label={(\roman*)}]
+\item The modules agree at width $w$, have identical generalized ranks on every connected subposet and, when $w\ge2$, have the same multigraded Betti numbers.
+\item The endomorphisms of each are precisely the scalars, and both unshifted Hom spaces between the two modules vanish. These assertions hold after every extension of the coefficient field.
+\item The lifetime is $O(c)$ and the dimension $r$ has the bounds in the table. Neither bound depends on $w$ or on the input graph size $n$. The side length of the output grid is $O(c(n+w))$.
+\end{enumerate}
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Coefficient setting & Matrix data & Dimension bound\\
+\midrule
+One pair for all fields & integers $0,1$ & $O(c^2)$\\
+Characteristic zero & integers of $O(\log(2c))$ bits & $O(c)$\\
+Fixed characteristic $p$ & $\F_p$ & $O_p(c\log(2c))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The matrix data in each row work simultaneously throughout that row. The parameter $w$ can grow polynomially in $n$. The reduction is polynomial in $n,w$ at fixed $c$ and, in the last row, fixed $p$.
+\end{theorem}
+
+\begin{corollary}\label{cor:growth}
+For an absolute constant $\eta>0$ one can require agreement at width $\lfloor\eta b/c\rfloor$, where $b$ is the larger side length of the output grid. Unless $\mathrm{P}=\mathrm{NP}$, no polynomial algorithm on the respective inputs can always return
+\[
+                        \di\le D\le \rho(r)\di
+\]
+with $\rho(r)=o(r)$ in characteristic zero, or $\rho(r)=o(r/\log(2r))$ in fixed positive characteristic. In the uniform integral model, $\rho(r)=o(\sqrt r)$ is impossible over any field under the same complexity assumption.
+\end{corollary}
+\begin{proof}
+Take $w=n$. Then $b\le 2Kcn$ for one absolute constant $K$, so take $\eta=1/(2K)$. In each row the actual maximum dimensions tend to infinity with $c$, by the core dimensions below. The proposed estimates give $\rho(r)=o(c)$ on each corresponding sequence. Choose one sufficiently large fixed odd $c$. The estimate would distinguish the two promised distances by comparison with $g$. This argument does not use a hardness theorem with a growing promise template. For a symmetric estimate $\di/A\le D\le A\di$ with constant $A$, choose $g>A^2$ instead.
+\end{proof}
+
+The question of larger approximation factors appears in Bjerkevik, Botnan and Kerber~\cite[Section 8]{BBK}. The companion construction~\cite{Local} already supplies constant-factor hardness on bounded fibres, allowing the bound on $r$ and the lifetime to grow with $w$. We separate these bounds from the observation width. Our modules have maps with kernels. The argument leaves open the corresponding approximation problem on direct sums of staircase modules.
+
+\section{From local linear data to a plane diagram}\label{sec:real}
+The main geometric point is to test the action on each incoming and outgoing space separately. An incoming space must be present throughout the region reached by its incoming map. If that region starts exactly where the opposite outgoing space first becomes visible, a map from one space to the other can escape detection. We arrange a strip in which the outgoing space is available before its incoming counterpart is mandatory.
+
+\subsection{Linear data}
+Let a finite network be drawn on the integer square lattice using unit edges, with bounded multiplicity on each edge. Give each used vertex $v$ a core vector space $C_v$. To each channel $e$ on an edge give a vector space $D_e$ and two surjections
+\[
+                \rho_{v,e}: C_v\longrightarrow D_e
+                         \qquad(v\text{ an endpoint of }e).
+\]
+The surjections for parallel channels are specified separately. We require no joint surjectivity. At $v$ prescribe a bounded number of static subspaces of $C_v$ and pairs of increasing flags $(M_{v,i},N_{v,i})$ in $C_v$ for $0\le i\le c$. Each pair has its own test.
+
+At stage $0\le s\le c$, a solution consists of invertible operators $G_v$ on the cores and $G_e$ on the channel spaces, satisfying the following conditions.
+\begin{align}
+ G_e \rho_{v,e} &=\rho_{v,e} G_v, \label{eq:wire}\\
+ G_v M_{v,i} &\subseteq N_{v,i+s},\qquad
+ G_v^{-1} N_{v,i} \subseteq M_{v,i+s}
+                            \quad(0\le i\le c-s).\label{eq:flag}
+\end{align}
+Also $G_v$ must preserve each static subspace. A one-way solution at zero consists of linear operators, possibly singular, satisfying~\eqref{eq:wire} and sending each static subspace and source flag into its target at the same stage. In this definition one can choose either of the two flag systems for source and target, including the same system twice.
+
+\begin{lemma}[Planar implementation]\label{lem:grid}
+There is a pair of plane modules with a $\delta$-interleaving at $0\le\delta<g$ precisely when the linear data have a solution at $s=\lfloor\delta\rfloor$. Delay $g$ is always feasible. At zero shift all natural maps correspond exactly to the one-way solutions. The maximum fibre dimension is at most
+\[
+           3\max_v\left(\dim C_v+\sum_{e\ni v}\dim D_e\right).
+\]
+The lifetime bound is $O(g)$. If the network fits into a lattice square of side $b_0$ the modules fit in an integer grid of side $O(g(b_0+1))$. The implicit constants depend only on the local bounds on the number of tests and channels.
+\end{lemma}
+\begin{proof}
+\emph{Subdividing the lattice.}
+Dilate the drawing by ten. Replace a horizontal edge, relative to its left endpoint, by the unit steps along the path with successive corners
+\[
+          (0,0),\ (3,0),\ (3,1),\ (7,1),\ (7,0),\ (10,0).
+\]
+For a vertical edge use the transposed path relative to its bottom endpoint. Different paths have disjoint interiors. In fact a horizontal excursion off a lattice line has first coordinate between three and seven past a multiple of ten, so cannot meet any vertical path, whose first coordinate is a multiple of ten or one more. The same check covers vertical excursions. Parallel channels share the path. A subdivision vertex receives the direct sum of the passing channel spaces as core, a static subspace for each summand, and the two coordinate projections to each passing channel. Equations~\eqref{eq:wire} at these vertices identify the operators at opposite ends of each original channel and leave no intervening freedom. At a subdivision vertex the total core and incident dimension is three times the sum of the passing channel dimensions.
+
+Ignore the direction of travel along each path. Orient every unit lattice edge by increasing coordinate. A maximal straight run of used edges has length at most six. Indeed the straight parts between consecutive original vertices have lengths three at the ends and four at the offset, while a transverse turn is a single edge. Only the two end pieces can concatenate into a longer straight run.
+
+\emph{Thresholds.}
+At each vertex there will be at most $q$ anchors, one for each core test, a marker of the core, a harmless duplicate of it, and two markers per incident channel. Choose a common upper bound $q$ after subdivision and put
+\[
+                         a=100(q+1)g,\qquad L=10a.
+\]
+Along each straight run assign successively decreasing thresholds from $7a,6a,\ldots,2a$ in the increasing lattice direction. Every channel on the same unit edge uses the same threshold at both ends. In a vertex square let $o_x,i_x$ denote the thresholds on its eastern and western sides, and $o_y,i_y$ those on its northern and southern sides. Use $a$ for an absent outgoing side and $8a$ for an absent incoming side. Thus
+\[
+                         o_x+a\le i_x,\qquad o_y+a\le i_y.
+\]
+
+\emph{Squares and structure arrows.}
+Associate a translate of $[0,L)^2$ to every vertex in the bounding rectangle, with the coordinates of its lower left corner given by the vertex coordinates times $L$. Use zero on unused squares and outside the rectangle. Inside a used square employ the ambient space
+\[
+                   A=C_v\oplus W\oplus S\oplus E\oplus N ,
+\]
+where the four compass spaces are the direct sums of the incident channel copies on the respective sides. The letters here name vector spaces, including the northern space $N$. With $(x,y)$ the local coordinates set
+\begin{align*}
+ P(x,y)&=C_v\oplus W\oplus S
+           \oplus (E\text{ if }y\ge o_x)
+           \oplus (N\text{ if }x\ge o_y),\\
+ I(x,y)&=(W\text{ if }y\ge i_x)
+           \oplus (S\text{ if }x\ge i_y).
+\end{align*}
+Both are increasing coordinate subspaces. We will use increasing assignments between $I$ and $P$.
+
+Use inclusions within a square. Between horizontally adjacent squares use projection onto $E$ followed by identification with $W$ in the next square. For vertical neighbours use $N\to S$. If the source admits a nonzero horizontal projection then its $y$ is at least the common edge threshold, so the target already contains the entire receiving space in $I$. The same argument uses $x$ for a vertical transfer. For all other pairs of distinct squares use zero. Two crossings compose to zero, since the incoming and outgoing summands are disjoint. A chain with endpoints in two immediately adjacent squares stays in those two squares, and every choice of crossing gives the same restriction of the projection. Thus all prescribed maps compose. A shift $(L,L)$ changes both square indices, proving the lifetime bound.
+
+\emph{Placing the subspace tests.}
+Put the following anchors in one antichain, in three groups in this order of increasing $x$ and decreasing $y$.
+\begin{enumerate}[label={(\alph*)}]
+\item Where $x<o_y$ and $o_x<y<i_x$, use the pure space of each eastern channel as a subspace of $A$ and, separately, the graph of $\rho_{v,e}$ in $C_v$ plus that channel.
+\item Where $x<o_y$ and $y<o_x$, use the two core markers, all static subspaces and flag pairs of the core, and the pure spaces and graphs for every incoming western and southern channel.
+\item Where $o_y<x<i_y$ and $y<o_x$, use pure spaces and graphs for each northern channel.
+\end{enumerate}
+Take coordinate gaps and clearances from thresholds and boundaries of at least $10g$. For example, take lower $x$ coordinates from the list $10g,20g,\ldots$ for groups (a) and (b), and upper $x$ coordinates from $o_y+10g,o_y+20g,\ldots$ for group (c). For $y$ use the reverse order with upper list starting at $o_x+10g$. Every required range has length at least $a$. In each proper test region $I=0$ and all coordinates required by its subspace lie in $P$.
+
+An anchor is active when its two coordinates are at most the query coordinates. With none active use $I$. With at least two use $P$. With one active let $t$ be the larger of the two nonnegative coordinate increments from it. If $t\ge g$ use $P$. Otherwise use the specified subspace or the given flag at index $\lfloor t\rfloor$. The clearances keep the proper test inside the same region. Thus the spaces are increasing. They are constant on integer half-open cells.
+
+\emph{Reading the comparison.}
+At $p=(L-4g,L-4g)$ and during shifts up to $2g$ the square is full with value $A$. For a $\delta$-interleaving with $\delta<g$ its components at $p$ are inverse matrices by naturality and the two returns. Each anchor and its translates by integer stages $i\le c$ map to $p$ by inclusions. The same holds at their shifted positions into $p+\delta\one$. Every static marker is preserved by the matrix and its inverse. In particular the pure core and port markers force block diagonality on \emph{all} summands. Each graph supplies exactly~\eqref{eq:wire}. Naturality across the full points of two adjacent squares identifies the corresponding channel matrices. At a flag anchor shifted by $i$ with $i+\lfloor\delta\rfloor\le c$, the target index is exactly $i+\lfloor\delta\rfloor$. This gives~\eqref{eq:flag}.
+
+Conversely the stated operators define an automorphism of the ambient $P$ diagram preserving $I$. Restrict it and its inverse to the respective source diagrams and follow by the ambient shift. If a shift enters another square the image already lies in its mandatory space or is zero. Inside one square, the only remaining check has both points in a proper test at the same anchor. In this case the new index is at least $i+\lfloor\delta\rfloor$, and~\eqref{eq:flag} and monotonicity give the inclusion. The composites are the required structure maps. The same construction works with identity operators at delay $g$, since a proper test cannot remain proper at its own anchor that long.
+
+At shift zero the full-point argument also applies to arbitrary natural maps, without an inverse. Every component within a square is determined by the matrix at $p$. Indeed, even if a point is not below $p$, its join with $p$ is full and in the same square. Conversely the one-way conditions ensure preservation of the required source and target subspaces and compatibility with the crossing projections. This proves the precise characterization of natural maps.
+\end{proof}
+
+\section{Transport of the two flags}\label{sec:transport}
+A common algebraic interface allows several different choices of coefficients. Let $B,R$ be finite-dimensional commutative unital algebras over a field $k$, and let
+$\alpha,\beta,\gamma:B\to R$ be surjective unital algebra maps. Choose a bounded number of generators of $B$ as a $k$-algebra. We require a pair of nested sequences of linear subspaces
+\[
+          W_i^0=\evn_i,\qquad W_i^1=\od_i\qquad(0\le i\le c)
+\]
+with
+\begin{equation}\label{eq:prod}
+ \evn_0=k1_B,\quad \od_0=0,\qquad
+ W_i^\mu W_j^\nu\subseteq W_{i+j}^{\mu+\nu\bmod2}
+                            \quad (i+j\le c).
+\end{equation}
+Put $H=B\oplus B$. Let $G$ be a finite simple undirected graph on $n\ge2$ vertices. Give its $n$ rows and $n$ columns the same vertex labels. At a base in column $v$, row $u$, use the map
+\[
+           \sigma_{v,u}=\begin{cases}
+               \alpha & v=u,\\
+               \beta & \{u,v\}\in E(G),\\
+               \gamma & \text{otherwise}.
+           \end{cases}
+\]
+
+Call a tuple of units $a_1,\ldots,a_n\in R^\times$ and $U_{v,u}\in B^\times$ compatible if
+\begin{equation}\label{eq:labels}
+              \alpha(U_{v,u})=a_u,\qquad \sigma_{v,u}(U_{v,u})=a_v.
+\end{equation}
+At stage $s$ a strong solution is a compatible tuple with $U_{v,u},U_{v,u}^{-1}\in\od_s$. A weak solution allows both to lie in
+\[
+                   V_s=\od_s+(\evn_s\cap\ker\alpha)
+\]
+instead. In particular $V_0=0$.
+
+\begin{proposition}\label{prop:network}
+For each $G$ and $w\ge1$ there is a pair of modules satisfying (i) and (ii) of Theorem~\ref{thm:gap}, of dimension $O(\dim B+\dim R)$ and lifetime $O(g)$ on a grid of side $O(g(n+w))$. The constants depend only on the bound on the number of algebra generators. Delay $g$ works. At $0\le\delta<g$ with $s=\lfloor\delta\rfloor$ we have
+\[
+     \text{strong solution at }s
+        \ \Longrightarrow\ \text{$\delta$-interleaving}
+        \ \Longrightarrow\ \text{weak solution at }s.
+\]
+\end{proposition}
+The distinction between the two algebraic tests is needed to share one chain of length $w$ among all bases of a row. In the applications below, the weak test implies the required combinatorial condition and that condition supplies a strong solution.
+
+\subsection{One long chain per row}
+Let $D=R\oplus R$ be the channel space and $H=B\oplus B$. For any $\sigma:B\to R$ above write $\widehat\sigma:H\to D$ for componentwise application. Denote by $J_H$ and $J_D$ the interchanges of the two copies in $H$ and $D$, respectively.
+
+Place bases at $(v,2u)$ for $1\le u,v\le n$, connect consecutive bases in each row and column by unit steps, and include a relay at each intervening vertex. Give every channel space $D$. Continue row $u$ eastward by one step to $X_{u,0}=(n+1,2u)$. Add a path through
+\begin{align*}
+ X_{u,j}&=(n+1+j,2u-j) &&(0\le j\le w),\\
+ Y_{u,j}&=(n+2+j,2u-j) &&(0\le j<w)
+\end{align*}
+in alternating order $X_{u,j},Y_{u,j},X_{u,j+1}$. These paths are disjoint. At a fixed first coordinate they use at most two consecutive heights per row, and translating the row changes these heights by multiples of two. All their vertices lie strictly east of the original grid. A non-base vertex has core $D$ with identity maps on every incidence. At $X_{u,w}$ require the two individual summands of $D$ to be preserved. There are no other tests at non-base vertices besides the ones built into Lemma~\ref{lem:grid}.
+
+The base core is $H\oplus H$. Horizontal incidences first project onto the first $H$, then apply $\widehat\alpha$. Vertical incidences use the same projection followed by $\widehat{\sigma}_{v,u}$. Use the following core tests at each base.
+\begin{enumerate}[label={(\alph*)}]
+\item The two $H$ summands, their diagonal, and the graph of $J_H$ from the first to the second.
+\item For each chosen generator $z$ of $B$ take the graph, between those same summands, of componentwise multiplication by $z$ on $H$.
+\item In the first $H$ take the moving flag, at $0\le i\le c$,
+\begin{equation}\label{eq:move}
+                 M_i=\evn_i\oplus\od_i,\qquad
+                 N_i=\od_i\oplus\evn_i.
+\end{equation}
+\end{enumerate}
+Every pure marker of $H$ here concerns the entire two-copy space. In particular, neither individual $B$ inside a base is marked. All static base tests are preserved by simultaneously interchanging the two copies of $B$ within each $H$.
+
+\subsection{Recovering units from a comparison}
+Apply Lemma~\ref{lem:grid}. The two summands and diagonal force the same operator $Q$ on each $H$ at a given base. Commutation with the componentwise multiplication operators makes each block of $Q$ a regular multiplication on $B$. Indeed, an operator commuting with the generators commutes with all multiplications, so is determined on $b\in B$ by multiplying $b$ by its value at $1_B$. Commutation with $J_H$ now gives
+\[
+          Q=\begin{pmatrix}\lmul_F&\lmul_Z\\
+                             \lmul_Z&\lmul_F\end{pmatrix},
+       \qquad \lmul_F(b)=Fb
+\]
+for some $F,Z\in B$ depending on the base. For an invertible comparison the inverse has the same form with $F',Z'$. Applying the two matrices to the diagonal subspace of $H$ gives
+\begin{equation}\label{eq:unit}
+                          (F+Z)(F'+Z')=1_B.
+\end{equation}
+This argument is valid in characteristic two. It uses no decomposition into the two eigenspaces of a transposition.
+
+By~\eqref{eq:wire} the horizontal channel operator has the same two-by-two form with coefficients $\alpha(F),\alpha(Z)$ acting on $R$. The vertical coefficients are $\sigma_{v,u}(F),\sigma_{v,u}(Z)$. The horizontal operator is constant on the entire row, including the added path. Its final vertex forces the off-diagonal coefficient to vanish. Consequently
+\[
+                         \alpha(Z)=\alpha(Z')=0
+\]
+at every base, with the analogous assertion for any noninvertible one-way solution when only the forward matrix is specified. The vertical operator is constant along its column and agrees with the corresponding horizontal operator at the diagonal base.
+
+For a short interleaving, applying~\eqref{eq:flag} to the two stage-zero flag lines in~\eqref{eq:move} gives $F,F'\in\od_s$ and $Z,Z'\in\evn_s$. Thus the unit $U_{v,u}=F+Z$ and its inverse belong to $V_s$. Each horizontal diagonal coefficient is a unit $a_u$ by invertibility of the channel operator. Its vertical counterpart is $a_v$ by the diagonal base, and hence~\eqref{eq:labels} holds. This proves necessity of the weak solution.
+
+Conversely, from a strong solution use $F=U_{v,u}$ and $Z=0$ in the base operator, and transport the corresponding multiplication operators on $D$ along the channels. They respect every static subspace and the terminal markers. Equation~\eqref{eq:prod} gives both flag inclusions at every required stage. Lemma~\ref{lem:grid} proves sufficiency, including for noninteger delays.
+
+\subsection{Endomorphisms and restrictions}
+For a zero-delay endomorphism the initial flag in either diagram forces $Z=0$, $F\in k1_B$. For a map from one diagram to the other it forces $F=0$, $Z\in k1_B$. In the latter case $\alpha(Z)=0$ implies $Z=0$ because $\alpha$ is unital and $R\ne0$. The scalar or zero action at the bases determines all channel operators by surjectivity, and connectedness of the base grid makes the scalar common. The relay cores are likewise determined, including those inserted in the subdivision. Lemma~\ref{lem:grid} now gives exactly the Hom statements, over any extension field.
+
+After subdivision, the $w+1$ whole squares for $X_{u,0},\ldots,X_{u,w}$ in row $u$ are pairwise incomparable. A restriction of width at most $w$ omits at least one such square for each row. At every base use $J_H$ on both copies of $H$ and $J_D$ on all ports. On each intermediate relay of the main grid use $J_D$ on the core and on all ports. This interchanges the diagrams at each moving flag and preserves every other local test there. On the added path of each row use the same interchange on the side of an omitted square toward the base, and the identity beyond that square toward $X_{u,w}$. If the final square itself is omitted, use the interchange on all earlier squares of that path. Include all intervening subdivision vertices. These choices respect the required tests at every observed point. Any crossing that would see a change between the interchange and the identity is incident to an omitted square. Maps skipping that square are zero. This proves an isomorphism on the whole restriction.
+
+For the generalized rank, a subposet in a single base square admits the same local interchange. In every other individual square the diagrams agree. If a connected subposet contains no differing value its two diagrams agree as well. Otherwise take a point of a proper moving flag and a comparability path to a point outside its base square. A tuple in the limit is constant inside the square along the path before the first crossing, because the maps there are inclusions. Its common value lies in the core. At an outward crossing the projection kills this value. At an inward crossing the image lies in a port disjoint from the core. Either way the tuple has a zero component, so its image in the connected colimit vanishes. Both generalized ranks are therefore zero in this last case. Finally the Koszul square at any lattice point has width two. An isomorphism on that square identifies its Koszul complexes, giving the Betti assertion.
+
+The lattice uses coordinate ranges $O(n+w)$, bounded degree and a bounded number of tests per vertex. The total core and channel dimension at a vertex is $O(\dim B+\dim R)$. The size assertions follow from Lemma~\ref{lem:grid}. This completes the proof of Proposition~\ref{prop:network}.
+\section{Cyclic tests in arbitrary characteristic}\label{sec:cycle}
+For an odd $m\ge3c$ and $1\le s\le c$, let $H_{m,s}$ be the graph on $\Z/m$ with steps in
+\[
+                D_s^1=\{d\in\Z: |d|\le s,\ d\equiv1\bmod 2\}.
+\]
+Define $D_s^0$ similarly with even parity. We have $H_{m,1}=C_m$, the ordinary cycle. Multiplication by $(m-1)/2$ modulo $m$ takes an odd step $d$ to $(m-d)/2$, which has circular separation at least $(m-c)/2$ from zero. The residues can be divided into three consecutive blocks of size at most $(m-c)/2$, since $m\ge3c$. Pulling back the block colours proves that $H_{m,c}$ is three-colourable.
+
+Our external hardness input is the theorem of Krokhin and Opr\v{s}al~\cite[Theorem 3.1]{KO}. For each fixed odd $m\ge3$ it is NP-hard to distinguish a graph admitting a homomorphism to $C_m$ from one admitting no proper three-colouring. In all applications the graph is finite and simple. Isolated vertices may be added, for instance to ensure $n\ge2$.
+
+\subsection{A simultaneous integral model}
+Use two odd periods $m_1=4c+1$ and $m_2=4c+3$. Put
+\[
+ R_m=k[T]/(T^m-1),\quad B_m=R_m[t]/(t^m-1),\qquad
+ R=\prod_{m=m_1,m_2}R_m,\quad
+ B=\prod_{m=m_1,m_2}(B_m\times B_m).
+\]
+Write $e,f$ for the two polynomial components across the periods, and use the evaluations in $t$
+\[
+               \alpha(e,f)=e(1),\qquad
+               \beta(e,f)=e(T),\qquad
+               \gamma(e,f)=f(1).
+\]
+These are surjective unital algebra maps. Four product idempotents and the two simultaneous elements $t,T$ generate $B$. At $1\le i\le c$ let $W_i^\mu$ require support on the $t$-exponents in $D_i^\mu$, in both polynomial components at both periods, with arbitrary $R_m$ coefficients. Use the stage-zero spaces of~\eqref{eq:prod}. The support and parity rules give~\eqref{eq:prod} by addition of exponents.
+
+\begin{lemma}\label{lem:cyclic}
+Any weak solution at stage $s\le c$ has $s\ge1$ and gives a graph map $G\to H_{m,s}$ for each chosen $m\in\{m_1,m_2\}$ not divisible by the characteristic. In characteristic zero both choices apply. A graph map to $H_{m_2,s}$ suffices for a strong solution.
+\end{lemma}
+\begin{proof}
+Since $V_0=0$, let $s\ge1$. Choose one allowed modulus $m$ and a primitive $m$-th root of unity $\zeta$ in an algebraic closure of $k$. In the first polynomial component of a unit $U$ from the weak solution, evaluate $T=\zeta$. The resulting element and its inverse have Laurent lifts in $t$ supported in $[-s,s]$. These lifts have product exactly one. Indeed all exponents of the product are in $[-2s,2s]$, which injects modulo $m$ because $m>4c$. Hence the first lift is a single monomial $a t^d$ with $a\ne0$, by the top and bottom powers of a Laurent product.
+
+Its even part evaluated at $t=1$ vanishes, because $U\in \od_s+(\evn_s\cap\ker\alpha)$ and the odd and even supports are disjoint. The monomial must therefore have odd exponent. This use of a kernel constraint is essential. The weak test allows both parities before specialization, which is why the periods here are larger than $4c$.
+
+For adjacent vertices $u,v$ write $a_u(\zeta)$ for the $m$-component of the horizontal label in~\eqref{eq:labels} evaluated at $T=\zeta$. It is nonzero. The evaluation rule on the corresponding base gives
+\[
+                    a_v(\zeta)/a_u(\zeta)=\zeta^d,\qquad d\in D_s^1.
+\]
+In each connected component divide all labels by the label of one root vertex. Multiplication along paths proves that all resulting labels are powers of $\zeta$. Their exponents modulo $m$ give the graph map.
+
+Conversely a map into $H_{m_2,s}$ gives a map into $H_{m_1,s}$ as well. Map $C_{m_2}$ to $C_{m_1}$ by a walk once around the latter with one extra backtrack. This map sends any odd walk of length at most $s$ to such a walk, hence respects the required steps. Choose residue labels $b_{u,m}$ for both maps, and set $a_u=(T^{b_{u,m}})_m$. At an edge base choose in each period
+\[
+                     e=T^{b_{u,m}} t^{d},\qquad f=t,
+        \qquad d\in D_s^1,\quad d\equiv b_{v,m}-b_{u,m}\pmod m.
+\]
+At a nonedge base with $v\ne u$ use $e=T^{b_{u,m}}t$ and $f=T^{b_{v,m}}t$. The same choice works on the diagonal, where only $\alpha$ is read. All these units and their inverses have the required odd supports. This gives the strong solution.
+\end{proof}
+
+The two periods are relatively prime, so some choice works over every field. The promise with $C_{m_2}$ and Proposition~\ref{prop:network} give the first row of Theorem~\ref{thm:gap}. When the characteristic does not divide $m_2$, the same argument gives the exact formula
+\begin{equation}\label{eq:distance}
+               \di=\min\bigl(\{g\}\cup
+                  \{s\in\{1,\ldots,c\}:G\to H_{m_2,s}\}\bigr).
+\end{equation}
+
+For the integral assertion, choose monomial bases. Multiplication by $t$ and $T$ permutes basis vectors and the idempotents project to coordinate summands. Each evaluation sends a basis element to a basis element or zero. The only initial line in the flags is spanned by the sum of the four identity monomials. Its inclusion in a higher even stage is split over $\Z$, as the coefficient of any one of those monomials is one. The other positive-stage flags are coordinate subspaces. Use ordinary graph bases for the fixed tests and coordinate bases for $I$ and $P$. A proper test only maps to itself, to a later stage of that flag, or to a coordinate space inside its own square. A crossing lands in the mandatory coordinate space of the next square. Thus the actual matrices have entries $0,1$. These descriptions persist over every field. Since $\dim B=2(m_1^2+m_2^2)$ the required dimension bound follows.
+
+\subsection{One fixed positive characteristic}
+Fix a prime $p$. Choose the smallest odd $\ell\ge3$ such that $m=1+p+\cdots+p^{\ell-1}>4c$. This is odd, even when $p=2$. Then $\ell=O_p(\log(2c))$ and $m=O_p(c)$ by comparison with $\ell-2$ when $\ell>3$. Over $\F_p$ let $R=\F_{p^\ell}$, choose $T\in R^\times$ of order $m$, and use $B=(R[t]/(t^m-1))^2$ with the same $\alpha,\beta,\gamma$. The choice is possible by cyclicity of the multiplicative group since $m\mid p^\ell-1$. The element $T$ generates $R$ as a field, since its order exceeds $p^{\ell-1}-1$. Use $T,t$ and the two factor idempotents as algebra generators. Set $\evn_0=\F_p1_B$ and use the positive-stage support spaces as before.
+
+For any extension $k/\F_p$, project $R\otimes_{\F_p}k$ to an algebraic closure of $k$ using one embedding of $R$. The image of $T$ has exact order $m$. The Laurent argument of Lemma~\ref{lem:cyclic} works with this projection, including the vanishing of the even part at $t=1$. The positive witnesses are defined over the original $\F_p$ by regular multiplication. The exact formula~\eqref{eq:distance} now holds with $m$ replacing $m_2$. The dimension of $B$ over $\F_p$ is $2m\ell$. This proves the third row of Theorem~\ref{thm:gap}. The finite field arithmetic here is over a fixed ring once $p,c$ are fixed.
+\section{Linear dimension in characteristic zero}
+The following construction keeps an additive coordinate of the graph label. A second short Laurent monomial accounts for passage through the cut in a cyclic ordering. This avoids putting two independent cyclic exponents into a product basis.
+
+Take $m=3c$, $P=4c+1$ and
+\[
+       R=k[\varepsilon]/(\varepsilon^2),\qquad
+       U=k[t]/(t^P-1),\qquad
+       B=U\times U\times R\times R\times R.
+\]
+Write $(e,f,X,Y,Z)$ for its components and put $\alpha=X,\beta=Y,\gamma=Z$ in projection notation. The five product idempotents and $(t,t,\varepsilon,\varepsilon,\varepsilon)$ generate $B$. For $e=\sum_{j=-2c}^{2c}e_{j}t^j$ write
+\[
+                       A(e)=\sum_j e_j,\qquad J(e)=\sum_j j e_j.
+\]
+Use $X=x_0+x_1\varepsilon$ and likewise for the other dual numbers. For $1\le i\le c$ take $W_i^\mu$ to be the solution space of
+\begin{align}
+ \supp e&\subseteq D_i^\mu,\qquad \supp f\subseteq[-i,i],\nonumber\\
+ A(e)&=A(f)=x_0=y_0=z_0,\qquad
+                         y_1-x_1=J(e)+mJ(f).\label{eq:moment}
+\end{align}
+Keep the fixed stage-zero convention.
+
+\begin{lemma}\label{lem:moment}
+These are nested spaces satisfying~\eqref{eq:prod}. In characteristic zero their resulting modules have distance
+\[
+              \di=\min\bigl(\{g\}\cup
+                  \{s\in\{1,\ldots,c\}:G\to H_{m,s}\}\bigr).
+\]
+\end{lemma}
+\begin{proof}
+For the stated products with summed indices at most $c$ no exponent reduction occurs before taking the moment. On these products
+\[
+                   J(ee')=A(e)J(e')+J(e)A(e').
+\]
+The analogous formula holds for $f$. The difference of the first-order coefficients in $YY'$ and $XX'$ satisfies the same product rule since the constant coefficients match. This proves~\eqref{eq:prod}. It does not assert that $J$ is a derivation on the full cyclic algebra.
+
+For a unit in a weak solution at stage $1\le s\le c$, both the unit and its inverse satisfy the linear identities~\eqref{eq:moment} and have both Laurent components supported in $[-s,s]$. Since $P>4c$, the Laurent product of each component and its inverse is actually one. Consequently $e=a t^d$, $f=a t^h$ with a common $a\ne0$ and $|d|,|h|\le s$. The even part of $e$ comes from a member of $\evn_s\cap\ker\alpha$. Its augmentation is zero by~\eqref{eq:moment}, so $d$ is odd.
+
+Define $\nu(X)=x_1/x_0$ on dual-number units. We obtain
+\begin{equation}\label{eq:step}
+                \nu(Y)-\nu(X)=d+mh.
+\end{equation}
+Apply this formula to an edge base in~\eqref{eq:labels}. Subtract the value of $\nu$ at a chosen root in each connected graph component from all the labels in that component. By adding the integer differences along paths, the resulting field values belong to the image of $\Z$. In characteristic zero each has a unique integer lift. Reducing these integers modulo $m$ gives a graph map to $H_{m,s}$. No integrality is needed for the original root value.
+
+Conversely choose integer representatives $b_u\in\{0,\ldots,m-1\}$ of a map to $H_{m,s}$ and use $a_u=1+b_u\varepsilon$. At an edge express $b_v-b_u=d+mh$ for $d\in D_s^1$. Since $s\le c=m/3$, one has $h\in\{-1,0,1\}$. Choose
+\[
+       e=t^d,\qquad f=t^h,\qquad X=a_u,\qquad Y=a_v,\qquad Z=1.
+\]
+At a nonedge or diagonal take $e=t$, $f=1$, $X=a_u$, $Y=X+\varepsilon$ and $Z=a_v$. These satisfy the odd conditions. Negating the exponent and the first-order dual coefficient in each component proves that their inverses do too. This is a strong solution at the same stage. Proposition~\ref{prop:network} and $V_0=0$ finish the proof.
+\end{proof}
+
+The promise now uses $C_m$. Since $\dim B=2P+6=8c+8$, this is a linear bound on the fibre dimension, throughout characteristic zero. The flags have split integral bases. In~\eqref{eq:moment} choose all allowed $e_j$, all allowed $f_j$ except $f_0$, and $x_1,z_1$ freely. Solve for $f_0$ by equality of augmentations, for the three constant coefficients by their common value, and for $y_1$ by the moment equation. The inclusion at a larger stage simply adds free coordinates with value zero. At even stage zero the identity is primitive and has $e_0=1$. Inclusion matrices into full spaces have integer entries of size $O(c^2)$ because $m|j|\le 3c^2$ on the supports. Pure subspaces and graphs in the construction are coordinate or have $0,1$ bases. This proves the second row of Theorem~\ref{thm:gap} and completes its proof.
+
+\begin{remark}[A failure after reduction]
+The moment test is sensitive to characteristic. For an odd prime $p\le c$, reduce~\eqref{eq:moment} modulo $p$. Take $e=t^p$, $f=1$, and $X=Y=Z=1$. Then the unit and its inverse are both in $\od_p$. Every graph has a strong solution at stage $p$, including a four-clique. The characteristic-zero soundness conclusion would therefore be false. In contrast the two-period proof has a choice of period prime to every characteristic, and in that proof the exponent is read in a multiplicative group of the required exact order.
+\end{remark}
+
+\section{Consequences for observation and approximation}
+For a pair in Theorem~\ref{thm:gap}, let $\mathcal{T}_w(M)$ denote the list of isomorphism types of all width-$w$ or smaller restrictions, indexed by the subsets themselves. Include the full generalized rank invariant in this list if desired. For each positive $g=c+1$ from the construction one can take the input graph to be a four-clique. Then
+\[
+                \mathcal{T}_w(M)=\mathcal{T}_w(N),\qquad \di(M,N)=g.
+\]
+Thus no finite multiplicative approximation on all pairs can be recovered from these data alone, even allowing unlimited computation. Indeed the pairs $(M,M)$ and $(M,N)$ have identical input observations and distances $0,g$. The best possible worst absolute error on this two-instance test is $g/2$, by considering a common returned value. The obstruction concerns separate restriction isomorphism classes. Supplying the compatible identifications between overlapping observations is a different input.
+
+The examples meet two elementary size checks. First, if both shift maps through $L$ vanish, the zero maps give an $L/2$-interleaving. Thus a gap instance with distance $g$ requires $L\ge2g$. Our lifetime has the optimal order in $g$. Second, if the full integer rectangle has side lengths $b_1,b_2$, its width is $\min(b_1,b_2)$, by covering with rows or columns and taking a longest antidiagonal. Agreement up to that width would identify the full diagrams. For fixed $g$ the linear order of the indistinguishable width in Corollary~\ref{cor:growth} is therefore optimal, with no optimality claim for its constant.
+
+The construction separates three measurements. The graph reduction uses the phase or the first moment of a short unit. The locally visible ambiguity is the interchange of its two copies. The obstruction to a global interchange is a single terminal coordinate test per row. The latter can be moved along an arbitrarily long antichain without increasing any local dimension or the time for which a class survives. This is the mechanism behind the simultaneous bounds.
+
+\section{How many modules fit in one set of observations?}\label{sec:count}
+There is a sharp counting result behind the preceding geometric construction. For a finite field $k$ of size $q$, let $P_{k,r}(b,w)$ denote the largest number of isomorphism classes of modules on the integer grid $\{0,\ldots,b-1\}^2$ with fibre dimension at most $r$ agreeing on all restrictions of width at most $w$. We use the same zero extension and flooring as before. The count concerns the loss of information, independently of the computational problem of reconstructing a module.
+
+\begin{theorem}[Sharp size of a common observation class]\label{thm:entropy}
+For $1\le w\le b$ one has
+\begin{equation}\label{eq:upper}
+       P_{k,r}(b,w)\le q^{\,r^2 b(\lceil b/w\rceil-1)}.
+\end{equation}
+There is an absolute constant $K$ such that for every integer $g\ge1$, $r\ge10$ and $b\ge Kgw$ one has
+\begin{equation}\label{eq:lower}
+             P_{k,r}(b,w)\ \ge\
+             q^{\,\lfloor r/10\rfloor^2 b^2/(K^2 g^2 w)}.
+\end{equation}
+Every pair of distinct labels in the lower family can have distance exactly $g$ and zero Hom in both directions. Each module has scalar endomorphisms and lifetime $O(g)$. Their generalized ranks agree, and so do all multigraded Betti numbers when $w\ge2$. These properties survive scalar extension.
+\end{theorem}
+
+In particular, for $b\ge Kw$, $r\ge10$,
+\[
+                  \log_q P_{k,r}(b,w)=\Theta(r^2 b^2/w)
+\]
+with absolute constants, by taking $g=1$. The conclusion also holds for fixed $g$ in the range of~\eqref{eq:lower}, with constants depending on $g$. At $w=b$ the rectangle itself is observed and $P_{k,r}(b,b)=1$. We do not claim a sharp transition constant as $w/b$ approaches one.
+
+\begin{proof}
+\emph{Upper bound.}
+Split the grid into consecutive horizontal strips of at most $w$ rows each. Each strip has width at most $w$. Fix an actual model of the prescribed isomorphism class on each strip. Choosing identifications on the strips independently puts every internal arrow in the fixed form. On each interface only $b$ vertical covering arrows remain to be specified. Each has at most $q^{r^2}$ options, and all other arrows are composites of covers. Commutativity of squares and changes of strip bases can only reduce the resulting count. This proves~\eqref{eq:upper}.
+
+\emph{A free matrix behind a missing vertex.}
+We use only Lemma~\ref{lem:grid} from the earlier construction. It holds also with $c=0$, $g=1$, since the single stage zero then accounts for the entire proper time interval. The parity and colouring arguments are not used here. Fix $d=\lfloor r/10\rfloor$ and put $H=k^d\oplus k^d$. Take a connected lattice network with core $H$ at every used vertex and channel space $H$ with identity incidence maps at both ends of every edge. There are no parallel channels. Consequently all the core operators and channel operators of a short comparison must be a single matrix.
+
+At one vertex fix five static subspaces, the two coordinate spaces, the diagonal and the two graphs of $J$ and $J^{\mathsf{T}}$, where $Je_i=e_{i+1}$ for $i<d$ and $Je_d=0$. An endomorphism preserving these is scalar. Indeed the first three force a repeated matrix $D$ on the two copies of $k^d$. This matrix commutes with $J$ and $J^{\mathsf{T}}$, hence preserves $\ker J^{\mathsf{T}}=k e_1$. Applying powers of $J$ shows it acts by the same scalar on every basis vector. This also covers $d=1$.
+
+At each of many separate terminal vertices specify one matrix $A\in k^{d\times d}$. Its sole varying test is the graph $\{(x,Ax):x\in k^d\}$, constant at every stage $0,\ldots,c$. Any two such graphs are carried to one another by the linear isomorphism
+\begin{equation}\label{eq:shear}
+                 (x,y)\longmapsto (x,y+(A'-A)x).
+\end{equation}
+The other vertices need no tests beyond those of the implementation. The graph subspaces at a terminal are identical precisely for equal matrices. Thus if two lists of matrices differ, a common scalar cannot be invertible and carry all the source subspaces into their respective targets. Lemma~\ref{lem:grid} shows that every such pair has distance $g$ and zero Hom in both directions. On an individual module the only endomorphisms are all scalars.
+
+\emph{Packing the paths.}
+For a positive integer $t$ take $t$ vertical lattice segments at first coordinates $x_i=(w+1)i$, $0\le i<t$, extending from height $2$ up to $2wt+1$. Connect their tops by a horizontal segment. Use all intervening unit edges. At each height $2j$ with $1\le j\le wt$, start a path from $(x_i,2j)$ through the vertices
+\[
+ X_{i,j,l}=(x_i+l,2j-l)\quad(0\le l\le w),\qquad
+ Y_{i,j,l}=(x_i+l+1,2j-l)\quad(0\le l<w)
+\]
+in order $X_{i,j,0},Y_{i,j,0},X_{i,j,1},\ldots,X_{i,j,w}$.
+All these paths are disjoint except for their separate attachments to the segments. At each column of one path it uses at most two consecutive heights, and other paths attached to the same segment translate those heights by multiples of two. A path stops before reaching the next vertical segment. No path reaches the horizontal segment. Put the five static tests at the first segment's top. The final $X_{i,j,w}$ on each path is a terminal. This gives exactly $wt^2$ independent matrix positions.
+
+Apply Lemma~\ref{lem:grid}. At original vertices the dimension is at most $5\dim H=10d$, since there are at most four incident channels. At the inserted subdivision vertices it is at most $3\dim H=6d$, directly from the construction, so the bound $r$ holds. Both coordinate ranges before scaling are $O(wt)$. Thus the modules fit on a grid of side $C gwt$ for an absolute $C$.
+
+\emph{What the restrictions see.}
+For each path its $w+1$ whole squares belonging to the $X$ vertices are pairwise incomparable. A restriction of width at most $w$ misses at least one such square per path. Use the identity on the segments, their relays and the part of the path before that missing square. On every square after the omission, including subdivision vertices, apply~\eqref{eq:shear} to the core and all channel copies with the two labels at this terminal. If the last square was omitted, take identity throughout instead. The two prescriptions agree with all the pure and graph tests at observed points. Any intervening channel where the choices could disagree touches an omitted square, and structure maps skipping a square vanish. This gives a simultaneous isomorphism on the restriction, even though different paths may require different changes of basis.
+
+The generalized-rank argument of Section~\ref{sec:transport} applies directly. Within a terminal square~\eqref{eq:shear} is a local isomorphism. A tuple meeting a differing graph subspace has zero image in the connected colimit as soon as the comparison path crosses out of that square, because the graph is inside the core. All other squares have unchanged data. The Koszul observation at width two is the same as before.
+
+Finally choose $t=\lfloor b/(C gw)\rfloor$ and pad with zero. If $b\ge 2Cgw$ then $t\ge b/(2Cgw)$. The $wt^2$ independent matrices have $q^{d^2 wt^2}$ possible assignments. Distinct assignments are nonisomorphic and the stated exponent follows with $K=2C$.
+\end{proof}
+
+The lower family also has a simultaneous integral variant with $2^{d^2wt^2}$ labels. Restrict all the matrices to entries $0,1$. Every graph and coordinate test then has a basis with those entries, and so do all structure matrices by the explicit construction. Different matrices remain different over every field. For an infinite field one may instead use all matrices over that field and obtain its full cardinality of isomorphism classes whenever the size conditions in~\eqref{eq:lower} hold. This is also the elementary upper bound for finite matrix lists over an infinite field.
+
+\subsection{The threshold for counting without indecomposability}
+For the count alone, the order $\log_q P_{k,r}(b,w)=\Theta(r^2 b^2/w)$ extends to every $r\ge2$ when $b\ge K' w$ for a large enough absolute $K'$. Here we drop the scalar endomorphism condition on the whole family. At $r=1$ and $w\ge2$ one has $P_{k,1}(b,w)=1$.
+
+To prove the lower bound take $d=\lfloor r/2\rfloor$ and $H=k^d\oplus k^d$ as above. A single strip uses $w+1$ groups of anchors near $(Dj,-Dj)$ for $j=0,\ldots,w$, with $D=100$. The first group has five anchors at offsets $(3l,-3l)$ for $0\le l<5$ carrying the five static scalar tests. Each other group has one anchor with offset zero. These carry $H$ except that the last carries the graph of a matrix $A$. At an integer point of height $x+y\le 3D$, give zero if no group or at least three groups are active, with a group active as soon as any of its anchors is below the point. Give $H$ for two active groups or two active anchors of one group. For only one active anchor give its prescribed space at that anchor and $H$ everywhere else. Above the height bound give zero. These are inclusions with a terminal zero truncation, since the number of active groups can only increase. Extend by flooring.
+
+The full points one step diagonally beyond each anchor and the joins of consecutive such points all survive in $H$, since each join sees at most two groups. Thus a natural isomorphism must induce one common matrix on them all. The first five tests force a scalar, so different final matrices give different classes. A restriction of width $w$ misses the whole single-group region of some group. Indeed points with distinct unique active groups are incomparable. Deleting that region separates the earlier and later groups for purposes of nonzero comparisons. More explicitly active groups form a consecutive interval and can only increase by inclusion. The two-group regions on opposite sides of the missing group are incomparable, and no retained singleton belongs to both. Use identity on the earlier side and the shear~\eqref{eq:shear} on the later side. If the first singleton is omitted use the shear everywhere, and if the last is omitted use identity.
+
+Each strip fits in a square of side $O(w)$, with height range $[0,3D]$ on the integer grid. Translating by multiples of $(2D,2D)$ gives $w$ disjoint strips inside a square of side $Cw$ for an absolute $C$. Tile the grid with $\lfloor b/(Cw)\rfloor^2$ such squares, taking direct sums. Supports are disjoint, so each fibre still has dimension at most $2d$. Each matrix choice remains separately recoverable on its own support. The restriction isomorphisms sum independently. This proves the claimed order using~\eqref{eq:upper}.
+
+Finally in dimension one, width two observations give the nonzero covering arrows and the dimensions. On the lattice graph of nonzero arrows the ratios of the two diagrams' scalars multiply to one around every closed walk, using reciprocals on reversed edges. Indeed split repeated vertices to reduce to a simple lattice polygon. At the rightmost vertex of its bottom row the polygon has a west and a north edge, a composable nonzero pair. The other two edges of this unit square are nonzero by commutativity, and give the same product. Replacing the corner by these edges removes one square of area. If the polygon splits, apply induction to the smaller pieces, discarding backtracks. Thus the ratios can be integrated along paths from a chosen vertex in each component to give consistent basis changes, establishing the one-dimensional claim.
+
+\section{Topological realizations and a limit of tensor observations}
+We give one further comparison for the integral models. It applies to the binary instances of both Theorems~\ref{thm:gap} and~\ref{thm:entropy}, and to the moment construction with its stated coefficient condition. Each experiment may combine arbitrarily many input grades. We can even retain common changes of bases across a prescribed number of different output grades.
+
+\begin{proposition}\label{prop:top}
+Fix $h\ge2$. Each integral diagram in these constructions can be realized by a finite CW filtration in which every nonempty stage is connected and its only possibly nonzero reduced homology is in degree $h$, with precisely the indicated module there. The realization works over all fields by extension of coefficients. The same homology and cohomology diagrams can be obtained by continuous sublevel functions on compact finite CW spaces.
+\end{proposition}
+
+\begin{proof}
+Use a finite rectangular grid including an extra upper zero row and column, with zero extension below and constant extension above. Write $V_a$ for the free integral fibre at a grid vertex, and $V_{ab}$ for an arrow. At every grade use the following cellular chain groups, in addition to a common basepoint.
+\begin{enumerate}[label={(\roman*)}]
+\item In degree $h$ take a copy of $V_a$ at each vertex, born at $a$.
+\item In degree $h+1$ take a copy of $V_a$ for each covering arrow $a\to b$, born at $b$. Its boundary on $x$ is $x$ at $a$ minus $V_{ab}x$ at $b$.
+\item In degree $h+2$ take a copy of $V_a$ for each elementary square with lower left vertex $a$, born at the upper right vertex $d$. For the square with sides $a\to b\to d$ and $a\to c\to d$, its boundary on $x$ is
+\[
+          [a,b;x]+[b,d;V_{ab}x]-[a,c;x]-[c,d;V_{ac}x],
+\]
+where the brackets denote the indicated arrow summands.
+\end{enumerate}
+This is a chain complex by commutation. At any nonempty grid ideal with largest vertex $z$, evaluate degree $h$ on $V_z$ by the structure maps. This augmentation is a quasi-isomorphism. Indeed keep the vertical covering arrows and the top row of horizontal arrows as a tree to $z$. Each horizontal arrow off the top row has its own square directly above it. By the square relation eliminate that arrow in favour of vertical arrows and a horizontal arrow one row higher. The pivots are identities, so the square boundary is injective and the quotient on arrows is freely the indicated tree sum. The remaining boundary is injective by elimination from leaves to the root with identity pivots. Its cokernel is precisely the evaluation at $z$. The evaluations commute with increases of grade. All these calculations survive arbitrary scalar extension.
+
+Realize the vertex bases by a wedge of $h$-spheres and each arrow basis by a cell with the indicated degrees, using a pinch map. For a square basis element its boundary is a cycle in the degree-$(h+1)$ skeleton using only cells active at the square grade. It is represented by a map from $S^{h+1}$. To see this, let $X$ be this active skeleton and $A$ its wedge of $h$-spheres. The pair $(X,A)$ is $h$-connected and $A$ is simply connected, so relative Hurewicz represents the relative cell vector in $\pi_{h+1}(X,A)$. Its homotopy boundary in $\pi_h(A)$ is zero because the homology boundary vanishes and $\pi_h(A)\to H_h(A)$ is an isomorphism. Exactness lifts the vector to $\pi_{h+1}(X)$. Attach the last cells by these lifts. This constructs the finite CW filtration. Give the common point the lower corner as grade.
+
+For the continuous version write $X_a$ for the subcomplex at $a$. In the product of the final complex with the order complex of the finite grid take the union of $X_{a_0}\times [a_0,\ldots,a_l]$ over all chains. This is a finite CW subcomplex of the product. Use the affine barycentric average of the grade vectors in each chain as the function. At a cutoff the eligible indices form an initial segment. A point in the sublevel has positive total weight on that segment, since its least positively weighted grade is coordinatewise at most its average. Normalize the eligible weights, deleting the others by straight interpolation. The result stays in the sublevel and then contracts in the chain coordinate to the largest eligible grid vertex. If none exists the sublevel is empty. Projection onto the spatial coordinate gives a natural homotopy equivalence with the original stage. In particular the cohomology ring identifications are natural.
+\end{proof}
+
+\begin{lemma}[A diameter test]\label{lem:diam}
+For either the pairs of Theorem~\ref{thm:gap} or the connected constructions of Theorem~\ref{thm:entropy}, specify any set of grades and any family of structure arrows between them. Form a graph on these grades with one undirected edge per specified nonzero arrow, using only the original module. This graph is the same for the two modules by rank equality. If each component has graph diameter strictly less than $20w$, there are fibre identifications intertwining every specified arrow simultaneously.
+\end{lemma}
+\begin{proof}
+An edge either stays in a physical square or changes its two square indices by a total of one. Each of the added paths of Section~\ref{sec:transport} or Section~\ref{sec:count} contains the squares for $X_0$ and $X_w$, suppressing the other indices. The distance between their index pairs in the $\ell^1$ norm is $20w$ after the tenfold subdivision. Thus any one component misses at least one of these squares on every path. Apply the very same changes of basis as in the agreement-at-width-$w$ proof on this component. The construction only needs the omissions, regardless of how many incomparable points are actually inspected. Different components can choose different omissions, since all specified arrows across them are zero. Isolated grades present no extra condition.
+\end{proof}
+
+\begin{proposition}\label{prop:tensors}
+For any integral pair from Theorem~\ref{thm:gap} or any two labels from the binary family in Theorem~\ref{thm:entropy}, the following data coincide in the realizations of Proposition~\ref{prop:top}.
+\begin{enumerate}[label={(\roman*)}]
+\item All persistent cup powers and partition products with at least two positive-degree factors are zero. The one-factor diagrams have the given agreement on subposets of width at most $w$.
+\item Choose fewer than $10w$ distinct output grades $p$. For each of them choose any input grades $q_i\ge p$, allowing repetitions and reuse across outputs. In each input take any sum of whole cohomological degrees, restrict to $p$, multiply in any fixed order, and project to any sum of whole degrees at $p$. All these tensors are simultaneously isomorphic with one common change of basis per grade. This includes degree zero and allows pairing with an output covector as an extra input.
+\end{enumerate}
+Thus every invariant of the individual tensors under invertible changes of basis on their factors agrees. In particular this holds for analytic rank over a finite field and for any spectral evaluation with that invariance.
+\end{proposition}
+\begin{proof}
+At a nonempty stage the cohomology algebra is the field in degree zero plus the dual of the specified fibre in degree $h$, with zero multiplication of two positive-degree elements. This proves (i). For (ii), specify all the arrows from $p$ to $q_i$ in homology. Every nonzero edge in the graph of Lemma~\ref{lem:diam} meets one of the selected $p$ vertices. In a graph with a vertex cover of size $j$ every simple path has at most $2j$ edges, because its vertices outside the cover cannot be consecutive. With $j<10w$, the lemma identifies all these homology arrows at once. Dualize in positive degree and use the canonical unit identification at all nonempty stages. These are compatible algebra isomorphisms for the selected cohomology restrictions. They commute with the degree projections and all the required products.
+
+Over a finite field of size $q$ the analytic rank of a resulting multilinear form is the negative base-$q$ logarithm of the absolute bias of a nontrivial additive character evaluated on the form, with independent uniform arguments. Its invariance here follows by a bijective substitution in each argument.
+\end{proof}
+
+The simultaneous identifications are allowed to depend on the collection of output grades chosen. The full one-factor persistence modules already carry the interleaving gap. Thus even arbitrarily high input arity can leave a substantial loss when the number of output grades tied together is limited.
+
+\subsection{A sharp order for the number of coupled outputs}
+A slight change of the packing geometry gives a stronger lower bound if the resource is the number of output grades in a single experiment. Consider the list of all product-tensor systems in Proposition~\ref{prop:tensors}(ii) on at most $j$ output grades. For each chosen set of outputs require a common identification at every involved grade, but allow choices to vary between sets of outputs. In particular retain the linear restriction maps as the products of length one.
+
+\begin{corollary}\label{cor:snake}
+On diagrams on a $b$ by $b$ grid the worst number of output grades needed for classification by these systems has order $b^2$. The lower examples have absolute bounded fibre dimension and lifetime, scalar endomorphisms, zero mutual Hom and equal generalized ranks. They agree on all restrictions of width a fixed positive fraction of $b$. They admit a common binary description valid over all fields.
+\end{corollary}
+\begin{proof}
+Using all $b^2$ output grades, the one-factor arrows with common identifications already give the entire cohomology diagram on the grid. Degreewise duality recovers the homology diagram.
+
+For the lower bound use the final construction of Theorem~\ref{thm:entropy} with $d=1$ and $g=1$, replacing its network by a single path that visits all vertices of an $l$ by $l$ lattice square once. Traverse successive rows alternately left to right and right to left, joining consecutive rows at their common end column. Only the specified path edges carry channels. Use the five scalar tests at its first vertex and a single graph test, with the one-by-one matrix $0$ or $1$, at its last vertex. As in Theorem~\ref{thm:entropy}, the two modules have distance one and the asserted Hom and rank properties. The grid fits in a square of side $C l$ for an absolute $C$. One can take $l=\lfloor b/C\rfloor$ for large $b$ and extend by zero.
+
+Any set of width below $l$ misses one complete square of this path, since the $l$ original lattice vertices on an antidiagonal give pairwise incomparable squares. Use the identity on the side of the omission toward the first vertex and the shear on the other side. This gives the restricted isomorphism.
+
+The two end squares are separated by $12(l^2-1)$ unit edges on the subdivided path, regardless of their Euclidean separation. Every nonzero arrow either stays in one square or crosses a used edge. In particular an unused incidence between adjacent rows gives no shortcut. Any connected component of the observed nonzero arrows with diameter below $12(l^2-1)$ misses at least one end square. On that component use identity if the final test is absent, or the common shear on every core and port if the initial test is absent. With fewer than $6(l^2-1)$ output grades the vertex-cover argument of Proposition~\ref{prop:tensors} guarantees these omissions. All corresponding transported products agree, establishing the quadratic lower bound.
+\end{proof}
+
+This comparison uses the actual product maps up to a coherent choice of bases within each experiment. Reading a single scalar analytic rank instead can only lose more information. The lower bound therefore applies to the corresponding scalar summaries, while the classification upper bound is for the full maps.
+
+\begin{thebibliography}{9}\small
+\bibitem{KO}
+A. Krokhin and J. Opr\v{s}al,
+\href{https://arxiv.org/pdf/1904.03214v2\#page=9}{The complexity of 3-colouring $H$-colourable graphs},
+Theorem 3.1.
+\bibitem{BBK}
+H. B. Bjerkevik, M. B. Botnan and M. Kerber,
+\href{https://arxiv.org/pdf/1811.09165v2\#page=24}{Computing the interleaving distance is NP-hard},
+Section 8.
+\bibitem{Local}
+PTG research drafts, second round,
+\emph{Large approximation gaps with bounded fibres and bounded lifetimes}, Sections 2--5. The present article gives its algebraic and geometric arguments in the forms needed here.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,185 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Reconstruction from Gaussian persistence curves}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R1}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\hsp}{\mathcal H}
+\newcommand{\Ccuts}{\mathcal C}
+\newcommand{\Sp}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf k}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\usepackage{mathrsfs}
+\newcommand{\dd}{\,\mathrm d}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad STATISTICAL TDA \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Reconstruction from Gaussian persistence curves\par}
+\vspace{9pt}
+\noindent{\small AI-assisted proof draft for independent review. No claim of publication or priority.}
+\vspace{9pt}\hrule
+\begin{abstract}
+A single Gaussian persistence curve determines a finite persistence diagram with fixed positive point weights. The argument separates midpoints by removing a common Gaussian convolution, then separates lengths at a shared midpoint. We also prove a bound on the number of exact samples, a stability statement on separated parameter classes, and a criterion for identifying arbitrary compactly supported distributions of intervals. In the latter setting, observing two independently perturbed survival events on the same interval can replace an infinite collection of bandwidths.
+\end{abstract}
+
+\section{A one-dimensional curve and the two endpoints}
+Let $\Omega_0=\{(b,d)\in\R^2:b<d\}$, with finite coordinates. Write $\Phi,\phi$ for the standard Gaussian distribution and density, and $\gamma_\rho,\phi_\rho$ for the centred Gaussian measure of standard deviation $\rho$ and its density. For $\sigma>0$ set
+\[
+ k_{\sigma,t}(b,d)=
+ \Phi((t-b)/\sigma)\Phi((d-t)/\sigma),\qquad
+ G_{\sigma,\nu}(t)=\int k_{\sigma,t}\dd\nu.
+\]
+A finite diagram $D$ with a fixed weight function $\kappa$ gives the measure $\nu=\sum_{(b,d)\in D}\kappa(b,d)\delta_{(b,d)}$, summing with multiplicity. For independent endpoint perturbations with variance $\sigma^2$, $k_{\sigma,t}$ is the probability that the perturbed interval contains $t$. This is the Gaussian persistence curve with isotropic covariance in \cite{CHLP}, with the same fixed normalization on both sides. We address the last conjecture on page 18 of the preprint.
+
+\begin{theorem}\label{thm:finite}
+Fix $\sigma>0$. The functions $k_{\sigma,\bullet}(b,d)$ at distinct points of $\Omega_0$ are linearly independent over the reals, as are these functions together with their two first endpoint derivatives. In particular one curve determines every finite signed atomic measure. For a finite diagram with known fixed nonzero point weights it recovers multiplicities as well.
+\end{theorem}
+\begin{proof}
+Write $\rho=\sigma/\sqrt2$, $m=(b+d)/2$. For the two perturbed endpoints $B,D'$ their midpoint and signed length are independent Gaussians, of means $m,d-b$ and variances $\rho^2,2\sigma^2$. The condition $B<t<D'$ is equivalent to $D'-B>2|t-(B+D')/2|$. Hence
+\begin{equation}\label{eq:factor}
+ k_{\sigma,\bullet}(b,d)=\gamma_\rho*h_{b,d},\qquad
+ h_{b,d}(x)=
+ \begin{cases}
+ \Phi((x-b)/\rho)&x\le m,\\
+ \Phi((d-x)/\rho)&x>m.
+ \end{cases}
+\end{equation}
+The two branches agree at $m$. Differentiation in $b,d$ produces no moving-boundary mass. The resulting derivatives before convolution are
+$-\phi_\rho(x-b)\one_{x<m}$ and $\phi_\rho(x-d)\one_{x>m}$ respectively. These functions and $h_{b,d}$ are integrable. Convolution is injective by Fourier uniqueness, since the Gaussian transform has no zeros.
+
+Suppose a finite combination with coefficients $a_i,u_i,v_i$ on the three types of functions vanishes. After deconvolution each analytic branch between consecutive midpoints vanishes. At a fixed midpoint $m$ subtract the two adjacent analytic continuations and differentiate. Contributions from other midpoints cancel, yielding
+\[
+ \sum_{m_i=m}
+ \left[
+ \left(a_i+u_i\frac{x-b_i}{\rho^2}\right)\phi_\rho(x-b_i)
+ +\left(a_i+v_i\frac{x-d_i}{\rho^2}\right)\phi_\rho(x-d_i)
+ \right]=0 .
+\]
+All the $b_i,d_i$ in this group are distinct. After removing the common Gaussian factor, we have a sum of exponentials of distinct real rates times linear polynomials. Divide by the largest exponential and let $x$ tend to $+\infty$. Its polynomial is identically zero. Repeating gives $a_i=u_i=v_i=0$ throughout the group. Apply the argument at each midpoint. Multiplicities are recovered by dividing the combined mass by the specified weight.
+\end{proof}
+
+Alternatively, for $r$ different positive lengths $\ell_i$ at one midpoint use the jumps of odd derivatives in \eqref{eq:factor}. Writing $u_i=\ell_i/(\sqrt2\sigma)$, the jump of order $2j+1$ is
+\[
+             -2\rho^{-(2j+1)}\phi(u_i)\operatorname{He}_{2j}(u_i).
+\]
+Here $\operatorname{He}_{2j}$ is the probabilists' Hermite polynomial, monic of degree $j$ in $u_i^2$. Taking $0\le j<r$ gives an invertible weighted Vandermonde matrix. The separation persists when each atom has an unknown individual isotropic bandwidth and the diagram is finite. Remove the smallest common convolution in the difference of two representations. Larger bandwidths retain a positive Gaussian convolution and have no derivative jumps. Eliminate the smallest bandwidth and repeat. Only the total mass at each triple $(b,d,\sigma)$ is identifiable.
+
+The nonzero and diagram-independent weight hypotheses are meaningful. A point with weight zero is invisible. A diagram-dependent normalization by total persistence can equate a diagram with a repeated copy. A claim of injectivity for such arbitrary normalizations would fail.
+
+\section{Exact finite sampling and separation}
+\begin{lemma}\label{lem:zeros}
+For $r$ distinct points with $s$ distinct midpoints, a nonzero real linear combination of the $r$ curves has at most $r(s+1)-2$ distinct real zeros. Allowing the first derivatives in Theorem~\ref{thm:finite} gives the bound $2r(s+1)+s-2$.
+\end{lemma}
+\begin{proof}
+Let $H$ be the deconvolved combination. Between consecutive midpoints its derivative, after removing the common Gaussian factor, is a sum of at most $r$ real exponentials with constant coefficients, or with coefficients of degree at most one in the derivative case. If nonzero, such a sum has at most $r-1$, respectively $2r-1$, zeros counted with multiplicity. Divide by the smallest exponential, differentiate once or twice to eliminate its polynomial, and use Rolle's theorem inductively. Thus the distributional derivative of $H$ has at most $r(s+1)$ sign-constant density pieces in the first case and at most $2r(s+1)$ such pieces plus $s$ possible jump atoms in the second. Zero pieces may be discarded.
+
+If $H$ has $q$ sign changes, take $q+1$ successive values of alternating signs away from jumps, and add the zero limits at the two ends of the real line. The increments have $q+2$ alternating signs. Each requires a part of the derivative of the corresponding sign in order. This proves the displayed bounds on $q$, ignoring isolated changes on null sets.
+
+If $\gamma_\rho*H$ has $q+1$ distinct zeros $t_i$, then $H(x)\exp(-x^2/(2\rho^2))$ is orthogonal to all $\exp(t_i x/\rho^2)$. Choose a nontrivial linear combination of these $q+1$ exponentials vanishing at $q$ separating points for the sign changes of $H$, using an arbitrary point in any zero plateau. The preceding exponential zero bound forces these to be simple and the only zeros. After an overall sign choice its product with $H$ is nonnegative almost everywhere and positive on an open interval. This contradicts orthogonality. Theorem~\ref{thm:finite} excludes the identically zero case.
+\end{proof}
+
+\begin{theorem}
+For at most $N$ distinct atoms, any $4N^2+2N-1$ distinct sampling times determine the finite signed measure. Almost every choice of $6N$ sampling times suffices, and almost every $4N+1$ suffices for unit weights counted with multiplicity. On the following separated class the first two sampling assertions give bi-Lipschitz observations for the matching metric:
+\begin{itemize}
+\item endpoints in a fixed compact $\Omega\subset\Omega_0$,
+\item pairwise separation at least $\eta>0$ in maximum norm between distinct atoms,
+\item total weight of each atom in $[a,A]$ for fixed $0<a\le A<\infty$.
+\end{itemize}
+For equal cardinalities the metric minimizes the largest change in triples $(b,d,w)$ under a permutation. Different cardinalities are put at a fixed distance larger than the diameter of the parameter box. Constants may depend on the sampling times and all class bounds.
+\end{theorem}
+\begin{proof}
+A difference of two diagrams has at most $2N$ distinct atoms. Lemma~\ref{lem:zeros} proves the all-times assertion, and its derivative version at $r\le N$ precludes a rank-deficient sampling Jacobian, since $2N^2+3N-2<4N^2+2N-1$.
+
+For the almost-everywhere assertion, normalize a nonzero difference by one of its nonzero coefficients. The family with $r$ distinct atoms has at most $3r-1$ real parameters. For integer multiplicities fix each of the countably many coefficient lists first, leaving $2r$ parameters. For derivative combinations at $r\le N$, at most $5r-1$ parameters are needed after normalization. In each case a nonzero analytic function of time has zeros of finite order. For a tuple of zeros of prescribed orders $j_i$, set the derivatives of orders $j_i-1$ to zero. The Jacobian in the time tuple is diagonal and invertible at that tuple. By the implicit function theorem the bad tuples locally lie in images of smooth maps from the parameter spaces, of measure zero when the time count exceeds the parameter dimension. Use a countable cover, then take the countable union over orders and lists. This is the finite-witness principle in a one-dimensional setting, compare \cite{Amir}.
+
+For the stated separated classes, after labelling the points each fixed-size parameter set is compact. The smallest singular value of the Jacobian has a strictly positive lower bound there. An optimal alignment and uniform quadratic Taylor remainder prove a local inverse Lipschitz bound. Away from the diagonal use compactness and injectivity, and in the forward direction use bounded derivatives. For simple unit-weight diagrams the matching metric is equivalent on this class to bottleneck distance, since the lifetime has a positive minimum.
+\end{proof}
+\section{Beyond finite diagrams: which bandwidths suffice?}
+Now take finite signed Borel measures on a fixed compact $\Omega\subset\Omega_0$. The question is whether curves of \emph{expectations} determine such measures. The hypothesis of finitely many atoms in Theorem~\ref{thm:finite} will make a sharp difference.
+
+\begin{lemma}\label{lem:twice}
+At one fixed $\sigma$, if $G_{\sigma,\nu}=0$ then both coordinate marginals of $\nu$ vanish. If
+\[
+       \int k_{\sigma,t}(b,d)k_{\sigma,s}(b,d)\dd\nu(b,d)=0
+                           \quad\text{for every }s,t,
+\]
+then $\nu=0$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:factor}, the deconvolved function $\int h_{b,d}(x)\dd\nu$ vanishes. It is continuous and integrable by compact support of the parameter set. To the left of every midpoint it equals $\int\Phi((x-b)/\rho)\dd\nu$. This expression is real analytic on the whole line by compactness. It therefore vanishes identically, so its derivative, the Gaussian convolution of the birth marginal, vanishes. Similarly use the right tail to obtain the death marginal. For the second assertion apply the first to $k_{\sigma,s}\nu$ at each $s$. It follows that $\int a(b)k_{\sigma,s}\dd\nu=0$ for all continuous $a$. Apply the death-marginal statement to $a(b)\nu$ to get $\int a(b)c(d)\dd\nu=0$ for all $a,c$. Products span a dense subspace of $C(\Omega)$ by Stone--Weierstrass.
+\end{proof}
+\begin{theorem}\label{thm:band}
+Suppose $\Omega$ has nonempty interior. For a nonempty set $S$ of distinct positive bandwidths, the family $(G_{\sigma,\nu})_{\sigma\in S}$ determines every finite signed measure on $\Omega$ if and only if
+\[
+                                \sum_{\sigma\in S}\sigma^2=\infty .
+\]
+If the sum is finite, there are distinct smooth compactly supported probability densities giving identical curves, even with the same two marginals and support inside any chosen open rectangle in $\Omega$.
+\end{theorem}
+\begin{proof}
+Assume every curve is zero. Write
+$R(x,y)=\nu\{b\le x,\ d\ge y\}$. By Lemma~\ref{lem:twice} the two marginals vanish, so $R$ is bounded and compactly supported. For $x\ge y$ it is zero, since $b>x$ implies $d\ge y$, and the complementary mass vanishes. Fubini and $x=m-l/2,\ y=m+l/2$ give
+\[
+  G_{\sigma,\nu}(t)=\frac{1}{2\pi\sigma^2}\int_\R
+     e^{-(t-m)^2/\sigma^2}
+     \left[\int_0^\infty R(m-l/2,m+l/2)e^{-l^2/(4\sigma^2)}
+                                                \dd l\right]\dd m .
+\]
+Thus the brackets vanish almost everywhere in $m$. For a countable subfamily take a common set of full measure. Push $R(m-l/2,m+l/2)\dd l$ forward under $u=l^2$. Its Laplace transform vanishes at $\lambda=1/(4\sigma^2)$. If these exponents have a finite accumulation point, a suitable sequence suffices by analyticity of the transform of a compactly supported measure. Otherwise they can be listed increasingly towards infinity when the family is infinite. Under $z=e^{-u}$ the support is bounded away from zero. By the interval M\"untz theorem \cite{Erd}, the powers $z^{\lambda_j}$ span a dense subspace of continuous functions on that interval exactly when $\sum1/\lambda_j=\infty$. An initial constant may be obtained by factoring out the first power. This proves $R=0$ almost everywhere in the divergent case. Then $\nu=-\partial_x\partial_yR=0$ distributionally.
+
+If the sum converges, the exponent set is finite or tends to infinity with convergent reciprocal sum. Inside a prescribed small open box in $(m,l)$ coordinates, choose a smaller closed interval of allowed positive $u=l^2$. Nondensity and the Hahn--Banach and Riesz theorems give a nonzero signed measure on it annihilating all $e^{-\lambda u}$. Convolve with a smooth approximate identity of sufficiently small support. Laplace transforms multiply, so all those zeros persist, and weak convergence ensures a nonzero choice $\eta\in C_c^\infty$ in the allowed $u$-interval. Take a nonzero smooth factor $\psi$ supported inside the $m$-interval and set
+\[
+          R(m-l/2,m+l/2)=2l\,\psi(m)\eta(l^2)\qquad(l>0)
+\]
+and zero elsewhere. The density $f=-\partial_x\partial_yR$ has zero marginals, gives back $R$ by integration, and annihilates every specified curve. Perturbing a smooth probability density positive on its support by $\pm\epsilon f$ gives the two claimed examples. Normalizing the positive and negative parts of $f$ instead gives mutually singular probability measures, with no smoothness assertion for these parts.
+\end{proof}
+
+For example $\sigma_j=j^{-1/2}$ is sufficient whereas $\sigma_j=1/j$ is insufficient. These are claims about an exact family of expected curves, without a uniform numerical conditioning assertion.
+
+\section{A sharp number of shared endpoint tests}
+Draw a random diagram of at most $N\ge1$ bars in the compact set $\Omega$ of Theorem~\ref{thm:band}. Pad with empty slots and randomly permute the $N$ slots once per draw. One query selects a slot, time $t$ and bandwidth $\sigma\in S$, and returns the survival bit with independent new Gaussian endpoint perturbations. A repeated query of the same slot uses the same original interval. Empty slots always return zero. Consider the family of transcript laws from all strategies with at most $r$ queries per draw.
+
+\begin{theorem}
+The least $r$ that determines every probability law on such diagrams is $N$ if $\sum_{\sigma\in S}\sigma^2$ diverges and $2N$ otherwise. Below the threshold there exist mutually singular laws giving the same transcript distributions even for randomized adaptive strategies.
+\end{theorem}
+\begin{proof}
+Put $a=1$ in the divergent case and $a=2$ in the convergent case. Extend each kernel by zero on the isolated empty symbol. The span of the constant function and products of at most $a$ same-slot kernels is dense on this compact extended space. Otherwise a nonzero annihilating measure would contradict Theorem~\ref{thm:band} or Lemma~\ref{lem:twice} on the nonempty part, and the constant detects the remaining mass. Products across all slots then span a dense subspace of functions on the product. Each basic product integrates to an all-success probability for at most $aN$ nonadaptive queries. Hence the permuted joint distribution and the unordered diagram law are determined.
+
+For the lower bound choose $N$ disjoint small open rectangles in the interior. In each choose a pair of mutually singular probability laws on single intervals. When $a=2$, require their single-query probabilities to agree, using the last construction of Theorem~\ref{thm:band}. When $a=1$, use two distinct atoms. Choose a uniform binary word of prescribed parity and sample one interval independently in each rectangle according to the selected bit. The two parities give mutually singular diagram laws. For a fixed random seed, permutation and proposed transcript, all query choices along that transcript are fixed. Its probability conditional on the word factors across rectangles. If fewer than $aN$ queries are used, some rectangle receives fewer than $a$, making its factor independent of that bit. Flipping the bit matches the two parity averages exactly. Integrating over seeds and permutations proves the claim.
+\end{proof}
+
+\paragraph{Scope.}
+This model concerns how many observations can share the same hidden interval. Resampling an anonymous slot on every query changes the model. The separate Chinese research and referee notes give statistical risk bounds and variants of the sampling interface. The analytic arguments above are independent of tensor spectral existence results. The common structure with the multiparameter experiments is a product of tests on \emph{shared} inputs. Separate marginal tests lose the endpoint pairing.
+
+\begin{thebibliography}{9}\small
+\bibitem{CHLP} Y.-M. Chung, M. Hull, A. Lawson and N. Pritchard, \href{https://arxiv.org/pdf/2205.11353\#page=18}{Gaussian persistence curves}, final conjecture of the preprint. See also the \href{https://doi.org/10.1007/s42519-025-00535-2}{journal article}, Section 4.
+\bibitem{Amir} T. Amir and coauthors, \href{https://arxiv.org/abs/2306.06529}{Neural injective functions for multisets, measures and graphs via a finite witness theorem}.
+\bibitem{Erd} T. Erd\'elyi, \href{https://www.renyi.hu/~dezso/panorama/erdelyi.pdf\#page=10}{Extremal properties of polynomials}, interval M\"untz theorem.
+\end{thebibliography}
+\end{document}

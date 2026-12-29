@@ -1,0 +1,964 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Stable decoding of persistence modules and approximation in Lipschitz-free spaces}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad STABLE DECODING \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Stable decoding of persistence modules\\and approximation in Lipschitz-free spaces\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+
+\newcommand{\Free}{\mathcal F}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\gI}{d_{\mathrm I}}
+\newcommand{\rankobs}{\mathsf R}
+\newcommand{\err}{\mathcal E}
+\newcommand{\slope}{\mathcal L^{\rm av}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\dd}{\,\mathrm d}
+\begin{abstract}
+How many real entries suffice to predict every stable scalar test of a persistence module by a common linear rule? We give finite families of thin sums of squares with an arbitrarily sharp transition from bounded rank to rank proportional to the sample size. Only a fixed finite set of inputs needs to be recovered. A quantitative argument controls signed decoders with diffuse coefficients. A second construction uses finite graph covers and reversible labels to give the obstruction on Hilbert subsets. In every infinite-dimensional real Banach space we obtain a uniformly discrete subset whose Lipschitz-free space has the approximation property without the bounded approximation property, simultaneously for all unbounded nondecreasing subadditive changes of distance fixing zero.
+
+On a countable compact family realized on a single planar disk, a weighted list of binary ranks realizes the interleaving metric isometrically in Hilbert space. The free space has the metric approximation property. Yet the stable manifold widths of the evaluations in that space can exceed the entropy numbers by unbounded factors even after any prescribed increase in dimension. For a fixed Lipschitz response in real $\ell_1$, an extension theorem of OpenAI gives a global decoder with an entropy upper bound on the same observations.
+\end{abstract}
+
+\section{The question}
+
+Let $(X,d,o)$ be a pointed metric space of inputs. A simultaneous prediction assigns to each $x$ a linear functional $g(x)$ on the real scalar Lipschitz functions vanishing at $o$. We use the Lipschitz constant as their norm and write
+\[
+   \Free(X)=\overline{\spn}\{\delta_x:x\in X\}\subset\Lip_0(X)^*,
+   \qquad \delta_x(f)=f(x).
+\]
+We require $g(x)\in\Free(X)$. This is automatic on a finite set. The two losses are
+\[
+ \|g(x)-\delta_x\|=\sup_{\Lip(f)\le1}|g(x)(f)-f(x)|,\qquad
+ \|g(x)-g(y)\|=\sup_{\Lip(f)\le1}|g(x)(f)-g(y)(f)|,
+\]
+with both suprema over anchored tests. The map $x\mapsto\delta_x$ is an isometry, as seen by a centered distance function. A tensor $T(x)$ with $r$ real entries and a shared linear decoder $B$ give $g(x)=BT(x)$. We allow any encoder. The least possible entry count for a specified $g$ is $\dim\spn g(X)$, called its rank here. A constant offset costs at most one more entry. Signed coefficients are allowed.
+
+A shared linear decoder requires the predictions to be linear in the test $f$ as well as linear in the observed array. On a finite family, if all the scalar predictions are linear in $f$ and each uses a linear readout of a common array, this requirement follows automatically. Indeed, evaluate the predictions on a basis of $\Lip_0(X)$ and collect those readouts into one matrix. Permitting an arbitrary choice of scalar readout as a function of the test changes the result even when every chosen readout is a linear contraction.
+
+The input examples are functors from the coordinate order on $\R^2$ to finite-dimensional vector spaces over any fixed field. They are sums of indicator modules of bounded half-open squares, each with identity maps inside the square. All fibres have dimension at most one. Section~\ref{sec:squares} gives the precise observation model. We use the diagonal interleaving distance $\gI$ on isomorphism classes.
+
+\begin{theorem}[Fixed calibration set]\label{thm:headline}
+Fix an integer $R\ge2$, a real $1\le\lambda<R$ and $a\ge0$. There are arbitrarily large finite families $X$ of the indicated modules and distinguished $A\subset X$ containing $o$ with the following properties.
+\begin{enumerate}[label=(\alph*)]
+\item The squares have integer endpoints. The diameter, the number of squares per module and $|A|$ are bounded independently of $|X|$. Distinct modules are at distance at least one.
+\item If $\Lip(g)\le\lambda$ and $\|g(u)-\delta_u\|\le a$ for $u\in A$, then $\dim\spn g(X)\ge c|X|$ for a fixed $c>0$. Exact recovery on $X$ is possible at Lipschitz constant one and rank $|X|-1$.
+\item At Lipschitz constant $R$, rank at most $|A|-1$ suffices, with exact recovery on $A$ and error at most $R$ on $X$. Each scalar test in the unit ball separately admits a contractive linear readout exact on $A$ from a common $1$-Lipschitz array of bounded dimension, with the readout chosen nonlinearly in the test.
+\end{enumerate}
+\end{theorem}
+
+The parameters may affect every bounded quantity in (a). The family can depend on $\lambda$. We prove a sharper statement with mean error, mean variation along edges and randomized rank. We also obtain a different class of examples with an exact Hilbert metric.
+
+\begin{theorem}[Hilbert inputs]\label{thm:front}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item There exists a countable uniformly discrete subset of a real Hilbert space whose real Lipschitz-free space has the approximation property but fails every bounded approximation bound. It has a bi-Lipschitz realization by thin sums of squares. Theorems~\ref{thm:transforms} and~\ref{thm:arbitrary} give a simultaneous dichotomy under distance transforms and characterize finite-dimensional Banach spaces by the result on all their uniformly discrete subsets.
+\item For every function $m\colon\mathbb N_{\ge1}\to\mathbb N_{\ge1}$ there is a countable compact family $\cK$ of thin sums of squares supported in $[0,1]^2$, with one accumulation point and upper box dimension zero. The modules arise as reduced degree-zero sublevel homology of uniformly Lipschitz piecewise affine maps on one planar disk. The interleaving distance equals the uniform distance of the maps. A weighted list of binary rank observations embeds $\cK$ isometrically into Hilbert space. A single linear reading of this list can have a global inverse to the evaluations with any one prescribed concave modulus strictly weaker than Lipschitz at zero, in the sense of Theorem~\ref{thm:modulus}. The space $Z=\Free(\cK)$ has the metric approximation property, fails the uniform approximation property and can be made to fail metric Markov cotype at every positive finite exponent by Theorem~\ref{thm:cotype}. For every finite $\gamma\ge1$,
+\[
+     \limsup_{k\to\infty}
+       \frac{\delta^*_{m(k),\gamma}(\delta\cK)_Z}{e_k(\cK)}=\infty .
+\]
+Here $e_k$ uses $2^k$ balls with centres in $\cK$. In $\delta^*_{l,\gamma}$ both encoder and decoder are $\gamma$-Lipschitz and the intermediate norm on $\R^l$ is arbitrary. The decoder can even be restricted to the code.
+\end{enumerate}
+\end{theorem}
+
+In (b) the ambient space for the stable width is essential. The same metric occurs on a Hilbert subset, where a Hilbert-valued inverse has the usual entropy bound. In Section~\ref{sec:positive} we prove a global bound for \emph{any one} real $\ell_1$-valued Lipschitz response on these modules.
+
+\paragraph{What is being transferred.}
+The starting point is the finite-anchor method of OpenAI~\cite[Theorem 1.2 and Sections 3--6]{O330}. That theorem gives an \emph{infinite} bounded separated space of diameter at most $300p^2+150p+5$ on which every finite-rank operator of norm at most $p$ has error at least $1/2$ on a fixed finite set of evaluations. Its proof chooses a graph after reducing the range to one finite support. On a single finite graph the support may be the entire graph, even at rank one. We count exceptional \emph{pairs} of sources and support states and bound their total signed mass by rank. Our graph and dimension estimates are proved below. The Hilbert construction replaces independent vertex colours by a reversible walk on a finite alphabet. A parity cover supplies the small metric balls needed in the argument. The extension input of OpenAI~\cite[Corollary 6.2]{O332} is used only in Section~\ref{sec:positive}.
+
+Classical finite extension obstructions, including~\cite[Proposition 7]{GO}, prescribe a range through the smaller set. The present test permits using the values of a scalar function on the whole family. The stable width convention follows Cohen, DeVore, Petrova and Wojtaszczyk~\cite[(1.7), Theorems 2.4, 4.1 and 5.1]{CDPW}. Their Hilbert estimate has dimension $26k$, stability $2$ and error at most $3e_k$. Their general Banach estimate allows the constants to grow. Liu and Shen~\cite[Theorem 4.9]{LS} study uniform bounds on image rank via the uniform approximation property. We distinguish image rank from the dimension of a nonlinear code.
+
+\section{A finite trade-off}\label{sec:finite}
+
+For a regular undirected multigraph with source vertices $V\subset X$, sample a vertex $x$ uniformly and then one of its outgoing incidences $e\colon x\to y$ uniformly. Every edge has two opposite incidences, including loops. Put
+\[
+ \err(g)=\E_x\|g(x)-\delta_x\|,\qquad
+ \slope(g)=\E_e\|g(x)-g(y)\|,\qquad
+ r(g)=\dim\spn g(V).
+\]
+If $g$ is random, with a common random seed for all inputs, also average the first two quantities over that seed and use $r=\E r(g)$. In the deterministic case use $r=r(g)$. No Lipschitz assumption is imposed on individual random outcomes.
+
+\begin{theorem}[Rank and average error]\label{thm:trade}
+Fix integers $D\ge2R\ge4$ and $0<\eps<1$. There are a finite set $A$ with $o\in A$, constants $C,\Delta$ and a sequence of finite metric spaces
+$X=A\sqcup V$ with a $\Delta$-regular graph on $V$, indexed by arbitrarily large integers $N$. Each of the following two models is possible.
+\begin{enumerate}[label=(\roman*)]
+\item $|V|=N$, the metric is integral and the edge lengths are at most one. There is a realization by squares as in Theorem~\ref{thm:headline}(a).
+\item $|V|=N2^{\Delta N/2}$, the metric is Euclidean on a sphere of radius $D/\sqrt2$, and the edge lengths are at most $1+\eps$. The finite spaces have one common Hilbert realization with the same $A$.
+\end{enumerate}
+In both cases $1\le d(x,y)\le D$ for distinct points. Each $x\in V$ has $a(x)\in A$ at distance $R$. The map $a$, extended by the identity on $A$, is $R$-Lipschitz. For all maps $g:X\to\Free(X)$,
+\begin{align}
+ \err(g)&\ge R-\eps-C\sqrt{(r+1)/N},\label{eq:lowR}\\
+ \err(g)+\frac{D-R}{R}\slope(g)
+             &\ge D-\eps-C\sqrt{(r+1)/N}.\label{eq:lowD}
+\end{align}
+The inequalities include the randomized convention above. For $0\le\theta\le1$ the map $\theta\delta_{a(x)}$ has rank at most $|A|-1$, Lipschitz constant at most $\theta R$ and maximum error at most $D-\theta(D-R)$.
+\end{theorem}
+
+In particular, for $r=o(N)$ the two affine lower bounds agree to arbitrarily small additive error with the section construction as a function of the allowed Lipschitz constant. For the second model the edge bound costs a further factor $1+\eps$ which can be arbitrarily close to one.
+
+\begin{corollary}\label{cor:cal}
+For either model, given $1\le\lambda<R$ and $a_0\ge0$, one can choose $D$ and $\eps$ such that the two conditions
+\[
+     \Lip(g)\le\lambda,\qquad
+     \max_{u\in A}\|g(u)-\delta_u\|\le a_0
+\]
+force rank at least $cN$ for all sufficiently large $N$, with $c>0$. The same holds for mean distances with the indicated bounds for each pair and anchor.
+\end{corollary}
+\begin{proof}
+The conditions give $\err(g)\le R+\lambda R+a_0$ and $\slope(g)\le(1+\eps)\lambda$. First take $(1+\eps)\lambda<R$, then take $D$ so large that
+\[
+ D-\eps-(D-R)(1+\eps)\lambda/R> R+\lambda R+a_0+1.
+\]
+Apply~\eqref{eq:lowD}.
+\end{proof}
+
+The rank $cN$ in model (ii) is optimal in order for exact calibration at Lipschitz constant one. We give its upper bound after constructing the covers.
+
+\section{A finite graph estimate}\label{sec:graph}
+
+Write $\Delta\ge4$ for an even degree and $T\ge1$ for a fixed integer. Label the vertices of a graph by elements of a finite alphabet $\cL$. Write $P$ for a symmetric rational stochastic matrix on $\cL$. A relation $C(a,z)$ compares the source label $a$ with a state label $z$. We assume that for an integer $\ell\ge1$,
+\begin{equation}\label{eq:small}
+  \max_{a,z\in\cL}\ \sum_{b:C(b,z)}P^\ell(a,b)
+      \ \le\ q:=\Delta^{-200(T+2)\ell}.
+\end{equation}
+The degree and jump bound are chosen before the alphabet. The alphabet can be very large.
+
+Use $\Delta/2$ permutations of $N$ vertices, each supplying an undirected edge instance from every vertex to its image. The forward and backward symbols specify incidences. A reduced word never immediately uses the inverse of its last symbol. Hence it describes a nonbacktracking walk. A source walk $x_0,\ldots,x_t$ is matched from a vertex $w$ if there are states $w_0=w,\ldots,w_t$ in the graph such that
+\[
+        \dist_G(w_{i-1},w_i)\le T,\qquad C(h(x_i),h(w_i))\quad(0\le i\le t)
+\]
+with the distance condition starting at $i=1$. Here $h$ is the label. We also permit a fixed state of label $z$ which stays put throughout.
+
+\begin{lemma}[Matched pairs]\label{lem:graph}
+There is a sequence of such graphs $G$ with $N\to\infty$, girth greater than $T$ and $P(h(x),h(y))>0$ along edges. Put
+\[
+ t=\floor{\frac{\log_\Delta N}{10(T+2)}}.
+\]
+Outside $o(N)$ discarded source roots, no length-$t$ reduced walk is matched from a fixed label. If $b_w$ counts the remaining roots from which some length-$t$ reduced walk is matched from $w$, then
+\begin{equation}\label{eq:second}
+                     \sum_{w\in G} b_w^2\le C_1 N.
+\end{equation}
+The constant $C_1$ is independent of $N$. For every fixed reduced word the empirical law of the sequence of labels starting at a uniform root converges to the law of a stationary $P$-walk with uniform initial label.
+\end{lemma}
+
+\begin{proof}
+Write $N=m|\cL|$. Take $m$ copies of each label with $m$ divisible by a common denominator of the transition probabilities. Each permutation is uniform among bijections with exactly $mP(a,b)$ pairs of type $(a,b)$. Such bijections exist by matching partitions of the domain and range fibres. Choose the permutations independently.
+
+\paragraph{Exposing paths.}
+After $u$ pairs in one permutation have been exposed, a new forward query with source label $a$ has next label $b$ with probability
+\[
+     \frac{mP(a,b)-u_{ab}}{m-\sum_c u_{ac}},
+\]
+where $u_{ab}$ counts revealed pairs. Conditional on the label, the endpoint is uniform among unused range points of that label. The reverse query has the transposed rule, which uses the same $P$. Thus every fresh query has next-label probabilities at most $(1-u/m)^{-1}P(a,b)$. In particular, for a prescribed rooted subtree of the tree of reduced words, with $O(\log N)$ edges and a specified starting vertex, the probability of any label event \emph{together with injectivity of the explored tree} is at most twice its probability in the tree with conditionally independent $P$-transitions away from the given root. Expose the edges parent first, dropping outcomes with collisions. Each remaining query is fresh. The product of the upper factors is $\exp(O((\log N)^2/m))\le2$ for large $N$. The same argument works along a new simple path disjoint from a previously exposed collection of $O(\log N)$ edges, conditional on those exposures.
+
+For a fixed reduced word, the probability of a collision along the path from a uniform root tends to zero. Indeed at most a fixed number of previous vertices can be hit and each has probability $O(1/m)$ per fresh query. Along the path the displayed rule tends to $P$. The same statement for two independent uniform roots, discarding all collisions between the explorations as well, gives two independent limiting chains. The first and second moments of each empirical frequency therefore imply convergence in probability to its asserted limit.
+
+\paragraph{Short cycles.}
+We give details ensuring girth greater than the fixed $T$. Count undirected simple cycles of lengths one through $T$, including loops and pairs of parallel edges, each counted once with its edge instances. Let $Z$ be their total. For any fixed prescription of $e$ distinct permutation pairs, the probability is zero for inconsistent domain or range assignments. Otherwise for one generator with $e_{ab}$ pairs of the indicated types the factor is
+\[
+ \frac{\prod_{a,b}(mP(a,b))_{e_{ab}}}
+      {\prod_a(m)_{\sum_b e_{ab}}\prod_b(m)_{\sum_a e_{ab}}},
+ \qquad (z)_j=z(z-1)\cdots(z-j+1).
+\]
+This follows from the exposure rule, including the choice of each endpoint. The product over generators is $O(m^{-e})$.
+
+For a fixed number $l$ of distinct ordered cycles, classify their union by its finite multigraph with label at each vertex and oriented generator on each edge. There are finitely many patterns. A pattern on $v$ vertices has $\prod_a(m)_{v_a}$ injective placements divided by its symmetry count, where $v_a$ is the number of vertices of type $a$. Symmetries preserve the ordered list of cycles and the oriented generator data. The count can equivalently be made by listing a start and direction on each cycle and dividing by twice its length. Each connected component containing two distinct cycles has more edges than vertices. Overlapping patterns therefore contribute $o(1)$. The mean number of cycles has a finite limit $\xi$, since for an individual cycle $v=e$ and the falling factorial ratios have limits after scaling. For disjoint cycles the leading placement count and pair probabilities multiply, including when they use the same generators and labels. This proves $\E(Z)_l\to\xi^l$. The odd and even inclusion-exclusion bounds for $\prob(Z=0)$, first truncated and then sent to infinite order, give limit $p_0=e^{-\xi}>0$.
+
+\paragraph{Source roots.}
+Discard vertices whose induced ball of radius $J=(2T+3)t+1$ is not a tree. A breadth-first exploration exposing all incidences from vertices through level $J$ makes $O(\Delta^{J+1})$ queries. Before any unintended coincidence, a fresh query hits a discovered vertex with probability $O(\Delta^{J+1}/m)$. Previously known reverse incidences are skipped. The expected discarded fraction is $O(\Delta^{2J+2}/m)=o(1)$ by the choice of $t$. Let $Q=\sum_{i=0}^T\Delta^i\le\Delta^{T+1}$. A state jump can be specified by one of at most $Q$ words. Along a $P$-walk of length $s$ the probability of compatibility with an arbitrary fixed list of labels is at most $q^{\floor{s/\ell}}$, by inspecting times $\ell,2\ell,\ldots$ and using~\eqref{eq:small}. The initial label can be arbitrary.
+
+\paragraph{Far pairs.}
+Suppose $x$ is retained and $\dist_G(x,w)>(T+1)t$. For fixed source and state words, expose the state words from $w$ first, including the paths between successive states. The source path is simple and disjoint from these paths in the event under consideration. Its conditional probability of compatibility together with this simplicity and disjointness is at most $2q^{\floor{t/\ell}}$ by the exposure bound. A fixed label requires no state exploration. Taking the union over all words, initial vertices and fixed labels gives at most
+\[
+       2N(N+|\cL|)(\Delta Q)^t q^{\floor{t/\ell}}=o(1).
+\]
+Thus with probability tending to one all matches from retained roots start at nearby states.
+
+\paragraph{Near pairs.}
+For each $w$ let $B_w$ count the retained roots at distance at most $(T+1)t$ with such a match. We claim $\sup_w \E B_w^2=O(1)$. The root $w$ itself contributes at most one. For $1\le d\le(T+1)t$ specify a word of length $d$ from $w$ ending at a retained root $x$ at distance $d$. Require only the first $s=\floor{d/(T+2)}$ steps of a match from $w$. There are at most $(\Delta Q)^s$ word choices for these steps. The connecting path and both word sequences together lie in the tree ball about $x$, since the total length is at most $d+(T+1)s\le J$.
+
+For fixed words their union in this ball is the subtree obtained by cancelling adjacent inverse symbols from the root $w$. In particular repeated visits along the state paths impose no extra independence requirement. The simple source segment lies at depth at least $d-s>Ts$ from $w$, whereas every state path lies at depth at most $Ts$. The closest point of the source segment to $w$ splits it into two outward legs. One has length at least $s/2$. In the tree transition law, conditional on the state paths and the label at that closest point, the longer leg is a $P$-walk. Its labels in outward order must be compatible with a prescribed list, possibly read backwards. The tree exposure bound proves that for the given connecting word the probability of the required event is at most
+\[
+           2(\Delta Q)^s q^{\floor{s/(2\ell)}}.
+\]
+This bound may exceed one at small $s$. Summing the indicators over connecting words is an upper bound on $B_w$. Minkowski's inequality gives
+\[
+ (\E B_w^2)^{1/2}
+   \le1+\sum_{d\ge1}\Delta^d
+       \left(2(\Delta Q)^{\floor{d/(T+2)}}
+       q^{\floor{\floor{d/(T+2)}/(2\ell)}}\right)^{1/2}<\infty .
+\]
+The series converges by~\eqref{eq:small}, even after grouping distances with the same value of $s$.
+
+By Markov's inequality $\sum_w B_w^2\le C_1N$ except on an event of probability below $p_0/4$, for $C_1$ large. Intersect this event of success with girth greater than $T$, no far matches, a discarded fraction tending to zero and the empirical bounds for a growing finite list of fixed words. Choosing a subsequence by taking the first $j$ words with frequency errors at most $1/j$ at stage $j$ gives the lemma. All choices precede the prediction map.
+\end{proof}
+
+\section{The two metrics}\label{sec:models}
+
+We describe the geometry for a small positive parameter $\eta$. In the proof of Theorem~\ref{thm:trade} some errors will have to be much smaller than others. We keep their order of choice explicit. Let $0<\delta< R/4$, set $S=R-\delta$, $D_0=D-\delta$, and require $\delta<1/4$. Each point has a label $h(x)\in\cL$ with label distance $\rho$. Give each label one anchor with that label. A second distance $\tau$ on all the points is between $1$ and $R$ off the diagonal and is exactly $R$ from an anchor to any different point. Write
+\[
+ d(x,y)=F(\rho(h(x),h(y)),\tau(x,y)),\qquad
+ \phi_x(j)=F(\rho(h(x),h(j)),R),
+\]
+where $F(u,v)=\max(u,v)$ or $F(u,v)=(u^2+v^2)^{1/2}$. We use $F$ consistently within a model. In particular $\phi_x$ is $1$-Lipschitz and lies in $[R,D]$. Write
+\begin{equation}\label{eq:bumps}
+ b_x(j)=\frac{S}{2(D_0-R)}(D_0-\phi_x(j))_+ .
+\end{equation}
+This is a $1$-Lipschitz function taking values in $[0,S/2]$. Indeed $S\le2(D_0-R)$, and $F$ is $1$-Lipschitz separately in each variable. Use a compatibility relation satisfying
+\begin{equation}\label{eq:compat}
+ b_x(j)>0,\quad y=x\text{ or }y\text{ adjacent to }x
+          \quad\Longrightarrow\quad C(h(y),h(j)).
+\end{equation}
+
+\subsection{Integer distances}
+
+Use the maximum for $F$. Take $\cL=(\Z/M\Z)^k$, with $\rho$ the maximum of the cyclic coordinate distances capped at $D$. Use $M>16(D+1)$. In one step the coordinates move independently by $-1,0,1$ with respective probabilities $1/4,1/2,1/4$. This defines $P$. Take $C(a,z)$ to mean that all uncapped coordinate distances are less than $D+1$. Relation~\eqref{eq:compat} follows because adjacent labels move at most one. Some power $\ell$ of the single-coordinate walk has every entry at most $2/M$ by irreducibility and aperiodicity. Thus the probability of compatibility after $\ell$ steps is at most $(2(2D+1)/M)^k$. With $T=R$, any prescribed even $\Delta\ge4$ and this $\ell$, choose $k$ large enough for~\eqref{eq:small}.
+
+Use the graphs of Lemma~\ref{lem:graph}. Set $V=G$ and $\tau(x,y)=\min(R,\dist_G(x,y))$, using $R$ for disconnected vertices. Extend to anchors as above. Source edges have length one. Every open $\tau$-ball of radius $S$ has at most $Q$ points. State transitions with $\tau<S$ starting among graph vertices project to jumps of at most $T$ in $G$. A transition from an anchor stays there.
+
+\subsection{A spherical label metric}
+
+Now use the Euclidean choice for $F$. Put $P_*= \sqrt{D^2-R^2}$ and $P_0=\sqrt{D_0^2-R^2}$. In each cyclic coordinate replace $u$ by the normalized indicator $v_u=b^{-1/2}\one_{u+[b]}$ in $\R^M$ of the next $b$ consecutive positions. Realize the labels by
+\[
+   H(a)=\frac{P_*}{\sqrt{2k}}\bigoplus_{i=1}^k v_{a_i},
+       \qquad \rho(a,z)=\|H(a)-H(z)\|_2.
+\]
+These vectors have norm $P_*/\sqrt2$, nonnegative entries and diameter at most $P_*$. Take $b$ large enough that
+\[
+                u_*:=P_*/\sqrt b <\min\{\eta,(P_*-P_0)/2\}.
+\]
+The same cyclic transitions give adjacent label distances at most $u_*$, for $M>2b$. Use $C(a,z)$ if $\rho(a,z)<P_0+u_*$. This proves~\eqref{eq:compat}. For compatibility to hold, a fraction greater than
+\[
+                  \alpha=1-(P_0+u_*)^2/P_*^2>0
+\]
+of the coordinate windows must overlap their target windows. Take $M$ so large that $4b/M<\alpha/2$. At a mixing time $\ell$ with all one-coordinate probabilities at most $2/M$, each overlap has probability at most $4b/M$. These indicators are independent given the initial and target labels. Chebyshev's inequality bounds the compatibility probability by $4/(k\alpha^2)$. Consequently~\eqref{eq:small} holds for all sufficiently large $k$ after $\Delta$ and $T$ have been prescribed.
+
+\subsection{The parity cover}
+
+For the spherical construction choose an integer $T$ with
+\[
+      R\sqrt{1-\sigma^{T}}\ge S,\qquad \sigma=1-R^{-2}.
+\]
+Take a graph $G$ of Lemma~\ref{lem:graph}. Use as $V$ all pairs $(x,s)$ of a vertex $x$ of $G$ and a binary vector $s$ on the edge instances. Traversing the edge instance $e$ toggles its bit in $s$. This is a regular graph cover with $N2^{\Delta N/2}$ vertices. The label is pulled back from $x$. The covering argument is related to the wall metric of Arzhantseva, Guentner and \v Spakula~\cite[Proposition 3.11]{AGS}. We include it to account for disconnected graphs and all sheets.
+
+Inside each connected component use a separate real Hilbert summand. In that summand take vectors $U_s$ of norm $R/\sqrt2$ with
+\[
+         \langle U_s,U_{s'}\rangle=(R^2/2)\sigma^{|s\triangle s'|}.
+\]
+For existence take a tensor product over the edges of two unit vectors with inner product $\sigma$, choosing by the bit, and scale the tensor by $R/\sqrt2$. Give each anchor its own orthogonal direction of the same norm. Use $\tau$ equal to the distance between these vectors. For different components it equals $R$. Within a component it is $R\sqrt{1-\sigma^{|s\triangle s'|}}$.
+
+\begin{lemma}\label{lem:cover}
+This is a metric with minimum separation one. If $\tau<S$, then the cover vertices can be joined by a walk of length at most $T$. The $\tau$-balls of open radius $S$ have at most $Q$ points. The combined metric $d$ is Euclidean on the sphere of radius $D/\sqrt2$ and its source edge lengths are at most $1+\eta$.
+\end{lemma}
+\begin{proof}
+In one component, the binary difference of two bit vectors is the edge parity of a connecting walk projected to $G$. Its mod-two boundary consists of the projected endpoints if they are different, and is empty otherwise. An empty edge difference therefore forces equal vertices upstairs. Every nonempty difference gives distance at least $R\sqrt{1-\sigma}=1$. For $\tau<S$ its size is less than $T$ and the difference edges form a forest since $G$ has girth greater than $T$. A nonempty finite forest with exactly two odd-degree vertices is a simple path, since every nontrivial component has at least two leaves and any branching gives at least three. A forest with empty boundary has no edges. Lifting the path reaches the desired bit vector and vertex. Counting possible walks gives the ball bound. The orthogonal sum of $H(h(x))$ and the second vector has squared norm $(P_*^2+R^2)/2$. A source edge changes the second vector by distance one and the first by at most $u_*<\eta$.
+\end{proof}
+
+For the common realization of the finite spaces use the same label summand and anchors and mutually orthogonal second summands for components of all the covers. The same formula gives $d$ on the union. In either model the selector $a(x)$ takes $x$ to the anchor with label $h(x)$. For distinct inputs its distance ratio is at most $R$, since $F(u,R)\le R F(u,1)$. It costs $R$ to move a graph vertex to its anchor.
+
+\begin{proposition}[Calibration upstairs]\label{prop:deck}
+The finite spherical model permits a $1$-Lipschitz prediction of rank at most $N+|A|$, exact on $A$, with maximum error at most $R$.
+\end{proposition}
+\begin{proof}
+Every translation of the bit vector by a fixed binary vector permutes the components and preserves all the distances. Fix the anchors. Average $\delta_{x}$ over these translations of $x$. The Lipschitz inequality follows by pairing the same translation at both inputs. The average depends only on the base vertex on each fibre and fixes the anchors. All points in the same fibre are at distance at most $R$.
+\end{proof}
+
+\section{Why diffuse coefficients still cost rank}\label{sec:proof}
+
+We adapt the bump and continuation arguments of~\cite[Lemmas 4.2, 5.3 and 6.1]{O330}. The following signed estimate is for a finite block. In Section~\ref{sec:noncompact} we also use it on the common countable Hilbert union.
+
+For a $1$-separated space of diameter at most $D$, the free space has evaluation coordinates on the nonbasepoint points. For any finitely supported $c$,
+\[
+ \tfrac12\|c\|_1\le\left\|\sum_{j\ne o}c_j\delta_j\right\|
+            \le D\|c\|_1 .
+\]
+For the lower bound test by half the signs, with value zero at $o$. Completion gives the assertion also on the countable union. Write $g(x)$ in these coordinates. Add mass at $o$ to obtain a signed measure $\mu_x$ of total mass one. For every Lipschitz $f$,
+\[
+ \int f\dd\mu_x=g(x)(f-f(o))+f(o),\qquad
+ \|\mu_x\|_1\le1+2\|g(x)\|.
+\]
+Indeed, twice the norm bounds the variation of the mass-zero measure representing $g(x)$ by applying half its signs at \emph{all} points, then centering. Adding unit mass at $o$ proves the displayed bound.
+
+\begin{lemma}[Row bound]\label{lem:row}
+If $\|\mu_x\|_1\le V_*$ for every $x\in V$, then
+\[
+           \sum_j\max_{x\in V}|\mu_x(j)|\le V_*(r+1).
+\]
+For any partition into sets $J_w$, the weights $u_w=\max_x|\mu_x|(J_w)$ also satisfy $\sum_wu_w\le V_*(r+1)$ and $u_w\le V_*$.
+\end{lemma}
+\begin{proof}
+The rows $\mu_x$ lie in a linear space of dimension at most $r+1$, since adding the mass at $o$ is affine. Choose a basis from these finitely many rows maximizing the absolute determinant in coordinates on their span. Each row has coefficients of absolute value at most one in this basis by replacing a single basis row. Hence its absolute values are bounded pointwise by the sum of the absolute values of the chosen basis rows. Sum over the points or the sets of the partition.
+\end{proof}
+
+\subsection{Opposite tests on an edge}
+
+Consider all states $j\in X$. A state transition is allowed if $\tau(j,j')<S$. It lies above a jump of at most $T$ steps on $G$ or stays at one anchor. Call $(x,j)$ bad if a nonbacktracking walk of length $t$ from $x$ admits a compatible sequence starting at $j$ with the allowed transitions. Here $x\in V$ is a source vertex. Also declare all pairs bad over discarded roots of $G$. A nonbacktracking walk upstairs projects to a reduced walk downstairs, because the map on incident directions is a bijection. All fibres have the same size in each model. By Lemma~\ref{lem:graph}, for a retained root the initial state cannot be an anchor if the pair is bad. Writing $\zeta_N=o(1)$ for the discarded fraction, we obtain
+\begin{align}
+  \E_x|\mu_x|\{j:(x,j)\text{ bad}\}
+    &\le V_*\zeta_N+N^{-1}\sum_w b_w u_w \notag\\
+    &\le V_*\left(\zeta_N+\sqrt{C_1(r+1)/N}\right).\label{eq:bad}
+\end{align}
+Indeed take $J_w$ to be the states over $w$ and apply Cauchy--Schwarz with $\sum_wu_w^2\le V_*^2(r+1)$. No support bound has been imposed.
+
+At a pair which is not bad, and an outgoing incidence $e$ at $x$, record the largest positive length of a matched walk starting with $e$ and state $j$, using zero if no such walk exists. These lengths are below $t$. Declare $e$ exceptional if its record is strictly greater than every other one at $(x,j)$. At a bad pair declare all directions exceptional. Let $E_e$ consist of the states exceptional for $e$.
+
+\begin{lemma}[Continuation]\label{lem:continuation}
+If $e:x\to y$, $C(h(x),h(j))$ and $C(h(y),h(j'))$ hold and $\tau(j,j')<S$, then $j\in E_e$ or $j'\in E_{\bar e}$. There is a $1$-Lipschitz test $f_e$ of absolute value at most $S/2$ equal to $b_x$ off $E_e$ and to $-b_y$ off $E_{\bar e}$.
+\end{lemma}
+\begin{proof}
+If neither pair is bad, let $m_x,m_y$ be the largest records in the directions other than $e,\bar e$ respectively. Prepending $e$ to a walk at $y$ gives record at least $1+m_y$ at $x$, including the edge alone if $m_y=0$. The reversed argument gives at least $1+m_x$ at $y$. Nonexceptionality at both ends would imply $m_x\ge1+m_y\ge2+m_x$.
+
+Each prescription separately is $1$-Lipschitz. For a cross pair $j,j'$ off the respective exceptional sets at distance at least $S$, the sum $b_x(j)+b_y(j')$ is at most $S$. At smaller distance the first conclusion forces at least one incompatibility. If $C(h(y),h(j'))$ fails,~\eqref{eq:compat} gives both $b_y(j')=0$ and $b_x(j')=0$. Thus the sum is at most $d(j,j')$ by the Lipschitz property of $b_x$. The other case is symmetric. This proves consistency even on the intersection. Extend the prescribed data by the infimum of prescribed value plus distance and clip to $[-S/2,S/2]$, using zero for empty data.
+\end{proof}
+
+By the choice of $E_e$, averaging over incidences and using~\eqref{eq:bad} gives
+\[
+  \E_e|\mu_x|(E_e)
+       \le V_*\left(\Delta^{-1}+\zeta_N+\sqrt{C_1(r+1)/N}\right).
+\]
+Reversal preserves this average. Pairing with $f_e$ therefore yields
+\begin{equation}\label{eq:slope}
+ \slope(g)\ge 2\E_x\int b_x\dd\mu_x
+       -2S V_*\left(\Delta^{-1}+\zeta_N+\sqrt{C_1(r+1)/N}\right).
+\end{equation}
+On each exceptional state the error in a prescription is at most $S$. The mass-one convention cancels the centering constants.
+
+\subsection{The approximation term}
+
+Write $e_x=\|g(x)-\delta_x\|$. Testing the difference by the distance from $x$ gives $\int d(x,j)\dd\mu_x(j)\le e_x$. For $\tau(x,j)\ge S$ we have $\phi_x(j)-d(x,j)\le\delta$, and on the other states the excess is at most $R$. The near states have small average variation,
+\begin{equation}\label{eq:near}
+ \E_x|\mu_x|\{j:\tau(x,j)<S\}
+   \le \frac{Q}{|V|}\sum_j\max_{x\in V}|\mu_x(j)|
+   \le \frac{Q V_*(r+1)}{|V|}.
+\end{equation}
+This uses symmetry and the ball bound. Consequently
+\begin{align}
+  \E_x\int\phi_x\dd\mu_x
+     &\le \err(g)+\delta V_*+R Q V_*(r+1)/|V|,\label{eq:phi}\\
+  \err(g)&\ge S-S Q V_*(r+1)/|V| .\label{eq:sep}
+\end{align}
+For~\eqref{eq:sep} use the test $j\mapsto\min(S,d(x,j))$, equal to $S$ except possibly on the near states. In~\eqref{eq:bumps} removing the positive part may cost $\delta V_*$ inside the integral since $\phi_x\le D$ and the measures may be signed. Equations~\eqref{eq:slope} and~\eqref{eq:phi} now imply
+\begin{align}
+ \err(g)+\frac{D_0-R}{S}\slope(g)
+  \ \ge\ & D_0-2\delta V_*-\frac{RQV_*(r+1)}{|V|}\notag\\
+       &-2(D_0-R)V_*
+          \left(\Delta^{-1}+\zeta_N+\sqrt{C_1(r+1)/N}\right).
+          \label{eq:master}
+\end{align}
+
+\subsection{Removing the variation bound}
+
+\begin{proof}[Proof of Theorem~\ref{thm:trade}]
+First choose $\eta>0$ small. For $z\in\Free(X)$ set
+\[
+   \Psi(z)=\omega(\|z\|)z,\qquad
+   \omega(s)=
+    \begin{cases}
+    1&0\le s\le2D,\\
+    \big(1-\eta\log(s/(2D))\big)_+&s>2D .
+    \end{cases}
+\]
+This map is $(1+\eta)$-Lipschitz. For $0<s\le t$, one has $s|\omega(s)-\omega(t)|\le \eta s\log(t/s)\le\eta(t-s)$. Splitting the difference of two scaled vectors using the shorter vector for the change of coefficient proves the assertion, with zero immediate. Scaling never increases the error against any $\delta_x$. Indeed when $\|z\|\ge2D$ the error at zero is at most $D\le\|z-\delta_x\|$, so use convexity along the segment. The rank cannot increase. The clipped rows have variation bounded by $V_*=1+4D\exp(1/\eta)$.
+
+Apply~\eqref{eq:master} and~\eqref{eq:sep} to $\Psi\circ g$. For~\eqref{eq:lowD} we may suppose $\slope(g)\le DR/(D-R)$, since larger values already suffice. Take $\eta<\eps$ small enough and then $\delta$ small enough that
+\[
+ \left|\frac{(D_0-R)(1+\eta)}{S}-\frac{D-R}{R}\right|
+     \frac{DR}{D-R}+\delta(1+2V_*)<\eps/2 .
+\]
+Choose $\Delta$ even with $2D V_*/\Delta<\eps/4$. Now choose $T$, the alphabet and graphs as in Section~\ref{sec:models}. For large $N$, $2D V_*\zeta_N<\eps/4$. For $(r+1)/N\le1$ the remaining terms are bounded by a fixed multiple of $\sqrt{(r+1)/N}$. For larger ranks increase $C$ to at least $D$ and the asserted inequalities are automatic. This proves the deterministic estimates. Average them and use concavity of the square root for the randomized ones. Finally use the selector bound and convexity between zero and $\delta_{a(x)}$ to obtain the upper estimates.
+\end{proof}
+
+\section{Square modules and the cost of observations}\label{sec:squares}
+
+For disjoint coordinate slots $i$ choose centres $c_i=(l_i,-l_i)$, or a common translate, with open gaps between their closed bounding squares in both projections. Along the increasing $l_i$ order the second projections are reversed. Different bounding squares are pointwise incomparable. Let $\beta_i>0$ be the radius of the bounding square in slot $i$. For $0\le z_i\le\beta_i$ with finite support put
+\[
+         M(z)=\bigoplus_{i:z_i>0}
+          \kw_{[c_i-z_i\one,c_i+z_i\one)} .
+\]
+Any countable list of finite caps fits on the plane by choosing the successive gaps large enough. If the sum of the cap diameters is less than one, all slots fit inside $[0,1]^2$ by reserving summable positive gaps.
+
+A delay $h\ge0$ shifts both grade coordinates by $h$. An $h$-interleaving consists of two natural transformations with this delay, with both composites the structure arrows at delay $2h$. The metric $\gI$ is the infimum of such delays. The first uniform landscape of a module $M$ is~\cite[Lemma 21]{Vipond}
+\[
+ \Lambda_M(p)=\sup\big(\{t\ge0:\rankobs_M(p,t)>0\}\cup\{0\}\big),
+ \qquad \rankobs_M(p,t)=\rk M[p-t\one,p+t\one].
+\]
+
+\begin{lemma}[Observable metric]\label{lem:slots}
+For these modules,
+\[
+ \gI(M(z),M(z'))=d_{\rm match}(M(z),M(z'))
+      =\|\Lambda_{M(z)}-\Lambda_{M(z')}\|_\infty
+      =\|z-z'\|_\infty .
+\]
+Here matching uses the supremum of bottleneck distances on positive lines parametrized with minimum coordinate speed one. The centres alone recover the radius vector.
+\end{lemma}
+\begin{proof}
+Inside one slot $\Lambda_M(p)=(z_i-\|p-c_i\|_\infty)_+$, and the landscape vanishes outside the slots. On the diagonal through the centre the barcode has a single interval $[-z_i,z_i)$ up to translation, or is empty. Comparing this slot to its counterpart costs exactly the radius difference. No other slot meets the line. Matching on any allowed line is bounded by the interleaving distance by one-parameter stability~\cite[Section 3]{Lesnick}, since the delay maps can be followed by the extra structure arrows along that line.
+
+For the upper bound interleave concentric intervals at delay $h\ge|z_i-z_i'|$ by the identity where source and shifted target are both present and zero otherwise. In each coordinate the target lower and upper endpoints shifted back by $h$ are at most the source endpoints. This gives naturality and puts the shifted intermediate point inside the target whenever a return survives. If one radius is zero, the other return vanishes at delay $2h$. Take the direct sum of the maps.
+\end{proof}
+
+Every scalar test on a finite example thus has a realization using ordinary ranks on a larger class of modules. For an anchored $1$-Lipschitz test $f$ use
+\[
+     M\longmapsto \min_{x\in X}
+         \left(f(x)+\max_i|\Lambda_M(c_i)-z_i(x)|\right)
+\]
+with the finitely many slots of the whole family. This is $1$-Lipschitz on bounded-support modules and agrees with $f$ on $X$. In fact an arrow centred at $c_i$ of radius $t>h$ factors through the comparison module's arrow of radius $t-h$ under an $h$-interleaving. This gives the Lipschitz bound on each landscape reading. Equality on $X$ follows from the distance formula. The test class therefore permits a genuine conflict among stable rank-based statistics even though the input rank table suffices for identification.
+
+The isometric universality of finite metrics for interleaving and matching is already known via staircases~\cite[Theorem 5.8 and Corollary 5.9]{MMV}. Our use of separate slots also controls the number of summands and which vertices a single rank query can detect. Giusti and Lee~\cite[Theorem 4.2]{GL} embed finite diagrams over a pointed ground space into its free space for the partial transportation metric. Here an evaluation represents a whole module, with distances given by Lemma~\ref{lem:slots}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:headline}]
+Use the integer model of Corollary~\ref{cor:cal}. At $x$ take one public coordinate $\rho(h(x),z)$ for each label $z$. Their maximum pairwise difference is the label distance. Take also the coordinates
+\[
+                     (R-\tau(x,j))_+\qquad(j\in X).
+\]
+Their sup distance is $\tau$, by using the coordinate of one input. The private support at a vertex has size at most $Q$ by the graph ball bound at integer radii less than $R$. At an anchor it has size one. All radii are integers bounded by $D$, so centres may be taken integral. Lemma~\ref{lem:slots} realizes $d$ with at most $|\cL|+Q$ squares per module, hence also with a bounded number of cuts. There is even a direct binary implementation of (c). If $p_u$ is the public slot centre for the label of $u\in A$, then
+\[
+              \delta_{a(x)}=\sum_{u\in A\setminus\{o\}}
+                      \big(1-\rankobs_{M(x)}(p_u,0)\big)\delta_u ,
+\]
+where $M(x)$ denotes the module just constructed. The radius vanishes at exactly the label of $x$. Using the parenthesized values as tensor entries gives the claimed linear decoder. The identity evaluation map gives the full-rank upper bound.
+
+Finally, the unit ball of $\Lip_0(A)$ is a bounded polytope given by the pairwise Lipschitz inequalities and the basepoint equality. For every vertex $v$ of the polytope take the observation
+\[
+                  T_v(x)=\min_{u\in A}\{v(u)+d(x,u)\}.
+\]
+Each extends $v$ and is $1$-Lipschitz. All are computable from the public and anchor slots since $\tau(x,u)=R$ except at $x=u$. The common sup-norm array has dimension bounded in terms of $|A|$ alone. For any test in the unit ball, decompose its restriction to $A$ as a convex combination of the vertices. Taking this combination of the readings is a contractive linear scalar rule, exact on $A$. The choice of coefficients depends on the test. Part (b) rules out making the resulting prediction linear in the test at this stability and bounded rank.
+\end{proof}
+
+\begin{proposition}[Adaptive rank queries]\label{prop:queries}
+Under the hypotheses of Theorem~\ref{thm:headline}(b) in the integer model, the optimal worst-case number of adaptive queries of ranks of single arrows is $\Theta(|X|)$. Even the expected count over uniform source vertices and shared random bits is $\Omega(|X|)$ if the stability and anchor conditions hold in mean as in Corollary~\ref{cor:cal}. The lower bounds still hold for queries returning whole chain restrictions.
+\end{proposition}
+\begin{proof}
+A chain meets at most one bounding square. A query in a private vertex slot has nonzero response on at most $Q$ source vertices. Fix the random seed and a label $z$. Until a nonzero answer in a private vertex slot, all inputs with this label have the same transcript. Let $k_z$ be the number of inputs of this label reaching such a first nonzero answer. At most $Q$ of them can do so at any given query index. Their total number of queries is at least $\sum_{i=1}^{k_z}\ceil{i/Q}\ge k_z^2/(2Q)$. The remaining inputs of that label have at most one output. Thus the rank on $V$ is at most $|\cL|+\sum_z k_z$.
+
+By Corollary~\ref{cor:cal}, $\E\sum_z k_z\ge cN-|\cL|$ for a fixed $c>0$. Cauchy--Schwarz and Jensen's inequality give a mean query count of at least $(cN-|\cL|)^2/(2Q|\cL|N)$ for large $N$. This permits arbitrary processing into $\Free(X)$. The deterministic upper bound follows by sampling each slot at each half-step threshold between consecutive integral radii. The set of thresholds is fixed independently of $N$.
+\end{proof}
+
+\begin{remark}
+Dense aggregate measurements have a different cost. For $n$ nonnegative vectors of support size at most $s$, $O(s\log(2n))$ pooled maxima suffice to preserve their sup distances exactly. Include each slot in a pool independently with probability $1/(2s)$. For a fixed pair, one maximizing slot is isolated from all other slots in their union with probability at least $1/(2es)$. On this event the maximum in that pool preserves the distance. Take independent pools and a union bound. Each maximum is a contraction. This explains why the chain count says little about nonlinear coding by real arrays.
+\end{remark}
+
+\subsection{Realization on a fixed planar disk}
+
+The next result keeps the function domain fixed across the entire bounded construction. Lesnick~\cite[Proposition 5.8]{Lesnick} gives geometric lifts for a pair of interleaved modules over a prime field in positive degree. Here the input is a restricted slot family, with any field and reduced degree zero.
+
+\begin{proposition}[Simultaneous geometric realization]\label{prop:disk}
+Suppose the slot centres $c_i=(l_i,1-l_i)$ and their closed bounding squares are as in Lemma~\ref{lem:slots} inside $[0,1]^2$. All $M(z)$ in this family occur as reduced degree-zero sublevel homology of continuous piecewise affine maps $f_z$ from one fixed convex planar disk to $[0,1]^2$. Each map is $4$-Lipschitz for the sup norms and
+\[
+              \|f_z-f_{z'}\|_\infty=\|z-z'\|_\infty .
+\]
+The finite subdivisions can depend on $z$.
+\end{proposition}
+\begin{proof}
+Use the union of the strip $[0,1]\times[1,2]$ and the triangle joining its bottom edge to $O=(1/2,0)$. Write $c(t)=(t,1-t)$. Start with $f(t,1+v)=c(t)$ on the strip. For each active slot let $r=z_i$ and $q=t-l_i$. On $0\le q\le r$, set
+\[
+ f_z(t,1+v)=c_i+
+ \begin{cases}
+  (r,r-2q)&vr\le q\le r,\\
+  (r(1-2v)+2q,r(1-2v))&0\le q\le vr .
+ \end{cases}
+\]
+For $-r\le q<0$ use $|q|$ and interchange the two entries of the added vector. Leave the rest of the strip unchanged. The formulas agree at the common diagonal and on the vertical sides they give $c(t)$. Cone the bottom values linearly to value zero at $O$. All values lie in the unit square. For a fixed $t,v$ each entry is continuous piecewise affine in $r$ with slopes of absolute value at most one, using the unmodified value when $r<|q|$. The top centre realizes equality of distances.
+
+On the strip each row of the affine derivative has sum of absolute entries at most $2+2r\le4$. On the lower triangle write $b(t)=f_z(t,1)$. At a point $(x,y)$ with $y>0$ the coned value is $y b(t)$ with $t=1/2+(x-1/2)/y$. The two partial derivatives are $b'(t)$ and $b(t)-(t-1/2)b'(t)$ on each affine piece. Both have entries bounded by two. Integration on segments in the convex disk proves the uniform bound.
+
+At a sublevel grade $p$ with nonempty sublevel set, the part in the lower triangle is connected to $O$ along radial segments. All unmodified strip pieces connect vertically to this part. Within an active patch the top middle vertex $V_i$ has value $c_i-r\one$, the bottom middle vertex has value $c_i+r\one$, and each vertical side has its constant value $c_i+(\pm r,\mp r)$. The two triangles in each half have totally ordered vertex values coordinatewise. On each triangle and each face a nonempty sublevel piece is convex and contains a vertex of least grade. Hence the patch can add exactly the component of $V_i$, starting when $V_i$ enters. It joins the component of $O$ as soon as either side enters, via the top edge and the vertical side. Before that, the bottom middle vertex and the faces from it to the sides are absent. This checks connectivity also at equality of a threshold. Components from distinct active patches can meet only through the component of $O$.
+
+It follows that $[V_i]-[O]$ is a basis element exactly for
+$p\in[c_i-r\one,c_i+r\one)$. Inclusion preserves this difference until it vanishes. This gives the asserted natural isomorphism.
+\end{proof}
+
+\section{Nonlinear codes and extension}\label{sec:nonlinear}
+
+There is a quantitative difference between a decoder on the attained codes and a decoder on the ambient Hilbert space.
+
+\begin{proposition}\label{prop:codes}
+Choose $\lambda<R$ and $a_0$ as in Corollary~\ref{cor:cal}. The finite examples of either type can be chosen with the following two properties.
+\begin{enumerate}[label=(\alph*)]
+\item If $g=B\circ T$ has Lipschitz constant at most $\lambda$ and anchor error at most $a_0$, and if $T$ takes values in an $l$-dimensional normed space with $\Lip(T)\Lip(B)\le L$ on the code, then
+\[
+                   (1+2DL/u)^l\ge cN
+\]
+for fixed $u,c>0$. In particular $l=\Omega_L(\log N)$ for bounded product. In the integer case the order $\log N$ is attainable with exact recovery and a bounded product depending on the chosen family.
+\item No maps $T:X\to H$ and $B:H\to\Free(X)$ through a real Hilbert space of \emph{any} dimension with $\Lip(T)\Lip(B)\le\lambda$ have anchor error at most $a_0$, once $N$ is large enough.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Take $\lambda<\lambda'<R$ and $u>0$ with $\lambda+2u\le\lambda'$. Choose the examples for $\lambda'$ and $a_0+u$. A maximal $u/\Lip(B)$-separated subset of the code is a net with at most $(1+2DL/u)^l$ points. Indeed disjoint balls of half that radius fit in a ball of radius $D\Lip(T)$ plus half the separation. For a constant decoder one point suffices. Round each code to this net and apply $B$. The resulting map has error at most $u$ from $g$. Since the input separation is at least one, it has Lipschitz constant at most $\lambda'$ and meets the relaxed anchor condition. Its image cardinality bounds its rank. Corollary~\ref{cor:cal} proves (a). For the upper bound use the pools from Section~\ref{sec:squares} on the sparse integer vectors. Their inverse to $\delta_x$ on the attained codes is isometric.
+
+For (b), project the Hilbert codes orthogonally onto the affine span of $T(A)$. This fixes the anchor codes, keeps the Lipschitz product at most $\lambda$ and gives dimension at most $|A|-1$. The decoder is available also at the projected codes. Part (a) gives a contradiction.
+\end{proof}
+
+In the spherical case $T$ can be the given isometry and $T(X)\to\Free(X)$ sending $T(x)$ to $\delta_x$ is itself isometric. The obstruction persists when the extension may err at the anchors and the Hilbert encoder may change. The ranks of the predictions in Proposition~\ref{prop:deck} are of order $\log|X|$, by the calibration lower bound. In that construction projection to the base graph is important. Counting the cover vertices as distinct independent label samples would give a false linear lower bound.
+
+\section{A uniformly discrete Hilbert example}\label{sec:noncompact}
+
+For a Banach space, AP means approximation of the identity uniformly on every compact set by bounded finite-rank linear operators. The $\lambda$-bounded approximation property imposes the same bound $\lambda$ on the operator norms for every compact set and accuracy. BAP means that one finite bound works, and MAP means the bound one works.
+
+\begin{proposition}[A block with nearly prescribed approximation constant]\label{prop:infinite}
+For every integer $R\ge2$ and $1\le\lambda<R$ there is a bounded countable $1$-separated subset $Y$ of a real Hilbert space such that $\Free(Y)$ has $R$-BAP and fails $\lambda$-BAP. More precisely, the failure is detected on a fixed finite set of evaluations to accuracy $1/2$.
+\end{proposition}
+\begin{proof}
+Choose the spherical model for $\lambda$ as in Corollary~\ref{cor:cal} with $a_0=1/2$ and take the common union $Y=A\sqcup\bigsqcup_i V_i$ of the covers constructed there. For the upper bound, keep $A$ and the first $m$ covers and map every remaining vertex to its anchor. As for the selector, this costs at most $R$ in Lipschitz constant since every label is unchanged and the second distance never exceeds $R$. A pointed Lipschitz map $b:Y\to Y'$ induces an operator of norm at most $\Lip(b)$ on the free spaces by $\delta_y\mapsto\delta_{b(y)}$, as is seen by pulling back scalar tests. The resulting finite-rank operators fix every finite combination eventually. Uniform boundedness gives convergence on the whole space by density, then uniform convergence on compact sets by finite nets.
+
+For the lower bound the predictions on $V_i$ can take values in $\Free(Y)$, using support states in \emph{all} the covers. We justify the extra uniformity. Use a fixed walk length $l$ in the continuation argument. From any initial state at most $Q^l$ state paths are possible. For a given source word of length $l$ and a fixed list of state labels, the fraction of roots with compatible label sequence is at most
+\[
+                q^{\floor{l/\ell}}+o_i(1)
+\]
+by Lemma~\ref{lem:graph}, since projection to the base graph preserves the empirical law. The error is uniform over words and lists at this fixed length by finiteness of the alphabet. The same estimate holds if the initial state is outside $V_i$. Thus the fraction of bad roots for \emph{each} state is at most
+\[
+                  \beta_{i,l}=(\Delta Q)^l
+                        \big(q^{\floor{l/\ell}}+o_i(1)\big).
+\]
+There is no need for discarded roots in this argument. For rank bounded by $r$ the bad mass in~\eqref{eq:bad} is now at most $V_*(r+1)\beta_{i,l}$ by the row bound. The near-state estimate~\eqref{eq:near} is unchanged. The prescriptions in Lemma~\ref{lem:continuation} can be made on all countably many states, since they are bounded and the same infimum formula applies.
+
+First send $i$ to infinity and then $l$ to infinity. Condition~\eqref{eq:small} makes the last bad-mass bound vanish. Repeating~\eqref{eq:master} and the clipping step with the same parameters gives
+\[
+       \liminf_i\left(\err_i(g)+\frac{D-R}{R}\slope_i(g)\right)
+             \ge D-\eps
+\]
+for any one finite-rank prediction on $Y$, where both averages are taken on $V_i$. If an average slope is above the trivial bound used in the clipping step, that index already satisfies the desired inequality. For a finite-rank operator of norm at most $\lambda$ on $\Free(Y)$ apply this result to $g(y)=T\delta_y$. Error at most $1/2$ on the anchor evaluations contradicts the strict choice of $D$ in Corollary~\ref{cor:cal}.
+\end{proof}
+
+\subsection{One example for all unbounded changes of scale}
+
+An admissible function $w:[0,\infty)\to[0,\infty)$ is nondecreasing, subadditive, zero at zero and positive elsewhere. It need not be continuous. Then $w\circ d$ is a metric whenever $d$ is a metric. We write $wd$ for this composition.
+
+\begin{theorem}[A dichotomy for metric transforms]\label{thm:transforms}
+There is a countable uniformly discrete family of finite sums of thin integer squares for which, simultaneously for every admissible $w$,
+\[
+     \Free(X,w\gI)\text{ has AP},\qquad
+     \Free(X,w\gI)\text{ has BAP}\ \Longleftrightarrow\ w\text{ is bounded}.
+\]
+For each $1\le p<\infty$ there is also a countable uniformly discrete subset of the finitely supported vectors of real $\ell_p$ with the same conclusion for its inherited metric. In particular, all its positive snowflake powers at most one fail BAP on passage to free spaces.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:transforms} and Theorem~\ref{thm:front}(a)]
+On each common spherical union the squared distance
+\[
+             m(x,y)=d(x,y)^2=\rho(h(x),h(y))^2+\tau(x,y)^2
+\]
+is itself a metric. Indeed the squared label distance is a weighted sum of binary disagreements. The second term inside one component is a constant multiple of $1-\sigma^u$ applied to Hamming distance $u$, which is nondecreasing and subadditive. Across components or to different anchors it equals its maximum $R^2$.
+
+\paragraph{The family is chosen before the transform.}
+For every integer triple $b\ge1$, $R\ge2$, $D\ge2R$, use one common spherical union as in Section~\ref{sec:models}. Choose $\eta,\delta<1/4$, and $\Delta$ even with $\Delta\ge100(1+2bD^2)$. The graph lemma supplies the required sequence separately for each triple. Form the countable union $Y$ of these disjoint blocks with a new basepoint $0$. In metric $m$ give every point of a block distance $D^2$ to $0$, and use the sum of the two radii between distinct blocks. This is a metric by the diameter bounds. Its square root is Hilbertian, using the spherical realization in each block with one extra common coordinate of value $D/\sqrt2$ and orthogonal summands for different blocks.
+
+\paragraph{A block defeating a prescribed bound.}
+Normalize $w(1)=1$, which only changes the metric by a common factor. Suppose $w$ is unbounded. For a proposed operator norm bound $b$ choose $R$, then $D$, so that
+\[
+       w(R^2)\ge20b,\qquad W:=w(P_*^2/4)\ge20(bw(R^2)+1).
+\]
+These numbers select an existing block since $P_*^2=D^2-R^2$. Work on that block with metric $wm$ and an anchor as basepoint. It has separation at least one and diameter at most $w(D^2)\le D^2$. Suppose $g(x)=U\delta_x$ for a finite-rank operator $U$ of norm at most $b$ approximating all anchor evaluations to error at most one. The signed rows have variation at most $V_*=1+2bD^2$.
+
+Use $S'=w(S^2)$ and replace~\eqref{eq:bumps} by
+\[
+            b_x'(j)=\frac{S'}2
+             \left(1-\frac{w(\rho(h(x),h(j))^2)}{W}\right)_+ .
+\]
+The Lipschitz bound is $S'/(2W)\le1$ in $wm$, since $w$ applied to the squared label metric is a metric dominated by $wm$. Positivity implies $\rho(h(x),h(j))<P_*/2<P_0$, so~\eqref{eq:compat} holds. The bump equals $S'/2$ at $a(x)$. Hence
+\[
+ \int b'_x\dd\mu_x\ge
+       \frac{S'}{2}\left(1-\frac{bw(R^2)+1}{W}\right)\ge\frac{19S'}{40}.
+\]
+Indeed $\|U\delta_x-\delta_{a(x)}\|\le bw(R^2)+1$. In Lemma~\ref{lem:continuation} use the same state transitions $\tau<S$. When $wm(j,j')<S'$ these transitions are allowed, which is all the cross-pair argument needs. Thus the uniform fixed-length argument of Proposition~\ref{prop:infinite} and~\eqref{eq:slope} give
+\[
+  2b\ \ge\ \liminf_i \slope_i(g)
+       \ \ge\ S'\left(19/20-2V_*/\Delta\right).
+\]
+For the first inequality the source edges have $m$-length at most $(1+\eta)^2<2$, and $w(2)\le2$. But $2S^2\ge R^2$ implies $S'\ge w(R^2)/2\ge10b$, a contradiction.
+
+\paragraph{Passing to the union.}
+Send the complement of any chosen block to its base anchor. This is a pointed contraction from $Y$ based at zero to that block, in $m$ and in $wm$. The linearized map has a contractive right inverse $\delta_x\mapsto\delta_x-\delta_{o_{\rm block}}$ by restricting and centering scalar tests. Hence a BAP bound on the union would pass to every block by compression. The preceding paragraph excludes each integer bound. For AP keep only finitely many blocks and send the rest to zero. These contractions give linearizations converging uniformly on compact sets, by density and finite nets as in Proposition~\ref{prop:infinite}. Each retained union is bounded and separated. Its free space admits coordinate truncations by Section~\ref{sec:proof}, with a bound allowed to depend on the retained union. Project first, then approximate the resulting compact set. When $w$ is bounded the entire space is bounded and separated, giving BAP directly.
+
+\paragraph{Square and sequence realizations.}
+Bi-Lipschitz equivalence is preserved by every admissible transform, since $w(ct)\le\ceil{c}w(t)$ for $c\ge1$. The pointed maps in both directions linearize to a Banach space isomorphism, so AP and BAP transfer by conjugation.
+
+For square modules use separate slots for each block with a common block marker of radius $D^2$. Within it use the squared distances to all labels as coordinates. For each connected component, regarding an anchor as a singleton, include a marker of radius $R^2$ and its finite list of squared $\tau$-distances, all zero off that component. The coordinate sup metric is $\max(\rho^2,\tau^2)$ within a block and the maximum of the block radii across blocks, with zero vector at the origin. Thus it lies between $m/2$ and $m$. Replace each radius $z$ by $\ceil{4z}$, which changes differences after multiplication by four by at most one. Since $m\ge1$ off the diagonal, the resulting integer distances lie between $m$ and $5m$. Use integer centres in Lemma~\ref{lem:slots}. Using $\rho,\tau,D,R$ instead of their squares and omitting rounding gives a realization within factor $\sqrt2$ of the Hilbert metric $\sqrt m$, proving Theorem~\ref{thm:front}(a).
+
+For the sequence realization, within a block use the binary coordinates for $\rho^2$ and the sign cuts described in Section~\ref{sec:bits} below, with the private sign coordinates taken \emph{separately} for each finite component, zero off that component. Their weighted $\ell_1$ distance is $\tau^2$ inside a component and $2R^2$ across distinct components, since their active mass is $R^2$ per point. The public active mass is $P_*^2/2$. Pad by a block-specific bit of weight $D^2-P_*^2/2-R^2\ge0$ to make total mass $D^2$. Use disjoint coordinates across blocks. The weighted binary distance $m'$ lies between $m$ and $2m$, with finite support at every point. Replacing each weight $v$ by coordinate amplitude $v^{1/p}$ gives actual $\ell_p$ distances $(m')^{1/p}$. Apply the result for $m$ with the admissible function $t\mapsto w(t^{1/p})$, bounded exactly when $w$ is bounded.
+\end{proof}
+
+There is no doubling bound. Each bounded block contains infinitely many separated points. On infinite doubling spaces, the free space over a strict snowflake is isomorphic to $\ell_1$ by Albiac, Ansorena, C\'uth and Doucha~\cite[Corollary 5.7]{AACD}. The construction concerns subsets of infinite-dimensional spaces and does not assert a failure for the full ambient Banach space.
+
+\begin{theorem}[A dimension criterion]\label{thm:arbitrary}
+A real Banach space $E$ is finite-dimensional if and only if the free space over every countable uniformly discrete subset has BAP. In finite dimension one always has MAP for such subsets. In infinite dimension a single countable uniformly discrete subset satisfies the full dichotomy of Theorem~\ref{thm:transforms}.
+\end{theorem}
+\begin{proof}
+In finite dimension a separated set $X$ meets each bounded ball in finitely many points. Fix $o\in X$. For each $n\ge1$ use
+\[
+   x\longmapsto \chi_n(d(x,o))\,\delta_x,\qquad
+   \chi_n(t)=
+   \begin{cases}
+      1&t\le n,\\
+      (1-n^{-1}\log(t/n))_+&t>n.
+   \end{cases}
+\]
+The clipping estimate in Section~\ref{sec:proof} gives Lipschitz constant at most $1+1/n$. Its range spans a finite-dimensional space. Linearize by sending $\delta_x$ to the displayed vector. The operator norm is bounded by the same constant by composing with norm-one functionals. Divide by $1+1/n$ and use density and finite nets to obtain MAP.
+
+Suppose $E$ is infinite-dimensional. Use the Hilbert model $(Y,\sqrt m)$ above. Its coordinates split into countably many finite-dimensional orthogonal summands, with each point supported on at most two. One summand per block contains the label and extra constant coordinate. A second summand, specific to a finite component or singleton anchor, carries the private vector. This support count allows a direct application of Dvoretzky's theorem~\cite[Theorem 1.1 and Section 4]{COO}. The set $Y$ itself is not locally finite.
+
+Enumerate the finite-dimensional summands $H_i$. Choose linear maps $U_i:H_i\to E$ with $\|v\|\le\|U_i v\|\le2\|v\|$. After each choice take a finite set of unit functionals which norms the span so far within a factor two, by compactness of its unit sphere and Hahn--Banach. Require every subsequent range to be in all the preceding kernels. At each finite stage this leaves an infinite-dimensional closed subspace, so the next choice exists. On each finite sum of ranges the projection to an initial segment has norm at most two. Indeed the chosen functionals for that segment vanish on the tail. This also proves directness, and single-coordinate projections have norm at most four.
+
+For a vector $v$ with at most four nonzero entries in the orthogonal decomposition,
+\[
+       \frac{\|v\|}{8}\ \le\
+       \left\|\sum_i U_i v_i\right\|\ \le\ 4\|v\|.
+\]
+For the lower bound use the largest coordinate and its projection. The upper bound follows by Cauchy--Schwarz. This applies to every difference of points of $Y$, giving a pointed bi-Lipschitz embedding into $E$. Use the dichotomy for $m$ with $t\mapsto w(\sqrt t)$ and transfer across this embedding.
+\end{proof}
+
+\subsection{A positive bound for a uniform number of squares}
+
+For an index set $I$ let $\Sigma_s(I)$ be the real arrays supported on at most $s$ coordinates, with the sup distance. Let $e(M)$ be the least universal extension loss from arbitrary subsets of $M$ to $M$ for maps into arbitrary real Banach spaces.
+
+\begin{theorem}\label{thm:sparse}
+For any positive integer $s$ and $|I|\ge s$,
+\[
+                         e(\Sigma_s(I))\asymp\sqrt s .
+\]
+The same order holds for nonnegative arrays, even with arbitrary fixed positive caps on the slots. Every family $X$ in Lemma~\ref{lem:slots} with at most $s$ squares per input has $C\sqrt s$-BAP on its free space. Every finite set of anchors containing the basepoint admits a common exact prediction of Lipschitz constant at most $C\sqrt s$ taking values in the span of the anchor evaluations. This last decoder extends to the full ambient sup-norm array space with the same order of loss.
+\end{theorem}
+\begin{proof}
+Take a nonempty subset $A\subset\Sigma_s(I)$ and a $1$-Lipschitz Banach-valued $f$ there. Extend it first by limits to its closure. For $h>0$ round each entry independently to the two enclosing multiples of $h$. If the entry is $(j+t)h$ with $0\le t\le1$, take the upper one with probability $\sin^2(\pi t/2)$. Call the result $Q_hx$. Zero entries stay zero. For each lattice point $z$ choose $a_h(z)\in A$ within $h$ of achieving the distance to $A$. Set
+\[
+                  F_h(x)=\E f(a_h(Q_hx)).
+\]
+Each distribution has finite support. With $r_x=\dist(x,A)$, all selected anchors have distance at most $r_x+3h$ to $x$.
+
+The vector of square roots of the one-coordinate probabilities traces quarter circles on consecutive pairs of axes. It is $\pi/(2h)$-Lipschitz as a map into Euclidean space. The vector of square roots of product probabilities is the tensor product of these unit vectors on the union of the two supports. Its squared distance for $x,y$ is at most the sum of the squared distances of the factors, since $1-\prod c_i\le\sum(1-c_i)$ for inner products $0\le c_i\le1$. By Cauchy--Schwarz, total variation distance of probability laws is at most the Euclidean distance of their square roots. Consequently
+\[
+ d_{\rm TV}(\mathop{\rm law}(Q_hx),\mathop{\rm law}(Q_hy))
+                   \le \frac{\pi\sqrt{2s}}{2h}\|x-y\|_\infty .
+\]
+
+Off $A$ interpolate the $F_h(x)$ linearly in $r_x$ between its two enclosing dyadic knots $h=2^j$, using $F_h(x)$ at a knot. On $A$ use $f$. Write $d=\|x-y\|_\infty$. If $r_x\le2d$ then $r_y\le3d$ and every contributing anchor is within $21d$ of its own input. This gives a constant times $d$ by convexity. Otherwise $r_y$ lies between $r_x/2$ and $3r_x/2$, and at most four dyadic knots occur in the two combinations. All lie in $[r_x/4,3r_x]$. For each such $h$ the anchors from either input have joint diameter at most $24r_x$. Thus the change from $F_h(x)$ to $F_h(y)$ costs at most $24r_x$ times the displayed variation distance by matching common mass. The hat weight for $h$ has slopes bounded by $2/h$ as a function of $r_x$. Changing the weights costs at most a constant times $d$, by subtracting one common anchor value before summing the differences. This proves the upper bound, also for capped domains by restriction.
+
+The extension is a convex combination of original values for finite $A$. It extends further from $\Sigma_s(I)$ to $\ell_\infty(I)$ by first applying
+\[
+       x_i\longmapsto\operatorname{sign}(x_i)(|x_i|-\dist(x,\Sigma_s(I)))_+ .
+\]
+At most $s$ coordinates strictly exceed the threshold in magnitude, since any $s+1$ of them give a lower bound by their minimum. This retraction is $2$-Lipschitz by the distance inequality and scalar soft thresholding. Apply the construction to the evaluations on finite anchor sets. Linearizing on $X$ gives the claimed approximation bound, since the operators have uniformly bounded norm and eventually fix each finite combination as the finite anchor sets increase.
+
+For sharpness use Naor~\cite[Theorem 14]{Naor}, which gives $e(\ell_\infty^s)\asymp\sqrt s$. Even a positive cube on $s$ slots suffices up to an absolute factor. To see this, suppose the cube has extension loss $\Lambda$. By translating and scaling, data on an arbitrary subset of $\ell_\infty^s$ containing zero and vanishing there can be extended on each centered cube of radius $2^j$ with that loss, for a $1$-Lipschitz input map. Translate any nonempty data set to have this form. At radius $r=\|x\|_\infty$ between $2^j$ and $2^{j+1}$ interpolate the extensions on the cubes of radii $2^{j+1},2^{j+2}$, linearly in $r$. They agree with the data. Both values have norm at most $\Lambda r$, so the weight change costs at most $4\Lambda$ times the displacement inside a shell. The resulting map is continuous across shells and at zero. Subdivide line segments at shell boundaries, taking limits at zero, to obtain a $5\Lambda$-Lipschitz extension on the full space. This gives the lower bound on the cube, which passes to any domain containing it. This sharpness concerns extension with arbitrary targets. No matching BAP lower bound in $s$ follows.
+\end{proof}
+
+\begin{corollary}
+If a family embeds with distortion $L$ into $\Sigma_s(I)$, its free space has $CL\sqrt{s}$-BAP. On a compact such family, rank at most $2^k$ and Lipschitz constant $CL\sqrt{s}$ suffice for simultaneous prediction with error at most $(1+CL\sqrt{s})e_k$, where $e_k$ is the intrinsic entropy radius defined below.
+\end{corollary}
+\begin{proof}
+Transport the extension from the embedded finite set of anchors back to the family. For the approximation use an optimal $2^k$-point net as anchors and compare to its nearest point. If the net omits the basepoint, take values in the span of its evaluations and still use at most $2^k$ coordinates.
+\end{proof}
+
+\section{Small entropy and large stable widths}\label{sec:compact}
+
+For a nonempty compact metric space $K$, let $e_k(K)$ be the infimum of radii of $2^k$ balls with centres in $K$ covering $K$. For compact $C\subset Z$, with $Z$ Banach, put
+\[
+  \delta^*_{l,\gamma}(C)_Z=
+    \inf_{T,B}\sup_{x\in C}\|x-B(T(x))\|_Z .
+\]
+The infimum is over all norms on $\R^l$, all $\gamma$-Lipschitz $T:C\to\R^l$ and all $\gamma$-Lipschitz $B:\R^l\to Z$. We prove the lower estimate even if $B$ is defined only on $T(C)$. The uniform approximation property, UAP, asks for a constant $L$ and a finite rank bound depending only on $n$ such that every $n$-dimensional subspace can be fixed by a linear operator with that rank bound and norm at most $L$.
+
+\subsection{Making the Hilbert metric observable}\label{sec:bits}
+
+In a finite spherical block $X$ each squared distance is the squared Euclidean distance between binary coordinates with positive weights, with the same total weight of active coordinates for every point. For the label part this follows from the indicator windows with weight $P_*^2/(2kb)$ per bit. The active mass is $P_*^2/2$.
+
+For the other part, assign an independent uniform sign $\xi_C$ to each cover component and each singleton anchor. Independently choose a sign $\psi_e$ of mean $\sigma$ for each base edge. Give the vertex $(x,s)$ in component $C$ the random sign
+\[
+                  Z_{x,s}=\xi_C\prod_{e:s_e=1}\psi_e ,
+\]
+and give an anchor its own component sign. The correlation within a component is $\sigma^{|s\triangle s'|}$, and between components it is zero. Take one binary coordinate $\one_{\{Z=1\}}$ for each outcome of this finite probability space, with weight $2R^2$ times its probability. Their weighted disagreement is exactly $\tau^2$, and the active mass is $R^2$. The total active mass for the block is
+\begin{equation}\label{eq:massbinary}
+                 W=P_*^2/2+R^2=(D^2+R^2)/2 .
+\end{equation}
+
+\begin{lemma}[Joining finite blocks]\label{lem:join}
+Given a sequence of finite spherical blocks $X_j$ as above, choose sufficiently small $s_j>0$ and put $r_j=2D_js_j$, with $r_{j+1}<r_j/4$. There are thin sums of squares in $[0,1]^2$ indexed by a basepoint and these blocks. Within block $j$ the metric is $s_jd_j$, the distance to the basepoint is $r_j$ and the distance between distinct blocks $j,k$ is $\max(r_j,r_k)$. For fixed centres $p_i$, delays $t_i\ge0$ and positive weights $w_i$, the map
+\begin{equation}\label{eq:tensor}
+                M\longmapsto
+          \left(\sqrt{w_i}\,\rankobs_M(p_i,t_i)\right)_{i\ge1}
+                     \in\ell_2
+\end{equation}
+is isometric on the entire union.
+\end{lemma}
+\begin{proof}
+Take the zero module as the basepoint. Allocate one common slot with radius $r_j$ on block $j$. In block-specific slots use the coordinates $s_jd_j(x,y)$ for each $y\in X_j$, zero elsewhere. Within a block the sup difference is exactly $s_jd_j$ by the triangle inequality and the coordinate of one endpoint. Add a slot for each bit above, of radius $s_j/2$ when it is active and zero otherwise, and one more slot of radius $s_j/2$ throughout the block. The extra slots do not alter the within-block sup distances by separation. To make the distance between blocks exactly the maximum radius, also include one marker slot of radius $r_j$ throughout block $j$ and zero elsewhere. The claimed metric follows from Lemma~\ref{lem:slots}. Since every block has finitely many slots, the scales may be chosen successively so that all cap diameters sum to less than one, including the common slot. Choose centres on $t\mapsto(t,1-t)$ and apply Proposition~\ref{prop:disk} to obtain the claimed maps on the disk.
+
+For~\eqref{eq:tensor} use the zero-delay rank at each bit slot with its weight multiplied by $s_j^2$. Use the extra block slot with weight $r_j^2/2-s_j^2W_j>0$ by~\eqref{eq:massbinary}. Thus the block-specific readings have squared norm $r_j^2/2$ and give the required within-block distances. At the common slot take delays $t_j=r_j/2$ and weights $(r_j^2-r_{j+1}^2)/2$. The reading with index $j$ is one on blocks $i\le j$ and zero on later blocks. These coordinates contribute squared norm $r_i^2/2$ on block $i$. The inner product across distinct blocks $i,k$ is $\min(r_i^2,r_k^2)/2$ by telescoping. This gives exactly the squared crossing distance asserted. The distance slots and marker need not be read by~\eqref{eq:tensor}.
+\end{proof}
+
+This is a countable weighted list on the compact union. Every module has a finite presentation, and the common slot can activate infinitely many readings. We claim stability of this list on the specified family only. The individual binary ranks can jump on a larger space.
+
+\subsection{Choice of cardinalities and scales}
+
+\begin{proof}[Proof of Theorem~\ref{thm:front}(b)]
+Choose a sequence $p_j\ge2$ of integers in which each occurs infinitely often and which has a subsequence tending to infinity. For each integer $p\ge2$ fix parameters in the finite spherical model and Proposition~\ref{prop:codes} with
+\[
+                 \lambda=p^2,\qquad R=p^2+2,\qquad a_0=1 .
+\]
+Increase $D$ if necessary so that for $\Lip(g)\le p^2$, the lower bound~\eqref{eq:lowD} forces rank at least $c_p N$ also under the weaker requirement
+\begin{equation}\label{eq:uniformp}
+                        \err(g)\le pR+1.
+\end{equation}
+This is possible by the same strict inequality as in Corollary~\ref{cor:cal}. We may apply the net proof of Proposition~\ref{prop:codes} with $\lambda'=p^2+1$, taking $D$ large enough for~\eqref{eq:uniformp} at $\lambda'$ as well. Hence each code through normed dimension $l$ with Lipschitz product at most $p^2$ and uniform error at most $pR$ on $X$ satisfies
+\begin{equation}\label{eq:codelog}
+                          l\ge c'_p\log N
+\end{equation}
+for large $N$. In fact a $1/2$-net in the output accuracy raises the Lipschitz constant by at most one and the error by at most $1/2$.
+
+At step $j$ take $p=p_j$. Its anchor count $a_p$ is already fixed. Choose a strictly increasing integer $k_j$ with
+\[
+       2^{k_j}\ \ge\ 1+\sum_{i<j}|X_i|+a_p .
+\]
+Now take $X_j$ with base size $N$ so large that~\eqref{eq:codelog} excludes every dimension up to $m(k_j)$ and $c_pN\ge j$. Select the scales as in Lemma~\ref{lem:join}, also imposing
+\[
+       r_{j+1}<s_j/4,\qquad
+       r_j<\left(2+\sum_{i\le j}|X_i|\right)^{-j}.
+\]
+All these choices are possible in this order. Call the resulting pointed family $\cK$. It is compact with only the zero module as an accumulation point. For radii $r_{j+1}\le t<r_j$ a cover by closed balls of radius $t$ uses at most $1+\sum_{i\le j}|X_i|$ centres. The bound on $r_j$ makes its upper box dimension zero. At the specific radius $R s_j$ we can use just the anchors in block $j$, all earlier points and zero. Thus $e_{k_j}(\cK)\le R s_j$.
+
+Retraction to block $j$ sends all other points to the chosen anchor $o_j$ and is contractive by the crossing distances. Including the change of scale, this gives a linear contraction from $Z$ to $\Free(X_j)$ sending $\delta_M$ in that block to $s_j\delta_x$. Indeed pull back each anchored test with its values multiplied by $s_j$. Restrict any prediction on $\delta\cK$ to that block and apply this contraction followed by division by $s_j$. Its error is divided by $s_j$ and the Lipschitz product, measured on $X_j$, does not increase. Thus at stability $\gamma\le p_j$,
+\[
+          \delta^*_{m(k_j),\gamma}(\delta\cK)_Z
+                 \ \ge\ p_j R s_j\ \ge\ p_j e_{k_j}(\cK).
+\]
+Take a subsequence with $p_j\to\infty$. This proves the simultaneous assertion for every finite $\gamma$.
+
+Deleting all blocks after $j$ by sending them to zero gives contractions with finite image whose linearizations converge strongly to the identity. Uniform convergence on compact sets follows, proving MAP. If $Z$ had UAP with constant $L$, fix $p^2\ge L$ and use the infinitely many blocks with $p_j=p$. The span of the evaluations of their respective anchor sets has dimension at most $a_p$ per block. Operators fixing these evaluations with a common rank bound would yield, by the contraction just used, uniformly bounded rank predictions at Lipschitz constant at most $p^2$ exact on those anchors. Corollary~\ref{cor:cal} contradicts this as $N\to\infty$ along the repetitions. Take the sizes tending to infinity, as ensured by $c_pN\ge j$.
+\end{proof}
+
+\begin{corollary}\label{cor:extension}
+Let $T$ denote the isometry~\eqref{eq:tensor} on this $\cK$. The map $T(M)\mapsto\delta_M$ has no Lipschitz extension from $T(\cK)$ to the whole Hilbert space with values in $\Free(\cK)$.
+\end{corollary}
+\begin{proof}
+If the extension had constant $L$, take one of the repeated parameters $p$ with $p^2\ge L$. Restrict $T$ to each such block and use the output contraction and rescaling above on the putative decoder. Their product is at most $L$, with exact anchor predictions. Proposition~\ref{prop:codes}(b) excludes this for large $N$.
+\end{proof}
+
+\begin{theorem}[The endpoint of scalar decoding]\label{thm:modulus}
+Let $\omega:[0,\infty)\to[0,\infty)$ be continuous, nondecreasing and concave with $\omega(0)=0$ and $\omega(t)/t\to\infty$ as $t\downarrow0$. The family in Theorem~\ref{thm:front}(b) may be chosen, for the prescribed $m$ and $\omega$, with a nonnegative unit vector $v$ and a map $B:\R\to\Free(\cK)$ such that
+\[
+ B(\langle v,T(M)\rangle)=\delta_M,\qquad
+ \|B(s)-B(t)\|\le\omega(|s-t|)\qquad(s,t\in\R).
+\]
+Here $T$ is~\eqref{eq:tensor}. The scalar encoder is a contraction. For example $\omega(t)=t\log(e+1/t)$, extended at zero, gives one global decoder which is H\"older of every exponent strictly between zero and one.
+\end{theorem}
+\begin{proof}
+Use only the block-specific readings of Lemma~\ref{lem:join}. Inside block $j$ their vectors have the form $s_j z_x$, where $z_x$ are fixed before choosing $s_j$. They are distinct, nonnegative and nonzero. Pick a positive unit vector $v_j$ with distinct inner products on these finitely many vectors $z_x$, by avoiding finitely many proper hyperplanes. Combine the $v_j$ in their orthogonal coordinate blocks with positive coefficients proportional to $2^{-j}$ and normalized to give a unit vector $v$. Write $a_j>0$ for the minimum gap between the resulting unscaled scalar readings on block $j$, including zero among them. Write $b_j$ for their maximum.
+
+Shrink the scales successively, keeping the earlier requirements and also imposing
+\[
+     b_{j+1}s_{j+1}\le a_js_j/2,\qquad
+     \omega(a_js_j/2)\ge 2D_js_j.
+\]
+The limit assumption makes this possible. Within a block the scalar gap is at least $a_js_j$. Across blocks $j<k$ the gap is at least $a_js_j/2$, as it is in comparison with zero. The desired modulus follows on the scalar code since $2D_js_j=r_j$ bounds every corresponding distance.
+
+Clip a real number to the closed interval spanned by the compact code. If the clipped value is in a gap, round randomly to its two endpoints with mean equal to the clipped value. Use the value itself at a code point. Define $B$ by averaging the corresponding evaluations. For $s\le t$ the two roundings can be coupled in increasing order, using a common uniform random variable in a shared gap. The expected distance in the scalar code is then at most $t-s$. Apply the triangle inequality for averages and concavity of $\omega$. The image is bounded, giving the last H\"older assertion also for large separations.
+\end{proof}
+
+The modulus is chosen before the family. A uniform Lipschitz estimate from even the full Hilbert space would contradict Corollary~\ref{cor:extension}. The scalar inverse uses unrestricted precision.
+
+\begin{corollary}\label{cor:compactE}
+For each $m$ as in Theorem~\ref{thm:front}(b) and each infinite-dimensional real Banach space $E$ there is a countable compact subset $K\subset E$ of upper box dimension zero with the same stable width conclusion. Its free space has MAP and fails UAP. Its evaluation map has no Lipschitz extension to $E$.
+\end{corollary}
+\begin{proof}
+Take the scales with $r_{j+1}/r_j\to0$ as well. For each $j$ map the finite linear span of the Hilbert block in~\eqref{eq:tensor} linearly into $E$ with lower constant one and upper constant two, by Dvoretzky's theorem. Use zero at the limit. Within blocks the resulting map is bi-Lipschitz with those constants. Across blocks $j<k$ the new distances lie between $r_j-2r_k$ and $2r_j+2r_k$. Since $r_{j+1}<r_j/4$, this gives a bi-Lipschitz map of the whole union. The induced isomorphism of free spaces preserves UAP or its failure by conjugation. It preserves the asserted width separation as well. Indeed a stable code on the new evaluation set pulls back by precomposition with the isomorphism and postcomposition with its inverse. This changes both stability constants and the error by fixed factors, and the entropy numbers also change by fixed factors at most. The assertion on the original family holds for every finite stability constant.
+
+Collapsing blocks after $j$ to zero costs at most $(1-2r_{j+1}/r_j)^{-1}$ in Lipschitz constant, tending to one. Normalizing the linearizations gives MAP. An extension on $E$ would give a decoder on the whole Hilbert span of each block by precomposing with its chosen linear map and pulling back the output. Its product bound after restriction and rescaling as in Corollary~\ref{cor:extension} is independent of $j$, contradicting Proposition~\ref{prop:codes}(b).
+\end{proof}
+
+\section{What a Hilbert reading can decode into real sequence space}\label{sec:positive}
+
+Fix the following external input from OpenAI~\cite[Theorem 1.2 and Corollary 6.2]{O332}. The real sequence space $\ell_1$ has metric Markov cotype two at most $12\sqrt{21}$. In particular, there is a universal $K\ge1$ such that every Lipschitz map from a subset of a real Hilbert space to $\ell_1$ extends to the full Hilbert space with Lipschitz constant at most $K$ times the original one. The extension implication invokes Mendel and Naor~\cite[Theorem 1.11 and Corollary 1.13]{MN}, using Hilbert Markov type two with constant one, the barycentre in a Banach space and $\ell_1=c_0^*$. The stated cotype bound is not a claimed value for $K$. For $\ell_1^b$ we pad with zeros and project back. For nonnegative data coordinatewise positive part is also contractive.
+
+\begin{theorem}[One code for all sequence-valued responses]\label{thm:sequence}
+Let $T:X\to H$ be an isometry of a compact metric space into a real Hilbert space. For $k\ge1$ there exists a $1$-Lipschitz map $P:H\to\R^{Ck}$, with Euclidean target and absolute integer $C$, such that every $L$-Lipschitz $f:X\to\ell_1$ has a decoder $B_f$ on the whole code space with
+\[
+   \Lip(B_f)\le 2KL,\qquad
+   \|B_f(P(T(x))+e)-f(x)\|_1
+      \le (1+2K)L e_k(X)+2KL\|e\|_2 .
+\]
+If $X$ is finite and $2^k\ge |X|$, the code is exact in the absence of noise.
+\end{theorem}
+\begin{proof}
+Take an optimal intrinsic net of size at most $2^k$, which exists by compactness. Embed its $T$-image into Euclidean dimension $Ck$ with all distances between half the original and the original. This is the usual Johnson--Lindenstrauss argument used for stable widths in~\cite[Theorem 4.1]{CDPW}. For clarity, on the finite span take independent standard Gaussian rows divided by $\sqrt{2Ck}$. The squared length of a fixed unit vector becomes $\chi^2_{Ck}/(2Ck)$. The exponential moment $(1-2t)^{-Ck/2}$ gives exponentially small tails outside $[1/4,1]$ by applying Markov's inequality with fixed positive and negative $t$. A union bound over all pairs proves existence. Extend this map on the net to $P$ by the Hilbert extension theorem of Kirszbraun. The map taking the embedded net to its $f$-values has Lipschitz constant at most $2L$. Apply the stated $\ell_1$ extension input to get $B_f$. Compare $x$ to its nearest net point and use the two Lipschitz bounds.
+\end{proof}
+
+The code $P$ can be nonlinear and the choice of $B_f$ need not depend linearly on $f$. On $\cK$ from Theorem~\ref{thm:front}, this result uses exactly the reading~\eqref{eq:tensor}. In particular no replacement of $\ell_1$ by arbitrary Lipschitz-free targets is possible with a universal bound. In a bounded separated block, passing to evaluation coefficients would cost up to $2D$ by the estimates in Section~\ref{sec:proof}. That loss is relevant when the blocks vary.
+
+\subsection{Sharp dependence on a change of norm}\label{sec:cotype}
+
+For a metric space $Z$ and $p>0$ let $N_p(Z)$ be its metric Markov cotype constant in the sense of~\cite[Definition 1.2]{MN}. For each finite reversible stationary chain $(I_s)$, each integer $t\ge1$ and each list $x_a\in Z$, there must exist $y_a\in Z$ with
+\begin{equation}\label{eq:cotype}
+ \E d(x_{I_0},y_{I_0})^p+t\E d(y_{I_0},y_{I_1})^p
+      \le \frac{B^p}{t}\sum_{s=1}^t\E d(x_{I_0},x_{I_s})^p .
+\end{equation}
+Take the infimum of such $B$. Write $\mathfrak e_H(Z)$ for the least universal loss for extension from Hilbert subsets to their full real Hilbert spaces, with values in $Z$. We write $\mathrm{BM}$ for the Banach--Mazur distance.
+
+\begin{theorem}\label{thm:cotype}
+For every integer $R\ge8$ and every $b\ge2$ there is a finite Hilbert subset $A$, also realizable by the square modules, for which, with $Z=\Free(A)$ and $n=|A|-1$,
+\[
+          N_2(Z)\asymp \mathfrak e_H(Z)\asymp
+            \mathrm{BM}(Z,\ell_1^n)\asymp R
+\]
+with absolute constants. The same $A$ has $N_p(Z)\ge c_p R$ for every $0<p\le b$. The compact family of Theorem~\ref{thm:front}(b) can be chosen so that $N_p(\Free(\cK))=\infty$ for all finite $p>0$.
+\end{theorem}
+\begin{proof}
+Use the spherical model with $D\ge R^2$ and $0<\eps\le 1/4$. Take $t=\ceil{D^b}$. The parameter $\eta$ in the clipping argument can be made arbitrarily small before choosing the other parameters. Require also $\eta\le1/t$. For fixed $R,D,b$ take the base graph size $N$ so large that the right side of~\eqref{eq:lowD} is at least $D-1$ whenever $r\le|A|$. The anchors are the label set, with one point per label. Start the $P$-walk at the uniform law. A uniform source edge in the cover has precisely the joint label law $(I_0,I_1)$ since each permutation uses the prescribed counts, the inverse uses the transpose, and every fibre has equal size. After $s\le t$ steps the label distance is at most $s\eta\le1$. Consequently the distance between the corresponding anchors is at most $\sqrt{R^2+1}\le2R$.
+
+Apply~\eqref{eq:cotype} in $\Free(X)$ to $x_a=\delta_a$. We can also apply it in $\Free(A)$ and then include the outputs in $\Free(X)$ contractively. Put $g(x)=y_{a(x)}$, of rank at most $|A|$. For $1\le p\le b$, the power-mean inequality gives
+\[
+        \err(g)\le R+2BR,\qquad \slope(g)\le 2BR t^{-1/p}\le 2BR/D .
+\]
+Estimate~\eqref{eq:lowD} gives $D-1\le R+2BR+2B$, so $B\ge cD/R$ for an absolute $c>0$.
+
+For $0<p<1$ first retract the $y_a$ radially onto the ball of radius $D$. The retraction is $2$-Lipschitz by the triangle inequality and fixes each $\delta_a$. Both new distances on the left of~\eqref{eq:cotype} are at most $2D$, and their $p$th moments increase by at most $2^p$. Thus
+\[
+  \err(g)\le R+(2D)^{1-p}(4BR)^p,\qquad
+  \slope(g)\le (2D)^{1-p}(4BR)^p/t .
+\]
+Here we again take $g$ from the new outputs. Since $t\ge D$, the same lower estimate forces $B\ge c_p D/R$. These arguments give the lower bounds in both free spaces.
+
+Set $D=R^2$ for the finite assertion. Distinct anchors are at least $R$ apart, so the coefficient estimate of Section~\ref{sec:proof} gives $\mathrm{BM}(Z,\ell_1^n)\le 2D/R=2R$. Both $N_2$ and the extension loss grow at most by the distortion of an isomorphism, by transporting the respective inequalities. Coordinate projection gives $N_2(\ell_1^n)\le12\sqrt{21}$ and $\mathfrak e_H(\ell_1^n)\le K$ by~\cite{O332}. This proves all upper bounds and the lower bound for the Banach--Mazur distance.
+
+To see the extension lower bound, extend the isometric $a\mapsto\delta_a$ on the Hilbert copy of $A$ to the ambient Hilbert space and compose with the inclusion into $\Free(X)$. If the extension has constant $L$, its restriction to $X$ has rank at most $|A|$, error at most $R+LR$ on the graph and edge variation at most $2L$. Estimate~\eqref{eq:lowD} forces $L\ge c R$. To realize $A$ by modules use distance coordinates in separate slots or restrict Lemma~\ref{lem:join} to one block and undo its scale.
+
+Finally in Section~\ref{sec:compact} impose $D\ge R^2$, $b=p_j$ and the extra bound on $\eta$ before choosing the labels and the base size. Increase that size to meet the bound for rank $|A|$. Each $\Free(X_j)$ is the range of a contractive retraction of $\Free(\cK)$ after isometric inclusion. The retraction is the scaled map in Section~\ref{sec:compact}, and its contractive right inverse sends $\delta_x$ to $(\delta_{M_x}-\delta_{M_{o_j}})/s_j$ in that block. Metric Markov cotype passes to such a retract by retracting the witnesses in~\eqref{eq:cotype}. Taking $p_j\to\infty$ along a subsequence proves the assertion.
+\end{proof}
+
+Mendel and Naor~\cite[Theorem 1.14]{MN} had already exhibited a closed subspace of $\ell_1$ failing metric Markov cotype at every finite exponent. Here the obstruction arises in the free space over a Hilbert subset. The finite estimate measures loss against an isomorphism constant. It gives no sharp rate in $n$, and makes no claim that $\Free(A)$ embeds isometrically in $\ell_1$.
+
+\subsection{A finite test with error tolerance}
+
+For a finite space $(X,d)$ of $n\ge2$ modules and a specified response $f:X\to\R^b$, let $\lambda_E$ be the infimum of $\Lip(T)\Lip(B)$ over all Hilbert encoders and global $\ell_1^b$ decoders with error at most $E$ on every input. For example, $f$ can list multiplicities of a designated collection of squares. Use a scalar $s$, a matrix $G$ and rows $z_x\in\R^b$ in the semidefinite program
+\begin{align*}
+ &\text{minimize } s\ge0,\qquad G\succeq0,\qquad G_{oo}=0,\\
+ &\|z_x-f(x)\|_1\le E,\qquad
+       \|z_x-z_y\|_1^2\le G_{xx}+G_{yy}-2G_{xy}\le s\,d(x,y)^2 .
+\end{align*}
+Absolute values use linear upper bounds. The square of a nonnegative sum $u$ is bounded by $v$ exactly when the two-by-two matrix with rows $(v,u)$ and $(u,1)$ is positive semidefinite. Denote the optimum by $s_E$. Distinct orthogonal codes of sufficiently large common norm make the program feasible. The optimum is attained, since a bound on $s$ bounds all Gram entries by centering, and the error bounds control the rows.
+
+\begin{proposition}\label{prop:sdp}
+One has $\sqrt{s_E}\le\lambda_E\le2K\sqrt{s_E}$. The upper bound uses $O(\log n)$ real entries. Nonnegative response data allow nonnegative real outputs with the same bounds.
+\end{proposition}
+\begin{proof}
+Use the predicted rows and the Gram matrix of the centered codes multiplied as vectors by $\Lip(B)$. This gives feasibility with $s=\Lip(T)^2\Lip(B)^2$. Conversely realize the optimal Gram matrix by vectors $v_x$. Their distances dominate the required row differences, so equal vectors have equal rows. Reduce dimension as in the preceding proof, keeping distances between half and all of the original ones. The resulting code has Lipschitz constant at most $\sqrt{s_E}$. Extend its $2$-Lipschitz row map globally and take positive parts if requested.
+\end{proof}
+
+At $E=0$ the sandwich between the two squared distances is the usual factorization through a Hilbert subset, as in the setting of Ch\'avez-Dom\'inguez~\cite[Theorem 3.3]{Chavez}. The extension to the ambient noise space is a separate condition. The program allows arbitrary real codes. It gives no efficient construction of the extension, no integer-valued continuous decoder and no restriction to prescribed linear rank queries.
+
+\begin{example}[A sharp dimension check]\label{ex:cube}
+Take $x\in\{0,1\}^h$ with Hamming metric. Use one radius coordinate $\dist(x,z)$ per cube point $z$ and $h$ further coordinates $x_i$. Lemma~\ref{lem:slots} realizes the metric. Read out the multiplicities $f(x)=x$ of the $h$ designated unit-radius squares. For $E=\theta h$, $0\le\theta<1/2$,
+\[
+                 \lambda_E=\sqrt{s_E}=(1-2\theta)\sqrt h.
+\]
+Indeed antipodal predicted rows are at distance at least $(1-2\theta)h$. For any Hilbert map $U$ the mean squared antipodal distance is at most the sum over directions of the mean squared edge distances. Expanding in Walsh characters proves this since each odd character contributes once on the left and its degree times on the right, with the same factor four. Apply this to the optimal Gram vectors. For the upper bound take $T(x)=x$ in Euclidean space and $B(v)=\theta\one+(1-2\theta)v$.
+
+For every fixed $C_0>0$, product at most $C_0\sqrt h$ with that error requires $\Omega_{\theta,C_0}(h)$ Euclidean code coordinates. Normalize the encoder to Lipschitz constant one. Its mean squared distance to its mean is at most $h/4$ by the same Walsh expansion using all nonconstant characters. At least three quarters of the codes lie in a ball of radius $\sqrt h$. Cover this ball by at most $(1+2/u)^l$ balls of radius $u\sqrt h$ in dimension $l$, with $\theta+C_0u<1/2$. Decoding their centres covers the corresponding inputs by $\ell_1$-balls of radius $(\theta+C_0u)h$. Clip each centre into $[0,1]^h$. For a uniform cube point the distance to that centre is the sum of independent variables in $[0,1]$ with mean $1/2$ each. Its probability of falling below $(\theta+C_0u)h$ is at most $\exp(-2(1/2-\theta-C_0u)^2 h)$ by Hoeffding's inequality. Comparing the counts proves the claim. Thus order $\log n$ in Proposition~\ref{prop:sdp} cannot in general be reduced even at fixed positive relative error. The input realization here uses exponentially many distance slots in $h$.
+\end{example}
+
+\begin{thebibliography}{99}
+
+\bibitem{AACD} F. Albiac, J. L. Ansorena, M. C\'uth and M. Doucha.
+\href{https://arxiv.org/abs/2005.06555v2}{Lipschitz free spaces isomorphic to their infinite sums and geometric applications}. 2020.
+
+\bibitem{AGS} G. Arzhantseva, E. Guentner and J. \v Spakula.
+\href{https://arxiv.org/abs/1101.1993v2}{Coarse non-amenability and coarse embeddings}. 2011.
+
+\bibitem{COO} F. Catrina, S. Ostrovska and M. I. Ostrovskii.
+\href{https://arxiv.org/abs/2203.00166v2}{Dvoretzky-type theorem for locally finite subsets of a Hilbert space}. 2023.
+
+\bibitem{Chavez} J. A. Ch\'avez-Dom\'inguez.
+\href{https://doi.org/10.1016/j.jmaa.2014.04.001}{Lipschitz factorization through subsets of Hilbert space}.
+Journal of Mathematical Analysis and Applications 418 (2014), 344--356.
+
+\bibitem{CDPW} A. Cohen, R. DeVore, G. Petrova and P. Wojtaszczyk.
+\href{https://arxiv.org/abs/2009.09907v1}{Optimal stable nonlinear approximation}. 2020.
+
+\bibitem{GL} C. Giusti and D. Lee.
+\href{https://arxiv.org/abs/2108.02727v2}{Signatures, Lipschitz-free spaces, and paths of persistence diagrams}. 2023.
+
+\bibitem{GO} G. Godefroy and N. Ozawa.
+\href{https://arxiv.org/abs/1201.0847v2}{Free Banach spaces and the approximation properties}. 2012.
+
+\bibitem{Lesnick} M. Lesnick.
+\href{https://arxiv.org/abs/1106.5305v4}{The theory of the interleaving distance on multidimensional persistence modules}. 2015.
+
+\bibitem{LS} R. Liu and J. Shen.
+\href{https://arxiv.org/abs/2610.11709v1}{Uniform approximation for operator learning on compact sets}. 2026.
+
+\bibitem{MMV} S. Majhi, A. Mitra and \v Z. Virk.
+\href{https://arxiv.org/abs/2611.12866v2}{Coarse embeddings beyond doubling. Persistence diagrams and multiparameter modules}. 2026.
+
+\bibitem{MN} M. Mendel and A. Naor.
+\href{https://arxiv.org/abs/1301.3963v2}{Spectral calculus and Lipschitz extension for barycentric metric spaces}.
+Preprint version of 20 May 2013.
+
+\bibitem{Naor} A. Naor.
+\href{https://arxiv.org/abs/2112.11523}{Extension, separation and isomorphic reverse isoperimetry}. Preprint, 2021.
+
+\bibitem{O330} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Failure-of-Bounded-Approximation-in-a-Lipschitz-Free-Space-over-a-Uniformly-Discrete-Metric-Space-September-26-2026/main.pdf}{A uniformly discrete counterexample to bounded approximation in Lipschitz-free spaces}. Preprint of 26 September 2026.
+
+\bibitem{O332} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Metric-Markov-Cotype-Two-of-l1-October-5-2026/l1-markov-cotype.pdf}{Metric Markov cotype two of $\ell_1$}. Preprint of 5 October 2026.
+
+\bibitem{Vipond} O. Vipond.
+\href{https://jmlr.org/papers/v21/19-054.html}{Multiparameter persistence landscapes}.
+Journal of Machine Learning Research 21 (2020), 1--38.
+
+\end{thebibliography}
+\end{document}

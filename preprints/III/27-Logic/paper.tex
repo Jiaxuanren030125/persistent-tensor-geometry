@@ -1,0 +1,1000 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Rank games, simultaneous similarity and persistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad RANK LOGIC \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Rank games, simultaneous similarity and persistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+
+\newcommand{\IM}{\mathrm{IM}}
+\newcommand{\RF}{\mathrm{R}}
+\newcommand{\FP}{\mathrm{IFPR}}
+\newcommand{\cp}{\mathrm{coNP}}
+\newcommand{\ptime}{\mathrm{P}}
+\newcommand{\npc}{\mathrm{NP}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Jac}{\operatorname{rad}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\ddI}{d_{\mathrm I}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\newcommand{\eqr}{\equiv^{\RF}_{k,m,\Omega}}
+\newcommand{\eqi}{\equiv^{\IM}_{k,m,\Omega}}
+\begin{abstract}
+Consider the Dawar--Holm games with $k$ pebbles, exactly $2m$ replacements per move and a finite nonempty set of primes, all fixed. Scalar rank equivalence is polynomial-time decidable for $k=2m$ and $\cp$-complete on a single $k$-ary relation for each $k>2m$. The three-pebble case also has this hardness on presentations of isomorphic persistence modules on a fixed square. Simultaneous similarity gives a strictly finer equivalence for every legal parameter pair. On a supplied pair its game is definable in fixed-point logic with element-indexed ranks. On separate inputs, adding $m$ numerical indices per side suffices and is optimal for $k=2m,2m+1$. General simulation by increasing the number of element variables is left open. For finite-field persistence diagrams a single separating probe for a specified pair needs at most the fibre dimension in copies per grade on each side. For four-subspace diagrams we determine the exact cost of identification by scalar block ranks.
+\end{abstract}
+
+\section{Which equivalence is being decided?}
+
+Let $\Omega$ be a fixed finite nonempty set of primes and $k\ge 2m\ge2$. Work with nonempty finite structures in a common finite relational vocabulary of positive arities and without constants. We use the games in Dawar and Holm~\cite[Sections 3.1 and 4.1]{DH}. Initially there are $k$ unplaced pebbles on each board. Unequal sizes lose immediately for Duplicator. A position must induce a partial isomorphism. In each round Spoiler chooses $p\in\Omega$ and an ordered list of $2m$ distinct pebble labels to replace. The pebbles may already be unplaced. Duplicator supplies matched partitions of $A^m\times A^m$ and $B^m\times B^m$. Spoiler may choose \emph{any} two tuples in matched parts to put down in the specified order. The first $m$ entries are the row and the last $m$ the column. There are two rules for legality of Duplicator's response.
+\begin{enumerate}
+\item For the scalar rule, write $P_i,Q_i$ for the characteristic matrices of the matched parts. One requires
+\[
+   \rk_{\F_p}\sum_i c_iP_i=\rk_{\F_p}\sum_i c_iQ_i
+                \quad\text{for every }c_i\in\F_p .
+\]
+Write $A\eqr B$ when Duplicator can continue forever.
+\item For the invertible-map rule, one requires a single invertible $S$ over $\F_p$ with $SP_i=Q_iS$ for every $i$. Write $A\eqi B$ for this equivalence.
+\end{enumerate}
+
+For the first rule, Theorem 3.2 of~\cite{DH} gives equivalence in a logic with $k$ variables. Its quantifiers here are rank thresholds on square matrices binding exactly $2m$ variables. In particular when $k=3$ and $m=1$ only \emph{one} element can be retained during a test. Giving a separate move which binds one variable changes this specification. The second rule implies the first~\cite[Lemma 4.1]{DH}. Later versions allowing several move sizes and the relation to infinitary linear-algebraic logic are discussed in~\cite[Section 3]{DGP}.
+
+Dawar and Holm ask about polynomial time for the first equivalence in Section 4 of~\cite{DH}. In Section 6 they discuss strictness, simulation with changed parameters, and defining the second relation itself in fixed-point logic with rank. We give separate results. All references to the sections and numbering of~\cite{DH} use the journal manuscript.
+
+\begin{theorem}\label{thm:complex}
+For each fixed $k,m,\Omega$ and fixed finite relational vocabulary, deciding $\eqr$ is in $\cp$. For $k=3$, $m=1$ it is $\cp$-complete under polynomial-time many-one reductions over one fixed vocabulary independent of $\Omega$. The hard instances can be pairs of presentations of \emph{isomorphic} $\F_3$-persistence modules on a $2$ by $2$ grid. Their basis sets are unordered.
+\end{theorem}
+
+Thus polynomial time for all fixed fragments is equivalent to $\ptime=\npc$. This does not decide $\ptime$ versus $\npc$. The hardness concerns the logical equivalence of concrete presentations. The decision problem of isomorphism under arbitrary changes of basis is different. Theorem~\ref{thm:class} extends the complexity analysis to every parameter pair using a separate construction.
+
+\begin{theorem}\label{thm:strict}
+For each $k,m,\Omega$ as above there is a fixed vocabulary with a single $k$-ary relation on which $\eqi$ is strictly finer than $\eqr$. For $k=2m$ and $k=2m+1$ there are witnesses among connected vertex-transitive simple graphs.
+\end{theorem}
+
+\begin{theorem}\label{thm:pair}
+On a disjoint union with its two input predicates, $\eqi$ is a definable query of $\FP_\Omega$ in the element-index syntax of~\cite[Section 2.4]{DH}. The same conclusion holds for the equivalence of two parameter tuples within a single structure. The defining refinement uses one inflationary fixed point. Its linear algebra at each local test is one equality of two ranks over the chosen prime field.
+\end{theorem}
+
+In contrast, a separating sentence evaluated on each structure separately cannot automatically use the other structure's matrix entries. In Section~\ref{sec:labels} we give an exact comparison with a version permitting numerical matrix indices. Section~\ref{sec:tda} treats the cost of querying each persistence diagram separately.
+
+\subsection{A common refinement argument}
+
+\begin{lemma}\label{lem:refine}
+Use the finite disjoint set of positions on each board, including partial placements. Compare only positions with the same set of placed labels. Begin with their atomic types. For each position, prime and ordered move, form the tuple of characteristic matrices of extension to each current class, with a zero matrix for any unrealized class. Refine by equality of ranks of all scalar combinations for the first game, or by simultaneous similarity for the second. The stable classes give exactly the winning pairs of positions for the corresponding game.
+\end{lemma}
+\begin{proof}
+Equality of all combinations detects an empty class by testing its indicator alone. The same holds for simultaneous similarity. Both tests are equivalence relations. For a fixed number of remaining rounds, Duplicator's matched parts must each be contained on both sides in one common continuation class. Summing their indicators over that class preserves either rule. Conversely if the class tests pass, Duplicator plays the nonempty extension classes. Induction gives finite-round equivalence. At stability the response can be repeated forever. The argument covers partial placements because each move determines the next set of placed labels. Compare~\cite[Lemma 4.2]{DH}.
+\end{proof}
+
+A certificate for failure of scalar equivalence can make one strict split at a time. It records a prime, a move and a vector of scalars on current classes, and splits positions by the resulting ranks, retaining all old distinctions. Any split is valid by the summing argument of Lemma~\ref{lem:refine}. If no split exists, the partition gives a winning strategy on its classes. Thus inequivalent inputs admit a separating sequence of length at most the number of positions. There are at most $2(n+1)^k$ positions for boards of order $n$. Each split is checked in polynomial time by ordinary rank computations. This proves the upper bound in Theorem~\ref{thm:complex}.
+
+
+\section{Hardness with three pebbles}\label{sec:hard}
+
+The reduction is from unsatisfiability of Boolean formulas in conjunctive normal form with three literals per clause, the complement of the classical NP-complete problem~\cite{GJ}. We may assume at least one variable. The following construction makes the nontrivial rank computation available when a particular arrow token is retained. In all other positions the responses will be insensitive to the hidden input.
+
+\subsection{A pencil whose exceptional assignments are satisfying assignments}
+
+For a formula $\Phi$ with $r\ge1$ variables we construct zero-one matrices $L_0,L_1,\ldots,L_r$ with $D$ columns, valid over any field $K$. They have the property
+\begin{equation}\label{eq:boolean}
+ \exists\,\lambda\in K^r,\ x\in K^D\quad
+ x_0\ne0,\qquad (L_0-\textstyle\sum_i\lambda_i L_i)x=0
+ \quad\Longleftrightarrow\quad\Phi\text{ is satisfiable}.
+\end{equation}
+Moreover, solutions with $x_0=0$ are zero. To see this, include among the coordinates of $x$ a homogenizing variable $x_0$ and values $y_i$ with equations
+\[
+              y_i-\lambda_i x_0=0,\qquad y_i-\lambda_i y_i=0.
+\]
+If $x_0\ne0$ all $\lambda_i$ are Boolean. For each clause, start at $x_0$ and multiply successively by the three factors that are one when the respective literal is false. Require the last product to vanish. Multiplying $v$ by $\lambda_i$ to obtain $w$ uses $w-\lambda_i v=0$. Multiplication by $1-\lambda_i$ uses a fresh $u$ and the two equations $u+v=0$ and $w+u-\lambda_i u=0$. All output coordinates are fresh. These are the promised matrices, of polynomial size. Every coordinate is forced by $x_0,\lambda$.
+
+Use $r+1$ column groups $X_0,\ldots,X_r$, initially of size $D$, representing $x,z_1,\ldots,z_r$. For $b=0,1$, let $P^b$ be the matrix with equations
+\begin{align}
+ \delta x+\gamma_i z_i&=0\quad (1\le i\le r),\nonumber\\
+ \delta L_0x+\textstyle\sum_{i=1}^r\beta_i L_i z_i&=0,\label{eq:pencil}\\
+ b\delta x_0&=0.\nonumber
+\end{align}
+The last row is included also for $b=0$. The scalar $\delta$ is shared by the whole first group. Within group $i>0$ the two coefficients have disjoint supports. Write the block in group $i$ as
+\[
+      \gamma_i M^b_{i1}+\beta_i M^b_{i2},\qquad
+      \gamma_0=\delta,\qquad M^b_{02}=0.
+\]
+All $M^b_{ic}$ are zero-one matrices. For $i>0$ they are the same on both sides.
+
+\begin{lemma}\label{lem:omit}
+If $\Phi$ is unsatisfiable, the ranks of $P^0,P^1$ agree over every field for every assignment of the coefficients, even after retaining an arbitrary subset of whole column groups. If $\Phi$ is satisfiable, their ranks differ by one for some assignment over every field, with all groups retained.
+\end{lemma}
+\begin{proof}
+Only the last row can differ. If group zero is absent or $\delta=0$, this row is zero on both boards. Otherwise any missing $z_i$, or $\gamma_i=0$, forces $x=0$ in the kernel before the last row. In the remaining case $z_i=-\delta\gamma_i^{-1}x$ and division by $\delta$ gives exactly~\eqref{eq:boolean} with $\lambda_i=\beta_i/\gamma_i$. The row increases rank precisely when some kernel vector has $x_0\ne0$. Conversely any Boolean satisfying assignment can be used with $\gamma_i=\delta=1$ and $\beta_i=\lambda_i$.
+\end{proof}
+
+\subsection{Making every local letter available}
+
+Call a cell of a group a letter $1$ or $2$ if it belongs to the corresponding indicator matrix, and $0$ otherwise. There are two obstacles to using these letters as atomic data. A retained row might expose empty letter classes. Also an arbitrary scalar labelling adds all-ones blocks even where the desired pencil is zero. The next padding deals with both issues.
+
+Let $F_1=I_3$ and $F_2$ be the permutation matrix of a three-cycle. For each $i,c$ put
+\begin{equation}\label{eq:pad}
+    N^b_{ic}=U\diag(M^b_{ic},F_c,F_c)V_i.
+\end{equation}
+The six new row positions are shared across all groups. The six new columns are private to each group. The left operation $U$ adds the first row of the first auxiliary block to every original row. The right operation $V_i$ adds the first column of the second auxiliary block to every original column of group $i$. Both operations are invertible over every field. They do not interact in the original rectangle since the two auxiliary blocks are disjoint. The new entries form disjoint zero-one matrices for $c=1,2$. Each row in each group and every column now exhibits all three letters, by the two permutation patterns. With $\one$ of the appropriate size,
+\begin{equation}\label{eq:ones}
+ U^{-1}\one\ \text{and}\ \one^{\mathsf T}V_i^{-1}
+       \ \text{vanish in all original coordinates}.
+\end{equation}
+In particular the all-ones parts of every block land in auxiliary coordinates after undoing these operations.
+
+Set $t=\prod_{p\in\Omega}p$. Duplicate each row and each column $t$ times, making every entry a constant $t$ by $t$ block. Denote the resulting row set by $Y$, the new column classes still by $X_i$, and their disjoint union by $X$. The duplicated primary array with these three letters is $A^b$.
+
+\begin{lemma}[Repeated indices]\label{lem:twins}
+Over $\F_p$ suppose a group of $s$ positions has a diagonal block $aI_s+QKQ^{\mathsf T}$, with the off-diagonal blocks out of and into that group of the form $QH$ and $GQ^{\mathsf T}$. Here $Q$ consists of the characteristic columns of a partition into nonempty cells of size divisible by $p$.
+\begin{enumerate}
+\item If $a\ne0$, eliminating these positions adds $s$ to the rank and leaves the other block unchanged.
+\item If $a=0$, deleting $Q,Q^{\mathsf T}$ from these expressions leaves the rank unchanged.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We have $Q^{\mathsf T}Q=0$. For $a\ne0$ the diagonal block has inverse $a^{-1}I_s-a^{-2}QKQ^{\mathsf T}$. Its Schur correction is zero. For $a=0$ factor out a block diagonal injection on the left and a block diagonal surjection on the right. The columns of $Q$ are independent by disjointness and nonemptiness.
+\end{proof}
+
+
+\subsection{A fixed vocabulary for presentations of the square}
+
+At $(0,0),(1,0),(0,1),(1,1)$ take the spaces over $\F_3$ with bases $X,Y,Z,\varnothing$, where $Z=\{w_1,\ldots,w_r\}$. The two nonzero candidate arrows are $A^b\colon \F_3^X\to\F_3^Y$ with the letters read as field elements, and $B\colon\F_3^X\to\F_3^Z$ given by
+\[
+  B(w_i,x)=
+  \begin{cases}
+       1&x\in X_{i-1},\\
+       2&x\in X_i,\\
+       0&\text{otherwise}.
+  \end{cases}
+\]
+All arrows into the last vertex are zero. The vocabulary has unary predicates for $X,Y,Z$ and singleton unary predicates for two additional elements $a,b'$ marking the primary and auxiliary arrows. Two ternary predicates $R_1,R_2$ record the corresponding nonzero letters, in the order (arrow, row, column). They are false off the indicated rectangles. There are no elements naming the $X_i$ classes, and there is no order. In particular, the arrow markers are elements picked out by unary predicates, \emph{not constant symbols}. Naming one by a term without spending a variable would give a different problem. Write $\mathfrak A^0,\mathfrak A^1$ for the structures so obtained.
+
+Each $X_i$ nevertheless has a unary definition with three variables. Write $\exists^{*}u,v$ for the rank-at-least-one test on the truth matrix over any $p\in\Omega$. This expresses existence of a pair. Start with
+\[
+ \chi_0(x)=X(x)\land\neg\exists^{*}u,z\,
+               (Z(z)\land R_2(u,z,x)).
+\]
+From $\chi_{i-1}$ form
+\[
+ \eta_i(z)=Z(z)\land\exists^{*}u,x\, (R_1(u,z,x)\land\chi_{i-1}(x)),
+ \qquad
+ \chi_i(x)=X(x)\land\exists^{*}u,z\, (R_2(u,z,x)\land\eta_i(z)).
+\]
+These pick $w_i$ and $X_i$, respectively. The definitions reuse bound variables.
+
+If $\Phi$ is satisfiable, use the coefficients from Lemma~\ref{lem:omit}. Retaining $a$, a single rank tests the rectangular primary array by placing it on the $Y$ by $X$ block of a square matrix and setting other entries to zero. Inside the block, $\chi_i$ permits the specified labelling of letters in each group. These unary formulas may shadow both other variables since their only free variable is the column. With these labels the duplications preserve rank. Undoing~\eqref{eq:pad} then gives the hidden pencil and common auxiliary blocks in direct sum. Thus a threshold separates. To turn this into a sentence bind the marker variable and a spare variable by $\exists^*$, requiring the marker predicate and the separating formula. The spare variable is unused in the body. There are at most three variable names at any point. This argument needs existence of a distinguishing sentence, without finding a satisfying assignment during the reduction.
+
+\subsection{All replies on an unsatisfiable input}
+
+We give a winning strategy when $\Phi$ is unsatisfiable. Enlarge the atomic record of a position by recording $X_i$ membership and each individual $w_i$ as a colour. Continue to record the actual ternary predicates only on \emph{placed} elements. In particular a row and a column without the arrow marker have no recorded primary letter. At each move match the extension parts with the same enlarged record. It suffices to prove equality for every scalar labelling of these records. This also shows simultaneous realization of the same nonempty records by testing each indicator. Up to the labels of pebbles there is at most one retained element.
+
+If no element is retained, the ternary predicates cannot hold on the two available elements. If the retained element is $b'$ or in $Z$, the primary ternary data cannot occur. In these cases a colour-preserving bijection of the moving domains matching the retained element if present preserves the extension record, since the auxiliary entries are constant on each $Z$-colour by $X$-colour block.
+
+Suppose the retained element is a row $y\in Y$. Primary letters occur only on pairs consisting of $a$ and a column. For each $X_i$ split its elements into the three nonempty letter classes of that row, each of size divisible by $p$. On $X_i\times X_i$ the matrix is a scalar identity plus a constant block, since even a letter test needs the marker. The other blocks touching $X_i$ are constant on each of its three cells in the relevant direction. Apply Lemma~\ref{lem:twins} with $Q$ the three cell indicators. A nonzero identity coefficient contributes $\card{X_i}$, fixed across the boards. Otherwise compress to three positions, forgetting individual cell sizes. After this for all $i$, the remaining matrices agree up to a permutation taking $y$ to its mate. For a retained column $x$ the same reasoning splits $Y$ into its three letter classes. All additional auxiliary entries involving $x$ are determined by its $X_i$ colour. Thus the retained column case also gives equal ranks.
+
+It remains to retain $a$. No auxiliary entries are visible. Let $G$ range over $Y,X_0,\ldots,X_r$. Its same-colour block is a scalar identity plus a constant term. All interactions with $G$ are repeated on the $t$ copies of each unduplicated position, except for the scalar identity. Apply Lemma~\ref{lem:twins} to each such $G$ with the indicators of its groups of $t$ copies. This deletes whole colours with nonzero identity coefficients, at the same rank charge on both boards, and compresses the rest. If $Y$ is gone there is no primary information. Otherwise each surviving forward rectangle $Y\times X_i$ has the form
+\[
+         h_i\one\one^{\mathsf T}
+              +\gamma_i N^b_{i1}+\beta_i N^b_{i2}.
+\]
+The reverse rectangle is the transpose of such an expression with independent coefficients. Every other block touching a compressed colour is constant on that colour in the corresponding direction.
+
+On rows of $Y$ apply $U^{-1}$ and on columns of $Y$ its transpose. On columns of each surviving $X_i$ apply $V_i^{-1}$ and on its rows the transpose. By~\eqref{eq:ones} every constant interaction vanishes at the original positions. By~\eqref{eq:pad} the transformed matrix splits into a common part and a part of the form
+\[
+                   \begin{pmatrix}0&P^b_{\mathcal I}\\
+                                 (\widetilde P^b_{\mathcal I})^{\mathsf T}&0
+                   \end{pmatrix}.
+\]
+Here $\mathcal I$ is the subset of surviving column groups. The two pencils have independent coefficients. Their ranks add, and each is unchanged by $b$ by Lemma~\ref{lem:omit}. This completes every case of the strategy.
+
+\subsection{The underlying diagrams are isomorphic}
+
+The sizes are polynomial because $\Omega$ is fixed. At the actual entries in $\F_3$, $\delta=\gamma_i=1$ and $\beta_i=2$ for $i>0$. A nonzero $x_0$ is impossible because $2^2\ne2$ and $r\ge1$. Hence the two primary ranks agree even when $\Phi$ is satisfiable. More precisely the hidden primary pencils have full column rank by the zero-solution assertion following~\eqref{eq:boolean}. The stacked ranks of $A^b$ and $B$ agree as well. Indeed, remove the duplicate columns and duplicate primary rows, which preserves rank in the stack because $B$ is constant on copies. Undo~\eqref{eq:pad} in the primary rows and in the shared columns. The auxiliary arrow has constant rows within each column group, so~\eqref{eq:ones} makes it vanish on the original columns. The hidden pencil therefore contributes a direct summand to the stack, and the rest agrees.
+
+Two arrows out of a common source are classified under changes of basis by dimensions, the two ranks and the stacked rank. The three ranks determine the dimensions of the two kernels and their intersection. A common basis adapted to the pair of kernels exists by taking bases of the intersection, the two complements in the kernels, and a complement of their sum. An isomorphism matching the kernels then induces isomorphisms of the images, extendible to the targets. Thus the two modules are isomorphic in every instance. The preceding construction gives a yes instance of scalar equivalence precisely for an unsatisfiable formula, proving Theorem~\ref{thm:complex}.
+
+In fact a single transvection on $Y$ relates these presentations. Write $D_*$ for the copies of the final original row and $C_*$ for the copies of the $x_0$ column. Take one representative of each of the four rows giving
+\[
+ x_0+z_{1,0},\qquad y_1+z_{1,y_1},\qquad
+ y_1+2z_{1,0},\qquad y_1+2z_{1,y_1},
+\]
+where the second subscript denotes the corresponding coordinate in the copy $z_1$ of $x$. Let $w^{\mathsf T}$ sum these four rows and subtract one representative of the first row of the first auxiliary block. In $\F_3$ the sum on original columns gives exactly $x_0$. The subtraction cancels the common row added by $U$, since $4=1$ in this field. Hence
+\[
+ w^{\mathsf T}A^0=\one_{C_*}^{\mathsf T},\qquad
+ w^{\mathsf T}\one_{D_*}=0,\qquad
+ A^1=(I+\one_{D_*}w^{\mathsf T})A^0.
+\]
+The last factor acting on the target has inverse $I-\one_{D_*}w^{\mathsf T}$. The auxiliary arrow $B$ is unchanged.
+
+\begin{proposition}\label{prop:edits}
+The $t^2$ changed entries are optimal within the following specific kind of edit between equivalent presentations in the three-pebble game. Fill a nonempty zero rectangle $D\times C$ of the primary array by ones and leave everything else fixed. Suppose all rows in $D$ have identical initial rows and all columns in $C$ have identical initial columns. Then equivalence implies $t\mid\card D$ and $t\mid\card C$.
+\end{proposition}
+\begin{proof}
+Retain $y\in Y$ and let $v$ be its letter-one indicator on $X$. A scalar rank binder on two variables can test
+\[
+            \begin{pmatrix}I_X&v\\v^{\mathsf T}&h\end{pmatrix}
+\]
+on $X$ and the singleton primary marker, using zeros elsewhere. For $h\in\F_p$ the rank is $\card X$ exactly when the number of ones in this row is $h$ modulo $p$, by eliminating the identity. An outer diagonal rank counts rows of each residue. All rows of $D$ start with the same residue, so if $p\nmid\card C$ this count changes. Exchanging rows and columns proves the other divisibility. Apply this argument at every $p\in\Omega$. In the reduction $D_*,C_*$ are such sets of duplicates, each of size $t$. No assertion about unrelated editing models follows.
+\end{proof}
+
+\begin{remark}
+This proof depends on the ternary presentation and the particular quantifiers of~\cite{DH}. With an extra ordinary existential quantifier one could test a letter on a row-column pair by binding just the marker. In particular we have not shown hardness on simple graphs.
+\end{remark}
+
+\begin{corollary}\label{cor:binary}
+For the variant with ordinary first-order quantifiers and side-one rank binders, equivalence with just two variable names is $\cp$-complete on binary presentations of these same isomorphic square modules. It is also $\cp$-complete on loopless directed graphs with a single arc relation.
+\end{corollary}
+\begin{proof}
+Remove the two arrow markers. Use unary tags $X,Y,Z$ and two binary predicates recording the two nonzero letters on $(Y\cup Z)\times X$. The recursion for $\chi_i,\eta_i$ uses ordinary existential quantification over the single neighbouring element, so the separating rank from the satisfiable direction now uses only two names. On unsatisfiable inputs each rank move replaces both names. The preceding calculation for a retained primary marker applies verbatim because the extra $Z$ by $X$ blocks are constant on the $w_i,X_j$ colours. In an ordinary one-variable move retain at most one element. In any specified column class all three letters are available for a retained row, and in $Y$ all are available for a retained column. This is exactly the support condition of~\eqref{eq:pad}. The remaining extension records are determined by the colours and equality. Thus matching the enlarged records preserves both sorts of moves. For the upper bound include existence of an extension to any specified current class among the allowed certificate splits.
+
+For the directed graph version omit $Z$. Orient a primary pair from row to column for letter one and in reverse for letter two. Put no arc on letter zero. Add a directed chain $v_{r+1}\to\cdots\to v_0$ and an arc from every row to $v_0$ and every column in $X_i$ to $v_{i+1}$. These are all the arcs. The chain vertices are definable with two names by their finite maximum lengths of outgoing walks. Arbitrarily long walks begin at every original vertex, since it has an outgoing arc to another original vertex by the padding. Thus the designated chain targets define the colours of the original vertices. The primary test is recovered by reading the two arc orientations. In the opposite direction, tag the chain positions in the strategy. All extra blocks are constant on the old colours, and the existence argument for ordinary moves is unchanged.
+\end{proof}
+
+\begin{proposition}\label{prop:simple}
+On uncoloured undirected simple graphs, equivalence for the two-variable logic of Corollary~\ref{cor:binary} is decidable in polynomial time.
+\end{proposition}
+\begin{proof}
+Use the ordinary two-variable decomposition of~\cite[Section 7]{BKV}. In the current induced graph remove all isolated vertices if there are any, otherwise all universal vertices if there are any, and repeat. Stop with the empty graph or a core in which every vertex has both a neighbour and a distinct non-neighbour. Each removal layer is definable with two variables by recursion relative to the remaining vertices. Diagonal ranks count the layer sizes. Hence different layer sequences, including the kinds of layers and the size of the core, are distinguishable. A lone vertex is removed as isolated. Equal sequences give the same off-core graph up to a layer-preserving isomorphism, and interactions with the core are constant per layer.
+
+For a nonempty core compare, over every $p\in\Omega$, the ranks of all
+$C=aI+bA_{\rm core}+cJ$ and, if a layer exists, all versions with an added row of ones, a column of ones, or both with zero corner. These are two-variable rank tests. A border can be repeated on all elements of one chosen layer without changing rank. If there is no core the layer sequence already suffices.
+
+To see sufficiency, classify ordered pairs by their layers or core membership, equality and adjacency. Ordinary one-variable extensions preserve these records by the core property and the uniformity of layers. Every scalar matrix constant on the records has the form
+\[
+            \begin{pmatrix}
+                 D&u\one^{\mathsf T}\\
+                 \one v^{\mathsf T}&C
+            \end{pmatrix},
+\]
+with $D,u,v$ common to the two graphs after matching the layers. Reduce $D$ to a diagonal identity and a zero block by invertible row and column operations. Pivoting on its identity changes $C$ only by a scalar multiple of $J$. Each surviving nonzero border vector can be compressed to one coordinate. Thus the listed ranks imply equality on every such matrix, and induction on formulas finishes the proof. The peeling procedure and all the rank comparisons are polynomial for fixed $\Omega$.
+
+In fact the $p^3$ unbordered core ranks suffice. Write $e=\one$ and $q=\rk C$. Since $C$ is symmetric, if $e\notin\im C$ then a single border gives rank $q+1$ and two give $q+2$. Every nonzero shift $C+dee^{\mathsf T}$ has rank $q+1$, since its kernel is precisely $\ker C\cap e^\perp$. Otherwise write $Cz=e$ and put $\beta=e^{\mathsf T}z$, independent of this choice. Elimination gives one-border rank $q$ and two-border rank $q+\one_{\{\beta\ne0\}}$. On the quotient by $\ker C$ the shift drops rank by one precisely when $1+d\beta=0$, by the rank-one determinant identity. Hence the shifts already determine the needed border data.
+\end{proof}
+
+
+\section{Strictness for every fixed pair of parameters}\label{sec:strict}
+
+We first give a way of producing many different spectra over one of the tested fields.
+
+\begin{lemma}\label{lem:fourier}
+Fix $p\in\Omega$ and an odd prime $\ell\ne p$. For $n=\ell^j$ the number of different eigenvalue multisets of squares of adjacency matrices of undirected circulants on $\Z/n$ containing the edges of the cycle, over an algebraic closure of $\F_p$, is at least
+\[
+               2^{(n-3)/2-O_{p,\ell}((\log n)^2)}.
+\]
+\end{lemma}
+\begin{proof}
+Write $S=-S\subseteq\Z/n$ with $0\notin S$ and $1,-1\in S$. Let $C_S(x,y)=\one_S(y-x)$. For a primitive $n$th root $\zeta$ the Fourier eigenvalues are
+\[
+       \lambda_u=\sum_{s\in S}\zeta^{us},\qquad
+       \lambda_{pu}=\lambda_u^p .
+\]
+The labelled list determines $S$ by Fourier inversion since $p\nmid n$. There are $O_{p,\ell}(j+1)$ orbits of multiplication by $p$ on $\Z/n$. Indeed put $a=\ord_\ell(p)$ and $h=v_\ell(p^a-1)$. The binomial theorem for odd $\ell$ gives
+\[
+             \ord_{\ell^i}(p)=a\ell^{\max(0,i-h)}.
+\]
+For clarity, raising $1+\ell^h u$, $\ell\nmid u$, to the $\ell$th power raises the valuation of the difference from one by exactly one. Raising to a power prime to $\ell$ preserves it. This proves the formula. At additive order $\ell^i$ the orbit length is the displayed order and the number of elements is $(\ell-1)\ell^{i-1}$, proving the estimate.
+
+Given the multiset of $\lambda_u^2$, the eigenvalue at one specified representative of each orbit has at most $2n$ possibilities. These choices force the labelled list. Thus at most $(2n)^{O(j+1)}$ of the $2^{(n-3)/2}$ choices of $S$ can have the same multiset.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strict}]
+First use $k$ copies $V_1,\ldots,V_k$ of $\Z/n$ as the domain. There is only one relation, defined by
+\[
+   T(v_1,\ldots,v_k)\quad\Longleftrightarrow\quad
+    v_i\in V_i\ \text{for every }i,\qquad \sum_i [v_i]\in S,
+\]
+where $[v]$ is the label in the corresponding copy. The copies and their labels are used to construct the relation. They are not named in its vocabulary.
+
+For the scalar game we may refine the atomic record by the $V_i$ memberships. A proper placement, with fewer than $k$ placed elements counted by pebble labels, has no true relation atom, since all $k$ sorts would be required. Fix a move and the record of its retained positions. If two retained labels lie in the same sort, or too few elements are placed to end with all labels present, no new relation atom can be true. All extension records in this case are determined by sorts and equality. Otherwise the retained positions lie in distinct sorts. Translations separately on the $V_i$ whose displacements sum to zero are automorphisms. They take any assignment of these retained positions to any other with the same sorts, by correcting the sum on one free sort. Hence all extension rank tables depend only on the retained record, the move and $S$. Repeated elements on a single sort in the first case are dealt with by ordinary permutations preserving their equality pattern.
+
+Record the ranks of every scalar labelling of the extension records for each of these possibilities and each $p\in\Omega$. There are constantly many tables of constant length, since the extended atomic records are a fixed finite list. Each entry is at most $(kn)^m$. Thus there are only polynomially many possible signatures as $n$ grows. Equal signatures give a strategy in the scalar game by always matching the extended records. Indeed the indicator ranks guarantee matching nonemptiness and all the required scalar ranks are listed.
+
+For the invertible-map game, Spoiler first keeps $k-2m$ prescribed labels on elements of distinct prescribed sorts, one in each of $V_{2m+1},\ldots,V_k$. This is possible in finitely many rounds. In each round move up to $2m$ new desired labels and fill the move with labels among the other $2m$. Duplicator must accommodate any prescribed tuple on the first board, or has already lost. Now replace the remaining $2m$ labels, taking their two ordered $m$-tuples as row and column. The characteristic matrix $H$ of the relation on these variables is nonzero on the first board. In a winning response both $H$ and $H^{\mathsf T}$ must be conjugated to their counterparts by the same map. Each is a sum of parts determined by a relation atom, with the variable order reversed between the two blocks for the transpose. Thus the retained elements on the second board must be in their prescribed sorts too. In particular $HH^{\mathsf T}$ must have the same spectrum.
+
+Restricting to the appropriate row and column sorts, write $H=Q D_c Q'^{\mathsf T}$, with zero padding outside them. Here $Q,Q'$ are the indicators of the fibres of summation of $m$ labels and
+\[
+      D_c(x,y)=\one_S(x+y+c),\qquad
+      Q^{\mathsf T}Q=Q'^{\mathsf T}Q'=n^{m-1} I_n .
+\]
+The shift $c$ is the sum of the retained labels. By a column permutation $D_c$ is $C_S$, using $S=-S$. Therefore $HH^{\mathsf T}$ is zero on $\ker Q^{\mathsf T}$ and on $\im Q$ acts as $n^{2m-2}C_S^2$ in the basis of summation fibres. These subspaces are complementary since $p\nmid n$. The zero padding is independent of $S$. Lemma~\ref{lem:fourier} now gives exponentially many invertible-map classes against polynomially many scalar signatures.
+
+For the graph assertion use $C_S$ directly. With at most one retained parameter, transitivity makes the same signature bound valid using ordinary graph atomic types. In a move, the adjacency matrix on the constant $m$-tuples, padded by zero elsewhere, is a sum of parts specified by equality and adjacency atoms, ignoring any retained label. Conjugacy implies equal spectra of its square. Lemma~\ref{lem:fourier} again applies. Each graph is connected by the two mandated steps.
+\end{proof}
+
+\begin{example}\label{ex:small}
+For $k=2$, $m=1$ and $\Omega=\{2,3\}$ use the two graphs on $\Z/17$ with steps $\{\pm1,\pm a\}$ for $a=8,7$. All $35$ ranks of scalar combinations of $I,A,J$ coincide, where $A$ is adjacency and $J$ the all-ones matrix. For a short exact check put $P_a=z+z^{16}+z^a+z^{17-a}$ and $\Phi=1+z+\cdots+z^{16}$. By polynomial division,
+\[
+  \gcd(P_a+c,\Phi)=1\quad(p=2,3,\ c\in\F_p,\ a=8,7).
+\]
+On the nonconstant Fourier space $J$ vanishes, and the constants have adjacency eigenvalue four on both graphs. This proves the rank agreements. In $\F_2[z]$ the two gcds of $P_a^2+P_a+1$ with $z^{17}-1$ are $z^8+z^5+z^4+z^3+1$ and $1$, respectively. Thus the ranks of $A^2+A+I$ are $9$ and $17$, ruling out similarity. The scalar game uses just the three atomic pair types, as both pebbles are replaced at every move.
+\end{example}
+
+\begin{corollary}\label{cor:blocks}
+In the single $k$-ary vocabulary construction, the scalar player may be strengthened as follows. Permit all simultaneous choices of square coefficient matrices $T_i$ of a common size at most $D$ in place of scalars, asking for equality of the ranks of $\sum_iP_i\otimes T_i$ and $\sum_iQ_i\otimes T_i$. Permit all move sizes $2m'\le k$ as well. For fixed $k,\Omega$, there is $c>0$ such that even with
+$D=\max(1,\lfloor c\sqrt{\log n}\rfloor)$ the resulting equivalence fails to refine $\eqi$ on the examples. One may also allow ordinary single-variable counting moves.
+\end{corollary}
+\begin{proof}
+If $b$ bounds the number of extension records and $p_*=\max\Omega$, each table has at most $D p_*^{bD^2}$ entries of size at most $D(kn)^k$. There are constantly many tables. For $c$ small enough the logarithm of the number of signatures is $o(n)$. A one-variable counting move only needs the cardinalities in each extended record. The same translation argument shows that adding these polynomially bounded counts costs $O(\log n)$ further bits. None of these additions changes the invertible-map obstruction.
+\end{proof}
+
+This last statement concerns scalar moves with all small sizes on the $k$-ary examples. The graph assertion above uses the specific replacement size $2m$.
+
+
+
+\subsection{An exact block threshold}\label{sec:sharp}
+
+The counting argument above is useful on simple graphs. For relations of arity $k$ the following construction from the internal review~\cite{Review} gives a larger obstruction and an exact answer on explicit inputs.
+
+\begin{theorem}\label{thm:sharp}
+Allow a nonempty set of move sizes $2r\le k$, with largest half-size $s$. Coefficients in a move may be arbitrary matrices of a common side at most $D$ as in Corollary~\ref{cor:blocks}. One may also permit single-variable counting moves. Choose an odd prime $\ell\notin\Omega$, set $n=\ell^j$ and $\nu=n/\ell$. Give $k$ disjoint sorts size $n$ each, with labels in $\Z/n$. On board $b\in\{0,1\}$ the single $k$-ary relation holds in the prescribed sort order if the sum of the labels belongs to
+\[
+                S_b=\{0,4,1+b\nu\}.
+\]
+The sorts are unnamed. For all sufficiently large $j$ the least coefficient side separating these boards is
+\[
+       \left\lceil\frac{\min_{p\in\Omega}\delta_p}{s!}\right\rceil,
+       \qquad
+       \delta_p=\min\{a>0\mid p^a\equiv\pm1\pmod n\}.
+\]
+In particular this is linear in the board size for fixed parameters.
+\end{theorem}
+\begin{proof}
+Fix $p\in\Omega$ and a primitive $n$th root $\zeta$ over $\F_p$. Define
+\[
+    \lambda_b(u)=\sum_{x\in S_b}\zeta^{ux},\qquad
+    z_b(u)=\lambda_b(u)\lambda_b(-u).
+\]
+If $\ell\mid u$ the two values of $\lambda_b(u)$ coincide. For a unit $u$, $z_b(u)$ is nonzero, has degree $\delta_p$, and cannot equal any value from the other board. We first prove these facts.
+
+Let $a=\ord_\ell(p)$ and $h=v_\ell(p^a-1)$. For $j$ large put $L=\ell^{j-h}>32$. The order computation in Lemma~\ref{lem:fourier} gives $[\F_p(\zeta):\F_p(\zeta^L)]=L$. Use the basis $1,\zeta,\ldots,\zeta^{L-1}$ over $\F_p(\zeta^L)$. With $x=\zeta^u$, the Laurent expansion of $z_b(u)$ has exponents among $0,\pm1,\pm3,\pm4$. The coefficients at $\pm4$ are one, the coefficient at $1$ is $\zeta^{ub\nu}$ and all coefficients belong to the base field of this basis. These powers occupy distinct basis directions for unit $u$, proving nonvanishing. If $z_b(u)=z_c(v)$, comparison of the $4u$ direction forces $v$ to be a unit. Comparing the fourth directions both ways gives
+\[
+         4u\equiv d v,\qquad 4v\equiv e u\pmod L,
+         \qquad d,e\in\{\pm1,\pm3,\pm4\}.
+\]
+Thus $de=16$. Negate $v$ if needed so that $v\equiv u\pmod L$. Then $\zeta^v=\xi x$ for a base-field element $\xi$ of odd order. The fourth-power coefficients force $\xi^4=1$, whence $v=u$ after the sign choice. The first-power coefficients then force $b=c$. Frobenius acts by multiplying $u$ by $p$, so the degree is $\delta_p\ge aL/2$.
+
+For the lower bound match the enlarged records of the proof of Theorem~\ref{thm:strict}. A one-variable counting move completing a possible relation sees exactly three successes in the missing sort. All other counts are common. For a move of size $2r$ in which the relation can occur, independently translate the retained assignments to zero on each board, compensating on an unused sort. Now consider an arbitrary block labelling. Its part obtained by treating the relation as false is called the background. Changes to this background can only connect a set $I$ of $r$ distinct unused sorts to its complementary set $J$ of $r$ unused sorts, with $r!$ orderings of each. Each change is a coefficient block times the matrix
+\[
+              R_b(x_I,x_J)=\one_{S_b}\left(\sum_{i\in I}x_i+\sum_{i\in J}x_i\right).
+\]
+Take the span of the vectors $\zeta^{u\sum_{i\in I} x_i}$ for units $u$, for each ordering and coefficient slot. It has an orthogonal complement since opposite frequencies pair with value $n^r\ne0$. The background preserves this span and acts there by a matrix on the order and coefficient slots, with the identity on frequencies. Indeed omitting any of its sorts gives zero by summing the character. In the same sorts, products of coordinate equality indicators span all equality conditions and only the term testing equality in every coordinate survives. The transpose obeys the same rule.
+
+The correction sends a constant-frequency character on $J$ of frequency $u$ to $n^{r-1}\lambda_b(u)$ times the opposite frequency on $I$. It vanishes on other frequency patterns by summing over fibres of the addition map. Thus the orthogonal complement of the indicated spans contributes a common rank by the nonunit calculation. On each pair of opposite unit frequencies the whole test has the form
+\[
+ \begin{pmatrix} A&\lambda_b(-u)B\\ \lambda_b(u)C&E\end{pmatrix}
+ \ \sim\
+ \begin{pmatrix} A&B\\ z_b(u)C&E\end{pmatrix}.
+\]
+The blocks have side at most $r!D$ and are over $\F_p$ before the displayed scalings, with $n^{r-1}$ absorbed. The similarity uses a diagonal scaling of the second block. Every minor on the right has degree at most $r!D$ in $z$. If $s!D<\min_p\delta_p$, the ranks are therefore the common generic ranks. This covers all complementary splits and all label choices. Individual indicators detect nonemptiness, proving that Duplicator can continue.
+
+For the reverse bound choose a minimizing prime and use size $2s$. Retain the $k-2s$ prescribed other sorts as in Theorem~\ref{thm:strict}. Choose one complementary split. Let $f$ be the minimal polynomial of one primitive $z_0(u)$, with invertible companion $C_f$, and put $d=s!D\ge\delta_p$. On the full index space take the identity and add the two cross blocks
+\[
+    n^{1-s}R_b\otimes I_d,\qquad
+    n^{1-s}R_b^{\mathsf T}\otimes
+                (C_f^{-1}\oplus 0_{d-\delta_p}).
+\]
+Each ordered pair of orderings is specified on its support by the corresponding permutation of the relation atom, so these blocks use only the unnamed vocabulary. The Schur complement is singular precisely when some $z_b(v)$ is a root of $f$. Indeed the product of the two normalized sum matrices acts by $z_b(v)$ on equal-frequency vectors and vanishes on the other vectors. Any retained sum gives reciprocal phases that cancel. Singularity occurs on the first board and fails on the second by the field calculation. Wrong retained sorts on the second board make all selected relation atoms false there, also giving full rank. Since a winning partition must respect every atom, this test forces separation.
+\end{proof}
+
+
+\begin{theorem}\label{thm:multico}
+For a single move size $2m$, put
+\[
+                h=\min\left(m,\left\lfloor\frac{k}{k-2m+1}\right\rfloor\right).
+\]
+Over the single $k$-ary vocabulary there are explicit pairs of arbitrarily large common order $n$ for which the least separating coefficient side has order $n^h$. In particular $h=m$ when $k=2m$ or $2m+1$. Here the coefficient side can vary with the size and is measured at a fixed number of element variables.
+\end{theorem}
+\begin{proof}
+We detail the several-coordinate version of the preceding construction from~\cite{Review}. Partition the $k$ sorts into $h$ groups of sizes $c_i\ge\max(2,k-2m+1)$ summing to $k$. For each group take the least power $n_i=\ell_i^{j_i}$ above a common increasing bound, with distinct fixed odd primes $\ell_i\notin\Omega$. All sorts of that group have size $n_i$. Write
+\[
+       n=\sum_i c_i n_i,\qquad N=\prod_i n_i=\Theta(n^h),
+       \qquad \nu_i=n_i/\ell_i,\qquad G=\prod_i\Z/n_i.
+\]
+The relation in the prescribed sort order uses the vector of sums within the groups, requiring it to belong to
+\[
+ S_b=\{\boldsymbol 0,\boldsymbol 4\}\ \cup\
+ \left\{(1+\epsilon_i\nu_i)_i\ \middle|\
+    \epsilon_i\in\{0,1\},\ \sum_i\epsilon_i\equiv b\pmod2\right\}.
+\]
+For large powers all values within each coordinate used to distinguish the cube from the two extra points are distinct. For $p\in\Omega$ now put
+$\delta_p=\min\{a>0\mid p^a\equiv\pm1\bmod N\}$.
+We show that the least side is exactly $\lceil\min_p\delta_p/m!\rceil$.
+
+Fix $\zeta$ of order $N$ over $\F_p$, and put $\zeta_i=\zeta^{N/n_i}$. Let $\chi_u(g)=\prod_i\zeta_i^{u_i g_i}$, $x=\chi_u(\boldsymbol 1)=\zeta^r$. The map $u\mapsto r$ is bijective by coprimality. Call $u$ primitive if $r$ is a unit. Set $\omega_i=\zeta_i^{u_i\nu_i}$ and
+\[
+ A_b(u)=\sum_{\sum_i\epsilon_i\equiv b\ (2)}
+                \prod_i\omega_i^{\epsilon_i},\qquad
+ \lambda_b(u)=1+x^4+xA_b(u),\qquad
+ z_b(u)=\lambda_b(u)\lambda_b(-u).
+\]
+The sum in $A_b$ is over the binary cube. Since $A_0-A_1=\prod_i(1-\omega_i)$ the two Fourier values agree at every nonprimitive $u$ and differ at every primitive $u$.
+
+To justify the field calculation for the new modulus, take $a_i=\ord_{\ell_i}(p)$,
+$a=\operatorname{lcm}_i a_i$, $h_i=v_{\ell_i}(p^{a_i}-1)$, and
+\[
+          N_0=\prod_i\ell_i^{h_i+v_{\ell_i}(a)},\qquad L=N/N_0 .
+\]
+Take all $j_i>h_i+v_{\ell_i}(a)$ and $L>32$. The order formula of Lemma~\ref{lem:fourier}, followed by taking least common multiples, gives $\ord_{N_0}(p)=a$ and $\ord_N(p)=aL$. Every prime dividing $N$ divides $L$. The field $\F_p(\zeta^L)$ contains all $\omega_i$ and has extension degree $L$ to $\F_p(\zeta)$. The fourth-direction argument of Theorem~\ref{thm:sharp} now works without change. More explicitly, a primitive $z_b(u)$ has nonzero coefficients at $x^{\pm4}$ and coefficient $A_b(u)$ at $x$. Equality with $z_c(v)$ first forces the exponent of $\chi_v(\boldsymbol1)$ to be a unit modulo $L$, hence modulo $N$. Comparing both fourth directions forces equality of the exponents up to sign modulo $L$. A fourth root of unity of odd order is one, so $v=\pm u$. After matching signs compare $A_b(u),A_c(u)$ to infer $b=c$. Thus the primitive values again have degree $\delta_p\ge aL/2=\Theta(N)$ and the two primitive spectra are disjoint even from nonprimitive values on the other board.
+
+For the game, each group has an unused sort because at most $k-2m$ elements are retained. Use compensating translations to normalize the retained labels to zero whenever an eligible completion exists. For each half $I$ of a complementary split let $W_I$ be the tensor product of the zero-sum spaces in its individual sorts. Each has an orthogonal complement since the sizes are units. The background preserves $W_I$ and acts as the identity on its tensor factor, with coefficient matrices on orderings and block slots, by the same equality argument as before.
+
+First suppose a group occurs only in one half $I$. On its $d\ge1$ coordinates, the indicator vectors $e_t$ of exact sum $t$ are orthogonal of common nonzero squared norm $n_i^{d-1}$. Let $U$ exchange $e_1$ and $e_{1+\nu_i}$ and fix the other indicators and their orthogonal complement. Extend by the identity on the other factors. This is a symmetric involution. Its difference from the identity acts in the zero-sum space of every slot of that group since $e_1-e_{1+\nu_i}$ sums to zero in each coordinate. Hence $U$ commutes with the orthogonal projection $\Pi_I$ onto $W_I$. Use the involution
+\[
+                        V_I=I_{\rm space}+\Pi_I(U-I_{\rm space})
+\]
+on every ordering of this half. It commutes with the background since it fixes $W_I^\perp$. Exchanging the two sums interchanges the cube parities and fixes the extra points, so $UR_0=R_1$ for the indicator matrices on the split. Moreover $R_1-R_0$ up to sign is the product over groups of the differences of the two sum indicators. It sums to zero in every single coordinate, hence $\Pi_I(R_1-R_0)=R_1-R_0$. It follows that $V_I R_0=R_1$, and transposition gives the reverse block as well. Use just one such group per unordered split. Complementary pairs have disjoint half sets, so these conjugations are compatible.
+
+For every remaining split both halves contain each group. The grouped sums on half $I$ have fibre size $b_I=\prod_i n_i^{d_i(I)-1}$ with $d_i(I)$ slots of group $i$, and likewise on $J$. The character products through these sums give the same two-frequency reduction as in Theorem~\ref{thm:sharp}. Indeed the two multipliers are $b_J\lambda_b(u)$ and $b_I\lambda_b(-u)$. Primitive product characters belong to $W_I,W_J$. The corrections vanish off the sum-fibre spaces and agree on the nonprimitive frequencies. Thus every minor in the variable $z$ still has degree at most $m!D$, proving the lower bound.
+
+For attainment reserve one sort per group on either side, fill each side up to $m$ sorts and retain the remaining $k-2m$. This is possible by the group sizes and $h\le m$. Scale the two cross blocks of Theorem~\ref{thm:sharp} by $b_J^{-1},b_I^{-1}$ in place of $n^{1-s}$. Their product again sees the required $z$ spectrum on the sum-fibre spaces and zero elsewhere. This proves the exact threshold.
+\end{proof}
+
+\section{Computing the pair relation by element-indexed ranks}
+
+Here the input contains \emph{both} structures with disjoint tags. We recall the algebra of the companion study~\cite{Radical}. The absence of numerical matrix indices is essential. An iterative Frobenius test with a growing ordered list of stages would leave a gap in this application.
+
+\begin{proposition}\label{prop:systems}
+Consider two families of square matrices over a fixed prime field $K=\F_p$ with common matrix labels and possibly different basis sets. Simultaneous similarity is expressible by an equality of ranks of two matrices given by fixed finite lists of Cartesian products of the label and basis sets. Their coefficients use equality, incidence, fixed field elements and entries of the given families. No order or growing set of numerical indices is needed.
+\end{proposition}
+\begin{proof}
+Take the direct sum $U=X\oplus Y$ of the two representations of the free algebra on the common labels, with matrices $U_i$. Use
+\[
+ W=\End_K(U),\qquad L(x)=(U_i x-x U_i)_i,\qquad E=\ker L .
+\]
+Here $W$ has its supplied matrix units. Let $J=\Jac E$ and let $C$ be the linear span of commutators in $E$. Use the vector space quotient $E/C$ and the map $F([x])=[x^p]$. Mixed words cancel in cyclic orbits of size $p$, since a word and a cyclic shift agree modulo $C$. Powers of $uv$ and $vu$ also agree there. Thus $F$ is additive, kills commutators modulo $C$, and is $K$-linear.
+
+Let $H$ be the preimage of $\im(F-\id)$ in $E$. We claim
+\begin{equation}\label{eq:rad}
+             J=\{x\in E\mid xy\in H\text{ for all }y\in E\}.
+\end{equation}
+Indeed $F$ is nilpotent on $(J+C)/C$ since $J$ is nilpotent. Thus $F-\id$ is invertible on the kernel of the map onto the commutator quotient of $E/J$. By Artin--Wedderburn and the finite division ring theorem, $E/J$ is a product of full matrix algebras over finite extensions $K_i/K$. Their commutator quotients identify with the $K_i$ by matrix trace, as seen on matrix units. On that coordinate $F$ is $p$th power, by triangularization over a splitting field. The image of $\xi\mapsto\xi^p-\xi$ is exactly the kernel of the field trace by telescoping and dimension, since the fixed field is $K$ and trace is nonzero by separability. This also works when $\Tr_{K_i/K}(1)=0$. Lifting back shows that $H$ imposes vanishing of the composed traces separately in each block. These traces give nondegenerate pairings on products $xy$, by testing an entry against a transposed matrix unit times an appropriate scalar. This proves~\eqref{eq:rad}.
+
+To present $H$ linearly, write $D(z)=\sum_a z_a e_a^{\otimes p}$ on the matrix units of $W$, let $\sigma$ rotate the $p$ factors, and let $\mu_j$ multiply $j$ entries in order. With $\tau$ the swap of two entries, the following constraints define $u\in H$ by projection.
+\begin{align}
+ z&\in E,\quad t\in E^{\otimes p},\quad s\in E^{\otimes 2},\quad v\in W^{\otimes p},\nonumber\\
+ t-D(z)&=(1-\sigma)v,\qquad
+ u=\mu_p(t)-z+\mu_2(1-\tau)s .\label{eq:lift}
+\end{align}
+In the cyclic coinvariants of $W^{\otimes p}$, the tensor $z^{\otimes p}$ and $D(z)$ agree by the same orbit calculation, using $z_a^p=z_a$. This gives existence of $t$. Two lifts in $E^{\otimes p}$ differ by $(1-\sigma)E^{\otimes p}$, since applying any linear retraction $W\to E$ in all slots commutes with rotation. After multiplication the difference belongs to $C$. The last term ranges over all of $C$. Membership in $E^{\otimes j}$ amounts to imposing $L$ in each slot, by taking any vector space complement in the proof. Neither the complement nor the retraction enters the equations.
+
+Write~\eqref{eq:lift} as $D_0u+D_1w=0$ with all auxiliary variables in $w$. The map $D_0$ is constant. For $M_x(y)=xy$, membership in $J$ amounts to
+\[
+               Lx=0,\qquad D_0 M_x+D_1 R=B L
+\]
+for some linear maps $R,B$ of the indicated sizes. On $\ker L$ these equations give the witnesses in~\eqref{eq:rad}. Conversely choose those witnesses on a basis of $\ker L$ and extend linearly to $W$. The remaining map vanishes on $\ker L$, hence factors through $L$ after extending off $\im L$. This system is linear in $x,R,B$.
+
+Write $e_X,e_Y$ for the two projections. For $A,B'\in\{X,Y\}$ restrict $x$ to $e_AWe_{B'}$. Let $G$ be the resulting system matrix, $G'$ its auxiliary columns alone and $L'$ the restriction of $L$. Projection of kernels gives
+\[
+          t_{AB'}=\dim e_A(E/J)e_{B'}
+                     =\rk G-\rk G'-\rk L'.
+\]
+By Krull--Schmidt and the local endomorphism theorem, the simple blocks of $E/J$ correspond to indecomposable types $T$ in $U$ with residue fields of degrees $d_T$. The two projections in each block have ranks $m_T(X)$ and $m_T(Y)$, the corresponding multiplicities. Indeed primitive summand projections remain primitive modulo the radical since their corners are local. Equivalence of two images lifts to maps whose composites are units in the original corners, so no distinct types have been identified. Consequently
+\[
+ t_{XX}+t_{YY}-t_{XY}-t_{YX}
+       =\sum_T d_T\big(m_T(X)-m_T(Y)\big)^2.
+\]
+This vanishes exactly for isomorphic representations. Direct sums collect the positive and negative ranks on opposite sides of one equality. The zero-dimensional case is immediate.
+
+All indices range over finitely many copies of products of the original sets, with exponents depending only on $p$. The two terms in $L$ use one entry of an input matrix and Kronecker deltas. Products of matrix units give incidence conditions. The system identity is expanded coefficient by coefficient in $y$ and involves no sum of unboundedly many input values in any single coefficient. Thus every matrix entry is a fixed case distinction with fixed field arithmetic.
+\end{proof}
+
+The proof for a common finite quiver replaces $W$ by the vertex-diagonal matrices and $L$ by the arrow naturality equations. A fixed field $\F_q$ of characteristic $p$ can be treated with the $q$th power and $q$ slots, or by writing all spaces over $\F_p$ and adding scalar multiplication operators to the intertwining equations. In the latter construction the extra coordinate multiplicity is $[\F_q:\F_p]$ and an intertwiner commuting with those operators is $\F_q$-linear.
+
+\begin{proof}[Proof of Theorem~\ref{thm:pair}]
+Compare the board sizes by the two diagonal ranks of the component predicates, rejecting unequal sizes. With one shared board distinguish copies of the two local matrix index sets by tags. If the signature is extended with constants or nullaries, the input to this pair algorithm must carry the two boards' interpretations separately, for instance by singleton predicates and constant-on-board bits. Then use the corresponding atomic tests in the initialization.
+
+Store the relation of separated pairs of positions in Lemma~\ref{lem:refine}, including the within-board comparisons. Atomic discrepancies initialize it. At a refinement step test each prime and each ordered move. For labels use all positions of the relevant extension mask on either board. The entry of the corresponding matrix for a particular row and column is one if and only if the extended placement has not yet been separated from that label. On the actual stages this gives the extension-class matrices with duplicate labels. Duplicating a matrix in both tuples has no effect on simultaneous similarity. No representative of a class needs to be chosen.
+
+Apply Proposition~\ref{prop:systems} on these two tuples. Add the position pair to the separated relation if any test fails. This is an inflationary fixed point because separated entries are retained, and its stages agree with the finite refinements. All position sorts and placement masks use fixed tags. One can use the disjunction of atomic discrepancy and stored separation as the separated relation inside each step, starting with empty storage.
+
+To implement the tags in the element-only syntax, on a domain of size at least two bind two distinct elements and use fixed binary strings of them, with unused tuple positions padded by the first element. The result of every test is independent of their choice. Invalid indices are given zero rows and columns. The same convention stores all the sorts of separated pairs in one relation, with the two elements as external parameters. Smaller domains have finite direct cases. These translations introduce only fixed arities depending on $k,m,\Omega$ and the vocabulary. Empty boards can be handled separately. The fixed point tests precisely the requested initial positions.
+\end{proof}
+
+\begin{remark}\label{rem:single}
+Even if the comparison on a tagged pair is definable by a single formula $\psi$, the values $\psi(A,A)$ and $\psi(B,B)$ reveal no information about $\psi(A,B)$ when $\psi$ tests an equivalence relation. A separate argument is required to pass from one assertion to the other. No canonization of the equivalence classes was used above.
+\end{remark}
+
+
+\section{How much room does a fixed comparison matrix need?}\label{sec:labels}
+
+In the syntax of~\cite[Section 2.4]{DH} the rank term returns a number, but its two index tuples consist of element variables. By contrast the original formulation of Dawar, Grohe, Holm and Laubner~\cite[Definition II.1]{DGHL} permits bounded numerical variables in the index tuples themselves. The difference matters when one tries to hardwire an arbitrary matrix of growing dimension. The direction from numerical indices to simultaneous-similarity invariant tests also occurs in Werby~\cite[Appendix C, p.~37]{Werby}.
+
+For precision, our numerical variant starts with the original atomic formulas, ordered-number tests on $\{0,\ldots,n-1\}$, Boolean operations and bounded number quantification. Its only element binders are scalar rank thresholds on exactly $2m$ distinct element names, with up to $m$ additional numerical index coordinates per side. Entry values use the usual $p-1$ predicates. This is a restricted language for comparing formulas at a given size, without extra element quantifiers or fixed points.
+
+\begin{theorem}\label{thm:amplify}
+For boards of common size $n\ge1$, the rule of Corollary~\ref{cor:blocks} with the original move size and $D=n^m$ induces exactly $\eqi$. Equivalence in the numerical variant just defined gives the same relation with $k$ element variables. For $k=2m$ and $k=2m+1$, the exponent $m$ in the coefficient side is optimal.
+\end{theorem}
+\begin{proof}
+A simultaneous similarity $S$ conjugates every block test by $S\otimes I$. In the other direction, use the continuation classes from Lemma~\ref{lem:refine}. At a move the nonempty classes agree by testing individual indicators. There are at most $N^2$ of them for $N=n^m$. Each is contained in a single atomic type. In particular $I_N$ is the sum of the indicators on which the row tuple equals the column tuple.
+
+We use the following finite-field argument from~\cite{Review}, adapting the common sampling method of~\cite{Shared,Recovery}. Put $A_0=I_N$ and let $A_1,\ldots,A_s$ be any tuple of side $N$ over $\F_q$. For independent uniform $X,Y\in\Mat_N(\F_q)$ and a nontrivial additive character $\psi$ of $\F_q$, with the entrywise pairing,
+\begin{equation}\label{eq:four}
+ \E_{X,Y}\psi\left(\sum_{i=0}^s\langle T_i,X^{\mathsf T}A_iY\rangle\right)
+        =q^{-\rk(\sum_i A_i\otimes T_i)}
+ \qquad (T_i\in\Mat_N(\F_q)).
+\end{equation}
+Indeed the exponent argument is bilinear in the entries of $X,Y$ with the stated coefficient matrix, ordinary index first. Averaging over $X$ detects membership of the vectorized $Y$ in its kernel. Varying the $T_i$ supplies every character of the joint table, by nondegeneracy of the additive pairing. Fourier inversion gives the distribution of $(X^{\mathsf T}A_iY)_i$. The value $(I_N,A_1,\ldots,A_s)$ occurs at $X=Y=I_N$. If the ranks agree with those for $B_0=I_N,B_1,\ldots,B_s$, it also occurs for the second tuple. Then $X^{\mathsf T}Y=I_N$, so $Y^{-1}B_iY=A_i$ simultaneously. Conversely similarity preserves all those ranks.
+
+For the game take $q=p$. Absorb $T_0$ in each diagonal class. This proves equivalence of the refinement steps with side $N$. The two parameter cases of Theorem~\ref{thm:multico} give the matching lower exponent on actual extension partitions. For unrestricted matrix tuples side $N$ itself is necessary whenever there are two distinct monic irreducibles of degree $N$ over $\F_q$. Compare their companion matrices. Every smaller pencil evaluates on each root at its generic rank, since a nonzero maximal minor has degree less than $N$. Summing over the roots gives equal ranks.
+
+For comparison, the arbitrary-field theorem of Derksen, Klep, Makam and Vol\v{c}i\v{c}~\cite[Theorem 1.1]{DKMV} uses side $sN$. When $s>N$, the separating $\Hom$-dimension witness of~\cite[Proposition 3.2 and Lemma 3.3]{DKMV} gives an improvement to $N^2$. Before padding, the stacked intertwiner pencil has coefficient matrices with $st$ rows and $t$ columns for $t\le N$. On the higher-rank side take a row basis of at most $Nt$ rows. Keep the coefficient-row labels it touches, retaining every ordinary row for each such label on both sides. This preserves the higher rank, and the lower rank cannot increase. Common zero padding gives square side at most $t\min(s,N)$. The sharper $N$ bound above uses finiteness of the field.
+
+For the logical reading, a row or column of the block test uses $m$ element variables and $m$ numerical coordinates. Unused blocks are zero. For a fixed $n$, any required coefficient table can be written by finitely many numerical cases, one per tuple of labels, with each entry selected by the formula for the relevant class. These cases use only numerical comparisons with fixed integers, which can also be defined on an ordered sort by reusing a fixed number of additional numerical variables. At depth zero each class has its atomic description. At each subsequent depth split with rank thresholds for the matrices just described, taking conjunctions of the finitely many conditions on the boards under consideration. The formulas for the continuation classes use the same $k$ element variable names by rebinding the chosen coordinates. In the converse direction specialize all numerical coordinates and parameters in a rank to their values. Each block is then constant on continuation classes at the relevant depth. Thus the block rule preserves the test. This gives the equivalence for the stated rank language.
+\end{proof}
+
+This is equivalence by all separating formulas. The formula may depend on $n$ and the structures to be separated. There is no assertion that a single finite formula produces a code for simultaneous similarity, or that the numerical indices are available in the scalar game of~\cite{DH}. The characterization uses rank binders with the specified element arity. It need not rely on any translation for general quotient interpretations.
+
+
+\begin{corollary}\label{cor:ACF}
+For a tuple of matrices of side $N$, tests with coefficient side $N$ including the identity term suffice for simultaneous similarity over any algebraically closed field.
+\end{corollary}
+\begin{proof}
+Over $\overline{\F}_p$, two tuples of a fixed finite length have entries in a common finite subfield. Testing coefficients from that subfield already suffices by~\eqref{eq:four}. For each fixed $N$ and tuple length, the implication from equality of those ranks for all coefficients in the field to existence of a simultaneous similarity is a first-order ring sentence by the minor formulas for ranks. Completeness of algebraically closed fields of a fixed characteristic transfers it to all algebraically closed fields of positive characteristic. The characteristic-zero case follows by compactness. Otherwise a finite subset of the algebraically closed field axioms together with finitely many positive-characteristic exclusions would imply a counterexample, contradicting a sufficiently large prime characteristic. We make no corresponding descent claim for every infinite field.
+\end{proof}
+
+\begin{corollary}\label{cor:tags}
+Fix positive integers $b,r_0,g$ with $2r_0\le b$ and $g\le b$, and a constant $\epsilon>0$. On structures of order $n\ge2$ in which $g$-tuples realize at least $n^\epsilon$ distinct $b$-variable scalar rank types of move size $2r_0$ over $\Omega$, there exist fixed $K,M$ for which
+\[
+               \equiv^{\RF}_{K,M,\Omega}
+                  \quad\text{refines}\quad \eqi .
+\]
+\end{corollary}
+\begin{proof}
+Consider two structures of equal size. Unequal sizes can be separated by identity ranks. Among the realized types on the pair, any one is singled out by a finite conjunction of distinguishing formulas. If a type is missing on one side we can test its existence by a positive-rank test and finish. Otherwise choose $t=\lceil m/\epsilon\rceil$ and take products of the common classes on $t$ groups of $g$ variables. There are at least $n^m$ disjoint nonempty definable products. They can represent the numerical labels in Theorem~\ref{thm:amplify}.
+
+Replace each rank row by all copies indexed by its product of classes, and likewise for columns. Use zero outside the chosen products. There is no choice of representative. This transformation is left multiplication by an injection and right multiplication by a surjection, even for fibre sizes divisible by $p$. It preserves rank. In the induction on formulas, the previous continuation formulas take only the original $k$ variables and may rebind the temporary label variables, while the class predicates for the labels use a separate finite stock of names. Thus there is no accumulation of variables with depth.
+
+For instance take $M=\max(m+gt,r_0,g)$ and $K=k+2M+b+2g+4$. A rank of smaller side arity can always be padded by repeating its first coordinate in the extra slots and using zero elsewhere. The test of existence of a $g$-tuple can use its diagonal indicator. These conventions also translate the scalar rank formulas for the tags to the fixed larger arity. This proves the claim.
+\end{proof}
+
+There is a general, though size-dependent, estimate too. For fixed $m$ and sufficiently large $n$ choose $r\le n$ minimal with $r^r\ge n^m$. Use $2r$ coordinates, requiring the first $r$ elements to be distinct and specifying each of the last $r$ by its equality to one of the first $r$. The $r^r$ disjoint nonempty products of equality choices work as labels with arbitrary repetitions of rows and columns. For smaller $n\ge2$ two distinct elements and fixed binary strings suffice. By the same padding and rebinding argument this gives $O(k+m\log n/\log\log n)$ names for fixed $m$ as $n\to\infty$. The bound grows with $n$.
+
+\begin{remark}
+The general question from Section 6 of~\cite{DH}, whether some \emph{fixed} $K,M$ work on all structures in the element-only game for each fixed $k,m,\Omega$, remains unresolved here. Theorem~\ref{thm:strict} concerns equal parameters. Theorem~\ref{thm:pair} uses two input predicates. Theorem~\ref{thm:amplify} supplies ordered numerical indices. Each restriction is explicit.
+\end{remark}
+
+
+
+
+\begin{proposition}[Further sufficient conditions]\label{prop:local}
+Fix $k,m,\Omega$. In the simultaneous-similarity refinement, consider every local comparison with the same $s$ nonempty continuation classes. A fixed increase in element width and side arity suffices on a class of boards whenever either of the following conditions holds throughout the comparisons.
+\begin{enumerate}
+\item For some fixed $c\ge0$ the indecomposable summands of each local tuple over the free algebra have dimension at most $s^c$ whenever $s\ge2$.
+\item Every local tuple is semisimple as a module over the free algebra at the tested prime.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+We use the label argument of~\cite{Review}. Missing classes are detected by their indicator ranks. If $s=1$ and sizes agree, the only matrix is all ones. In the first case the separating indecomposable submodule test of~\cite[Proposition 3.2]{DKMV} can be applied separately to a pair of direct sums by the following dimension argument. Cancel common summands, leaving $U_1,U_2$, and put $U=U_1\oplus U_2$. If $U\ne0$ then $JU$ is proper for $J=\Jac\End(U)$, by nilpotence. Choose an indecomposable summand $T$ such that $T'=e_T JU$ is proper in $T$, using its summand projection $e_T$. Every radical morphism into $T$ from a summand of $U$ lands in $T'$. Conversely a morphism from an indecomposable summand factoring through this proper submodule is not an isomorphism, hence is radical. Here the radical description follows from the block argument in Proposition~\ref{prop:systems}. Therefore
+\[
+ \dim\Hom(U_i,T)-\dim\Hom(U_i,T')
+      =m_T(U_i)\dim(\End(T)/\Jac\End(T)).
+\]
+The multiplicities differ. One of $T,T'$ gives a separating test of dimension at most $s^c$ even on the original modules, since common terms cancel. Transpose the intertwining equations for maps \emph{into} this test object to express their ranks by pencils in the given matrices with coefficient side at most $s^{c+1}$.
+
+At the local move, with the retained parameters held fixed, the previous continuation formulas themselves define $s$ disjoint nonempty labels on $2m$-tuples. Products of $\lceil c+1\rceil$ such classes suffice. Equal support is already checked, and every representative can be used as in Corollary~\ref{cor:tags}. At each substitution a previous-stage formula takes at most $k$ external names and may shadow names outside its own arguments. There is a fixed local stock for these products and the entry test, reused at each depth.
+
+For the second case the finite-dimensional algebra generated on the direct sum acts faithfully on a semisimple module and hence is semisimple. If the two modules differ, the rank of some central primitive block idempotent differs. Express it as a noncommutative polynomial in the common generators over the prime field. For a fixed pair, entries of a matrix product are definable using an intermediate $m$-tuple. Count intermediate tuples for each pair of entry values by a diagonal rank and take the finite disjunction of the relevant counts modulo $p$. The partial product has only the endpoint tuples and retained parameters as free variables. Thus this construction reuses a fixed stock of names even if the word lengths grow. A final rank tests the idempotent. Both arguments proceed by induction on the continuation formulas, with uniform arity by zero padding.
+\end{proof}
+
+\subsection{A composition criterion for the remaining question}
+
+Write $A\sqcup Z$ for a disjoint union with predicates for the two components, all component relations restricted to their own side and no mixed tuples. Allow a separate fixed relational vocabulary on the second side. Let $O_n$ denote an ordered set of size $n$ with no additional structure.
+
+\begin{theorem}\label{thm:composition}
+Fix $\Omega$ and a finite relational vocabulary for the first component. The following properties are equivalent. In each, for every prescribed pair $k,m$ there must be some fixed $K,M$ with $K\ge2M$ such that, whenever $A\equiv^{\RF}_{K,M,\Omega}B$, the indicated conclusion holds for all $A,B$.
+\begin{enumerate}[label=(\roman*)]
+\item $A\eqi B$.
+\item $A\sqcup Z\eqr B\sqcup Z$ for every finite $Z$ in any finite relational vocabulary of positive arities.
+\item $A\sqcup A\eqr B\sqcup A$, using disjoint tagged copies.
+\item $A\sqcup O_n\eqr B\sqcup O_n$, where $n=\card A=\card B$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For (i) to imply (ii), the following same-parameter implication suffices:
+\[
+                    A\eqi B\quad\Longrightarrow\quad
+                     A\sqcup Z\eqr B\sqcup Z .
+\]
+Assume the two first components are nonempty, the empty case being immediate. To interpret a scalar formula on the unions, specify for each placed variable whether it refers to the first component or to a particular element of $Z$. Keep a placement on $A,B$ with the same pebble labels, using placeholder elements also for the variables referring to $Z$. Inductively, truth agrees for these union assignments whenever the first-component placements are invertible-map equivalent. Atomic formulas and Boolean operations have this property.
+
+In a rank quantifier, divide the row indices into patterns specifying which positions are in $Z$ and their values there. Do the same for columns. For each pattern replace the first-component slots by a full $m$-tuple, ignoring coordinates occupied by $Z$. This duplicates rows and columns by positive multiplicities, preserving rank. For each pair of patterns the resulting block is a scalar linear combination of the characteristic matrices of matched extension parts in a winning invertible-map response. Indeed all successor pairs in matching parts remain winning, so the entry values agree by induction with these fixed patterns. The response was taken on the original boards, hence one $S$ works for every pattern pair. Block diagonal copies of $S$ on each side intertwine the two expanded matrices. Their ranks agree, proving the induction and (ii). The resource bound is independent of the cardinality and vocabulary of $Z$.
+
+Statement (ii) implies (iii) and (iv). To see that (iii) implies (i), apply (iii) at the resource bound of a scalar rank sentence for Theorem~\ref{thm:pair}. More explicitly, for each fixed board size one can unroll that fixed point for the number of possible stored tuples plus one. In each substitution the preceding-stage formula needs only its tuple arguments and the two fixed tag elements as free variables. All other names can be rebound locally, so a fixed stock of names suffices at every depth. Replace equality of ranks by the finite disjunction of their common possible values at that size, using threshold tests. Pad all ranks to one side arity as in Corollary~\ref{cor:tags} and simulate existential quantifiers by positive rank. Thus the parameters depend on the original game only, although the finite sentence can grow with the size. It is true on $A\sqcup A$, hence also on $B\sqcup A$, proving (i).
+
+Finally use Theorem~\ref{thm:amplify} for the implication from (iv) to (i). Its ordered numerical indices are now element tuples in $O_n$, with all invalid rows and columns set to zero. For any particular $n$ a specified ordered label is identified by counting its predecessors with a diagonal rank, or by a two-variable first-order formula for its depth in the order. A fixed number of spare names and padding to one arity suffice independently of $n$. The same argument covers all required numerical cases. Hence any failure of (i) at the original parameters gives a scalar separator on the two ordered extensions at fixed enlarged parameters, as required.
+\end{proof}
+
+Thus the question can also be posed as preservation by attaching just one ordered auxiliary component, or by attaching just another copy of the first board. No such closure for the element-only scalar game is assumed here.
+
+\begin{example}[Why parameter changes matter]\label{ex:union}
+Let $A$ be the loopless directed graph on three vertices with edges
+$1\to2$, $2\to1$, $3\to1$. Let $B$ be its converse. At $k=2$, $m=1$ all scalar rank tests coincide over every prime field. For any labelling of the atomic pair types, the two matrices are transposes. But adjoining a single tagged point separates the structures at these same parameters. On the original rows use the adjacency matrix with one appended column of ones, and put zero on the new row. The rank is two on $A$ and three on $B$. Indeed the all-ones column is in the image of $A$ since every row sums to one, whereas row three of $B$ vanishes. This also disproves equal-parameter preservation in (iii) and (iv), using as many identical appended columns as there are points on the second side.
+\end{example}
+
+\section{Exact costs on four-subspace persistence diagrams}\label{sec:tda}
+
+We compare the supplied-pair test with separate probes. The family and probe convention are from the companion study~\cite{Orbit}. The four-subspace configuration itself is classical. Our aim here is an exact slot count, including intermediate coefficient extensions.
+
+Fix a prime power $q$, an integer $d\ge2$ and a family $\mathcal F$ of $N\ge2$ distinct monic irreducibles of degree $d$ over $\F_q$. Let $T_f$ be multiplication by $z$ on $\F_q[z]/(f)$, optionally with the same fixed direct summand $T_*$ on every member. Write $V$ for the resulting space of dimension $h$, and assume that $T_*$ and $T_*-I$ are invertible if it is present. The four labelled injections into $V^2$ are
+\[
+     s_0(v)=(v,0),\qquad s_\infty(v)=(0,v),\qquad
+     s_1(v)=(v,v),\qquad s_*(v)=(v,T_fv).
+\]
+Place the images, in this order, at the four anchors $(i,3-i)$ for $0\le i\le3$. At each point of the product-ordered real plane take the sum of the images whose anchors it dominates. Use zero if either coordinate is at least six. Arrows are inclusions before exit, and zero on exit. This is a fixed finite grid with its half-open extension. Call the module $M_f$. We distinguish a proper arm, carrying $V$, from the top region, carrying $V^2$.
+
+\begin{proposition}\label{prop:dist}
+The generalized ranks on all connected nonempty subposets agree across the family. For $f\ne g$ one has $\ddI(M_f,M_g)=1$ under diagonal shifts.
+\end{proposition}
+\begin{proof}
+The four proper subspaces are pairwise transverse. A connected restriction meeting a zero fibre has zero limit-to-colimit map. Otherwise the limit is the common intersection and injects into the colimit by composing with the cocone to $V^2$. Its dimension is $2h,h,0$ according as zero, one or more than one distinct proper arm occurs.
+
+In a diagonal interleaving of delay $\rho<1$ each anchor moves to its namesake. The top fibre at $(3,3)$ maps invertibly since both return maps through $2\rho$ are identities there and dimensions agree. Naturality takes each labelled subspace into its namesake, hence onto it. Preserving the first two forces a block diagonal isomorphism, preserving the third forces the two blocks to coincide, and preserving the last requires similarity. The characteristic polynomials have distinct factors $f,g$ after cancelling the common polynomial. At delay one every nonzero point shifts to the top region or exits. Restrict any ambient isomorphism and its inverse to get an interleaving, using zero at exit.
+\end{proof}
+
+A probe has a finite list of source grades and a finite list of target grades, both allowing repetitions. It asks for the rank of the block matrix of scalar multiples of the corresponding structure maps, with zero blocks allowed and required for incomparable or reversed grades. Its cost is the sum of the dimensions of all input and output spaces with multiplicities. Scalar coefficients may lie in a specified extension $K/\F_q$. For $K=\F_{q^e}$ set $a=d/\gcd(d,e)$. For arbitrary choice of coefficient extensions at each probe set $a=1$. In either case $a$ is the least degree of a permitted irreducible factor of each $f$. For a finite extension this follows by following a root under the $q^e$th power in its $q$-orbit of size $d$.
+
+\begin{theorem}\label{thm:cost}
+For identifying the unknown $f\in\mathcal F$ with success probability at least $s\in[0,1]$ on each input, the exact minimum worst-case total cost is
+\[
+                8ha\,\max(0,\lceil sN\rceil-1).
+\]
+The cost cap ranges over all inputs and all random choices. We charge probe dimensions only, allowing exact uniform sampling on finite sets. The lower bound allows adaptation, and the upper bound uses a random choice of a nonadaptive list. At $s=1$ a deterministic list suffices. A single probe distinguishing two specified members needs at least $4a$ nonzero source slots and $2a$ nonzero target slots. These counts are simultaneously attainable.
+\end{theorem}
+
+\subsection{How many parameters can one probe detect?}
+
+\begin{lemma}\label{lem:minor}
+Let $C_i\subseteq K^t$ have dimension $a_i$ for $i=0,\infty,1,*$. In $K(z)^2$ put
+\[
+    l_0=(1,0),\quad l_\infty=(0,1),\quad l_1=(1,1),\quad l_*=(1,z).
+\]
+Use the dimension of $\sum_i C_i\otimes l_i$ over $K(z)$ as its generic value. For any collection of distinct irreducible factors over $K$ having roots other than $0,1$ at which dimension drops, the sum of their degrees is at most
+\[
+                    \min_i\{a_i,t-a_i\}.
+\]
+\end{lemma}
+\begin{proof}
+For each $i$ we can put index $i$ in the variable position, leaving the three other lines fixed, with new parameter a fractional linear function of $z$ permuting $0,1,\infty$. Indeed map the other three ordered points on the projective line to $0,\infty,1$. The remaining coordinate is a cross-ratio, one of $z,1-z,1/z,1/(1-z),z/(z-1),(z-1)/z$. Each change preserves all ranks under consideration and permutes the allowed algebraic parameters without altering their degrees or identifying distinct conjugacy classes. In this form a column matrix spanning the sum has variable entries in only $a_i$ columns, by using bases of the $C_i$. A nonzero maximal generic minor has degree at most $a_i$. Every exceptional irreducible divides it, after this change of parameter.
+
+For the other bound put index $i$ at the fixed line $(1,0)$. Place another index at $(z',1)$, where again $z'$ is a fractional linear transform as above, and keep the remaining two fixed. The annihilator of the sum consists of pairs $u,v\in(K^t)^*$ with
+\[
+             \alpha u+\beta v\in C_j^\perp
+                 \qquad(l_j=(\alpha,\beta)).
+\]
+The $i$th condition restricts $u$ to the fixed space $C_i^\perp$. After using a basis there, the variable occurs in at most $t-a_i$ columns of the system on $u,v$. A dimension drop of the original span enlarges this kernel. Another nonzero maximal generic minor proves the second bound. If a system has generic rank zero take the empty minor.
+\end{proof}
+
+\begin{lemma}\label{lem:charge}
+A probe has a common reference answer, outside a subset of $E$ possible input polynomials where its answer differs. If $E>0$, it uses at least $4aE$ proper-arm source slots and $2aE$ top target slots. In particular its cost is at least $8haE$.
+\end{lemma}
+\begin{proof}
+First remove zero spaces. A target on a proper arm can receive only from the same arm, through scalar multiples of the identity. Restrict the source variables on that arm to the kernel of those output rows. The rank lost by doing so is the rank of those rows, independent of $f$. Algebraically this uses the identity
+$\rk\binom{A}{B}=\rk A+\rk(B|_{\ker A})$
+for a vertical stack, with the stack understood as a map $x\mapsto(Ax,Bx)$. The remaining variables per arm have scalar multiplicity spaces tensored with $V$. Top sources map only to top targets by scalar matrices tensored with $I_{V^2}$. Quotient the top targets by this image, charging its fixed rank separately. This leaves $t$ copies of $V^2$, with $t$ at most the number of original top targets. In these spaces the image contributed by arm $i$ has the form
+\[
+                 C_i\otimes s_i(V)\subseteq K^t\otimes V_K^2 ,
+\]
+where $C_i$ is the column span of the remaining scalar coefficients over $K$ and its dimension $a_i$ is at most the original number of source slots on that arm. This reduction did not assume that all grade pairs were comparable.
+
+The fixed summand of $T_f$ contributes a fixed rank. After extending to an algebraic closure the variable summand splits as the $d$ distinct roots of $f$. Each contributes precisely the dimension in Lemma~\ref{lem:minor}. Use the generic value for each as the reference contribution. Ranks can only drop under specialization. Every exceptional $f$ supplies at least one irreducible factor over the coefficient field at which a drop occurs. Distinct $f$ have disjoint root sets. Their factors have degree $a$ for the finite coefficient field, and at least one for arbitrary extensions. Lemma~\ref{lem:minor} gives
+\[
+                aE\le a_i,\qquad aE\le t-a_i
+                     \qquad\text{for each }i.
+\]
+Summing the first inequalities and combining the two for one $i$ proves the slot bounds. A proper-arm source costs $h$ and a top target $2h$.
+\end{proof}
+
+
+\subsection{Matching tests and adaptive lower bounds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cost}]
+To test a specified $f$ choose a factor over the permitted field of degree $a$, with companion matrix $D$. Take $t=2a$ copies of the target at $(3,3)$ and $a$ copies of each anchor as inputs. In $K^t=K^a\oplus K^a$ take the coefficient spaces $C_0,C_\infty,C_1,C_*$ equal respectively to the two axes, the diagonal, and the graph of $D$. Bases of these spaces give the required scalar columns. For a root $z$ of the variable input summand, the first three annihilator conditions in Lemma~\ref{lem:minor} give
+\[
+                u=(0,w),\qquad v=(-w,0).
+\]
+The last condition is $(D^{\mathsf T}-zI)w=0$. Thus a drop from the generic value occurs exactly for the specified member, with any fixed summand contributing identically to all answers. The test costs $8ha$. Testing $\max(0,\lceil sN\rceil-1)$ distinct uniformly chosen members and guessing uniformly from the remaining members on failure proves the upper bound by symmetry.
+
+For the lower bound fix the random choices. Follow the path of reference answers from Lemma~\ref{lem:charge} as long as there are consistent inputs. Each probe removes at most its cost divided by $8ha$ members. If the path ends with no consistent input, charge the last probe too, since its query was made on a realizable prefix. Otherwise at most one surviving input can be identified correctly by the common output. Under worst-case budget $B$, at most $1+\lfloor B/(8ha)\rfloor$ inputs can be correct. Average over the coins and use the required success on every input. For a specified pair any separating probe has at least one exceptional member, proving the separate slot assertion.
+\end{proof}
+
+\begin{corollary}\label{cor:transitive}
+Fix $m,\Omega$, a choice $k\in\{2m,2m+1\}$ and a prime $p\in\Omega$. For arbitrarily large $h$ there are $\exp(\Theta_p(h))$ pairwise nonisomorphic $\F_p$-diagrams on the same fixed grid with a common $\eqr$-type of presentations. They have common generalized ranks, pairwise interleaving distance one and the exact costs of Theorem~\ref{thm:cost} with $d=\Theta_p(h)$. The presentations use one basis set for each nonzero grid fibre and entry predicates for the finite list of structure maps. The comparison of any supplied pair is definable as in Proposition~\ref{prop:systems}.
+\end{corollary}
+\begin{proof}
+Choose a fixed odd prime $\ell\ne p$, $n=\ell^j$ and $d=\ord_n(p)$. Lemma~\ref{lem:fourier} gives $d=\Theta_p(n)$ if $\ell$ is fixed in terms of $p$. Take $V$ of dimension $h=n+1$ with a cyclic permutation of the first $n$ basis elements, fixing the last. In the splitting field use the Fourier basis on the first $n$ elements. Fix a Frobenius orbit of primitive characters, of length $d$. Put the $d$ conjugates of one degree-$d$ element, in Frobenius order, on these eigenspaces as eigenvalues of an operator. On every remaining nontrivial character space use the eigenvalue of the cyclic shift itself. On the two-dimensional space of the constant vector and the last basis vector use a fixed companion matrix of an irreducible quadratic over $\F_p$.
+
+The resulting operator commutes with Frobenius on the scalar extension and hence has entries over $\F_p$. It commutes with the cyclic permutation. It and its difference from the identity are invertible, and the chosen orbit contributes a cyclic irreducible summand with the prescribed minimal polynomial $f$. The remaining operator is fixed. Thus we have the family above. The number of choices of $f$ is at least
+\[
+          \frac{p^d-\sum_{i=1}^{\lfloor d/2\rfloor}p^i}{d},
+\]
+by excluding elements in proper subfields. This is exponential in $h$.
+
+Use arm bases of $V$ and top bases of $V^2$ throughout. Simultaneously rotating the first $n$ positions in every copy gives an action by automorphisms on each presentation, with a bounded number of orbits on single elements independent of $n$. For the scalar game refine the atomic records by naming these finitely many orbit colours. With at most one surviving parameter, the extension tables again depend only on its colour and on the move. As in Theorem~\ref{thm:strict} there are only polynomially many signatures. One common signature retains exponentially many choices of $f$. Every subset retains the metric and probe calculations, which never require use of every irreducible.
+\end{proof}
+
+In this corollary the logical type concerns a particular arity and concrete basis presentations. The exact oracle cost is a different assertion, invariant under arbitrary basis changes. Neither lower bound obstructs the joint rank equality of Proposition~\ref{prop:systems}.
+
+
+
+\subsection{A sharp general upper bound for a specified pair}
+
+The next application of~\eqref{eq:four} explains why a test chosen for a specified pair can cost so much less than identification among many possibilities. It refines the finite-field case of the degree-dependent multiplicity bound in~\cite{Grades}, using the edge reductions of~\cite{Shared} and the gluing argument of~\cite{Review}.
+
+\begin{theorem}\label{thm:poset}
+Let $M,N$ be diagrams on a finite poset over $\F_q$ with equal dimension vector $(d_i)$. For each grade $i$, let $r_i$ be the larger rank on the two boards of the vertical stack of all strict outgoing maps, and $s_i$ the larger rank of the horizontal concatenation of all strict incoming maps. Empty families have rank zero. If the diagrams are nonisomorphic there is a separating scalar block rank using $r_i$ copies of grade $i$ as inputs and $s_i$ copies as outputs. Nonzero coefficients are needed only on strict comparisons. The cost is at most
+\[
+                     \sum_i d_i(r_i+s_i)\le 2\sum_i d_i^2 .
+\]
+\end{theorem}
+\begin{proof}
+For either diagram take $K_i$ the joint kernel of its strict outgoing maps, $U_i$ the quotient of the fibre by $K_i$, and $V_i$ the span of its strict incoming images. A strict arrow factors through $P_{ji}:U_i\to V_j$. The reduced outgoing families are jointly injective, and the incoming families jointly surjective. Reduction leaves every strict block rank unchanged by factoring off a surjection on the right and an injection on the left.
+
+Independently sample uniform linear maps $Y_i:\F_q^{r_i}\to U_i$ and $X_j:V_j\to\F_q^{s_j}$. Applying the bilinear calculation of~\eqref{eq:four} on the direct sums shows that every Fourier coefficient of the table
+\[
+                     (X_j P_{ji}Y_i)_{i<j}
+\]
+equals $q$ raised to the negative of the corresponding strict block rank. Indeed the Fourier labels are the scalar coefficient matrices of sizes $s_j$ by $r_i$ for the allowed blocks. Thus if all those ranks coincide the two joint distributions and their supports agree.
+
+On $M$ take surjective $Y_i$ and injective $X_j$. Then the table has outgoing stack ranks $\dim U_i^M$ and incoming concatenation ranks $\dim V_j^M$. Attaining the same table on $N$ gives the corresponding dimension inequalities, and reversing the roles gives equality. Hence at this table all the selected maps on both sides are isomorphisms, giving isomorphisms $b_i:U_i^M\to U_i^N$ and $a_i:V_i^M\to V_i^N$ with
+$a_jP^M_{ji}=P^N_{ji}b_i$.
+
+Let $\theta_i^M:V_i^M\to U_i^M$ be inclusion followed by the quotient, and likewise for $N$. For $t<i<j$, functoriality gives $P_{jt}=P_{ji}\theta_i P_{it}$. Thus
+\[
+             P^N_{ji}(b_i\theta_i^M-\theta_i^N a_i)P^M_{it}=0 .
+\]
+Joint injectivity and surjectivity imply $b_i\theta_i^M=\theta_i^Na_i$. When an incident family is empty its corresponding reduced space is zero. It follows that $a_i$ identifies the intersections of $V_i$ and $K_i$. Extend that restriction to an isomorphism of the two $K_i$, which have equal dimension. Use it together with $a_i$ on $K_i+V_i$. On a complement choose lifts inducing $b_i$ on the remaining quotient directions. The result is invertible on the kernel and on the quotient, so it is an isomorphism of fibres. These isomorphisms respect every strict arrow by construction, proving the contrapositive.
+\end{proof}
+
+Thus a dimension bound $D$ permits padding to $D$ copies per grade on each side, with dimensions themselves read separately. This is an existence result for a specified pair. It gives no polynomial bound on the number of tests in a common list. On the four-source star of arm dimension $h$ and top dimension $2h$, Theorem~\ref{thm:poset} gives cost $8h^2$. For the irreducible family with $d=h$ over the ground field, Theorem~\ref{thm:cost} attains this bound for separating any specified pair, even allowing the full planar diagram.
+
+\begin{corollary}
+The separating-probe bound of Theorem~\ref{thm:poset} also holds over every algebraically closed field.
+\end{corollary}
+\begin{proof}
+For each fixed finite poset, dimension vector and choice of the effective ranks, all hypotheses and the existence of an isomorphism or of a separating test of those sizes are first-order conditions on matrices over a field. Use the same transfer as in Corollary~\ref{cor:ACF}. This concerns existence of the test with coefficients in the algebraically closed field.
+\end{proof}
+
+\section{The complexity boundary for larger moves}\label{sec:more}
+
+We now extend the complexity statement to all fixed parameters. This section can be read independently of the argument for persistence presentations in Section~\ref{sec:hard}, except for the elementary pencil of Lemma~\ref{lem:omit}.
+
+\begin{theorem}\label{thm:class}
+For the exact scalar game of~\cite{DH} and each fixed finite nonempty $\Omega$, the following classification holds.
+\begin{enumerate}
+\item If $k=2m$, the equivalence is decidable in polynomial time for every fixed finite relational vocabulary.
+\item If $k>2m$, the equivalence is $\cp$-complete already on structures with one $k$-ary relation.
+\end{enumerate}
+\end{theorem}
+
+The first assertion follows because a move retains nothing. The atomic extension records and all scalar labellings form constant-size lists, and testing them is both necessary and sufficient. The second assertion requires care. A naive padding of the three-pebble example by distinguished elements could give the player several copies of the hidden pencil with independently chosen coefficients. We give a construction in which only the intended split sees that pencil. It uses a high-arity relation and does not extend the fixed square assertion to the larger games.
+
+\subsection{Preparing two arrays with controlled Fourier coefficients}
+
+Use $P^b$ from~\eqref{eq:pencil}, with column groups $i=0,\ldots,r$. The letter indicators are $M^b_{i1},M^b_{i2}$. For every pair $(i,c)$ with $c=1,2$, add one private row and one private column of group $i$, with letter $c$ at their intersection and zero elsewhere in that row and column. The rows are common indices across all groups. These new summands contribute identical ranks on the two sides under any scalar labelling that assigns zero to letter zero. They make the $2(r+1)$ indicated arrays independent in a sense made precise below. Duplicate each row and column $t=\prod_{p\in\Omega}p$ times. We do not use the two-block padding of~\eqref{eq:pad} in this section.
+
+Set $H=m!$. We will place these arrays in sparse positions of $G\times L$ where $G,L$ are cyclic groups of distinct prime orders $g,l$ outside $\Omega$. The row positions are shared by all groups. Choose disjoint sets of column positions in $L$ for the different groups. Unused positions have letter zero. Write $A^b_{ic}\colon G\times L\to\{0,1\}$ for the two indicator functions in group $i$. For each $p\in\Omega$ work over an algebraic closure of $\F_p$ with primitive $g$th and $l$th roots $\zeta,\eta$. Write
+\[
+          f^b_{ic}(u,v)=\sum_{y,x} A^b_{ic}(y,x)\zeta^{uy}\eta^{vx}.
+\]
+
+\begin{lemma}\label{lem:frequencies}
+The placements and primes can be chosen deterministically in polynomial time for fixed $m,\Omega$, with polynomial orders, to have the following properties over every such field and for both $b$.
+\begin{enumerate}
+\item Each $f^b_{ic}$ vanishes if $u=0$ or $v=0$.
+\item At each $u,v\ne0$, the $2(r+1)$ scalars $f^b_{ic}(u,v)$ satisfy no nonzero polynomial of total degree at most $H$ over $\F_p$.
+\item Holding either frequency fixed and nonzero, as the other ranges over nonzero frequencies the vectors
+$\big(f^b_{ic}(u,v)\big)_{i,c}$
+span the full space over the algebraic closure.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For the row positions choose distinct positive exponents so that sums of at most $H$ exponents with repetitions, including the empty sum, uniquely determine the multiset. This is possible with polynomially bounded exponents by a greedy procedure. At each stage any new collision using different multiplicities of the new exponent forbids at most one value. Equal multiplicities cancel. With $s$ previous positions there are $O_H((s+1)^{2H})$ pairs to check. Choose column exponents similarly across all groups. Let $E_1,E_2$ bound the respective exponents.
+
+Choose primes $g,l$ so that for all $p\in\Omega$
+\[
+                \ord_g(p)>HE_1,\qquad \ord_l(p)>gHE_2 .
+\]
+Indeed the primes outside $\Omega$ where any order is at most $D$ divide
+$\prod_{p\in\Omega}\prod_{a=1}^D(p^a-1)$, which has $O_\Omega(D^2)$ distinct prime divisors by bit length. The elementary Chebyshev lower bound for the number of primes thus supplies a polynomial bound for each search in turn. Trial division and direct order tests suffice. The inequalities ensure that the chosen exponents fit as distinct residues. Evaluation at $(\zeta^u,\eta^v)$ for nonzero frequencies is injective on polynomials of respective degrees at most $HE_1,HE_2$. Indeed $\zeta^u$ has degree greater than $HE_1$ and $\eta^v$ has degree over $\F_p(\zeta^u)$ at least $\ord_l(p)/[\F_p(\zeta^u):\F_p]>HE_2$.
+
+To prove the second property, first use independent variables $Y_y,X_x$ at all occupied row and column positions. The bilinear forms $\sum A^b_{ic}(y,x)Y_yX_x$ are algebraically independent. In fact they are independent linear forms in the $X_x$ over $\F_p(Y_y)$ because of their private columns and rows, which survive duplication as disjoint nonzero rectangular blocks in the formal expressions. Substituting the row and column monomials for these variables preserves every nonzero polynomial of degrees at most $H$ in each set of variables by the multiset property. The degree bounds for evaluation just proved give the second assertion.
+
+Duplication makes all actual row and column sums zero in $\F_p$, proving the first assertion. For the last, fix $v\ne0$ and take a linear combination of the arrays' Fourier values vanishing at every $u\ne0$. It also vanishes at zero. Fourier inversion in $u$ gives a zero combination of their row vectors after Fourier transformation in $x$. On a private row for $(i,c)$ only that term survives with coefficient the sum of $t$ distinct monomials in $\eta^v$. This sum is nonzero by the degree bound. Thus the combination is trivial. The private columns give the other direction.
+\end{proof}
+
+\subsection{The relational structure}
+
+Write $h_0=k-2m\ge1$. Take the following disjoint sets of elements.
+\begin{itemize}
+\item The row set $Y$ has $m$ copies of $G\times[t]$.
+\item For each $i=0,\ldots,r$ take a column set $X_i$ consisting of $m$ copies of $L\times[t]$.
+\item There are $h_0$ marker sets, each one copy of $G\times L\times[t]$.
+\end{itemize}
+The last coordinate gives a fresh multiplicity, separate from the duplication inside the sparse arrays. The vocabulary names $Y$, the union $X$ of the $X_i$, and each marker set by unary predicates. It has the binary relation $x<x'$ on columns if their indices satisfy $i<i'$. Neither the individual copies in $Y$ or $X_i$ nor their group labels are named. Every $X_i$ is definable with $k$ variables by counting its predecessors. A diagonal rank on $m$-tuples restricted to constant tuples counts them, retaining the column as parameter. This uses $2m+1\le k$ names. The thresholds may depend on the input size, as the decision problem concerns agreement on all sentences.
+
+Two $k$-ary predicates have argument blocks of lengths $m,m,h_0$. An eligible tuple uses one member of every row copy, one member of every column copy in a common group $i$, and one from each marker set in its prescribed slot. The row and column blocks may be in any order within their blocks. Set
+\[
+    y=\sum_{\text{rows}}y_j+\sum_{\text{markers}}y_j\ \in G,
+    \qquad
+    x=\sum_{\text{columns}}x_j+\sum_{\text{markers}}x_j\ \in L .
+\]
+Predicate $c$ on the eligible tuple has value $A^b_{ic}(y,x)$. Both predicates are false elsewhere. All $k$ entries must be distinct for an atom to hold. This is a polynomial-size construction for fixed parameters, even if each predicate table is written out.
+
+If the Boolean formula is satisfiable, retain one element in each marker set and put the $m$ row variables against the $m$ column variables in a rank test. On each group choose the two nonzero letter labels as in Lemma~\ref{lem:omit}, giving zero to all other entries. Up to zero padding and repetitions of rows and columns this matrix consists of the original labelled arrays. Both sums range surjectively over the groups and the retained shifts are common translations. The private blocks contribute a common rank. Thus the two ranks differ by one independently of the marker values. A threshold separates. The marker parameters can be existentially bound one at a time by positive-rank tests with the other $2m-1$ bound variables unused in their bodies. All the formulas use at most $k$ names, including the column tests by shadowing. This proves the required direction for satisfiable formulas.
+
+
+\subsection{Reducing all background interactions}
+
+For the unsatisfiable direction enlarge the atomic record by column group membership and by the equivalence pattern of being in the same copy within the row sort and within each column group. Only the pattern is remembered, never the names of the copies. As before we match extension records. We check any scalar labelling of them at $p\in\Omega$, extending scalars for rank calculations when convenient.
+
+The background matrix is obtained by evaluating this labelling as if both $k$-ary predicates were false. A label on an unrealized record can be set arbitrarily for this definition. The background depends only on the sort and equality data and the copy pattern. If no eligible placement can be completed, the backgrounds agree up to permutations. Indeed the retained elements can be matched by permuting whole copies and then permuting their elements. For an eligible completion, every retained element must have its own copy. If a column is retained, its group $i$ is forced. Otherwise all groups are possible. Align the retained copies between the boards for analysis. For each possibility there are exactly $2m$ unused copies, including unused marker sets. None is a retained copy.
+
+An ordered move splits those unused copies into two complementary sets of size $m$, denoted $S,T$. A matrix index using one element of every copy in $S$ has $H=m!$ possible orders, and after identifying the order its space is a tensor product over the copies. The same statements apply to $T$. The difference from the background, called the perturbation in this proof, can occur only between complementary sets. For fixed $S,T$, fixed orders and fixed $i$, it is a scalar linear combination of $A^b_{i1},A^b_{i2}$ evaluated on the indicated sums. This follows since, on eligible assignments, permutations of the two argument blocks internally leave the predicates unchanged. A different order of the argument roles simply determines which atoms in the extension record carry that letter.
+
+For a single unused copy $D=J\times[t]$, where $J$ is $G,L$ or $G\times L$, use the standard dot product over the algebraic closure of $\F_p$. Put
+\[
+      e_D=\one_D,\qquad b_D=\card{J}^{-1}\one_{J\times\{1\}},
+      \qquad V_D=\langle e_D,b_D\rangle^\perp.
+\]
+The plane is nondegenerate since $e_D\cdot e_D=0$ and $e_D\cdot b_D=1$. All nontrivial characters of $J$, repeated on the copies indexed by $[t]$, belong to $V_D$. They are independent by Fourier inversion, but their pairwise dot products are zero by $p\mid t$.
+
+\begin{lemma}\label{lem:background}
+For each eligible half $S$, keep the subspace of the index space given in each order by $V_S=\bigotimes_{D\in S}V_D$. The direct sum of all these spaces and its orthogonal complement separate the background into two independent blocks. On the kept spaces its only blocks are
+\[
+                   B_S\otimes I_{V_S}
+\]
+for $H$ by $H$ matrices $B_S$ over $\F_p$. The perturbation lies wholly on the kept spaces. After charging a common rank for the background and performing eliminations there, the remaining rank is that of a matrix between character indices, obtained by applying fixed row and column operations and deletions to the order indices of the perturbation. These operations are separate for each $S$, are over $\F_p$, and depend only on the background.
+\end{lemma}
+\begin{proof}
+An index opposite a kept half $S$ which omits a copy of $S$ has no equality test against the element from that copy. The background has constant dependence there, annihilated on $V_D$. There are no retained elements of that copy. To meet all copies, the opposite index must use the same set $S$ exactly once. For fixed orders, any function of the resulting coordinate equalities is a linear combination of products of equality indicators over subsets of coordinates. All terms except the full product vanish on $V_S$, and the full product is the identity under the order identification. The same argument for the transpose gives the direct splitting. The background discarded in this splitting has the same rank on both boards, since the matching permutations on unused copies can be taken to preserve the displayed planes.
+
+By Lemma~\ref{lem:frequencies} only nonzero $u,v$ occur in the Fourier expansion of each active array. The summation over coordinates turns each exponential into a tensor product of characters, nontrivial in every copy, with an extra scalar from retained elements. Thus the perturbation lies entirely on the kept subspaces. On them write it as $Q M Q^{\mathsf T}$, where $Q$ is block diagonal in $S$ and the orders, using the same independent columns of character products for every order of a fixed set. Take all products of nontrivial characters in the individual copies, allowing zero coefficients for unused products. In orthogonal space notation $Q^{\mathsf T}$ is the map of pairings with these columns. It is onto since the kept space is nondegenerate. Also $Q^{\mathsf T}Q=0$.
+
+Reduce each $B_S$ by invertible row and column operations over $\F_p$ to a diagonal block with ones and zeros. These act on the order indices of $M$. On all pivot indices the matrix has the form $I+Q_1M_{11}Q_1^{\mathsf T}$. It is invertible with inverse $I-Q_1M_{11}Q_1^{\mathsf T}$, and the Schur correction vanishes since $Q_1^{\mathsf T}Q_1=0$. On the remaining indices remove the independent columns of $Q$ and their transposed surjection as in Lemma~\ref{lem:twins}. This leaves precisely the stated reduced matrix on character indices.
+\end{proof}
+
+\subsection{The possible splits}
+
+We analyze the matrix left by Lemma~\ref{lem:background}. For a complementary pair $S,T$ and group $i$, the contribution at nonzero frequencies $u,v$ is
+\begin{equation}\label{eq:freqblock}
+      c(u,v)\big( f^b_{i1}(u,v) K_{i1}
+                         + f^b_{i2}(u,v) K_{i2}\big)
+\end{equation}
+between the corresponding character indices. The two $K$ matrices, which can depend on the oriented pair, have at most $H$ rows and columns over $\F_p$, as a result of the operations on orders. The common scalar $c(u,v)$ is the inverse Fourier normalization times a character value from the retained coordinates, and is nonzero. In detail, use the negative exponents in the basis of character columns of $Q$, so the coefficients use the positive exponents of Lemma~\ref{lem:frequencies}. The index in a half records $u$ if a row occurs there, $v$ if a column occurs there, and both if a marker occurs. All its repeated frequencies of the same kind must agree.
+
+The following observation describes every possible coupling between the blocks. Consider the bipartite graph of eligible row and column half sets with edges for complements. If $i$ is fixed by retention, each half has just one possible complement. If $i$ is free, all $m$ column copies are unused. A split putting columns on both sides determines $i$ on both sides and also gives unique complements. If all columns are on one side, the other half is common to every $i$. Hence the only multiple incidences are stars with a common half and one opposite half per $i$. Different components can be analyzed separately, and the two orientations use disjoint row and column blocks.
+
+\paragraph{Both halves record both frequencies.}
+For fixed $u,v$ we have a single matrix~\eqref{eq:freqblock} or a concatenation of such matrices along a star. The shared half has at most $H$ order indices, so every minor has degree at most $H$ as a polynomial in the displayed $f^b_{ic}$ after removing the nonzero phase. The phase can be removed separately on each leaf if necessary. Lemma~\ref{lem:frequencies} makes each minor nonzero exactly when it is a nonzero formal polynomial. This is independent of $b$. Distinct frequency pairs have disjoint indices here.
+
+\paragraph{Exactly one half records both frequencies.}
+The other half consists wholly of rows or wholly of columns. Fix its recorded frequency, and let the missing one vary. For each value the double-frequency side has separate indices. The corresponding blocks are stacked vertically or concatenated horizontally. Remove the nonzero phase on the double-frequency indices. It is common to all $i$ if there is a star, since then no column is retained. By the last assertion of Lemma~\ref{lem:frequencies} the coefficient vectors span the full space. Thus for vertical stacking the common kernel is the intersection of the kernels of the formal coefficient matrices. For horizontal concatenation the image is the sum of their images. Here each coefficient matrix is placed in its designated block, with zeros elsewhere. In the case of several leaf groups on the double-frequency side one can equivalently apply this argument separately for each such leaf. All these ranks are independent of $b$.
+
+\paragraph{Neither half records both frequencies.}
+One side must consist of all $m$ rows and the other of all $m$ columns. All markers are retained. For this split the uneliminated order coefficients of each letter in a fixed group are \emph{constant across every pair of orders}. Indeed the row copies are unnamed, as are the copies of $X_i$. Their equality patterns are the free distinct patterns, the retained pebbles are markers, and the two predicates are symmetric in each of their first two blocks. There is no atomic or added record distinguishing the orders. Consequently the coefficient matrix on order indices before elimination is a scalar times $\one\one^{\mathsf T}$. After the order operations it is a scalar times an outer product of two fixed vectors. The vector at the common half is the same for all groups. A zero vector deletes the corresponding group or the entire block. Nonzero vectors can be removed as injections or surjections. The remaining matrix, up to transpose, consists of
+\[
+     \left[\,\gamma_i f^b_{i1}(u,v)+\beta_i f^b_{i2}(u,v)\,\right]_
+          {u\ne0,\ (i,v),\,v\ne0}
+\]
+on a subset of whole groups. The phase factors here are the product of a row and a column factor since all retained elements are markers. We have removed them. Restore the zero frequency rows and columns, all zero, and invert the two Fourier transformations. By the construction this gives the corresponding pencil with repetitions, zero padding and the private summands. Lemma~\ref{lem:omit} gives equal ranks on unsatisfiable inputs.
+
+These splits exhaust the possibilities. For each scalar labelling the equalities hold irrespective of the actual values of matched retained elements. Testing individual indicators therefore gives equal nonemptiness of the extension records. Duplicator can match them forever.
+
+\paragraph{One relation suffices.}
+For $k>2m$ we have $k\ge3$. Encode the two eligible letters using a single $k$-ary predicate. On tuples of distinct elements put letter one in the order rows, columns, markers and letter two in the order columns, rows, markers. The prescribed sorts distinguish these patterns. On tuples with $k-1$ copies of $x$ and one distinct $y$ use the first $k-1$ possible exceptional positions for bits of the unary sort of $x$. There are $2^{k-1}\ge k\ge h_0+2$ codes. Use the last possible position for the strict column relation $x<y$. All unspecified values are false. The new predicate is a quantifier-free combination of the old data and equality, so the strategy survives. Each unary bit is recovered by positive rank with $x$ retained and any distinct $y$ in the indicated position, using dummy bound variables. Then the binary relation and the original letter tests are decoded directly. Thus all separating formulas survive without any new variable names. This completes Theorem~\ref{thm:class}.
+
+
+\subsection{Smaller square ranks and ordinary quantification}
+
+\begin{corollary}\label{cor:ordinary}
+For every $k\ge 2m$ there is a fixed vocabulary on which equivalence is $\cp$-complete if we allow all square rank binders of sides $1,\ldots,m$ and ordinary first-order quantifiers, retaining the $k$-variable limit. Here side means the number of variables per index tuple. This version uses a different presentation from the persistence hardness in Section~\ref{sec:hard}. It does not include additional counting quantifiers retaining $k-1$ parameters. Unlike the exact game, this version has a hardness result even at $k=2$, $m=1$, over a binary vocabulary with unary tags.
+\end{corollary}
+\begin{proof}
+The split certificate of Lemma~\ref{lem:refine} allows additional square moves and one-variable existence tests. For the latter, split by whether an extension to a specified current class exists. The same induction on formulas proves the upper bound.
+
+For hardness we now allow $h_0=0$, omitting all markers when $k=2m$. In all cases the column groups are definable by two-variable formulas using the strict predecessor relation on them. Start with $\pi_0(x)=X(x)$, put $\pi_{i+1}(x)=\exists y\,(y<x\land\pi_i(y))$, and use $\pi_i(x)\land\neg\pi_{i+1}(x)$ for $X_i$. This removes the need to reserve a parameter while counting predecessors.
+
+The new issue is that a smaller move might leave only row variables, or only column variables, among the moving slots of an eligible completion. We modify the sparse arrays. In addition to Lemma~\ref{lem:frequencies}, we require two properties of the letter table of each group.
+\begin{enumerate}
+\item Every row and every column contains all three letters. The two nonzero indicator sums on each row and each column are zero modulo $t$.
+\item Fix any row and take the two indicator Fourier values on it at a common nonzero column frequency. This pair satisfies no nonzero polynomial of degree at most $H$ over $\F_p$. The transposed assertion holds as well.
+\end{enumerate}
+We now construct these tables explicitly.
+
+Start from the unduplicated pencil with the private entries of Section~\ref{sec:more}. Add an original zero row common to all groups and one original zero column in each group. Within each group apply the padding~\eqref{eq:pad}, but replace the second auxiliary block by the following seven by seven letter table. The first three positions are called exceptional. The final four are indexed by $(1,a),(1,b),(2,a),(2,b)$ in this order, where $a,b$ are just two names. The exceptional square is zero. In the top right rectangle, column $(c,a)$ has letter $c$ in rows 1 and 2, column $(c,b)$ has letter $c$ in rows 2 and 3, and all other entries are zero. The bottom left rectangle is its transpose. In the final square place letter 1 on the diagonal and 2 on a four-cycle, with zeros elsewhere. The column added to all original columns in~\eqref{eq:pad} is now column $(1,a)$ of this second block. Every row of every group and every column sees all letters. The third exceptional row vanishes in the original columns and the third exceptional column vanishes in the original rows.
+
+Represent each row and each column by $t$ positions in its cyclic group, except for the three exceptional positions of the second block. Give the first exceptional row multiplicity $g\bmod t$ and the second multiplicity $t-(g\bmod t)$. Give the third every remaining position of $G$. Use the analogous convention with $l$ in the column index of each group. In particular the three multiplicities are congruent to $(w,-w,w)$ modulo $t$, where $w$ is $g$ or $l$ respectively. These weights annihilate each indicator in the seven by seven block on both sides. The row and column additions preserve the zero sums because the original rows and columns occur with multiplicity $t$. This proves the first requested property. For the prime searches there is no circular choice. Assign exponents in advance for $t$ potential positions for each of the first two exceptional indices, together with the other finite lists. Unused exponents go into the third exceptional set. Enlarge the polynomial lower bounds on the primes to leave that set nonempty. Ensure disjointness of the specified finite column lists across the groups as before.
+
+At any nonzero frequency the sum of the character on the third exceptional set is the negative of its sum over the specified positions in that group. Hence Fourier expressions are again polynomials on the chosen small exponents. At a fixed row their two formal linear forms have vectors of coefficients obtained by subtracting the two indicators of the third exceptional column from those of every specified column. They are independent since all three letters occur, corresponding to $(0,0),(1,0),(0,1)$. This proves the second property by the multiset and degree argument of Lemma~\ref{lem:frequencies}. The same holds for fixed columns.
+
+For both frequencies nonzero one instead subtracts the third exceptional row and column and adds back their intersection. The resulting formal bilinear forms on the specified variables are still algebraically independent. On setting auxiliary variables to zero they restrict to the original forms with private entries, since those exceptional positions were zero against the original positions and against each other. To check the spanning assertion of Lemma~\ref{lem:frequencies}, compare the private row of $(i,c)$ with the added original zero row. Their difference after filling the auxiliary positions still isolates that entry on the private columns. In the transposed test compare a private column with the added original zero column in its group. In all other groups both positions then belong to their third exceptional column set. Thus Fourier inversion gives the same independence argument. The full scalar pencil test still works, since multiplicities are positive, and undoing the padding by row and column operations restores the hidden pencil and fixed blocks. All of Lemma~\ref{lem:frequencies} therefore survives.
+
+For a smaller square move write $m'$ for its side. If both row and column sums still vary, use the same proof with $m'!$ orders. For completeness, if a column has been retained only one group is possible. Otherwise all $m$ column copies are moving, and a half omitting them all is possible only for $m'=m$. Thus for $m'<m$ with no retained column, every half contains a column and every complement is unique. In a pure row against pure column split the retained copies do not distinguish the orders of the remaining unused copies, which are distinct from them. The original scalar argument applies with the corresponding column groups. If just one sum varies, all moving coordinates are rows or all are columns, and no marker moves. There are no stars, since in the row case the columns are retained, and in the column case each half determines its own column group. Each half records the same single nonzero frequency. The two properties just established remove the constant frequency and give the degree test for the remaining order matrices with entries linear in the two Fourier values. The rank argument for two halves recording both frequencies now applies with only that one frequency.
+
+Finally, the availability of any one-element extension with a specified record is identical on both boards. Off eligibility this follows by matching the copy and equality patterns. When the new element completes an eligible assignment, the three letters are realized in every missing row or column copy by the first property. A missing marker varies both sums and also realizes all three. This gives the ordinary existential steps in the induction. The satisfiable direction uses the original largest rank binder. The single-relation reduction also works for $k\ge3$ with unary bits decoded by ordinary quantification, and $k=2$ follows separately from Corollary~\ref{cor:binary}.
+\end{proof}
+
+\section{Scope and provenance}
+
+The pair construction concerns linear representations with fixed vertex and arrow labels. It neither finds a canonical ordered basis nor tests equivalence under permutations of the quiver. A further distinction is illustrated by the unordered linear consistency query of~\cite[Sections 1.1, 1.2 and 8]{OAI}. Its Corollary 3 uses two ranks with fixed numerical tags on nonempty structures. Fixed tags can be encoded by the two-element trick in Theorem~\ref{thm:pair}. The choiceless lower bound of its Theorem 1 is a separate external statement and is not used to derive any theorem here. The hardness result of Section~\ref{sec:hard} concerns quantification over rank formulas by logical equivalence. Evaluating any fixed formula remains polynomial time.
+
+The algebra in Section 4 and the family in Section~\ref{sec:tda} are shared with the companion drafts~\cite{Radical,Orbit}. The reduction to presentations, the game separations, the numerical index comparison and the exact slot accounting are stated here with their own proofs. No priority claim is made.
+
+\begin{thebibliography}{99}
+\bibitem{DH} A.~Dawar and B.~Holm.
+\href{https://doi.org/10.3233/FI-2017-1471}{Pebble games with algebraic rules}.
+\emph{Fundamenta Informaticae} 150 (2017), 281--316.
+\href{https://api.repository.cam.ac.uk/server/api/core/bitstreams/866d2236-52c5-4018-a994-1aaa25cdf267/content}{Journal manuscript}.
+\bibitem{DGHL} A.~Dawar, M.~Grohe, B.~Holm and B.~Laubner.
+\href{https://www.cl.cam.ac.uk/~ad260/papers/lics09.pdf}{Logics with rank operators}.
+LICS 2009, 113--122.
+\bibitem{DGP} A.~Dawar, E.~Gr\"adel and W.~Pakusa.
+\href{https://arxiv.org/abs/1902.06648}{Approximations of isomorphism and logics with linear-algebraic operators}.
+Full version of ICALP 2019, paper 112.
+\bibitem{DKMV} H.~Derksen, I.~Klep, V.~Makam and J.~Vol\v{c}i\v{c}.
+\href{https://arxiv.org/abs/2109.09418}{Ranks of linear matrix pencils separate simultaneous similarity orbits}.
+\emph{Advances in Mathematics} 415 (2023), 108888.
+\bibitem{GJ} M.~R.~Garey and D.~S.~Johnson.
+\emph{Computers and Intractability}. Freeman, 1979. Section 3.1.1 and Problem LO2.
+\bibitem{BKV} C.~Berkholz, A.~Krebs and O.~Verbitsky.
+\href{https://arxiv.org/abs/1212.2747}{Bounds for the quantifier depth in finite-variable logics. Alternation hierarchy}.
+Version 4, Section 7.
+\bibitem{Werby} T.~Werby.
+\href{https://hexagonmath.org/pdf/2612.00731v3}{The number of independent sets modulo a prime is not definable in rank logic}.
+Preprint 2612.00731v3, December 2026.
+\bibitem{OAI} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Choiceless-polynomial-time-with-counting-does-not-capture-polynomial-time-September-23-2026/paper.pdf}{Choiceless polynomial time with counting does not capture polynomial time}.
+Preprint, 23 September 2026, project source F243-01.
+\bibitem{Radical} Persistent Tensor Geometry III. Comparing persistence modules with a constant number of matrix ranks. Companion draft \texttt{Radical.tex}, 29 December 2026.
+\bibitem{Orbit} Persistent Tensor Geometry III. How tensor order changes the cost of reconstructing a persistence module. Companion draft \texttt{Orbit.tex}, 29 December 2026.
+\bibitem{Review} Persistent Tensor Geometry III. Internal reviews of rank games, \texttt{LogicStrict} and \texttt{LogicHard}, 29 December 2026. The constructions used here have been included with proofs.
+\bibitem{Shared} Persistent Tensor Geometry I. Reconstructing persistent operations over finite rings. Internal draft \texttt{SharedTests.tex}, identification on edges.
+\bibitem{Recovery} Persistent Tensor Geometry I. What Euclidean tensor prices recover in multiparameter persistence. Internal draft \texttt{Recovery.tex}, amplified finite-field tests.
+\bibitem{Grades} Persistent Tensor Geometry I. How many copies of a grade are needed? Internal draft \texttt{RepeatedGrades.tex}, uniform bounds for bounded pointwise dimension.
+\end{thebibliography}
+\end{document}
+

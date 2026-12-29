@@ -1,0 +1,389 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Nearly quadratic loss for pruning finite barcodes}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R1}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\hsp}{\mathcal H}
+\newcommand{\Ccuts}{\mathcal C}
+\newcommand{\Sp}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf k}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\newcommand{\pru}{\operatorname{Pru}}
+\newcommand{\sd}{\operatorname{supdim}}
+
+\newcommand{\barI}[2]{\langle #1,#2\rangle}
+\newcommand{\Rips}{\operatorname{Rips}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad MULTIPARAMETER PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Nearly quadratic loss for pruning finite barcodes\par}
+\vspace{9pt}
+\noindent{\small AI-assisted proof draft for independent review. No claim of publication or priority.}
+\vspace{9pt}\hrule
+\begin{abstract}
+Over any field we construct two finite barcodes with the same maximum pointwise dimension $r$, pruning distance one and interleaving distance at least $r^2/(7200\log_2 r)$ for every integer $r\ge320$. We compute the prunings using directed paths between bars. Dyadic groups of auxiliary bars make the refinement conditions hold simultaneously at every real scale. The examples also work for bounded rectangular modules in any parameter dimension, and for first homology of rational Euclidean Vietoris--Rips point clouds with identical distance lists at every labelled point. A general quadratic upper bound leaves a logarithmic gap on barcodes. A second construction realizes entire finite families while preserving the distance matrix laws of small random samples.
+\end{abstract}
+
+\section{The reverse comparison}
+
+Write $X[h](p)=X(p+h\one)$ and $\rho_h:X\to X[h]$ for a persistence module on $\R^n$ with the coordinate order. The interleaving distance $d_I$ is the infimum of the $s\ge0$ for which there are natural maps of delay $s$ in both directions with composites $\rho_{2s}$.
+At scale $t\ge0$, take the largest submodule $I\subseteq X$ and then the smallest $K\subseteq I$ subject, respectively, to
+\[
+   f(I)\subseteq\rho_{2t}(I),\qquad
+   (\rho_{2t}|_I)^{-1}(f(K))\subseteq K
+            \qquad\text{for all }f:X\longrightarrow X[2t].
+\]
+The core and pruning are $C_t(X)=I/K$ and $\pru_t(X)=C_t(X)[-t]$. Write $Z\preceq Y$ if $Z$ is a direct sum of one subquotient, possibly zero, of each indecomposable summand of $Y$, up to isomorphism. In the conventions of Bjerkevik \cite[Definitions 4.15--4.17]{B}, $d_P(M,N)$ is the infimum of the $\beta\ge0$ for which
+\begin{equation}\label{eq:criterion}
+ \pru_{t+\beta}(M)\preceq\pru_t(N),\qquad
+ \pru_{t+\beta}(N)\preceq\pru_t(M)
+                            \quad\text{for every }t\ge0.
+\end{equation}
+For finite barcodes, $\preceq$ is precisely an injection of the source bars into the target bars with each source interval contained in its assigned target. Indeed a submodule of an interval on a chain is a tail, and a quotient of the tail is again an interval or zero. Conversely each contained interval is obtained in this way. Use uniqueness of interval multiplicities. The two injections in \eqref{eq:criterion} may be different.
+
+Conjecture 4.20 of \cite{B} proposed $d_I\le 2r d_P$ for $r=\sd M$, where $\sd X=\sup_p\dim X(p)$. We ask how the reverse comparison depends on a dimension bound imposed on \emph{both} modules.
+
+\begin{theorem}\label{thm:loss}
+For every integer $k\ge2$ put $T=2^k$. Over every field there exist finite barcodes $M,N$ of bounded half-open intervals with
+\[
+   d_P(M,N)=1,\qquad d_I(M,N)=4(k-1)T^2,\qquad
+   10kT\le \max(\sd M,\sd N)\le40kT .
+\]
+For every prescribed integer $r\ge320$ one can arrange $\sd M=\sd N=r$ and
+\[
+                     d_P=1,\qquad d_I>\frac{r^2}{7200\log_2 r}.
+\]
+These same conclusions hold for finite sums of bounded rectangles in each dimension $n\ge2$.
+\end{theorem}
+
+For comparison, the companion note \cite[Section 6]{Comp} gives $d_I\le(4r-1)(2r-1)d_P$ with $r$ bounding both dimensions. Section~\ref{sec:upper} gives a self-contained rank argument for a slightly larger constant using only \cite[Lemma 5.3]{B} as an input. Thus two is the least possible polynomial exponent even on barcodes. The results leave open whether the logarithmic loss on this class can be removed.
+
+\section{Pruning by paths}\label{sec:path}
+
+For the barcode construction only, let $\barI{a}{b}$ denote the indicator of the ordinary interval $[2a,2b)$. The coordinate $p$ denotes ordinary time $2p$. Distances and the variables $t,\beta$ retain their original units. In these coordinates $\rho_{2t}$ advances time by $t$ and the translation $[-t]$ in the pruning adds $t/2$ to each endpoint.
+
+Suppose $X$ is a finite direct sum of bars $\barI{a_i}{b_i}$ with distinct indices even for repeated bars. At $p$ draw an arrow $i\to j$ if $i$ is active at $p$, $j$ is active at $p+t$, and
+\begin{equation}\label{eq:edge}
+                       a_j\le a_i+t,\qquad b_j\le b_i+t.
+\end{equation}
+This is precisely the criterion for a map from bar $i$ to the shifted bar $j$ that is nonzero at the point in question. On the overlap it is scalar by naturality. Extending the scalar by zero is possible exactly when the shifted target starts and ends no later than the source.
+
+\begin{lemma}\label{lem:closure}
+At $p$, $I$ is spanned by the largest subset of active indices closed under the arrows. In particular an arrow to an index not yet born rules out its source. Within this set, $K$ is spanned by the smallest forward-closed subset containing all its indices dead by $p+t$. Repeating an existing bar leaves every old index's status unchanged and gives the new copy the same status.
+\end{lemma}
+\begin{proof}
+Start with the entire module and iterate intersections of $f^{-1}(\rho_{2t}I_{\rm old})$ over all $f$ to obtain $I$. Inside $I$, start with zero and iterate the sums of $(\rho_{2t}|_I)^{-1}(f(K_{\rm old}))$ to obtain $K$. The first iteration decreases and the second increases, both through submodules, and they stabilize pointwise by finite dimension. These fixed points give the required extremal submodules. Every single allowed matrix unit is available and they span the maps. Thus at every step a coordinate subspace is taken to the coordinate subspace given by the stated closure rule. Duplicating a coordinate duplicates all its incidences, preserving each step on old indices.
+\end{proof}
+
+\begin{lemma}[A group with one birth]\label{lem:death}
+If a collection of bars has the same birth and its ordered deaths, starting at that birth, have successive gaps at most $t$, the group contributes nothing to $C_t$ even in the presence of other bars.
+\end{lemma}
+\begin{proof}
+Suppose a member is active and belongs to $I$ at $p$. Every earlier-dying member active there also belongs to $I$, since its possible outgoing arrows form a subset of those of the given member. The earliest death after $p$ is at most $p+t$, so that index lies in $K$. In order of death each following member up to the specified one either dies by $p+t$ or receives an arrow from its predecessor. Thus each lies in $K$.
+\end{proof}
+
+We will often compute a core without changing the graph at every $p$.
+\begin{lemma}[A single graph for all points]\label{lem:minimum}
+Assume every birth is a nonnegative multiple of $T>0$, and each bar has length at least $T$ in the displayed coordinates or has birth zero. For $0\le t<T$ draw the graph
+\[
+           i\longrightarrow j\quad\Longleftrightarrow\quad
+                 a_j\le a_i,\quad b_j\le b_i+t,
+\]
+without any overlap requirement. Let $m_t(j)$ be the least death of an index that reaches $j$ by a directed path, allowing paths of length zero. The contribution of $j$ to $\pru_t(X)$ is
+\begin{equation}\label{eq:min}
+                         \barI{a_j+t/2}{m_t(j)-t/2},
+\end{equation}
+interpreted as zero if the endpoints coincide or are reversed. Thus each contribution shrinks by containment as $t$ increases below $T$.
+\end{lemma}
+\begin{proof}
+Births cannot increase along \eqref{eq:edge}, and an index alive at $p+t$ reached from an index active at $p$ is already alive at $p$. Thus $I=X$. Every path propagating membership in $K$ is a path in the displayed graph and starts at an index of death at most $p+t$.
+
+Conversely let $j$ be active at $p$ with $m_t(j)\le p+t$. If it dies by $p+t$ it is in $K$. Otherwise take a path realizing the minimum and let $i$ be the last index there whose death is at most $p+t$. Since the next death is greater than $p+t$ and at most $b_i+t$, one has $b_i>p$. Also $a_i\le p$: either $a_i=0$ or $a_i\le b_i-T\le p+t-T<p$. All subsequent indices are born no later and die strictly after $p+t$. The rest of the path therefore consists of actual arrows at $p$, propagating $i\in K$ to $j\in K$. The core has endpoints $a_j,m_t(j)-t$. The translation gives \eqref{eq:min}, and enlarging $t$ only adds graph edges.
+\end{proof}
+\section{The barcodes}\label{sec:construct}
+Fix $k,T$ as in Theorem~\ref{thm:loss} and put
+\[
+ D=2kT^2,\qquad E=4D+2T^2,\qquad q=5D/T=10kT,\qquad B_j=jT.
+\]
+Use the following bars in $M$. Include them all in $N$, with one additional copy of $A$.
+\[
+\begin{array}{c|l|l}
+\text{label}&\text{interval in half coordinates}&\text{range}\\ \hline
+ U_j &\barI{0}{B_j} &1\le j\le q\\
+ V_j &\barI{3D}{B_j} &3D<B_j\le5D\\
+ W_j &\barI{B_j}{E} &2D\le B_j<E\\
+ A &\barI{2D}{5D} &\\
+ Z_i&\barI{0}{i} &1\le i<T
+\end{array}
+\]
+The extra copy of $A$ creates the obstruction to matching. At small pruning scales it will fit into $U_q$ after all the surviving $U_j$ have moved down one index. At large scales the $V_j,W_j$ will help eliminate $A$.
+
+\paragraph{The auxiliary bars.}
+For each $S\in\{1,2,4,\ldots,T/2\}$ and every multiple $h$ of $S$ with $0\le h<q$, place the following group on \emph{each} side. Every member starts at $B_h$. Include one bar ending at $B_{h+1}$. For
+\[
+  2\le u\le\min(4S-1,q-h),\qquad \sigma(S,u)=\max(S,u-2S)
+\]
+add the bars
+\begin{equation}\label{eq:aux}
+                 \barI{B_h}{B_{h+u}-l\sigma(S,u)},\qquad
+                   l\in\Z_{\ge0},\quad l\sigma(S,u)<T .
+\end{equation}
+From $B_{h+u-1}$ through $B_{h+u}$ every successive gap between listed deaths is at most $\sigma(S,u)$. The first segment has just its right endpoint as a death. This first gap of length $T$ will be used in the lower bound on $m_t$.
+
+The initial table has at most $18kT+3T+2$ bars in $N$. At any one point at most four auxiliary groups for each $S$ can be active, since the group births are spaced by $ST$ and all group lengths are less than $4ST$. As $S$ divides $T$ and $\sigma(S,u)\ge S$, each group has at most $1+(4S-2)T/S\le4T$ bars. Thus $\sd N\le40kT$. The $q$ bars $U_j$ all coexist at zero.
+
+\section{The core at every scale}
+\subsection{Large scales}
+For $t\ge T$ the core vanishes. Lemma~\ref{lem:death} applies to the $U$, $V$, $Z$ groups separately and to each auxiliary group including its first bar. For a $W$ active at $p$ with $p+t<E$, follow the arrows to successively later births with that same death. The last birth $E-T$ exceeds $p$, and the first birth exceeding $p$ is at most $p+T\le p+t$. Thus an index not yet born is reached and the starting $W$ cannot belong to $I$. When $p+t\ge E$ it contributes nothing anyway.
+
+For a copy of $A$ it remains to consider $p\ge2D$ and $p+t<5D$.
+\begin{itemize}
+ \item If $p+t<E$, there is an arrow to the first $W$, so $A$ cannot belong to $I$.
+ \item If $p+t\ge E$ and $t\ge D$, there is an arrow to $V_q$. Were $A\in I$, we would have $V_q\in I$ and hence $V_q\in K$ by Lemma~\ref{lem:death}. The return arrow then puts $A$ in $K$.
+ \item If $p+t\ge E$ and $t<D$, then $p>3D$. All active bars with birth at most $3D$ form a closed set at $p$. Indeed a target born later than $3D$ would have to start before $4D$. Such a target is either a $W$ or an auxiliary bar of length less than $2T^2$, so would die by $E\le p+t$. Consequently $V_q\in I$, whence $V_q\in K$ and $A\in K$ by the arrow from $V_q$.
+\end{itemize}
+This proves vanishing including the boundary $t=T$.
+
+\subsection{Small scales}
+Use Lemma~\ref{lem:minimum}. For $0\le t<1$, all deaths are integers and hence nonincreasing along the graph. Thus $m_t(X)=b_X$ for every bar $X$ of death $b_X$.
+
+For $1\le t<T$ put $s=\lfloor t\rfloor$ and let $S$ be the power of two satisfying $S\le s<2S$. Define
+\begin{equation}\label{eq:H}
+ R_s=2S+s,\qquad h_s(j)=\min\{h\in S\Z_{\ge0}:h+R_s\ge j\}.
+\end{equation}
+Here $3S\le R_s\le4S-1$ and $h_s(j)<j$ for $1\le j\le q$.
+
+\begin{lemma}\label{lem:formula}
+At these scales, with $H=h_s(j)$,
+\[
+ m_t(U_j)=
+ \begin{cases}1&H=0,\\ B_{H+1}&H>0,\end{cases}
+                 \qquad m_t(A)\le B_{h_s(q)+1}.
+\]
+\end{lemma}
+\begin{proof}
+The auxiliary group starting at $B_H$ for scale $S$ reaches $B_j$ in its list of deaths. After the first death, all gaps up through $B_j$ are at most $s$ because $j-H\le2S+s$. Thus a path leads from the first death $B_{H+1}$ to death $B_j$ and thence to $U_j$ by nonincreasing birth. For $H=0$ the $Z_i$ allow the path to start at death one. For $j=q$ the same path can end at $A$, since $h_s(q)\ge q-(2T-1)$ gives $B_{h_s(q)}>2D$.
+
+For the remaining lower bound suppose $H>0$. A bar ending before $B_{H+1}$ must start before $B_H$, since every positive birth has length at least $T$. Births cannot increase along the path. We claim that no bar starting before $B_H$ has a death in $[B_j-t,B_j)$. Indeed $j>H-S+R_s\ge H+2S$. Thus the $Z_i$ are too early, and the other deaths from the initial table are multiples of $T$. For an auxiliary group starting at $B_h$ with $h<H$, consider its scale $S'$.
+\begin{itemize}
+\item If $S'<S$, its last death is at most $B_{h+2S-1}<B_{j-1}$.
+\item If $S'=S$, then $h\le H-S$, so $j-h>R_s$. If the group reaches the segment ending at $B_j$, its step there is greater than $s$, hence greater than $t$.
+\item If $S'>S$, the step there is at least $2S>t$ whenever \eqref{eq:aux} applies. A first segment would have just the endpoint death.
+\end{itemize}
+This proves the claim. A path starting at a death below $B_{H+1}$ cannot cross to death $B_j$ or later in steps increasing by at most $t$. This proves the lower bound.
+\end{proof}
+
+\section{Both distances}
+\begin{proof}[Proof of Theorem~\ref{thm:loss} for barcodes]
+For $0\le\beta<1$, every original bar survives at scale $\beta$ by \eqref{eq:min} and the integrality of the deaths. Thus $\pru_\beta(N)$ has one more bar than $M$, ruling out \eqref{eq:criterion} at $t=0$.
+
+Take $\beta=1$. At $t+1\ge T$ both source prunings vanish. Otherwise \eqref{eq:min} and invariance under duplicating $A$ allow all common indices to be matched to themselves from $M$ to $N$. In the reverse direction change only the assignments
+\begin{equation}\label{eq:rotate}
+               A_{\rm extra}\longmapsto U_q,\qquad
+               U_j\longmapsto U_{j-1}\quad(2\le j\le q).
+\end{equation}
+Here $U_1$ contributes nothing at $t+1$, since $m_{t+1}(U_1)=1$. The assignments concern only surviving sources. To verify containment, for $s=\lfloor t\rfloor\ge1$ observe that
+\[
+                          h_{s+1}(j)\le h_s(j-1).
+\]
+Within one dyadic range $R_s$ increases by one. At $s=2S-1$, $R_{s+1}-R_s=2S+1$. Round $h_s(j-1)$ down to a multiple of $2S$, losing at most $S$, and the new reach still covers $j$. Thus $m_{t+1}(U_j)\le m_t(U_{j-1})$. For $s=0$ the same inequality follows from $h_1(j)=\max(0,j-3)$ and $m_t(U_{j-1})=B_{j-1}$. Also $m_{t+1}(A)\le m_t(U_q)$ by Lemma~\ref{lem:formula} and the same estimates at $j=q$. The assigned target births are no later than the source births. Formula \eqref{eq:min} proves the two required containments at all real scales. Hence $d_P=1$.
+
+Put $c=D-2T^2$. In half coordinates $A$ differs in birth from every $U,V,Z$ by at least $D$, and in death from every $W$ by $c$. An interval whose endpoints are both less than $c$ away from those of $A$ would have length greater than $3D-2c>2T^2$, which excludes every auxiliary interval. The two copies of $A$ in $N$ cannot both match below cost $2c$ in ordinary units. Neither can be left unmatched, since each has ordinary half-length $3D>2c$. Conversely match the extra $A$ to the first $W$, shift each $W$ to the next, and leave the last $W$ unmatched. The costs in ordinary units are $2c,2T$ and $T$ respectively. Match all other bars to their copies. The one-parameter isometry theorem \cite[Theorem 3.5]{BL} gives $d_I=2c=4(k-1)T^2$.
+
+Given $r\ge320$, choose $k\ge2$ maximal with $40k2^k\le r$. On both sides add $r$ identical bars of ordinary length two, lying strictly to the left of the original supports with ordinary gap greater than $4c+2T$. They cannot match a copy of $A$ below cost $2c$. At scales $t<1$ the two support regions do not interact. At $t\ge1$ the added bars are already killed by the structure map, and at every original point the added bars are absent both before and after the forward shift. This preserves the proof of $d_P=1$ and gives both maximum dimensions equal to $r$. Since $r<80(k+1)T$, $\log_2 r\ge k$, and $k(k-1)/(k+1)^2\ge2/9$, the claimed numerical bound follows.
+\end{proof}
+\subsection{Bounded rectangles in every dimension}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:loss}]
+Return to ordinary units. Tensor each barcode externally with the indicator of $[0,L)^{n-1}$ for $L>2d_I+2$. This leaves its maximum pointwise dimension unchanged. For any shift $s<L$, a map between these diagrams is determined by its restriction to additional coordinates zero. On $[0,L-s)^{n-1}$ it is constant in these coordinates by naturality, and elsewhere zero. Conversely extending a one-dimensional comparison in this fashion gives a natural map. Thus for $2s<L$ the interleaving equations are exactly the original ones. This preserves $d_I$.
+
+For $2t<L$, on the common strip $[0,L-2t)^{n-1}$ the pointwise pruning iteration is likewise the original one. Outside the strip the structure map is zero, so $K=I$ there. Hence the pruning is the original pruning tensored with the indicator of $[t,L-t)^{n-1}$, and is zero for $2t\ge L$. The containments proving \eqref{eq:criterion} at $\beta=1$ therefore persist. A subrectangle is a subquotient of a rectangle, by restricting first to its upper closure inside the target and then quotienting the excess. Conversely any refinement comparing $\pru_\beta(N)$ with $M$ for $\beta<1$ would, on restricting to the middle of the common strip, express the original pruned barcode as a sum of at most one subquotient per original bar. Indeed each target rectangle is indecomposable, since its nonzero values are lines generated from the minimum. The bar count rules this out.
+\end{proof}
+
+\section{Realization by two rational Euclidean point clouds}\label{sec:rips}
+The one-parameter examples can be obtained with no function other than the distance on each point cloud. A more general realization explains how equal lists of distances can coexist with a prescribed difference in barcodes. We use closed Vietoris--Rips complexes at the diameter threshold, with all simplices whose pairwise distances do not exceed the threshold.
+
+\begin{proposition}\label{prop:rips}
+Let $M,N$ be any pair of finite barcodes of bounded half-open intervals with rational endpoints. There are two finite labelled rational Euclidean point clouds $X,Y$ of the same size whose first Rips homology modules over any field are $M,N$ after a common translation. For each label the multiset of distances to all other labels agrees between the two clouds. The degree-zero persistence modules are isomorphic and all homology above degree one vanishes. Moreover
+\[
+       d_I(M,N)=2d_{\rm GH}(X,Y)
+                  =d_I^{\mathrm{strict}}(\Rips X,\Rips Y),
+\]
+also with the strict distance replaced by the homotopy interleaving distance or the interleaving distance in the homotopy category. The pruning distance on first homology remains $d_P(M,N)$. No bound on Euclidean dimension independent of the input is intended. We use the standard correspondence formula $2d_{\rm GH}=\min_{\mathcal R}\operatorname{dis}(\mathcal R)$, with $\mathcal R$ ranging over relations surjective on both spaces. For the homotopy interleaving distance, allow objectwise weak-equivalence replacements before taking a strict interleaving.
+\end{proposition}
+\begin{proof}
+Put $\Delta=d_I(M,N)$. Take a minimum bottleneck matching \cite{BL}. For each unmatched interval place on the other side an empty interval with both endpoints at its midpoint. We thus have a paired list in which the two births and the two deaths differ by at most $\Delta$ in each pair. Translate the endpoints jointly to offsets in $[1,W-1]$, choosing $W\ge2$ rational and greater than $\Delta$. With $m$ pairs there will be $n=1+9m$ points per cloud. Choose an integer $C>8nW$.
+
+In each pair take a path $0,1,2,3$ with all three edges of length $C$. Identify its vertex $0$ across pairs, keeping all other vertices distinct. For the two clouds separately, prescribe the distance between $0,3$ to be $C$ plus the birth offset, and the distances $0,2$ and $1,3$ to be $C$ plus the death offset. For the moment all remaining unspecified distances are $C+W$.
+
+For each of those three prescribed pairs of vertices, write $u,v$ for the vertices in path order and $a,b$ for their two distances in $X,Y$. Introduce two private vertices $l,r$. Assign the four distances below, preserving symmetry.
+\[
+\begin{array}{c|cccc}
+        & uv&ul&vr&lr\\ \hline
+ X      & a&b&b&a\\
+ Y      & b&a&a&b
+\end{array}
+\]
+For the path $u,x,y,v$ of length three, set the distances $lx,xr,ry$ to $C$. For a path $u,x,v$ of length two, set $lx,xr$ to $C$. All remaining distances between distinct points are $C+W$. Each of the four involved vertices receives the same multiset of incident distances across the two clouds from this change. All fixed distances are identical. This proves the assertion at every label.
+
+At a threshold in $[C,C+W)$, delete $l$ and then $r$ in each private pair. Deleting $l$ preserves homotopy type because $x$ is adjacent to $l$ and to each of its other possible neighbours $u,r$. The simplicial map sending $l$ to $x$ and fixing the other vertices is a retraction contiguous to the identity after inclusion. After this deletion $r$ is similarly dominated by $y$ in the path of length three or by $x$ in the path of length two. At and above $C+W$ the whole complex is a simplex. Thus inclusions of the subcomplexes on the original path vertices induce natural homology isomorphisms at all thresholds at least $C$. Before $C$ there are no edges, and from $C$ onwards the whole complex is connected.
+
+Below $C+W$ the remaining complex is a wedge at $0$ of the path complexes. Each is a tree before the closing edge, a square until the two diagonals appear, and a full simplex thereafter. When both endpoints coincide the square stage is empty. Thus the positive-degree modules are exactly as claimed. A common translation commutes with both the pruning construction and the interleaving equations.
+
+These tables are realized by rational Euclidean coordinates. Put $2R=(C+W)^2$, take $z_{ij}=2R-d_{ij}^2$ for distinct labels, and let $z_i=2R-\sum_{j\ne i}z_{ij}$. All are nonnegative by $C>8nW$. For each pair make a private block of rational coordinates shared by the pair, zero elsewhere, of squared norm $z_{ij}/2$. In an additional private block at vertex $i$ use squared norm $z_i/2$. Such decompositions exist by expressing a positive rational $a/b$ as a sum of rational squares, using four squares for the integer $ab$ and dividing the roots by $b$. Each point now has squared norm $R$ and the pairwise inner products are $z_{ij}/2$.
+
+The label bijection has distortion at most $\Delta$. It gives a strict $\Delta$-interleaving on Rips complexes by the same bijection and inverse at every threshold. Each of the other two stated space comparisons is bounded below by the distance on first homology and above by this strict distance. Finally any correspondence with distortion below $\Delta$ would be a bijection, since every positive distance is at least $C>\Delta$. Such a bijection would give a smaller interleaving, a contradiction. The correspondence formula for Gromov--Hausdorff distance gives the remaining equality.
+\end{proof}
+
+
+\subsection{A prescribed number of indistinguishable samples}
+There is a different realization if a common degree-zero module is required and additional degree-two classes are allowed. For a finite labelled space the \emph{sample law} at order $l$ is the law of its labelled $l$ by $l$ distance matrix from a uniform ordered sample. In the rooted version, prescribe the first label and sample the remaining positions. We compare each version with and without replacement, separately.
+
+\begin{theorem}\label{thm:sample}
+Let $M,N$ be as in Proposition~\ref{prop:rips}, let $m\ge1$ be the size of the paired list after padding by empty intervals, and fix an integer $P\ge4$. There are two rational Euclidean clouds of
+\[
+                        n=1+2m(2P+1)
+\]
+points with the same metric equalities as Proposition~\ref{prop:rips}, the same degree-zero persistence, and first Rips homology $M,N$ up to a common translation. All homology in degrees above two vanishes. Up to the common translation, degree two gives respectively $M\oplus M\oplus N$ and $M\oplus N\oplus N$. Moreover:
+\begin{enumerate}[label=(\roman*)]
+\item All rooted sample laws of orders less than $P$ agree for every prescribed first label. Some rooted law at order $P$ differs.
+\item All unrooted sample laws through order $P$ agree. If the padded birth multisets differ, the unrooted laws first differ at $P+1$. If the padded birth multisets agree and the original barcodes are distinct, the unrooted laws first differ at $P+2$.
+\end{enumerate}
+In particular for any fixed $0<\alpha<1$ the indistinguishability in (i) can extend through $n^\alpha$ samples.
+\end{theorem}
+\begin{proof}
+Use the paired templates and constants $C,W$ from the preceding proof, increasing $C$ to satisfy $C>8nW$ for the new $n$. Every pair supplies two slots, respectively labelled by the translated birth and death offsets from the first and second barcodes. The two clouds have identical slots. Each slot $(a,b)$ has $2P$ marker vertices and a private vertex $v$, and there is one vertex $o$ shared by the entire construction. In the first cloud, the first slot of each pair has marker graph two disjoint $P$-cycles, and the second has one $2P$-cycle. In the second cloud interchange the two types.
+Specify the following distances for distinct points:
+\begin{itemize}
+\item $C$ between $o$ and each marker, and between adjacent markers in a marker graph,
+\item $C+a$ between $v$ and every marker of its own slot, and $C+b$ between $v$ and $o$,
+\item $C+W$ otherwise.
+\end{itemize}
+The rational coordinate construction above applies. The degrees in each distance class at every fixed label are unchanged.
+
+Below $C$ the complexes are discrete. From $C$ to just before $C+W$ the slots meet only at $o$. The markers initially form a cone with $o$ and $v$ is isolated. In the window $[C+a,C+b)$ the slot is the simplicial suspension of its marker graph, since $o,v$ are nonadjacent and have all markers as neighbours. At $C+b$ the whole slot is a cone. At $C+W$ the whole complex becomes a simplex. Reduced homology of the suspension is shifted reduced homology of the graph. Thus two cycles give one first-degree class and two second-degree classes, while one cycle gives zero and one, respectively. The slot window is empty for a padded interval. Distinct slots contribute by direct sum in positive degrees until the final simplex. Degree zero sees exactly the times when the private vertices attach to the component of $o$. This proves the homology assertions. Exchanging the slots within every pair by matching marker graph types gives a bijection of distortion at most $\Delta$. The lower bound on distortion from first homology and the remaining distance equalities follow as before.
+
+For fewer than $P$ marker positions in a single slot, the two marker graphs have the same counts of every ordered induced sample, including specified coincidences. To see this, take a simple graph on fewer than $P$ vertices. If it contains a cycle there are no injective homomorphisms to either marker graph. For a forest $F$ the number of all homomorphisms into either is $(2P)^{\#\text{components of }F}2^{|E(F)|}$. Subtract the counts corresponding to nontrivial identifications of vertices, by induction on the vertex count. A quotient with a loop has no homomorphisms and parallel edges can be merged. This gives equality of injective counts, and inclusion-exclusion on nonedges gives equality for induced graphs. Apply this also after fixing the coincidence pattern. For a prescribed first marker, vertex transitivity of each marker graph divides each count by $2P$.
+
+Condition on the slots and types of the sampled vertices, retaining which positions use $o$ or private vertices. All distances other than the internal marker distances are already determined by these data. The preceding counts prove (i) below $P$ and (ii) below $P$. At order $P$ the only additional cases that matter are $P$ distinct markers in a single slot. Summing over the slots gives the same counts since the numbers of slots of each type agree.
+
+For sharpness, ask that the first $P$ sampled points induce a $P$-cycle with successive distances $C$ and all other distances $C+W$, in cyclic order. These must be exactly the vertices of one short cycle. No private vertex has a distance $C$, and $o$ cannot occur in such a cycle since it would be adjacent to all the other vertices. Fixing a first marker in a two-cycle slot of the first cloud therefore distinguishes the rooted laws at $P$. Without a root, also require one extra point at distance $C+a$ from all those vertices. It must be the private vertex of that slot. Each two-cycle slot with birth $a$ now contributes $4P$ ordered samples, so different padded birth lists are detected. Conversely at order $P+1$, if no slot has at least $P$ sampled markers the lower-order argument still applies. When $P+1$ markers belong to a single slot only its type matters, and each type occurs $m$ times. With exactly $P$ markers in one slot, the extra point outside that marker set contributes distances independent of the slot, except for its own private vertex which tests the birth. Thus equal padded birth multisets give equality at $P+1$. This counting applies also with repeated labels because the coincidence pattern is retained.
+
+One further point at distance $C$ from all the cycle vertices must be $o$. Its distance to the private vertex reads $C+b$. Thus the counts at $P+2$ recover the multiplicity of every pair $(a,b)$ in the two-cycle slots. These patterns have no repeated points, so their counts distinguish either sampling convention. Finally, for given $m,\alpha$, increase $P$ until $P>n^\alpha$, possible since $n$ grows linearly in $P$.
+\end{proof}
+
+For the near-quadratic examples of Theorem~\ref{thm:loss} match the extra $A$ as in the proof and pad the other side at the midpoint of the unmatched last $W$. This replaces a birth at $2D$ by a different birth at $E-T/2$ in the half coordinates. Thus the unrooted threshold in this realization is exactly $P+1$. The sample laws concern the two endpoints of each constructed pair. They do not specify the error of a particular algorithm on arbitrary samples.
+
+
+\subsection{A single realization of a whole finite family}
+The choice of a minimum matching in the pairwise construction can be postponed until \emph{after} the point clouds have been built.
+
+\begin{corollary}\label{cor:family}
+Given a finite family of finite rational barcodes of bounded intervals with $m\ge1$ bars in total, counted with multiplicity, all its pairwise interleaving distances can be realized simultaneously as twice the Gromov--Hausdorff distances of one family of rational Euclidean clouds. Their first Rips homology modules are the input barcodes up to one common translation. Their order-$P$ sample laws agree, with agreement through order $P-1$ for every fixed root, using $1+2m(2P+1)$ points per cloud.
+\end{corollary}
+\begin{proof}
+For each original bar $u$ in the entire family make two slots, one with template $u$ and the other with the empty interval $\bar u$ at its midpoint. Call the two-cycle type active. In cloud $i$ activate the true slot if $u$ belongs to barcode $i$, and otherwise its empty slot. Leave the other slot of the pair passive. All clouds have the same number of active slots. Use the construction of Theorem~\ref{thm:sample}, choosing $W$ larger than all the pairwise distances. The homology and sampling proofs still apply.
+
+For clouds $i,j$ take an optimal matching of their original barcodes at cost $\Delta$. For a matched pair $u,v$ from $i,j$ respectively, exchange $u,v$ and exchange $\bar u,\bar v$. This sends active slots to active slots and passive to passive. Both exchanges cost at most $\Delta$ in endpoint displacement, since the midpoint difference is at most the larger endpoint difference. For an unmatched bar exchange its true and empty slots, at cost half its length. Keep every other slot fixed. These disjoint transpositions give a bijection with distortion at most $\Delta$, while first homology gives the reverse bound as in Proposition~\ref{prop:rips}.
+\end{proof}
+
+\begin{corollary}[Exact sample orders for finite metrics]\label{cor:metrics}
+Let $(Z,d)$ be any rational metric space on $b\ge2$ points. For every integer $P\ge4$ there are $b$ rational Euclidean clouds $X_i$ of $1+b^2(2P+1)$ points with
+\[
+ d_P(H_1\Rips X_i,H_1\Rips X_j)
+ =d_I(H_1\Rips X_i,H_1\Rips X_j)
+ =2d_{\rm GH}(X_i,X_j)=d(i,j).
+\]
+First homology has pointwise dimension at most one. For every pair of distinct clouds the first differing unrooted sample order is $P+2$. Allowing a specified shared label as root gives a first distinguishing order of $P$.
+\end{corollary}
+\begin{proof}
+Let $D>0$ be the diameter. Number the points from $1$ to $b$. For cloud $i$ prescribe one ordinary bar
+\[
+                       [10hD,\ 10hD+4D+d(i,h))
+                       \qquad(1\le h\le b).
+\]
+The matching with equal $h$ has cost $\max_h|d(i,h)-d(j,h)|=d(i,j)$ by the triangle inequality and the term $h=i$. No smaller cost is possible, since a different match changes the birth by at least $10D$, and an unmatched interval costs at least $2D$.
+
+For these disjoint intervals pruning at $t$ trims $t$ off each end. Indeed a bar of length greater than $2t$ has no off-diagonal shifted arrow to or from any other bar by the interval criterion. All other bars have zero structure map at delay $2t$ and contribute nothing. The equal-$h$ matching gives \eqref{eq:criterion} at $\beta=d(i,j)$. For $\beta<d(i,j)$ use $t=0$ and $h=i$. The trimmed bar in diagram $j$ ends later than its only possible container in diagram $i$, precluding the reverse comparison.
+
+There is no need for empty slots. Use one slot for each $(i,h)$ in all clouds, activating just the $b$ slots of the designated index. To compare $i,j$, exchange their two sets of slots by equal $h$. All the other arguments of Theorem~\ref{thm:sample} apply. The active birth multisets agree, but the active birth-death pairs differ, proving the exact unrooted order. A marker in a slot whose type changes gives the rooted order.
+\end{proof}
+
+\section{An elementary upper bound}\label{sec:upper}
+Here all coordinates have their ordinary units. For a module $X$ put $E_sX(p)=\im X[p-s,p+s]$, using diagonal shifts. When $r\ge1$ bounds both pointwise dimensions, we prove
+\begin{equation}\label{eq:upper}
+                    d_I\le (4r+1)(2r-1)d_P .
+\end{equation}
+The factor $4r+1$ can be replaced by $4r-1$ by the matrix rank argument in \cite{Comp,Linear}. The following direct argument explains why two factors depending on the dimension enter the estimate.
+
+Take any feasible $\beta$ in \eqref{eq:criterion} and set $s=(2r-1)\beta$. By \cite[Lemma 5.3(i),(ii)]{B} applied at $p-\beta$,
+\[
+ \im X[p-s,p+\beta]\subseteq X[p-\beta,p+\beta]I(p-\beta),
+                       \qquad X[p-\beta,p+s]K(p-\beta)=0.
+\]
+The resulting natural map $\pru_\beta(X)\to X[s]$ has image containing $E_sX$. Hence $E_sX$ is a subquotient of $\pru_\beta(X)$. Apply \eqref{eq:criterion} at $t=0$. Transitivity gives $E_sM$ as a subquotient $A/B$ of $N$, and $E_sN$ as a subquotient of $M$.
+
+For $x\le y$ write $f_X(x,y)=\rk X[x,y]$. Since a subquotient cannot increase arrow rank,
+\[
+ f_N(x,y)\ge f_{A/B}(x,y)=f_M(x-s,y+s)\ge f_N(x-2s,y+2s).
+\]
+Put $H=4rs$. Suppose the image $N[p,p+H]N(p)$ contains a vector outside $A(p+H)$ or that $N[p,p+H]B(p)\ne0$. In the first case the corresponding trajectory lies outside $A$ throughout the segment, and in the second it stays nonzero in $B$ throughout. In either case $f_N(x,y)>f_{A/B}(x,y)$ on each subsegment. Apply the displayed inequalities to the nested subsegments about the midpoint of radii $0,2s,\ldots,2rs$. The ranks would strictly decrease $r$ times, starting at most at $r$ and ending at least at one. This is impossible.
+
+Thus the map of delay $H$ on $N$ has image in $A[H]$ and kills $B$. Following it by the quotient, and using it on representatives for the return, gives an $H$-interleaving of $N$ and $A/B$. The defining image factorization gives an $s$-interleaving of $M$ and $E_sM$. Composing and taking infima proves \eqref{eq:upper}.
+
+\section{Checks and limits}
+\paragraph{A finite instance.}
+The following values illustrate Theorem~\ref{thm:loss} before the optional equal-dimension padding. The first two numerical columns are obtained by enumerating births and deaths, counting all copies. The last two columns use the proved formulas.
+\[
+ \begin{array}{r|rr|rr}
+       k & \#\text{ bars in } N & \sd N & d_I & d_P\\ \hline
+       2 & 1\,367 & 135 &64&1\\
+       3 & 9\,058 &412&512&1\\
+       4 & 50\,759&1\,121&3\,072&1\\
+       5 & 258\,351&2\,834&16\,384&1\\
+       6 & 1\,251\,283&6\,867&81\,920&1
+ \end{array}
+\]
+For example $k=4$ already gives $3\,072>2\cdot1\,121$. The finite replay at $k=2$ checked the two pointwise iterations on $308\,800$ scale and grade cells. Separately, on the small Euclidean construction with $P=4$ and a single pair of templates, the first different rooted and unrooted sample orders were $(4,5)$ for intervals $[1,3),[2,4)$ and $(4,6)$ for $[1,2),[1,3)$, up to common translation. These checks use integer distances and induced subgraph counts. They do not certify untested instances.
+
+\paragraph{Scope.}
+The result concerns the reverse comparison for arbitrary diagrams with two dimension bounds. It is consistent with linear bounds on modules whose arrows are all injective \cite{Comp}, including sums of upset modules \cite{N}. The lower bound uses finite intervals with deaths. No number-theoretic input, numerical optimization or asymptotic tensor existence theorem is needed.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{B} H. B. Bjerkevik,
+\href{https://doi.org/10.1007/s10208-025-09695-w}{Stabilizing decomposition of multiparameter persistence modules}.
+See \href{https://arxiv.org/pdf/2305.15550v3\#page=21}{arXiv:2305.15550v3}, Definitions 4.15--4.17, Conjecture 4.20 and Lemma 5.3.
+\bibitem{BL} U. Bauer and M. Lesnick,
+\href{https://arxiv.org/pdf/1311.3681\#page=11}{Induced matchings and the algebraic stability of persistence barcodes}, Theorem 3.5.
+\bibitem{N} R. N. Nehme, \href{https://arxiv.org/abs/2602.15243}{Pruning distance of upset-decomposable persistence modules}.
+\bibitem{Comp} \emph{The pruning distance is discontinuous on two-bar diagrams}, companion research note, R1, Section 6.
+\bibitem{Linear} \emph{Two disjoint slices on dense parameter spaces}, companion research note, R1, Section 7.
+\end{thebibliography}
+\end{document}

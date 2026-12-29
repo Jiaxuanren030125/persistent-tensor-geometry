@@ -1,0 +1,831 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Stable inversion of shifted tensor products and the cost of periodicity}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\newcommand{\Obs}{\mathcal O}
+\newcommand{\Core}{\mathcal C}
+\newcommand{\pulse}{X}
+\newcommand{\dI}{d_{\mathrm I}}
+\newcommand{\dE}{d_{\mathrm E}}
+\newcommand{\dM}{d_{\mathrm{match}}}
+\newcommand{\dD}{d_{\parallel}}
+\newcommand{\sh}{\tau}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad INVERSE PROBLEMS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Stable inversion of shifted tensor products\\and the cost of periodicity\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\begin{abstract}
+A sensor returns the pointwise tensor product of finitely many integer translates of one persistence module. It hides the factors. For a target constant on the unit grid, output error below \(1/4\) gives an exact grid preimage by taking an image inside each cell. When every target fibre is nonzero, input error is at most three times the interleaving error of the observation. A constant line summand improves the optimal factor to one in one parameter and two in higher dimensions. For a constant line with unit boxes, ordinary rank erosion instead gives optimal factors two and three.
+
+For a particular target of dimension two, exact inversion is equivalent to translational tiling. In dimension three we construct a sensor with exact preimages for which every input with totally bounded translation orbit has output error at least \(1/4\). The minimum becomes \(1/2\) under an output dimension bound of three and returns to \(1/4\) at four. The same sensor has \(2^{\Theta(n^2)}\) mutually separated preimages of one compact observation in a side-\(n\) window. A second family has identical generalized ranks after every product of translates, yet its optimal errors can be zero and \(1/2\).
+\end{abstract}
+
+\section{The question}
+
+A single instrument compares several translates of the same persistence module through their tensor product. If the measurement is periodic, can its underlying module be taken periodic? When a candidate input reproduces the measurement approximately, how far is that candidate from an exact solution? Both questions already have content when every target fibre has dimension two.
+
+Fix a field \(\kw\) and \(d\ge1\). All modules are pointwise finite-dimensional functors on \(\R^d\) with its product order. Write \(P(x,y)\) for the map at \(x\le y\), and
+\[
+  (\sh_a P)(x)=P(x-a),\qquad
+  \Obs_F(P)=\bigotimes_{a\in F}\sh_a P
+\]
+for a finite nonempty set \(F\subset\Z^d\). We call \(F\) the mask. The tensor product is pointwise on spaces and arrows. The sensor reports its full isomorphism class. Access to a labelled factor alone would recover \(P\) by translation. One may allow a finite list with repetitions in Sections~\ref{sec:grid} and~\ref{sec:ranks}. The examples and tiling statements use sets.
+
+In a grade expression a scalar denotes that scalar times the all-ones vector. Write \(M[h](x)=M(x+h)\) and \(\sigma_M^h\colon M\to M[h]\) for the structure transformation when \(h\ge0\). An \(h\)-interleaving consists of \(\alpha\colon Y\to M[h]\) and \(\beta\colon M\to Y[h]\) with
+\(\beta[h]\alpha=\sigma_Y^{2h}\) and \(\alpha[h]\beta=\sigma_M^{2h}\). Their infimal delay is \(\dI(M,Y)\). Tensoring the translated comparison maps proves
+\begin{equation}\label{eq:forward}
+ \dI(\Obs_F(P),\Obs_F(Q))\le \dI(P,Q).
+\end{equation}
+This uses one delay regardless of the number of factors. All distance statements allow distinct diagrams at distance zero.
+
+Put \(B_z=z+[0,1)^d\) for \(z\in\Z^d\). A \emph{grid module} is the pullback of a diagram on \(\Z^d\) along coordinatewise floor, up to isomorphism. For a positive integer array \(q=(q_z)\) set
+\begin{equation}\label{eq:pulse}
+ \pulse_q=\one\oplus\bigoplus_{z\in\Z^d}\kw_{B_z}^{\,q_z-1},
+ \qquad Y_*=\pulse_{2}.
+\end{equation}
+Here \(\one\) is the constant line and \(\kw_B\) has identity maps within the order-convex support \(B\) and zero elsewhere. Thus every map of \(Y_*\) between distinct cells has rank one. For \(S\subset\Z^d\) use \(P_S=\pulse_{1+1_S}\).
+
+\paragraph{Main conclusions.}
+The grid inverse theorem below applies even when arrows between cells are arbitrary. Its proof transfers idempotents through an interleaving. For~\eqref{eq:pulse} the inverse problem reduces to a product equation on integers with a sharp separation between different solutions. A second proof using only ranks gives weaker constants, which we show are necessary. In Section~\ref{sec:periods} the equation for \(Y_*\) identifies periodic inversion with periodic tiling and the dimension-constrained approximation problem with a covering problem. Sections~\ref{sec:mask} and~\ref{sec:finite} give the mask with maximal-order finite ambiguity. Theorem~\ref{thm:colours} gives a separate obstruction invisible to generalized ranks even after shifted products.
+
+\paragraph{Relation to prior work.}
+The pointwise product is the stalkwise sheaf tensor in Bubenik and Mili\'cevi\'c~\cite[Definition 3.1]{BM}. Interleavings and rank stability are established tools~\cite{Lesnick,KM}. Vipond~\cite[Theorem 4.1]{Vipond} obtains \(\dI\le34\dM\) in an interleaving neighbourhood of a fixed finitely presented module, for finitely presented comparisons. Our rank estimate starts with a small observable error to a more restricted family of targets and allows arbitrary pointwise finite-dimensional inputs. In the earlier study~\cite{R2small} periodicity is imposed on the comparison matrices between two prescribed diagrams. Here it is imposed on the unknown input up to isomorphism. Comparison maps remain unrestricted.
+
+\section{An exact grid inverse at small error}\label{sec:grid}
+
+For \(0<t<1/4\) define \(a_z=z+t,\ b_z=z+1-t\). The grid module \(\Core_t P\) is the floor extension of
+\begin{equation}\label{eq:core}
+  z\longmapsto\im P(a_z,b_z),
+\end{equation}
+with transition \(z\le w\) induced by \(P(b_z,b_w)\). The image lands in the required subspace since \(a_z\le a_w\). Images of tensor products over a field give natural identifications
+\begin{equation}\label{eq:commute}
+ \Core_t\Obs_F(P)\simeq\Obs_F(\Core_tP),\qquad
+ \Core_t\sh_v P\simeq\sh_v\Core_tP\quad(v\in\Z^d).
+\end{equation}
+
+\begin{theorem}[Grid inverse]\label{thm:grid}
+Let \(Y\) be a grid module and let \(i=\dI(\Obs_F(P),Y)<1/4\). For every \(i<t<1/4\) we have \(\Obs_F(\Core_tP)\simeq Y\). Every integer period of \(P\) up to isomorphism is a period of this grid preimage.
+
+If \(Y\) has a constant line as a direct summand, then \(P_0=\Core_tP\) is independent of \(t\) up to isomorphism in the indicated range, and
+\begin{equation}\label{eq:inverse}
+ i\ \le\ \dI(P,P_0)\ \le\
+ \begin{cases}
+ i & d=1,\\
+ 2i & d\ge2.
+ \end{cases}
+\end{equation}
+Both upper constants are optimal even for \(Y_*\). If \(Q\) has output error \(j<1/4\) to a grid module also containing a constant line, the two recovered modules satisfy
+\begin{equation}\label{eq:separate}
+ P_0\not\simeq Q_0\quad\Longrightarrow\quad
+ \dI(P,Q)\ge \tfrac12-i-j.
+\end{equation}
+The targets in this implication may be different.
+\end{theorem}
+
+We first record how images compare. Write \(\rho_M(x,y)=\rk M(x,y)\). If \(M,Y\) are \(h\)-interleaved, then
+\begin{equation}\label{eq:sandwich}
+  \rho_Y(x-h,y+h)\le\rho_M(x,y)
+  \le \rho_Y(x+h,y-h)\qquad(y\ge x+2h)
+\end{equation}
+by factoring the outer arrow through the inner one in either direction. The left inequality also holds for every \(x\le y\).
+
+\begin{lemma}[Stability inside a cell]\label{lem:inside}
+Suppose \(M=\Obs_F(P)\) satisfies~\eqref{eq:sandwich} at delay \(h<1/4\) for a grid module \(Y\) with positive fibre dimensions. In each cell the ranks of \(P(x,y)\) are equal for all
+\begin{equation}\label{eq:inside}
+ z+h\le x,\qquad y<z+1-h,\qquad y\ge x+2h,
+\end{equation}
+where the strict upper bound holds in every coordinate. Consequently \(\Core_tP\) is independent of \(h<t<1/4\) up to isomorphism.
+\end{lemma}
+\begin{proof}
+On the indicated arrows \(\rho_M(x,y)=\dim Y(z)>0\). It is the product of the translated ranks of \(P\). Enclosing the endpoints of two such arrows in their coordinatewise common span preserves the conditions. On enlarging the span each rank can only decrease. The fixed positive product forces equality of every factor. Translating the cell proves the assertion for \(P\). For two nested choices of the arrow in~\eqref{eq:core}, the image of the larger span is obtained from that of the smaller by taking the image from the earlier source and mapping to the later target. Equality of dimensions turns both operations into natural isomorphisms on the images.
+\end{proof}
+
+\begin{lemma}[Separation of the images]\label{lem:separation}
+Suppose \(P,Q\) have the within-cell rank constancy of Lemma~\ref{lem:inside} at \(h,k<1/4\), respectively. If \(h+k+\dI(P,Q)<1/2\), their images~\eqref{eq:core} at any respective admissible parameters are isomorphic.
+\end{lemma}
+\begin{proof}
+Choose an interleaving of delay \(u\) with \(h+k+u<1/2\). Choose \(t\) just above \(\max(h,k-u)\) so that \(t<1/4\) and \(t+u+k<1/2\), possible since \(2k<1/2\). The map \(P(z+t,z+1-t)\) factors naturally through
+\[
+ Q(z+t+u,z+1-t-u).
+\]
+This latter image is isomorphic to the usual one for \(Q\), even if \(t+u\ge1/4\), since the length is greater than \(2k\) and the endpoints are in the interior range in~\eqref{eq:inside}. Thus the image for \(P\) is a subquotient of that for \(Q\) as a grid diagram. Interchanging the roles gives equality of dimensions at every grade. The natural subobject and quotient maps in the first factorization are now isomorphisms by pointwise finite dimensionality.
+\end{proof}
+
+\begin{lemma}[A constant summand]\label{lem:line}
+If all arrows of \(P\) have positive rank, then \(P\) contains \(\one\) as a direct summand.
+\end{lemma}
+\begin{proof}
+The spaces \(U_x=\bigcap_{n\ge1}\im P(x-n,x)\) are nonzero since the descending chains stabilize. The maps \(U_x\to U_y\) for \(x\le y\) are onto, as one can use a common sufficiently early source to compute both images. In \(U_0\), the kernels of the maps to \(U_n\) for positive integers \(n\) form an increasing chain stabilizing at a proper subspace. Choose a vector outside it and lift successively to the \(U_{-n}\). Mapping forward from these coinitial grades defines a compatible family of nonzero vectors. Its class in the directed colimit is nonzero since no future arrow kills it. A linear functional on the colimit taking this class to one splits the resulting map \(\one\to P\).
+\end{proof}
+
+The following direct summand argument is the step that controls the input itself. It avoids any decomposition theorem for multiparameter modules.
+
+\begin{lemma}[Interleaved direct summands]\label{lem:retract}
+Let \(M\) be \(h\)-interleaved with a grid module \(Y\), where \(0\le h<t<1/4\). Then \(\Core_tM\simeq Y\). For every direct summand \(N\) of \(M\),
+\[
+ \dI(N,\Core_tN)\le 2h.
+\]
+In one parameter the bound is \(h\).
+\end{lemma}
+\begin{proof}
+Choose comparison maps \(\alpha,\beta\) as in Section 1. The map \(M(a_z,b_z)\) factors as
+\[
+ M(a_z)\xrightarrow{\ \beta_{a_z}\ }Y(z)
+ \xrightarrow{\ \alpha_{b_z-h}\ } M(b_z).
+\]
+The suppressed middle arrow is an identity inside the cell. The first map is onto by the return starting at \(a_z-h\), and the second is injective by the return ending at \(b_z+h\). The factorizations are natural in \(z\), giving the first assertion.
+
+For \(0\le s<1\), every \(Y\to Y[s]\) equals \(\sigma_Y^s A\) for a unique \(A\in\End(Y)\). Indeed, the components at integer corners form a grid endomorphism. Naturality from the lower corner determines its entire cell. Define \(E(e)\) for \(e\in\End(M)\) by
+\[
+ B_e:=\beta[h]e[h]\alpha=\sigma_Y^{2h}E(e).
+\]
+This is a unital algebra map \(E\colon\End(M)\to\End(Y)\). For multiplication use
+\[
+ B_e[2h]B_f=\sigma_Y^{4h} E(ef)=\sigma_Y^{4h} E(e)E(f),
+\]
+where the first equality follows from \(\alpha[h]\beta=\sigma_M^{2h}\). The uniqueness just proved applies at \(4h<1\). Evaluating \(B_e\) at \(b_z-h\) identifies \(E(e)\) with the induced action on~\eqref{eq:core} via the first factorization.
+
+Let \(e\) project onto \(N\) and put \(A=E(e)\). Compress the comparison maps to
+\[
+ g=e[h]\alpha A,\qquad f=A[h]\beta e.
+\]
+These are maps between \(\im A\simeq\Core_tN\) and \(N\) at delay \(h\). The return on \(\im A\) is correct since \(f[h]g=\sigma_Y^{2h}A\). On \(N\) the discrepancy is
+\[
+ \sigma_M^{2h}e-g[h]f=e[2h]\alpha[h](1-A)[h]\beta e.
+\]
+We have both identities
+\[
+ B_{1-e}[h]\beta e=0,
+ \qquad e[3h]\alpha[2h]B_{1-e}=0.
+\]
+Both vanish by the return on \(M\) and \(e(1-e)=0\). Thus postcomposing the discrepancy with a further shift by \(2h\) kills it. Increasing each comparison by \(h\) yields a \(2h\)-interleaving.
+
+For \(d=1\) consider the intermediate grade \(x+h\) of \(Y\) in the discrepancy. Either the outgoing \(2h\)-arrow stays in its cell or the incoming \(2h\)-arrow stays in its cell, since \(4h<1\). In the first case the outgoing map is injective and the first vanishing identity applies. In the second the incoming map is onto and the second identity applies. The discrepancy is already zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:grid}]
+Choose \(i<h<t<1/4\) admitting an interleaving. Lemma~\ref{lem:retract} and~\eqref{eq:commute} give the grid preimage. If \(Y\) contains \(\one\), the lower rank inequality makes every output arrow nonzero, hence every input arrow nonzero. By Lemma~\ref{lem:line}, each translated factor is a direct summand of \(\Obs_F(P)\), using the constant lines in the remaining factors. Apply Lemma~\ref{lem:retract} to one such summand and translate back. Lemma~\ref{lem:inside} gives independence of \(t\) by choosing \(h\) below any two admissible parameters. Letting \(h\) decrease to \(i\) and using~\eqref{eq:forward} proves~\eqref{eq:inverse}. The separation follows from Lemma~\ref{lem:separation} by taking the working delays arbitrarily close to the two errors. Section~\ref{sec:sharp} proves optimality.
+\end{proof}
+
+\begin{corollary}[Exact inputs and the nearest one]\label{cor:exact}
+If a grid target \(Y\) has positive dimensions in every cell, every exact preimage is a grid module. For \(Y\) containing a constant line, the \(P_0\) of Theorem~\ref{thm:grid} is the unique closest exact preimage up to isomorphism whenever \(i<1/6\), or whenever \(i<1/4\) in one parameter.
+\end{corollary}
+\begin{proof}
+Inside a cell each output arrow is an isomorphism of nonzero spaces. Its individual factors are isomorphisms by multiplication of dimensions and ranks. Translating cells, the arrows from the lower corners identify the input with the floor extension of its grid restriction. Its image~\eqref{eq:core} is therefore itself. Apply~\eqref{eq:separate} with \(j=0\) to any other exact preimage. The lower bound \(1/2-i\) exceeds the upper bound in~\eqref{eq:inverse} in the stated ranges.
+\end{proof}
+
+The pointwise positivity hypothesis cannot be omitted for input control. With \(F=\{0,1\}\) and \(P=\kw_{[0,1/2)}\), the output and \(\Core_tP\) are zero for every \(0<t<1/4\), but \(P\) is at distance \(1/4\) from zero. In general the exact input need not be unique. The grid inverse uses the input being tested to select among the possibilities.
+
+\section{What ordinary ranks recover}\label{sec:ranks}
+
+Define the ordinary rank erosion distance \(\dE(M,Y)\) as the infimum of \(h\ge0\) for which
+\[
+ \rho_M(x-h,y+h)\le\rho_Y(x,y),\qquad
+ \rho_Y(x-h,y+h)\le\rho_M(x,y)\qquad(x\le y).
+\]
+We use \eqref{eq:sandwich} with its left inequality on \emph{all} comparable pairs, which is equivalent to these tests. In particular \(\dE\le\dI\), as in~\cite[Theorem 6.2 and Remark 6.3]{KM}.
+
+For a direction \(v\) with \(\min_i v_i=1\), restrict a module to lines \(s\mapsto u+sv\) and use the one-parameter interleaving distance. Write \(\dM\) for the supremum over these lines and \(\dD\) for the supremum over just \(v=(1,\ldots,1)\). The normalization incorporates the usual matching weight. This formulation does not require choices of barcode endpoints. One has \(\dD\le\dM\le\dI\) by enlarging a diagonal comparison shift \(h\) to \(hv\) along each line.
+
+\begin{lemma}[Diagonal tests for box targets]\label{lem:parallel}
+If \(Y=\one^{\,m}\oplus\bigoplus_z\kw_{B_z}^{\,l_z}\), with \(m,l_z\ge0\) finite integers, checking the two erosion inequalities only on diagonal arrows gives the same infimum as \(\dE(M,Y)\). In particular \(\dE(M,Y)\le\dD(M,Y)\).
+\end{lemma}
+\begin{proof}
+Assume diagonal tests at \(h\). We prove the general tests with any \(t>h\). For the lower bound on \(\rho_M(x,y)\), extend \([x,y]\) to a diagonal span by using a sufficiently long diagonal arrow from an earlier point. This gives at least \(m\). If \(x-t,y+t\) lie in the same \(B_z\), use the diagonal span from \(z+h\) to \(z+1-h-\epsilon\) for small \(\epsilon>0\), which contains \([x,y]\). The diagonal lower test gives \(m+l_z\).
+
+For the upper bound let \(y\ge x+2t\). If \(x+t,y-t\) lie in the same cell, take a diagonal subarrow of length \(2h\) centered at \(x+t\). If the two grades are in different cells, choose a coordinate \(j\) crossing an integer plane \(p\), so \(x_j+t<p\le y_j-t\). Choose a diagonal subarrow of length \(2h+\epsilon\) starting at \(p-h-\epsilon/2\) in coordinate \(j\) and at \(x_i\) in all others. Small positive \(\epsilon\) makes it a subarrow, with its \(h\)-trimmed endpoints still in different cells. The upper test bounds its rank by \(m\). Rank can only drop on the original larger span. Taking infima proves the claim.
+\end{proof}
+
+\begin{theorem}[Rank inversion for box targets]\label{thm:rank}
+Let \(e=\dE(\Obs_F(P),\pulse_q)<1/4\). For every \(e<t<1/4\) put \(r_z=\rho_P(a_z,b_z)\). Then \(r\) is independent of \(t\), and
+\begin{equation}\label{eq:product}
+    \prod_{a\in F} r_{z-a}=q_z\qquad(z\in\Z^d).
+\end{equation}
+Moreover \(\Core_tP\simeq \pulse_r\), \(\Obs_F(\pulse_r)\simeq\pulse_q\), and
+\begin{equation}\label{eq:boundrank}
+ e\le \dI(\Obs_F(P),\pulse_q)\le \dI(P,\pulse_r)
+ \le\begin{cases}2e& d=1,\\3e& d\ge2.\end{cases}
+\end{equation}
+Different arrays recovered from two inputs give the separation~\eqref{eq:separate} with the two rank errors in place of \(i,j\). For \(d\ge2\) the factor three is optimal even if \(e\) is replaced throughout by \(\dM(\Obs_F(P),\pulse_q)\). In dimension one the two for erosion is optimal.
+\end{theorem}
+
+\begin{proof}
+Fix \(e<h<t<1/4\) satisfying the erosion tests. On any span \(y\ge x+2h\) with \(x+h,y-h\) in distinct cells, the output rank is one. All input ranks on these spans are also one by translation and multiplication. In particular all long diagonal arrows of length at least two have rank one. All arrows have positive rank by extension. Lemma~\ref{lem:line} gives
+\(P=\one\oplus L\) where \(L(x,y)=0\) on these distinct-cell spans. Inside a cell Lemma~\ref{lem:inside} gives~\eqref{eq:product} and constancy of the corresponding ranks of \(L\) at \(r_z-1\). In particular \(\Core_tL\) has zero maps between different cells, so \(\Core_tP\simeq \pulse_r\). Conversely any positive array satisfying~\eqref{eq:product} gives an exact preimage. Expanding the tensor shows that all terms other than the constant line are supported on individual cells and their multiplicities follow from the dimensions. Separation follows from Lemma~\ref{lem:separation}.
+
+To prove the metric bound, put \(K=\Core_tL\), \(V_z=\im L(a_z,b_z)\), and choose a section \(s_z\colon V_z\to L(a_z)\) of the map onto its image and a retraction \(p_z\colon L(b_z)\to V_z\). Set \(D=2t\) in one parameter and \(D=3t\) otherwise. Define
+\begin{align*}
+ f_x&=p_z L(x,b_z) &&\text{if }x+D\in B_z,\\
+ g_x&=L(a_z,x+D)s_z &&\text{if }x\in B_z .
+\end{align*}
+Here \(f\colon L\to K[D]\) and \(g\colon K\to L[D]\). Naturality within a cell follows from the structure maps. For \(x\le y\) with \(y+D\in B_z\) and \(x+D\notin B_z\), we have \(L(x,b_z)=0\). Indeed \(x+h\) is before \(B_z\) in at least one coordinate and \(b_z-h\in B_z\). The length in every coordinate is at least \(2h\) since \(D-t\ge2t\) in higher dimensions and \(x<z-D\) in one dimension. The dual check for \(g\) uses \(L(a_z,y+D)=0\) if \(x\in B_z\), \(y\notin B_z\). This proves naturality across cells.
+
+The return on \(K\) is \(p_w L(a_z,b_w)s_z\) for \(x\in B_z,\ x+2D\in B_w\). This is the identity for \(z=w\) and zero otherwise. For the other return, put \(y=x+2D\), \(x+D\in B_z\). We must prove
+\begin{equation}\label{eq:recover}
+ L(x,y)=L(a_z,y)s_zp_zL(x,b_z).
+\end{equation}
+If \(x+h\) or \(y-h\) lies outside \(B_z\), both sides vanish by the same distinct-cell test. In dimension one, for instance, \(x+h<z\) implies \(b_z-x>1-t+h>2h\). Otherwise set \(c=\max(x,a_z)\), \(u=\min(y,b_z)\). Then \(u\ge c+2h\), since \(b_z-a_z=1-2t>2h\) and \(y-a_z,\ b_z-x\ge 2D-t-h\) in each coordinate. All maps across the spans \([a_z,b_z],[a_z,u],[c,b_z],[c,u]\) have the same rank. In particular \(\im L(c,b_z)=V_z\) and \(\ker L(c,b_z)=\ker L(c,u)\). Consequently
+\[
+ L(c,u)= L(a_z,u)s_zp_zL(c,b_z).
+\]
+Composing on the two sides gives~\eqref{eq:recover}. We have a \(D\)-interleaving. Add back the constant line and let \(t\) decrease to \(e\). The remaining inequalities follow from~\eqref{eq:forward}. Optimality is proved below.
+\end{proof}
+
+\begin{corollary}[Classification of exact preimages]\label{cor:class}
+The isomorphism classes of exact preimages of \(\pulse_q\) are precisely \(\pulse_r\) for the positive integer solutions of~\eqref{eq:product}. Distinct classes are at distance \(1/2\).
+\end{corollary}
+\begin{proof}
+Corollary~\ref{cor:exact} shows an exact input is isomorphic to its grid image, so Theorem~\ref{thm:rank} applies. A difference of arrays gives the lower bound by~\eqref{eq:separate}. Matching the constant lines and discarding the boxes gives the upper bound.
+\end{proof}
+
+\begin{corollary}[One observable test for a local comparison]\label{cor:pure}
+For \(Y=\one^{\,m}\oplus\bigoplus_z\kw_{B_z}^{\,l_z}\) as in Lemma~\ref{lem:parallel}, with \(\dE(M,Y)<1/4\), one has
+\[
+  \dI(M,Y)\le 3\dE(M,Y)\le 3\dD(M,Y)\le 3\dM(M,Y).
+\]
+The first constant may be reduced to two in one parameter.
+\end{corollary}
+\begin{proof}
+All arrows of diagonal length at least two in \(M\) have rank \(m\). Split off \(m\) constant lines by Lemma~\ref{lem:line} successively, using long spans to bound all ranks below. With \(F=\{0\}\) the proof of~\eqref{eq:recover} applies directly to the remainder even at cells where \(l_z=0\).
+\end{proof}
+
+\begin{proposition}[General grid targets]\label{rem:general}
+Suppose a grid target \(Y\) has positive dimensions at every grade and \(e=\dE(\Obs_F(P),Y)<t<1/4\). Then
+\[
+ \rho_{\Obs_F(\Core_tP)}=\rho_Y,\qquad \dI(P,\Core_tP)\le3e.
+\]
+\end{proposition}
+\begin{proof}
+The rank statement follows by applying~\eqref{eq:sandwich} at \(a_z,b_w\) for \(z\le w\), using~\eqref{eq:commute}. Take \(e<h<t\) as above. The distance estimate uses only the within-cell rank constancy of Lemma~\ref{lem:inside}, allowing rank zero as well. Work directly with \(P\) and \(K=\Core_tP\), using \(D=3t\). The formulas for \(f,g\) in the proof of Theorem~\ref{thm:rank} still apply, with \(P\) replacing \(L\). When \(x+D\in B_z\), the image of \(P(x,b_z)\) is contained in \(V_z\) since \(P(\max(x,a_z),b_z)\) has the same image as \(P(a_z,b_z)\). Thus \(f\) is natural, including across cells. Dually, when \(x\in B_z\), \(P(a_z,x+D)\) kills \(\ker P(a_z,b_z)\) by using \(\min(b_z,x+D)\). For \(x\in B_z,\ y\in B_w,\ x\le y\), the lifts from \(V_z\) to \(P(a_w)\) given by \(P(a_z,a_w)s_z\) and \(s_w K(x,y)\) coincide after mapping to \(P(b_w)\), hence also after mapping to \(P(y+D)\). This proves naturality of \(g\).
+
+The return on \(K\) is its transition by construction. The proof of~\eqref{eq:recover} now works for every \(x\) since \(D-t=2t>2h\) guarantees \(u\ge c+2h\) without the distinct-cell test. Take \(t\) down to \(e\) using Lemma~\ref{lem:inside}. Example~\ref{ex:positive} shows that the constant three can be necessary even with an interleaved output. Example~\ref{ex:fork} shows why equality of ranks alone need not lift the target diagram.
+\end{proof}
+
+\section{Sharp constants and a limitation of ranks}\label{sec:sharp}
+
+In this section write \(B=[0,1)^d\), \(C=[h,1-h)^d\), where \(0<h<1/12\). We use the \(h\)-interleaving of \(\kw_B\) and \(\kw_C\) given by the identity on shifted overlaps. Indeed the shifted \(C\) in the forward comparison shares the lower corner of \(B\), and the shifted \(B\) in the reverse comparison shares the upper corner of \(C\). The maps are natural and their composites give the \(2h\)-arrows. The same argument works at \(h=1/4\). A box of shortest side \(2h\) has zero \(2h\)-arrows.
+
+Suppose \(F\oplus S=\Z^d\), meaning every lattice point has a unique expression as \(a+s\) with \(a\in F,\ s\in S\). Replacing all selected \(B_s\) of \(P_S\) by \(s+C\) produces input and output errors \(h\) from \(P_S\) and \(Y_*\), respectively. For the lower bound factor the target arrow at a cell corner through a delay smaller than \(h\), where the observed dimension is one. This proves sharpness of the one-parameter bound in~\eqref{eq:inverse}.
+
+\subsection{A direct summand that costs twice the output error}
+
+Assume \(d\ge2\), \(|F|\ge2\), and fix \(v\notin S\). Start with the shrunken input just described and add a translate by \(v\) of a module \(N\) defined next. The construction works for every such tiling. For concreteness one can use \(F=\{0,e_1\}\) and \(S=2\Z\times\Z^{d-1}\).
+
+In two coordinates subdivide \([-h,1-h)\times[h,1+h)\) by the following table. Entries are vector spaces with the indicated bases. The second coordinate increases upwards.
+\[
+\begin{array}{c|ccc}
+ & [-h,h)&[h,3h)&[3h,1-h)\\ \hline
+ {[1-h,1+h)} & \kw v' &\kw d'&0\\
+ {[1-3h,1-h)}&\kw u&\kw u\oplus\kw d'&\kw u\\
+ {[h,1-3h)}&0&\kw d'&0
+\end{array}
+\]
+The module \(N\) is constant on these cells and zero outside. The middle row preserves \(u\) and the middle column preserves \(d'\). At the center the right arrow kills \(d'\), and the upward arrow sends both \(u,d'\) to \(d'\). The upper-left path sends \(u\) to \(v'\) to \(d'\). All unspecified components of covering arrows are zero. The four squares commute. For \(d>2\) take the external product with \(\kw_{[h,1-h)^{d-2}}\).
+
+Put \(K=\kw_B\). There are maps
+\[
+  \alpha_N\colon K\to N[h],\qquad \beta_N\colon N\to K[h].
+\]
+The first is the quotient onto the shifted middle column followed by inclusion of its \(d'\)-line. The second projects to \(u\) on the middle row, followed by inclusion in \(K[h]\). In the extra coordinates use the box maps above. The column starts at \((h,h)\) and the row ends at \((1-h,1-h)\) in the first two coordinates. The arrows specified in the table show that both maps are natural.
+\begin{equation}\label{eq:cross}
+ \beta_N[h]\alpha_N=0,\qquad
+ \alpha_N[h]\beta_N=\sigma_N^{2h}.
+\end{equation}
+Indeed the \(d'\)-line projects to zero. A nonzero diagonal \(2h\)-arrow in the table must go from the left middle cell to the upper middle one. Its value is exactly the row projection followed by the column inclusion.
+
+\begin{proposition}\label{prop:sharpI}
+For the resulting input \(P\), one has
+\[
+ \dI(\Obs_F(P),Y_*)=h,\qquad
+ \Core_tP\simeq P_S\quad(h<t<1/4),\qquad
+ \dI(P,P_S)=2h .
+\]
+\end{proposition}
+\begin{proof}
+The integer translates of the support rectangle of \(N\) are disjoint. Its only possible intersection with a translated copy of \(C\) occurs at the same cell index. On this intersection the tensor with \(\kw_C\) has zero \(2h\)-arrows, since the source of a nonzero \(2h\)-arrow of \(N\) has first coordinate below \(h\). The tensor expansion therefore has, apart from such short terms, one central box in each cell and an additional copy of \(N\) at every index in \(v+F\).
+
+At these indices \(K\) is \(h\)-interleaved with \(\kw_C\oplus N\). Use the direct column and row of the box maps and the maps in~\eqref{eq:cross}. Both cross composites vanish. A map from \(C\) into the shifted column at delay \(2h\) would require first coordinate below \(h\). A map from the middle row to \(C\) at the same delay would require second coordinate below \(1-3h\). This proves the output upper bound. The image~\eqref{eq:core} of \(N\) is zero for \(h<t<1/4\) since any diagonal arrow of length at least \(2h\) with nonzero value must start in the left middle cell and no such arrow starts at a point \(z+t\). Thus the recovered module is \(P_S\).
+
+For \(h\le u<2h\) set
+\[
+ x=v+(-h,1-3h,h,\ldots,h).
+\]
+The arrow \(P(x,x+2u)\) has rank at least two. The \(N\) component goes from the left middle to the upper middle cell. But \(x+u\in B_v\) and \(P_S(x+u)\) has dimension one. This excludes every such \(u\) and hence every smaller delay by monotonicity. Theorem~\ref{thm:grid} now forces both equalities.
+\end{proof}
+
+\subsection{What a short strip hides from the rank invariant}
+
+\begin{proposition}\label{prop:sharpE}
+For \(d\ge2\) the factor three in Corollary~\ref{cor:pure} is optimal even for a single finite box and all positive-direction line tests. The same ratio occurs in Theorem~\ref{thm:rank} for \(Y_*\) and any tile \(F\).
+\end{proposition}
+\begin{proof}
+Attach a horizontal strip to the shrunken box, forming the order-convex set
+\[
+ H=C\ \cup\
+ \bigl([-1,h)\times[1-3h,1-h)\times[h,1-h)^{d-2}\bigr).
+\]
+Along a normalized positive line, the time spent in the strip has length at most \(2h\). If the line visits the added part, it can only meet \(C\) afterwards and the whole visit to \(H\) has length at most \(2h\). For a visit to \(B\) of length at most \(2h\), both intervals may be deleted. For a longer visit, the visit to \(C\) is nonempty and differs in its endpoints from the visit to \(B\) by at most \(h\). Extending the start by the strip cannot make it more than \(h\) earlier than the start in \(B\). In fact from any point of the strip to the end in \(B\) the time is at most \(3h\) by the second coordinate. The end in \(H\) agrees with the end in \(C\) when \(C\) is visited. Thus the line distances are at most \(h\). This includes lines meeting no part of the strip by the ordinary box comparison.
+
+For \(h\le u<3h\), a natural map \(\kw_H\to\kw_B[u]\) vanishes at \(x=(h,\ldots,h)\). To see this put
+\[
+ x'=(h,1-3h,h,\ldots,h),\qquad
+ x''=(-1,1-3h,h,\ldots,h).
+\]
+Both \(x+u\) and \(x'+u\) lie in \(B\), but \(x''+u\) lies outside. Naturality along \(x''\le x'\) forces zero at \(x'\), and along \(x\le x'\) forces zero at \(x\). The \(2u\)-arrow from \(x\) in \(\kw_H\) is nonzero. This rules out the interleaving. Corollary~\ref{cor:pure} now forces
+\[
+ \dI(\kw_H,\kw_B)=3h,\qquad
+ \dE(\kw_H,\kw_B)=\dD(\kw_H,\kw_B)=\dM(\kw_H,\kw_B)=h.
+\]
+
+For the tensor claim replace one selected shrunken box in the input by \(H\) at that index. Each added strip in the output belongs to one translated single-factor summand. Every higher tensor term meets that summand only on the added strip, hence has zero \(2h\)-arrows on every normalized positive line. The same line comparison works cell by cell. At a modified index project a proposed comparison to the corresponding target box. The preceding naturality argument kills its component on the modified summand at \(x\), in translated coordinates. Its component on the constant line vanishes since this line maps from arbitrarily early grades. The two-dimensional subspace from the constant line and the modified summand survives the \(2u\)-arrow, but has at most one-dimensional image in the target. This is impossible. Theorem~\ref{thm:rank} and Lemma~\ref{lem:parallel} give the asserted equalities for the output and input errors.
+\end{proof}
+
+\begin{example}[Without a constant line the optimal factor is three]\label{ex:positive}
+For every \(d\ge1\) and \(|F|\ge2\) take the grid target \(Y=\bigoplus_z\kw_{B_z}\). The input consists of the shrunken boxes \(z+C\) at \emph{all} sites, with the box at zero replaced by
+\[
+ [-3h,1-h)\times[h,1-h)^{d-1}.
+\]
+For each integer cell index, the intersection of the corresponding translated boxes in the tensor product is still the ordinary shrunken box. At most one factor has the extension at any given index. A nonempty intersection that uses different indices must meet an extended part and an ordinary box from the preceding first-coordinate cell, or two extended boxes at different indices. Its first-coordinate length is at most \(2h\), since all right endpoints remain shrunken by \(h\). Thus the output is \(h\)-interleaved with \(Y\).
+
+The recovered input is the grid of single boxes. Indeed the extra part cannot survive~\eqref{eq:core} in any preceding cell for \(t<1/4\). For \(0\le u<3h\), consider the extended summand at \((h,\ldots,h)\). Its \(2u\)-arrow survives, yet any map to the recovered input at delay \(u\) vanishes on it there. This follows by naturality from \((-3h,h,\ldots,h)\), which after shifting lies in a different first-coordinate cell. Hence input distance to the recovered grid is at least \(3h\). Proposition~\ref{rem:general} gives equality and forces both output errors to be \(h\). This proves optimality even for interleaving loss when all target fibres are positive but no constant line is present.
+\end{example}
+
+\begin{example}[Erosion in one parameter]\label{ex:one}
+For \(|F|\ge2\) and \(v\notin S\), add the interval \(v+[-h,3h)\) to the shrunken input. Its integer translates in the output are disjoint. Its overlaps with a central interval have length at most \(2h\). An arrow of length at least \(2h\) surviving in this extra interval starts before \(v+h\), and its \(h\)-trimmed endpoints lie in \(B_v\). No such arrow can survive simultaneously in a central interval. Thus the upper rank test holds, and the central intervals give the lower test. For \(h\le u<2h\), the input arrow from \(v-h\) through a shift of \(2u\) has rank two but the recovered \(P_S\) has dimension one at \(v-h+u\). The extra interval contributes nothing to~\eqref{eq:core} for \(t>h\). The upper bounds of Theorems~\ref{thm:grid} and~\ref{thm:rank} force input and output interleaving errors \(2h\) and output erosion \(h\).
+\end{example}
+
+\begin{proposition}[Sharp radius for a unique closest exact input]\label{prop:unique}
+For the target \(Y_*\) and \(d\ge2\), the radius \(1/6\) in Corollary~\ref{cor:exact} cannot be increased. If one only assumes small output erosion, the corresponding optimal open radius for a unique nearest exact input in \(\dI\) is \(1/8\) for \(d\ge2\) and \(1/6\) for \(d=1\).
+\end{proposition}
+\begin{proof}
+For erosion the upper assertions follow by comparing \(3e\) or \(2e\) with \(1/2-e\) as in Corollary~\ref{cor:exact}. To force ties, let \(F=\{0,e_1\}\) and let \(S,T\) be the even and odd first-coordinate sites. In each of the following constructions use the indicated shrunken input for \(S\), and also place a centered box of side \(2h\) at every site of \(T\). All extra tensor terms containing such a box have zero \(2h\)-arrows. They do not affect the upper tests at delay \(h\) or the recovered array.
+
+First take \(h=1/6\) and add the module \(N\) from Proposition~\ref{prop:sharpI} at one site of \(T\). The table and comparisons there still hold at this value. In particular \(1-4h=2h\), and the extra coordinates of the witness stay inside \(C\) since \(h+2u<5h=1-h\) for \(u<2h\). The input is at distance \(2h\) from \(P_S\) by the same lower bound. The output interleaving error is \(h\). To compare with \(P_T\), match the small boxes at \(T\) to the full boxes at cost \(1/2-h=2h\), and discard the shrunken boxes at \(S\) and \(N\). The latter has zero \(4h\)-arrows by the table. Every other exact input has distance at least \(1/2-h\) by separation. Thus \(P_S,P_T\) tie. In one parameter the identical argument with the extra interval of Example~\ref{ex:one} proves the erosion assertion at \(h=1/6\).
+
+Finally use the strip construction of Proposition~\ref{prop:sharpE} at \(h=1/8\) for \(d\ge2\). Its proof still applies since \(h+2u<7h=1-h\) when \(u<3h\). The output erosion is \(h\) and the distance to \(P_S\) is \(3h\), using the unchanged naturality obstruction at the modified site. To compare with \(P_T\) discard \(H\) and the shrunken boxes, all with zero \(6h\)-arrows by their second-coordinate extent. Matching the small boxes costs \(1/2-h=3h\). Separation again proves a tie.
+\end{proof}
+
+\begin{example}[Equal ranks with incompatible tensor products]\label{ex:fork}
+On the plane take \(F=\{0,4e_1\}\). Start with a constant line, and at each \(z\in4\Z^2\) add a diagram with one extra dimension at each of \(z-e_1,z-e_2\) and two at \(z\). Map the two lines to independent coordinate lines at the sink. Use zero elsewhere for this extra diagram and take the grid extension. Call the input \(R\). The output \(\Obs_F(R)\) has dimension four at each source and nine at each sink. The two source images meet in the constant line.
+
+Modify the output at sinks with \(z_1\in8\Z\) so their two source images intersect in dimension two. Keep the constant line split, both maps injective and all other maps unchanged. This is possible by choosing two three-dimensional extra images meeting in a line inside the eight-dimensional extra space. The only nonidentity maps on the extra parts are from sources to sinks, so all relations hold. The resulting periodic \(Y\) has the same ordinary rank invariant as \(\Obs_F(R)\). All positive-line restrictions are isomorphic since no such line sees both incomparable sources at one sink and each extra arrow on a line is an injection of fixed rank.
+
+For any diagram \(M\) let \(c_z(M)\) be the dimension of the intersection of the two indicated images at \(z\). This is the generalized rank on the three-vertex fork, by the description of its limit as a fibre product and its colimit as the sink. It multiplies under pointwise tensor products. Indeed
+\((U\otimes V)\cap(U'\otimes V')=(U\cap U')\otimes(V\cap V')\)
+by bases adapted to each pair. Thus a lift of \(Y\) would require
+\[
+ c_{4je_1}(P)c_{4(j-1)e_1}(P)=
+ \begin{cases}2&j\text{ even},\\1&j\text{ odd}.\end{cases}
+\]
+Odd \(j\) force every factor to be one. Therefore no lift exists and Theorem~\ref{thm:grid} excludes even interleaving error below \(1/4\). In particular the rank-only conclusion depends on the special target family.
+\end{example}
+
+\section{The cost of periodic inputs}\label{sec:periods}
+
+A set in \(\Z^d\) or a diagram up to isomorphism is \emph{integer-periodic} if its group of integer periods has finite index in \(\Z^d\). A diagram is \emph{real-periodic} if it has a full-rank lattice of periods in \(\R^d\). We also consider the larger class \(\mathcal A\) of modules for which \(\{\sh_zP:z\in\Z^d\}\) is totally bounded in \(\dI\). This means it has a finite \(\epsilon\)-net for every \(\epsilon>0\). Real-periodic modules belong to \(\mathcal A\). Indeed
+\(\dI(\sh_vP,\sh_wP)\le\lVert v-w\rVert_\infty\)
+by structure maps, so a bounded fundamental domain gives total boundedness. No coherent action on bases is assumed.
+
+\begin{theorem}[A dichotomy for prescribed box data]\label{thm:gap}
+Let \(q\) be a bounded positive integer array. Over all inputs the minimum output error to \(\pulse_q\) is zero if~\eqref{eq:product} is solvable and \(1/4\) otherwise. Over integer-periodic inputs, real-periodic inputs or \(\mathcal A\), the minimum is zero if there is an integer-periodic solution of~\eqref{eq:product} and \(1/4\) otherwise. Each assertion holds for any of \(\dE,\dD,\dM,\dI\).
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:rank} gives a solution whenever the smallest loss is less than \(1/4\). For \(P\in\mathcal A\) all integer translates have the same error \(e\) to their correspondingly translated targets. Their decoded arrays are the integer translates of \(r\). Distinct arrays force separation at least \(1/2-2e>0\) in the input metric. A totally bounded orbit therefore gives only finitely many arrays, and the stabilizer of \(r\) has finite index. Conversely an exact array lifts by \(\pulse_r\), preserving integer periods.
+
+For universal attainment choose an integer \(b\) with \(b^{|F|}\ge\sup q_z\). Take the constant line with \(b-1\) copies of each box \(z+[1/4,3/4)^d\). Its output has \(b^{|F|}-1\) such copies per cell in addition to the constant line. Match \(q_z-1\) copies by the quarter-shift maps of Section~\ref{sec:sharp} and discard the surplus, whose half-shift arrows vanish. This input is invariant under every integer translation.
+\end{proof}
+
+\begin{proposition}[Separation is optimal]\label{prop:sepsharp}
+Suppose two different sets \(S,T\) tile by the same \(F\). For any \(0\le h,k<1/4\) there are inputs with output errors \(h,k\) to \(Y_*\), decoded arrays \(1+1_S,1+1_T\), and distance exactly \(1/2-h-k\).
+\end{proposition}
+\begin{proof}
+At selected sites of \(S\) place boxes of side \(1-2h\), at all unselected sites boxes of side \(2h\), all centered at the cell centers. Include the constant line. Use \(T,k\) for the other diagram. Empty boxes are omitted. On output there is one selected shrunken box per cell and all surplus terms die after shift \(2h\) or \(2k\), respectively. The error upper bounds and decoded arrays follow. Match corresponding boxes of the two inputs by their centers. At a differing site the half-difference of side lengths is \(1/2-h-k\), which dominates \(|h-k|\). An empty box requires only deletion. This gives the upper bound. Theorem~\ref{thm:rank} gives the reverse inequality and forces both erosion errors to attain their upper bounds.
+\end{proof}
+
+\subsection{A bound on the dimensions of the observed fibres}
+
+For a set \(A\subset\Z^d\) write \(m_A(z)=\sum_{a\in F}1_A(z-a)\). A cover of multiplicity at most \(b\) satisfies \(1\le m_A(z)\le b\) everywhere. We call a cover periodic when \(A\) is integer-periodic. A cover of multiplicity at most one is a tiling.
+
+\begin{theorem}[Three possible minimum errors]\label{thm:cap}
+Impose \(\dim\Obs_F(P)(x)\le C\) everywhere for an integer \(C\ge2\), and let \(b=\lfloor\log_2 C\rfloor\). For \(Y_*\), in any of the four losses, the minimum is
+\[
+\begin{array}{c|l}
+ 0 & \text{if a tiling exists},\\
+ 1/4 & \text{if no tiling exists but a cover of multiplicity at most \(b\) exists},\\
+ 1/2 & \text{if no such cover exists}.
+\end{array}
+\]
+For any one of the three restricted classes in Theorem~\ref{thm:gap}, read both existence tests as periodic. All attaining inputs may be taken to have dimension at most two. For \(C=1\) the minimum is \(1/2\) in every class.
+\end{theorem}
+\begin{proof}
+The zero case and the lower bound \(1/4\) in the other cases follow from Theorem~\ref{thm:gap}. For a cover, put a single central half-side box at each site of \(A\) in addition to the constant line. The output dimension at a central point is \(2^{m_A(z)}\le C\). The same quarter-shift comparison works. The constant line alone achieves \(1/2\).
+
+It remains to extract a cover from erosion less than \(1/2\). Choose a working delay \(h<1/2\) and \(\epsilon>0\) with \(2h+4\epsilon<1\). Denote the input by \(P\). At each \(z\) the output arrow from \(z+h\) to \(z+h+4\epsilon\) has rank at least two by the lower erosion inequality, which holds for all comparable pairs. Consequently at least one corresponding input arrow has rank at least two, and every factor is nonzero. Mark \(w\) when
+\[
+ \rho_P(w+h+\epsilon,w+h+3\epsilon)\ge2 .
+\]
+This gives a cover. If \(k\) factors are marked at \(z\), the output dimension at \(z+h+2\epsilon\) is at least \(2^k\). This proves the unrestricted case and excludes \(C=1\).
+
+For \(P\in\mathcal A\) we must produce a periodic cover, despite possible sensitivity of individual dimensions. For each coordinate choose an integer \(n_i>\max_{a\in F}|a_i|\) with
+\(\dI(P,\sh_{n_i e_i}P)<\epsilon/d\). Such arbitrarily large returns follow by putting the infinitely many positive multiples in finitely many balls of radius less than \(\epsilon/(2d)\) and taking differences. Use the marked pattern on \(\prod_i[0,n_i)\cap\Z^d\) and repeat it periodically.
+
+For \(z\) in this fundamental box, each \(w=z-a\) moves to its representative \(w'\) by at most one period in each coordinate. The corresponding translated diagrams are interleaved with delay at most \(\epsilon\) by the triangle inequality. Thus the rank at \(w'\) used to mark the representative is at least the rank at \(w\) of the longer arrow with endpoints \(w+h,w+h+4\epsilon\), and at most \(\dim P(w+h+2\epsilon)\). The same lower and upper product arguments now apply simultaneously to the repeated pattern. This supplies a periodic cover. Integer-periodic constructions attain all required upper bounds.
+\end{proof}
+
+\begin{remark}
+The improvement from \(1/4\) to \(1/2\) at \(C=2,3\) uses a bound on the \emph{output}. A dimension-two bound on the hidden input by itself does not have this effect. The proof also shows uniform robustness to target perturbations. For example if a measured diagram is within \(\eta\) in \(\dI\) of \(Y_*\), each stated interleaving optimum changes by at most \(\eta\), by the triangle inequality for the infimum over the same input class.
+\end{remark}
+
+\subsection{Which dimension is necessary?}
+
+\begin{theorem}[Least dimension for the periodic gap]\label{thm:least}
+For \(Y_*\) and a single integral mask, the least parameter dimension in which exact inversion is possible but every input in \(\mathcal A\) incurs a positive error is three. The assertion holds in each of the four losses.
+\end{theorem}
+\begin{proof}
+Since two is prime,~\eqref{eq:product} for \(Y_*\) forces \(r_z\in\{1,2\}\) at every site and exactly one two in each product. Hence exact inversion is equivalent to \(F\oplus S=\Z^d\). In dimension one translate \(F\) so its endpoints are \(0,D\). For \(D>0\) the last \(D\) bits of \(1_S\) determine the next bit, and the reverse recurrence also holds. The bi-infinite state path is a cycle in a finite graph. The singleton case is immediate. This is the classical finite-state argument of Newman~\cite{Newman}. In dimension two Bhattacharya's theorem~\cite[Theorem 1.1]{Bha} gives a fully periodic complement whenever any complement exists. Greenfeld and Tao~\cite[Theorem 1.5]{GTstructure} also give a quantitative bound.
+
+In dimension three apply the discrete assertion of OpenAI~\cite[Theorem 1.1(i)]{OAI} and Theorem~\ref{thm:gap}. Section~\ref{sec:mask} gives a strengthened example using an intermediate result of the same paper. In higher dimensions embed the mask in the first three coordinates. A periodic tiling would restrict to a periodic tiling on the zero slice in those coordinates' complement, and any tiling extends by repetition.
+\end{proof}
+
+\begin{proposition}[Several masks on the plane]\label{prop:plane}
+Let \(d\le2\). Require finitely many masks \(F_i\) of the same input to have outputs \(\pulse_{q_i}\), with \(q_i\) integer-periodic and all their entries squarefree. Exact solvability, simultaneous erosion strictly below \(1/4\), and exact integer-periodic solvability are equivalent and decidable from finite descriptions. The same holds with \(q_i(z)=2^{k_i(z)}\), allowing arbitrary nonnegative periodic \(k_i\), if the input dimension is at most two.
+\end{proposition}
+\begin{proof}
+A common \(t\) in Theorem~\ref{thm:rank} gives one array \(r\) for every mask. In the squarefree case every \(r_z\) is squarefree. For each prime \(p\) occurring in the finitely many period tables, its exponent \(u_p\) in \(r\) must be an indicator satisfying
+\[
+ 1_{F_i}*u_p=\nu_p(q_i)\qquad\text{for every }i .
+\]
+The convolution here is on the lattice. In the dimension-bounded case use just \(p=2\) and the dimension bound forces the same indicator constraint. Combine the equations for each prime by weighting both sides by successive powers of a base larger than all \(|F_i|\) and all right hand entries. Equality of the resulting integers is equivalent to all the individual equations since the digits cannot carry.
+
+For \(d=2\) the combined kernel is a finitely supported integer function and the right hand side is integer-valued periodic. Greenfeld and Tao~\cite[Theorem 1.9 and Corollary 1.10]{GTvariants} give both periodic indicator solvability whenever an indicator solution exists and decidability. In dimension one use the finite directed graph of viable consecutive words and position residues modulo a common period. A bi-infinite path implies a cycle. Assemble the prime solutions and intersect their finite-index period groups. The grid lift \(\pulse_r\) satisfies all constraints.
+\end{proof}
+
+The restriction to indicators matters. The signed integer result in~\cite[Theorem 1.8]{GTvariants} alone does not ensure nonnegative exponents for general composite \(q_i\). We make no inference about the signed bounded-integer questions in~\cite[Questions 1.11 and 1.12]{GTvariants}. These dimension statements concern the specified targets and the pointwise tensor of translates. They are not lower bounds for unrelated periodic comparison problems.
+
+\section{One mask with a sharp dimension bound and many preimages}\label{sec:mask}
+
+We refine the construction so that the smallest \emph{output fibre dimension bound} permitting quarter-error periodic approximation is exactly four. This dimension is independent of the parameter dimension in Theorem~\ref{thm:least}.
+
+\begin{theorem}\label{thm:mask}
+For every \(d\ge3\) there is a single finite mask \(F\) with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item It tiles \(\Z^d\) and admits no fully periodic tiling.
+ \item It has a periodic cover of multiplicity at most two.
+ \item For all sufficiently large \(n\), the number of distinct restrictions of exact tiling sets to \(E_n=\{0,\ldots,n-1\}^d\) is at least \(2^{c_F n^{d-1}}\) for some \(c_F>0\). These restrictions can even be found among the translates of one exact tiling set.
+\end{enumerate}
+For this \(F\) the best periodic or totally bounded orbit error to \(Y_*\) is \(1/2\) at output bounds one through three and \(1/4\) at every bound at least four.
+\end{theorem}
+
+\begin{proof}
+We give the construction in dimension three. The two external existence inputs are the following.
+\begin{enumerate}
+ \item By~\cite[Corollary 6.3, pp.~20--21]{OAI} there is a positive integer \(Q\) and a finite tile \(D\) of \(\Gamma=\Z^2\times\Z/Q\Z\) admitting no fully periodic tiling. Translate \(D\) so \(0\in D\) and write \(k=|D|\ge2\).
+ \item By~\cite[Lemma 7.1, pp.~21--22]{OAI} there are \(m\ge2\) and representatives \(t(r)\) of the residues \(r\) modulo \(m\) in \(\Z^3\) for which the set \(T_*=\{t(r):r\ne0\}\) satisfies
+ \begin{equation}\label{eq:rigid}
+ T_*-T_*\supseteq\{u\in\Z^3:\|u\|_\infty\le m,\ u\notin m\Z^3\}.
+ \end{equation}
+\end{enumerate}
+The marked representative construction in~\cite[Section 7]{OAI} allows arbitrary lifts. We choose their heights for a second purpose, a periodic cover of multiplicity at most two. We also pair consecutive translations at the last step to obtain many independent choices on finite windows.
+
+\paragraph{A choice of lifts.}
+Write \(\pi\colon\Z^3\to\Gamma\) for reduction of the third coordinate modulo \(Q\), and \(w=(0,0,Q)\). Set \(N=4kQ+1\). Enumerate \(D\) starting at zero with indices \(j=0,\ldots,k-1\). Lift it bijectively to \(U\subset\Z^3\), using the zero lift for zero and giving the \(j\)-th lift third coordinate congruent to \(4jQ\) modulo \(N\). This is possible since \(\gcd(N,Q)=1\). Put \(U'=(U\setminus\{0\})\cup\{w\}\) and
+\begin{equation}\label{eq:marked}
+ T=\bigcup_{r\ne0}\bigl(t(r)+mU\bigr)\ \cup\ \bigl(t(0)+mU'\bigr).
+\end{equation}
+These unions are disjoint and \(|T|=km^3\).
+
+If \(D\oplus A=\Gamma\), the lift \(B=\pi^{-1}(A)\) satisfies \(U\oplus B=\Z^3\) and \(B+w=B\). Hence also \(U'\oplus B=\Z^3\). By residues in~\eqref{eq:marked}, \(S_0=mB\) tiles by \(T\) and is invariant under \(v=mw\).
+
+\paragraph{Descent of any periodic tiling.}
+Here is a discrete proof for the chosen lifts. Suppose \(T\oplus S=\Z^3\) with \(S\) fully periodic. Form centers \(C=S+mU\). Distinct pairs give distinct centers, since a collision would duplicate all their common points from \(T_*\). By~\eqref{eq:rigid}, two centers at sup distance at most \(m\) differ by an element of \(m\Z^3\). The periodic density of \(C\) is \(k/|T|=1/m^3\). Each integer translate of \(\{0,\ldots,m-1\}^3\) contains at most one center. Averaging over a common period proves that every translate contains exactly one.
+
+From a center \(c\), shift the box with lower corner \(c\) one step in a positive coordinate direction. Its new center must lie on the entering face, and~\eqref{eq:rigid} forces it to be \(c+me_i\). The reverse argument uses a box with upper corner \(c\). Thus \(C=c_0+m\Z^3\), since this coset already fills every test box. Translating by \(-c_0\), write \(S=mB'\) using \(0\in U\). Uniqueness of centers gives \(U\oplus B'=\Z^3\). The marked residue in~\eqref{eq:marked} gives \(U'\oplus B'=\Z^3\). Subtracting their indicator equations shows \(B'+w=B'\). Hence \(\pi(B')\) tiles by \(D\). Indeed a candidate lift \(u\in U\) for \(\gamma=\pi(x)\) contributes exactly when \(x-u\in B'\), independent of \(x\) modulo \(\Z w\). Full periodicity descends by dividing the period subgroup by \(m\) and projecting under \(\pi\), a contradiction.
+
+\paragraph{A periodic cover.}
+Let \(J\subset\Z^3\) consist of points with third residue modulo \(N\) in
+\[
+ [0,Q)\ \cup\ [2Q,3Q)\ \cup\ [4Q,5Q).
+\]
+Then \(J\) and \(J+w\) are disjoint and \(J^+=J\cup(J+w)\) has residues \([0,6Q)\). Both \(U+J^+\) and \(U'+J^+\) cover every point once or twice, counting representations. To see this on the cyclic third coordinate, the start points for the intervals of length \(6Q\) are \(4jQ\), with the zero start replaced by \(Q\) for \(U'\). The successive cyclic gaps lie between \(3Q\) and \(5Q+1\le6Q\). No interval is missed and three starts cannot fit in a half-open arc of length \(6Q\). Horizontal coordinates are free. Thus by~\eqref{eq:marked} the translates by \(mJ^+\) cover by \(T\) with multiplicities one or two.
+
+\paragraph{Independent choices.}
+Set \(F=T\oplus\{0,v\}\), using the notation here for a direct sum onto its image. The translates \(T,T+v\) are disjoint since \(S_0\) is a tiling set invariant under \(v\). On each orbit \(s+\Z v\subset S_0\) choose independently one of its two alternating subsets and let \(S\) be their union. Then
+\[
+ \{0,v\}\oplus S=S_0,\qquad F\oplus S=\Z^3 .
+\]
+Any fully periodic tiling by \(F\) would therefore yield a fully periodic tiling by \(T\) by splitting each copy into its two pieces. Moreover \(mJ\) is a periodic cover by \(F\) of multiplicity at most two since \(\{0,v\}\oplus mJ=mJ^+\).
+
+For \(d>3\) embed both masks with zero remaining coordinates, and take the product of \(S_0\) and the periodic cover sets with \(\Z^{d-3}\) before making the independent choices. Nonexistence of a fully periodic tiling follows by slicing. For all these dimensions put
+\(
+ \Delta_i(T)=\max_{a\in T} a_i-\min_{a\in T} a_i.
+\)
+Every translate of \(E_n\) contains at least
+\(
+ \prod_i(n-\Delta_i(T))/|T|
+\)
+points of \(S_0\) when all factors are positive. Indeed the corresponding translate of \(\bigcap_{a\in T}(E_n+a)\) must be covered by these centers. Each orbit meets the box at most \(n\) times. The number of independent visible choices is at least \(c_F n^{d-1}\) for large \(n\), and each choice changes the restriction.
+
+Finally, for each large \(n\) take infinitely many translates of \(E_n\) separated in the first coordinate, avoiding the previously assigned finite collection of first-coordinate intervals. Infinitely many have the same \(S_0\) pattern up to translation. Use finitely many such boxes to realize all choices on their common pattern. Their orbits are disjoint because \(v\) is vertical. Repeat for successive \(n\), and choose phases on the remaining orbits arbitrarily. This gives the single tiling set claimed in (iii). The asserted errors follow from Theorem~\ref{thm:cap}.
+\end{proof}
+
+The construction permits a nonzero period, in particular \(2v\) for the chosen sets. It obstructs every full-rank period lattice. Neither connectedness nor a practical size bound for this particular mask is asserted.
+
+\subsection{A periodic obstruction invisible to generalized ranks}\label{sec:colours}
+
+We now change the target while retaining one shifted product. For a nonempty connected subposet the generalized rank means the rank of the canonical map from the limit to the colimit, as in~\cite[Definition 3.5]{KMgen} on locally finite posets. We use this same formula on arbitrary connected subposets. Related precedents include the tensor property of Kinser's global rank functor for quivers~\cite[Theorem 34]{Kinser} and the equal-rank line configurations in the earlier draft~\cite{R2}. Here the objective is to decide whether such measurements detect membership in the image of a fixed sensor.
+
+Let \(d\ge2\). Define three grades
+\[
+ s_0=(0,2),\qquad s_1=(1,1),\qquad s_2=(2,0)
+\]
+with zero remaining coordinates. Put \(p=(2,2,0,\ldots,0)\) and \(q=p+1\). For a label \(j\in\{0,1\}\) take the following three lines in \(\kw^3\), using its standard basis \(u_1,u_2,u_3\),
+\[
+ (\ell_0,\ell_1,\ell_2)=
+ \begin{cases}
+ (\kw u_1,\kw u_2,\kw(u_1+u_2)) & j=0,\\
+ (\kw u_1,\kw u_2,\kw u_3) & j=1 .
+ \end{cases}
+\]
+Define \(G_j\) on grid sites \(x\le q\) above at least one \(s_i\). Give it the value \(\ell_i\) at \(s_i\), and \(\kw^3\) at all other sites of this support, with inclusions. Use zero elsewhere and extend by floor. The support is order convex. For an arbitrary colouring \(c\colon\Z^d\to\{0,1\}\) set
+\[
+  Z_c=\one\oplus\bigoplus_{z\in\Z^d}\sh_{5z}G_{c(z)} .
+\]
+The summands after the constant line have disjoint supports. A tiling \(F\oplus S=\Z^d\) respects \(c\) if \(c\) is constant on each \(s+F\) for \(s\in S\).
+
+\begin{theorem}[A half-unit gap with identical generalized ranks]\label{thm:colours}
+The following statements hold over every field.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every finite list of real translates, the pointwise tensor product of these translates of \(Z_c\) has the same generalized ranks for every \(c\). All its chain restrictions are likewise independent of \(c\) up to isomorphism.
+\item Let \(F\) tile \(\Z^d\). For the sensor with mask \(5F\), the minimum interleaving error to \(Z_c\) is zero if a tiling by \(F\) respects \(c\), and \(1/2\) otherwise.
+\item If \(c\) is integer-periodic, the same assertion holds over any of the restricted classes in Theorem~\ref{thm:gap}, using periodic tilings respecting \(c\). For \(d\ge3\) both (ii) and (iii) hold even without the assumption that \(F\) tiles.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expand an observed product in (i) over choices of the constant or a translated summand in each factor. This sum is locally finite at each grade. On a connected test each summand with a zero value somewhere has zero generalized rank, since the canonical map factors through every grade. For a summand nonzero throughout, the maps are inclusions into one fixed tensor space. Its limit is the intersection of the subspaces. This intersection maps injectively to the colimit by composing with the map to the ambient space. The intersection of tensor subspaces splits into the tensor product of the respective intersections by the identity in Example~\ref{ex:fork}. Finite-dimensional intersections reduce to finite subfamilies. Each factor's intersection dimension depends only on which distinct tips occur, since the three lines are pairwise distinct in either configuration. Ranks add across the summands. Even for an infinite test this follows by factoring the canonical map through one grade and using the finitely many projections and inclusions active there. Each chain meets at most one tip of a fixed summand, so the chain assertion follows by a change of basis in that summand before taking tensor products.
+
+If a tiling respects \(c\), place at each \(5s\), \(s\in S\), just the diagram of the common label on \(s+F\), in addition to the constant line. This gives \(Z_c\) exactly, preserving periodicity when both \(c,S\) are periodic. We prove the converse for any error strictly below \(1/2\).
+
+Let \(M=\Obs_{5F}(P)\) be \(h\)-interleaved with \(Z_c\), \(h<1/2\). For \(r=p,s_0,s_1,s_2\) consider
+\[
+ I_r=\im M(5z+r+h,5z+q+h).
+\]
+One comparison at \(5z+q\) maps the target sink injectively into \(M(5z+q+h)\) by the return equation. By naturality it sends each corresponding target image into \(I_r\). The upper rank test gives equality since \(q-r\ge1\) and the grade \(5z+r+2h\) stays in the original cell. Thus \(I_p\) has dimension four. Each \(I_{s_i}\) is a plane in \(I_p\), and they are distinct with a common line. Their sum has dimension three for label zero and four for label one.
+
+Factor \(I_p\) into the tensor product of the input images. Its dimension four can come from one four or two twos, with all other dimensions one. The second option is impossible. Indeed in \(U\otimes V\) with \(\dim U=\dim V=2\) each of the three tensor planes would have to be \(U\otimes\ell\) or \(\ell'\otimes V\). Two distinct planes of the same type meet in zero. Among three planes this contradicts the common line. Hence exactly one factor has dimension four. Define
+\[
+ S=\{s:\rho_P(5s+p+h,5s+q+h)=4\}.
+\]
+It follows that \(F\oplus S=\Z^d\). At each \(s+F\) the three planes come from exactly the same three input images tensored with lines. Their sum dimension therefore forces the same label throughout the tile.
+
+For \(P\in\mathcal A\) the set \(S\) is periodic. To see this choose \(\epsilon>0\) with \(2h+2\epsilon<1\). Trimming the arrow defining \(I_p\) by \(\epsilon\) on both sides leaves its rank four by~\eqref{eq:sandwich}. Every factor rank stays unchanged by positivity and the fixed product. Hence two integer translates by multiples of five of \(P\) within distance \(<\epsilon\) have identical decoded sets, by comparing each untrimmed rank with the other trimmed rank in both directions. Total boundedness makes the orbit of \(S\) finite.
+
+For the upper bound let \(A\) be the common submodule of \(G_j\) supported only where its value is the full \(\kw^3\). The one-shift arrow of \(G_j\) factors through \(A[1]\), because the end of a surviving one-shift arrow cannot be a tip. Consequently \(A[1/2]\) is \(1/2\)-interleaved with either \(G_j\) by this factorization and inclusion. On any tiling place this common module instead of the labelled ones. This proves the general upper bound, and the periodic upper bound when \(F\) has a periodic tiling. In dimension two such a tiling exists by~\cite{Bha}.
+
+For \(d\ge3\), the third coordinate gives \(\sigma_{G_j}^{2}=0\). Put
+\[
+ H_j(x)=\im G_j(x-1/2,x+1/2).
+\]
+The map onto the image and the inclusion give a \(1/2\)-interleaving with \(G_j\). Every one-shift arrow in \(H_j\) vanishes. Take the periodic input with both \(H_0,H_1\) at every \(5z\) and a constant line. In its tensor expansion select one translated singleton summand of type \(H_{c(z)}\) per site. All remaining nonconstant summands have zero one-shift arrows. This proves the periodic upper bound for every mask and completes the proof.
+\end{proof}
+
+For example, take \(F=\{0,e_1\}\) on the plane. The constant colouring has an exact periodic lift. Alternation in the first coordinate makes the optimum \(1/2\), even without periodicity of the input. Both targets have fibre dimensions at most four. For the mask \(F\) of Theorem~\ref{thm:mask}, the constant colouring gives an exact unrestricted lift for \(5F\) with periodic optimum \(1/2\). Choosing two distinct \(a,b\in F\) and a coordinate with \(b_i-a_i=m>0\), the colouring \(c(z)=\lfloor z_i/m\rfloor\bmod 2\) prevents every monochromatic translate. It leaves all the generalized ranks in (i) unchanged and raises the unrestricted optimum to \(1/2\).
+
+\begin{corollary}[Finite planar example]\label{cor:finitecolours}
+On the plane with mask \(\{0,5e_1\}\), two compactly supported grid targets of maximum fibre dimension four agree on all the generalized rank and chain tests in Theorem~\ref{thm:colours}(i). Their minimum interleaving errors are zero and \(1/2\), respectively, even allowing arbitrary inputs. Both minima are attained by compactly supported inputs.
+\end{corollary}
+\begin{proof}
+Put \(D=[-1,20)\times[-1,5)\) and \(D'=[-6,20)\times[-1,5)\). Use the base \(\kw_D\) and copies of \(G_j\) at \(0,5e_1,10e_1,15e_1\), with label words \(0000\) and \(0101\). The test argument is unchanged since the base box is fixed. For the first target use \(\kw_{D'}\) with copies of \(G_0\) at \(0,10e_1\). The two base boxes in the product intersect in \(D\), and the four copies lie inside it with disjoint supports. For the second target replace both copies in the input by \(A[1/2]\), still supported after both translations inside \(D\). This gives the upper bound. An input of error below \(1/2\) for the second word must supply the unique four-dimensional factor for the anchor at \(5e_1\). The same factor appears at either \(0\) or \(10e_1\), both of which have the opposite label. This contradicts the plane-image calculation in Theorem~\ref{thm:colours}.
+\end{proof}
+
+For an integer-periodic colouring on the infinite plane the two indicator equations
+\(1_F*1_{S_j}=1_{\{c=j\}}\), \(j=0,1\), decide whether a tiling respects the colouring. Indeed the right hand sides partition the plane, so the two tilings combine without overlaps and any respecting tiling splits in this way. By~\cite[Theorem 1.9 and Corollary 1.10]{GTvariants} existence gives periodic existence and the equations are decidable. Thus the sharp parameter threshold in Theorem~\ref{thm:least} persists within this family in dimensions \(d\ge2\), even though its generalized ranks lose the label constraint.
+
+\section{Finite windows and the information needed for inversion}\label{sec:finite}
+
+Fix \(n>\max_i\Delta_i(F)\), where \(\Delta_i(F)\) denotes coordinate span. Write
+\[
+ E=E_n,\qquad W=\bigcap_{a\in F}(E+a),\qquad
+ B(E)=[0,n)^d,\qquad B(W)=\bigcup_{z\in W}B_z .
+\]
+In particular \(B(W)\) is a box. For \(A\subset E\) define the compactly supported grid input
+\begin{equation}\label{eq:finite}
+  M_A=\kw_{B(E)}\oplus\bigoplus_{w\in A}\kw_{B_w}.
+\end{equation}
+The base box preserves a nonzero arrow between cells of the window. Tensor expansion gives an identity for the \emph{whole output diagram}, including the boundary,
+\begin{equation}\label{eq:finiteout}
+ \Obs_F(M_A)\simeq \kw_{B(W)}\oplus
+ \bigoplus_{z\in W}\kw_{B_z}^{\,2^{m_A(z)}-1}.
+\end{equation}
+Outside \(B(W)\) at least one factor is zero. Denote the target having \(m_A(z)=1\) everywhere on \(W\) by \(Y_W\), whether or not a solution exists.
+
+\begin{theorem}[Exact finite test and stable decoding]\label{thm:finite}
+The following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(Y_W\) is an exact output of an input of the form~\eqref{eq:finite}.
+\item Some arbitrary pointwise finite-dimensional input has output within erosion distance strictly less than \(1/4\) of \(Y_W\).
+\item The finite binary equations \(m_A(z)=1\) on \(W\) are solvable.
+\end{enumerate}
+When the equations fail, the minimum output error over arbitrary inputs is \(1/4\), for each loss. For any \(A\subset E\), every observation \(Z\) with \(\dE(Z,\Obs_F(M_A))<1/4\) determines the complete count vector \(m_A|_W\) by one rank query per cell. Given also at most
+\begin{equation}\label{eq:bits}
+ n^d-\prod_{i=1}^d(n-\Delta_i(F))
+\end{equation}
+bits of the input, one can reconstruct \(A\).
+\end{theorem}
+\begin{proof}
+Only (ii) to (iii) requires an argument. The same proof uses just diagonal erosion inequalities, so it also excludes a smaller error in either of the two line losses when (iii) fails. Take \(0<h<1/4\) larger than the erosion error. At each \(z\in W\) use~\eqref{eq:sandwich} on the span \(z+h,z+3h\). Both bounding ranks are two. Thus
+\[
+ \prod_{a\in F}\rho_P(z-a+h,z-a+3h)=2 .
+\]
+All coordinates of the factors lie in \(E\) at the level of cell indices. Mark the sites in \(E\) where the indicated rank is two. This satisfies (iii). If the equations fail, take the base box in~\eqref{eq:finite} with one central half-side box at every site of \(E\). The output base box agrees exactly with that of \(Y_W\) and at least one central box per site of \(W\) remains. The usual quarter-shift comparison gives the upper bound.
+
+For a measured \(Z\), take \(h\) between a known error bound and \(1/4\) or use the fixed central span with endpoints \(z+1/4\) and \(z+3/4\). In the latter case the outer endpoints at the actual working delay still lie inside \(B_z\). Thus \(\rho_Z(z+1/4,z+3/4)=2^{m_A(z)}\). Fix the lexicographically least \(a_0\in F\). Knowing the bits off \(W-a_0\) costs~\eqref{eq:bits}. In increasing lexicographic order, \(w=z-a_0\) is recovered from
+\[
+   1_A(w)=m_A(z)-\sum_{a\ne a_0}1_A(z-a),
+\]
+since each other site is earlier. This also bounds the size of every fibre of the finite count map.
+\end{proof}
+
+\begin{theorem}[Local reconstruction without an input model]\label{thm:crop}
+Let \(P\) be arbitrary with \(e=\dE(\Obs_F(P),Y_W)<1/4\). On \(W-F=\bigcup_{a\in F}(W-a)\) define
+\[
+ r_w=\rho_P(w+1/4,w+3/4).
+\]
+These numbers belong to \(\{1,2\}\) and solve~\eqref{eq:product} for \(z\in W\) and \(q_z=2\). For an integer box \(D\subset W\) and \(a\in F\) put
+\[
+ P_{a,D}=\kw_{B(D-a)}\otimes P,\qquad
+ G_{a,D}=\kw_{B(D-a)}\oplus
+ \bigoplus_{w\in D-a}\kw_{B_w}^{\,r_w-1},
+ \qquad B(I)=\bigcup_{w\in I} B_w.
+\]
+Then \(\dI(P_{a,W},G_{a,W})\le3e\) for every \(a\in F\). If \(i=\dI(\Obs_F(P),Y_W)<1/4\) and \(D\) is obtained by deleting the outermost cell on each face of \(W\), then
+\[
+  \dI(P_{a,D},G_{a,D})\le
+  \begin{cases}i&d=1,\\2i&d\ge2.\end{cases}
+\]
+When \(|F|>1\) and the finite equations are solvable, the full input need not be determined even to error strictly below \(1/4\).
+\end{theorem}
+\begin{proof}
+Choose \(e<h<t<1/4\). The rank sandwich on the central half of each cell gives the asserted product. The argument of Lemma~\ref{lem:inside} works on the cells in \(W\), and hence on \(W-a\) for \(P\). The cropped input has the same rank constancy there and is zero in other cells. For different \(w\le w'\) in \(W-a\) apply the rank sandwich to the output arrow from \(w+a+t\) to \(w'+a+1-t\). Its rank is one, so every input factor has rank one. Thus \(\Core_tP_{a,W}\) has dimensions \(r_w\) on \(W-a\) and rank one on every arrow between different retained cells. It is isomorphic to \(G_{a,W}\). For two or more cells take a vector at the least grade and a functional at the greatest grade pairing to one under the structure map. They split a common line across the entire finite grid. The remaining arrows between cells are zero. The one-cell case is immediate. The within-cell proof in Proposition~\ref{rem:general} now gives the first estimate. This identification of images also holds on subboxes.
+
+For the second estimate assume \(D\ne\varnothing\). Restricting a diagram to \(B(D)\) and extending by zero preserves any given interleaving delay. Keep the comparison at \(x\) when both \(x\) and \(x+h\) are inside the box, and use zero otherwise. Naturality and the return equations follow from order convexity. The cropped output is the product of \(\sh_a P_{a,D}\) over \(a\in F\). Each of these factors contains the base \(\kw_{B(D)}\) as a summand. In fact the output arrow from the lower corner of \(B(D)\) to its excluded upper corner, taken in the original output, has positive rank by the one-cell margin and the lower inequality for any working delay less than \(1/4\). The same vector and functional construction splits the base in each factor. Consequently every factor is a summand of the cropped output. Lemma~\ref{lem:retract} applied to this output and its cropped grid target proves the second estimate.
+
+For the final limitation, take an exact input of the form~\eqref{eq:finite} and add an isolated unit box far enough away that its \(F\)-translates avoid all \(F\)-translates of the old support. The new boxes have empty common intersection, so the output is unchanged, while the inputs differ by \(1/2\) in interleaving distance.
+\end{proof}
+
+\begin{corollary}[Optimal order of the side information]\label{cor:info}
+For the fixed \(F\) of Theorem~\ref{thm:mask} and large \(n\), the number of inputs of the form~\eqref{eq:finite} with output \(Y_W\) is \(2^{\Theta_F(n^{d-1})}\). The inputs in that fibre are pairwise at interleaving distance \(1/2\). Even with the exact output, the minimum worst-case \(\dI\) error of a single reconstruction is \(1/4\). Uniform error strictly below \(1/4\) requires \(\Omega_F(n^{d-1})\) bits of supplemental information, and this order suffices even under the noise in Theorem~\ref{thm:finite}.
+\end{corollary}
+\begin{proof}
+The restrictions in Theorem~\ref{thm:mask}(iii) satisfy the finite equations and~\eqref{eq:bits} gives the upper exponent. At a differing site the input with the extra box has a rank-two arrow from the corner through every shift below one. Any interleaving of delay less than \(1/2\) would factor such an arrow through dimension one. Conversely a half-shift comparison matches the base and discards the individual boxes.
+
+For the minimax upper bound take the common base and one central half-side box at each site of \(E\). A quarter-shift matches each present box and discards every unneeded central box. The pairwise distance gives the lower bound by the triangle inequality. With error strictly below \(1/4\), distinct inputs must receive different side messages. Taking binary logarithms and applying Theorem~\ref{thm:finite} gives both information bounds.
+\end{proof}
+
+\begin{proposition}[No bounded observation window forces the periodic gap]\label{prop:window}
+For every tile \(F\), there is an integer-periodic \(P\), depending on the window, with output dimension at most two everywhere whose output restricts to \(Y_*\) on \(B(W)\). For the mask of Theorem~\ref{thm:mask} every such input has global error at least \(1/2\).
+\end{proposition}
+\begin{proof}
+Take any tiling set \(S\) and repeat \(S\cap E\) with rectangular periods \(L>n+\max_i\Delta_i(F)\). The translates by \(F\) of different blocks are disjoint, and within a block uniqueness holds by the original tiling. Use the repeated pattern in \(P_S\) in place of \(S\). The output on \(W\) has exactly one local box at every site and all the required connecting maps. Apply Theorem~\ref{thm:cap} to conclude. A translation or enlargement of the tested box accommodates an arbitrary prescribed bounded region.
+\end{proof}
+
+\subsection{Decidability and finite obstructions}
+
+Call a decision problem co-recursively enumerable if its negative instances are semidecidable. Completeness refers to computable many-one reductions.
+
+\begin{theorem}[The finite test has no computable uniform cutoff]\label{thm:decision}
+With \(F\) as input and \(Y_*\) fixed, deciding existence of a preimage of output error strictly below \(1/4\) is decidable for \(d\le2\). Subject to the lattice theorem of Demaine and Langerman~\cite[Theorem 1.1]{DL}, it is co-recursively enumerable complete for every fixed \(d\ge3\), even for lattice-connected masks and with both input and output dimensions bounded by two. This applies to each loss. In these dimensions no computable function of the finite mask gives a sufficient window size for deciding global feasibility by the finite tests of Theorem~\ref{thm:finite}. Even additive error strictly less than \(1/8\) in the unconstrained optimal loss is undecidable.
+\end{theorem}
+\begin{proof}
+By the product equation the global decision is precisely whether \(F\) tiles by translations. Exact tilings give input and output dimensions at most two. A negative instance has a finite obstruction. Indeed if arbitrarily large finite tests succeed, center their boxes at the origin, extend the bit patterns by zero and extract a coordinatewise convergent subsequence by diagonalization. Every equation eventually lies inside the tested region and uses finitely many bits, so the limit tiles. Thus enumeration of failed windows semidecides the negative instances. In dimensions one and two the search for a periodic solution semidecides positive instances by the theorems above.
+
+For \(d\ge3\) the cited result supplies hardness for a single finite lattice-connected tile with translations only. The reduction takes the same list \(F\) as sensor shifts. Any computable cutoff would turn the finite test into a decision procedure. Finally, Theorem~\ref{thm:gap} makes the unrestricted optimum either zero or \(1/4\).
+\end{proof}
+
+\paragraph{Scope of the dependencies.}
+The initial higher-dimensional failure of the periodic tiling conjecture is due to Greenfeld and Tao~\cite{GTcounter}. The passage to the least dimension in this paper uses the September 2026 manuscript~\cite{OAI}. Its accompanying Lean sources state the main discrete and Euclidean conclusions, least lattice dimension and the cyclic intermediate result. We inspected these statements at the pinned revision. Our modified lifts, cover construction, inverse estimates and finite information bounds are paper arguments. The undecidability conclusion additionally invokes~\cite{DL}, independently of any formal replay here. The newer planar hardness result~\cite{DLplane} allows rotations and does not apply to the fixed translational sensor. The finite computations accompanying this draft test small local models only.
+
+\begin{thebibliography}{99}
+\small\raggedright\setlength{\itemsep}{2pt}
+\bibitem{Bha}
+S.~Bhattacharya,
+\href{https://arxiv.org/abs/1602.05738v1}{Periodicity and decidability of tilings of \(\Z^2\)}.
+\emph{Amer. J. Math.} \textbf{142} (2020), 255--266. Theorem numbering follows the linked version.
+
+\bibitem{BM}
+P.~Bubenik and N.~Mili\'cevi\'c,
+\href{https://arxiv.org/abs/1905.05744v5}{Homological algebra for persistence modules}.
+arXiv 1905.05744v5 (2020), Definition 3.1.
+
+\bibitem{DL}
+E.~D. Demaine and S.~Langerman,
+\href{https://arxiv.org/abs/2610.12392v2}{Tiling 3D space by (translates of) a single polycube is undecidable}.
+arXiv 2610.12392v2 (2026), Theorem 1.1, discrete part.
+
+\bibitem{DLplane}
+E.~D. Demaine and S.~Langerman,
+\href{https://arxiv.org/abs/2612.35666v1}{Tiling the plane by a single disconnected polyomino is undecidable}.
+arXiv 2612.35666v1 (2026).
+
+\bibitem{GTstructure}
+R.~Greenfeld and T.~Tao,
+\href{https://arxiv.org/abs/2010.03254v3}{The structure of translational tilings in \(\Z^d\)}.
+\emph{Discrete Analysis} (2021), Paper No.~16.
+
+\bibitem{GTcounter}
+R.~Greenfeld and T.~Tao,
+\href{https://doi.org/10.4007/annals.2024.200.1.5}{A counterexample to the periodic tiling conjecture}.
+\emph{Ann. of Math.} \textbf{200} (2024), 301--363.
+
+\bibitem{GTvariants}
+R.~Greenfeld and T.~Tao,
+\href{https://arxiv.org/abs/2505.06757v1}{Some variants of the periodic tiling conjecture}.
+arXiv 2505.06757v1 (2025).
+
+\bibitem{KM}
+W.~Kim and F.~M\'emoli,
+\href{https://arxiv.org/abs/1812.00949v4}{Spatio-temporal persistent homology for dynamic metric spaces}.
+arXiv 1812.00949v4 (2019).
+
+\bibitem{KMgen}
+W.~Kim and F.~M\'emoli,
+\href{https://arxiv.org/abs/1810.11517v6}{Generalized persistence diagrams for persistence modules over posets}.
+arXiv 1810.11517v6 (2021).
+
+\bibitem{Kinser}
+R.~Kinser,
+\href{https://arxiv.org/abs/0711.1135v3}{The rank of a quiver representation}.
+arXiv 0711.1135v3 (2009).
+
+\bibitem{Lesnick}
+M.~Lesnick,
+\href{https://arxiv.org/abs/1106.5305}{The theory of the interleaving distance on multidimensional persistence modules}.
+\emph{Found. Comput. Math.} \textbf{15} (2015), 613--650.
+
+\bibitem{Newman}
+D.~J. Newman,
+\href{https://doi.org/10.1016/0022-314X(77)90054-3}{Tesselation of integers}.
+\emph{J. Number Theory} \textbf{9} (1977), 107--111.
+
+\bibitem{OAI}
+OpenAI,
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/A-translational-tile-with-no-fully-periodic-tiling-in-dimension-three-September-23-2026/paper.pdf}{A translational tile with no fully periodic tiling in dimension three}.
+Preprint of 23 September 2026, revision \texttt{0364b3e06d1c}. See also the pinned
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Geometry/PeriodicTiling/Counterexample.lean}{main declaration}
+and
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/Geometry/PeriodicTiling/CyclicCounterexample.lean}{cyclic statement}.
+
+\bibitem{R2small}
+\emph{Polynomial equations in bipersistence of fibre dimension two}.
+Persistent Tensor Geometry II, internal research draft 11 (2026), section on periodic data and aperiodic comparisons. Background only.
+
+\bibitem{R2}
+\emph{How many tensor factors erase a configuration of lines?}
+Persistent Tensor Geometry II, internal research draft 33 (2026). Background only.
+
+\bibitem{Vipond}
+O.~Vipond,
+\href{https://arxiv.org/abs/2004.11926v1}{Local equivalence of metrics for multiparameter persistence modules}.
+arXiv 2004.11926v1 (2020).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,1506 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Counting low-distortion bijections between trees}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad ALGORITHMS \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Counting low-distortion bijections\\between trees\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cost}{\operatorname{dis}}
+\newcommand{\bdd}{\mathcal{B}}
+\newcommand{\lam}{\lambda}
+\newcommand{\eps}{\epsilon}
+
+\begin{abstract}
+For two finite trees with $n$ marked labels, we study the number of
+bijections whose maximum additive distortion is at most a given budget.
+A diameter calculation reduces verification on weighted trees to a constant
+number of label indices per branch. Applying a Boolean tensor contraction
+theorem of OpenAI gives deterministic time
+$2^{O(n\sqrt{\log(2+n)})}$ up to polynomial factors.
+For all vertices of two unweighted caterpillars we obtain the stronger
+$2^{O(n/\sqrt{\log(2+n)})}$ bound for exact counting, including
+unbounded degree. The proof uses canonical Lipschitz functions,
+inclusion-exclusion at their local maxima, and an exact accounting of
+multiplicities in aggregated flows. The bound extends to trees
+of attachment height $h\le n^{3/10}/\log_2(2+n)$ at budgets at least $2h$.
+We also give a subexponential
+decision bound in the distortion budget for distinct integer points on
+the line. The count histogram defines a stable barcode for a fixed
+number of labels. A family of Euclidean tree metrics separates these
+barcodes even with the same full Rips homotopy type, small-subset
+metric distributions, and number of exact isometries. We compute
+the first revealing size and exact total variation of the sampled
+degree-zero barcode laws.
+\end{abstract}
+
+\section{The comparison problem}
+
+Let $X,Y$ be finite metric spaces of equal cardinality $n\ge1$.
+We also allow finite lists with repeated positions, with distinct
+labels on the copies. A bijection of labels $\pi$ has cost
+\[
+ \cost(\pi)=\max_{i,j\in X}|d_X(i,j)-d_Y(\pi i,\pi j)|.
+\]
+Let $N_D(X,Y)$ count all labelled bijections of cost at most $D$, and
+let $\Delta(X,Y)=\min_\pi\cost(\pi)$. Thus $\Delta$ uses full
+distortion. The usual Gromov\textendash{}Hausdorff distance minimizes half the
+distortion over arbitrary correspondences, and those correspondences can
+match several points to one. Here the bijection constraint is essential.
+
+We use explicitly listed trees with nonnegative rational edge lengths and
+a specified vertex for each mark. Vertices may be unmarked or carry
+several marks. An unweighted tree has unit edge lengths. A caterpillar is
+a tree admitting a spine path such that every vertex is either on the path
+or adjacent to it. For this case we use all vertices as labels unless
+stated otherwise. Lines use absolute differences of rational coordinates.
+Budgets and numerical inputs are rational numbers in binary. Write $L$
+for the total input bit length. Set
+\[
+ \lam(u)=\log_2(2+u),\qquad
+ T(u)=2^{O(u/\sqrt{\lam(u)})}\poly(L).
+\]
+All time bounds are deterministic bit bounds for fixed model parameters,
+and all algorithms below use polynomial space. When an expression defining
+a size is not integral we may round up, using bit lengths for rounded
+logarithms. Small bounded instances may always be enumerated.
+
+\begin{theorem}[Counting]\label{thm:count}
+One can compute $N_D(X,Y)$ and, when positive, a witnessing bijection
+with the following time bounds.
+\begin{enumerate}[label={(\roman*)}]
+\item For arbitrary marked weighted trees or rational line lists the
+bound is $T(n\lam(n))=2^{O(n\sqrt{\lam(n)})}\poly(L)$.
+\item For unweighted caterpillars the bound is $T(n)$ for every budget.
+More generally, on unweighted trees supplied with a path within distance
+$h$ of every vertex, the same counting bound holds for every fixed $h$
+at budgets $D\ge2h$, using all vertices on each side.
+\end{enumerate}
+In either case, when all budgets are covered, the same time bounds give
+$\Delta$, its multiplicity, an optimizer and the entire cost histogram.
+\end{theorem}
+
+\begin{theorem}[Local decision]\label{thm:local}
+For positive integral budget $D\ge2$ and integer line lists or unit
+caterpillars, put $h=0$ or $1$, respectively, and use the line or the
+spine coordinate. Write $A$ for the largest number of labels on either
+side in a closed coordinate interval of length $3(D+2h)$. Then threshold
+decision with a witnessing bijection takes the better of
+\[
+                  2^{O(D)}\poly(L),\qquad
+                  T\big(D\log_2(2+A/D)\big).
+\]
+In particular distinct integer line sets admit time $T(D)$ regardless
+of the coordinate span. On distinct rational line sets at positive
+rational budget $D$, let $b$ be the largest number of distinct
+coordinates on either side in a closed interval of length $3D$.
+The corresponding bound is $T(b\lam(b))$.
+\end{theorem}
+
+\paragraph{Source and scope.}
+Breitung, Gervens and P\"orzgen~\cite[Sections 5 and 8]{BGP} study
+maximum graph distortion and raise the exact line and caterpillar
+questions. The companion articles~\cite{Graphs,Line} give reductions
+for the bijective problems and a separate algorithm for ordinary
+correspondences. Those hardness reductions are not hypotheses of the
+theorems above. The results here concern algorithms and multiplicities.
+The initial distortion and tree calculations arose in the PTG study of
+metric algorithms after the fixed-width counting theorem. We include the
+proofs so that the degree, arithmetic and multiplicities can be checked.
+The local decision method can have many successful certificates for one
+permutation. A different construction is needed for the exact count in
+part (ii).
+
+\section{The external algorithm and the cost of a wire}
+
+The input from~\cite[Theorem D.1, p.~53]{OAI} is the following
+contraction theorem. For fixed positive constants $C,A_0,b_0$ and an
+integer $s\ge2$, take a bipartite network with at most $Cs$ Boolean
+wires, polynomially many vertices in $s$, and maximum degree at most
+$\lceil s^{9/10}\rceil$. Its entries belong to
+\[
+        (\mathbb Z/2^{P}\mathbb Z)[v]/(v^\ell),
+                         \qquad 1\le P,\ell\le Cs.
+\]
+For network description length $L'$, the entries at a vertex for a
+specified assignment of its incident bits must be uniformly evaluable
+in ${(s+L')}^{b_0}2^{A_0s^{9/10}}$ time and ${(s+L')}^{b_0}$ space. The
+contraction takes time ${(s+L')}^{O(1)}2^{O(s/\sqrt{\lam(s)})}$ and polynomial
+space. A vertex description may include access to explicitly supplied
+metric tables. Every size $s$ for which we use this theorem is
+polynomially bounded in $L$.
+
+Represent a binary record by a bundle of wires between its two checks.
+Use equality trees for copies and unary all-ones vertices for private bits.
+Subdividing every edge by its own equality vertex gives a bipartite
+network with only constant overhead, without changing the number of
+consistent assignments. Use unique encodings of bounded integers, forcing
+unused and padding bits to zero. Except when specifically discussed we use
+indicator entries and $\ell=1$. With $E$ Boolean wires the number of
+assignments is at most $2^E$, so $P=E+1$ recovers the exact count. If a
+check accepts when some local completion exists, the number of accepted
+bit strings need not be the number of completions. For decision we can
+fix bits in turn, retain an extension of positive count and reconstruct
+the chosen completions. An outer list of $2^{O(s/\sqrt{\lam(s)})}$
+guesses costs at most the same order of time when tried serially. For
+counts, each guess must be unique for its assigned object or come with
+a proved multiplicity rule.
+
+The published fixed-width statement~\cite[Theorem 1.1]{OAI} also gives
+time $T(v)$ for exact counting with $v$ variables and $O(v)$ clauses of
+fixed width. It would suffice for comparison systems with linear-size
+bounded-fan-in encodings. The high-degree vertices and polynomial entries
+below use the stronger written Theorem D.1. We claim no replay of that
+theorem in Lean. The distinction from the formalized statement is
+specified by~\cite{Scope}. No positive-rate exponential time hypothesis
+is invoked.
+
+\section{Marked trees with arbitrary edge lengths}\label{sec:trees}
+
+\subsection{Two labels suffice for a one-sided test}
+
+\begin{lemma}[Weighted farthest points]\label{lem:far}
+Let $(y_i)$ be a finite nonempty list in a tree metric, with real weights
+$w_i$. For two or more labels choose distinct indices $a,b$ maximizing
+\[
+                       d(y_a,y_b)+w_a+w_b.
+\]
+For every point $y$ a maximizer of $d(y,y_i)+w_i$ is $a$ or $b$. For a
+singleton keep its only label.
+\end{lemma}
+\begin{proof}
+Append one pendant edge of length $C+w_i$ at each $y_i$, with all lengths
+positive, using a common $C$. The two new tips indexed by $a,b$ are
+diameter endpoints $A,B$ of the tip set. For every tip $z$ the four-point
+inequality of the enlarged tree gives
+\[
+ d(y,z)+d(A,B)
+ \le \max\{d(y,A)+d(z,B),d(y,B)+d(z,A)\}
+ \le \max\{d(y,A),d(y,B)\}+d(A,B).
+\]
+The inequality follows by inspecting the subtree spanned by the four
+points, whose largest two pair sums are equal. Subtract $C$ from the
+three distances to tips after cancellation. This permits negative
+weights, repeated marks and zero-length original edges.
+\end{proof}
+
+Root $X$, add a separate zero-length leaf for each mark, prune unmarked
+branches, suppress unary vertices by adding lengths and binarize using
+zero edges. The result has $O(n)$ vertices. Trees reduced to one label
+can be handled directly. At a node $u$ use the descendant labels $i$,
+their matched points $y_i$ in $Y$, and weights $w_i=-d_X(u,x_i)$. Store
+the endpoints of Lemma~\ref{lem:far}, using both matched indices for each.
+When passing from either child to its parent the weights in that child
+change by a common constant. The child's endpoints remain valid.
+
+For a pair with one label in each child, its signed error is precisely
+\[
+                d_Y(y_i,y_j)+w_i+w_j.
+\]
+Apply the lemma first to one child with the other label fixed, then to
+the other. The maximum is attained among the at most four pairs of
+endpoints from opposite sides. Test these against $D$. Select the
+parent's maximizing pair among those cross pairs and the internal pairs
+of the nonsingleton children, recomputed at the parent weights.
+Break ties deterministically within the candidates inspected. Every
+pair occurs across the two children of its lowest common ancestor.
+Exchanging $X$ and $Y$ gives the second signed test needed for the
+absolute error. Rational path sums and sign comparisons have polynomial
+bit length by clearing the input denominators. Each subtree communicates
+only a constant number of label indices.
+
+\subsection{One wire assignment per permutation}
+Order the labels arbitrarily on each side and divide them into blocks
+of size at most $\lceil n^{7/10}\rceil$. Use consecutive full blocks
+except possibly the last. Guess the matrix of counts sent between
+all block pairs with the correct given row and column sums. It costs
+$O((1+n^{6/10})\lam(n))$ bits to guess, including zeros. For each
+block pair use exactly the specified number of records, each giving a
+source and target label, in strictly increasing source order on this
+channel. The source and target block vertices check membership and
+exactly one use of every one of their respective labels. They sort
+these records locally to supply both binary tree computations with
+the individual matches in the appropriate leaf positions.
+
+Any permutation has a unique matrix and unique sorted records. Given
+these, the deterministic merges above fix all remaining wires. Conversely
+a consistent record system is a permutation satisfying both error tests.
+No exogenous data about optimal assignments are used. The total number of
+wires is $O(n\lam(n))$, including both passes through the trees. A block
+vertex has degree $O(n^{7/10}\lam(n))$, and each merge has degree
+$O(\lam(n))$. A constant enlargement of $s=\lceil n\lam(n)\rceil$
+satisfies the degree requirement of the contraction theorem. The outer
+guess count fits the asserted time. Sum the exact nonnegative results
+over matrices. Fixing bits gives a witnessing permutation. The argument
+also works when certain label pairs are forbidden, by testing each record
+against an extra supplied table.
+
+A rational line list is a marked path, with edges given by successive
+differences. For any of these inputs the list of all possible costs
+is contained in zero together with the $O(n^4)$ absolute differences
+of two pair distances. Taking differences of cumulative counts at
+successive candidate costs gives the exact histogram. This proves
+Theorem~\ref{thm:count} (i).
+
+\section{Exact counts at unbounded degrees}\label{sec:full}
+We prove Theorem~\ref{thm:count} (ii), first for $D\ge 2h$. Throughout
+this section every vertex in each unit tree is a label. For a vertex
+$i$ let $x_i$ be the integer coordinate of its projection to the first
+spine, with the spine starting at zero, and $\alpha_i$ its distance
+from that spine. Use $y_j,\beta_j$ in the second tree, with both
+heights at most $h$. Distances satisfy
+\[
+ d_X(i,i')\le |x_i-x_{i'}|+\alpha_i+\alpha_{i'},
+\]
+with equality for distinct projected sites. Same-site equalities inside
+a nontrivial hanging tree need not hold. We retain the actual tree
+distance for that case.
+
+\subsection{Canonical potentials and strict local choices}
+For a fixed permutation, write $j=\pi i$. On the two whole trees put
+\begin{equation}\label{eq:envelope}
+ V(v)=\max_{(i,j)}\big(y_j+\beta_j-d_X(i,v)\big),\qquad
+ U(v')=\max_{(i,j)}\big(x_i+\alpha_i-d_Y(j,v')\big).
+\end{equation}
+These are integer-valued $1$-Lipschitz functions. Every value lies
+between zero and $n-1+h$, since all vertices participate.
+
+\begin{lemma}\label{lem:canon}
+For $D\ge2h$, a permutation has cost at most $D$ if and only if some
+integer-valued $1$-Lipschitz functions on the two trees satisfy
+\begin{equation}\label{eq:VU}
+     y_j+\beta_j\le V(i)\le y_j-\beta_j+D,\qquad
+     x_i+\alpha_i\le U(j)\le x_i-\alpha_i+D
+\end{equation}
+on each assignment $(i,j)$. If feasible,~\eqref{eq:envelope} satisfies
+these inequalities. It is the unique pair satisfying in addition the
+following requirement: at every vertex having no neighbour with larger
+value, the lower bound in its own inequality is attained.
+\end{lemma}
+\begin{proof}
+We may take $D$ integral by rounding down. For any two assignments
+$(i,j),(i',j')$ of a feasible permutation we have
+\[
+ |y_j-y_{j'}|+\beta_j+\beta_{j'}\le d_X(i,i')+D.
+\]
+For different projected sites on the target this is one signed
+inequality on the cost. For equal sites the left side is at most
+$2h\le D$, even for identical assignments. The two inequalities on $V$
+in~\eqref{eq:VU} follow from this observation and~\eqref{eq:envelope}.
+The same argument gives the bounds for $U$. Conversely subtraction of
+the bounds at two assignments and the Lipschitz condition imply both
+signed inequalities on the true distances. This direction uses the
+upper bound on a tree distance by the distance through the spine.
+
+Any feasible $V$ dominates the first maximum in~\eqref{eq:envelope}
+by the Lipschitz inequality. At a vertex with no larger neighbour,
+if a term in that maximum originating elsewhere attains $V$, then
+moving one step towards its origin gives a strictly larger neighbour.
+Thus a canonical $V$ must attain its lower bound there. Conversely
+from any vertex follow strictly increasing neighbours to such a terminal
+vertex. Each step increases the value by exactly one. The assignment
+at the terminal vertex supplies an attaining term for the maximum at
+the starting vertex. This proves uniqueness for $V$, and likewise for $U$.
+\end{proof}
+
+In counting, use one optional binary flag at each vertex with no
+larger neighbour and no flag elsewhere. Give a choice of flags weight
+${(-1)}^f$ where $f$ is their number. At a flagged vertex require the lower
+inequality in~\eqref{eq:VU} to be strict. For fixed functions and
+permutation satisfying the weak inequalities, summing over choices
+gives zero unless all required equalities hold, in which case it gives
+one. By Lemma~\ref{lem:canon} there is exactly one surviving pair of
+functions per valid permutation. The flags prevent a multiplicity error
+that would result from merely summing over Lipschitz functions.
+
+\subsection{Grouping the vertices at a spine site}
+At any fixed $x$, a source type consists of $(x,\alpha,j_x,e)$, where
+$j_x=V(i)-V(x)$ is the integer offset from the spine value at $x$, and
+$e$ is the flag, either zero or one. Here $V(x)$ denotes the value at the
+spine vertex. Then $0\le\alpha\le h$ and $|j_x|\le h$. Similarly a
+target type is $(y,\beta,j_y,e')$ using $U$. For each pair of types the
+eligibility conditions are exactly
+\begin{align}
+       V(x)+j_x+\beta-D &\le y\le V(x)+j_x-\beta-e,
+                         \label{eq:rangeV}\\
+       U(y)+j_y+\alpha-D &\le x\le U(y)+j_y-\alpha-e'.
+                         \label{eq:rangeU}
+\end{align}
+These are complete tests once the types and functions have been specified.
+At a site there are at most $2(h+1)(2h+1)$ potential types. This bound
+is independent of the number of vertices projecting there.
+
+For prescribed spine potentials and a table of type counts at $x$, compute
+the number of choices of the function and flags on the hanging tree
+realizing exactly that table. Root the hanging tree at its spine vertex.
+At each node store its offset, the offset of its parent when present,
+a Boolean indicating whether any processed child has larger value, and a
+vector of counts of types in the processed descendants. Child offsets
+differ from their parent's by at most one. Merge children one at a time
+by summing over distributions of the type counts and multiplying the
+subcounts. The children are distinct and processed in a fixed order.
+After processing them all, also check the parent and, at the root,
+the spine neighbours. Permit flag one exactly if there is no larger
+neighbour. Add the node's own type contribution. Require root offset
+zero and the prescribed totals. All potentials stay in the indicated
+integer range. This is a polynomial-time calculation for fixed $h$,
+since the count vector has bounded dimension. It includes the size-one
+hanging tree. The sign belonging to any one table is already determined
+by its counts. The number of choices at a site of mass $m$ is at most
+$6^m$, by the three possible increments along each edge and the two flags.
+\subsection{Where complete blocks need no detailed messages}
+Put $b_0=\lceil n^{7/10}\rceil$ and divide each spine into consecutive
+blocks of $b_0$ sites, using a possibly shorter final block. There are
+$r=O(1+n^{3/10})$ blocks in total. Guess the first and last spine
+potential in each block. Verify the Lipschitz conditions across consecutive
+boundaries. Within a block encode the entire potential by increments in
+$\{-1,0,1\}$, testing the quoted last value. The number of bits is
+linear in the spine length and the representation is unique.
+
+For a source block $I$ with first potential $v_0$, the two ends of the
+allowed interval in~\eqref{eq:rangeV} lie within $b_0+2h+1$ of
+$v_0-D$ and $v_0$, respectively. Draw an arrow from $I$ to every
+target block meeting either of these two neighbourhoods. Each block
+sends $O_h(1)$ arrows. Outside those blocks the first test is identically
+true or identically false for the whole block pair, independently of all
+potential choices inside the blocks. Similarly draw arrows in the other
+direction using $U$. The arrows are determined by the guesses, using
+the entire stated neighbourhoods even if an endpoint cannot actually
+attain every value in its neighbourhood. Discard rectangles with a
+uniformly false test. There remain three cases.
+\begin{enumerate}[label={(\alph*)}]
+\item A rectangle with no arrow is full. Only the total traffic between
+its two blocks need be communicated.
+\item A rectangle with both arrows is joint. Each block reports to the
+joint test its counts of allocated labels in each local type and the
+spine increments. This determines all eligibility tests in that
+rectangle.
+\item On a rectangle with just one arrow, say $I\to J$, only~\eqref{eq:rangeV} needs to be checked. At fixed receiver height $\beta$,
+the sender groups its allocated labels by the value $V(x)+j_x$ and
+flag $e$. For a fixed receiver $J$ all senders use a common list of
+$O_h(b_0)$ bins. Indeed their starts lie within $b_0+2h+1$ of $J$
+or of $J+D$, and another $b_0+h$ covers the variation. These are
+two short intervals even if $D$ is large. Add the histograms bin by
+bin before delivery. The receiver keeps one pooled incoming vector of
+counts over its types, subdivided by its own height. In the resulting
+test the acceptability of an incoming label at the receiver depends
+only on its bin, the receiving coordinate and $\beta$.
+\end{enumerate}
+The same construction with~\eqref{eq:rangeU} applies when the arrow
+points the other way. In (c) a sender assigns each of its outgoing
+labels to a specified receiver block and receiver height. The outgoing
+counts at the sender are indexed by its own types, the receiver block
+and that extra height. In this version the receiver keeps distinct pools by its own height, so the sender must also specify that choice. Section~\ref{sec:growing} gives a different pooling rule.
+
+\subsection{The exact multiplicities}\label{sec:mult}
+We describe the numerical factors, distinguishing vertex labels even
+at the same type. Guess the traffic of all full rectangles and the
+total sizes for all transmitted count vectors. Below every guess is
+checked against its local defining sum. Charge messages for these
+checks as in the next subsection.
+
+At each block include the hanging-tree counts, with signs, and partition
+the labels of each type into local categories. The categories are
+the full pool, the joint channels, the outgoing channels with receiver
+heights, and the pooled incoming categories. The numbers in these
+categories must sum to the entire count of the type. For any such
+allocation multiply the local weight by the corresponding multinomial
+coefficient. Its value depends only on the category counts. Require that
+the full pool of a block has the prescribed total $F_I$ of its incident
+full rectangles.
+
+For a joint rectangle use the number of perfect matchings between the
+two specified lists of allocated labels subject to both tests. For
+each pooled incoming channel at a receiver and receiver height use the
+number of matchings between its labelled incoming bins and allocated
+receiver labels using the one remaining test. The permanent for bin
+multiplicities counts \emph{distinct copies} in each bin. More explicitly,
+for a fixed allocation each sender label is physically distinct and has
+already chosen its receiver block and height. The number of bijections
+from their union to the receiver pool depends only on the aggregated
+bin counts. Any fixed ordering within a bin identifies its copies with
+the actual contributing labels. There is no additional factor for a
+second choice of the sending block, nor a division by bin factorials.
+For the joint and incoming cases the two local list sizes must agree.
+
+For the full rectangles of traffic $m_{IJ}$, let $\mathcal{I}_X,\mathcal{I}_Y$ denote the two block lists and include the outer factor
+\begin{equation}\label{eq:full}
+       \frac{\prod_{I\in\mathcal{I}_X}F_I!\ \prod_{J\in\mathcal{I}_Y}F_J!}
+            {\prod_{\text{full }(I,J)}m_{IJ}!}.
+\end{equation}
+To verify this factor, divide each full pool into its opposite-block
+parts using multinomial coefficients, then multiply by $m_{IJ}\mathord{!}$ for the
+bijection within each full rectangle. This is an integer computable
+outside the contraction for each traffic guess. We never divide modulo a
+power of two by a possibly even integer.
+
+For fixed potentials, flags and permutation the traffic, type counts,
+partitions of labelled vertices and channel bijections are uniquely
+determined in this description. Conversely, assembling the local
+allocations and channel bijections produces exactly the allowed
+permutations. In particular the full pools never double count an
+assignment in a one-arrow rectangle. The classification of rectangles
+uses the fixed boundary guesses and is retained even when the chosen
+potential later makes a particular test vacuous. Summing with the
+inclusion-exclusion signs gives $N_D$ by Lemma~\ref{lem:canon}.
+
+\begin{lemma}[Evaluating a local matching count]\label{lem:permanent}
+If the receiving labels of a local test of order $m\le n$ have at most
+$u$ different neighbourhoods, its labelled perfect-matching count can
+be computed in polynomial space and $2^{O(u{\lam(n)}^2)}\poly(L)$ time.
+\end{lemma}
+\begin{proof}
+Split the sending labels into two fixed halves. For each receiving
+type of multiplicity $c$ choose how many, say $i$, go to the first
+half and multiply by $\binom ci$. Retain choices of the right total
+size, recurse on both halves with the induced type multiplicities,
+multiply and sum. At sizes zero and one evaluate directly. The choices
+at a node number at most ${(n+1)}^u$. The depth is $O(\lam(n))$ and
+one can use depth-first recursion. Intermediate integers have polynomial
+bit length, by the interpretation as counts of partial or complete
+allocations of $n$ labels. This proves the bound.
+\end{proof}
+In the joint and pooled incoming tests $u=O_h(b_0)$, so these local
+evaluations are within the entry-time allowance of Theorem D.1. No
+enumeration of an entire high-degree truth table is needed.
+
+\subsection{Accounting for wires, coefficients and precision}\label{sec:bits}
+We give the details of the compression, since an extra logarithmic
+factor in the wire count would erase the subexponential counting bound.
+
+For a vector of length $l>0$ of nonnegative integers with guessed
+total $t$ use its lexicographic index among the weak compositions of
+$t$. Invalid bit strings are rejected. This takes
+\begin{equation}\label{eq:stars}
+            O\big(1+l\log_2(2+t/l)\big)
+\end{equation}
+bits by the binomial estimate for $\binom{t+l-1}{l-1}$. Empty vectors
+are fixed. Ranking and unranking use binomial coefficients of polynomial
+bit size, and may be done by counting completions at each choice.
+If a family of vectors has sum of lengths $O(u)$, sum of totals
+$O(v)$, and $O(u)$ members, then the total cost is
+$O(u\log_2(2+v/u))$ by concavity, padding by zero entries if necessary.
+
+Every block has boundedly many outgoing and joint channels. Its incoming
+vectors are pooled by height. Including the private type counts,
+partitions and local counts, their lengths sum to $O_h(n)$ and their
+totals also sum to $O_h(n)$. Vectors of length $O_h(b_0)$ padded to
+the full block cost the same total asymptotically. Aggregate each set
+of many incoming messages by an addition tree with fan-in
+$\max(2,\lfloor n^{1/10}\rfloor)$. The tree has a bounded number
+of levels since there are $O(r)$ messages in total. Keep only nodes
+needed for these messages, without padding a partially filled tree to
+its full capacity. At every level the sum of message lengths and the
+sum of totals are still $O_h(n)$. Guessed totals are checked against
+the actual messages. Bound all such sums during enumeration,
+rejecting guesses violating the bounds before building a network.
+A binary equality tree supplies any repeated wires, with size charged
+to the actual recipients. The number of Boolean wires after subdivision
+is $E=O_h(n)$, including the increments. No block sends a separate
+message to each of an unbounded number of incoming neighbours.
+
+Each vector costs at most $O_h(b_0\lam(n))$ bits. Hence the largest
+addition vertex has degree $O_h(n^{8/10}\lam(n))$, and all other
+vertices have degree $O_h(n^{7/10}\lam(n))$ or bounded degree.
+The $O_h({(1+r)}^2)$ outer scalar guesses cost
+$O_h(n^{6/10}\lam(n))$ bits, within the asserted exponent. Every
+admissible permutation with potential and flags has uniquely determined
+guesses. This includes the ends of the spine blocks and every message
+total.
+
+\paragraph{Exact counts can exceed the Boolean assignment bound.}
+Using the count modulo $2^{E+1}$ alone would be invalid. The factorial
+factors in this problem can give an answer of order $n\mathord{!}$.
+Here is a direct use of the polynomial coefficient ring in Theorem D.1.
+Keep~\eqref{eq:full} outside. Give each block vertex a budget proportional
+to its given number of labels $m_I$. Its signed weight has magnitude
+bounded by $6^{m_I} m_I\mathord{!}$, since the product of multinomial coefficients
+is at most $m_I\mathord{!}$. Give each local matching count a budget proportional
+to the common matching size $m$, which is fixed in the guesses, and
+use its bound $m\mathord{!}$. For a joint rectangle the size is the total of
+its allocated source vector. For an incoming test it is the total
+of the pooled receiver quotas. Reject guesses with aggregate local
+matching sizes greater than $n$. The sum of block masses is $2n$.
+There are $O_h(r)$ vertices carrying nontrivial integer weights.
+Denote their number by $J$.
+
+Use radix $Q=2^{\lceil\log_2(12(n+1))\rceil}$. Each of these signed
+weights $a$ with local mass $m$ has $|a|\le Q^m$. Replace it by the
+polynomial of its base-$Q$ digits, with the sign of $a$ on every digit,
+using the zero polynomial for zero. Evaluation at $v=Q$ recovers $a$.
+A polynomial has degree at most $m$. All products in the contraction
+therefore have degree at most $3n$. Each signed coefficient in the
+whole contraction has magnitude at most
+\[
+                         2^E {((n+1)Q)}^J.
+\]
+Indeed a weight has at most $n+1$ digits, and each digit has magnitude
+at most $Q$. Take $\ell=3n+1$ and
+\[
+              P=E+J\left\lceil\log_2((n+1)Q)\right\rceil+3.
+\]
+Then $P=O_h(n)$. Every coefficient is recovered uniquely from its
+signed residue. Only after this recovery evaluate at $Q$ over the
+integers and multiply by~\eqref{eq:full}. This last stage costs
+polynomial bit time even after summing over the outer guesses. The
+dependence on a polynomial variable serves only to retain the exact
+large multiplicities in this specific metric comparison.
+
+With $s$ a sufficiently large constant times $n$, all conditions of
+the external tensor theorem are met. In particular
+$n^{7/10}{\lam(n)}^2=O(n^{9/10})$ for the local matchings. If a witness
+is desired, run a separate nonnegative existence check using the same
+layout with all flags zero, hanging-tree checks of realizability, and
+existence of local integral flows. The unsigned count need only detect
+nonemptiness. Fix its bits and recover the hanging-tree functions by
+the local recursion, then the actual bijections by flow and assignment
+of disjoint labels. This avoids conditioning a signed count on an
+individual auxiliary flag.
+
+\subsection{Budgets zero and one for caterpillars}\label{sec:tiny}
+For completeness we give a polynomial-time exact count when $h=1$
+and $D=0$ or $1$. For $n\le2$ enumerate directly. In any feasible
+permutation orient the target spine so that images of two fixed source
+labels at the leftmost and rightmost sites occur in that order of
+projected positions. Break a tie by the original orientation. If the
+source has only one site choose any two distinct designated labels
+there. Guess their actual target labels, requiring the specified order.
+For a pair $(x,\alpha)\mapsto (y,\beta)$ write
+\[
+                 d=y-x,\quad z=y+x,\quad w=\beta-\alpha.
+\]
+Here $w$ is a height difference and $d$ an offset. Round $D$ down to the nearest integer and set $B=D+2$.
+By comparison with the designated pairs the offsets have range at
+most $3B$, as proved in Section~\ref{sec:localization} below.
+The signed error between distinct records $e,f$ equals
+\begin{equation}\label{eq:sign}
+ |y_f-y_e|-|x_f-x_e|+w_f+w_e
+    =\frac{|z_f-z_e+d_f-d_e|-|z_f-z_e-d_f+d_e|}{2}+w_f+w_e.
+\end{equation}
+For fixed $d_f-d_e$ this is monotone in $z_f-z_e$. This formula is
+valid on a caterpillar for distinct labels even when the two projected
+coordinates on one side coincide.
+
+Guess the exact minimum and maximum offsets. For each of the constantly
+many classes $(d,w)$ guess absence or its exact extreme values of $z$.
+Check all interclass inequalities at the extreme pairs. Within a
+class require $2|w|\le D$ or only one occurrence. In the latter
+case $w\ne0$ and the two extrema must be equal. The fixed $d,z,w$
+then specify both positions and both heights, with one endpoint a
+unique spine vertex, so there is no repetition. Keep the allowed
+edges in the classes. Enforce use of all quoted extremes by
+inclusion-exclusion over the constant list of events that an extreme
+is missing. The two designated pairs can be fixed first, checking
+whether they obey each added exclusion. With these pairs removed, the
+remaining possibilities depend only on site and height.
+
+All remaining edges lie in a strip of constant width in $y-x$. Scan
+source site-height groups in order. Store the remaining multiplicities
+of target groups in the active strip. Demand exhaustion of every
+departing target group, initialize newly entered groups by their
+available counts, and distribute a source group of $a$ labelled copies
+by numbers $b_j$ to allowed groups with remaining capacities $c_j$.
+The multiplicity is
+\[
+                    \frac{a!}{\prod_j b_j!}
+                          \prod_j\frac{c_j!}{(c_j-b_j)!}.
+\]
+It counts the source partitions and the ordered distinct targets.
+The number of groups in every state is bounded, giving polynomial
+time and space. Check exhaustion also at the end. All high-level
+guesses are unique per permutation, so summing these counts proves
+the small-budget assertion. Together with the preceding subsections
+this proves Theorem~\ref{thm:count} (ii).
+\subsection{Paths with growing attachment height}\label{sec:growing}
+The argument can be made uniform for a growing range of heights.
+This also explains why it is useful to keep the high-degree,
+locally evaluated vertices of~\cite[Theorem D.1]{OAI}.
+
+\begin{theorem}\label{thm:grow}
+On two unit trees with all vertices marked and supplied paths of
+maximum attachment height $h$, the count and witness at budget
+$D\ge2h$ take time $T(n)$ and polynomial space for
+\[
+                   h\le n^{3/10}/\lam(n).
+\]
+The implied constants are absolute. If the optimum lies in this
+range of budgets, the optimum and its multiplicity can also be
+determined in time $T(n)$.
+\end{theorem}
+
+\begin{proof}
+For the finitely many small orders take exhaustive search. Put
+$b=\lceil n^{3/10}/\lam(n)\rceil$. Use the canonical construction
+of~\eqref{eq:envelope} and~\eqref{eq:VU}, dividing the spines into
+$r=O(n^{7/10}\lam(n))$ blocks of at most $b$ sites. Since $h\le b$,
+the two boundary regions per block still meet only a bounded number
+of opposite blocks. The constants here are absolute. We describe
+four changes to the fixed-height computation.
+
+\emph{Full rectangles.} Do not guess the $r^2$ traffic table.
+Guess only the total $F_I$ put in the full pool at each block.
+Use one local vertex for the total number of matchings of these
+pools using full rectangles. Its incident counts are already guesses
+checked at the individual blocks. All labels in one opposite block
+have the same neighbourhood in this test, so
+Lemma~\ref{lem:permanent} with $u=O(r)$ gives entry time
+$2^{O(r{\lam(n)}^2)}\poly(L)$. This is within the allowed bound.
+One can equivalently place this factor outside the contraction and
+use an integral flow to witness positivity. No individual full traffic
+matrix is part of the guesses in this version.
+
+\emph{Pooling without a height index.} For a one-arrow receiver,
+aggregate over all heights. Each outgoing label of the sender goes to
+one specific receiver block. The histogram has only its potential
+value and flag as keys. A single flow or permanent at the receiving
+block uses that histogram and the local receiving labels, each with
+its own height. For example, with $I\to J$, a sending bin $(v,e)$
+accepts the receiving site and height $(y,\beta)$ exactly if
+\[
+                         v+\beta-D\le y\le v-\beta-e.
+\]
+The test in the other direction holds throughout this rectangle.
+Thus the first sending block need not decide the receiving height
+in advance. The actual bijection from labelled bin members to
+receiving labels determines the choice of height uniquely. The
+number of categories per vertex is now bounded absolutely, and
+each sending histogram has $O(b)$ bins.
+
+\emph{Two block sizes in number of vertices.} Call a block light
+when its mass $m_I$ is at most $n^{9/10}/\lam(n)$. In a light block
+record each vertex directly, by a potential increment on the parent
+edge, a flag and a category. The spine start is given. All increments,
+including on the hanging trees, have three choices. Check the flags
+and hard bounds locally, including the given spine-neighbour values.
+Send the individual records to each of the boundedly many joint
+tests. At the block itself compute the outgoing histograms and
+the pooled incoming matching count. Use just the flag sign for
+this allocation, since the labels choosing each category are already
+specified. There are $O(m_I)$ bits in this record.
+
+For a heavy block use the original type counts and the multinomial
+coefficients. There are $O(b{(h+1)}^2)$ types, so even fixed-length
+integer counts cost at most $O(b{(h+1)}^2\lam(n))=O(n^{9/10}/{\lam(n)}^2)$
+bits per block. This is $O(m_I)$ by heaviness. For a joint rectangle
+of either kind, once the two records are known, collect the allocated
+labels into types locally. Its matching count has at most
+$O(b{(h+1)}^2)$ receiving neighbourhoods. The incoming matching count
+has the same bound, or one may exchange its two sides and use $O(b)$
+sending bins. Lemma~\ref{lem:permanent} gives local time
+$2^{O(b{(h+1)}^2{\lam(n)}^2)}\poly(L)$ in polynomial space.
+
+\emph{Space at a heavy site.} We must avoid storing a table of
+$n^{O(h^2)}$ values. Evaluate one requested entry of the hanging-tree
+calculation by recursion. At each vertex use a balanced binary
+combination of its children. At a combination enumerate the splits
+of the count vector, the two Boolean summaries of larger neighbours
+and any required offset state. Each such loop has at most
+${(n+1)}^{O({(h+1)}^2)}$ iterations. At a single child sum over its
+possible offsets, passing the parent's offset and the counts reserved
+for that child. At a completed vertex use the indicated parent and
+children data to determine which choices of its flag are permitted,
+and remove its own type from the requested table. Evaluate children
+depth first, recomputing when needed. The recurrence has depth
+$O((h+1)\lam(n))$ because a root-to-leaf path contains at most
+$h$ tree edges and each balanced child combination has logarithmic
+depth. This gives polynomial space and entry time
+\[
+                    2^{O({(h+1)}^3{\lam(n)}^2)}\poly(L).
+\]
+The counts bounded by $6^{m_I}$ have polynomial bit size. This
+computation also works for empty child lists and high-degree spine
+vertices.
+
+The bounds in these four steps are within $2^{O(n^{9/10})}\poly(L)$.
+All spine endpoint values, block totals, joint matching orders, and
+histogram totals including the intermediate aggregations use
+$O(r\lam(n))$ guessed bits. There is no guess per full rectangle.
+Summing the degrees of the light and heavy block records costs
+$O(n)$ because the masses sum to $2n$. Incoming histograms use the
+composition encoding of~\eqref{eq:stars} and fan-in
+$\max(2,\lfloor n^{1/10}\rfloor)$. The number of levels is still
+bounded by an absolute constant. The total wire budget is $O(n)$
+and the largest degree is $O(n^{9/10})$. The same signed-digit
+calculation works since $J=O(r)$ and $J\lam(n)=O(n)$. In particular
+$P,\ell$ stay linear in $n$. The count and the separate unsigned
+witness calculation therefore take time $T(n)$. Testing the
+polynomially many budgets starting at $2h$ gives the last assertion
+under its stated promise.
+\end{proof}
+
+\section{Dependence on the local integer budget}\label{sec:localization}
+
+We next prove the integer part of Theorem~\ref{thm:local}.
+For a caterpillar every off-spine vertex is a leaf. At height zero
+on a line we may have copies at equal coordinates. In this section
+$D\ge2$ and $B=D+2h$ with $h\in\{0,1\}$. We only seek a decision
+and bijection. We cannot afford to transmit all the coordinates on
+a very long spine when the budget is small.
+
+\subsection{Which coordinates can interact?}
+Project onto the line or spine. For every pair of assignments in a
+feasible witness,
+\[
+ \big||y_f-y_e|-|x_f-x_e|\big|\le B,\qquad
+ \big||y_f-y_e|-|x_f-x_e|\big|=\min(|z_f-z_e|,|d_f-d_e|).
+\]
+The equality follows from~\eqref{eq:sign} by considering the larger
+of the two absolute arguments $|z_f-z_e|,|d_f-d_e|$. Try both target
+orientations. For images $y_-,y_+$ of source points at the extreme
+coordinates $x_-,x_+$ choose the orientation with $y_-\le y_+$.
+Then $y_+-y_-\ge x_+-x_--B$. For any assignment,
+\[
+ y\le y_-+x-x_-+B,\qquad
+ y\ge y_+-(x_+-x)-B\ge y_-+x-x_- -2B.
+\]
+These estimates also hold for a single source site. The case of one
+label is immediate. Thus $d$ has range at most $3B$.
+
+Guess two assigned pairs of minimum and maximum offsets $a,b$, keeping
+only $a\le d\le b$ with $b-a\le3B$. Write $q(d)=\max(b-d,d-a)$.
+\begin{itemize}
+\item If $q(d)\le D-2h$ the pair is free, compatible with every retained
+pair irrespective of heights.
+\item If $q(d)>B$ the pair is active. When $b-d>B$ require
+$|z-z_b|\le B$, where $z_b$ is the quoted maximum-offset pair's sum
+coordinate. When $d-a>B$ require $|z-z_a|\le B$. Each such region
+has both $d$-span and $z$-span at most $2B$, so its two coordinate
+projections have span at most $2B$. All active coordinates on each
+side thus lie in two windows of length $2B$.
+\item Call $D-2h<q(d)\le B$ the band. It is empty on a line and
+contains at most eight integral offsets on a caterpillar. For each
+of at most 24 classes $(d,w)$ in this band guess absence or the
+extreme used sums $z$. Permit sums between the two extremes. Check
+the interclass inequalities at the extremes of each pair of classes.
+Discard active edges incompatible with a quoted band extreme.
+\end{itemize}
+These restrictions are necessary for the actual guesses. They guarantee
+all required comparisons except active against active. For the band this
+follows from monotonicity in~\eqref{eq:sign} and the same-class bound
+$2|w|\le D$. Call the free and permitted band edges residual. There
+are polynomially many choices so far. The final bijection need not use
+the guessed extreme pairs, since the preceding tests already ensure the
+compatibility of any remaining residual edge with any obtained witness.
+
+\subsection{Checking the active edges alone}
+For the active edges use the following version of the two Lipschitz
+functions, now on the projected coordinates:
+\begin{equation}\label{eq:local}
+       y+w\le V(x)\le y-w+D,\qquad
+       x-w\le U(y)\le x+w+D.
+\end{equation}
+A feasible permutation supplies these functions by taking
+\[
+       V(t)=\max_e(y_e+w_e-|t-x_e|),\qquad
+       U(t)=\max_e(x_e-w_e-|t-y_e|)
+\]
+over the whole permutation. The pairwise constraints give the upper
+inequalities, including the self terms since $2|w|\le D$. Conversely
+the constraints on just the active edges and $1$-Lipschitzness imply
+all active pairwise inequalities by subtraction.
+
+At an occupied source site, $x+a-h\le V(x)\le x+b+h$. For the lower
+bound use its assigned pair. For the upper bound use
+$y_e+w_e-|x-x_e|\le x+b+h$. The bounds for $U$ are
+$y-b-h\le U(y)\le y-a+h$. Merge overlapping active windows on each
+axis and trim to the extreme occupied coordinates in each. They
+contain $O(D)$ integer sites. The values of each function can be
+encoded by its starting value in each such interval and increments
+in $\{-1,0,1\}$, including the intervening integer sites. Check
+the Lipschitz bounds across omitted gaps. Guessing all these increments
+and testing ordinary bipartite matching on the retained active and
+residual edges gives time $2^{O(D)}\poly(L)$ when $D\le n^2$.
+For $D>n^2$ simply enumerate permutations or use the weighted-tree
+counting algorithm without expanding any coordinate interval.
+
+\subsection{A compressed active computation}
+Put $\rho=A/D$ and suppose first $\rho\le D$, $D\le n^2$.
+On each axis subdivide the active windows by a regular grid of
+block width $b_0=\lceil D^{7/10}\rceil$, keeping at most constantly
+many trimmed pieces of any grid interval. Omit empty blocks. There are
+$r=O(1+D^{3/10})$ blocks and $O(D)$ sites in all. At most $2A$ labels
+on either side lie in the windows. Keep both heights at a site in the
+same block. Guess the two endpoint values per block, each with $O(D)$
+options by the preceding interval bounds. Check their compatibility
+across gaps, and use wires for the internal function increments.
+
+For a fixed pair of heights, the tests of active membership and
+compatibility with the band extremes are constant on a block rectangle
+unless it meets one of a bounded number of lines of slopes $1,-1$.
+Indeed offsets and sums are linear, and the level sets of
+$|y-y_*|-|x-x_*|$ lie on at most four such lines per level.
+Mark all exceptional rectangles as joint. Each block has only $O(1)$
+such neighbours because it has width at most $b_0$ and a line in the
+list traverses only $O(1)$ opposite grid intervals along it. Perform
+the same boundary marking for~\eqref{eq:local} as in
+Section~\ref{sec:full}, now using the possible endpoints
+$V(x)-D+w,V(x)-w$ and $U(y)-D-w,U(y)+w$. Mark both-arrow
+rectangles as joint, and discard uniformly false tests elsewhere.
+All classifications are made separately for each of the boundedly many
+height pairs.
+
+Use the allocation rules of Section~\ref{sec:mult}, now with types
+given by site and height alone, and an additional residual quota per
+type. For clarity, the following are the checks performed on active
+assignments.
+\begin{itemize}
+\item In a full rectangle any allocation at the quoted total can be
+matched. Verify the incident totals at each block against its pool.
+\item On a joint rectangle use an integral bipartite flow on the
+allowed assignments with the margins from the two blocks. These include
+the active geometry, band and potential tests.
+\item For a one-arrow rectangle $I\to J$, group the outgoing assignments
+at $I$ by $V(x)$ for each fixed height pair. The common bin list for
+the receiver lies in two intervals of length $O(b_0)$, since one
+of $V(x)-D+w,V(x)-w$ could meet its coordinate interval. Sum the bins
+over the incoming senders with that height pair and solve one integral
+flow into the pooled receiving quotas. All labels of a bin are eligible
+at precisely the same receiving sites. Thus any solution can be split
+among its contributors. Use $U$ for the opposite direction.
+\end{itemize}
+All label counts, including the residual, sum to the prescribed
+multiplicity at each site and height. Only nonnegative Boolean checks
+are needed. In particular there is no claim that these certificates
+count permutations.
+
+\subsection{Residual feasibility across a long coordinate interval}
+The residual assignments all obey
+\[
+                \ell\le y-x\le u,\qquad
+           \ell=\max(a,b-B),\quad u=\min(b,a+B).
+\]
+Every pair with $\ell+4h\le y-x\le u-4h$ is free since
+$B-4h=D-2h$. If $\ell>u$ all residual quotas must vanish.
+We detail the remaining comparison, which otherwise could require
+wires proportional to the full input order.
+
+\begin{lemma}[Crossing a rank cut]\label{lem:cuts}
+Whenever the residual quotas admit a matching, there is one having
+no inversion $x_1\mapsto y_1,x_2\mapsto y_2$ with
+$x_2-x_1\ge4$ and $y_1-y_2\ge4$.
+\end{lemma}
+\begin{proof}
+Maximize $\sum xy$ among the residual matchings. An inversion as
+specified can have its targets exchanged. If $d_1=y_1-x_1$ and
+$d_2=y_2-x_2$, the new offsets are both at least $d_2+4$
+and at most $d_1-4$. Hence both are free for either height. The
+exchange strictly increases the sum, a contradiction.
+\end{proof}
+
+Guess the residual mass in each active block. Between active blocks
+insert fixed segments consisting of all the other original sites in
+order. Their residual counts are the original multiplicities.
+Sort the residual labels on each side by coordinate, height and then
+any fixed order on the remaining copies. Verify the two total counts
+are equal. Take the union of cumulative mass cuts after all blocks
+and fixed segments on both sides, omitting repeated cuts and the two
+endpoints. The resulting $O(1+r)$ rank chunks each lie within a
+single block or fixed segment on each side.
+
+At every internal cut, say after rank $j$, locate on each side the
+group of rank $j$, and its ordinal within that group. This is
+deterministic in a fixed segment. Inside an active block guess the
+site within the block, height and ordinal, and verify the choice in
+the local predicate using its residual quotas. Declare all groups
+on either side within coordinate distance four of any corresponding
+cut site special. There are $O(1+r)$ such groups by integrality.
+Guess their exact residual counts and check against the local or
+fixed records. All other groups with positive residual mass are
+regular and have known chunk membership, by comparison to the fixed
+or guessed cut sites. Even a group split by several cuts is special
+and handled as a whole.
+
+Every edge between two different chunks in the matching of
+Lemma~\ref{lem:cuts} touches a special group. Indeed consider a
+separating cut. If a source on the left has target on the right,
+there must be a source on the right with target on the left by
+equal prefix sizes. If the first edge had neither endpoint special,
+the two coordinate gaps would both be greater than four, a forbidden
+inversion. The reverse crossing case is identical.
+
+Guess all special-to-special masses and each special group's amount
+going to every opposite regular chunk, also for the reverse direction.
+Check all special totals, and check the residual eligibility of every
+positive special-to-special amount. In each chunk solve one integral
+bipartite flow on its regular groups, with the declared external
+special supplies and demands. Use only residual edges and forbid
+further special-to-special assignments there. These conditions are
+necessary by the lemma and sufficient by gluing the flows and splitting
+the actual labels of each special group. In particular the glued flow
+need not be ordered. A chunk uses variable regular quotas from at most
+one block on each side. Route each variable regular quota only to
+its own chunk. Large fixed segments are read directly as part of a
+local polynomial computation.
+
+\subsection{Cost and reconstruction}
+The quantities guessed after localization have $O(\lam(D))$ bits
+each. Every block mass and every single special count anywhere on
+the line is at most $A\le D^2$ (or at most $2A$ for a union of two
+windows). Quotas of a special group for a chunk cannot exceed that
+group's count. Absolute coordinates and possibly large cumulative ranks
+are computed from the input and the local guesses. In particular
+we do not guess one arbitrary $n$-bit or $\log n$-bit string per rank
+cut. The number of scalar guesses is $O({(1+r)}^2)$, for a total cost
+of $O(D^{6/10}\lam(D))$ bits.
+
+The vector encoding~\eqref{eq:stars} applies to all variable site
+counts, transferred quotas and histograms. Use aggregation trees of
+fan-in $\max(2,\lfloor D^{1/10}\rfloor)$ as in
+Section~\ref{sec:bits}. At each of the boundedly many levels the
+lengths sum to $O(D)$ and the masses sum to $O(A)$. Special quotas
+outside the active windows are counted as scalar guesses. This gives
+$O(D\log_2(2+\rho))$ wires in total. Addition vertices see at most
+$O(D^{8/10}\lam(D))$ bits, and all block or chunk vertices see
+$O(D^{7/10}\lam(D))$. Every local computation takes polynomial
+time on the expanded input. Thus the contraction theorem applies with
+$s$ a fixed multiple of $D\log_2(2+\rho)$, and the outer guesses are
+absorbed by $T(s)$. Fixing bits and solving the local flows reconstructs
+a bijection.
+
+For $\rho>D$ put $t=\log_2(2+\rho)$. Then $\lam(Dt)=O(t)$, so
+$Dt/\sqrt{\lam(Dt)}=\Omega(D)$. Thus the $2^{O(D)}$ enumeration
+already meets the second bound. For $D>n^2$ the marked-tree
+algorithm also has both bounds. When the input is a distinct integer
+set, $A\le3D+1$. For arbitrary caterpillars, $A\le n$ and
+$D\le n$ suffices since larger budgets are trivial. These observations
+prove the integer part of Theorem~\ref{thm:local}.
+\section{Rational coordinates and approximation}\label{sec:rational}
+Let $D>0$ be rational on a line, and denote by $b$ the density
+parameter of Theorem~\ref{thm:local}. To avoid confusion denote the
+extreme offsets by $a_0,b_1$. The localization calculation of the
+previous section with $h=0$ gives $O(b)$ possible active sites on
+each side. There is no band. Every residual edge is characterized by
+\[
+            \ell\le y-x\le u,\qquad
+       \ell=\max(a_0,b_1-D),\quad u=\min(b_1,a_0+D).
+\]
+These tests are exact even for arbitrarily uneven coordinate spacings.
+
+\subsection{A sparse support and two ordered lists}
+We allow repeated coordinates of multiplicity at most $c$ in this
+argument. In a feasible integer table of active multiplicities cancel
+a cycle of its support by adding and subtracting the smallest mass
+on the subtracting edges in alternating order. The margins are unchanged
+and at least one support edge disappears. All remaining edges already
+belonged to the support, preserving the compatibility tests. Continuing
+gives a forest with $O(b)$ positive entries. It is enough to require
+the latter bound in the certificate.
+
+For a proposed active table, the leftover lists must have equal
+totals. If $\ell>u$ they must both be empty. Otherwise their sorted
+matching is feasible exactly when any residual matching is feasible.
+Swapping inverted targets preserves the two offset bounds. Equivalently
+their cumulative counts $C_X,C_Y$ satisfy
+\begin{equation}\label{eq:prefix}
+ C_X(x)\le C_Y(x+u)\quad(x\in X),\qquad
+ C_Y(y)\le C_X(y-\ell)\quad(y\in Y).
+\end{equation}
+The necessity follows by counting images of the prefixes. For the
+converse test the last rank at each occupied source site and then
+reverse roles. Each cumulative count is a known input prefix minus
+a prefix of the removed active mass. In either list of inequalities
+the two variable prefix indices are nondecreasing and take only
+$O(b)$ distinct pairs of values. For a repeated pair keep the strongest
+inequality, calculated from the known input prefixes.
+
+Use records $(i,j,m)$, the active source and target site indices and
+the positive mass, with $1\le m\le c$. Require one list in strictly
+increasing $(i,j)$ order and a second with the same records in strictly
+increasing $(j,i)$ order. Include a delimiter after every possible
+active site on the side being scanned, including sites with no mass
+removed. The records between consecutive delimiters must use the
+site thereby indicated. Test the removal budget and report the
+cumulative active mass at each delimiter. Use the latter totals for~\eqref{eq:prefix} and for the equality of the two residual sizes.
+The zero prefix is fixed.
+
+To check all active pair comparisons, use the source-order scan of
+records $e$ preceding a current record $f$. The inequalities
+$|y_f-y_e|\le x_f-x_e+D$ are equivalent to
+\[
+         d_f\le\min_{e<f} d_e+D,\qquad
+         z_f\ge\max_{e<f} z_e-D.
+\]
+The target scan exchanges the roles and checks the other direction.
+These conditions allow repeated coordinates. The extrema are stored
+by the two indices of an attaining record with a fixed tie convention.
+A local computation reads the rational values from the input. No
+large rational number needs to be sent through the network.
+
+\subsection{Transmitting the two lists}
+Guess the length of the record list up to the forest bound. Partition
+each list including delimiters into consecutive blocks of size at most
+$\lceil b^{7/10}\rceil$, with $O(1+b^{3/10})$ blocks. Guess the number
+of delimiters per block and the traffic between each pair of blocks.
+Use one channel per pair, with the prescribed number of records in
+source order. The first blocks choose their records and dispatch them.
+The second blocks sort received records by the prescribed opposite
+key and check the delimiters. Check boundary states between consecutive
+blocks, retaining the last key, extrema, running total and current
+site count. This handles a site that continues into the next block.
+Delimiter totals per block determine the indices of the prefix outputs
+needed for~\eqref{eq:prefix}. If many comparisons need the same output,
+supply it by a tree of copies with one initial bundle.
+
+There are $O(b\log_2(2+bc))$ Boolean wires. The largest degree is
+$O(b^{7/10}\log_2(2+bc))$. The outer traffic and delimiter guesses
+use $O((1+b^{6/10})\lam(b))$ bits. Taking $s$ a sufficiently large
+constant times $b\log_2(2+bc)$ works when
+$\log_2(2+bc)=O({\lam(b)}^2)$. In particular this includes distinct
+sets. Each local check is polynomial in the explicit bit length.
+A solution gives a matching on actual copies by partitioning the
+active site labels and then taking the sorted leftover assignment.
+For arbitrary multiplicities the alternative is to enumerate the
+$O(b)$ support edges among $O(b^2)$ possibilities and solve a flow
+on that compatible support together with all residual edges, taking
+$2^{O(b\lam(b))}\poly(L)$ time~\cite[Section 8]{Graphs}. This finishes
+the proof of Theorem~\ref{thm:local}. The decision bound does not
+count assignments by forest multiplicities.
+
+\subsection{Rounding with a local mass parameter}
+For rational $0<\eps\le1$ put $K=\lceil1/\eps\rceil$. If the
+optimum $D_*$ is zero, use the zero test. Otherwise let $A_*$ be the
+maximum number of labels in any projected interval of length $6D_*$
+on either side.
+\begin{corollary}
+On rational lines and unit caterpillars there is a deterministic
+$(1+\eps)$-approximation returning a bijection in time
+\[
+      2^{O\left(\min\left\{K,\
+          K\log_2(2+A_*/K)/\sqrt{\lam(K)}\right\}\right)}
+      \poly(L).
+\]
+No value of $D_*$ or $A_*$ has to be supplied.
+\end{corollary}
+\begin{proof}
+Try positive candidate discrepancies $D$ in increasing order until
+one succeeds. For caterpillars with $\eps D<8$ use the exact test.
+Otherwise, and always on rational lines, put $v=\eps D/8$ and round
+each projected coordinate $x$ to $\lfloor x/v\rfloor$. Keep the labels
+and forget heights. Try the integer line budget
+$d=\lfloor(D+2v+2h)/v\rfloor$. A true permutation at $D$ survives
+because each projected pair distance changes by less than $v$ on
+rescaling back and the height correction to the discrepancy has
+magnitude at most $2h$. Any successful permutation lifts with
+distortion at most $D+4v+4h\le(1+\eps)D$. Thus the first successful
+trial has $D\le D_*$ and meets the approximation guarantee.
+
+The tested integer budget is $O(K)$ in every branch. A rounded interval
+of length $3d$ lifts to a coordinate interval of length at most
+$(3d+1)v\le3D+7v+6h\le5D$ in the rounded branch. In the exact
+caterpillar branch at $D\ge2$ the length $3B\le6D$. Thus the local
+masses are at most $A_*$. Use monotonicity of
+$t\log_2(2+A_*/t)$ for $t>0$. For budgets below $\sqrt K$ use the basic
+exponential bound and for larger ones use $\lam(d)=\Omega(\lam(K))$,
+with $d$ interpreted as the actual queried budget. This proves the
+displayed estimate. If $K$ exceeds $n^2$ use the general tree count
+instead, which also fits the bound. All coordinate divisions have
+polynomial bit cost.
+\end{proof}
+This gives a saving over the single-exponential dependence on $K$
+when $\log_2(2+A_*/K)=o(\sqrt{\lam(K)})$. At unbounded multiplicity
+no unrestricted $2^{o(K)}\poly(L)$ conclusion is asserted.
+\section{What the counts measure in persistence}\label{sec:tda}
+Use the diameter convention for Vietoris\textendash{}Rips complexes in this
+section. The finite death time in the ordinary degree-zero barcode
+on a pair of distinct points is then its distance. For a fixed
+bijection, its cost is the maximum discrepancy of these pair death
+times with \emph{one shared relabelling} on all pairs. This requires
+the original incidences. Forgetting which pair supplied which death
+time retains only a multiset.
+
+\subsection{A barcode on the set of assignments}
+At grade $D\ge0$ take the set of all bijections with cost at most $D$,
+with inclusions as maps. Take the empty set at negative grades.
+Linearizing gives a direct sum with one infinite bar born at $\cost(\pi)$ per bijection $\pi$. We write $\bdd(X,Y)$
+for this barcode and $\bdd(X)=\bdd(X,X)$. Its dimension at $D$
+equals $N_D(X,Y)$. It admits a table of $O(n^4)$ distinct endpoints
+with integer multiplicities of $O(n\lam(n))$ bits. This is a
+linearization of the full assignment filtration, unrelated to a claim
+that the ordinary Rips homology of $X$ contains those bars.
+
+\begin{proposition}\label{prop:stable}
+The barcode is invariant under isometric relabelling. With four inputs
+of order $n$ its bottleneck distance satisfies
+\[
+ d_{\rm B}(\bdd(X,Y),\bdd(X',Y'))
+            \le \Delta(X,X')+\Delta(Y,Y').
+\]
+In particular $\tfrac12 d_{\rm B}(\bdd(X),\bdd(X'))\le\Delta(X,X')$.
+\end{proposition}
+\begin{proof}
+Choose optimal relabellings $f:X\to X'$ and $g:Y\to Y'$. The
+bijection of assignments $\pi\mapsto g\pi f^{-1}$ changes every
+cost by at most the stated sum by the triangle inequality on
+distance discrepancies. This gives a barcode matching and a set
+interleaving. Isometric relabellings give a zero-cost matching.
+\end{proof}
+This comparison depends on bijections. For example take two clusters
+at mutual distance one and internal distances $\epsilon\in(0,1)$.
+The four-point multiplicities $(1,3)$ and $(2,2)$ give respective
+counts of six and eight zero-cost self-bijections. Every other
+permutation costs $1-\epsilon$. The self-barcodes have bottleneck
+distance $1-\epsilon$ while the ordinary Gromov\textendash{}Hausdorff distance
+is at most $\epsilon/2$ by pairing corresponding clusters as relations.
+
+\subsection{Unlabelled observations can miss exponentially many profiles}
+For a size $a$ take the multiset of metric isometry types of all
+$a$-subsets of a space, counting each subset once and omitting its
+identity. We call this the metric deck at size $a$. It determines
+the corresponding multiset of any isometry-invariant observations,
+including all persistent homology or cohomology data of the individual
+subsets. The observations are unlabelled between different subsets.
+Distributed persistence and the treatment of subset labels are
+discussed in~\cite{Distributed,Inclusion}. The reconstruction of
+rooted tree shapes from induced leaf subtrees is related~\cite{Decks,Uyar}. The latter precedents include a reported square-root
+obstruction for shape sampling. We make no priority claim for the
+recursive tree operation below. The comparison here uses numerical
+metric decks, a simultaneous Euclidean realization and positive
+distortion counts.
+
+\begin{theorem}\label{thm:deck}
+For integers $j\ge0$, $p\ge1$ put
+\[
+           N=4^{j+1},\qquad k=2^{j+1}-1,\qquad n=2pN+1.
+\]
+There is a family of $2^p$ different $n$-point metrics with the
+following properties.
+\begin{enumerate}[label={(\roman*)}]
+\item All are marked tree metrics, with integer distances of
+polynomial bit length, and also are realizable as Euclidean point
+sets in dimension $n-1$.
+\item Their metric decks agree at every size through $k$.
+Their full Rips filtrations are objectwise weakly equivalent by
+zigzags of natural maps. Their numbers of exact self-isometries agree.
+\item Their self-barcodes $\bdd(X)$ are pairwise distinct. For
+every two of them a positive threshold separates the counts after
+the zero-cost multiplicities have been matched. The minimum
+pairwise bottleneck separation can be made arbitrarily large by
+scaling.
+\end{enumerate}
+\end{theorem}
+In particular for each prescribed sample size $k_0\ge1$ this gives
+families of size $2^{\Omega(n/{(k_0+1)}^2)}$ at infinitely many orders,
+by taking the least $j$ with $k\ge k_0$. No distinct-distance assumption
+is made. The construction uses ties.
+
+\begin{proof}
+\emph{Two rooted blocks.}
+Start with equal-height rooted trees $A_0,B_0$ of height two with
+four marked leaves each. A root has two children, with groups of
+$2,2$ leaves for $A_0$ and $3,1$ for $B_0$. Only the leaves are
+marked. Use unit edges. The two leaf metrics have the same
+one-point deck and their isometry groups have orders eight and six.
+Given $A_j,B_j$, take a full binary tree of depth two and replace
+its four terminal positions by the roots of the following blocks,
+with parentheses recording siblings:
+\[
+ \begin{split}
+ A_{j+1}&=((A_j,A_j),(B_j,B_j)),\\
+ B_{j+1}&=((A_j,B_j),(A_j,B_j)).
+ \end{split}
+\]
+Their height is $H_{j+1}=H_j+2$. Write $a_j,b_j$ for the orders
+of their leaf isometry groups. The hierarchy of the four subtrees
+is visible in the distances: the within-block diameter is $2H_j$,
+and the next two levels have distances $2H_j+2$ and $2H_j+4$.
+Hence if the two child types are distinct then
+\[
+                 a_{j+1}=4a_j^2b_j^2,\qquad
+                 b_{j+1}=2a_j^2b_j^2.
+\]
+In particular $a_j>b_j$ at every step, and the types remain distinct.
+
+Suppose the two leaf metrics agree in their decks up to size $k_j$.
+For a sample of at most $2k_j+1$ leaves at the next step, at most one
+terminal position of the four can supply more than $k_j$ sample points.
+With no such position, all conditional counts for any four sample sizes
+agree by the preceding deck equality. With one such position, first
+choose it and its type. In each tree exactly two positions have each
+type. The uncoloured depth-two binary tree acts transitively on the
+four positions, so after aligning a chosen large position of the same
+type, the other three positions supply identical small-sample counts.
+More explicitly this relabelling transports the sample sizes as well
+as their mutual separation levels. All cross-position distances depend
+only on the position tree. Summing over the choices gives equal
+multisets of numerical submetrics. This proves the induction with
+$k_0=1$ and $k_{j+1}=2k_j+1$. The leaf count is $4^{j+1}$.
+
+\emph{One independent choice at each pair of scales.}
+Fix $j$ and put $H=H_j=2+2j$. Let
+\[
+  s_i={(2H+1)}^{i-1}\quad(1\le i\le 2p),\qquad
+  C=4Hs_{2p}+4H+4,\qquad R=10C.
+\]
+Use $2p$ blocks of $N$ leaves each. In successive pairs of positions
+$(2l-1,2l)$ choose either $(A_j,B_j)$ or $(B_j,A_j)$.
+Multiply the metric of block $i$ by $s_i$.
+Put the raw distance between different blocks equal to $C$, and
+then increase every positive distance among the leaves by $2R$.
+Finally add one marked point $o$ at distance $3R/2$ from every leaf.
+
+This is a marked tree metric. Join each scaled root to a common
+vertex with edge length $C/2-Hs_i$, lengthen each terminal leaf
+edge by $R$, and attach $o$ to the common vertex with length
+$3R/2-(R+C/2)>0$. All these lengths are integers. Their bit lengths
+are $O(1+p\log_2(2+H))$. The leaf metric is ultrametric. To obtain a
+Euclidean realization put $o$ at the origin and consider the proposed
+Gram matrix on the leaves with entries
+\[
+                    {(3R/2)}^2-\tfrac12 {d(x,y)}^2.
+\]
+Write $0=t_0<t_1<\cdots<t_m=2R+C$ for the distance levels among leaves.
+The matrix is the sum of a constant matrix of value
+${(3R/2)}^2-t_m^2/2>0$ and
+\[
+    \frac12\sum_{i=1}^{m}(t_i^2-t_{i-1}^2)
+                               \big[\ind\{d(x,y)\le t_{i-1}\}\big]{}_{x,y}.
+\]
+Each indicator is a block partition matrix and the first is the
+identity. The Gram matrix is therefore positive definite and gives
+the required Euclidean distances, with no rational coordinate claim.
+
+For a sample of at most $k$ labels, fix the presence of $o$ and the
+number selected in every block. Its submetric counts are independent
+of each block choice by the preceding induction. The external distances
+are fixed, giving (ii) for the decks. At diameter scale below $3R/2$
+the nonnegative Rips stages are discrete. At and above it every complex
+is a cone with vertex $o$. Identify the early discrete sets and collapse
+each late cone to a point, yielding natural objectwise equivalences to
+one common filtration. All complexes before scale zero are empty.
+
+\emph{Reading the scale choices.}
+For each odd index $m=2l-1$ test the positive budget $D_m=2Hs_m$.
+Any self-bijection of cost at most $D_m$ fixes $o$, since an edge
+from $o$ mapped to two leaves has error at least $R/2+2>D_m$.
+First consider the smaller blocks. An edge inside one of the blocks
+of index at most $m$ has raw length at most $D_m$, whereas going to
+a cross-block edge would cost at least $C-D_m>D_m$. More generally
+the equivalence relation on leaf pairs with raw distance at most
+$D_m$ consists of exactly these $m$ blocks and singleton leaves
+outside them. The next raw length is at least
+$2s_{m+1}>2D_m$. Hence this partition must be preserved, by applying
+the same inequality to the inverse. The low blocks can be permuted
+arbitrarily and independently reordered internally.
+
+For the remaining high blocks, every distance within their union is
+either a multiple of $2s_{m+1}$ before the common addition or the
+cross value $C$. Distinct such raw distances differ by more than
+$D_m$, since even the gap from the largest internal value to $C$
+is $C-2Hs_{2p}>D_m$. Thus
+the high part must be an exact isometry, and its metric distinguishes
+every block by its own diameter. All choices described are attainable,
+since low-to-high and between-block distances stay fixed. We get
+\begin{equation}\label{eq:bits}
+         N_{D_m}(X,X)=m!{(N!)}^m
+                      \prod_{i=m+1}^{2p} a(\text{block }i),
+\end{equation}
+where $a(\text{block }i)$ is $a_j$ or $b_j$. At zero the count is
+${(a_j b_j)}^p$, independent of the choices. At $m=2l-1$ the product
+in~\eqref{eq:bits} is the order for block $2l$ times
+${(a_j b_j)}^{p-l}$. As $a_j\ne b_j$, varying that bit changes this
+count, irrespective of all the others. Distinct finite multisets
+of infinite-bar births have positive bottleneck distance. Scaling
+proves the last assertion.
+\end{proof}
+\begin{corollary}[First revealing card and its exact frequency]\label{cor:deck}
+Within the family of Theorem~\ref{thm:deck}, the first subset size
+at which all members can be distinguished by the distribution of
+ordinary Rips degree-zero barcodes alone is $m=k+1=\sqrt{N}$.
+For different members whose choices differ at $b$ of the $p$ bits,
+the total variation distance between the laws for one uniform
+$m$-subset is
+\[
+                           \frac{b\,2^{m-1}}{\binom{n}{m}}.
+\]
+The same separation holds for the underlying numerical metric decks
+at the level of identifiability. The displayed total variation formula
+concerns the barcode laws.
+\end{corollary}
+\begin{proof}
+For a rooted leaf metric $T$ at a fixed list of positive distance
+levels use the polynomial
+\[
+          P_T(z,\mathbf{u})=\sum_{S\subseteq T}z^{|S|}
+                              \prod_t u_t^{c_t(S)},
+\]
+where $c_t(S)$ is the number of components on the selected leaves at
+threshold $t$, set equal to zero for the empty sample. The coefficients
+give the multiset of degree-zero barcodes, since all vertices enter
+at zero and the changes in component count give the deaths with
+multiplicity. Joining two rooted blocks whose internal diameters are
+strictly below the new cross distance $t$ acts on their polynomials by
+\[
+                         J_t(P,Q)=1+u_t(PQ-1).
+\]
+For nonempty samples the new stage has one component. At lower stages
+the component numbers add. The empty term explains the constant
+correction.
+
+Write $D_j=P_{A_j}-P_{B_j}$. At the base level the first nonzero
+coefficient is that of $z^2$, equal to $u_4(u_2^2-u_2)$ because
+the two blocks have respectively two and three pairs of distance
+two. At the next step put $t=2H_j+2$. Applying the join formula twice
+and subtracting gives
+\[
+                    D_{j+1}=u_{t+2}u_t(1-u_t)D_j^2.
+\]
+Indeed before the final join the mixed terms cancel in
+$J_t(P,P)J_t(Q,Q)-{J_t(P,Q)}^2$. Hence the first differing size
+doubles. The first nonzero coefficient in $z$ is a signed monomial times
+a product of powers of $(1-u_t)$ in distinct variables. Thus its
+sum of absolute coefficients $s_j$ satisfies $s_0=2$ and
+$s_{j+1}=2s_j^2$, by the binomial expansion. This gives
+$s_j=2^{m-1}$.
+
+At size $m$, subsets containing $o$ have fixed barcode, and those
+meeting two or more blocks but missing $o$ use fewer than $m$
+labels in each block. Their distributions agree. A sample inside
+one block has all finite death times in that block's private
+distance interval. These intervals are disjoint between scales.
+Thus the barcode histogram differences of the $2b$ changed
+blocks have disjoint support and each contributes $s_j$ to the
+absolute sum. Dividing by twice the number of samples gives the
+formula. All smaller numerical decks already agree by
+Theorem~\ref{thm:deck}.
+\end{proof}
+
+For example, to distinguish two equally likely family members
+differing at one bit with error at most $1/3$ from independent
+unlabelled size-$m$ barcode samples requires at least
+$\binom{n}{m}/(3\cdot 2^{m-1})$ observations. The total variation
+of a product of $s$ observations is at most $s$ times that of one
+observation, by telescoping the products. Error at most $1/3$
+requires total variation at least $1/3$. In contrast, the exact
+self-bijection counts at the prescribed positive thresholds
+distinguish the bit directly when the full labelled metric is
+available.
+
+\begin{example}[All vertices marked]\label{ex:two}
+The following check uses unit trees on nine vertices. Number the
+vertices from zero. For each $i=1,\ldots,8$ join $i$ to its entry
+in a parent list. Use the two lists
+\[
+           (0,0,0,1,2,4,1,2),\qquad (0,0,0,1,2,0,3,4).
+\]
+Each tree has the same unordered pair counts $(8,10,10,6,2)$
+at distances $1,\ldots,5$. Each has two automorphisms. Direct
+enumeration of the $9\mathord{!}$ permutations for each tree gives $42$ and
+$38$ at budget one, including both exact automorphisms in each count.
+The full Rips filtrations again agree up to objectwise weak equivalence.
+Indeed above the first edge threshold the Rips complex of the full
+vertex metric of any unit tree is contractible. Remove a leaf. Every
+simplex containing it can be enlarged by its neighbour at the same
+threshold, because the path to every other vertex passes through that
+neighbour. Sending the leaf to the neighbour is a simplicial retraction
+contiguous to the identity, and the remaining vertex metric is unchanged.
+Iterate and then use the same common natural collapse for all stages
+from threshold one on.
+\end{example}
+
+\section{Evidence and scope}
+The supplied \texttt{verify.py} uses the Python standard library and
+retains labelled copies throughout. The finite checks use exact integer
+comparisons.
+\begin{itemize}
+\item On 550 weighted tree pairs, both orientations of the two-endpoint
+recursion were compared with all cross pairs at 18,440 merges.
+Zero edges and repeated marks are allowed in this check.
+\item For 3,264 small one-sided permutation tests, the sum over
+567,692 allowed flag choices retained precisely the canonical
+potential when the one-sided inequalities were feasible.
+\item Grouping permutations by quotas on small instances gave 964
+tables covering 3,094 valid permutation records in the two encoding variants. Their multiplicities from
+the multinomial coefficients, local assignment counts and~\eqref{eq:full} agreed with enumeration. Of these tables, 440 used the height-pooled version. The checks included 66
+instances of bins receiving more than one sending block. The
+signed-digit calculation was checked separately at six input sizes.
+\item A separate check in \texttt{check\_signs.py} enumerated the
+potential and flag tables and summed signed local assignment counts
+in 68 comparisons on four vertices. It used 81,342 raw potential and
+flag records, collecting the contributions by eligibility masks.
+The resulting 1,594 feasible bijections across all instances agreed with
+direct enumeration.
+\item The two nine-point comparisons used 725,760 permutations each.
+The two $33$-point hierarchical metrics with $j=1,p=1$ gave identical
+triple decks over 10,912 total sampled triples. The
+\texttt{deck\_checks.py} enumeration gives total variation $1/5115$ at
+size four on the same 33-point pair, using 81,840 four-point samples.
+\end{itemize}
+These are regression checks on individual mathematical steps. No
+large-instance tensor-contraction engine is implemented here. The
+profile in Section~\ref{sec:tda} uses all labels and need not be a
+complete isometry invariant. The comparison against unlabelled
+observations concerns a model with repeated distances.
+
+The general marked-tree time $T(n\lam(n))$ is below the $n\mathord{!}$ search
+scale, but its exponent is not sublinear in $n$. The $T(n)$ theorem
+uses more geometry. We have no such general counting bound for
+arbitrary marked weighted trees, or at every budget on trees of
+arbitrary fixed hair depth greater than one. No unrestricted
+subexponential dependence on reciprocal accuracy is claimed in
+Section~\ref{sec:rational}. The transfer to each metric calculation
+uses hypotheses of the cited quantitative algorithm. The bare
+negation of a conventional exponential time hypothesis would not
+supply its wire bounds or space guarantees.
+
+\begin{thebibliography}{9}\small
+\bibitem{OAI} OpenAI,
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf}{The Exponential Time Hypothesis is False},
+25 October 2026 revision, Theorem 1.1 and Appendix D, Theorem D.1.
+\bibitem{Scope} OpenAI,
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/378.md}{Formalization scope for family 378}.
+\bibitem{BGP} J. Breitung, T. Gervens and J. P\"orzgen,
+\href{https://arxiv.org/pdf/2610.16926v1\#page=16}{Graph distortion distances, Gromov\textendash{}Hausdorff and the hardness of Gromov\textendash{}Wasserstein}, Sections 5 and 8.
+\bibitem{Graphs} PTG second round, \emph{Graph distortion and persistent configurations},
+Sections 8--10. The line and caterpillar localizations are given
+explicitly in the present article.
+\bibitem{Line} PTG second round, \emph{Exact Gromov\textendash{}Hausdorff distance and bijective distortion on the line}, Sections 7--10.
+\bibitem{Distributed} E. Solomon, A. Wagner and P. Bendich,
+\href{https://arxiv.org/abs/2101.12288}{From geometry to topology: inverse theorems for distributed persistence}, Section 8.
+\bibitem{Inclusion} PTG second round, \emph{Random inclusion matrices and unlabelled persistence}.
+\bibitem{Decks} A. Clifton et al., \href{https://doi.org/10.1016/j.ejc.2024.104076}{Decks of rooted binary trees},
+European Journal of Combinatorics 124 (2025), 104076.
+\bibitem{Uyar} A. Uyar, \href{https://aliuyar.dev/math/rooted-binary-tree-multidecks/}{A sublinear reconstruction bound for binary tree multidecks},
+December 2026, introduction and reference 2 for the prior square-root
+obstruction on leaf-induced shapes.
+\end{thebibliography}
+\end{document}

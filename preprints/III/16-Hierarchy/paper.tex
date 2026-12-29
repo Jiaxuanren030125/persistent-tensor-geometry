@@ -1,0 +1,1134 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Tensor order and adaptation for hidden matrix pencils}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad TENSOR ORDER \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Tensor order and adaptation for\\hidden matrix pencils\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\cB}{\mathcal B}
+
+\newcommand{\cM}{\mathcal M}
+
+\newcommand{\cA}{\mathcal A}
+
+\newcommand{\cL}{\mathcal L}
+
+\newcommand{\Alt}{\operatorname{Alt}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\Span}{\operatorname{span}}
+
+\newcommand{\pol}{\operatorname{poly}}
+
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+
+\begin{abstract}
+Five labelled subspaces encode two operators $A,B$ on an $n$-space over a fixed finite field. Assume that all four products of two operators vanish. An observer receives integer ranks of separate linear systems, can insert the identity tensor and can carry unchanged duals. On the entire class with sum of left minimal indices at most $L$, the least tensor orders permitting polynomial cost are $L+2$ with adaptation and $L+3$ with one fixed list. At order $K=L+2$ a randomized fixed list has optimal cost $\Theta_{q,L}(n^K q^{n/(6K)})$. The upper bound uses a determinant line of a forward-chain quotient. The lower bound uses compatible signed weights on injections to change coordinates simultaneously in all permitted tensor spaces. Allowing arrows on duals makes the two thresholds $2$ and $3$ on the unrestricted class. With evaluation but unchanged duals the thresholds on that class are $4$ and $5$. We also determine the change in exponential cost when both operations are available. On the original lower-bound examples the pointwise tensor square determines the input and every higher pointwise power is constant up to isomorphism at each order.
+\end{abstract}
+
+\section{The question}
+
+How much simultaneous tensor space is needed to identify a persistence module if the observer can ask for ranks but cannot read a presentation? We give a hierarchy on a single five-arm grid. Its parameter is a classical invariant of a pencil. The cost distinction already occurs for two commuting operators with vanishing products.
+
+Fix $k=\F_q$, a space $V$ of dimension $n\ge1$, and endomorphisms satisfying
+\begin{equation}\label{eq:zero}
+ A^2=AB=BA=B^2=0.
+\end{equation}
+In $V\oplus V$ take the horizontal and vertical axes, the diagonal, and the graphs of $A,B$, in this order. For $0\le i<5$ use anchors $a_i=(i,4-i)$ in the product order on $\R^2$. At a grade $p$ before either coordinate reaches $7$, activate the anchors $a_i\le p$. Give the grade the zero space, its unique active arm, or the full ambient space according as the number active is zero, one, or at least two. Use inclusions. At and beyond either exit use zero. Denote this module by $\cM(A,B)$. In particular, an overlap of two arms has the full ambient fibre even if those arms fail to span it.
+
+\begin{definition}[Observer]\label{def:oracle}
+A test specifies a homogeneous system with a list of variables and a list of equation spaces. An occurrence on either list consists of a public multiplicity space tensored with at most $K$ hidden factors. A hidden factor is an arm, the common top, or the dual of either. Order zero is public. Blocks are linear combinations of tensor products of the following maps, with permutations of factors.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Public matrices on multiplicities, identities, and covariant inclusions from arms to the top.
+\item The insertion $k\longrightarrow V\otimes V^*$, $1\longmapsto\id_V$, identifying $V$ abstractly with the horizontal arm. In particular it may be tensored with identities on carried slots.
+\end{enumerate}
+Compositions beyond these blocks require extra variables and equations, all charged. The slot cap applies at every stage. Dual factors may only be carried or permuted. In the \emph{active-dual variant} one also has the dual inclusion maps. Neither variant has evaluation from $V\otimes V^*$ to $k$.
+
+The sole answer is the rank of the whole system. Cost is the sum of the source and target dimensions, counting repetitions, summed over tests. Unless stated otherwise coefficients and dimensions are over $k$. In the more generous extension model each test can instead use an arbitrary extension field and pay dimensions over that field. All tests concern just one unknown input. An adaptive strategy may use earlier answers. A fixed list specifies all tests before receiving any answers, possibly using public random coins.
+\end{definition}
+
+The goal is isomorphism classification. Known data are $q,n$, the grid, and the class promise. Success is at least $2/3$ on each input. The budget is a worst-case cap over inputs and coins. We charge expanded dimensions, separately from arithmetic for evaluating ranks and from offline computation.
+
+For $x\leadsto y$ meaning $Ay=Bx$, let $D$ be the space of starts of chains of $n$ steps and $N$ the space of points reached from zero in $n$ steps. Put
+\[
+ U=D+N,\qquad d=\codim_V U,\qquad Q=U/N.
+\]
+We prove below that $d$ is the sum of the left minimal indices of the pencil $tA-B$. Write $\cB_L(n)$ for all pairs satisfying \eqref{eq:zero} with $d\le L$.
+
+\begin{theorem}[Slot thresholds and costs]\label{thm:main}
+Fix $q$, an integer $L\ge0$ and a cap $K\ge1$. As $n$ grows, let $C_{\rm ad}$ and $C_{\rm fix}$ be the least ground-field budgets on $\cB_L(n)$ with adaptation and with a fixed list, respectively. Define
+\[
+ X_K=n^K q^{n/(2K)},\qquad Y_K=n^K q^{n/(6K)}.
+\]
+The following estimates hold with positive constants depending only on $q,K,L$.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Cap & Adaptive & Fixed list \\
+\midrule
+$1\le K\le L+1$ & $C_{\rm ad}=\Theta(X_K)$ &
+ $c X_K\le C_{\rm fix}\le C n X_K$ \\
+$K=L+2$ & polynomial, two batches & $C_{\rm fix}=\Theta(Y_K)$ \\
+$K\ge L+3$ & polynomial & polynomial \\
+\bottomrule
+\end{tabular}
+\end{center}
+The polynomial algorithms and the upper bounds in the first row are deterministic and exact. The $\Theta(Y_K)$ upper bound uses a randomized list. A deterministic exact list costs $O(nY_K)$. In the extension model the displayed exponential lower bounds hold with $X_K/n$ and $Y_K/n$ in place of $X_K$ and $Y_K$. In particular the least caps permitting polynomial cost in either coefficient convention are $L+2$ and $L+3$.
+
+With active duals the same table with $L=0$ holds on \emph{all} pairs satisfying \eqref{eq:zero}, without a bound on $d$. Every lower bound also holds for output within interleaving distance strictly less than $1/2$.
+\end{theorem}
+
+The two exponents in the table have different sources. At low order the observer can fail to learn a single irreducible of degree about $n/2$. At the next order it can learn the entire minimal polynomial cheaply. A fixed list still has to distinguish the multiplicities of two irreducibles having the same degree, one occurring twice and the other once. Their degree can be about $n/6$. A second batch resolves that ambiguity by measuring one primary nullity once the two factors are known.
+
+\paragraph{How dual operations change the result.}
+Let $p=\operatorname{char} k$. The following table summarizes Theorems~\ref{thm:main}, \ref{thm:botheval} and~\ref{thm:evalonly} on the entire class $\cB_L(n)$. In each case $a$ is the first polynomial cap with adaptation. The first polynomial cap for a fixed list is $a+1$. At the intervening cap $K=a$ the randomized fixed-list cost is $\Theta_{q,L}(n^a q^{n/(2ab)})$.
+\begin{center}
+\begin{tabular}{@{}llcl@{}}
+\toprule
+Dual arrows & Evaluation & $a$ & $b$\\
+\midrule
+Absent & Absent & $L+2$ & $3$\\
+Allowed & Absent & $2$ & $3$\\
+Absent & Allowed & $\min(L+2,4)$ & $3$ if $a<4$, else $p+2$\\
+Allowed & Allowed & $2$ & $p+2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All rows allow insertion. Evaluation is the contraction of a vector and a covector, which becomes a trace on matrices. The last three rows also apply without bounding $d$, taking $a=4$ in the third. Sections~\ref{sec:one} and~\ref{sec:powers} treat the single-operator comparison and full pointwise powers separately.
+
+\paragraph{Relation to earlier results.}
+Rank separation by all linear pencils \cite[Theorem~1.1]{DKMV} and homomorphism comparisons \cite[Theorem~3]{BF} address completeness. Here one list or strategy must work for a whole hidden family within a total dimension budget. The comparison is with no access to the entries. The insertion and permutation syntax is related to the upwards walled Brauer category \cite[Section~3.2.9]{SS}. Classical pencil decomposition \cite[Theorem~2.1]{IT}, the matching-moment method of \cite[Section~4]{Braun}, and the rooted-tree splitting principle \cite[Theorem~40]{Kinser} give useful points of comparison. We prove the needed forms directly. The internal notes \cite{Orbit,Frames,Audit,Cost} supply the observation problem, the initial lower families, and several techniques. We specify below where we adapt them. No matrix hitting assumption is needed.
+
+\section{The pencil inside the diagram}\label{sec:pencil}
+
+An isomorphism at the top preserving the two axes is block diagonal. Preserving the diagonal forces equal blocks. Preserving the last two graphs then means simultaneous similarity. This also proves the converse by restricting an ambient isomorphism to all grades.
+
+\begin{proposition}[Metric separation]\label{prop:metric}
+Nonisomorphic members of the grid family have interleaving distance one.
+\end{proposition}
+\begin{proof}
+A delay $\eta$ means a diagonal translation by $(\eta,\eta)$. An interleaving consists of natural maps in both directions at that delay, with both composites equal to the structure maps through twice the delay. For $\eta<1$, the comparison at $(4,4)$ is invertible by the return map and equal dimensions. Shifted anchors remain on their original labelled arms, so naturality carries each arm onto its namesake. This gives an isomorphism. At delay one, each active grade moves into the full part or exits, since each anchor shifted by one dominates a second anchor. An arbitrary ambient isomorphism and its inverse, restricted where active and zero at exits, give both comparisons and returns.
+\end{proof}
+
+\subsection{Linear systems and their projections}
+
+Let $\iota_i$ be the five inclusions. For $T=A$ or $B$ choose $j=3$ or $4$ accordingly. The relation $v=Tu$ on the first arm is implemented by
+\[
+ \iota_0 u+\iota_1 w=\iota_j z,\qquad
+ \iota_0 v+\iota_1 w=\iota_2 e.
+\]
+In the model coordinates $z=u$ and $w=e=v=Tu$. This works on any one slot with the other slots carried. A single assignment on order $s$ thus costs $O(n^s)$.
+
+A represented space is a projection of the solution space of a homogeneous system. For a group of variables $x$ with witnesses $z$ one has
+\begin{equation}\label{eq:proj}
+ \dim\{x:\exists z,\ P x+H z=0\}
+  =\dim x-\rk[P\ H]+\rk H .
+\end{equation}
+Here $\dim x$ means the dimension of its ambient space. To measure an image in a quotient, subtract the projected dimension with the extra requirement that the designated variables represent zero. Each projection uses its own witness columns in \eqref{eq:proj}. This discards arbitrary freedoms in the witnesses. Sums of spaces use sums of variables and intersections use simultaneous constraints.
+
+Tensoring an entire system with the identity of another space preserves projected solutions by exactness over a field. In particular it preserves a represented graph. Products of subspaces can be imposed one slot at a time. To see the intersection assertion, split each ambient space into the subspace and a complement in the proof. For a quotient $H/E$, equality on $(H/E)^{\otimes s}$ is equality on $H^{\otimes s}$ modulo the sum of terms with one factor in $E$. These procedures require no public bases of the represented spaces.
+
+\subsection{An elementary decomposition}
+
+For this argument view $A,B$ as maps from a source $X$ to a target $Y$, with independent changes of bases. This equivalence of pencils suffices for our problem.
+
+\begin{lemma}\label{lem:equiv}
+For \eqref{eq:zero} strict equivalence of pencils equals simultaneous similarity.
+\end{lemma}
+\begin{proof}
+Write $I=\im A+\im B$ and $C=\ker A\cap\ker B$. Then $I\subseteq C$. If $A'P=RA$ and $B'P=RB$ with $P,R$ invertible, $P$ maps $C$ onto $C'$ and $R$ maps $I$ onto $I'$. Extend the restriction of $R$ to $I$ to an isomorphism $C\to C'$. Use $P$ on a complement of $C$. These maps together give one invertible intertwiner. The converse uses the same map in both roles.
+\end{proof}
+
+\begin{lemma}[Pencil blocks]\label{lem:kcf}
+Every pair $A,B:X\to Y$ is a direct sum under strict equivalence of
+\[
+ (I,T),\qquad (J,I)\ \ (J\text{ nilpotent}),\qquad
+ R_e=([0\ I_e],[I_e\ 0]),\qquad R_e^{\mathsf T}\quad(e\ge0).
+\]
+The first two terms may have dimension zero. The integers $e$ in $R_e$ and $R_e^{\mathsf T}$ are the right and left minimal indices respectively, counted with multiplicity.
+\end{lemma}
+\begin{proof}
+A right singular chain of length $e$ is a nonzero list $x_0,\ldots,x_e$ satisfying
+\begin{equation}\label{eq:chain}
+ Ax_0=0,\quad Ax_{i+1}=Bx_i\ (0\le i<e),\quad Bx_e=0.
+\end{equation}
+Take a shortest one. If $e=0$ split off its common kernel line. Otherwise both endpoints are nonzero and the vectors $y_i=Bx_i$ for $0\le i<e$ are independent. Indeed, a relation $\sum_{i=0}^s c_i y_i=0$ with $s<e$ and $c_s\ne0$ gives the shorter chain
+\[
+ z_j=\sum_{i=s-j}^s c_i x_{i-s+j},\qquad 0\le j\le s .
+\]
+Now apply $B$ to a dependence among the $x_i$ to see that they too are independent.
+
+We exhibit a retraction to these two spans. Choose $\ell_0,\ldots,\ell_{e-1}\in Y^*$ with $\ell_i A=\ell_{i+1}B$ for $i<e-1$ and $\ell_0 y_0=1$. If this were impossible, the vector $(y_0,0,\ldots,0)$ would annihilate the kernel of the system on the $\ell_i$. It would be in the image of its transpose
+\[
+ (u_0,\ldots,u_{e-2})\longmapsto
+ (Au_0,Au_1-Bu_0,\ldots,Au_{e-2}-Bu_{e-3},-Bu_{e-2}),
+\]
+where the entries are the coefficients contributed by successive $u_i$ with $A$ in position $i$ and $-B$ in position $i+1$. For $e=1$ this is the zero map from the zero space. Such a preimage would give the shorter chain beginning with $x_0$ followed by the $u_i$. The identities and the two endpoint zeros give $\ell_i y_j=\delta_{ij}$ by moving along diagonals. The target coordinates $\ell_i$ and the source coordinates
+\[
+ \ell_0 B,\ \ell_0 A,\ \ell_1 A,\ \ldots,\ \ell_{e-1} A
+\]
+thus retract onto $R_e$. Their kernels split it off. Repeat, then do the same for the transposed pair. Passing to summands cannot introduce a missing chain.
+
+On the remainder $A-tB$ has no right or left kernel over $k(t)$, since clearing denominators would give a polynomial vector and hence a chain. It is square and invertible over $k(t)$. Put $D_0=X$ and $D_{i+1}=B^{-1}(AD_i)$. The descending sequence stabilizes by $\dim X$ at $D$. Since $BD\subseteq AD$, injectivity over $k(t)$ forces $\dim AD=\dim D$. This gives the finite operator $T=(A|_D)^{-1}B|_D$. On $X/D\to Y/AD$, the induced map $B'$ is an isomorphism by stabilization. The images of the $D_i$ in $X/D$ are successive images of $J=(B')^{-1}A'$, so $J$ is nilpotent. In complements the pair is
+\[
+ \left(\begin{bmatrix}I&G\\0&J\end{bmatrix},
+       \begin{bmatrix}T&H\\0&I\end{bmatrix}\right).
+\]
+Change the source and target complements by the graphs of $P$ and $H+TP$, where $P-TPJ=HJ-G$. This equation has a solution since $P\mapsto TPJ$ is nilpotent. The off-diagonal blocks vanish, proving the splitting.
+\end{proof}
+
+\begin{proposition}[Observable reduction]\label{prop:quot}
+In the original dimension $n$ the number $d$ is the sum of the left minimal indices. The space $Q=U/N$ carries precisely the finite operator $T$ of Lemma~\ref{lem:kcf}, with $\dim Q\le M:=\floor{n/2}$. Its graph on the quotient, the spaces $D,N,U$, their dimensions, and all remaining pencil data are accessible by polynomial-size one-slot systems. Only the classification of $T$ remains.
+\end{proposition}
+\begin{proof}
+The following table gives the start and reachability spaces on each block, denoting its full source by $X$.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & $(I,T)$ & $(J,I)$ & $R_e$ & $R_e^{\mathsf T}$\\
+\midrule
+$D$ & $X$ & $0$ & $X$ & $0$\\
+$N$ & $0$ & $X$ & $X$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+On the infinite block a chain satisfies $x_0=J^n x_n=0$. On the right block, $y_0$ is free at each step and $y_{i+1}=x_i$ in block coordinates. On the left block a forward chain forces successive boundary coordinates to vanish, with uniqueness from zero. This proves the table, including the blocks of index zero. Thus $d$ is as claimed and
+\[
+ Q=(D+N)/N\simeq D/(D\cap N).
+\]
+For representatives take $x,y\in D$ with $Ay=Bx$ and output their classes. This gives the graph of $T$ by the table and the block relations. Arbitrary representatives in $U$ may be compared modulo $N$. Also $\dim Q\le\rk A\le M$ by $A^2=0$. All chain spaces have one-slot presentations.
+
+For each $0\le t\le n$ measure the solution dimension of \eqref{eq:chain} with $e$ replaced by $t$. A right block of index $e$ contributes $\max(0,t-e+1)$ by the shift with one free coordinate per step and a final zero condition on the first $e$ coordinates. The other types contribute zero by forward or backward injectivity. Second differences, extending by zero to negative indices, count the right blocks. For the left ones transpose the \emph{whole} hypothetical system on $A^*,B^*$ and subtract its rank from the known original source dimension. All blocks of the transposed test use ordinary $A,B$. This step grants no action on a carried dual.
+
+Finally exchange $A,B$ in the construction of the finite quotient. The zero-primary part of this new operator consists precisely of the original infinite blocks. Indeed a nilpotent part of $T$ becomes infinite and its invertible part becomes an inverse, while singular blocks are unchanged up to reversing coordinates. Kernel dimensions of the powers through $n$ give the nilpotent block sizes by differences. This uses only one-slot graph compositions. Together with the elementary divisors of $T$ the data reconstruct the decomposition and prove uniqueness of the needed invariants.
+\end{proof}
+
+\section{Polynomial recovery by a determinant line}\label{sec:upper}
+
+The obstacle to using coevaluation is that the available identity belongs to $V$ and the desired identity belongs to a subquotient of $V$. The next construction passes through the missing $d$ dimensions. It generalizes the exterior argument for the examples in \cite[Section~7]{Audit}.
+
+\begin{lemma}[Annihilator relations]\label{lem:det}
+Suppose $N\subseteq U\subseteq V$ and the graph of an endomorphism $T$ on $Q=U/N$ have polynomial-size one-slot presentations. Put $d=\codim U$ and $Z=\bigwedge^d(V/U)$, with $\bigwedge^0(0)=k$. For any polynomial-size list of public polynomials $p_i$ of polynomially bounded degrees, there is a represented relation on $Z$-variables $z_i$ whose coordinates in any single basis of the line $Z$ are exactly
+\begin{equation}\label{eq:ann}
+ \left\{(c_i):\sum_i c_i p_i(T)=0\ \text{on } Q\right\}.
+\end{equation}
+It uses at most $d+2$ slots with unchanged duals and expanded cost $n^{d+2}\pol(n)$ for the chain presentations above. The polynomial can be chosen independently of $d\le n$.
+\end{lemma}
+\begin{proof}
+Use
+\[
+ W=\bigwedge^{d+1}V \big/
+ \Span\{\text{wedges with a factor in }N
+                 \text{ or at least two factors in }U\}.
+\]
+There is a natural identification
+\[
+ Z\otimes Q \longrightarrow W,\qquad
+ (\bar v_1\wedge\cdots\wedge\bar v_d)\otimes\bar u
+ \longmapsto [v_1\wedge\cdots\wedge v_d\wedge u].
+\]
+It is independent of lifts by the two relations. A basis adapted to $N\subseteq U\subseteq V$ proves bijectivity, since $d+1$ vectors from the complement of $U$ cannot occur in a nonzero basis wedge. Write $T_W=\id_Z\otimes T$.
+
+Lift each $z_i$ to $\hat z_i\in V^{\otimes d}$. Append the inserted identity to obtain the following tensor in $W\otimes V^*$, written as a map only for analysis,
+\[
+ C(\hat z_i)(v)=[\hat z_i\wedge v].
+\]
+Here the bracket takes the exterior image of the concatenated tensor and passes to $W$. For $v\in U$ the value is exactly $z_i\otimes(v+N)$. On all of $V$ impose the one tensor equation
+\begin{equation}\label{eq:anncomp}
+ \sum_i p_i(T_W)\,C(\hat z_i)=0.
+\end{equation}
+Restriction to $U$ proves necessity of \eqref{eq:ann}. Conversely, given coefficients satisfying \eqref{eq:ann}, lift a nonzero $z\in Z$ once to $\hat z$ and take $\hat z_i=c_i\hat z$. Then \eqref{eq:anncomp} holds on all of $V$, including outside $U$. This is an existence argument. The system allows independent lifts and chooses no basis.
+
+Here and below the exterior operations are ordinary linear systems in every characteristic. The alternating sum
+\[
+ \Alt_s=\sum_{\sigma\in\mathfrak S_s}\operatorname{sgn}(\sigma)\,\sigma
+\]
+is the exterior quotient followed by an injection into $V^{\otimes s}$. Repeated factors cancel in pairs. Ordered wedges of distinct basis vectors have disjoint tensor supports with coefficients $\pm1$. This requires no division by $s!$. One can construct the sum successively, alternating the first $s-1$ factors and then moving the last factor into each position with the sign of that move.
+
+Equality of $Z$-representatives means their alternating difference lies in the sum of tensor subspaces with one factor in $U$. Equality of $W$-representatives means their alternating difference lies in the sum of alternating images with one factor in $N$ or two in $U$. For $d=0$ omit the two-factor condition. These subspaces have the presentations of Section~\ref{sec:pencil}. For $T_W$ take the alternating images of tensors in $V^{\otimes d}$ tensored with the represented graph on $U$ modulo $N$, comparing the two ends modulo the relations defining $W$. Under $W\simeq Z\otimes Q$ this gives the graph of $\id_Z\otimes T$ on its entire domain. Tensor the equations with one unchanged $V^*$. Powers use successive stages with fresh witnesses. Thus at most $d+2$ slots occur, with polynomially many expanded occurrences for the stated input systems. An assignment through an arm inclusion needs at most one top slot at a time, costing a factor of two.
+\end{proof}
+
+\begin{lemma}[Active duals]\label{lem:active}
+With active dual arrows, \eqref{eq:ann} has a two-slot presentation on ordinary scalar variables for the quotient in Proposition~\ref{prop:quot}, for every $d$.
+\end{lemma}
+\begin{proof}
+The dual of a represented graph is available. If $\operatorname{pr}_{x,y}\ker H$ is the graph of $F$, then $F^*\eta=\xi$ is equivalent to $(\xi,-\eta,0)\in\im H^*$ by taking annihilators. Apply this to the arm equations for $A,B$.
+
+Present $D=P(\ker L)$, where $L$ is the forward-chain matrix and $P$ selects its first coordinate. For each $w\in\ker L$ start one polynomial computation at each $c_iPw$ and require the sum of the outputs to be in $D\cap N$. On representatives enforce membership in $D$ and use the graph of $T$ modulo $D\cap N$. This description of \eqref{eq:ann} has the logical form
+\[
+ \text{for all }w\in\ker L\ \text{there exists }z
+       \quad R(c)w+H z=0 .
+\]
+Use separate initial variables so that $R(c)$ consists of scalar multiples of public coordinate projections with identity on $V$. This logical condition is equivalent to the linear matrix equation
+\[
+                     R(c)+H Y=X L.
+\]
+Indeed choose witnesses linearly on a basis of $\ker L$, extend them to a map $Y$ on the whole chain space and factor the remaining error through $L$. Conversely restrict the equation to $\ker L$. The right side uses dual arrows on the domain of $X$, the left side uses covariant arrows on the range of $Y$ and coevaluation for the unknown scalars. The argument never inserts a product of independent unknown variables into a rank test.
+\end{proof}
+
+\subsection{From a line of coefficients to a fixed list}
+
+We detail how to use a line in place of public scalar coordinates. This is important in small characteristic and when the number of distinct primary factors grows.
+
+\begin{proposition}\label{prop:poly}
+Given the presentations above, let $s=d+2$ for unchanged duals and $s=2$ for active duals. A fixed list in $s$ slots recovers the minimal polynomial of $T$. Two batches in $s$ slots or a fixed list in $s+1$ slots recover its complete elementary divisors. Cost is at most $n^b\pol_q(n)$ at the specified cap $b$. One may use an upper bound for $d$ and decide the correct value after receiving the ranks.
+\end{proposition}
+\begin{proof}
+Write $Z=k$ in the active-dual case. In all cases comparisons with zero and scalar multiples in $Z$ are available. The value of $d$ is read by one-slot ranks. Before receiving any answers enumerate all possible values up to the promise bound, discarding incorrect ones afterwards. Incorrect systems still consist of legal matrices. A zero quotient is detected by dimension and needs no further data.
+
+For each $t\le n$ test \eqref{eq:ann} on $1,T,\ldots,T^t$ for a solution with $z_t\ne0$. This is a strict increase in projected dimension compared with imposing $z_t=0$. For the least successful $t$, further cuts $z_i=a z_t$ for all $a\in k$ give the coefficients of the unique monic minimal polynomial $g$. All these tests are prelisted for every $t$. Once the factors $f$ of $g$ are known, a second batch of one-slot quotient tests measures $\dim\ker f(T)^j$ through $j=n$. On a primary cyclic block for $f^a$ this dimension equals $\deg(f)\min(j,a)$, and other primary factors contribute zero. Differences give all elementary divisors. Here we use the elementary divisor theorem over the Euclidean ring $k[t]$, equivalently diagonal reduction of $tI-T$ by the Euclidean algorithm.
+
+We give the fixed-list construction next. It uses two projections on coefficient spaces as in the monogenic construction of \cite[Section~3]{Audit}. Let $b_0$ be the least power of $q$ at least $n$. For $c(t)=\sum_{i=0}^{n-1}c_i t^i$ take
+\[
+ \begin{aligned}
+ \mathcal C_1&=\left\{c:\ \sum_i c_i T^{b_0 i}=0\right\},\\
+ \mathcal C_2&=\left\{c:\ \sum_i c_i(T^{qi}-T^i)=0\right\}.
+ \end{aligned}
+\]
+By Lemma~\ref{lem:det} or \ref{lem:active} these relations on $Z^n$ are represented in $s$ slots. In $\cA=k[t]/(g)\simeq k[T]$, the first maps onto the ideal $J$ of nilpotent elements. Indeed in each factor $k[t]/(f^a)$ this is the ideal $(f)$ and $b_0\ge a$. The second maps onto the tuples of ground-field constants on the primary factors. A Frobenius-fixed element in the residue field belongs to $k$. Its nilpotent difference from that constant, if Frobenius-fixed, is zero by iteration. The Chinese remainder theorem and $\deg g\le n$ give surjectivity in both statements.
+
+\smallskip
+\noindent\emph{Representing a projection without knowing the relation.}
+For either $C=\mathcal C_i$ we construct candidates for a projection onto $C$ following \cite[Lemma~3.1]{Frames}. Use a public extension $E/k$ with $(n+1)^3<|E|\le q(n+1)^3$ and a public $k$-linear map $\pi:E\to k$ with $\pi(1)=1$. All $E$-coordinates are expanded in public multiplicities over $k$. For $0\le r\le n$ and $\theta\in E$ consider the $n$-by-$r$ matrix
+\[
+                P_\theta(i,j)=\theta^{ij}\qquad (i,j\ge1).
+\]
+For $r=\codim C$ some $P_\theta$ maps isomorphically onto $E^n/C_E$ after projection. To see this, in the proof choose a full row rank matrix $H$ with kernel $C$. In the Cauchy--Binet expansion of $\det(HP_\theta)$ the first independent column basis of $H$ in greedy order has componentwise minimal indices, since each successive index is the first prefix of that rank. For any ordered basis the reverse permutation uniquely minimizes the exponent in its minor of $P_\theta$ by strict rearrangement. All weights are positive, so the greedy basis gives a unique lowest monomial with nonzero coefficient. The degree is at most $n^3$. This proves existence, including the empty case with determinant one.
+
+Measure $\dim C$ by projection and require that $P_\theta v\in C_E$ forces $v=0$. These are tests on copies of the line and use the quotient dimension rule after \eqref{eq:proj}. For a valid candidate, solve
+\[
+               P_\theta v-x\in C_E,\qquad
+               P_C x=x-\pi(P_\theta v).
+\]
+The solution $v$ is unique in line coordinates for each $x\in Z^n$. The output belongs to $Z\otimes C$, and on this subspace is the identity. Thus it is a projection. Entries in $k$ can be read by testing all scalar ratios of output to input on a single input coordinate. No generator of $Z$ has to be found.
+
+\smallskip
+\noindent\emph{Using the columns on vectors.}
+Tensor a candidate system with $V$. This represents its coefficient matrix on $Z\otimes V$, hence also on $Z\otimes Q$ by restricting designated variables to $U$ in the new factor and comparing modulo $N$. Exactness and the identity action on the new factor justify both steps. Tensoring costs the one additional slot. By feeding one input coordinate at a time, the columns of the two projections now implement polynomial operators $C_i(T)$ and $Z_i(T)$ on $Z\otimes Q$, respectively. Here $C_i(t),Z_i(t)$ denote the polynomials of those columns. A polynomial is applied by sending each output coordinate through the appropriate power of $T$ on $Q$ and summing. All intermediate equalities are taken in the quotient. The extra line factor changes no dimensions.
+
+Set $W_j=J^j Q$ for $0\le j\le n$. Then
+\[
+ W_0=Q,\qquad W_j=\sum_i C_i(T)^jQ\quad(j>0).
+\]
+On a primary factor with $a>1$, at least one column generates $(f)$ there, since their span is the whole ideal and cannot be contained in $(f^2)$. Its $j$th power generates $(f^j)$. Inputs may be supported on that factor alone in the proof. For $a=1$ both sides vanish when $j>0$. This proves the displayed equality and provides column systems for $W_j$.
+
+For each primary factor the $Z_i$ have a label vector $(\lambda_i)\in k^n$ of their scalar values on it. These vectors are distinct by surjectivity onto the tuples of constants. For each $\theta,u\in E$ measure over $E$ the dimension
+\[
+ \dim_E\left(W_{j+1,E}+
+      \left(\sum_i\theta^{i-1}Z_i(T)-uI\right) W_{j,E}\right),
+      \qquad 0\le j<n ,
+\]
+using columns numbered from one. Divide expanded dimensions by $[E:k]$. Subtraction from $\dim W_j$ gives the total dimension in $W_j/W_{j+1}$ with $\sum_i\theta^{i-1}\lambda_i=u$. Some $\theta$ separates all labels since each pair forbids at most $n-1$ values. Label values are computable from the recovered columns modulo each factor of $g$. For an isolated factor $f$, division of the measured integer by $\deg f$ counts the blocks longer than $j$. No multiplicity is reduced modulo the characteristic.
+
+The list includes every pair of projection candidates and all validation, column, layer and label tests before selection. There are polynomially many choices. Each power on vectors uses successive variables with fresh copies of a fixed system per stage. The presentations of the two projections themselves use only powers of $T$ of polynomial degree. This bounds the total number of occurrences by a polynomial, without recursive substitution of entire preceding vector computations. At fixed $q$ one can construct the logarithmic-degree extension by exhaustive search in polynomial time. To factor $g$, compute the Frobenius-fixed subspace of $k[t]/(g)$ by linear algebra and successively split the factors by gcds against its basis elements minus each ground constant. The constant-tuple description above isolates precisely the primary powers. On a power $f^a$ the nilpotent ideal is the kernel of the $b_0$th power map. A gcd with generators of that ideal recovers $f$, also when $a=1$ and the ideal is zero. Thus all polynomial-cost procedures at fixed cap have polynomial construction and decoding time in $n$.
+\end{proof}
+
+\section{When an insertion loses information}\label{sec:removal}
+
+The converse requires an isomorphism of systems at \emph{all} relevant tensor degrees. A separate change of basis for each occurrence of an insertion would not suffice because equations reuse variables. We first give a direct filling proof with integer coefficients. The full rectangle is a case of the connectivity theorem in \cite[Theorem~1.1]{Chess}. The marginal formulation is related to \cite[Theorem~4.2]{Braun} over $\F_2$. Here we need oriented fillings on a board that may have just one cell outside its full columns.
+
+\subsection{Weights with prescribed marginals}
+
+A board has $r$ distinguished rows and finitely many columns. A face is a set of allowed cells in distinct rows and distinct columns. Use augmented integral chains with ordered faces, reversing the sign on odd permutations. The boundary deletes one cell at a time with alternating signs, with the boundary of a vertex equal to the empty face. A face of size $i+1$ has dimension $i$.
+
+\begin{lemma}[One additional cell]\label{lem:board}
+If the board has $2r-2$ full columns and at least one further cell in a different column, $r\ge1$, every cycle of dimension $r-2$ bounds. Additional cells in other columns are allowed.
+\end{lemma}
+\begin{proof}
+For $r=1$ the empty face bounds. Induct on $r$. Reserve $2r-2$ full columns and one further cell $e$ in row $a$. Delete the other cells outside the reserved columns, one at a time, keeping $e$. Then delete all cells of the reserved columns in row $a$.
+
+Here is how to replace a cycle by one on the smaller board at each deletion of a cell $v$. The faces that can accompany $v$ are the board on the other rows with its column removed. This board still has at least $2r-3$ full columns. In the second stage earlier deletions in row $a$ have no effect on it. The induction hypothesis applies since $2r-3=2(r-1)-1$. Write the cycle as $v*z+z'$ with $v$ first and $z'$ avoiding $v$. The identity $\partial(v*z)=z-v*\partial z$ gives $\partial z=0$. Fill $z=\partial w$ on the accompanying board, then add $\partial(v*w)$ to remove every term containing $v$. After all deletions the remaining complex is a cone at $e$, so its cycles bound by the same boundary identity, with coning defined as zero on faces already containing $e$. Undoing the added boundaries proves the claim.
+\end{proof}
+
+We next use labels for direct summands of a module over an arbitrary algebra $\cA$. Work over any field. Some labels are called original and form a set $I$. The others are extra and form a disjoint set $H$. Write $M=\bigoplus_{a\in I\sqcup H}M_a$. For every label $a$, certain original labels $i$ are permitted destinations with a chosen module surjection $p_{ia}:M_i\to M_a$ and a vector-space section $s_{ia}:M_a\to M_i$. Each original label may go to itself with both maps the identity.
+
+\begin{lemma}[Coherent injections]\label{lem:weights}
+Suppose $L$ of the original labels are destinations for every label. One of the following conditions suffices.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $K\le L+1$.
+\item $K\le L+2$ and each extra label has a destination outside those $L$ labels.
+\end{enumerate}
+For each $B\subseteq I$ and $D\subseteq(I\setminus B)\sqcup H$ satisfying $2|D|+|B|\le K$, there are weights $w_{B,D}(\phi)$ on permitted injections $\phi:D\hookrightarrow I\setminus B$. When $D\subseteq I$ these are the point mass at the identity. For $a\in D$ the marginal on $D\setminus\{a\}$ equals $w_{B,D\setminus\{a\}}$. In other words, sum the weights over all extensions of any specified smaller injection. The weights may have signs.
+\end{lemma}
+\begin{proof}
+Fix $B$ and induct on $r=|D|$, including the point mass at the empty map. If $D$ has an extra label, the board of allowed cells has at least $L-|B|$ full columns. This is at least $2r-1$ in (a). In (b) it is at least $2r-2$. If only $2r-2$ of the universal columns survive, all labels of $B$ belong to those $L$ universal destinations. An extra row then has its further cell. Lemma~\ref{lem:board} applies.
+
+Fix an order of all rows and orient by increasing row. The chains prescribed on the $r$ row sets of size $r-1$, with alternating signs for the omitted row, sum to a cycle. Each pair of deletions cancels by the smaller marginal identities. This includes the augmentation equation when $r=2$. For $r=1$ the prescribed chain is the empty face. A filling by Lemma~\ref{lem:board} is supported on full injections. Reading its boundary separately on each omitted row gives exactly the required marginals, with matching signs. On sets containing only originals the identity point mass already gives the required filling. The construction can be made over the integers and then reduced to the field.
+\end{proof}
+
+\subsection{Simultaneous changes of coordinates}
+
+\begin{theorem}[Deleting summands from coevaluation]\label{thm:delete}
+Under the hypotheses of Lemma~\ref{lem:weights}, write
+\[
+ t=\id_M,\qquad t_0=\sum_{i\in I}\id_{M_i}
+       \quad\text{in }M\otimes M^* ,
+\]
+where the second tensor vanishes on the extra summands. On every $X_{c,e}=M^{\otimes c}\otimes(M^*)^{\otimes e}$ with $c+e\le K$ there are invertible maps $F_{c,e}$ commuting with the separate covariant $\cA$-actions and factor permutations within each variance. For every insertion in positions $a,b$,
+\[
+ F_{c,e}\,\iota_{ab}(t_0)=\iota_{ab}(t)\,F_{c-1,e-1}.
+\]
+If all the chosen sections are module maps, these changes also commute with the dual actions.
+\end{theorem}
+\begin{proof}
+On $X_{c,e}^*=(M^*)^{\otimes c}\otimes M^{\otimes e}$ the transpose of insertion is contraction, denoted by $C_{ab}$. This is a proof operation only. We construct $G$ there with
+\begin{equation}\label{eq:intertwine}
+ C_{ab}(t_0)G_{c,e}=G_{c-1,e-1} C_{ab}(t).
+\end{equation}
+Take a pure tensor with every position in one summand or its dual, and use its summand label. Extend the following rule linearly over these direct sums.
+
+Select subsets of the extra positions on the two sides having equal multisets of labels. Sum over all such pairs of subsets, including the empty pair. For repeated labels there is no further choice of a matching between selected positions. Put in $B$ the original labels with unequal counts on the two sides. Put in $D$ the original labels with equal positive counts, together with the distinct selected extra labels. Then $2|D|+|B|\le c+e$. For each permitted injection take its weight from Lemma~\ref{lem:weights}, extending the injection by the identity on $B$.
+
+Send every original or selected position with label $u$ to $i=\phi(u)$ by $p_{iu}^*$ on the first side and $s_{iu}$ on the second. Keep unselected extra positions unchanged. Sum the transported tensors with the indicated weights. The empty choice gives the identity, since all its $D$-labels are original. Every other term strictly decreases the number of extra positions. Hence $G$ is invertible by triangularity. The prescription respects permutations since it uses counts and transports the chosen positions along with them. It commutes with the dualized covariant actions because the $p_{iu}$ are module maps and the actions preserve the summands. The same argument on the second side applies if the chosen sections intertwine its actions, as in the last claim.
+
+For \eqref{eq:intertwine}, the contraction on the left is zero unless both positions land in the same original label. Injectivity on $B\cup D$ forces their input labels to agree. If they were extra they must both have been selected. In either surviving case the scalar is
+\[
+                  (p_{iu}^*\psi)(s_{iu}v)=\psi(v).
+\]
+On deleting the two positions, $B$ stays the same, and $D$ is unchanged or loses exactly that label. Each selection on the remaining positions extends uniquely to a surviving choice by including both deleted positions if extra. For original labels the two decremented counts remain unequal if unequal before. For extras the two selected multiplicities decrease together. Thus in the case where a label disappears, the marginal identity supplies precisely the coefficient for the smaller tensor. There is no factor from the number of possible pairings of repeated occurrences. This proves \eqref{eq:intertwine}. Take $F=G^*$ via double duality and transport by permutations to arbitrary orders of the two variances.
+\end{proof}
+
+In particular one may replace every insertion by $t_0$ inside a system for purposes of computing its rank in a proof. The replacement is not a new operation given to the observer. On public multiplicities take the identity tensored with $F$. The equations of a system are then intertwined simultaneously with all its variables.
+
+\section{The lower-bound inputs}\label{sec:inputs}
+
+Use $\cA=k[\alpha,\beta]/(\alpha,\beta)^2$. An $\cA$-module gives a pair $(A,B)$ by the two generator actions. Let $P$ be the regular module on $1,\alpha,\beta$ and $O$ the one-dimensional trivial action of $\alpha,\beta$. For a monic irreducible $f$ of degree $h>1$, put $T_f$ equal to multiplication by $t$ on $k[t]/(f)$ and take $E_f$ on two copies of that space with
+\[
+ A(x,y)=(0,x),\qquad B(x,y)=(0,T_f x).
+\]
+Consider the two families
+\begin{align}
+ M_f&=P^{\oplus L}\oplus E_f\oplus O^{\oplus u},\label{eq:family1}\\
+ M_{f,g}&=P^{\oplus L}\oplus E_f^{\oplus2}\oplus E_g\oplus O^{\oplus u},
+             \qquad f\ne g,\quad \deg f=\deg g=h .\label{eq:family2}
+\end{align}
+Use $h=\floor{(n-3L)/2}$ or $\floor{(n-3L)/6}$ respectively, with $u\ge0$ the remainder. We also use the families at other displayed choices of $h,L,u$. The regular module $P$ contributes one left block of index one in its effective source and target. The $E_f$ contribute the finite operators $T_f$. Remaining pencil blocks have index zero. Thus $d=L$. Their finite operators distinguish all parameters, including the ordered pair in \eqref{eq:family2} by its characteristic polynomial $f^2g$.
+
+\begin{proposition}[Common data]\label{prop:baseline}
+In each family all connected generalized ranks and all chain restrictions agree. The generated algebra with its two labelled generators, and its action on each radical layer, are also independent of the parameters.
+\end{proposition}
+\begin{proof}
+On the two families $C=\ker A=\ker B=\ker(A-B)$ since $T_f,T_f-I$ and their counterparts are invertible. Among the horizontal arm and the two graphs any two or all three intersect in the same copy of $C$. Each remaining pair is transverse, using \eqref{eq:zero} for transversality with the diagonal. The dimensions are fixed. On a connected selection meeting a zero fibre the canonical map from limit to colimit is zero. Otherwise the spaces are included in one ambient space, the limit is the common intersection and its map to the colimit is injective by composing to the ambient space. Its rank is therefore fixed. A chain can see at most one proper arm. In fact the same intersection argument applies to connected generalized ranks of every external tensor product of copies, by imposing the separate slot intersections. Finally $I,A,B$ are independent since $T_f$ is nonscalar. The generated algebra is $\cA$ and $J=(\alpha,\beta)$ has square zero. The two layers are copies of the sole simple module, with dimensions determined by $\dim(\im A+\im B)$ and $n$.
+\end{proof}
+
+\begin{lemma}[Which ranks can depend on the support]\label{lem:split}
+In the first family at $K\le L+1$, every test has the same rank after keeping only the $P$ contributions to each insertion. In the second family at $K=L+2$ each rank is the sum of two ranks. One is identical for $(f,g)$ and $(g,f)$. The other is computed on a direct sum of tensor subspaces with insertions using only $P$ contributions. Both assertions work with active duals at $L=0$.
+\end{lemma}
+\begin{proof}
+Pass to a common splitting overfield, preserving all ranks. In model coordinates each arm is $M$ and the top is two public copies of $M$. Its inclusion blocks have entries $0,I,A,B$. A dual occurrence is built from copies of $M^*$. Decompose each $E_f$ into the two-dimensional summands $D_x$ for the roots $x$ of $f$. Their actions are $E_{21}$ and $xE_{21}$. Each such summand is a quotient of $P$ by sending its unit to the first vector. The same is true of $O$. If $K\le L+1$, apply Theorem~\ref{thm:delete} with just the $L$ copies of $P$ original. When $L=0$ this assertion has cap one and there is no insertion.
+
+For \eqref{eq:family2} keep as original
+\[
+                  M_0=P^{\oplus L}\oplus O^{\oplus u}
+                      \oplus\bigoplus_{x:\,f(x)g(x)=0}D_x .
+\]
+The extras are the second copies on the doubled orbit. Besides the universal $P$ destinations, each extra has its identical original as a destination. Theorem~\ref{thm:delete} using Lemma~\ref{lem:weights}(b) removes all extras from insertion. We now split by the counts of extra positions on the two sides, which are preserved by the actions, permutations and remaining insertions. The block with no such positions uses only $M_0$ and gives the same \emph{actual} answer under the swap. This answer can depend on the unordered support.
+
+All other blocks have at least one extra position and hence at most $L+1$ positions in $M_0$. Apply the preceding deletion on those positions to leave only the $P$ insertions. For each placement group the $M_0$ positions, use the same equivariant change there, and transport back. Equivariance intertwines permutations between different placements. This proves the asserted simultaneous decomposition. If $L=0$, in the first deletion on the second family every needed map between extra and original copies can be chosen as the identity in their shared model. The sections then commute with both actions. The remaining orders on $M_0$ are at most one. This proves the active-dual assertion.
+\end{proof}
+
+The use of a vector-space section in the general first deletion explains the dependence on unchanged duals. The section of $P\to D_x$ cannot be a module map. If a vector of $P$ mapped to the first basis vector, its unit component would be nonzero. It would be sent to a nonzero vector by $\beta-x\alpha$, whereas this algebra element acts as zero on $D_x$.
+
+\section{Counting exceptional rank answers}\label{sec:exceptions}
+
+We use a parameter $x$ uniform over the elements of degree exactly $h$ in $\F_{q^h}$, or a pair $(x,y)$ uniform over two disjoint degree-$h$ orbits, with $x$ on the doubled orbit. More precisely the pair is uniform over ordered elements with disjoint orbits of length $h$. These distributions induce the uniform distributions on the parameters in \eqref{eq:family1} and \eqref{eq:family2}. The fraction of admissible points in the full grid tends to one. Indeed at most $\sum_{j\le h/2}q^j$ elements have smaller degree, and after choosing $x$ we exclude at most $h$ additional choices of $y$.
+
+Call the rank after deletion in the first family, or the second summand in Lemma~\ref{lem:split} for the second family, the residual rank. It includes every block of the indicated part. We sharpen the direct largest-gap estimate by averaging gaps as in \cite[Sections~2 and~8]{Cost}. It is essential here that the two parameters can rotate independently for the degree estimate, while the ground-field saving uses simultaneous rotation.
+
+\begin{lemma}[Exceptional probability]\label{lem:exception}
+For a test of cost $w$ in the ranges of Lemma~\ref{lem:split}, the residual rank has a reference value independent of the parameters. For fixed $q,K$ the probability of a different answer is at most
+\begin{equation}\label{eq:exception}
+ \begin{cases}
+ O_{q,K}(w h^{-K}q^{-h/K}) &\text{over the ground field},\\
+ O_{q,K}(w h^{1-K}q^{-h/K}) &\text{over arbitrary extensions}.
+ \end{cases}
+\end{equation}
+Uniformly in $K$, a bound $2wK q^{-\ceil{h/K}}$ holds over either choice of coefficients for $h$ sufficiently large.
+\end{lemma}
+\begin{proof}
+After deletion every nonconstant action on a two-dimensional summand has entries among $0,1,x^{q^a}$ or $0,1,y^{q^a}$ for $a\in\Z/h$. Dual actions when allowed have the same entries. All insertions have fixed coefficients and use only $P$ indices. Split the residual matrix by the multisets of exponents of the two parameters in its positions. One may count unchanged dual positions on $D_x,D_y$ as well. Include original and extra tags, and keep all orderings within a block. Every term preserves these data up to permutation. Constant positions of types $P,O$ may be left as multiplicities within the block. Public multiplicities can be arbitrary. This is a direct decomposition of source and target, so the sum of block dimensions, counting both sides, is at most $w$.
+
+For a nonempty multiset of $j$ residues let $G$ be its largest gap in cyclic order, with repetitions and a final wrap. Thus $G\ge\ceil{h/j}$. Rotate the entry after that gap to zero. All indices now lie in $[0,h-G]$. This can be done by replacing the parameter by an inverse Frobenius translate, a bijection of the parameter grid. It does not change test coefficients. Use a separate rotation for each parameter in the block. If the multiplicities are $j_x,j_y$ and the gaps are $G_x,G_y$, the entries are now evaluations of polynomials of total degree at most
+\[
+           j_x q^{h-G_x}+j_y q^{h-G_y},
+\]
+omitting absent terms. A single tensor term uses each slot once. Sums of terms and permutations preserve the bound. Internal assignments have been charged as separate variables or equations.
+
+Take the generic rank over the rational function field \emph{after} these substitutions. A nonzero minor of that size has degree at most the displayed expression times the rank. Generic rank zero produces no exception. A nonzero polynomial of total degree $b$ has at most $bq^h$ zeros on the two-variable grid. For example, write it in the second variable of degree $c$. The leading coefficient has at most $b-c$ exceptional first coordinates, and each other first coordinate gives at most $c$ zeros. In one variable use the ordinary degree bound. The argument works over a common overfield even when the coefficients of the test are outside $\F_{q^h}$. The reference value is a sum of such generic ranks. Conditional on admissibility we lose a factor at most two. Bounding every gap by $\ceil{h/K}$ from below gives the uniform estimate.
+
+For the sharper estimates let $j$ be fixed and average $q^{-G}$ over ordered $j$-tuples of independent uniform residues. The number with $G=\ceil{h/j}+a$ is at most
+\[
+ h\,j!\binom{ja+2j-2}{j-1}.
+\]
+Indeed choose a starting residue and cyclic ordering, then specify the $j$ nonnegative deficits of the gaps from $G$. Their sum is $jG-h\le ja+j-1$. Thus
+\begin{equation}\label{eq:gapavg}
+                 \E q^{-G}=O_{q,j}(h^{1-j}q^{-h/j}).
+\end{equation}
+Weight each block by the sum of its two dimensions. These weighted sums can be performed occurrence by occurrence. Fix which positions there belong to each summand type, including the extra tags, temporarily leaving their exponents unspecified. The permitted presence of an extra position depends only on the types. Every ordered list of exponents then has the same dimension weight, since every $D_x,D_y$ has dimension two. Thus \eqref{eq:gapavg} applies to each nonzero $j_x$ or $j_y$, including repeated indices. For $j\le K$ and fixed $K$, the estimate is $O_{q,K}(h^{1-K}q^{-h/K})$ since strictly smaller $j$ lose exponentially. Summing the minor bounds using dimension in place of generic rank proves the extension estimate.
+
+For ground coefficients group all nonconstant blocks by the simultaneous translation of both exponent multisets, retaining their tags. The rank at any point of each translate equals the rank of its representative there, by applying the same Frobenius to the entries and relabelling. Each translation orbit has size at least $h/K$, since the stabilizer acts freely on individual residues and its order divides the positive size of any nonempty multiset it preserves. Choose the cuts and reference rank on just the representative and give every translate that reference rank. There is no need to compare generic ranks for different tied cuts. All translates have equal dimensions and gaps. It is enough to count the exception once per orbit, saving a factor at least $h/K$ in the weighted sum. This proves \eqref{eq:exception}.
+\end{proof}
+
+\begin{proof}[Lower bounds in Theorem~\ref{thm:main}]
+For $K\le L+1$ use \eqref{eq:family1}. Fix the coins and follow the branch of reference answers, truncating at the budget $W$ even on unreachable transcripts. Zero-dimensional tests may be suppressed. Each first deviation requires an exception for some test on this branch. Outside their union the strategy has just one output. It can be correct for at most one input, also for approximation within strict error $1/2$ by Proposition~\ref{prop:metric} and composition of interleavings. The number of irreducibles tends to infinity. By \eqref{eq:exception} the success probability is bounded by
+\[
+                     o(1)+O_{q,K}(W h^{-K}q^{-h/K})
+\]
+over the ground field. Average over coins and use $h=\floor{(n-3L)/2}$.
+
+For $K=L+2$ use \eqref{eq:family2} and a fixed list. Compare a random ordered pair with its swap. Except on the union of residual exceptions for the two orientations, every answer agrees for the two inputs. In fact their common part has exactly the same rank by Lemma~\ref{lem:split}, and their residual ranks have the same reference value because we label the doubled orbit first in both cases. The two orientations are equally probable, so success is at most
+\[
+                    \tfrac12+O_{q,K}(W h^{-K}q^{-h/K}).
+\]
+Averaging over coins gives the bound at $h=\floor{(n-3L)/6}$. Adaptation cannot be included in this argument because the common part can reveal the support. The extension estimates and the active-dual claims at $L=0$ follow from the corresponding parts of the two lemmas.
+\end{proof}
+
+\begin{corollary}[Every consecutive order]\label{cor:single}
+For each fixed $L\ge0$ the family \eqref{eq:family1} alone needs exponential cost through $L+1$ slots even adaptively, and admits a deterministic polynomial fixed list at $L+2$. On \eqref{eq:family2} alone the least polynomial caps are $L+2$ adaptively and $L+3$ for a fixed list.
+\end{corollary}
+\begin{proof}
+The first upper bound follows because the minimal polynomial on $Q$ is $f$. For the second family's adaptive lower bound at $K\le L+1$, delete everything except the $P$ contributions at once, treating both orbits as extra. There is no common support block to set aside. Apply the two-variable proof of Lemma~\ref{lem:exception} and the first-deviation argument to the entire rank. The fixed-list lower bound at $L+2$ was proved above. Proposition~\ref{prop:poly} gives the remaining assertions.
+\end{proof}
+
+\section{Matching the exponential costs}\label{sec:quant}
+
+The methods of \cite[Sections~4--5]{Orbit} and \cite[Sections~5, 5A and~9A]{Cost} align conjugate roots in several covariant slots. We spell out the implementation on a quotient, including an additive cost for quotient constraints. Multiplying every individual power step by the cost of a chain presentation would lose a factor in Theorem~\ref{thm:main}.
+
+\begin{lemma}[Constraints only on the initial variable]\label{lem:seed}
+Consider a system on $Q^{\otimes j}$ with a distinguished variable $v$, using scalar equations and assignments $z=T_i x$ for the action of $T$ in slot $i$. If there are $s$ variable, equation and assignment occurrences altogether, the dimension of its projection to $v$ can be read by ranks at cost
+\[
+                       O(n^j(s+\pol(n,j))).
+\]
+The bound uses no duals.
+\end{lemma}
+\begin{proof}
+Lift every variable to $V^{\otimes j}$ and each assignment to $A_i z=B_i x$. Keep scalar equations on these lifts. Impose $v\in D^{\otimes j}$ and project its solution space modulo the subspace with at least one factor in $D\cap N$. These constraints and the zero test on $v$ cost only the additive polynomial in the displayed bound, by \eqref{eq:proj} and the chain systems.
+
+To check this shortcut, decompose the pencil as in Lemma~\ref{lem:kcf} for the proof. In the lifted system every variable uses source coordinates. An assignment equation uses target coordinates in the acted slot and source coordinates elsewhere. Projection to the finite regular block in every slot intertwines each lifted equation with its desired equation. On the distinguished variable that projection is exactly the quotient map on $D^{\otimes j}$. Conversely every desired solution lifts with all variables in the finite block. This uses independent source and target changes of basis only in the proof, and explains why no constraints on the other lifted variables are needed.
+\end{proof}
+
+For $1\le m\le M$ choose balanced nonnegative integers $s_i$ summing to $m$ for $1\le i\le j$, and put $b_i=\sum_{\ell<i}s_\ell$. For an operator $S$ on $Q$, let $S_i$ act in slot $i$. Use the closed equations
+\begin{equation}\label{eq:cycle}
+ S_{i+1}v=S_i^{q^{s_i}}v\quad(1\le i\le j),\qquad S_{j+1}=S_1 .
+\end{equation}
+The joint solution space is invariant under all $S_i$. On it each $S_i$ satisfies $X^{q^m}-X=0$ by cycling the equations and using commutativity. Thus over a splitting field the restricted operators are simultaneously diagonalizable. The surviving eigenvalue tuples are
+\[
+         (x^{q^{b_1}},\ldots,x^{q^{b_j}}),\qquad
+                x\in\F_{q^m}\ \text{an eigenvalue of } S .
+\]
+Their spaces are the tensor products of the indicated single-slot eigenspaces, by intersecting the slot conditions. In particular for $S=T$ the weight per starting root is the $j$th power of its geometric multiplicity, even for a nondiagonalizable $T$.
+
+\begin{lemma}[Reading a coefficient statistic]\label{lem:coeff}
+For $S=T$, a prescribed $k$-linear functional of the nonconstant coefficients of
+\begin{equation}\label{eq:polyroot}
+ P_{m,x}(z)=\prod_{a=0}^{m-1}(1-x^{q^a}z)
+\end{equation}
+can be tested against any $c\in k$ on the space \eqref{eq:cycle}. The dimension remaining is the sum of the weights of all starting roots passing the test. The cost is
+\[
+ O_q\left(n^j\left(j^2 q^{\ceil{m/j}}+\pol(n,j)\right)\right).
+\]
+All length-$m$ coefficient lists are padded with zeros when appropriate.
+\end{lemma}
+\begin{proof}
+Impose \eqref{eq:cycle} by successive assignments from $v$. On each surviving tuple multiply the initial coefficient vector $(v)$ by the factors
+\[
+                    1-S_i^{q^a}z,\qquad 0\le a<s_i,
+\]
+in decreasing order of $a$. The vector update is $w_\ell=v_\ell-S_i^{q^a}v_{\ell-1}$ with missing entries zero. It uses only powers of fixed operators on variables. Let $g=\ceil{m/j}$. At level $a=g-r$ there are at most $j$ factors and the current degree is at most $jr$. Thus the assignments for all updates cost at most a constant times
+\[
+                     j^2 q^g \sum_{r\ge1} r q^{-r}.
+\]
+Scalar bookkeeping is polynomial. The resulting vectors on this tuple are exactly the coefficients of \eqref{eq:polyroot} times its component of $v$. Impose the prescribed linear combination equal to $cv$ and apply Lemma~\ref{lem:seed}. No choice of root is made in the test.
+\end{proof}
+
+\begin{lemma}[All small primary factors]\label{lem:small}
+For any $0\le H\le M$ and $1\le j\le n$, a fixed list using only covariant slots recovers all elementary divisors whose underlying irreducible has degree at most $H$. Its ground-field cost is at most
+\[
+                     n^j q^{\ceil{H/j}}\pol_q(n)
+\]
+with polynomial independent of $H,j$.
+\end{lemma}
+\begin{proof}
+For all $1\le m\le H$ use $S=T^{q^a}$ for $a$ least with $q^a\ge n$. This is semisimple over a splitting field by the Jordan form, and each application costs at most $qn$ ordinary assignments. Use \eqref{eq:cycle} and the coefficient vectors of \eqref{eq:polyroot}. These lie in $k^m$. They distinguish conjugacy orbits of starting roots, since for an irreducible $f$ of degree $e\mid m$ the polynomial $t^m P_{m,x}(1/t)$ equals $f(t)^{m/e}$. This includes the zero root. The eigenvalues of $T$ and $S$ form the same orbits.
+
+Here is a fixed linear search for the at most $n$ distinct coefficient vectors. Use the small public field $E$ from Proposition~\ref{prop:poly}. For each $\theta,u\in E$, impose $\sum_{\ell=1}^m c_\ell\theta^{\ell-1}=u$ on the vector $c$ of coefficients, using ground-linear equations in public coordinates as in Lemma~\ref{lem:coeff}. Include all refinements by $c_\ell=b$ with $b\in k$. Each pair of coefficient vectors forbids at most $m-1$ values of $\theta$ for separation. Thus a $\theta$ maximizing the number of positive-dimensional buckets separates every distinct vector. The refinements recover the vectors. We only need the ones with irreducible degree exactly $m$, recognized by factoring the recovered polynomial, and ignore the others.
+
+For every bucket include also tests for all $1\le\ell\le n$ as follows. Put $r=(-a\bmod m)$ in $[0,m-1]$ and choose $i$ with $b_i\le r<b_i+s_i$. Impose
+\[
+             (T_1-S_i^{q^{r-b_i}})^\ell v=0 .
+\]
+The exponent lies within an existing chunk. This equation preserves the cycle spaces and the prescribed coefficient conditions since all slot operators commute. On a selected tuple starting at $x$, the second operator is the scalar $y=x^{q^r}$, the original $T$-eigenvalue in the first slot. For a bucket consisting of one orbit of exact degree $m$, put $a_y=\dim\ker(T-yI)^n$ and $d_\ell(y)=\dim\ker(T-yI)^\ell$ over the splitting field. The other slots have generalized eigenspaces of the same dimension by conjugacy. The measured dimension is therefore
+\[
+                            m\, a_y^{j-1} d_\ell(y).
+\]
+Taking $\ell=n$ determines $a_y$ by an integer root after division by $m$. All $d_\ell(y)$ follow, and their differences count the blocks of length at least $\ell$. These divisions are over the integers. The polynomially many choices, including the extra powers of $T$, fit the bound by Lemma~\ref{lem:seed}. There is no need to construct a field of size $q^m$ for this algorithm.
+\end{proof}
+
+\subsection{The cost of a fixed list when the minimal polynomial is available}
+
+\begin{proposition}\label{prop:intermediate}
+At $K=L+2$ on $\cB_L(n)$, or at $K=2$ with active duals on the full class, a randomized fixed list costs $O_{q,K}(Y_K)$. A deterministic exact list costs $O_{q,K}(nY_K)$.
+\end{proposition}
+\begin{proof}
+Prelist the one-slot data of Proposition~\ref{prop:quot}, the minimal polynomial from Proposition~\ref{prop:poly}, and Lemma~\ref{lem:small} with $j=K$ and $H=\floor{M/4}$. The small-degree cost is $o(Y_K)$ at fixed $K$. The remaining primary factors, counted with their total exponents in the characteristic polynomial, number at most three because each degree exceeds $M/4$.
+
+The support and largest block exponent at each remaining factor are known from the minimal polynomial. The residual dimension is known by subtraction. For one factor its total exponent is determined. An integer at most three has at most one partition of any prescribed largest part. For three factors there is one copy of each. For two factors any given largest exponent above one settles the assignment. Otherwise there are two simple copies or three, and the dimension determines the repeated factor unless both degrees are equal. Thus the sole ambiguity is between two distinct irreducibles $f,g$ of the same degree
+\[
+                      M/4<m\le M/3
+\]
+with one occurring twice and the other once, all blocks simple.
+
+For every integer $m$ in this range choose two independent uniform $k$-linear functionals on $k^m$, before seeing any answers. Request the statistics of Lemma~\ref{lem:coeff} for each functional and every $c\in k$, with $j=K$. After reading the list, if the ambiguity arises, subtract the known small-degree contributions at its degree. The closed cycle allows no mixed tuples. The two distinct length-$m$ coefficient vectors are computable from $f,g$. A uniform functional separates them with probability $1-1/q$. On separation their respective weighted counts are $m2^K$ and $m$, distinguishing the doubled factor. Only one degree can require this decision on any given input, so failure probability is at most $q^{-2}\le1/4$. In the deterministic version use all coordinate functionals instead.
+
+Summing the geometric series over $m\le M/3$ gives $O_{q,K}(n^K q^{M/(3K)})$ for the randomized list, including the additive polynomial costs at fixed $K$. The coordinate version loses at most a factor $n$. All choices, including those for unused degrees, were specified in advance.
+\end{proof}
+
+\subsection{Below the polynomial threshold}
+
+\begin{proposition}\label{prop:low}
+For every fixed $K$ the full class \eqref{eq:zero} has a deterministic adaptive algorithm of cost $O_{q,K}(X_K)$ and a deterministic fixed list of cost $O_{q,K}(nX_K)$, using only covariant slots. For $K=1$ the fixed-list bound improves to $O_q(X_1)$.
+\end{proposition}
+\begin{proof}
+First recover the one-slot data and the factors of degree at most $\floor{M/2}$ from Lemma~\ref{lem:small} with $j=K$. Their cost is $o(X_K)$. The residual dimension $m$, if positive, belongs to just one simple factor of degree $m>M/2$. For a fixed list, query each coefficient by Lemma~\ref{lem:coeff} for each possible $m$ and subtract known contributions at the true degree after receiving the answers. This costs $O_{q,K}(nX_K)$ by a geometric sum. At $K=1$ one can instead test every irreducible $f$ of degree $m>M/2$ for a nonzero $\ker f(T)$ using order-one assignments. By Lemma~\ref{lem:seed} the seed cost here is $O(n^2)$, since only a constant number of chains of length $n$ is required to test a start and its zero class. There are at most $q^m/m$ such polynomials per degree. The total is $O_q(nq^M)$.
+
+For adaptation isolate the remaining block on the seed by requiring
+\[
+                 v=\left(\prod_{i=1}^K H(T_i)\right)w
+\]
+for a new variable $w$, where $H$ is the product of known small primary powers annihilating the known part. On the remaining summand it is invertible. The projection to $v$ in Lemma~\ref{lem:seed} avoids counting free choices of $w$. This adds polynomial cost per test.
+
+Write $P_{m,x}=1+c_1z+\cdots+c_mz^m$ on the remaining orbit. To read $c_r$ with the earlier coefficients known, choose balanced $s_i$ now summing to $m-r+1$. Impose \eqref{eq:cycle} without the closing equation and use $S=T$. On this simple orbit the surviving tuples start at $x$ and cover the first $m-r+1$ conjugates in chunks. Their product
+\[
+                    P(z)=\prod_{i=1}^K\prod_{0\le a<s_i}
+                         (1-x^{q^{b_i+a}}z)
+\]
+divides $P_{m,x}$ with quotient of degree $r-1$. For every $b\in k$ test vanishing of the coefficient of $z^r$ in
+\[
+                 (1+c_1 z+\cdots+c_{r-1}z^{r-1}+b z^r)/P(z).
+\]
+It equals $b-c_r$ independently of the starting root, since $P(0)=1$. On the seed, divide by each linear factor through degree $r$ by the recurrence $w_0=v_0$, $w_\ell=v_\ell+T_i^{q^a}w_{\ell-1}$. This is a linear system of assignments. The desired answer has a positive-dimensional solution exactly for $b=c_r$. The cost apart from additive polynomials is bounded by a constant depending on $q,K$ times
+\[
+ n^K\sum_{r=1}^m r q^{\ceil{(m-r+1)/K}}
+ \ \le\ n^K q^{\ceil{m/K}}\sum_{r\ge1}r q^{-\floor{(r-1)/K}} .
+\]
+The last series converges for fixed $K$. This proves the adaptive bound.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+Propositions~\ref{prop:poly}, \ref{prop:intermediate} and~\ref{prop:low} supply all upper bounds. The fixed-list algorithm in Proposition~\ref{prop:poly} and the two-batch algorithm there can ignore any additional slots. The lower bounds were proved in Section~\ref{sec:exceptions}.
+\end{proof}
+
+\begin{corollary}[Unrestricted order with unchanged duals]\label{cor:unrestricted}
+On all pairs \eqref{eq:zero} the logarithm of the optimal budget is $\Theta_q(\sqrt{n\log n})$ with unrestricted order, for both adaptive and fixed strategies in either coefficient convention.
+\end{corollary}
+\begin{proof}
+Use \eqref{eq:family1} with $L=\ceil{\sqrt n}$ and $h=\floor{(n-3L)/2}$. Any nonzero order-$i$ occurrence costs at least $n^i$. If $W\ge n^{L+1}$ the lower bound follows. Otherwise a successful strategy has $1\le K=\floor{\log W/\log n}\le L$. The uniform estimate of Lemma~\ref{lem:exception} and the reference branch give $W\ge c q^{h/K}/K$ with an absolute $c>0$ for large $n$. Consequently
+\[
+ \log W\ \ge\ \frac{h\log n\log q}{\log W}-O(\log n).
+\]
+For the opposite bound use Lemma~\ref{lem:small} on all $H=M$ degrees with $j$ nearest to $\sqrt{M\log q/\log n}$, together with Proposition~\ref{prop:quot}. The polynomial there is uniform in $j$. No optimization of the leading logarithmic constant is claimed.
+\end{proof}
+
+\section{Adding evaluation as well as dual arrows}\label{sec:eval}
+
+In this and the next section we explicitly add the canonical evaluation
+\[
+         V^*\otimes V\longrightarrow k,\qquad
+                        \eta\otimes v\longmapsto\eta(v)
+\]
+on the first arm, with permutations and unchanged carried slots. We keep the cost convention for all intermediate systems. The first case also has active dual arrows. The second case permits evaluation and still requires dual slots to be carried unchanged between evaluations.
+
+\begin{theorem}[Both operations on duals]\label{thm:botheval}
+Let $p$ be the characteristic of $k$. On the full class \eqref{eq:zero}, and on every $\cB_L(n)$ with $L\ge0$, the least polynomial caps with both operations are two adaptively and three for a fixed list. At two slots the optimal randomized fixed-list cost over the ground field is
+\[
+                   \Theta_q\left(n^2 q^{\,n/(4(p+2))}\right).
+\]
+A deterministic exact list costs at most a further factor $O_q(n)$. The extension-coefficient lower bound loses at most one factor of $n$.
+\end{theorem}
+
+\subsection{Passing both operations to a quotient}
+
+Work on $Q=U/N$ as before. At two slots one can use the entire space of endomorphisms of $Q$ in homogeneous systems, with left and right composition by $T$, insertion of $\id_Q$ and trace on $Q$. For details, the dual quotient is $N^\perp/U^\perp$. Annihilators of projected kernels are represented by the transposed systems as in Lemma~\ref{lem:active}. The annihilator of the lifted graph
+\[
+ \{(u,v)\in U^2:v+N=T(u+N)\}
+\]
+consists of the pairs $(\xi,-\eta)$ in $(N^\perp)^2$ with $[\xi]=T^*[\eta]$. This gives the dual action on representatives.
+
+Use representatives for $\End(Q)$ in $U\otimes N^\perp$, comparing modulo $N\otimes N^\perp+U\otimes U^\perp$. A simple tensor evaluates to the same trace on the quotient as in the ambient space. To insert a scalar $b$ times the identity, require a representative $Y$ with $(Y-bI)U\subseteq N$. Write $U=P(\ker L)$ using a one-slot presentation with $P$ a public coordinate projection onto the initial copy of $V$. Then the inclusion means
+\[
+                      YP-bP=Z+HL,\qquad \im Z\subseteq N .
+\]
+Indeed extend the restriction on $\ker L$ to a map with image in $N$ and factor the error through $L$. All terms use two slots, with $bP$ supplied by ambient insertion. Such representatives exist by choosing complements for the proof. Thus all the stated operations descend at polynomial cost, including the scalar input to an identity.
+
+\subsection{Traces that distinguish Jordan lengths}
+
+For $T$ on $Q$ and an eigenvalue $\lambda$ over the algebraic closure, write $m_{\lambda,\ell}$ for the number of length-$\ell$ Jordan blocks there. Ordinary traces only give the total length modulo $p$. We use a commutator equation to obtain additional weighted sums.
+
+\begin{lemma}[Commutator traces]\label{lem:moment}
+For $0\le 2s<p$ one fixed polynomial list in two slots recovers for every $\lambda$ the field element
+\[
+       b_s(\lambda)=\sum_{\ell\ge1}
+                          \binom{\ell+s}{2s+1}m_{\lambda,\ell}\pmod p .
+\]
+The binomial coefficients are integers before reduction.
+\end{lemma}
+\begin{proof}
+Let $\Delta(Y)=TY-YT$. For $s>0$ take any polynomial $c$ whose value on $T$ is nilpotent. For $s=0$ use $c=1$. Solve
+\begin{equation}\label{eq:moment}
+           \Delta^{2s}X=c(T)^s,\qquad
+           a_j=\operatorname{tr}\big(T^j c(T)^s X\big).
+\end{equation}
+We verify solvability over a splitting field, which implies solvability over $k$ for the ground-field systems by equality of ranks. The output is unique because the trace pairing makes $\Delta$ skew-adjoint, so the image of $\Delta^{2s}$ annihilates its kernel. Multiplication by $T^j$ preserves that image.
+
+On a block of length $\ell$ write $T=\lambda I+J$ with $Je_i=e_{i+1}$ starting at $i=0$ and with the last vector sent to zero. Set $Fe_i=i(\ell-i)e_{i-1}$, taking $Fe_0=0$. Directly $[J,F]e_i=(2i-\ell+1)e_i$, whence $\Delta^2 F=-2J$ and $\Delta^3 F=0$ on this block. The derivation rule gives
+\[
+                        \Delta^{2s}(F^s)=(-1)^s(2s)!\,J^s .
+\]
+Indeed every surviving term differentiates each of the $s$ factors twice. For $s>0$ write $c(\lambda+t)=t\,h(t)$ and take
+\[
+                  X=\frac{F^s h(J)^s}{(-1)^s(2s)!}.
+\]
+For $s=0$ take $X=I$. In the trace only the coefficient of $J^s$ against $F^s$ contributes. Moreover
+\[
+ \operatorname{tr}(J^s F^s)
+   =(s!)^2\sum_{i=s}^{\ell-1}\binom{i}{s}\binom{\ell-1-i+s}{s}
+   =(s!)^2\binom{\ell+s}{2s+1}.
+\]
+The last identity partitions subsets by the middle selected element. Thus
+\begin{equation}\label{eq:momsum}
+ a_j=\frac{(-1)^s(s!)^2}{(2s)!}
+           \sum_\lambda \lambda^j c'(\lambda)^{2s}\,b_s(\lambda),
+\end{equation}
+with derivative factor one when $s=0$. The bound on $2s$ makes the prefactor invertible. No division by $(2s+1)!$ occurs.
+
+Here is the fixed-list implementation. Use the projection onto $\mathcal C_1$ in Proposition~\ref{prop:poly} with ordinary scalar coordinates, by Lemma~\ref{lem:active}. For every valid choice its columns $c$ span the nilpotent ideal modulo the minimal polynomial. Run \eqref{eq:moment} for all candidate columns and $0\le j<n$. With a scalar input $b$ replace the right hand side by $b c(T)^s$. Apply the represented polynomial coefficients to $b$ before insertion. On the output side, first trace the various $T^i X$, then compose the resulting scalars with the same coefficient systems and add. Coefficients of $c^s$ are sums of products of at most $s$ represented scalar maps, computed by composition. This is polynomial size since $p$ is fixed. The output is $b a_j$, readable by testing scalar ratios. This construction avoids applying a represented scalar system to a two-slot variable.
+
+The minimal polynomial and the numerical columns are read in the same list. For $\lambda$ of largest block size at least two some column has $c'(\lambda)\ne0$. Otherwise the nilpotent ideal on that primary factor would lie in its square, by separability. When all blocks there have size one, $b_s(\lambda)=0$ for $s>0$. Hence the Vandermonde systems in \eqref{eq:momsum} determine the indicated weights. Polynomial-time inversion over $k$ is also possible. On the algebra of the squarefree product of the distinct factors the trace pairing is nonsingular, since its matrix in the power basis becomes a Vandermonde matrix times its transpose over a splitting field. The right side of \eqref{eq:momsum} is the trace pairing of the unknown weight vector with the powers of $t$. Solve in that algebra and divide the known nonzero derivative factors on each applicable primary field.
+\end{proof}
+
+\subsection{The remaining integer ambiguity}
+
+\begin{proof}[Upper bound in Theorem~\ref{thm:botheval}]
+Write $M=\floor{n/2}$. Recover the minimal polynomial, all the moments of Lemma~\ref{lem:moment}, and the small factors through $H=\floor{M/(p+3)}$ by Lemma~\ref{lem:small} at order two. The total of the remaining exponents in the characteristic polynomial is at most $p+2$, since each remaining degree is greater than $M/(p+3)$.
+
+First suppose $p$ is odd and put $r=(p+1)/2$. At most one of the remaining blocks, counted over the ground-field irreducibles, has length greater than $r$, since $2(r+1)=p+3$. Its factor and length, if present, are known from the minimal polynomial. Subtract its contribution to each moment. For lengths $1,\ldots,r$, the system with rows $s=0,\ldots,r-1$ is triangular with diagonal one, since $\binom{\ell+s}{2s+1}$ vanishes for $\ell\le s$ and equals one for $\ell=s+1$. It determines all length multiplicities modulo $p$. Counts at lengths at least two are exact as integers since $2p>p+2$.
+
+For length one, start with the least nonnegative residue at each factor, replacing zero by $p$ if there is no longer block and the factor is present. All further increments are multiples of $p$. If the assignment is ambiguous, at least two factors are present and an increment of $p$ is possible. The exponent budget forces exactly two factors with one base copy each. Residual dimension distinguishes the two possibilities unless the degrees agree.
+
+If $p=2$, the total remaining exponent is at most four. With one factor the total exponent and the largest part are known. Only the partitions $(2,2)$ and $(2,1,1)$ can be confused. One additional prelisted measurement of $\dim\ker\Delta$ distinguishes them after subtracting the known small factors. Indeed, at each eigenvalue a partition $(a_i)$ contributes $\sum_{i,j}\min(a_i,a_j)$, since a map between two cyclic nilpotent blocks is determined by the image of one generator killed by the required power. The two contributions are $8$ and $10$ per root. With at least two factors and a largest block of length at least two, summing the largest lengths leaves at most one further unit. The parity from $b_0$ determines its location if present. If every block is simple, the preceding positive-residue argument works with $p=2$.
+
+Consequently the only unresolved assignment is between $p+1$ copies of one simple factor and one copy of a different factor of the same degree $m$, with $H<m\le M/(p+2)$. Run the two random linear coefficient tests of Proposition~\ref{prop:intermediate} for every such $m$ in advance. After subtracting the known contributions, the two weights on separation are $m(p+1)^2$ and $m$. Their distinction is an integer one. The success and cost calculations there give $O_q(n^2q^{M/(2(p+2))})$ and a factor $O_q(n)$ more for deterministic coordinate tests. The threshold upper bounds already hold without evaluation.
+\end{proof}
+
+\begin{proof}[Lower bound in Theorem~\ref{thm:botheval}]
+Take $L=0$ in \eqref{eq:family2}, replacing the multiplicity two by $p+1$. Use $h=\floor{n/(2(p+2))}$ and pad with $O$ to dimension $n$. These examples have $d=0$. Over a splitting field label each individual copy of $D_\lambda$ separately. At cap two the only interactions with scalar occurrences come from equal-copy mixed positions, since evaluation pairs only the same copy and insertion uses the sum of the individual identities. All arrows, including dual arrows, preserve the copy index.
+
+For an eigenvalue with $a=1$ or $a=p+1$ copies, the equal-copy mixed occurrences have internal operators repeated $a$ times. In the multiplicity space, insertion uses $\mathbf 1_a$ and evaluation uses $\mathbf 1_a^{\mathsf T}$, tensored with the internal identity or trace. The pairing of these two vectors is one in the field. Decompose
+\[
+            k^a=k\mathbf 1_a\oplus\ker\mathbf 1_a^{\mathsf T}.
+\]
+The first summand for each eigenvalue and the padding terms coupled to scalars give one common part with identical rank under the swap. The remaining parts contain no insertion or evaluation. This remains true for a tensor product of an insertion and evaluation in the same block, since it factors through the common part.
+
+Apply Lemma~\ref{lem:exception} with $K=2$ to the residual ranks. For the dimension weights, equal-copy complements have at most the original dimension, while off-diagonal terms simply omit some ordered pairs. Upper bounding by all ordered pairs gives exactly the same gap estimate. The fixed-list swap argument proves the asserted lower bounds. One slot cannot use evaluation or insertion, so the cap-one lower bound of Theorem~\ref{thm:main} applies. This completes the proof.
+\end{proof}
+
+\section{Evaluation with unchanged duals}\label{sec:caps}
+
+Evaluation can be used to implement a dual action if two extra slots are available. The following result shows that both extra slots can be necessary.
+
+\begin{theorem}[Evaluation with unchanged duals]\label{thm:evalonly}
+Allow evaluation and insertion, but no application of arrows on dual slots. Put
+\[
+ a=\min(L+2,4),\qquad b_*=
+ \begin{cases}3 & a=2,3,\\ p+2 & a=4.\end{cases}
+\]
+On $\cB_L(n)$ the least caps permitting polynomial cost are $a$ with adaptation and $a+1$ with one fixed list. For $K<a$ the first row of Theorem~\ref{thm:main} holds. At $K=a$ the optimal randomized fixed-list cost over the ground field is
+\[
+                \Theta_{q,K}\big(n^K q^{\,n/(2K b_*)}\big).
+\]
+The same assertions with $a=4$ hold on all pairs \eqref{eq:zero}. The adaptive polynomial algorithm uses two deterministic batches. At the last exponential order a deterministic exact list costs at most a further factor $O_q(n)$. All exponential lower bounds allow extension coefficients at the loss of one factor of $n$.
+\end{theorem}
+
+\begin{proof}[Upper bounds]
+We can ignore evaluation and use Theorem~\ref{thm:main}. Alternatively, to implement $A^*\eta$, insert $\id_V$ beside $\eta$, apply $A$ on the new covariant position and contract its result against $\eta$, leaving the new dual position. This is the covector $v\mapsto\eta(Av)$. The same applies to $B^*$. The two- and three-slot algorithms in the active-dual model need only these dual actions on the first arm. Indeed one can first write the chain systems on copies of $V$ with entries $I,A,B$ and transpose them before implementing any assignments by arm equations. Implement them sequentially with two additional slots. For $a=4$, use this implementation for the \emph{polynomial} part of the upper bound of Theorem~\ref{thm:botheval}, including the commutator traces. Run its small-degree and coefficient-statistic tests directly with four covariant slots in Lemmas~\ref{lem:small} and~\ref{lem:coeff}. This gives the asserted exponent and polynomial factor. The other cases use the earlier bounds unchanged.
+\end{proof}
+
+\subsection{Eliminating a block with a fresh regular summand}
+
+Let $P^\vee$ be $P^*$ with the two transposed generator actions. It is a module over the commutative algebra $\cA=k[\alpha,\beta]/(\alpha,\beta)^2$. Its pencil contributes a right block of index one and index-zero blocks. In particular it adds nothing to $d$. We will use both $P$ and $P^\vee$.
+
+Normalize the system for analysis in the coordinates of the module $M$. As before each covariant factor carries the two $\cA$-actions and each dual factor is unchanged. We may take individual same-order actions and permutations, single insertions, and single evaluations as blocks. Indeed a tensor product of these operations can be performed by doing the contractions first, then the unchanged-order operations, then the insertions. For each fixed order cap there are only a bounded number of slot types and patterns of primitives. Group all public multiplicities for each source and target type, with one public matrix per pattern. Use extra assignments for the stages, doing the public matrix change at the smallest intermediate order. Before the public matrix change each stage costs at most a constant times the corresponding source dimension, and after it at most a constant times the corresponding target dimension. Summing over the bounded set of patterns gives $O_K(w)$ for original cost $w$. The new variables are uniquely determined and their number of scalar coordinates is known. Elimination of these identity pivots changes rank by a known additive constant. No normalization changes the slot cap.
+
+Decompose $M=\bigoplus_a M_a$ into individually labelled summands. For a tensor placement let
+\[
+ \delta_a=\#\{\text{covariant positions in }M_a\}
+          -\#\{\text{dual positions in }M_a^*\},\qquad
+ r=\sum_a |\delta_a|.
+\]
+The vector $\delta$ is preserved by every primitive. Indeed contraction vanishes on unequal labels and insertion adds a pair of equal labels. For a fixed $\delta$ the possible orders are $r,r+2,\ldots$ through the cap. In the next lemma suppose there are just the two levels $r,r+2$. The lower level consists only of unmatched positions. The upper level is obtained by adding one pair of some label.
+
+Here is the linear algebra of this elimination. Write the matrix, with the lower level first, as
+\[
+ \begin{bmatrix}D_0&C_0\\ B_0&H_0\end{bmatrix}
+       :X\oplus Z\longrightarrow Y\oplus W .
+\]
+After normalization $H_0$ preserves the separate multisets of the two variances, $B_0$ inserts a pair, and $C_0$ contracts a pair. Define
+\[
+ L_X=\{x:B_0x\in\im H_0\},\qquad
+ L_Y=\{\eta:C_0^*\eta\in\im H_0^*\}.
+\]
+For $x\in L_X$ take $z$ with $H_0z=-B_0x$ and set
+\[
+             \Theta(\eta,x)=\eta(D_0x+C_0z),\qquad \eta\in L_Y.
+\]
+It is independent of the choice because $L_Y$ annihilates $C_0\ker H_0$. The full rank equals
+\begin{equation}\label{eq:elim}
+              \rk H_0+\codim_X L_X+\codim_{Y^*} L_Y+\rk\Theta .
+\end{equation}
+Indeed projection of the output to $W$ gives the first two terms. On the kernel of this projection the outputs from $\ker H_0$ give the third term, and the remaining image modulo that space gives the last one.
+
+\begin{lemma}[Reduction to unmatched labels]\label{lem:fresh}
+Suppose $M$ contains a copy of $P$ and a copy of $P^\vee$ whose labels are both absent from the lower positions. The last three terms of \eqref{eq:elim} are determined by ranks of matrices using only the summands occurring in the lower positions, the fixed regular actions, and $n$ in the ground field. The total dimensions of the new matrices are at most polynomial in $n$ times the normalized system cost at fixed cap, and their entries are polynomials of bounded degree in the lower summand entries.
+\end{lemma}
+\begin{proof}
+Choose such a $P$ and denote its label by $b$. In the upper level restrict to the component with additional pair at $b$. The $P$ and $P^*$ positions are uniquely distinguished in each placement. Project the $P^*$ factor by evaluation at the unit of $P$. This commutes with the same-order part after following permutations. We obtain a smaller system
+\begin{equation}\label{eq:fresh}
+                    \widehat H z'=-\widehat B x
+\end{equation}
+in which the new covariant position is still $P$, the new dual position is a scalar, and the inserted tensor has become $1\in P$. Every original solution projects to a solution of \eqref{eq:fresh}.
+
+Conversely, from a reduced variable with entry $a\in P=\cA$ in the marked position, restore the pair there by the linear map
+\[
+              a\longmapsto\sum_i a e_i\otimes e_i^*
+                              \quad\text{in }M\otimes M^*,
+\]
+using the two distinguished positions of that placement. Here the $e_i$ are any basis of the full module and $a$ acts by its module action. Extend by the identity on the other factors and sum over placements. This map intertwines the covariant actions by the module law and the permutations by construction. It sends the reduced insertion to the full insertion. It is valid even if a newly occurring label agrees with an old one, since the resulting terms are simply added in the target. Thus it sends a solution of \eqref{eq:fresh} to an actual upper solution $z$. This proves the projected criterion for $L_X$. Applying the same argument to the transpose of the entire matrix gives the criterion for $L_Y$. The active summands there are $M_a^*$ with transposed actions, so the fresh $P^\vee$ supplies the required regular module.
+
+Pull $\Theta$ back to the two reduced solution spaces. Its rank is unchanged since the projections onto $L_X,L_Y$ are onto. Evaluate $C_0$ on the restored pair. A contraction of both new slots gives $\operatorname{tr}_M(a)=n a_0$, where $a_0$ is the constant coefficient of $a$. A contraction of one new and one old slot gives the action of $a$ or its transpose on the old summand, with the remaining slots permuted. Contracting two old slots gives zero because the lower multisets of the two variances are disjoint. These are all possibilities. The resulting bilinear matrix on the reduced variables involves only the stated entries.
+
+Finally, the rank of a form $v^{\mathsf T}D u$ restricted to $\ker R$ in $u$ and $\ker S$ in $v$ is
+\[
+               \rk\begin{bmatrix}R&0\\D&S^{\mathsf T}\end{bmatrix}
+                         -\rk R-\rk S^{\mathsf T}.
+\]
+Project the image first to the top coordinates, then compare the remaining image modulo $\im S^{\mathsf T}$. Together with \eqref{eq:proj} this expresses all three terms by ordinary ranks, without solving for a basis that might depend on parameters. All operations just described use fixed slots, direct-sum components, permutations and a bounded number of such rank matrices, proving the size and degree assertions.
+\end{proof}
+
+The same proof gives two observations useful below. First, when a fresh label is available only for the transpose, $L_Y$ and the form on $L_Y$ paired against all feasible $x$ can still be computed on the transpose side. In detail, choose $w$ with $H_0^*w=-C_0^*\eta$. Then
+\begin{equation}\label{eq:transposeform}
+                  \Theta(\eta,x)=(D_0^*\eta+B_0^* w)(x).
+\end{equation}
+For disjoint old variances this expression uses only the old labels and the ordinary trace of a regular action, as before.
+
+Second, the reduction works for input supported at one matched label $u$, with old space $M_u\otimes M_u^*$, as long as we use a distinct fresh $P$. The necessity proof projects to the high component with label pair $\{u,b\}$, where $b$ is the fresh label, and the restoration intertwines the same-order maps as before. For this use one further contraction is possible in the transfer form. Contracting the two old slots leaves the restored insertion of a regular action on the whole module. We will keep track of this term.
+
+\subsection{The adaptive obstruction}
+
+For $K=2$ or $3$ put $b=K-1$ and take
+\begin{equation}\label{eq:evalfirst}
+                M=P^{\oplus b}\oplus(P^\vee)^{\oplus b}
+                          \oplus E_f\oplus O^{\oplus u},
+           \qquad h=\floor{(n-6b)/2},
+\end{equation}
+with $u$ the remainder. Here $d=b$. Label the $D_x$ summands of $E_f$ separately over a splitting field. Every $\delta$ has at most two levels. When there are two, $r\le K-2$, hence fresh regular and dual regular labels exist. Lemma~\ref{lem:fresh} leaves the three correction terms expressed by matrices each involving at most $K-2$ variable indices. The $H_0$ blocks and the one-level matrices already split by label multisets. We give the cost count at the end of the section. The cap-one assertion follows from Theorem~\ref{thm:main}.
+
+\subsection{The fixed-list obstruction}
+
+At $K=a\in\{2,3,4\}$ set $b=K-2$ and $t=b_*-1$. Use
+\begin{equation}\label{eq:evalsecond}
+ \begin{aligned}
+ M={}&P^{\oplus b}\oplus(P^\vee)^{\oplus3}
+                 \oplus E_f^{\oplus t}\oplus E_g\oplus O^{\oplus u},\\
+ &\deg f=\deg g=h=\floor{(n-3b-9)/(2(t+1))},\qquad f\ne g ,
+ \end{aligned}
+\end{equation}
+where $u$ is again the remainder. Thus $d=b$. Swap the orbits whilst retaining the multiplicities in the same roles. A \emph{variable type} consists of all the copies of $D_\lambda$ at one eigenvalue. Treat every fixed label as its own type.
+
+A one-level sector is already separated by labels. In a two-level sector, suppose a lower position uses a variable type. There are then at most $K-3$ positions using fixed summands, so both fresh labels of Lemma~\ref{lem:fresh} exist. If all lower positions use fixed summands, treat $\rk H_0$ separately. The feasible lower spaces $L_X,L_Y$ are identical under the swap. Indeed their conditions are tested separately for each possible label of the new pair, and repeating a label type repeats an identical condition. There is always a fresh $P^\vee$ since $r\le K-2\le2$. Thus \eqref{eq:transposeform} on the feasible spaces uses identical operators in both orientations, with $n$ fixed. This also handles the case of a public lower level at $K=2$, where there are no regular summands at all. We have now covered all sectors for $K\le3$.
+
+At $K=4$ it remains to treat $\delta=0$, containing orders zero, two and four. Use \eqref{eq:elim} with orders zero and two together as the lower level and order four as the upper level. Thus
+\[
+ X=X_{\rm pub}\oplus\bigoplus_i X_i,\qquad
+ Y=Y_{\rm pub}\oplus\bigoplus_i Y_i ,
+\]
+where $X_i,Y_i$ are public copies of $M_i\otimes M_i^*$ in either order. The upper map $H_0$ splits by unordered label pairs $\{i,j\}$, allowing equality. For $i\ne j$ each of the two labels occurs once on each side. Insertion to a pair comes only from its lower labels, and contraction returns only to them. For the rest of the argument at $K=4$ the variable multiplicities are $1$ and $p+1$.
+
+\begin{lemma}[A repeated copy imposes no extra common condition]\label{lem:repeat}
+Consider $L_X$ on lower coordinates that agree across copies of each type. Its projection to one coordinate list per type and the public coordinates is independent of whether each variable type occurs once or $p+1$ times. The same holds for $L_Y$.
+\end{lemma}
+\begin{proof}
+All upper solvability conditions have the same types in both orientations, with one possible exception. A condition from a pair of \emph{distinct} copies of the same variable type is absent if that type occurs just once. We show that it follows from the conditions already present.
+
+For any module summand $D$ there is a map of paired positions
+\begin{equation}\label{eq:transport}
+ \Phi_D:\End(P)\to\End(D),\qquad
+            X\longmapsto \rho_D\big(X(1)\big),
+\end{equation}
+where $\rho_D$ denotes the action of $\cA$ on $D$. It sends identity to identity and intertwines the active left actions. On an upper block with distinct labels we can apply this map to the two positions of the regular label, following their placements across permutations. Since the dual positions carry no action, this transports a solution for that pair to a solution with that label replaced by a fresh copy of $D$. It also transports the two lower inputs, applying $\Phi_D$ on the replaced one.
+
+For variable label $i$ with $M_i=D$ and two distinct regular labels $j,k$, write the common lower inputs as $x_i,x_j,x_k$ in their respective coordinate lists. From solvability for $\{j,k\}$ we obtain solvability for $\{i,k\}$ at $(\Phi_D x_j,x_k)$. Subtract the condition at $(x_i,x_k)$, using linearity of the feasible space. Thus $h=x_i-\Phi_D x_j$ is feasible against the regular label $k$ with zero input there. Projecting at its unit and restoring as in Lemma~\ref{lem:fresh} proves that $h$ is feasible by itself against any new label. Now transport the solution for $\{i,j\}$ to a pair of distinct copies of $D$. Its lower inputs are $x_i,\Phi_D x_j$. Add a solution for $h$ on the second copy to get the required two identical inputs. This proves the assertion for $L_X$. For $L_Y$ apply the same construction to the transpose with two of the three $P^\vee$ labels.
+\end{proof}
+
+\begin{lemma}[The common transfer in characteristic two]\label{lem:pairing}
+On lower lists constant across each type, the contribution to $\Theta$ from an unordered pair of distinct copies of one variable type vanishes in characteristic two.
+\end{lemma}
+\begin{proof}
+Write $D=D_\lambda$. The contribution in question is the pairing of the output functional with the contraction of a solution on the pair. It is independent of the chosen solution since the corresponding adjoint condition is feasible. Equivalently use the term from $B_0^*w$ in \eqref{eq:transposeform} on that pair.
+
+Changing the common lower input on both copies by a list $h$ feasible against a fresh regular label with zero input there does not change this contribution. In fact restore a witness for $h$ on the first copy alone and add its translate by swapping the two copies. The two outputs have equal pairings with the common functional and hence cancel. The transposed statement holds for changing the common output functional, by the same argument. By Lemma~\ref{lem:repeat} and its proof, on this pair we may therefore replace $x_i$ by $\Phi_D x_j$ for a regular label $j$ and replace the output functional by $\Phi_{D^*}\eta_e$ in the transposed model for a dual regular label $e$. This assertion concerns just the local contribution on that pair.
+
+Choose the three distinct dual regular labels $e,f',g'$. In the transposed model their active modules are all $P$. The equations on the pairs $\{e,g'\}$ and $\{f',g'\}$ show by subtraction that $\eta_e-\eta_{f'}$ is feasible by itself against a third regular label. Thus the transposed equation on the pair $\{e,f'\}$ admits a solution with both inputs equal to $\eta_e$. Transport both labels by \eqref{eq:transport} to the two different copies of $D^*$. This constructs an adjoint witness for the replaced common functional. In each placement the transported witness is a sum of tensors of two module actions, one on each $D^*$, since \eqref{eq:transport} has image in those actions.
+
+On the input side the replaced lists are themselves module actions on $D$. Insertion on the other label supplies the identity there. The scalar pairing with the adjoint witness factors, label by label, into traces of products of module actions on $D$. Each vanishes, since $\dim D=2$, the field has characteristic two and every generator has trace zero. This proves the asserted cancellation. The use of three dual regular labels ensures the existence of the witness with equal regular inputs before transport.
+\end{proof}
+
+\begin{lemma}[Balanced sector at four slots]\label{lem:balanced}
+In this sector the last three terms of \eqref{eq:elim} split into a quantity identical under the swap and a sum of integer multiples of ranks or rank differences of matrices each involving just one eigenvalue, with polynomial size overhead and uniformly bounded degree in that eigenvalue.
+\end{lemma}
+\begin{proof}
+For each variable type $\lambda$ average the cyclic permutations of its $t_\lambda$ copies. The denominator $t_\lambda$ equals one in the field. On the lower spaces, the averaging projection makes all coordinates for this type equal and leaves the other coordinates unchanged. Its kernel consists of the coordinates of that type alone with sum zero. The projections commute and their kernels have disjoint coordinate supports. The system is equivariant, so $L_X$ and $L_Y$ each split into a common part and the separate sum-zero parts. The form $\Theta$ respects this decomposition by invariance and the transpose identity for the averaging projections.
+
+The common spaces are identified by Lemma~\ref{lem:repeat}. To compute the form there choose a witness for each pattern of types and use the same witness on every occurrence of that pattern. Patterns also distinguish repeated labels from different labels of a common type. The contribution of any single occurrence to the scalar pairing is identical under transport of copies. Counts for a single variable label, a repeated label or a pair of different types are products of the respective $t_\lambda$ and agree in the field. Direct terms on the lower level have the same property. A pair of distinct labels of the same type has count $\binom{t_\lambda}{2}$. For odd $p$ this is zero in the field for both possible counts. For $p=2$ apply Lemma~\ref{lem:pairing}. Thus the whole common transfer has identical rank.
+
+Fix one sum-zero part. For $x$ supported there and a copy $i$ of that type, project the upper equation to the label pair $\{i,j\}$ with a fixed fresh $P$ at $j$. Only $x_i$ contributes since $x_j=0$. The unit projection in Lemma~\ref{lem:fresh} gives a necessary local reduced system on $x_i$. Conversely every solution of this local system restores to a solution for $x_i$ supported at that copy alone. Summing proves sufficiency for $x$. For the dual condition use a fixed fresh $P^\vee$. All local systems are identical across these copies. The dimension of either projected sum-zero space is therefore $t_\lambda-1$ times the dimension of the single-copy projection.
+
+Pull the form back to sum-zero lists of solutions of these identical reduced systems, including their witnesses. The projection is onto because one may choose a common linear section of each local projection and apply it separately to all copies. In evaluating a restored witness, contracting both old positions leaves the restored insertion of a module action on all of $M$. Its coefficient in the regular module is a linear function of the reduced solution, the same function for every copy. These contributions cancel because the list of solutions sums to zero. Contracting the new positions or a crossing pair gives only local terms as in Lemma~\ref{lem:fresh}. Scalar outputs do not pair with the sum-zero part. The same-order lower terms preserve each copy.
+
+The pulled-back form is therefore the tensor product of a single local form with the ordinary dot product on the sum-zero subspace of $k^{t_\lambda}$. This dot product is nondegenerate since $p\nmid t_\lambda$. Its rank contribution is $(t_\lambda-1)$ times the local rank. The restricted-rank formula of Lemma~\ref{lem:fresh} computes the latter from bounded-degree matrices using only $\lambda$. The ambient codimensions split with the same factors. This proves the lemma.
+\end{proof}
+
+\subsection{Counting the remaining ranks}
+
+\begin{proof}[Lower bounds in Theorem~\ref{thm:evalonly}]
+For either construction, all same-order matrices $H_0$ and all one-level matrices split by the separate multisets of summand labels in the two variances. Their total row and column dimensions are $O_K(w)$ by normalization. The dimension-weighted gap argument of Lemma~\ref{lem:exception} applies without change. More explicitly, these matrices use a subset of the ordered label assignments at each occurrence. Keep the tags of repeated copies and both variances, and upper bound the sum of nonnegative estimates by the sum on all assignments. The subset used is invariant under simultaneously translating all variable indices. Thus the chance of an exception among these ranks is $O_{q,K}(w h^{-K}q^{-h/K})$ over the ground field and $O_{q,K}(w h^{1-K}q^{-h/K})$ over general extensions.
+
+The correction terms from \eqref{eq:elim} are either identical under the swap, or obtained from ranks involving at most $K-2$ variable indices by Lemmas~\ref{lem:fresh} and~\ref{lem:balanced}. In the adaptive obstruction every correction is computed from bounded label patterns. At $K=2$ the residual corrections are constant. For $K>2$ there are only polynomially many label patterns at fixed cap, with matrices of total dimension at most $w\pol_q(n)$. For each pattern use the unaveraged largest-gap bound of Lemma~\ref{lem:exception} with the constant entry degree in place of the number of slots. The total exceptional probability from the corrections is at most
+\[
+                     w\pol_q(n) q^{-\ceil{h/(K-2)}} .
+\]
+As $h$ is a positive constant times $n$ up to bounded rounding, this is absorbed in the preceding estimate. Signs and integer multipliers of ranks have no effect on this union bound.
+
+For \eqref{eq:evalfirst} a reference answer now controls the entire rank. Apply the first-deviation argument to get the adaptive lower bound through the last applicable order below $a$. For \eqref{eq:evalsecond}, index all noncommon patterns by the orbit with multiplicity $t$ first and the orbit with multiplicity one second. Their descriptions and integer rank coefficients are then identical for the two orientations. Apply the fixed-list swap argument, with $h=n/(2b_*)+O_q(1)$, to obtain the stated intermediate cost. The cap-one bounds follow directly from Theorem~\ref{thm:main}. All examples satisfy the asserted left-index promises. This completes the proof.
+\end{proof}
+
+\section{A single hidden operator}\label{sec:one}
+
+For comparison take just the two axes, the diagonal and one graph of an arbitrary $T$ on a space of dimension $n$. Use the same systems on those four arms. In particular the upper procedures on $Q$ now work directly on $V$, without any pencil reduction. We record the distinction between evaluation and active duals in this simpler setting.
+
+\begin{theorem}\label{thm:one}
+For one arbitrary hidden operator the polynomial thresholds are two slots with adaptation and three for a fixed list, in all four variants. At two slots the optimal randomized fixed-list cost over the ground field is
+\[
+           \Theta_q\big(n^2 q^{n/(2b)}\big),\qquad
+ b=\begin{cases}
+      3 &\text{without evaluation},\\
+      \min(p+2,8) &\text{with evaluation and unchanged duals},\\
+      p+2 &\text{with evaluation and active duals}.
+    \end{cases}
+\]
+A deterministic exact list costs at most a factor $O_q(n)$ more.
+\end{theorem}
+\begin{proof}
+With $Q=V$, the minimal polynomial and the two projections in Proposition~\ref{prop:poly} use the ordinary insertion $I_V$. The cap-one obstruction is the irreducible family of \cite{Orbit}, or just the single-root rank estimate of Lemma~\ref{lem:exception} on one-dimensional eigensummands. At cap two without evaluation use Proposition~\ref{prop:intermediate} with $M=n$. For both operations available use Theorem~\ref{thm:botheval} with $M=n$ in its regular-operator argument. In the corresponding lower bounds take the ordinary companions, with multiplicities $2,1$ or $p+1,1$, and pad with a zero action. The same removal for identical copies works without evaluation, and the same multiplicity splitting works with evaluation. These arguments also give the required obstruction with unchanged duals and evaluation when $p+2\le8$.
+
+We give the extra upper argument when evaluation is available but duals are unchanged. Read the minimal polynomial and the traces of $T^j$ for $0\le j<n$ by insertion, assignments and evaluation. Inversion on the squarefree support as in \eqref{eq:momsum} gives the total exponent of each factor modulo $p$. Get the small degrees through $\floor{n/(b+1)}$ by Lemma~\ref{lem:small}. At most $b$ units of total exponent remain. Start at each large factor with the least integer at least its largest block length having the specified residue. All further increments are multiples of $p$. Since $b\le p+2$, the assignment of these totals is determined by the residual dimension unless there are two equally large degrees with simple multiplicities $1$ and $p+1$. This case is handled by the coefficient statistics as before.
+
+For known totals at most eight, one additional fixed statistic suffices except for one possible swap. Measure $\dim\ker(T_1-T_2)$ on $V^{\otimes2}$. A primary factor of degree $e$ and partition $\lambda_1\ge\lambda_2\ge\cdots$ contributes
+\[
+               e\sum_{i,j}\min(\lambda_i,\lambda_j)
+                  =e\sum_i(2i-1)\lambda_i .
+\]
+Indeed the transpose of a Jordan block is similar to itself, so the kernel calculation is the same as for the commutator. For a single partition of size at most eight, this statistic together with size and largest part determines it. If the largest part is at most two the number of twos determines the partition and the statistic changes strictly with it. Otherwise remove the known largest part and account for the shift of the weights by twice the remaining size. The remainder has size at most five, for which the possible statistics in increasing size $0,\ldots,5$ are
+\[
+ \{0\},\ \{1\},\ \{2,4\},\ \{3,5,9\},\ \{4,6,8,10,16\},\
+                         \{5,7,9,11,13,17,25\},
+\]
+each attained once by listing the partitions of that size.
+
+Ambiguity of a partition at fixed size and largest part needs size at least four. Two such factors therefore need $b=8$ and both sizes four. The alternatives are $(2,2)$ and $(2,1,1)$. The weighted sum distinguishes the assignments unless the degrees agree and the two alternatives are swapped. For equal degree $m$ the geometric multiplicities are two and three. Hence the closed coefficient tests of Lemma~\ref{lem:coeff} have weights $4m$ and $9m$ on the two orbits. In either possible swap the degrees are at most $n/b$. The fixed two-hash method gives the claimed cost and the deterministic coordinate version loses at most the stated factor.
+
+It remains to prove the lower bound with unchanged duals and evaluation for $p+2>8$. At two distinct irreducibles of degree $h=\floor{n/8}$ assign the partitions $(2,2)$ and $(2,1,1)$ and compare the two orientations. Pad by a zero operator. Split over an algebraic closure. At a root $x$ the primary space $W_x$ has dimension four. On $\End(W_x)$ only left actions occur. Write $u=T-xI$ there and view it as a module over $\overline k[u]/(u^2)$, the operator acting on each matrix column. The identity and trace can be confined to two free summands with the same data for both partitions.
+
+In detail, choose a length-two block with basis $e_0,e_1$ and $ue_0=e_1$. Replace the generator $e_0\otimes e_0^*$ of one column summand by the identity tensor. Its component in that summand is exactly the original generator. Retain $e_0\otimes e_1^*$ as a second free generator. On the first summand the trace has values $(4,0)$ on the generator and its $u$-multiple. On the second it has values $(0,1)$. For every remaining summand with trace restriction $\ell$, subtract the map into the second summand having coefficient $\ell(uz)+u\ell(z)$ at $z$. This map is module-linear because $u^2=0$, and its trace equals $\ell(z)$. The adjusted complement is therefore killed by trace and isomorphic as a left module to the previous complement. This argument would not intertwine a general right action.
+
+The two distinguished summands at each root give a common scalar-coupled part. Outside it the diagonal complements use standard Jordan columns, and every other block is a direct sum on at most two labelled roots, since permutations preserve the active and inactive factors. An inverse slot ordering merely transports the same splitting. The dimension count of Lemma~\ref{lem:exception} still applies, because the complements use at most the original diagonal dimension and have equal standard forms under conjugate shifts. A fixed list thus has the orientation obstruction $\Omega_q(h^2 q^{h/2})$. This is the asserted last lower bound.
+\end{proof}
+
+\section{The pointwise square and higher powers}\label{sec:powers}
+
+Ranks of external systems and isomorphism of a full pointwise power ask different questions. In a pointwise power each fibre and arrow is tensored with itself at one grade. The whole resulting diagram is supplied up to isomorphism. Earlier work on rooted trees gives a splitting principle at large tensor powers \cite[Theorem~40]{Kinser}. Here we can locate the exact change on the examples.
+
+\begin{theorem}\label{thm:powers}
+Within each of \eqref{eq:family1} and \eqref{eq:family2} at fixed $h,L,u$ the pointwise tensor square determines the input. For every $j\ge3$ the pointwise $j$th powers are all isomorphic at that order.
+\end{theorem}
+\begin{proof}
+Write $C=\ker A=\ker B=\ker(A-B)$ and choose a complement $F$ for the proof. In the displayed models $F$ consists of the units of the $P$ summands and the upper copies of the $E$ summands. The three maps $A,B,A-B$ are injective on $F$ and take values in $C$. Write $R$ for the sum of the bottom spaces of the $E$ summands. It equals
+\[
+                  \im A\cap\im B=\im A\cap\im B\cap\im(A-B).
+\]
+Identify the upper copies of the $E$ summands with $R$ via $A$, and call the action of $B$ there $S$. Thus $S$ is the sum of the indicated companion operators, and $S,I-S$ are invertible.
+
+In order $j$ let $\cL$ be the kernel of the sum of the five arm maps into the power of the top. Write its coordinates in arm order as $(u,v,z,a,b)$, each in $V^{\otimes j}$ in model coordinates. For $I\subseteq[j]$ let $A_I$ act by $A$ in positions of $I$ and by identities elsewhere, and likewise for $B_I$. Expanding the top into binary words gives
+\begin{equation}\label{eq:arms}
+ \begin{aligned}
+ u+z+a+b&=0,\qquad v+z+A_{[j]}a+B_{[j]}b=0,\\
+ z+A_I a+B_I b&=0\qquad(\varnothing\ne I\subsetneq[j]).
+ \end{aligned}
+\end{equation}
+For $j\ge2$ the singleton conditions imply $z\in C^{\otimes j}$.
+
+\smallskip
+\noindent\emph{Order two.}
+The following construction is intrinsic to the labelled diagram. Write $\pi_i$ for the projections of $\cL$ to the five arms and $K_i=\ker\pi_i$, in order $0,\ldots,4$. Put
+\[
+ J_0=\sum_{i\in\{0,3,4\}}(K_2\cap K_i),\qquad
+ Z_0=\bigcap_{i\in\{0,3,4\}}\pi_2 K_i .
+\]
+Modulo $J_0$ each $K_i$ for $i=0,3,4$ defines a unique linear section $\sigma_i$ above $Z_0$ under $\pi_2$, since the difference between any two lifts belongs to $K_2\cap K_i$.
+
+In model coordinates $J_0$ consists of all relations with $z=0$ and $a,b\in C^{\otimes2}$. Indeed if $a$ or $b$ vanishes apply both singleton conditions. If $u=0$ use $a=-b$ and $\ker(A-B)=C$. Conversely the two free terms in $C^{\otimes2}$ are obtained separately. Similarly
+\[
+             \pi_2K_4=(\im A)^{\otimes2},\quad
+             \pi_2K_3=(\im B)^{\otimes2},\quad
+             \pi_2K_0=(\im(A-B))^{\otimes2}.
+\]
+For example setting $b=0$ requires both $A_i a=-z$. For $z$ in the stated product choose the one-$F$ component in each slot by the inverse on $F$, independently. The two-$F$ component is forced to vanish. The argument for $u=0$ uses $b=-z-a$ and $B_i z=0$. It follows that $Z_0=R^{\otimes2}$.
+
+Consider the relation on $Z_0$
+\begin{equation}\label{eq:square}
+             (\sigma_0-\sigma_4)z=(\sigma_3-\sigma_4)y .
+\end{equation}
+For clarity, in the two one-$F$ components indexed by $i=1,2$, identify the upper $E$ slot with $R$ by $A$. The components of $(a,b)$ for each section at $z$ are
+\[
+ \begin{array}{c|cc}
+         & a_i & b_i \\ \hline
+ \sigma_4 & -z & 0\\
+ \sigma_3 & 0 & -S_i^{-1}z\\
+ \sigma_0 & -(I-S_i)^{-1}z & (I-S_i)^{-1}z .
+ \end{array}
+\]
+These follow from \eqref{eq:arms}. The components in $C^{\otimes2}$ disappear modulo $J_0$. Thus \eqref{eq:square} is equivalent to
+\[
+                y=S_i(S_i-I)^{-1}z,\qquad i=1,2.
+\]
+The two operators commute. Clearing the invertible denominators shows the domain is $\ker(S_1-S_2)$, and the output lies in that space. We have obtained the graph of an intrinsic endomorphism. Over a splitting field $S$ is diagonalizable. For an eigenvalue $x$ of multiplicity $m_x$, the graph endomorphism has eigenvalue $x/(x-1)$ of multiplicity $m_x^2$, from the two equal-eigenvalue slots. The fractional transformation is an involution. Its inverse and integer square roots of multiplicities recover the labelled spectrum of $S$ and hence the parameters. This argument is over the ground field up to computing the spectrum.
+
+\smallskip
+\noindent\emph{Orders at least three.}
+For $J\subseteq[j]$ let $a_J,b_J$ be the components having $F$ exactly in $J$ and $C$ elsewhere. These subscripts now designate tensor components, rather than slot maps. Given nonempty $I\subseteq J$ with $I\ne[j]$, the equation in \eqref{eq:arms} for its component with $F$ in $J\setminus I$ is
+\begin{equation}\label{eq:components}
+              A_I a_J+B_I b_J=-\one_{I=J}z .
+\end{equation}
+For $|J|\ge2$ apply the singleton equations inside $J$ over a splitting field. In a slot of $P$ the images of its unit under $A,B$ are independent, so the associated components vanish. In a slot of $D_x$ the equation reads $a_J=-x b_J$ on that label. Hence only terms with the same label value $x$ in all $F$ slots can survive, including separate copies with equal value. This uses the direct decompositions of both source and target slots. For $|J|\ge3$ a two-element proper subset of $J$ forces $(x^2-x)b_J=0$, so these components vanish.
+
+If $j\ge4$, taking $I=J$ of size three forces $z=0$. For $j=3$, each $I=J$ of size two expresses $-z$ by multiplying the surviving $b_J$ components by $x^2-x$ in the corresponding bottom coordinates. Thus $z$ must have all three bottom slots of a common eigenvalue. Every such $z$ occurs, since the nonzero factors determine $a_J,b_J$ for each pair and the singleton equations then have solutions. The space of possible $z$ has dimension $\sum_x m_x^3$, independent of the parameters in each family. These dimension and injectivity conclusions descend because ranks of linear systems do not change on field extension.
+
+For completeness we identify the whole relation space up to independent arm bases. In the kernel of $z$ all components with $|J|\ge2$ vanish. The empty components are arbitrary $a_\varnothing,b_\varnothing\in C^{\otimes j}$, with $u_\varnothing=-a_\varnothing-b_\varnothing$. For each singleton $J=\{i\}$, the free space is a copy of $R$ in that slot and $C$ elsewhere, since $A_i a_J=-B_i b_J$ takes values in the intersection of the two images. Its projections to $a,b,u$ are injective by injectivity of $A,B,A-B$ on $F$. Their images for different $J$ are independent in each arm. In this kernel $v=0$.
+
+When $j=3$, choose a linear section for the possible $z$ over $k$. Its projections to $z$ and $v=-z$ are injective. Its projections to $a,b,u$ are each injective already in a fixed two-$F$ component, by the factors $-x,1,x-1$ there. They are consequently independent of the previous images in those arms. We may now choose matching bases over $k$ on the empty components, on each singleton free space and on the section of $z$. Use their projections as corresponding bases in each arm, respecting the common sum on the empty components, and extend to arm bases. This identifies the two kernels $\cL$ by independent arm isomorphisms. The induced map on the quotient of the arm sum by $\cL$ identifies their spans in the tops. Extend it across arbitrary complements of equal dimension. This gives the asserted isomorphism of the whole grid diagrams.
+\end{proof}
+
+\paragraph{Realization and scope.}
+For prime $q$, the five-arm examples arise in any fixed positive homological degree $b$ of finite bifiltrations. Take a wedge of $2n$ based $b$-spheres for the top and five wedges of $n$ such spheres for the arms. Realize each inclusion matrix by integer lifts of its entries, using pinch maps and degrees, or words with prescribed exponent sums for circles. Glue the five reduced mapping cylinders along their common target. Their union retracts to that target and the source wedges meet only at the basepoint. Use the basepoint, the appropriate source or the whole union according to the active grades. At either exit use the common cone on the union. Homology in degree $b$ gives exactly the prescribed diagram. For nonprime fields the assertion of the paper is algebraic.
+
+The results concern the stated rank oracle. They do not bound the cost of canonical forms when a presentation is supplied. The polynomial factor in the low-order fixed-list interval of Theorem~\ref{thm:main} for $K>1$, the deterministic cost at the intermediate order and the leading logarithmic constant for unrestricted order remain open in this analysis.
+
+\begin{thebibliography}{99}
+\bibitem{Chess}
+A.~Bj\"orner, L.~Lov\'asz, S.~T.~Vre\'cica and R.~T.~\v Zivaljevi\'c.
+\href{https://lovasz.web.elte.hu/morepapers/chess.pdf}{Chessboard complexes and matching complexes}.
+\emph{J. London Math. Soc.} (2) \textbf{49} (1994), 25--39.
+
+\bibitem{BF}
+K.~Bongartz and S.~Friedland.
+\href{https://arxiv.org/pdf/2601.00379v3}{Complete invariants for simultaneous similarity}.
+arXiv 2601.00379v3, Theorem~3.
+
+\bibitem{Braun}
+K.~Braun.
+\href{https://arxiv.org/pdf/2609.23015v2}{An exponential lower bound for the bit pigeonhole principle in resolution over parities}.
+arXiv 2609.23015v2, Lemma~4.1 and Theorem~4.2.
+
+\bibitem{DKMV}
+H.~Derksen, I.~Klep, V.~Makam and J.~Vol\v ci\v c.
+\href{https://arxiv.org/pdf/2109.09418v2}{Ranks of linear matrix pencils separate simultaneous similarity orbits}.
+arXiv 2109.09418v2, Theorem~1.1.
+
+\bibitem{IT}
+S.~Iwata and M.~Takamatsu.
+\href{https://www.opt.mist.i.u-tokyo.ac.jp/~iwata/papers/KCF.pdf}{On the Kronecker canonical form of singular mixed matrix pencils}.
+\emph{SIAM J. Control Optim.} \textbf{55} (2017), 2134--2150.
+
+\bibitem{Kinser}
+R.~Kinser.
+\href{https://arxiv.org/pdf/0807.4496}{Rank functions on rooted tree quivers}.
+arXiv 0807.4496v3, Theorem~40 and Example~41.
+
+\bibitem{SS}
+S.~V.~Sam and A.~Snowden.
+\href{https://doi.org/10.1017/fms.2015.10}{Stability patterns in representation theory}.
+\emph{Forum Math. Sigma} \textbf{3} (2015), e11.
+
+\bibitem{Orbit}
+Persistent Tensor Geometry III.
+\emph{How tensor order changes the cost of reconstructing a persistence module}.
+Internal manuscript, 29 December 2026.
+
+\bibitem{Frames}
+Persistent Tensor Geometry III.
+\emph{Fixed observations of hidden operators in multiparameter persistence}.
+Internal manuscript, 29 December 2026.
+
+\bibitem{Audit}
+Persistent Tensor Geometry III.
+\emph{Review of fixed observations of hidden operators}.
+Internal review, Sections~3--12, 29 December 2026.
+
+\bibitem{Cost}
+Persistent Tensor Geometry III.
+\emph{Independent review of tensor powers and rank queries}.
+Internal review, Sections~2, 5, 5A, 8 and~9A, 29 December 2026.
+\end{thebibliography}
+\end{document}
+
+
+

@@ -1,0 +1,592 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={The cost of stabilization in multiparameter persistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad ADDITIVE GEOMETRY \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries The cost of stabilization\\in multiparameter persistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\di}{d_{\mathrm{I}}}
+\newcommand{\dist}{\mathsf{D}}
+\newcommand{\normd}{\overline{\mathsf{D}}}
+\newcommand{\mass}{\mathsf{m}}
+\newcommand{\cat}{\mathcal{B}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\pdim}{\operatorname{dim}}
+\newcommand{\sh}{\mathbf{1}}
+\newcommand{\bb}{\partial}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\homs}{\mathcal{H}}
+\newcommand{\scost}{\mathcal{K}}
+\newcommand{\bim}{\operatorname{im}}
+\newcommand{\lp}{\mathbb{R}}
+\newcommand{\nn}{\mathbb{N}}
+\begin{abstract}
+Adding the same summand on both sides can make the interleaving distance of any two bounded finite-grid modules arbitrarily small. We measure the least integrated dimension required of that summand at delay $h$. Multiplying this cost by $h$ and letting $h$ decrease to zero gives a genuine metric. It is the largest direct-sum translation-invariant pseudometric bounded by interleaving distance times average mass. The proof uses a complementary-time rank identity for interpolations and additive observations obtained by integrating image ranks of Hom diagrams. Normalizing by the number of repeated copies gives a norm on the real split Grothendieck space, isometric under arbitrary extension of fields. On the line the metric is an explicit weighted transport distance. Against zero the least auxiliary module is a sum of successive erosions, in the subquotient order and in every parameter dimension.
+\end{abstract}
+
+\section{What does an auxiliary summand cost?}
+Fix a field $k$ and a positive integer $d$. Let $\cat_d(k)$ consist of finite-dimensional-at-each-grade modules on the product order of $\R^d$, with bounded support, constant by left-closed steps on some finite rectangular grid. Use isomorphism classes where appropriate. We allow repeated summands and account for each copy. Write
+\[
+                  \mass(X)=\int_{\R^d}\dim_k X(p)\,\dd p.
+\]
+This is the usual integrated dimension, an instance of the weight construction in~\cite[Definition 4.1]{BSS}. Every nonzero module in this category has positive finite mass. We use diagonal translations, so $p+a$ denotes $p+a\one$ for scalar $a$. An $h$-interleaving means a pair of natural maps $f:X\to Y[h]$, $g:Y\to X[h]$ with the usual two returns equal to structure arrows through $2h$. Write $X\simeq_h Y$ for existence, and $\di$ for the infimum. Here all distances are finite because support is bounded. These modules are finitely presented, and finite interleaving infima are attained~\cite[Section 6]{Lesnick}.
+
+For $h>0$ define
+\begin{equation}\label{eq:K}
+ \scost_h(M,N)=\inf\{\mass(Z):Z\in\cat_d(k),\
+                       M\oplus Z\simeq_h N\oplus Z\}.
+\end{equation}
+In particular the two auxiliary modules must agree exactly. Let $A(M,N)=(\mass(M)+\mass(N))/2$.
+
+\begin{theorem}[Stabilization with a mass budget]\label{thm:D}
+On $\cat_d(k)$ one has the finite limit and the exact formula
+\begin{equation}\label{eq:main}
+       \dist(M,N)=\lim_{h\downarrow0} h\scost_h(M,N)
+                  =\inf_{h>0}h\big(\scost_h(M,N)+A(M,N)\big).
+\end{equation}
+It is a metric with $\dist(M\oplus U,N\oplus U)=\dist(M,N)$. Among all pseudometrics with this property it is the largest satisfying
+\begin{equation}\label{eq:max}
+                   \dist(M,N)\le A(M,N)\di(M,N).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[An additive norm]\label{thm:norm}
+The limit
+\[
+  \normd_k(M,N)=\lim_{j\to\infty}
+     j^{-1}\dist_k(M^{\oplus j},N^{\oplus j})
+\]
+extends to the norm of $[M]-[N]$ on the real vector space with basis the indecomposable isomorphism classes. It is the greatest seminorm satisfying~\eqref{eq:max} on such differences. For \emph{every} field extension $k\subseteq K$, scalar extension induces an isometric linear embedding of these spaces. In particular
+\[
+                  \normd_K(M_K,N_K)=\normd_k(M,N).
+\]
+\end{theorem}
+
+The vector space in this theorem uses only relations $[X\oplus Y]=[X]+[Y]$. It is the real split Grothendieck space, not the quotient by all short exact sequences. Extending coefficients can reduce $\di$ itself, even by a factor of three at dimension two. The theorem concerns the normalized metric with the indicated mass cost.
+
+\subsection{The elementary obstruction to cancellation}
+Define $E_u X(p)=\im X[p-u,p+u]$ using the induced maps of images. This is again in the category, and
+\begin{equation}\label{eq:erode}
+ E_0X=X,\quad E_v E_u X\simeq E_{u+v} X,\qquad
+                 E_u X\simeq_{|u-v|}E_v X.
+\end{equation}
+For the composition compare the composite of the two image factorizations with the arrow on the larger interval. For the interleaving move both endpoints of each image window to the corresponding endpoints in the other window at the given shift. The two returns are the indicated structure maps. For large $u$ we get zero.
+
+A chain $X_0\simeq_h X_1\simeq_h\cdots\simeq_h X_l$ gives
+\[
+ X_0\oplus\bigoplus_{j=1}^{l-1}X_j
+           \simeq_h X_l\oplus\bigoplus_{j=1}^{l-1}X_j
+\]
+by adding the interleavings and permuting the summands. Apply this to successive erosions of $M$ until zero, followed by the reversed construction for $N$. Thus $\scost_h$ is always finite. In particular any additive invariant into an abelian group with translation-invariant metric, uniformly continuous for $\di$ on the whole category, is constant. Its difference on $M,N$ is the same as on the two augmented diagrams for every $h$. This obstruction motivates a bound depending on mass. Compare the existing additive-kernel obstruction for persistence diagrams in~\cite{Reininghaus}.
+
+\section{Complementary times in an interpolation}
+The image interpolation and the signed two-step zero composite below are the construction of Chazal, de Silva, Glisse and Oudot~\cite[Sections 3.4--3.5, Proposition 3.6]{CDGO}, rescaled on each diagonal. We give the parameterwise maps explicitly. The use here is to integrate the complementary ranks and control the mass cost of subdividing an auxiliary comparison.
+
+\begin{lemma}\label{lem:interp}
+Suppose $X\simeq_h Y$ with chosen comparisons $f,g$. For $0\le t\le h$ let $P_t(p)$ be the image of
+\begin{equation}\label{eq:T}
+ T_t(p)=
+ \begin{pmatrix}
+ X[p-t,p+t] & g_{p-h+t}\\
+ f_{p-t} & Y[p-h+t,p+h-t]
+ \end{pmatrix}
+ \colon X(p-t)\oplus Y(p-h+t)\to X(p+t)\oplus Y(p+h-t).
+\end{equation}
+Then $P_t\in\cat_d(k)$, $P_0\simeq X$, $P_h\simeq Y$, and $P_t\simeq_{|t-u|}P_u$. Moreover
+\begin{equation}\label{eq:pair}
+                  \mass(P_t)+\mass(P_{h-t})\le\mass(X)+\mass(Y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Naturality of $f,g$ makes the block matrix natural in $p$. For $p+|t-u|\le q$ all corresponding vertices on its two sides increase from $(p,t)$ to $(q,u)$. Transporting the two sides yields a commuting square, by naturality of the off-diagonal entries and composition of the diagonal arrows. The induced maps of images compose, yielding the required interleavings. They are grid-constructible because the matrix entries are constant in choices of bases on a finite refinement, and the supports are bounded. At time zero the image is the graph of $f_p$ since $f_{p}g_{p-h}=Y[p-h,p+h]$. At time $h$ use the graph of $g_p$.
+
+The target of $T_{h-t}(p-h)$ is the source of $T_t(p)$. With $J=\operatorname{diag}(1,-1)$ on this intermediate sum,
+\begin{equation}\label{eq:chain}
+                        T_t(p) J T_{h-t}(p-h)=0.
+\end{equation}
+The diagonal blocks cancel by the two return identities and the off-diagonal blocks cancel by naturality. This holds also in characteristic two. As $J$ is invertible, the sum of the two ranks is at most $\dim X(p-t)+\dim Y(p-h+t)$. Integrate over $p$ and use translation invariance. In particular no factor of two is lost on the common part of an augmented pair.
+\end{proof}
+
+\begin{corollary}
+The function $t\mapsto\mass(P_t)$ is convex.
+\end{corollary}
+\begin{proof}
+Fix $0\le s\le u\le t\le h$. The map into $P_u(p)$ from the sum
+\[
+          P_s(p-(u-s))\oplus P_t(p-(t-u))
+\]
+is onto. Indeed the two original source terms of $T_u(p)$ factor through the first and second summand, respectively. Similarly the map from $P_u(p)$ into
+\[
+          P_s(p+(u-s))\oplus P_t(p+(t-u))
+\]
+is injective, since its two projections recover the two target components of $T_u(p)$. Their composite is exactly the matrix~\eqref{eq:T} for the comparison of $P_s,P_t$ at delay $t-s$, evaluated at time $u-s$. All four entries agree by composition of the image transports. Thus the image construction on any subinterval recovers its original intermediate objects. Applying~\eqref{eq:pair} to the midpoint on each subinterval proves midpoint convexity. The function is bounded above by $\mass(X)+\mass(Y)$, hence convex.
+\end{proof}
+
+\begin{proposition}[An integer refinement inequality]\label{prop:refine}
+For $e,h>0$ and every integer $J\ge1$ with $Je\ge h$,
+\begin{equation}\label{eq:refine}
+         \scost_e(M,N)\le J\scost_h(M,N)+(J-1)A(M,N).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Take any admissible $Z$ at $h$ in~\eqref{eq:K} and apply Lemma~\ref{lem:interp} to $X=M\oplus Z$ and $Y=N\oplus Z$. Use $J$ equal steps from $0$ to $h$ and enlarge each delay to $e$. The chain construction makes a single comparison with common summand
+\[
+                       Z\oplus\bigoplus_{j=1}^{J-1}P_{jh/J}.
+\]
+Pairing complementary indices, including the middle term with itself when $J$ is even, bounds its mass by $\mass(Z)+(J-1)(\mass(Z)+A(M,N))$. Take the infimum over $Z$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}, except for separation]
+Let $B_h=h(\scost_h+A)$ at the fixed pair. Equation~\eqref{eq:refine} gives $B_e\le(e\lceil h/e\rceil/h) B_h$. Thus $\limsup_{e\downarrow0}B_e\le B_h$ for every $h>0$, while $\liminf B_e\ge\inf_h B_h$. This proves~\eqref{eq:main} since $eA\to0$.
+
+Symmetry and vanishing on equal classes are immediate. Combining two comparisons at the same delay by direct sum and including their common endpoint among the auxiliary summands gives
+\[
+        \scost_h(M,P)\le\scost_h(M,N)+\scost_h(N,P)+\mass(N).
+\]
+Multiplying by $h$ and taking limits proves the triangle inequality. Likewise
+\[
+ \scost_h(M\oplus U,N\oplus U)\le\scost_h(M,N)
+             \le\scost_h(M\oplus U,N\oplus U)+\mass(U).
+\]
+The first comparison adds the identity comparison at $U$. The second treats $U$ as part of the auxiliary input. These inequalities imply translation invariance. Using $Z=0$ at every $h>\di(M,N)$ proves~\eqref{eq:max}.
+
+If $d'$ is any other translation-invariant pseudometric satisfying that upper bound, then
+\[
+ d'(M,N)=d'(M\oplus Z,N\oplus Z)\le h(A(M,N)+\mass(Z))
+\]
+for every admissible $Z$. Taking the two infima gives $d'\le\dist$.
+\end{proof}
+\subsection{An equivalent path formula}
+Allow a path $P_t$ in the same category, $0\le t\le T$, that is $1$-Lipschitz for $\di$. Then
+\[
+          \dist(M,N)=\inf_{Z,P,T}\int_0^T\mass(P_t)\,\dd t ,
+       \qquad P_0=M\oplus Z,\qquad P_T=N\oplus Z.
+\]
+Indeed the interpolation of any admissible pair gives the upper bound on the infimum by integration of~\eqref{eq:pair} and then~\eqref{eq:main}. Conversely sample a path at times $v+jh$ strictly between its endpoints with $v$ uniform on $(0,h)$ and $j\ge0$ integral. Insert the endpoints. All adjacent comparisons are feasible at $h$ by attainment. The chain argument and averaging in $v$ give
+\[
+                 h\scost_h(M,N)\le h\mass(Z)+\int_0^T\mass(P_t)\,\dd t.
+\]
+Measurability follows from lower semicontinuity of mass: $\di(X,Y)\le h$ implies $\mass(E_{h}X)\le\mass(Y)$ by the returns, and $\mass(E_{h}X)\to\mass(X)$ by dominated convergence on the finite grid. Take $h$ to zero.
+
+The common term is essential. On the line compare a long bar of radius $r$ together with a disjoint bar of radius $s<r$ to just the long bar. Any unstabilized path requires time at least $s$, by bottleneck distance. Its mass during $0\le t\le s$ is at least $2(r-t)$ by erosion of the long bar. The cost is therefore at least $2rs-s^2>s^2$. The transport formula below gives exactly $s^2$ with stabilization.
+
+\section{Additive observations and separation}
+Fix a nonzero finitely presented module $H$ with a presentation using $g$ generators of grades $b_1,\ldots,b_g$. It need not have bounded support. Use the full translation vector $p$ to define
+\[
+        \homs_H(X)(p)=\Hom(H,X[p]),\qquad X[p](q)=X(q+p).
+\]
+At each $p$ this space is the kernel of evaluation on the relation columns inside $\bigoplus_i X(p+b_i)$. The kernels define another bounded finite-grid diagram. The construction is additive, commutes with translations, carries interleavings to interleavings and satisfies
+\begin{equation}\label{eq:masshom}
+                  \mass(\homs_H(X))\le g\mass(X)
+\end{equation}
+by integration. For a bounded measurable box $B\subset\R^d$ and $0\le a<b<\infty$ put
+\begin{align*}
+  \rho_U(p,t)&=\rk U[p-t,p+t],\\
+  L_{H,B,a,b}(X)&=\frac1g\int_B\int_a^b
+                        \rho_{\homs_H(X)}(p,t)\,\dd t\,\dd p.
+\end{align*}
+These are additive real observations with no choice of an isomorphism between the endpoints.
+
+\begin{lemma}\label{lem:dual}
+Each such observation satisfies
+\[
+                         |L(M)-L(N)|\le\dist(M,N).
+\]
+If a finite real linear combination of distinct indecomposable classes is nonzero, at least one such observation does not vanish on it.
+\end{lemma}
+\begin{proof}
+An $h$-interleaving between $U,V$ implies $\rho_U(p,t+h)\le\rho_V(p,t)$ by factoring the longer arrow through the shorter one. Integrating over $t$ bounds the excess for $U$ on $[a,b]$ by $h\dim U(p)$, since every centred arrow factors through the centre. Apply this fact to the images under $\homs_H$ of an admissible pair in~\eqref{eq:K}. By additivity the two observations on $Z$ cancel. Equation~\eqref{eq:masshom} gives
+\[
+          |L(M)-L(N)|\le h\big(\max(\mass(M),\mass(N))+\mass(Z)\big).
+\]
+Infimize and take the limit.
+
+For separation choose a common finite grid carrying the finitely many indecomposables, including the cuts beyond which all vanish. Their restrictions to the grid are still distinct indecomposables since flooring and extension by zero give inverse operations on these inputs. For a finite-dimensional diagram $Q$ on this grid take the row of integers
+\[
+             \big(\dim\Hom(Q,M_i|_{\rm grid})\big)_i.
+\]
+These rows span the whole rational coordinate space. Otherwise an annihilating rational vector could be cleared of denominators and split into two lists of nonnegative multiplicities. The two resulting sums would have identical Hom dimensions for every $Q$. By Auslander's criterion for finite-dimensional modules over the incidence algebra~\cite[Theorem 3.1]{DKMV}, they are isomorphic. This contradicts Krull--Schmidt. A full-rank finite list of integer rows also has full rank over the reals.
+
+Choose $Q$ giving a nonzero combination and extend it by the free presentation on the grid to a finitely presented $H$. The adjunction of free extension and restriction gives the required Hom values at $p=0$. Equivalently use one generator per grid basis vector and covering-arrow relations. All the $\homs_H(M_i)$ are constant with isomorphism arrows on a common small half-open box $[0,\epsilon)^d$, by the finite lists and the right-continuous convention. Take $B$ inside its interior and $[a,b]$ of positive length so small that both shifted endpoints remain in the box. The observation now evaluates the selected integer row times a positive constant. This proves separation.
+\end{proof}
+
+This finishes the metric assertion of Theorem~\ref{thm:D}. Merely integrating ordinary fibre dimensions would not have sufficed when different modules have identical rank data. Here the finite pattern $H$ is allowed to vary. For a fixed finite list of modules, a finite list of observations suffices to distinguish every real linear combination in their span. This does not give a practical universal bound on the required number of tests.
+
+\section{Normalization, field extension and duality}
+Write $jM=M^{\oplus j}$. For a fixed pair define
+\[
+ \normd(M,N)=\inf_{j\ge1}\frac{\dist(jM,jN)}j,\qquad
+       B_h(M,N)=\inf_{j\ge1}\frac{h\scost_h(jM,jN)}j.
+\]
+Translation invariance and the triangle inequality give subadditivity of the first numerator in $j$. Consequently its normalized values converge to the stated infimum. The second numerator is subadditive by direct sum at a common delay. The following estimate controls the exchange of these two optimizations.
+
+\begin{theorem}\label{thm:uniform}
+For every $h>0$,
+\begin{equation}\label{eq:uniform}
+               0\le\normd(M,N)-B_h(M,N)\le h A(M,N).
+\end{equation}
+Moreover $B_h$ is unchanged by any extension of fields.
+\end{theorem}
+\begin{proof}
+Apply~\eqref{eq:main} to $jM,jN$, divide by $j$ and take the infimum to get the upper error bound. For the other direction fix $j$ and $0<t<h$. Given one auxiliary term $Z$ for $jM,jN$ at $t$, put $l=\lfloor h/t\rfloor$. Start with $ljM\oplus Z$ and replace one group of $j$ copies at a time, keeping the other groups fixed. At each step the \emph{same} $Z$ can be used because it is present again in the output. Composing all $l$ steps gives delay at most $h$. Hence
+\[
+               B_h(M,N)\le\frac{h}{lj}\scost_t(jM,jN).
+\]
+Let $t\downarrow0$. Since $h/(lt)\to1$ this gives $B_h\le\dist(jM,jN)/j$. Take the infimum.
+
+Scalar extension preserves each comparison and the dimensions, so $B_h$ cannot increase. Conversely take any admissible $Z$ over $K$ for $jM_K,jN_K$, using a particular finite grid, dimension function and actual comparison at $h$. The unknown structure matrices of $Z$ and the two transformations satisfy finitely many polynomial equations over $k$. Indeed its functor laws use finitely many grid arrows, and the comparison equations use refinements by the original cuts and their translates by $-h,-2h$. Component matrices are constant on the refinement at shifts zero and one by naturality, and returns are checked on the further refinement at twice the shift. All grade data are fixed real numbers used solely to choose the incidence lists. In particular they need not be elements of $k$. Bounded support is enforced by fixing the zero fibres.
+
+A solution over $K$ gives a solution over some finite extension $k'/k$ by taking a maximal ideal in the finitely generated coordinate algebra. The dimensions and mass of the resulting $Z'$ over $k'$ are unchanged. If $e=[k':k]$, restricting scalars gives an auxiliary term of mass $e\mass(Z)$ for $ejM,ejN$ over $k$. The cost per copy is identical. This proves field invariance of $B_h$, without any bound on $e$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:norm}]
+By~\eqref{eq:uniform}, taking $h$ to zero gives invariance of $\normd$ under extension of fields. On the abelian group of formal differences of isomorphism classes under direct sum, set $\|[M]-[N]\|=\normd(M,N)$. This is well defined by translation invariance, since an equality of formal differences is a stable equality of sums. The triangle inequality follows by taking the same number of copies and passing to the limit. Integer homogeneity follows by using multiples as a subsequence in that limit. Divide by positive integers to define a norm on the rational span. Separation follows from Lemma~\ref{lem:dual} because its Lipschitz estimate holds for all multiples.
+
+On every finite-dimensional span of indecomposable classes the triangle inequality gives an upper bound by a constant times the coordinate $\ell^1$ norm. Extend by continuity to real coefficients there. The extensions are consistent on overlaps, and Lemma~\ref{lem:dual} still separates real combinations. Thus we have an actual norm on the algebraic direct sum. Scalar extension preserves that norm first on integral differences, then on rational and real combinations. No indecomposability under extension is needed.
+
+Any other seminorm satisfying~\eqref{eq:max} induces a translation-invariant pseudometric on objects. Theorem~\ref{thm:D} bounds it by $\dist$. Apply this to $jM,jN$, divide and pass to the limit, giving the maximality assertion on all classes by continuity.
+\end{proof}
+
+\begin{corollary}[Dual formulation]
+The normalized distance is the supremum of $|\varphi(M)-\varphi(N)|$ over real additive observations satisfying
+\[
+           |\varphi(X)-\varphi(Y)|\le A(X,Y)\di(X,Y)
+                    \quad\text{on all objects}.
+\]
+\end{corollary}
+\begin{proof}
+Such observations give dominated seminorms on formal differences. Conversely Hahn--Banach supplies a norm-one linear functional norming any specified nonzero difference. Its restriction has the stated bound.
+\end{proof}
+The upper bound in~\eqref{eq:max} yields uniform Lipschitz estimates on every mass-bounded class. It does not assert uniform continuity on the unbounded monoid. The observations in Lemma~\ref{lem:dual} belong to the dual class, by that lemma and~\eqref{eq:max}.
+
+\section{An inverse estimate independent of grid cardinality}
+The preceding separation proof may choose a different test for every grid. By arranging its translated evaluations on a lattice of disjoint cubes one can still control the sum of their errors. The following estimate uses finite rank at every grade but no common lower bound on critical spacings.
+
+\begin{theorem}\label{thm:inverse}
+If each fibre dimension of $M,N$ is at most the integer $r\ge1$, then
+\begin{equation}\label{eq:inverse}
+ \frac{2^d}{r(d+1)}
+      \left(\frac{\di(M,N)}{12r+4}\right)^{d+1}
+        \le\normd(M,N)\le\dist(M,N)\le A(M,N)\di(M,N).
+\end{equation}
+In particular on families with bounded dimension and mass these distances are uniformly equivalent. The exponent $1/(d+1)$ for bounding $\di$ by a power of $\normd$ at zero cannot be increased, even for single cubes.
+\end{theorem}
+\begin{proof}
+Fix $\xi>0$ and use the lattice $\Lambda=(2\xi\Z)^d$. At each $q\in\Lambda$ the two centred ranks at radii $2j\xi$ decrease weakly as $j$ increases. The sum starts at most $2r$. Choose $0\le j\le2r$ so both ranks are unchanged from radius $2j\xi$ to $(2j+2)\xi$, and set $a_q=(2j+1)\xi$. Put $A=(4r+1)\xi$, $B=4r\xi$, $E=2A+B+2\xi$. For this proof $A$ denotes a radius. Order $\Lambda$ by
+\[
+       q\preceq q'\quad\Longleftrightarrow\quad
+        q-a_q\le q'-a_{q'},\qquad q+a_q\le q'+a_{q'}.
+\]
+In particular $q+B\le q'$ suffices, and $q+B$ belongs to the same lattice. For any module $X$ and any $z\in\R^d$ take the image diagram
+\[
+              U_X(z)_q=\im X[q+z-a_q,q+z+a_q].
+\]
+All radii are chosen from $M,N$ once and held fixed on every input.
+
+Suppose first that $U_M(0)\simeq U_N(0)$ by $G$. Given $p$, round $p+A$ up to a lattice point $q(p)$ coordinatewise. The entire window there lies between $p$ and $p+E$. Send $M(p)$ to the image at $q(p)$, apply $G$ and transport to $N(p+E)$. For any two comparable windows fitting between the indicated grades, the resulting map via either window agrees by naturality. In particular $q(p)+B$ is an admissible second choice. For $p\le p'$ compare both choices $q(p),q(p')$ to $q(p')+B$ in the longer range $[p,p'+E]$, proving naturality. Construct the reverse map with $G^{-1}$. For each return the first window ends by $p+E$ and the second begins at or after $p+E$. The centres for the two windows are comparable in the new order, so their intermediate transport conjugates by $G$ to the corresponding original image arrow. Thus both returns hold and $\di\le E$.
+
+Suppose now that $\di>E$. Take the finite induced subposet $P$ of lattice indices where at least one of $U_M(0),U_N(0)$ is nonzero, which is finite by bounded support. Their restrictions cannot be isomorphic, since an isomorphism would extend by zeros. Use the strengthened finite Hom criterion~\cite[Proposition 3.2]{DKMV} on the incidence algebra of $P$. One can test by a submodule $H$ of one of the two restrictions, so $\dim H(q)\le r$ at every vertex. Write
+\[
+                        Q_X(z)=\Hom_P(H,U_X(z)|_P).
+\]
+This is an additive shift-compatible diagram in $z$. Between comparable translations within $[-\xi,\xi]^d$, the image maps for $M,N$ are isomorphisms. Indeed every arrow in a window there contains the originally chosen inner interval and lies in the outer interval. Its rank is squeezed to the common value, and the induced map on images has that rank by using the earlier start and later end. Arbitrary translations in the box compare through a common lower corner. Thus the two centred ranks of $Q_M,Q_N$ differ by a fixed nonzero integer on
+\[
+                 \{(z,t):t\ge0,\quad \|z\|_\infty+t\le\xi\}.
+\]
+
+For any auxiliary $X$, the integral of $\dim Q_X(z)$ over $[-\xi,\xi]^d$ is at most $r\mass(X)$. Each Hom space is contained in the sum of the vertex Hom spaces, each image factors through $X(q+z)$, and the cubes centred at the distinct lattice points are disjoint up to null boundaries. The use of a single lattice, including its translates by $B$, avoids duplicating a vertex. Integrate the two rank profiles over the displayed region. At fixed $z$ its $t$-section is an initial interval. The proof of Lemma~\ref{lem:dual}, with the local mass estimate just obtained, bounds the absolute difference by $r\normd(M,N)$ after subtracting the common auxiliary observation and passing to repeated copies. The difference is at least the volume $2^d\xi^{d+1}/(d+1)$. Let $\xi$ increase to $\di/(12r+4)$. For the exponent claim take the cubes against zero computed in the next section.
+\end{proof}
+
+\section{Against zero there is a least auxiliary object}
+For two modules $U,V$ write $U\preceq V$ when $U$ is isomorphic to a subquotient of $V$. This relation is transitive, compatible with finite sums, and preserved by $E_h$. For the last assertion image windows preserve injections and surjections of diagrams. Every pointwise image of a subdiagram embeds, and every pointwise image in a quotient is obtained from the original image by surjection.
+
+\begin{theorem}\label{thm:least}
+For every $h>0$ the module
+\[
+                         Z_h=\bigoplus_{j\ge1} E_{jh}M
+\]
+is a finite sum and is admissible for $M,0$. It is a subquotient of every admissible auxiliary module. In particular
+\begin{align*}
+   \scost_h(M,0)&=\sum_{j\ge1}\mass(E_{jh}M),\\
+   \dist(M,0)=\normd(M,0)&=\int_0^\infty\mass(E_t M)\,\dd t.
+\end{align*}
+The least mass object is unique up to isomorphism.
+\end{theorem}
+\begin{proof}
+The successive erosion chain proves feasibility. For an arbitrary comparison $M\oplus Z\simeq_h Z$, the two-step structure arrow of $M\oplus Z$, centred at each grade, factors naturally through $Z$. Hence
+\[
+                    E_h M\oplus E_h Z\preceq Z.
+\]
+Apply $E_h$ to this inequality and substitute back into the $E_{h}Z$ term. Iterating and dropping the final remainder proves $Z_h\preceq Z$. All sufficiently large erosions of $M$ vanish. A subquotient has no greater mass, and a subquotient with the same mass has the same fibre dimensions by finite right-continuous grids. Both the quotient and the inclusion realizing it are then isomorphisms. The limit is the right Riemann sum for a bounded decreasing compactly supported function of $t$. Additivity on direct sums gives the normalized formula.
+\end{proof}
+
+For the indicator of a cube of side $2D$ the last integral is $2^d D^{d+1}/(d+1)$. For $j$ copies multiply this by $j$. Thus taking $D\downarrow0$ and $j$ of order $D^{-d-1}$ gives convergence to zero in $\di$ without convergence in $\dist$ or $\normd$. This checks directly the need to control mass in the stability statement.
+\section{Transport on the line}
+Bubenik and Elchesen~\cite{BE} give universal properties of Wasserstein distances on diagram monoids. We now identify the particular ground cost selected by~\eqref{eq:K}. In the following computation all intervals are nonempty, bounded and half open. Write an interval as $(x,r)$ for its centre and half-length. The ordinary endpoint sup discrepancy of two intervals in these coordinates is $|x-y|+|r-s|$. The distance to the diagonal is $r$.
+
+\begin{theorem}\label{thm:transport}
+For one parameter $\dist=\normd$ is the minimum sum over partial matchings with costs
+\begin{align}
+ c((x,r),\bb)&=r^2,\nonumber\\
+ c((x,r),(y,s))&=\min\{r^2+s^2,\,
+                   |r^2-s^2|+2\min(r,s)|x-y|\}.\label{eq:ground}
+\end{align}
+For a single interval the first entry in the minimum permits deletion and recreation. For multiple bars the minimum-sum matching, rather than independent nearest choices, is required.
+\end{theorem}
+
+\begin{proof}
+A path in the closed upper half-plane, with the horizontal axis collapsed to a point, has cost
+\[
+                    \int 2r\,\big(|\dd x|+|\dd r|\big).
+\]
+Piecewise linear paths suffice. If the minimum radius is $z$, the vertical cost is at least $r^2+s^2-2z^2$, while horizontal motion costs at least $2z|x-y|$. Lower the radius to $z$, change centre there and move vertically to the other radius. This attains the bound. The expression is concave in $z$ on $[0,\min(r,s)]$, so its minimum is at an endpoint. This proves~\eqref{eq:ground} and the distance to the collapsed axis. In particular $c$ is a metric with that axis identified.
+
+Given an $h$-comparison after adding a common barcode, take a bottleneck matching at that threshold by the one-dimensional isometry theorem~\cite{Lesnick}. Orient its edges from left to right and identify each auxiliary right copy with its corresponding left copy. The resulting directed graph has indegree and outdegree at most one. Components with original vertices are paths. They either join an original pair or have one original end and a deletion at the other end. Ignore purely auxiliary components. Each step of endpoint cost at most $h$ can be drawn as a straight segment. Its integral cost is at most $h$ times the sum of its two endpoint radii, using radius zero at a deletion. Every auxiliary radius is used at most twice and every original radius once. This gives a matching of cost at most $h(\mass(Z)+A(M,N))$. Infimize using~\eqref{eq:main}.
+
+Conversely draw the optimal paths of the ground-cost calculation for a minimizing partial matching. If the path visits the diagonal, split the comparison into a deletion and a creation. Sample each path at spacing at most $h$ in ordinary centre-radius taxicab length, adding all strictly intermediate nonzero bars to the common summand. A path of length zero needs no auxiliary term. Its successive steps are bottleneck matches and the final step to the diagonal is an allowed deletion. As $h$ decreases to zero choose equal steps with count $\lceil l/h\rceil$ on each nonzero linear segment of ordinary length $l$. Counting a junction once, $h$ times the sum of the intermediate lengths tends to the integral by Riemann summation. This proves equality for $\dist$. Repeating each barcode $j$ times multiplies this cost by $j$: division by $j$ projects a repeated matching to a fractional transport plan on the original bars. A minimum with integral marginals has an integral optimum by the bipartite assignment theorem, allowing diagonal copies for unmatched bars. Thus $\normd=\dist$ on the line.
+\end{proof}
+
+\subsection{The exact cost before taking a limit}
+The same method computes $\scost_h$ on the line without constructing arbitrarily long chains. Define
+\[
+       F_h(r)=2\sum_{i\ge1}(r-ih)_+,\qquad
+       l=\max\{1,\lceil(|x-y|+|r-s|)/h\rceil\}.
+\]
+An unmatched bar costs $F_h(r)$. For a proposed matched pair let $D=|x-y|$. One always has the option of the two deletion costs. If $lh<r+s$, also offer the cost
+\begin{equation}\label{eq:finite}
+             2(l-1)z+F_h(r-z)+F_h(s-z),
+                      \qquad z=(r+s+D-lh)/2.
+\end{equation}
+Use the smaller available cost for each pair. The minimum sum over partial matchings is exactly $\scost_h$.
+
+\begin{proof}
+For a deletion, after $i$ steps the radius is at least $(r-ih)_+$. Successive contractions at the same centre attain that bound until deletion is permitted. For a path of $L$ steps with both ends original, $L\ge l$. If $Lh\ge r+s$, the two lower bounds $(r-ih)_+$ and $(s-(L-i)h)_+$ on intermediate radii have disjoint positive ranges. Their contributions are at least the two deletion costs.
+
+Suppose $Lh<r+s$. Set $z_L=(r+s+D-Lh)/2$, so $0<z_L\le\min(r,s)$. A path with minimum radius $u$ has total vertical motion at least $r+s-2u$, and horizontal motion at least $D$. Thus $u\ge z_L$. The pointwise smallest possible radii are
+\[
+              r_i=\max\{z_L,r-ih,s-(L-i)h\}\quad(0\le i\le L).
+\]
+They are attainable: the sequence is convex with increments of absolute value at most $h$. Its total variation is at most $r+s-2z_L$. The remaining step budgets therefore sum to at least $D$ and can be used for motion in the required horizontal direction. Both ramps cannot exceed $z_L$ at one index, because $r+s-Lh\le2z_L$. Summing twice the intermediate radii gives~\eqref{eq:finite} with $L,z_L$.
+
+For $u\ge0$ direct summation gives $F_h(u+h/2)-F_h(u)\ge u-h/2$. To check it, write $u/h=j+\theta$, $0\le\theta<1$. The difference is $h(j+2(\theta-1/2)_+)$. When both $L,L+1$ are in the second regime, $z_{L+1}=z_L-h/2$. Applying the inequality to both ramps shows that the cost at $L+1$ minus that at $L$ is at least
+\[
+                 2z_L-Lh+r+s-2z_L-h=r+s-(L+1)h>0.
+\]
+It therefore suffices to use $L=l$. The path decomposition above proves the exact formula. Each $F_h$ is a finite arithmetic sum evaluated using one integer part, so a long ratio $r/h$ requires no expansion into individual intervals.
+\end{proof}
+
+\subsection{Changing what is charged}
+Counting auxiliary bars instead of their total mass gives a different answer. For a matched pair of ordinary endpoint cost $q$ or an unmatched bar of diagonal cost $q$, charge $\max(0,\lceil q/h\rceil-1)$. The minimum total charge over partial matchings is the least number of auxiliary bars. The same path decomposition gives the lower bound by the triangle inequality, and linear interpolation gives the upper bound. Therefore $h$ times the minimum count tends to the ordinary one-Wasserstein cost for endpoint sup distance, with error at most $h$ times the total number of bars on both sides. This makes the role of the weight in Theorem~\ref{thm:transport} explicit.
+
+\section{Tensor products and the split Grothendieck norm}
+Under direct sum the real split Grothendieck space is a vector space, denoted $\mathcal{G}_d(k)$. Pointwise tensor product gives a commutative multiplication. We also use the external product $X\boxtimes Y$ on $\R^{d+e}$, with the two parameter lists kept separate.
+
+\begin{proposition}\label{prop:tensor}
+If an additive functor commutes with simultaneous shifts and structure arrows and satisfies $\mass(FX)\le C\mass(X)$, it contracts both $\dist$ and $\normd$ up to factor $C$. For pointwise tensoring by $Y$, the operator norm on $(\mathcal{G}_d(k),\normd)$ is exactly $\sup_p\dim Y(p)$. For external tensoring by $Y$ it is exactly $\mass(Y)$.
+\end{proposition}
+\begin{proof}
+Applying the functor to~\eqref{eq:K} proves the first claim by taking the limit and then copies. The tensor operations have an additional shift on the $Y$ factor. Given a comparison on $X,X'$, tensor each of its maps with the structure shift through $h$ on $Y$. This gives the required comparison on the products, with auxiliary term the product of the old auxiliary term with $Y$. Thus the proof applies to them as well. The mass upper bounds follow by pointwise dimension and by Fubini respectively. They pass from differences to all real combinations by continuity on finite spans.
+
+For the pointwise lower bound take the indicator of a small box in a cell where $Y$ has its maximum dimension $r$. Tensoring gives $r$ copies of that same indicator. For the external bound let $I_\epsilon$ denote the cube of side $2\epsilon$ in dimension $d$. By Theorem~\ref{thm:least} and the tensor product of two linear images,
+\[
+ \frac{\normd(I_\epsilon\boxtimes Y,0)}{\normd(I_\epsilon,0)}
+       =\frac{\int_0^\epsilon (2\epsilon-2u)^d\mass(E_{u}Y)\,\dd u}
+                    {\int_0^\epsilon (2\epsilon-2u)^d\,\dd u}.
+\]
+The mass of $E_{u}Y$ tends to that of $Y$ as $u\downarrow0$, by dominated convergence on a finite grid. This proves equality of the operator norm.
+\end{proof}
+
+Every signed class therefore acts by a bounded multiplication operator on the norm completion, by writing it as a finite real linear combination. The representation is faithful. For a nonzero finite combination choose an indicator box containing the supports of all its representatives. Multiplication by this box acts as the identity on that combination. The operator norm supplies a submultiplicative norm on the original algebra. The mass norm $\normd$ itself cannot be submultiplicative up to any universal constant: nonzero box indicators are idempotent and can have arbitrarily small norm.
+
+\begin{theorem}[Calibration by a small external factor]\label{thm:cal}
+Let $M^\lambda(p)=M(p/\lambda)$ for $\lambda>0$, and likewise for $N$. For the normalized metric,
+\[
+   \lim_{\lambda\downarrow0}
+       \frac{\normd(M^\lambda\boxtimes Y,N^\lambda\boxtimes Y)}
+            {\lambda^{d+1}}
+                      =\mass(Y)\,\normd(M,N).
+\]
+For $\dist$, put $r_y=\dim Y(y)$. The corresponding lower and upper limits are bounded from below and above, respectively, by
+\[
+        \int_{\R^e}\dist(M^{\oplus r_y},N^{\oplus r_y})\,\dd y
+                  \quad\text{and}\quad \mass(Y)\dist(M,N).
+\]
+They coincide if $\dist$ is homogeneous on copies of the pair.
+\end{theorem}
+\begin{proof}
+Use $D$ for either metric. Coordinate dilation gives $D(M^\lambda,N^\lambda)=\lambda^{d+1}D(M,N)$ directly from~\eqref{eq:K}. This and the auxiliary comparison argument of Proposition~\ref{prop:tensor} give the upper bound $\mass(Y)D(M,N)$ for either normalized ratio.
+
+For $z\in\R^e$ restrict a diagram in $d+e$ coordinates to the affine copy $p\mapsto(p,z+p_1\one)$ of $\R^d$. This preserves shifts, and the integral in $z$ of the masses of the restrictions equals the full mass by a linear change of variables of determinant one. Choose $L$ with both original supports in $[-L,L]^d$. Let $B_\lambda$ consist of $z$ at distance greater than $\lambda L$ in each coordinate from every corresponding cut of $Y$. On this set the two restrictions are $r_z$ copies of $M^\lambda,N^\lambda$. For any auxiliary comparison, integrate the lower bounds on its restricted mass over $B_\lambda$, which uses only finitely many possible nonnegative integers $r_z$. Terms with $r_z=0$ are zero. Taking the small-delay limit proves
+\[
+ \lambda^{-d-1}\dist(M^\lambda\boxtimes Y,N^\lambda\boxtimes Y)
+       \ \ge\ \int_{B_\lambda}
+                  \dist(M^{\oplus r_z},N^{\oplus r_z})\,\dd z.
+\]
+Do the same with $j$ copies and divide by $j$. Passing to the limit in copies yields the identical inequality for $\normd$. Its right hand side equals $\normd(M,N)\int_{B_\lambda} r_z\,\dd z$. Letting $\lambda$ decrease proves the equality for $\normd$, and the stated lower and upper bounds for $\dist$.
+\end{proof}
+\section{The least-mass extension from one diagonal}
+There is a class of genuine multiparameter examples with an exact weighted transport formula. Let $X^\Delta(s)=X(s\one)$ be the restriction to the main diagonal. For $p\in\R^d$ write $l(p)=\min_i p_i$, $u(p)=\max_i p_i$. Put
+\[
+       PX(p)=\im X[l(p)\one,u(p)\one].
+\]
+Both endpoints of this arrow increase with $p$, so the image diagram is functorial. The operation factors through diagonal restriction, and its output on an interval of the diagonal barcode is the indicator of the corresponding half-open cube. It is additive, commutes with diagonal shifts and is idempotent. It carries interleavings to interleavings. In particular the two ordinary interleaving distances of cube sums and their diagonal barcodes agree, by applying restriction and this extension in opposite directions.
+
+\begin{theorem}\label{thm:diag}
+Among modules with the given main diagonal barcode, $PX$ is the unique least-mass isomorphism class. One has
+\[
+         \mass(PX)=\sum_{I\text{ in }X^\Delta}|I|^d,\qquad
+               \di(X,PX)\le(\mass(X)-\mass(PX))^{1/d}.
+\]
+The coefficient one is sharp for $d\ge2$. The projection contracts both stabilization metrics.
+\end{theorem}
+\begin{proof}
+Write $L(p)=\im X[l(p)\one,p]$ and let $K(p)$ be the kernel of the arrow from $L(p)$ to $X(u(p)\one)$. These are subdiagrams with $PX=L/K$. The mass formula follows from the finite interval decomposition on the line, and equality of mass forces both $X/L$ and $K$ to vanish.
+
+Take $h>0$ with $h^d>\mass(X)-\mass(PX)$. Each of these two error modules has mass less than $h^d$, and so has zero structure arrow through $h$ at every point: a nonzero arrow would force positive dimension on an entire cube of volume $h^d$. Hence the shift $X\to X[h]$ lands in $L[h]$ and kills $K$. Projecting to $PX[h]$ gives the first comparison, and restricting the same shift to $L$ and factoring through $L/K$ gives the reverse. Their two returns are the structure maps by construction, including on the quotient. Let $h$ decrease. The contraction statement follows by applying $P$ to each auxiliary comparison, since it does not increase mass.
+
+To see sharpness let $V$ denote the indicator of $[0,T)^d$ with $T\ge2h$, and $X$ the indicator obtained by adjoining
+\[
+                 [-h,0)\times[T-h,T)^{d-1}.
+\]
+This union is order convex. For $d\ge2$ its diagonal restriction is unchanged and the mass excess is $h^d$. At shift $s<h$, the lower corner of the added box maps into zero in $V[s]$. Naturality therefore kills the forward comparison at the join of that corner and zero. At this join the target value receives the identity map from the target at zero. Thus the forward map vanishes at zero itself, which is incompatible with a nonzero return there.
+\end{proof}
+
+\begin{corollary}[Transport of cube sums]
+On sums of cubes from the diagonal the two stabilization metrics agree. Use an interval's centre $x$ and half-length $r$ to specify a cube. Put $\Phi(r)=2^d r^{d+1}/(d+1)$. Then the minimum-sum transport costs are
+\begin{align*}
+ c_d((x,r),\partial)&=\Phi(r),\\
+ c_d((x,r),(y,s))
+   &=\min\{\Phi(r)+\Phi(s),\
+          |\Phi(r)-\Phi(s)|+(2\min(r,s))^d |x-y|\}.
+\end{align*}
+\end{corollary}
+\begin{proof}
+Apply $P$ to every auxiliary term. The two endpoints are unchanged and the cost cannot increase, so one may optimize over cube sums alone. By the diagonal isometry the finite comparison problem uses ordinary endpoint steps, now charging $(2r)^d$ per intermediate bar. The proof of Theorem~\ref{thm:transport} applies with density $(2r)^d$. In the lower bound, convexity ensures that each linear segment costs at most its length times the average of its endpoint densities. The endpoint correction is $hA(M,N)$ as before. In the upper bound the Riemann sums converge to the weighted path integral. The minimum over a traversed radius $z$ reduces to minimizing
+\[
+            \Phi(r)+\Phi(s)-2\Phi(z)+(2z)^d|x-y|.
+\]
+On the positive axis the derivative has the sign of $d|x-y|-2z$. Thus the minimum on $[0,\min(r,s)]$ is at an endpoint. The assignment and repetition arguments are unchanged.
+\end{proof}
+
+\section{A distinction from matching indecomposables}
+The examples above reduce to transport because an isometric restriction can be reversed without increasing auxiliary mass. On the full category the conclusion would be false. We show that neither $\dist$ nor $\normd$ can in general be obtained by matching indecomposable summands with the corresponding individual costs and a diagonal.
+
+In the plane let $A,B$ be indicators of $[0,1)\times[1,2)$ and $[1,2)\times[0,1)$ respectively. They have incomparable supports. For $0<\epsilon<1$ let $X_\epsilon$ be the indicator of the union of those supports and $[1,1+\epsilon)^2$. This is order convex: a box from either arm to the added square stays in the union. It is connected by comparable paths through $(1,1)$. Hence the indicator has only scalar endomorphisms and is indecomposable. There is a quotient
+\[
+                        X_\epsilon\twoheadrightarrow A\oplus B
+\]
+killing just the added square. Its kernel is killed by an $\epsilon$-shift. Consequently the structure shift of $X_\epsilon$ factors through the quotient, providing the reverse comparison. In the forward direction use the quotient followed by the shift. The returns are the required structure arrows. It follows that
+\[
+        \normd(X_\epsilon,A\oplus B)\le\dist(X_\epsilon,A\oplus B)
+                          \le (2+\epsilon^2/2)\epsilon.
+\]
+A matching of individual indecomposables must leave $A$ or $B$ unmatched, costing at least $1/6$ by Theorem~\ref{thm:least}. This gives an unbounded ratio. In particular the universal property of ordinary diagram transport does not subsume the multiparameter assertion simply by changing the ground space to the set of indecomposables.
+
+\section{Completion and short-scale mass}
+Put $\lambda(X)=\dist(X,0)=\normd(X,0)$. We use the completion $\widehat{\cat}$ of the original set of isomorphism classes for $\di$ as an ambient metric space. This avoids choosing representatives of zero-distance classes outside the finite-grid setting.
+
+\begin{lemma}\label{lem:energy}
+For $0\le a\le b$ and for either $D=\dist$ or $D=\normd$,
+\[
+          D(E_{a}X,E_{b}X)=\lambda(E_{a}X)-\lambda(E_{b}X)
+                            =\int_a^b\mass(E_{t}X)\,\dd t.
+\]
+In particular the erosion path to zero becomes a geodesic after parametrization by its mass integral. If $\di(X,Y)\le h$, then
+\begin{equation}\label{eq:local}
+              D(X,Y)\le\lambda(Y)-\lambda(X)+4h\mass(X).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The integral identity is Theorem~\ref{thm:least} and composition of erosions. The triangle inequality gives the lower bound. The path formula applied to the erosion path gives the opposite bound for $\dist$ and hence also for $\normd$. For~\eqref{eq:local}, an interleaving gives $\mass(E_{h}Y)\le\mass(X)$ and $\lambda(E_{h}Y)\ge\lambda(E_{2h}X)$ by factoring the centred arrows. The product bound applied to $X,E_{h}Y$ costs at most $2h\mass(X)$. The erosion path from $E_{h}Y$ to $Y$ costs
+$\lambda(Y)-\lambda(E_{h}Y)\le\lambda(Y)-\lambda(X)+2h\mass(X)$.
+\end{proof}
+
+\begin{lemma}\label{lem:uniforminverse}
+On every set of objects with $\lambda(X)\le L<\infty$ there is a uniform modulus bounding $\di$ by $\normd$, with no hypothesis on grid size, support diameter or fibre dimensions.
+\end{lemma}
+\begin{proof}
+For $a>0$ a centred rank $r$ through $2a$ at $p$ forces centred rank at least $r$ at every $(q,t)$ with $\|p-q\|_\infty+t\le a$, $t\ge0$, by factorization. Hence $2^d r a^{d+1}/(d+1)\le\lambda(X)$. Given $\delta=\di(X,Y)>0$ choose $a=\delta/4$. The eroded pair has interleaving distance at least $\delta/2$. Its maximum fibre dimension $r$ is positive and at most
+\[
+                   \frac{(d+1)L}{2^d(\delta/4)^{d+1}}.
+\]
+The functor $E_a$ contracts $\normd$ by Proposition~\ref{prop:tensor}, since it is additive, shift-compatible and mass nonincreasing. Apply~\eqref{eq:inverse} to the eroded pair and use $12r+4\le16r$. This gives $\normd(X,Y)\ge c_d\delta^{(d+1)(d+3)}L^{-(d+2)}$ for a positive constant depending only on $d$. The case $L=0$ is trivial. No sharpness is asserted for this exponent.
+\end{proof}
+
+\begin{theorem}[Completion]\label{thm:complete}
+For $x\in\widehat{\cat}$ represented by a $\di$-Cauchy sequence $X_n$, define
+\[
+       \lambda_a(x)=\lim_n\lambda(E_{a}X_n)\quad(a>0),
+                \qquad \widehat\lambda(x)=\sup_{a>0}\lambda_a(x).
+\]
+These definitions are independent of the representing sequence and extend $\lambda$ at $a\downarrow0$. Both stabilization metrics have the same Cauchy sequences. Their completions, as sets with their convergence structure, identify with
+\[
+                  \{x\in\widehat{\cat}:\widehat\lambda(x)<\infty\}.
+\]
+Convergence there is precisely convergence for $\di$ together with convergence of the energies $\widehat\lambda$. The two completed distances are not asserted to coincide numerically.
+\end{theorem}
+\begin{proof}
+For fixed $a>0$, $\mass(E_{a}X_n)$ is bounded on a $\di$-Cauchy sequence: compare all late terms with one fixed late term at delay at most $a$. Hence the product bound and contraction of $\di$ under erosion make $E_{a}X_n$ Cauchy for $\dist$. Interleaving any two representing sequences into one sequence proves independence. The formula for finite inputs follows from Lemma~\ref{lem:energy}.
+
+Suppose $X_n$ is Cauchy for either stabilization metric. Its energies are Cauchy by the distance to zero, so the preceding lemma gives $\di$-convergence to some $x$ in the ambient completion. Moreover
+\[
+                    \lambda(X_n)-\lambda(E_a X_n)\ \longrightarrow\ 0
+                       \quad\text{uniformly in }n\text{ as }a\downarrow0.
+\]
+Indeed the change of the left side between two inputs is bounded by twice their distance, by contraction of erosion. Compare all sufficiently late terms to a fixed late term, then use the finite number of remaining inputs. It follows that $\lambda(X_n)$ tends to $\widehat\lambda(x)$.
+
+Conversely suppose $\di(X_n,x)\to0$ and $\lambda(X_n)\to\widehat\lambda(x)<\infty$. For fixed $a$ the eroded sequence is Cauchy for $\dist$, while the cost of moving $X_n$ to $E_{a}X_n$ tends to $\widehat\lambda(x)-\lambda_a(x)$. Choose $a$ small, then $n$ large. This proves the Cauchy property for $\dist$, hence for both metrics. The same reasoning on alternating sequences gives uniqueness of the completion point with a specified $x$.
+
+Finally for any $x$ of finite energy take an approximating $\di$-Cauchy sequence and $a_j\downarrow0$. For each $j$ choose an index $n(j)$ large enough that $X_{n(j)}$ is within $1/j$ of $x$ and the energy of $E_{a_j}X_{n(j)}$ is within $1/j$ of $\lambda_{a_j}(x)$. These eroded modules have the required joint convergence, and so realize $x$. For a sequence of completed points, approximate its $j$th point by a finite object within $1/j$ in both completed stabilization metrics and $\di$, using its representing sequence. The just-proved equivalence on finite inputs gives the claimed convergence criterion.
+\end{proof}
+
+\paragraph{Scope and open points.}
+All charges use Lebesgue volume on the original parameter space. The metric is homogeneous of degree $d+1$ in coordinate scale. The completion criterion uses the ambient interleaving completion and does not give a canonical diagram representative for every point of it. In full generality we do not know here whether $\dist$ already equals its homogeneous normalization, or whether one can bound the size of the optimizing auxiliary input at a prescribed accuracy by a practical function of the presentation size. The estimate in Theorem~\ref{thm:uniform} controls approximation by normalized fixed-delay costs but does not solve either optimization problem. The normalization, additive norm and tensor operator calculations are separate statements, and do not imply that every individual interleaving descends under field extension.
+
+\begin{thebibliography}{9}\small
+\bibitem{Lesnick} M. Lesnick, \href{https://arxiv.org/abs/1106.5305}{The theory of the interleaving distance on multidimensional persistence modules}, on interpolation, the one-parameter isometry and closedness for finitely presented modules.
+\bibitem{CDGO} F. Chazal, V. de Silva, M. Glisse and S. Oudot, \href{https://arxiv.org/pdf/1207.3674\#page=47}{The structure and stability of persistence modules}, Sections 3.4--3.5.
+\bibitem{BSS} P. Bubenik, J. Scott and D. Stanley, \href{https://arxiv.org/abs/1809.09654}{Exact weights, path metrics, and algebraic Wasserstein distances}, Section 4.
+\bibitem{BE} P. Bubenik and A. Elchesen, \href{https://arxiv.org/abs/1912.02563}{Universality of persistence diagrams and the bottleneck and Wasserstein distances}, on universal commutative monoids, and \href{https://doi.org/10.1007/s41468-022-00091-9}{Virtual persistence diagrams, signed measures, Wasserstein distances, and Banach spaces}.
+\bibitem{Reininghaus} J. Reininghaus, S. Huber, U. Bauer and R. Kwitt, \href{https://arxiv.org/pdf/1412.6821\#page=5}{A stable multi-scale kernel for topological machine learning}, Theorem 3, on additive kernels.
+\bibitem{DKMV} H. Derksen, I. Klep, V. Makam and J. Vol\v{c}i\v{c}, \href{https://arxiv.org/pdf/2109.09418v2\#page=5}{Ranks of linear matrix pencils separate simultaneous similarity orbits}, Theorem 3.1, attributed there to Auslander, and Proposition 3.2, attributed to T. A. Forbregd, N. M. Nornes and S. O. Smal{\o}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,487 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Approximation hardness for degree-Rips components}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R1}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\hsp}{\mathcal H}
+\newcommand{\Ccuts}{\mathcal C}
+\newcommand{\Sp}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf k}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Graph}{Graph}
+\newcommand{\Lin}{\mathcal L}
+\newcommand{\amb}{\mathcal A}
+
+\newcommand{\DR}{\mathrm{DR}}
+\newcommand{\dist}{\mathfrak d}
+\newcommand{\GH}{\mathrm{GH}}
+\newcommand{\GHP}{\mathrm{GHP}}
+\newcommand{\CI}{\mathrm{CI}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cD}{\mathcal D}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad MULTIPARAMETER PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Approximation hardness for degree-Rips components\par}
+\vspace{9pt}
+\noindent{\small AI-assisted proof draft for independent review. No claim of publication or priority.}
+\vspace{9pt}\hrule
+\begin{abstract}
+For every fixed multiplicative factor at least one, approximating the interleaving distance of the degree-Rips component modules of two unlabelled rational Euclidean point clouds is NP-hard. The same pair works simultaneously over all fields, for ordinary and reduced zeroth homology. The distance equals the interleaving distance of the component sets and of the bifiltrations of spaces, and twice the Gromov--Hausdorff distance. All generalized ranks and multigraded Betti numbers agree. For any prescribed $0<\alpha<1$, the full degree filtration at any $N^\alpha$ chosen radii can agree up to one permutation, where $N$ is the number of points in each cloud. In an oracle model combining labelled threshold graphs and exact pair distances, even adaptive query strategies exhibit this separation. The proof uses partition kernels, short Laurent inverses and an explicit calibration of vertex degrees. We also obtain the same approximation obstruction for the correspondence-interleaving distance of degree-Rips hierarchical clustering and for persistent homology in any fixed positive degree.
+\end{abstract}
+
+\section{Statement and conventions}
+For a finite metric space $X$, join distinct pairs at distance at most $r$ to obtain a graph. Retain the vertices with at least $\kappa$ neighbours in this \emph{full} graph. Let $\DR(X)_{\kappa,r}$ be the flag complex on the retained vertices, with the induced edges. We use the diameter parameter, so the degree threshold here is the parameter of \cite[Definition 4.1]{BL} minus one. We allow real thresholds, with empty values at negative radii. The order is decreasing in $\kappa$ and increasing in $r$. A delay $\delta\ge0$ sends $(\kappa,r)$ to $(\kappa-\delta,r+\delta)$.
+
+For diagrams $X,Y$, write $d_I$ for the infimum of delays admitting natural maps $X\to Y[\delta]$, $Y\to X[\delta]$ whose two composites equal the structure maps at delay $2\delta$. For space diagrams we distinguish strict interleavings, interleavings after replacement along zigzags of objectwise weak equivalences, and interleavings in the homotopy category. For finite spaces of points we use the convention that $2d_{\GH}$ is the infimum of distortions of correspondences, the relations surjective on both factors \cite[proof of Proposition 21]{RS}. Distortion is the maximum absolute change of pairwise distance between two matched pairs.
+
+\begin{theorem}\label{thm:main}
+Fix an odd positive integer $c$, put $g=c+1$, and fix $0<\alpha<1$. It is NP-hard to distinguish $1$ from $g$ under the promise that the common value in the equalities below belongs to $\{1,g\}$.
+\begin{align*}
+ d_I(H_0\DR(X;k),H_0\DR(Y;k))
+ &= d_I(\widetilde H_0\DR(X;k),\widetilde H_0\DR(Y;k))\\
+ &= d_I(\pi_0\DR(X),\pi_0\DR(Y))\\
+ &= d_I^{\rm strict}(\DR(X),\DR(Y))=2d_{\GH}(X,Y).
+\end{align*}
+Here $X,Y$ are two sets of $N$ rational Euclidean points, with no external function, weights or required matching. The equality holds simultaneously over all fields $k$, and the strict term may be computed using simplicial or continuous maps, or replaced by either homotopy version. The dimension can grow with the input. The pairs can be required to satisfy all of the following.
+\begin{enumerate}[label=(\roman*)]
+\item Ordinary one-parameter Rips filtrations have natural objectwise homotopy equivalences to a common diagram, and all their positive homology is zero. The degree-Rips bifiltrations also have zero positive homology.
+\item In every homological degree the generalized ranks on all nonempty connected subposets and the multigraded Betti numbers on any common critical grid agree. On any subposet of width at most $N^\alpha$ the two homology diagrams are isomorphic. This includes every chain.
+\item On any choice of at most $N^\alpha$ radii, retaining \emph{all} degree thresholds at these radii, a single permutation identifies the two restricted bifiltrations by simplicial isomorphisms.
+\item The laws of the labelled distance matrices on at most $N^\alpha$ uniformly sampled points coincide, with or without replacement. One can also pair the roots of the two clouds in advance and fix the first point of each sample at any such paired root. In particular the distance multisets from corresponding roots agree.
+\end{enumerate}
+\end{theorem}
+
+Take $g>A^2$ for fixed $A\ge1$. The possible intervals of answers satisfying $d_I/A\le a\le A d_I$ are disjoint. Hence a polynomial-time estimate with this guarantee would imply $\mathrm P=\mathrm{NP}$. For $d_{\GH}$ one divides the two promised distances by two. The conclusions concern inputs consisting of the point clouds themselves. The permutations in (iii) may depend on the chosen radii. They are not supplied as constraints on interleavings.
+
+Bjerkevik, Botnan and Kerber \cite{BBK} proved a hardness gap for approximation factors below three on general persistence modules. A companion note \cite{Gap} gives a larger gap on inclusion diagrams using linear conditions on coefficients in group algebras. In degree zero, maps of component sets impose a restriction on the possible linear maps. We will encode the marginal conditions of the algebra by maps of basis sets and then realize the resulting partitions by degrees in a metric threshold graph. We give the algebraic proof for this version below.
+
+\subsection{The external complexity input}
+Let $G=(V,E)$ be a finite simple undirected graph with at least one edge. This last condition can be enforced by adjoining a disjoint edge. Put $m=3c$ and, for parity $\pi=0,1$, put
+\[
+ D_i^\pi=\{\bar b\in\Z/m:\ b\in\Z,\ |b|\le i,\ b\equiv\pi\pmod 2\}.
+\]
+For odd $1\le j\le c$ let $H_j$ be the graph on $\Z/m$ with adjacency given by differences in $D_j^1$. Define the integer
+\begin{equation}\label{eq:graph}
+ \dist=\min\bigl(\{j\text{ odd}:1\le j\le c,\ G\to H_j\}\cup\{g\}\bigr),
+\end{equation}
+where arrows mean graph homomorphisms. We will obtain all the distance equalities in Theorem~\ref{thm:main} with value $\dist$ even outside the promise.
+
+Indeed $H_1=C_m$, and $H_c$ is three-colourable. Multiplication by $(m-1)/2$ sends an odd difference $b$ with $|b|\le c$ to $(m-b)/2$ modulo $m$. Its circular distance to zero is at least $c$. The three consecutive blocks of $c$ residues therefore give a colouring. The residues $0,c,2c$ even span a triangle in $H_c$. By Krokhin and Opr\v{s}al \cite[Theorem 3.1]{KO}, it is NP-hard to distinguish graphs admitting a map to the fixed odd cycle $C_m$ from graphs admitting no map to $K_3$. These cases give $\dist=1$ and $\dist=g$ respectively. This is the only complexity result required in what follows.
+
+\section{Enforcing a single assignment with partitions}
+We first give a family of finite partitions. The field is used to prove their rigidity. The partitions themselves are independent of the field.
+
+\subsection{Coefficient spaces}
+Orient each edge arbitrarily for indexing, take $P=4cm+1$, and put $T=\Z/P$. Over any field $k$ set
+\[
+      L=\prod_{v\in V}k[T]\ \times\!
+                      \prod_{e\in E}k[T^2].
+\]
+Use the group bases and write basis elements within blocks as $z^a$ or $z^a w^b$. Let $h_0=(m-1)/2$. For $0\le i\le c$, let $E_i,O_i\subseteq L$ be coordinate spaces given by the following masks with parities zero and one, respectively. Each exponent must have an integer lift in $[-ih_0,ih_0]$. In an edge block also require $\overline{b-a}\in D_i^\pi$ using these unique lifts. Set $O_0=0$ in all blocks. In particular $E_0$ contains the unit of \emph{each separate block}. There are no marginal constraints in these coordinate spaces. Both masks are nested in $i$.
+
+Let $b_0=|V|+|E|$, $\ell=\lceil\log_2 b_0\rceil$, and distinguish the $b_0$ blocks by binary strings of length $\ell$. Write $B_1,\ldots,B_\ell$ for the diagonal bit projections, with values constant on each block. Write $S_1,S_2$ for the cyclic translations by one in the two coordinates, with $S_2$ acting trivially on vertex blocks. Define $P_0,P_1$ on each edge block $e=(v,u)$ by the basis maps
+\[
+       (e,a,b)\longmapsto(v,a),\qquad
+       (e,a,b)\longmapsto(u,b),
+\]
+respectively. Both operators kill vertex blocks. Thus a vector supported on one edge is sent to one of its coefficient marginals. Put $r_0=\ell+4$, $U=k^{r_0}\otimes L$, and let $J$ shift slots forward, killing the last. Define
+\[
+          Z=\diag(B_1,\ldots,B_\ell,S_1,S_2,P_0,P_1).
+\]
+Each of $I,J,J^{\mathsf T},Z$ sends each basis element to a basis element or to zero.
+
+\subsection{Linear maps realized by merging labels}
+Choose an integer $w_0\ge4$. At each site $j=0,\ldots,w_0$ use two copies $U_{j,0},U_{j,1}$ of $U$. Set
+\[
+          A=\bigoplus_{j=0}^{w_0}(U_{j,0}\oplus U_{j,1}),\qquad
+          \cA=A\oplus A .
+\]
+Let $\Lambda$ be the set of basis labels of $\cA$ together with one extra label $o$. Identify the augmentation kernel in $k^\Lambda$ with $\cA$, using the basis $[x]-[o]$ for $x\ne o$. A partition of $\Lambda$ induces a quotient on this reduced space. Merging first-half labels of a coordinate space $D\subseteq A$ into $o$ gives kernel $D\oplus0$. More generally let $f:D\to A$ send each basis vector to a basis vector or zero. Merge each first-half label in $D$ with its image label in the second half, or with $o$ if the image is zero. Leave all other first-half labels untouched. The kernel is
+\begin{equation}\label{eq:K}
+              K(f,D)=\{(x,-fx):x\in D\}.
+\end{equation}
+In fact all the second-half labels and $o$ remain distinct representatives, and the other first-half labels outside $D$ are singletons. This gives the asserted kernel even if $f$ takes several basis vectors to the same value. These mergers are represented by a forest of stars, with one edge for each indicated merger.
+
+\subsection{The list of tests}
+There are $a=w_0+10$ tests, each with its own partition. The first $a-1$ are common to the two inputs.
+\begin{enumerate}
+\item Use the two coordinate kernels $A\oplus0$ and $0\oplus A$, followed by the four kernels $K(f,A)$ for $f=I,J,J^{\mathsf T},Z$, with each operator repeated separately at each site and copy.
+\item In the first half use the coordinate kernels $U_{0,0}$ and $U_{0,1}$. Also use $K(f,U_{0,0})$ for the identity copy map $U_{0,0}\to U_{0,1}$ into the second half.
+\item For each $j=1,\ldots,w_0$ use an adjacency test. Its map $f_j$ sends both copies of site $j-1$ identically to their corresponding copies at site $j$. Use both copies of site $j-1$ as domain for $j>1$. For $j=1$ use the full domain $A$, extending $f_1$ by zero on the other sites.
+\item For the final test use an increasing family of coordinate kernels in the first half at site $w_0$. At level $i$, in the first slot of copy zero and copy one respectively, put $E_i,O_i$ for input $X$, and $O_i,E_i$ for input $Y$. Merge exactly those coordinates into $o$.
+\end{enumerate}
+The exceptional domain at $j=1$ will ensure agreement of generalized ranks. Its kernel contains the entire first-half site $w_0$.
+\begin{lemma}[The endpoint test]\label{lem:end}
+Let $0\le i<g$ be an integer. Suppose an invertible linear map on $\cA$ takes each common kernel into itself, and sends the level-zero kernel of $X$ in the final test into the level-$i$ kernel of $Y$. Suppose its inverse satisfies the reverse conditions. Then $\dist\le i$.
+\end{lemma}
+\begin{proof}
+The two coordinate kernels and $K(I,A)$ force two identical diagonal blocks $Q,Q$ on the two halves. For any test in \eqref{eq:K} this implies $QD\subseteq D$ and $Qfx=fQx$ on $D$. The site-zero tests make both site-zero copies invariant and identify the two actions there. Applying the adjacency condition successively, starting from these two copies, determines the same action on every copy at every site. This works for the first adjacency test as well, by restricting its equation to site zero.
+
+Within one copy the resulting map commutes with $J,J^{\mathsf T},Z$. It preserves the first slot by commutation with $J^{\mathsf T}$, and is thus the same map $B$ on each slot by commutation with $J$. Now $B$ commutes with every diagonal entry of $Z$. The bit projections force $B$ to preserve each block of $L$. In a group block, every basis element is obtained from its unit by translations, hence $B$ is multiplication by some $F=(F_v,F_e)\in L$. Its inverse is multiplication by $F^{-1}$. Commutation with $P_0,P_1$, applied to the unit of edge $e=(v,u)$, gives
+\begin{equation}\label{eq:marg}
+              F_e(z,1)=F_v(z),\qquad F_e(1,w)=F_u(w).
+\end{equation}
+
+In the two copies at the last site, the initial tests use $E_0$ on opposite sides. Apply the forward map to the unit of each block in copy zero, and the reverse map to each unit in copy one. Thus both $F$ and $F^{-1}$ have support in the mask $O_i$. At $i=0$ this is impossible. For $i>0$, in each block lift the two factors to Laurent polynomials. Products have exponents in $[-2ch_0,2ch_0]$ in every coordinate. This interval injects into $T$, so the lifted product equals one. In the lexicographic order on exponent vectors, the largest exponent of a product is the sum of the two largest exponents, and the smallest is the sum of the two smallest. Each extreme has a unique contributing pair and nonzero coefficient. The two sums coincide here, forcing both supports to be singletons. This argument also works if the characteristic divides $P$.
+
+Write $F_v=\lambda_v z^{a_v}$ with $\lambda_v\ne0$. By \eqref{eq:marg} the two exponents of $F_e$ are exactly $a_v,a_u$, with the same lifts. Thus the vertex labels $\bar a_v$ give a graph map to $H_i$ for odd $i$ and to $H_{i-1}$ for even $i$. This proves the claim.
+\end{proof}
+
+\begin{lemma}[A simultaneous permutation]\label{lem:pi}
+There is a permutation $\pi$ of $\Lambda$, fixing $o$, which preserves all common forests and sends the final forest of $X$ at level $i$ into that of $Y$ at level $i+\dist$ whenever $i+\dist<g$. Its inverse satisfies the reverse inclusions.
+\end{lemma}
+\begin{proof}
+At $\dist=g$ use the identity. Otherwise choose a map $G\to H_{\dist}$ and lift its labels to $a_v\in[-h_0,h_0]$. Translate the basis of a vertex block by $a_v$, and the basis of an edge block by the corresponding ordered pair of translations. Repeat in all slots, sites, copies and halves. All the common basis maps commute with this permutation, so it preserves the actual forest edges, including the ones incident with $o$. Adding the exponents changes their bounds by at most $h_0$ and adds an allowed odd difference modulo $m$. Thus the two masks switch parity and land in the required level. Subtracting the same labels gives the reverse statement.
+\end{proof}
+
+\section{A bifiltration of induced subcomplexes}
+Use the coordinate order on $(x,y)\in\Z_{\ge0}^2$. Write
+\[
+ D=3g+1,\qquad A_*=(2a+1)D,\qquad L_*=(4a+5)D,\qquad
+ p_i=(u_i,v_i)=(A_*+(i-1)D,(a-i)D).
+\]
+Test $i$ is active if $p_i\le(x,y)$. If no test is active use the discrete partition. If exactly one is active, its level is
+\[
+                     j=\min(x-u_i,y-v_i).
+\]
+For $j<g$ use its specified partition at that level, called a proper test value. A common test is constant at all its proper levels. Use the one-block partition if at least two tests are active, if the only active test has level at least $g$, or whenever $x\ge L_*$. This final rule takes precedence. The partitions coarsen monotonically. At negative coordinates we use the empty complex. In what follows, tests are numbered as above and the final one has number $a$.
+
+Let the group of independent swaps at the $w_0+1$ sites exchange the two copies of each chosen site simultaneously in both halves. For each test $i$ let $\mathcal E_i$ contain all its forest edges used on either side at any proper level, together with their images under these swaps. Use the entire set of first-slot labels at the final site connected to $o$ for $\mathcal E_a$, including the labels which happen never to pass a proper mask. Every common edge has at most four images since it involves at most two sites. The inserted vertices for different test indices are always kept distinct, even if the original endpoint pairs agree. These sets are invariant under the translations in Lemma~\ref{lem:pi}, which commute with all the swaps.
+
+Build a common finite graph $\Gamma$ with original vertices $\Lambda$. For each $e\in\mathcal E_i$ insert a separate vertex $m_{i,e}$ adjacent to the two endpoints of $e$. The endpoints themselves have no edge. There are no edges between inserted vertices. Add a vertex $z$ adjacent to all the others. The two diagrams differ only in the rule specifying which vertices of this fixed graph are present.
+\begin{itemize}
+\item The originals are present everywhere in the nonnegative quadrant. At a discrete value only they are present.
+\item At a proper test value add exactly the inserted vertices of that active forest.
+\item At a one-block value take the entire graph, including $z$.
+\end{itemize}
+Take the flag complex induced on the present vertices. Each vertex is present on an upset, containing every $(x,y)$ with $x\ge L_*$ and $y\ge0$. A proper value is a subdivided forest, and a one-block value is a cone. Consequently the components are naturally the desired quotient of $\Lambda$, and higher homology vanishes. Only the use of the original labels as representatives is needed for this natural identification.
+
+\begin{lemma}\label{lem:permute}
+The following comparisons are realized by automorphisms of the common graph.
+\begin{enumerate}[label=(\alph*)]
+\item A single automorphism sends the present vertices in $X$ at every grade to present vertices in $Y$ after increasing both coordinates by $\dist$. Its inverse does the same in reverse.
+\item Any collection of grades missing proper values of at least one of the adjacency tests or the final test admits a simultaneous identification of the present vertex sets at those grades in the two diagrams.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The permutation of Lemma~\ref{lem:pi} extends to the inserted vertices by preserving their test indices and permuting their endpoints. It fixes $z$. A proper value shifts either into the full region or forward by the specified number of levels in its own test. This proves (a).
+
+For (b), if the final test is missed, use the identity. If the adjacency test from site $j-1$ to site $j$ is missed, swap the two copies at every site numbered $j,\ldots,w_0$. This preserves each of the first nine common tests because the repeated operations are identical on both copies and site zero is untouched. The other adjacency tests undergo a swap on both ends or neither. At test one the domain extension by zero is invariant under the swaps on its unused sites. At the final test the two masks are exactly exchanged. The resulting permutation extends to $\Gamma$ as in (a).
+\end{proof}
+
+Proper values of different tests are incomparable, since any upper bound of two active grades for different tests has at least two active tests. Thus every subposet of width at most $w_0$ admits the identification in part (b). In addition a fixed vertical coordinate $y$ can see proper values of at most one test as $x$ varies. In fact test $i$ requires $v_i\le y<v_{i-1}$ with $v_0=+\infty$, since otherwise its previous neighbour would already be active.
+
+\begin{lemma}\label{lem:sums}
+For every collection of nonempty grades of the two diagrams, the sum of the corresponding partition kernels in $\cA$ has the same dimension on both sides.
+\end{lemma}
+\begin{proof}
+If there is a one-block value the sum is $\cA$. If the observations miss a proper adjacency or final test, use Lemma~\ref{lem:permute}(b). In the remaining case they include the first adjacency test. Its full-domain kernel contains the entire first-half site $w_0$, hence contains every possible contribution of the varying test. The other kernels are identical.
+\end{proof}
+\section{Encoding vertex availability by actual degrees}
+We now give a geometric realization requiring no extra coordinates to be supplied as filtration functions. The two diagrams on $\Gamma$ use the same constants. Write $n=|V(\Gamma)|$, let $\nu_v$ denote the degree of $v$ in $\Gamma$, and for $i=X,Y$ set
+\[
+ a^i_v(j)=\min\{x\in\Z_{\ge0}:v\text{ is present in diagram }i
+                                             \text{ at }(x,j)\}.
+\]
+Each sequence is nonincreasing in $j$ with values in $[0,L_*]$. Put
+\[
+ H=4L_*,\qquad B=10(n+H+1),\qquad T_*=B+2H,\qquad
+ N=n+T_*+2,\qquad C=8NH .
+\]
+The vertices of $\Gamma$ will be called core points. Add $T_*$ auxiliary points $b_1,\ldots,b_{T_*}$ in two equal groups, and two guard points $z_1,z_2$. Each guard is joined to every core point, the other guard, and every auxiliary point in its own group. Prescribe distance $C$ on these edges and on the edges of $\Gamma$. We prescribe core-to-auxiliary distances by the formula
+\begin{equation}\label{eq:degree}
+ W^i_v(j)=B+2j-a^i_v(j)-\nu_v-2,\qquad 0\le j<H,\quad j\in\Z .
+\end{equation}
+At radius $C+j$ the neighbours of $v$ among the auxiliary points are exactly the first $W^i_v(j)$ of them, in the common order. These counts are nonnegative since $\nu_v\le n-1$, lie below $T_*$ and are nondecreasing. For each such pair take the first radius where the edge appears. All remaining distances between distinct points are $C+H$. In particular, two auxiliaries have no edge before the last radius.
+
+\begin{lemma}[Rational coordinates]\label{lem:coordinates}
+The two tables are realized by linearly independent rational points on a common Euclidean sphere, in dimension $O(N^2\log(NH))$ and with coordinate bit length $O(\log(NH))$.
+\end{lemma}
+\begin{proof}
+For either table $d_{uv}$ write $2R=(C+H)^2$, put $y_{uv}=2R-d_{uv}^2$ for $u\ne v$, and $y_u=2R-\sum_{v\ne u}y_{uv}$. These numbers are nonnegative by $C^2>N(2CH+H^2)$. Express $y_{uv}/2$ as a sum of rational squares and place the corresponding coordinates, identically, on $u$ and $v$ in a fresh block of axes, zero on other points. Use a private block of squared length $y_u/2$ for each $u$. Then every squared norm is $R$ and the required squared distances follow from the inner products. For any nonnegative integer $y$, the base-four expansion gives a sum of squares for $y/2$, since $4^l/2$ is twice the square of $2^l/2$. The strict estimates above give $y_u>0$, so the private blocks make the points linearly independent in each cloud. Zero padding puts the two sets on the same sphere. This yields the stated bounds by a deterministic construction.
+\end{proof}
+
+\subsection{The degree calculation}
+Use coordinates $s=B-\kappa,\ t=r-C$. A delay increases both $s,t$ by the same real amount. In the working band $0\le t<H$, with $j=\lfloor t\rfloor$, the full degree of a core point $v$ is
+\[
+              \nu_v+2+W^i_v(j)=B+2j-a^i_v(j).
+\]
+Consequently the induced subcomplex on the retained core points is exactly the diagram on $\Gamma$ at
+\begin{equation}\label{eq:shear}
+          q(s,t)=\big(\lfloor s\rfloor+2\lfloor t\rfloor,\ \lfloor t\rfloor\big).
+\end{equation}
+This uses integer thresholds in \eqref{eq:degree} and remains true for all real $s,t$ in the band. The coordinate transformation is monotone. We do not treat it as an isometry.
+
+An auxiliary point has degree at most $n+1$ and each guard has degree $n+1+T_*/2$. By the choices above,
+\[
+       n+1<n+1+T_*/2<B-L_*\le \deg(v)
+\]
+for every core point. Thus whenever any noncore point is retained, every core point and both guards are retained, and $q(s,t)_1\ge L_*$. The core is then already a cone. In the retained flag complex, each retained auxiliary is dominated by its guard: every simplex containing the auxiliary can have the guard added. Sending that auxiliary to its guard gives a simplicial retraction contiguous to the identity after inclusion. Delete all such points. The remaining flag complex is a cone since each guard is adjacent to every remaining vertex. Hence inclusion of the retained core is a natural objectwise homotopy equivalence throughout the band. In particular its component identifications commute with structure maps.
+
+At $0\le r<C$ the full threshold graph is discrete. The selected complex is either empty or all $N$ isolated points. At $r\ge C+H$ it is empty or a full simplex. This accounts for the entire parameter domain.
+
+\subsection{One bijection bounds every distance from above}
+Let $\pi$ also denote the automorphism from Lemma~\ref{lem:permute}(a). It preserves the degrees $\nu_v$. For $j+\dist<H$,
+\[
+       a^Y_{\pi v}(j+\dist)\le a^X_v(j)+\dist,\qquad
+       W^Y_{\pi v}(j+\dist)\ge W^X_v(j)+\dist .
+\]
+The inverse satisfies the analogous inequalities. Extend $\pi$ by the identity on the guards and auxiliary points. Every edge present at a given radius goes to an edge present at most $\dist$ later, in both directions. At and after the final radius all edges are present. Thus the bijection has distortion at most $\dist$. For any $\kappa$, the complete neighbour list of a retained vertex is carried injectively into its neighbour list at the enlarged radius. It therefore meets even the original degree threshold there. The bijection and its inverse restrict to natural simplicial comparisons at delay $\dist$, with both returns the structure maps. They induce all other claimed upper bounds.
+
+\section{Homology forces the same lower bound}
+We prove the lower bound without assuming that the interleaving maps on homology permute components. Suppose $\delta<\dist$ is a feasible nonnegative delay. Write $l=\lfloor\delta\rfloor$. Use the following points in the $(s,t)$ coordinates of the working band:
+\[
+      q_0=(0,0),\qquad
+      q_i=(u_i-2v_i,v_i)\ (1\le i\le a),\qquad
+      q_\infty=(L_*,L_*).
+\]
+They satisfy $q_0\le q_i\le q_\infty$. Their coordinates stay within $[0,H)$ even after two shifts by $\delta$, and the degree threshold stays above $n+1+T_*/2$, since $B-L_*-2g>n+1+T_*/2$. There are no noncore points at any of these comparisons. By \eqref{eq:shear} the initial point and its two shifted versions all give the discrete partition: the first coordinate in \eqref{eq:shear} is at most $6g<A_*$. The terminal point and its shifted versions give the one-block partition. The sampled point $q_i$ reads precisely $p_i$, and its first shift reads
+\[
+                    (u_i+3l,v_i+l).
+\]
+This is still in the same test at level $l$, because $D>3g$ and no other test is active there.
+
+For an ordinary $H_0$ interleaving, naturality from the initial point to the terminal one takes the kernel of augmentation into the corresponding kernel on the other side. This follows since the map to the final one-block value is summation of coefficients. It uses no condition on the terminal scalar. At the initial point both composites are identities, and the comparison at the shifted point equals the unshifted comparison there by naturality along the constant early values. Thus the two initial maps are inverse on the augmentation kernels. For reduced $H_0$ this is already the statement on the full early fibres.
+
+The structure maps from the initial point to $q_i$ are the prescribed component quotients. Their translates by $\delta$ are the quotients for the same test at level $l$. The naturality square therefore forces the initial isomorphism of $\cA$ to send every level-zero kernel inside the corresponding level-$l$ kernel, and similarly for its inverse. Lemma~\ref{lem:end} gives $\dist\le l$, a contradiction.
+
+Passing from the component sets to their free vector spaces gives the ordinary $H_0$ bound. Strict and homotopy interleavings all induce homology interleavings. Finally a correspondence of distortion less than $\dist$ has to be a bijection since the minimum positive distance $C$ exceeds $\dist$. Such a bijection would give a strictly shorter simplicial interleaving by the neighbour-list argument. Hence $2d_{\GH}\ge\dist$. Together with the preceding upper bounds this proves every distance identity in Theorem~\ref{thm:main}.
+\section{What local observations fail to distinguish}
+\subsection{Width, ranks and Betti numbers}
+The degree-Rips complexes in the band have only contractible components. At every nonempty value the original vertex $o$ is present, so the ordinary $H_0$ diagram splits naturally into its reduced part and a common one-dimensional summand on the nonempty region. In the early discrete strip $0\le r<C,\ \kappa\le0$, the reduced diagram is constant of dimension $N-1$. Every outgoing arrow from that strip into the working band or beyond has connected target, since $\kappa$ can only decrease and hence the full graph is then retained. The reduced diagram thus splits as the sum of this common early part and a diagram $E^i$ which is zero outside the working band. Within the band, $E^i$ is precisely the reduced quotient diagram of the partitions read at \eqref{eq:shear}, taking zero for empty core.
+
+For a subposet of width at most $w_0$, its image under \eqref{eq:shear} also has width at most $w_0$. Indeed any representatives of an antichain in the image form an antichain. By Lemma~\ref{lem:permute}(b), a single permutation identifies the two restrictions of $E^i$. Including the common summands proves the width assertion. One can also see this on spaces up to a zigzag of objectwise homotopy equivalences. Collapse to a point all nonempty values in the working band with $\kappa\le n+1+T_*/2$ and all nonempty values at or beyond the final radius. The collapsed values are contractible and form an upset. Before the band use a fixed matching of the early discrete sets. They have no maps to uncollapsed nonempty values in the band. On the remaining working grades use the single permutation of the retained cores. These maps give a natural isomorphism after the collapses.
+
+For a nonempty connected subposet, the generalized rank is the rank of the canonical map from limit to colimit. It is additive on finite direct sums, so it suffices to compare the diagrams $E^i$. If any fibre is zero, the canonical map factors through that fibre. Otherwise each fibre is a quotient $\cA/K_p$ with the canonical quotient maps along comparisons. The colimit is $\cA/\sum_p K_p$. To check this, the maps from $\cA$ through any two fibres to the colimit agree by connectivity, proving the universal property. The images of any one vector of $\cA$ give a compatible family in the limit. Therefore the comparison onto the colimit is surjective, and Lemma~\ref{lem:sums} proves equality of the two ranks. This argument includes infinite connected subposets.
+
+On any common grid, a multigraded Betti number is the dimension of the corresponding homology of the local two-variable Koszul complex. This uses only a square of grades, with absent predecessor values set to zero at the boundary. Such a square has width at most two. The width comparison thus identifies the whole complex.
+
+\subsection{All degree thresholds at selected radii}
+At any fixed working radius $r=C+t$ the integer $j=\lfloor t\rfloor$ is fixed. By the observation after Lemma~\ref{lem:permute}, the row with second coordinate $j$ can see proper values of at most one test. Record its index, if such a test exists. Radii outside the band need no index.
+
+Choose at most $w_0$ radii. At most $w_0$ indices were recorded, so at least one of the $w_0$ adjacency tests and the final test was missed. Apply the permutation of Lemma~\ref{lem:permute}(b). It identifies the present vertex sets at \emph{every} horizontal coordinate of each selected row. Thus $a^X_v(j)=a^Y_{\pi v}(j)$ for these rows. It preserves $\nu_v$ and hence the counts \eqref{eq:degree} exactly. Fixing all auxiliaries and guards makes it a graph isomorphism at every selected radius of the full threshold graphs. In particular it preserves the full degrees and yields a simultaneous strict isomorphism of the restrictions with all degree thresholds.
+
+The one-parameter Rips diagram is obtained by taking $\kappa=0$ throughout. Every value for $r\ge C$ is contractible. Collapsing these values to a point and identifying the earlier discrete sets gives natural objectwise homotopy equivalences to the same diagram.
+
+\subsection{Sampling distances jointly with radii}
+In an ordered sample of $k_0$ points record at each position the test index $i$ if the point is $m_{i,e}$, and a blank otherwise. For a further selection of $k_1$ radii record their row indices as above. If $k_0+k_1\le w_0$, deterministically choose a test absent from the record and use its identification in Lemma~\ref{lem:permute}(b). Concretely, if the final test is absent take the identity. Otherwise use the first absent adjacency test and swap all copies from its right site onward.
+
+For an inserted vertex whose index occurs in the sample, this identification preserves its entire presence history. At proper values of another test that vertex is always absent. At proper values of its own test the relevant forest edges agree by construction, and in the full region all such vertices are present. Originals and the cone vertex also have matching presence histories. Hence the distances from sampled core points to all auxiliaries agree by \eqref{eq:degree}. All distances among the core points themselves are preserved by the graph automorphism, and all other pair types are fixed. This gives the required sampled distances and simultaneously the full filtered isomorphism at the chosen radii.
+
+The permutation preserves the record of test indices and the order of the sample positions. On every stratum with fixed record it is a bijection of ordered samples and preserves coincidences. This proves equality of the distance matrix laws for uniform sampling with or without replacement. It also proves equality of the joint law with the selected restricted diagrams considered up to simplicial isomorphism with the sampled points marked.
+
+For the rooted assertion, associate to every point the set of sites of its underlying labels. For a basis label this is one site. For a vertex $m_{i,e}$ take the sites of the endpoints of $e$, disregarding $o$. Auxiliary points, guards, $o$ and the cone have empty set. Any nonempty such set consists of one site or two consecutive sites. Among the cuts $j=1,\ldots,w_0$ used for suffix swaps, take either all $j$ at most the minimum site or all $j$ greater than the maximum site, whichever set is larger, breaking ties in favour of the first. At most one cut is in neither set. Thus at least $\lfloor(w_0-1)/2\rfloor$ choices give exactly the same image of this point. For empty site set use every cut. Taking this image as the paired root defines a fixed bijection, because the site set is unchanged and within each such class the rule is a fixed involution.
+
+If $k_0+k_1<\lfloor(w_0-1)/2\rfloor$, we may choose a cut in that root's set outside the recorded indices. Use this suffix swap even if the final test is absent. Its action on the root is the prescribed pairing, and the same counting proof works conditionally on this first point. Taking just one other sampled point gives the rooted distance multisets.
+
+\subsection{Size and complexity}
+For fixed $c$, $\dim U=O_c(b_0\log(2b_0))$. Each of the first nine tests and the first adjacency test has $O(w_0\dim U)$ possible edges. The remaining adjacency tests have $O(\dim U)$ edges each. The candidate closures multiply counts by at most four. Consequently
+\[
+ n=O_c(w_0b_0\log(2b_0)),\quad H=O_c(w_0),\quad
+ N=O_c(w_0b_0\log(2b_0)).
+\]
+All data are computable from the graph without a colouring. For example, evaluate each core presence rule on the finite rectangle $0\le x\le L_*$, $0\le j<H$ to compute every threshold in \eqref{eq:degree}. Distances and rational coordinates then follow in polynomial time in the displayed sizes. Choose an integer $J_0>\alpha/(1-\alpha)$ and $w_0=b_0^{J_0}$. For sufficiently large $b_0$ we have $2N^\alpha<\lfloor(w_0-1)/2\rfloor$. Small instances may first be padded by a fixed number of disjoint edges, preserving \eqref{eq:graph}. The reduction is polynomial for fixed $c,\alpha$. This completes Theorem~\ref{thm:main}.
+
+The construction also gives a reduction when a finite grid of component modules is supplied explicitly. The critical radii and degree thresholds have polynomial cardinality and are computable from the table, and each grid value and arrow can be given by connected-component enumeration and the corresponding quotient maps. Constructing the full list of simplices of a terminal simplex would be a different input model and is unnecessary here. If the large observation requirement is dropped, one can fix $w_0=4$ throughout. The number of distinct positive distances is then at most $H+1=244(3g+1)+1$, independent of the input graph. In either case the ratio of largest to smallest positive distance is $1+1/(8N)$.
+\subsection{How many radius levels are necessary?}
+\begin{proposition}\label{prop:threshold}
+For a given pair in this construction, let $\tau$ be the minimum cardinality of a set of radii on which the restricted ordinary $H_0$ diagrams, including all degree thresholds, are nonisomorphic. Then
+\[
+                        w_0+1\le \tau\le w_0+10 .
+\]
+These bounds also hold with reduced homology, components or the simplicial bifiltrations in place of ordinary homology. For fixed $G$ and $c$, and increasing $w_0$, this requires a number of radii linear in the number $N$ of points.
+\end{proposition}
+\begin{proof}
+The lower bound follows from simultaneous identification at any $w_0$ radii. For the other direction take exactly $C+v_i$, $1\le i\le a$. This includes $C$ since $v_a=0$. We therefore have $q_0$ and every $q_i$ of Section 5. As a common upper bound use $(s,t)=(L_*,v_1)$, on one of the chosen radii. Its first coordinate after \eqref{eq:shear} is at least $L_*$, so it gives a one-block partition. An isomorphism of these restricted diagrams would give the endpoint comparisons of Lemma~\ref{lem:end} with level zero by the same naturality argument. This is impossible since $\dist\ge1$. The point count is linear in $w_0$ at fixed $G,c$, with a lower bound already from the original labels.
+\end{proof}
+
+This threshold concerns detection of nonisomorphism by a restriction. It does not assume that the interleaving distance itself can be calculated on the same restricted set of radii.
+
+\subsection{Adaptive access to unlabelled data}
+There is also a query consequence in a specific information model. Suppose the two candidate clouds are known, and one of them is presented with a uniformly random indexing by $1,\ldots,N$, fixed for the entire experiment. Allow a query either to return its entire labelled threshold graph at one chosen radius or to return the exact distance between two selected indices. The coordinates of the presented cloud are unavailable. There is no computational restriction on processing the answers.
+
+\begin{proposition}\label{prop:adaptive}
+For every strategy using at most $w_0$ queries, the two hypotheses have identical transcript laws. The strategy may mix both query types, adapt to all previous answers and use private randomness. A list of $w_0+10$ nonadaptive threshold-graph queries determines the hypothesis with certainty.
+\end{proposition}
+\begin{proof}
+Fix a random seed and a proposed complete transcript, including a possible stopping decision. The queries along it are now fixed. Record the row index for each threshold-graph query exactly as above. For an exact distance query, record the test index only if one endpoint is an inserted vertex $m_{i,e}$ and the other is an auxiliary point. In all other cases leave that entry blank. This internal record is used for counting indexings, and is not supplied to the strategy.
+
+In any stratum of indexings with the same record, there is a test absent from the record among the $w_0$ adjacency tests and the final test. Choose the identity or the corresponding suffix swap by the preceding deterministic rule. Compose the indexing of the entire point set with that permutation. Every queried threshold graph is unchanged as a graph on the given indices. Each exact distance whose record was nonblank is unchanged by equality of the recorded inserted vertex's presence history. The other distance queries involve only fixed edges and nonedges of the common graph or core-to-auxiliary distances for originals and the cone. Those distances are preserved by every allowed swap. The record is unchanged by this assignment of indexings, and the chosen permutation is involutive. Hence each transcript occurs for equally many indexings on both sides. Averaging over the seed proves the lower assertion, without an assumption of independent relabellings between calls.
+
+For the upper assertion obtain the entire graphs at all $C+v_i$. By Proposition~\ref{prop:threshold} no single permutation can identify these graphs at once. Indeed it would identify every degree threshold at all those radii. Exhaustively compare the two known lists up to a common permutation to decide the hypothesis.
+\end{proof}
+
+In particular, with equal priors, at most $w_0$ calls leave the optimal success probability equal to one half. At fixed $G,c$ the query budget needed in this model is linear in $N$. This is distinct from the polynomial-time reduction for the explicit coordinate input in Theorem~\ref{thm:main}.
+
+\section{The indecomposable component and positive degrees}
+The graph $G$ may be assumed connected without changing \eqref{eq:graph}. Connect its components by a tree of extra edges. For each $H_j$ a homomorphism on the components extends after translating all residue labels within each successive component so that the new edge has difference one. Restriction gives the converse.
+
+\begin{proposition}\label{prop:brick}
+For connected $G$, the two diagrams $E^X,E^Y$ in the working band, extended by zero, have only scalar endomorphisms over every field and admit no nonzero maps to one another at delay zero. Their interleaving distance is $\dist$. The bottleneck distance using indecomposable summands with cost $d_I$ also equals $\dist$ for both the ordinary and the reduced component modules.
+\end{proposition}
+\begin{proof}
+At $t=j$ and $s=-2j$, $0\le j<H$ an integer, the grade in \eqref{eq:shear} is $(0,j)$, hence gives $\cA$ on both sides. Consecutive such parameters have a common upper bound $(-2j,j+1)$ still reading a discrete partition, at $(2,j+1)$. The arrows to that upper bound are identities. Every nonzero grade of either working-band diagram receives a surjection from the displayed point for $j=\lfloor t\rfloor$. Indeed nonzero implies $\lfloor s\rfloor+2j\ge0$. Therefore any natural transformation is induced by a single ambient matrix on $\cA$.
+
+The commutation proof of Lemma~\ref{lem:end} through \eqref{eq:marg} uses only preservation of the unshifted kernel conditions in one direction. An endomorphism must send each block unit into its own unit line by preservation of $E_0$. Thus the multiplier is scalar on each block, and the marginal identities and connectedness equate those scalars. Between the two diagrams each block unit must go into $O_0=0$, giving the zero map. The same short-interleaving lower bound applies to $E^X,E^Y$ and the core permutation realizes the upper bound, with zero maps outside the band whenever needed. Equivalently the bijection on the clouds preserves this working-band summand in both directions.
+
+Use the bottleneck convention of \cite[Definitions 2.3--2.4]{Bje}, in which a partial matching of the indecomposable summands pays the maximum of the distances of the matched pairs and the distances to zero of the unmatched summands. The other summands in reduced degree zero are copies of the indicator of $\{\kappa\le0,\ 0\le r<C\}$. Ordinary degree zero includes in addition the common indicator of the nonempty upset. These indicators are indecomposable since their supports are connected. The decomposition is unique up to isomorphism by Krull--Schmidt on the finite critical grid. Indeed all decompositions restrict to it, and each summand is constant up to isomorphism on every cell since the full diagram's internal arrows are isomorphisms.
+
+The common upset summand is the only one persisting on a full late quadrant, so must be matched to its counterpart at any finite cost. At delay $\delta<\dist$, the working-band object cannot be matched with zero or with any early indicator. Its structure map from $q_0$ at $r=C$ by delay $2\delta$ is nonzero, whereas the intermediate fibre of such a candidate is zero. Thus a matching costing less than $\dist$ would have to pair the two working-band indecomposables, which is impossible. Matching all common parts identically attains the upper bound.
+\end{proof}
+
+\begin{corollary}[Any fixed homological degree]\label{cor:higher}
+For each fixed integer $h\ge1$ one can instead require the same gap in $H_h$, with all other positive homology zero, the ordinary $H_0$ diagrams isomorphic, and the two $H_h$ modules absolutely indecomposable. The distance in $H_h$, both versions of the strict space distance, both homotopy distances, and $2d_{\GH}$ all equal $\dist$. The width, generalized rank, Betti number and sampling assertions of Theorem~\ref{thm:main} persist.
+\end{corollary}
+\begin{proof}
+Before degree calibration, replace the fixed graph $\Gamma$ by its iterated join with $h$ disjoint pairs of vertices, adding each pair without an internal edge and with every edge to the preceding graph. Declare these added vertices present everywhere in the nonnegative quadrant, and absent elsewhere. Use the updated vertex count and degrees throughout Section 4. On any nonempty core the flag complex is now the iterated simplicial suspension of the former one. The natural suspension isomorphism on reduced homology identifies the new $H_h$ with the old reduced component quotient. These cores are connected, and their higher homology is concentrated in degree $h$. When noncore points occur the selected complex still retracts to a cone, as before. Before and after the working band the only possible positive homology vanishes. This identifies the entire $H_h$ diagram with the working-band diagram $E^i$ on the recalibrated coordinates. Its dimension bound, connectivity arguments and anchor comparisons are unchanged. The two $H_0$ diagrams now have just the common early and nonempty parts. To interpret the width assertion at the level of spaces, use the same collapse of contractible full cores as in Section 6. The identification of noncollapsed cores then includes the same suspension vertices on both sides. All graph permutations above fix the suspension points and remain compatible with every presence rule and with degree calibration. This proves all the assertions, using Proposition~\ref{prop:brick} for connected inputs.
+\end{proof}
+
+\begin{corollary}[Coefficients]\label{cor:ring}
+The distance equalities for the designated homological degree, including both versions at degree zero, also hold over every nonzero commutative ring with identity.
+\end{corollary}
+\begin{proof}
+In degree zero, homology is free on components, and reduced homology is the split kernel of augmentation on every nonempty value. Formation of these diagrams commutes naturally with passage from the ring to a residue field. For positive $h$, the natural suspension isomorphism and the core inclusions used above give the same assertion. Equivalently, all integral homology groups here are free and the universal coefficient maps are isomorphisms naturally in the grades. Any interleaving over the ring therefore induces one over a residue field, giving the lower bound. The bijection gives the upper bound over the integers and over any coefficient ring.
+\end{proof}
+
+\section{Correspondence interleavings of hierarchical clusterings}
+Return to the original construction without suspensions. For $X'=N^{-1}X$ and $Y'=N^{-1}Y$ scale every coordinate by $1/N$ and give each point mass $1/N$. Follow Rolle and Scoccola \cite[Definitions 16, 17, 23, 24]{RS}. At radius $r'>0$ and mass threshold $\lambda>0$, retain the points with mass at least $\lambda$ in their \emph{open} $r'$-ball, including their own mass. Cluster the retained points by single linkage with the \emph{closed} threshold $r'$. Write $\mathcal H_X,\mathcal H_Y$ for these two diagrams of clusters. A correspondence interleaving at delay $\epsilon$ requires the induced clusterings on a common correspondence to refine one another after increasing the radius and decreasing the mass threshold by $\epsilon$. Use the stated conventions of \cite{RS} outside the positive parameter domain.
+
+\begin{theorem}
+With the maximum convention for the Gromov--Hausdorff--Prokhorov metric,
+\[
+      d_{\CI}(\mathcal H_X,\mathcal H_Y)
+               =2d_{\GHP}(X',Y')=2d_{\GH}(X',Y')=\dist/N .
+\]
+Thus the constant in the stability inequality of \cite[Corollary 39]{RS} is attained, and every fixed-factor estimate of $d_{\CI}$ on these finite uniform clouds is NP-hard.
+\end{theorem}
+\begin{proof}
+The bijection of distortion at most $\dist/N$ maps an open ball into the enlarged open ball and a closed-threshold edge into the enlarged closed-threshold graph. It therefore gives both cluster refinements. Alternatively, let $b=\dist/(2N)$ and join each matched pair by an edge of length $b$ in the disjoint union with the original metrics. The shortest-path metric restricts to the two given metrics, since any excursion across the matching and back saves at most the distortion $2b$ and costs at least $2b$ in crossing edges. The Hausdorff distance is at most $b$, and the uniform matching coupling bounds the Prokhorov distance by $b$. Hence $d_{\GHP}=d_{\GH}=b$, and the cited stability theorem gives the same upper bound on $d_{\CI}$.
+
+Conversely any correspondence interleaving yields maps on component sets. Each source cluster has a nonempty relation image contained in a unique cluster of the translated target. Inclusion of clusters at comparable parameters proves naturality. The reverse image contains the original cluster, so the composite is its prescribed later cluster. Linearization gives the necessary ordinary $H_0$ comparisons.
+
+Suppose the delay were $\delta/N$ for $0\le\delta<\dist$, and put $l=\lfloor\delta\rfloor$. At the integer samples $q_0,q_i,q_\infty$ of Section 5, use physical mass threshold $(\kappa+1)/N$ and radius $(r+\rho)/N$, with a common number
+\[
+       0<\rho<1-(\delta-l),\qquad \rho+2\delta\notin\Z.
+\]
+At the original and once- or twice-shifted radii no threshold equals a pairwise distance, so open and closed neighbours agree. The mass test counts the point itself, giving exactly the real degree threshold $\kappa$, and after a shift the threshold becomes $\kappa-\delta$. All these parameters are positive where required. Adding $\rho$ leaves all initial integer radius indices unchanged and gives the same increment $l$ on the first shift. On the second shift the early and late samples remain in the discrete and full regions respectively, by the same strict margins. Thus the lower-bound diagram of Section 5 still applies. This contradicts Lemma~\ref{lem:end}. Since $N$ is known, scaling the promised values by $1/N$ does not affect their approximation gap.
+\end{proof}
+
+\clearpage
+\section{The effect of averaging pairwise discrepancies}
+For the very same clouds, an average transport discrepancy can be small even though the optimal maximum discrepancy is prescribed. Write $\operatorname{GW}_p$ for the uniform Gromov--Wasserstein distance of order $1\le p<\infty$, with the factor $1/2$ as in \cite[Eq.~(8)]{BGP}.
+
+\begin{proposition}\label{prop:gw}
+For the unscaled clouds constructed above one has
+\[
+ \frac{\dist^p}{2}\ \le\ N^2(2\operatorname{GW}_p(X,Y))^p
+                  \ \le\ 24D^{p+1}\dim U.
+\]
+In particular, fixing $G,c$ and increasing $w_0$, the component interleaving distance stays equal to $\dist$ while $\operatorname{GW}_p(X,Y)=\Theta_{G,c,p}(N^{-2/p})$.
+\end{proposition}
+\begin{proof}
+Consider any suffix swap starting at site $j$. Write $i$ for the corresponding adjacency test index. The swap preserves all distances except possibly between an inserted vertex of this test and an auxiliary point. The only forest edges whose presence histories can change are candidate copies from site $j-1$ to site $j$. These give at most $4\dim U$ inserted vertices, since each of two source copies permits two target copies. The extra mergers into $o$ for the first adjacency test are preserved.
+
+For one affected vertex, a row can exhibit a discrepancy only at indices $l$ with $v_i\le l<v_i+D$. In such a row both horizontal thresholds are in $[u_i,u_i+D]$. Indeed at $x=u_i+D$ the next test is also active, and before $u_i$ the inserted point of test $i$ is absent. These adjacency tests are neither first nor last in the list. Thus all possible differences between the two auxiliary prefixes for this vertex concern at most $3D$ positions, by \eqref{eq:degree} and the fact that its core degree is preserved. Each altered distance differs by at most $D$: the two prefixes agree outside the indicated rows, and if one of these edges has appeared in such a row, both have appeared by $v_i+D$. There are at most $12D\dim U$ altered unordered pairs. Using the uniform coupling on the swap and counting both orientations gives the upper bound.
+
+For the lower bound take any uniform coupling $\lambda$ and put $P=N\lambda$. Its row and column sums are one. The unnormalized cost is
+\[
+         \sum_{i,j,a,b}P_{ia}P_{jb}
+                          |d_X(i,j)-d_Y(a,b)|^p .
+\]
+If one row has maximal entry at most $1/2$, its squared entries sum to at most $1/2$. The terms for which both source indices equal that row and the targets differ therefore cost at least $C^p/2$. Otherwise all row maxima exceed $1/2$ and occupy distinct columns, hence define a permutation. At least one unordered pair has discrepancy at least $\dist$ under this permutation by the established value of $2d_{\GH}$. Its two orientations alone cost at least $\dist^p/2$. This proves the assertion for fractional couplings as well.
+\end{proof}
+
+
+\begin{theorem}[A comparison on arbitrary uniform clouds]\label{thm:GWBound}
+Let $X,Y$ now be any two metric spaces with the same finite cardinality $N$, with uniform measures. For $1\le p<\infty$,
+\[
+ d_I^{\rm strict}(\DR(X),\DR(Y))
+ \ \le\ \min_{\pi:X\to Y\ \mathrm{bijective}}\operatorname{dis}(\pi)
+ \ \le\ 2^{2-2/p}N^{2/p}\operatorname{GW}_p(X,Y).
+\]
+The same upper bound holds on passing to components or to any homology group. The exponent of $N$ is optimal even on rational Euclidean clouds, for any prescribed homological degree. At $p=1$ the constant is optimal as well.
+\end{theorem}
+\begin{proof}
+The first inequality follows from the neighbour-list argument. To prove the second one, take an optimal coupling $\lambda$, put $P=N\lambda$, and set
+\[
+ E_{ia;jb}=|d_X(i,j)-d_Y(a,b)|^p,\qquad
+ R_{ia}=\sum_{j,b}P_{jb}E_{ia;jb}.
+\]
+By Birkhoff's doubly stochastic matrix theorem, applied to the linear cost $R$ with $P$ fixed, there is a permutation $\pi$ with
+\[
+               \sum_i R_{i,\pi i}\le\sum_{i,a}P_{ia}R_{ia}
+                       =N^2(2\operatorname{GW}_p)^p .
+\]
+For distinct $i,j$ put $\Delta=|d_X(i,j)-d_Y(\pi i,\pi j)|$. For every $b$, the triangle inequality in $Y$ bounds $\Delta$ by $|d_X(i,j)-d_Y(\pi i,b)|+d_Y(\pi j,b)$. Taking powers and averaging over row $j$ gives
+\[
+       \Delta^p\le 2^{p-1}\sum_b P_{jb}
+                        (E_{i,\pi i;jb}+E_{j,\pi j;jb}).
+\]
+Interchange $i,j$ and add the inequalities. The two row indices being distinct, the four sums are disjoint parts of $R_{i,\pi i}+R_{j,\pi j}$. Thus
+$2\Delta^p\le2^{p-1}N^2(2\operatorname{GW}_p)^p$, which gives the claimed factor. This rounding uses the triangle inequality on both matched endpoints. It needs no optimality assertion for permutation couplings.
+
+For $N\ge2$, take $Y$ equilateral of side $C+1$ with $C=8N$. Let $X$ have all the same distances except for one pair at distance $C$. These tables admit rational Euclidean realizations by Lemma~\ref{lem:coordinates}. The identity bijection has distortion one and gives $\operatorname{GW}_p\le 2^{1/p-1}N^{-2/p}$. Any delay $\delta<1$ fails on $H_0$. In $Y$ take degree threshold zero and radius $C-\delta$. Even after two shifts all $N$ vertices remain isolated, whereas the intermediate $X$ complex has just $N-1$ components. The return cannot have rank $N$. The analogous reduced ranks differ by one as well. Thus the component distance is one, proving optimality of the exponent and, at $p=1$, of the constant.
+
+For any fixed positive degree $h$ and $N\ge2(h+1)$ put $C=16N$. On $2(h+1)$ vertices paired into $h+1$ disjoint pairs, give every edge between different pairs length $C$. In $Y$ the remaining distances, including those to any extra vertices, are all $C+2$. Form $X$ by changing a single within-pair distance to $C+1$. Again Lemma~\ref{lem:coordinates} applies and the same transport estimate holds. At degree threshold zero from radius $C$ up to but excluding $C+2$, the main complex of $Y$ is the join of $h+1$ two-point sets, an $h$-sphere. At $C+1$ the main complex of $X$ is already a cone, since one of these two-point sets has become an edge. The additional vertices remain isolated. Starting at radius $C+1-\delta$ as above, the return in degree $h$ would have to carry a nonzero class through zero. This proves the sharpness statements in every degree.
+
+Proposition~\ref{prop:gw} further gives the optimal exponent on the earlier family with identical ordinary Rips homology and the near-linear sampling obstruction, keeping $G,c$ fixed.
+\end{proof}
+
+\begin{corollary}\label{cor:near}
+Suppose all positive distances of both spaces lie in a common interval $[C,C+W]$ with $C^p>NW^p$. In Theorem~\ref{thm:GWBound} the optimal constant multiplying $N^{2/p}$ is then $2^{1-1/p}$ for every $p\ge1$. This holds in each fixed homological degree.
+\end{corollary}
+\begin{proof}
+We include the permutation argument for this special class. For a coupling set $P=N\lambda$ and $\eta=1-\sum_{i,a}P_{ia}^2/N$. By Birkhoff's theorem, some permutation $\pi$ satisfies $\sum_iP_{i,\pi i}\ge\sum_{i,a}P_{ia}^2$. Draw two independent pairs $(i,a),(j,b)$ from $\lambda$. With probability at most $2\eta$ at least one pair is off the permutation. The probability that exactly one of $i=j$ and $a=b$ holds is $2\eta/N$. This event requires a pair off the permutation and costs at least $C^p$. Replacing $a,b$ by $\pi i,\pi j$ keeps the cost on pairs already on the permutation and costs at most $W^p$ everywhere. The change of expected cost is at most
+\[
+                   2\eta W^p-2\eta C^p/N.
+\]
+Thus every optimum has $\eta=0$ and is a permutation coupling. For this permutation the maximum discrepancy occurs on both orientations of a pair, unless it is zero. Therefore $2\operatorname{dis}(\pi)^p\le N^2(2\operatorname{GW}_p)^p$. The one-pair perturbations in the proof of Theorem~\ref{thm:GWBound} satisfy the assumed separation and attain this constant.
+\end{proof}
+
+\section{Scope}
+The approximation obstruction uses full, unlabelled Euclidean point clouds as inputs. The coordinates, dimension and number of points may grow with the graph and with the prescribed observation exponent. There is no claim for fixed ambient dimension or for geometrically generic samples. The equality with $2d_{\GH}$ is established on this family by exhibiting a nearly distance-preserving bijection and proving that every shorter comparison is impossible. It does not assert a general isometry for degree-Rips persistence. The construction and proof are independent of any spectral existence or arithmetic conjecture. The tensor product used here occurs in the edge block $k[T^2]=k[T]\otimes k[T]$. The same two marginal projections and the common inverse must account for every incidence simultaneously.
+
+\begin{thebibliography}{9}\small
+\bibitem{BBK} H. B. Bjerkevik, M. B. Botnan and M. Kerber, \href{https://arxiv.org/abs/1811.09165}{Computing the interleaving distance is NP-hard}, Theorem 8.
+\bibitem{Bje} H. B. Bjerkevik, \href{https://arxiv.org/pdf/2305.15550v3\#page=6}{Stabilizing decomposition of multiparameter persistence modules}, Definitions 2.3--2.4.
+\bibitem{BL} M. B. Botnan and M. Lesnick, \href{https://arxiv.org/pdf/2203.14289\#page=15}{An introduction to multiparameter persistence}, Definition 4.1.
+\bibitem{KO} A. Krokhin and J. Opr\v{s}al, \href{https://arxiv.org/pdf/1904.03214v2\#page=9}{The complexity of 3-colouring H-colourable graphs}, Theorem 3.1.
+\bibitem{RS} A. Rolle and L. Scoccola, \href{https://www.jmlr.org/papers/volume25/21-1185/21-1185.pdf}{Stable and consistent density-based clustering via multiparameter persistence}, JMLR 25(258), 2024, pp.~1--74. See Example 7, Definitions 16--17, 23--24, 36 and Corollary 39.
+\bibitem{BGP} J. Breitung, T. Gervens and J. P\"orzgen, \href{https://arxiv.org/pdf/2610.16926\#page=14}{Graph distortion distances, Gromov--Hausdorff and the hardness of Gromov--Wasserstein}, Equation (8).
+\bibitem{Gap} \emph{Approximation gaps for the interleaving distance}, companion note, R1. The partition and metric constructions in this paper develop arguments from the same project's internal reports on zero-dimensional degree-Rips, the uniform suspension construction, and its independent review.
+\end{thebibliography}
+\end{document}

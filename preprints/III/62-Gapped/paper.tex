@@ -1,0 +1,1211 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Distillation fidelity as a bifiltration of quantum states}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\newcommand{\gTr}{\operatorname{Tr}}
+\newcommand{\gket}[1]{\lvert #1\rangle}
+\newcommand{\gbra}[1]{\langle #1\rvert}
+\newcommand{\gproj}[1]{\gket{#1}\!\gbra{#1}}
+\newcommand{\gHS}{\mathrm{HS}}
+\newcommand{\gt}{\mathsf{T}}
+\newcommand{\gK}{\mathcal K}
+\newcommand{\gG}{\mathcal G}
+\newcommand{\gii}{\mathrm i}
+\newcommand{\gEE}{\mathbb E}
+\newcommand{\gpoly}{\operatorname{poly}}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad QUANTUM PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Distillation fidelity as a bifiltration of quantum states\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\begin{abstract}
+A set of parties enters a complex when no bipartition of its marginal exceeds a specified fidelity for distilling a given number of Bell pairs by operations preserving positivity of partial transpose. The resulting bifiltration is 1-Lipschitz in trace distance. It separates the isospectral example of Hamilton and Leditzky and recovers the entangled factors of a tripartite stabilizer state, with one exception if the one-skeleton is discarded. Even on disjoint qubit dimers, reduced degree zero realizes the interleaving geometry of free modules in arbitrarily many parameters up to scale. We obtain unbounded matching loss at identical ordinary ranks, and NP-hard comparison with six adjustable target sizes. An intermediate construction gives hardness for sums of bounded boxes in three parameters.
+
+Using the September 2026 area-law and PEPS manuscripts as external inputs, we bound the relevant target sizes and adapt the distributed compression proof to obtain polynomial bond dimension with a fixed finite alphabet. For total correlation on open squares, vector error $L^{-p}$ with $p>1$ suffices uniformly, while $p=1$ can fail. Supplied tensors give a boundary algorithm for the fidelity diagram in fixed homology degree. The argument provides no efficient procedure for finding the tensors.
+\end{abstract}
+
+\section{The question}
+
+Consider three parties holding two qubits each. In one state, each pair of parties shares a Bell pair. In the other, all three parties share two GHZ states. Every union of whole parties has the same marginal spectrum in both examples. Hamilton and Leditzky ask, immediately after their equation (4.38) \cite{gapHL}, for functionals giving persistence complexes that distinguish these states. They point to log-negativity. We use the fidelity in Rains' semidefinite program \cite{gapRains}. Varying the target and the fidelity together gives a quantitative answer.
+
+For example, it will follow that for each $n\ge2$ there are $n!$ distinct reduced degree-zero modules of unique, gap-one ground states with exactly the same ranks on all comparable pairs. For $n=2$ the distance between the two modules can be $1/10$ even for three rectangular blocks of a square lattice. In a different direction, a single approximate state controls every simplex and every inclusion map at once. We study when it has a short description and how to read the diagram from that description.
+
+\paragraph{Context.}
+Earlier constructions include entanglement-based distances \cite{gapDP}, inverse mutual information \cite{gapOlah}, and the deformed total correlation of Hamilton and Leditzky \cite[Sec.~4.1]{gapHL}. Their paper gives stability for the associated barcodes, including the limit of von Neumann total correlation. Banka, Hagan and Wiebe \cite{gapBHW} investigate operational interpretations and graph states. Our examples concern a particular distillation test. Two states separated by it need not differ in any marginal spectrum. Conversely, in one of our examples even all edge tests on a given target, summarized by the component count, lose the correspondence between targets.
+
+\paragraph{Dependencies.}
+Sections~\ref{gap:setup}--\ref{gap:hard} use no gap-to-compression theorem. The unbounded ratio uses Ren's matrix obstruction \cite{gapRen}. The hardness argument uses and modifies the construction of \cite{gapBBK}. Section~\ref{gap:area} applies the area and marginal tail bounds of \cite{gapArea}. Sections~\ref{gap:precision}--\ref{gap:grid} use the protocol in \cite{gapPEPS}, including its intermediate estimates. We give the extra argument for finite precision separately. Section~\ref{gap:read} takes an explicit tensor network as input. These are paper proofs. We have neither replayed the upstream developments in Lean nor formalized the results below.
+
+\section{A filtration with an operational threshold}\label{gap:setup}
+
+Use finite-dimensional complex Hilbert spaces, density matrices of trace one and
+$D(\rho,\sigma)=\tfrac12\|\rho-\sigma\|_1$.
+Write $V$ for a finite set of disjoint nonempty blocks of registers. They need not exhaust the physical system. For $S\subseteq V$ denote the union of its registers by $B_S$ and its marginal by $\rho_S$. A bipartition of $S$ is always into two nonempty sets of whole blocks. For a bipartite state $\omega$ on $X,Y$, write $\Gamma$ for partial transpose on $X$ in a product basis and put
+\begin{equation}\label{gap:rains}
+ F_m(\omega)=\max\bigl\{\gTr(Q\omega)\mid 0\le Q\le I,\ 
+             -2^{-m} I\le Q^\Gamma\le 2^{-m}I\bigr\},
+ \qquad m\in\Z_{\ge0}.
+\end{equation}
+Rains \cite[Thm.~3.1]{gapRains} identifies this with the optimal overlap with a maximally entangled target of Schmidt rank $2^m$ under completely positive trace-preserving maps whose conjugation by input and output partial transposes is completely positive. We use the overlap, without a square root. These PPT operations include local operations and classical communication. The distinction matters for general mixed states. For pure states see \cite[Thm.~15]{gapRegula}.
+
+\begin{definition}\label{gap:def}
+Define $f_\rho(S,m)=0$ for $|S|\le1$. Otherwise set
+\[
+ f_\rho(S,m)=\max_{\varnothing\ne A\subsetneq S}
+       F_m\bigl(\rho_S\text{ on }B_A,B_{S\setminus A}\bigr).
+\]
+For $(r,s)\in\R^2_{\ge0}$ use the simplicial complex
+\[
+ \gK_\rho(r,s)=\{S\subseteq V\mid f_\rho(S,\lfloor r\rfloor)\le s\}.
+\]
+Use the empty complex outside that quadrant. We may intersect with any fixed geometric multifiltration $\gG(u)$ on $V$, retaining $u$ as additional coordinates. Unless otherwise stated $\gG$ is the full simplex.
+\end{definition}
+
+Here $r$ counts the requested Bell pairs. A larger target is harder to approximate. At a given $r$, high-fidelity subsets enter late as $s$ increases. This sublevel convention preserves inclusions under the addition of parties. The membership test uses the best bipartition of the subset. It does not test genuine multipartite entanglement.
+
+Use ordinary or reduced simplicial homology in nonnegative degrees over a field $\kw$, with zero groups for the empty complex. For modules indexed by $\R^d$ the interleaving distance $d_I$ uses simultaneous translation by $\delta\one$. An interleaving consists of natural maps into the translated opposite module in both directions whose composites are the structure maps through $2\delta\one$. When only $s$ shifts we say so explicitly. A bound for this shift also gives the diagonal bound, by postcomposing with structure maps.
+
+\begin{lemma}[Properties of the test]\label{gap:basic}
+For fixed $S$, $f_\rho(S,m)$ is nonincreasing in $m$. For fixed $m$ it is nondecreasing in $S$. It is invariant under local isometries and satisfies
+\[
+ |f_\rho(S,m)-f_\sigma(S,m)|\le D(\rho_S,\sigma_S).
+\]
+In \eqref{gap:rains} one may add or discard independent local spectator states without changing the value. If the state is $\Phi_d\otimes\tau$, where $\Phi_d$ denotes the maximally entangled projector of rank parameter $d$ and $\tau$ has positive partial transpose across the same split, then
+\begin{equation}\label{gap:bell}
+ F_m(\Phi_d\otimes\tau)=\min(1,d\,2^{-m}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Increasing $m$ shrinks the feasible set. An old cut extends by assigning all added registers to one side. A test extends by tensoring with the identity. Transposing the opposite side only transposes the whole partially transposed matrix. Conjugation by a product isometry transports tests, with the isometry on the transposed side conjugated entrywise in the transposed inequality. Compression back is also feasible. An independent local spectator can be purified locally, so isometric invariance and discarding prove the assertion. Each $0\le Q\le I$ has expectation difference bounded by trace distance, and taking maxima preserves this bound.
+
+For every $\omega$,
+\begin{equation}\label{gap:transpose}
+ F_m(\omega)\le\min\{1,2^{-m}\|\omega^\Gamma\|_1\}.
+\end{equation}
+Indeed $\gTr(Q\omega)=\gTr(Q^\Gamma\omega^\Gamma)$. The partial transpose of $\Phi_d$ is the swap divided by $d$, so the trace norm in \eqref{gap:bell} is $d$. The test $\min(1,d\,2^{-m})\Phi_d\otimes I$ attains the bound.
+\end{proof}
+
+\begin{theorem}[Simultaneous approximation]\label{gap:sim}
+If $D(\rho_S,\sigma_S)\le\epsilon$ for all $|S|\le h+2$, then the degree-$h$ homology modules of the two bifiltrations interleave by shifting $s$ by $\epsilon$. This also holds after every common geometric restriction, naturally in the restriction. If the hypothesis holds on all subsets the inclusions interleave the complexes themselves. In particular a single pair of unit vectors at Euclidean distance $\epsilon$ after a phase choice suffices in every degree, independently of all dimensions and numbers of subsets.
+\end{theorem}
+
+\begin{proof}
+On the $(h+1)$-skeleta the identity on labels gives both inclusions with shift $\epsilon$ by Lemma~\ref{gap:basic}. They compose to the required inclusions and commute with arbitrary increases in the geometric parameters. These skeleta compute degree $h$, including its maps. Partial trace is contractive for trace distance, and for unit vectors $v,w$,
+$D(\gproj v,\gproj w)=\sqrt{1-|\langle v,w\rangle|^2}\le\min_\theta\|v-e^{\gii\theta}w\|$.
+\end{proof}
+
+\subsection{States that change with the parameter}
+
+A list of independently approximated ground states need not define a diagram under inclusions. The following repair specifies which object is being approximated. Let $a$ run over a finite poset, let $V_a\subseteq V_b$ for $a\le b$ with the same registers on common labels, and use states $\rho^a$. Write $f_a$ for their scores. The union of all past complexes at $a$ has scores
+\begin{equation}\label{gap:past}
+ f_a^\downarrow(S,m)=
+    \min_{\substack{c\le a\\ S\subseteq V_c}} f_c(S,m),
+ \qquad S\subseteq V_a.
+\end{equation}
+The minimum contains the current score as a candidate.
+
+\begin{proposition}\label{gap:repair}
+Approximating each state to trace distance $\epsilon$ interleaves the diagrams defined by \eqref{gap:past} by $\epsilon$ in $s$. If for every comparable $c\le a$ the old state and the restriction of the new state to $V_c$ have distance at most $\lambda$, then
+$0\le f_a-f_a^\downarrow\le\lambda$.
+For $\lambda=0$ the original scores already give the nested diagram and applying \eqref{gap:past} to the approximants repairs it with no extra loss.
+\end{proposition}
+
+\begin{proof}
+Taking minima over a fixed index set preserves uniform error. A witness to the minimum for $S$ works for every face and remains a candidate at every later parameter. The second assertion follows by comparing the current score with each candidate using the stated marginal bound.
+\end{proof}
+
+For Hamiltonians on the same space with simple ground states and gaps at least $\Delta$, the trace distance $d$ of their ground projectors $P,P'$ satisfies
+\[
+ 2\Delta d^2\le\gTr((H-H')(P'-P))\le 2\|H-H'\|d .
+\]
+The two gap inequalities give the first bound upon addition. This controls the full operator perturbation. A per-term perturbation may accumulate over the volume.
+
+A bound only on successive steps loses the global conclusion. For the two-site ground vector
+$\cos\theta\gket{00}+\sin\theta\gket{11}$ take $H_\theta$ equal to identity minus its projector. The gap is one. On a fine chain from $0$ to $\pi/4$, successive distances tend to zero, but the edge score at $m=1$ increases from $1/2$ to $1$. Any nonincreasing approximation has uniform error at least $1/4$. The past union is an additional choice in this example. Also, exact consistency of pure states on nested entire systems forces a tensor product across each newly added complement. The proposition allows mixed observed marginals.
+
+\subsection{Smooth ranks as an optional observation}
+
+For a density matrix $\omega$ let $t_d(\omega)$ be the sum of eigenvalues outside its largest $d$. Since $1-t_d$ is the maximum expectation of a projection of rank at most $d$, its change is bounded by trace distance. For a pure state $t_d$ is the squared Euclidean distance to the cone of vectors of Schmidt rank at most $d$ across the cut. This follows by orthogonal projection on the leading Schmidt vectors and the same variational bound. Thus
+\[
+     \max_{\varnothing\ne T\subseteq S} t_{d_T}(\rho_T)\le u
+\]
+may be imposed as a further simplex condition with the same stability estimate in $u$, even with separate nondecreasing rank budgets $d_T$. Taking all subfaces is important because the marginal rank of a subsystem need not increase with its size.
+
+Fixing $u=0$ and measuring the smallest budget has no such continuity. In the preceding example the single-site rank jumps from one to two for arbitrarily small positive $\theta$. Observing one site as the sole vertex gives an essential ordinary $H_0$ interval whose birth moves by one in the rank parameter. Conversely a positive margin in the tail inequality fixes membership exactly under perturbations smaller than that margin.
+
+\section{What the diagram recovers for stabilizer states}\label{gap:stabilizer}
+
+A pure qubit stabilizer state is the common fixed line of a maximal abelian Pauli stabilizer group. We allow each party to hold any number of qubits. We use Bravyi, Fattal and Gottesman's tripartite decomposition \cite[Sec.~VI, Thm.~5 and its discussion]{gapBFG}. After removal of local pure qubits, local Clifford unitaries within the parties put the state into a tensor product of Bell pairs on the three possible edges and copies of
+$\mathrm{GHZ}=(\gket{000}+\gket{111})/\sqrt2$.
+The theorem is stated for full local ranks after that removal. An empty party can be padded with a pure qubit. Permuting parties and adding or removing local pure qubits will be allowed in the classification below.
+
+\begin{proposition}[Reduction to one parameter]\label{gap:collapse}
+For a pure stabilizer state on any number of blocks, possibly with some blocks unobserved, there is an integer $e(S)\ge0$ for every $|S|\ge2$ such that
+\[
+ f_\rho(S,m)=\min(1,2^{e(S)-m}).
+\]
+The integers are nondecreasing under inclusion. For $0<s<1$ and $r\ge0$, the complex consists of all vertices and exactly those larger faces with
+$e(S)\le\lfloor r\rfloor+\log_2s$.
+For $s=0$ only vertices occur and for $s\ge1$ the full simplex occurs, in the half-plane $r\ge0$.
+\end{proposition}
+
+\begin{proof}
+Group the whole pure state into the two sides of the tested cut and the remaining registers. After the tripartite decomposition, tracing the latter leaves the Bell pairs between the two sides tensored with a separable spectator. Each traced GHZ contributes a classical mixture. Thus \eqref{gap:bell} applies. Take $e(S)$ to be the largest resulting Bell count over all cuts. For $m$ larger than every count the score is strictly increasing in the count, proving monotonicity.
+\end{proof}
+
+\begin{theorem}[Tripartite recovery and its exceptional case]\label{gap:stabs}
+For a pure tripartite qubit stabilizer state let $x_1\le x_2\le x_3$ be the three Bell counts in increasing order and let $g$ be the number of GHZ factors. Put $X=x_2+x_3+g$.
+\begin{enumerate}
+\item If $X>x_3$, the Betti numbers of $\gK_\rho$ in degrees zero and one determine $(x_1,x_2,x_3,g)$. The exception $X=x_3$ consists exactly of states with only one possibly nonzero Bell count and no GHZ. All exceptional states give isomorphic homology modules in every degree.
+\item Retaining also degree one of the one-skeleton determines the tuple without exception. This determines the entangled factors up to local Clifford operations and a party permutation. In both statements, the tuple can still be read from the same Betti tests for an arbitrary state within trace distance strictly less than $1/4$ of the indicated stabilizer state.
+\item Use the maximum of the interleaving distances in the retained degrees and diagrams. Distinct recoverable types have distance at least $1/4$, and this constant is sharp even with the one-skeleton retained.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The integers on edges are the respective $x_i$. For a full one-versus-two split every crossing Bell pair and every GHZ contributes one Bell pair across that split. The maximum is $X$. At $(r,s)=(m,3/4)$ an edge is present exactly when $x_i<m$, and the triangle when $X<m$. Hence
+\[
+ \beta_0=3-\min\bigl(2,\#\{i\mid x_i<m\}\bigr),\qquad
+ \beta_1=\one_{\{x_3<m\le X\}},\qquad
+ \beta_1^{\mathrm{skel}}=\one_{\{x_3<m\}} .
+\]
+The first function recovers the smallest two entries, including ties. The second determines the remaining endpoints when nonempty. Otherwise $x_2=g=0$, and the third function recovers $x_3$. In the exceptional case the two edges with count zero already connect the graph as soon as any edge enters. The last edge and the triangle enter together. The resulting component maps before and after connection agree for all these states after ordering the vertices. Every score on a tested face is either at most $1/2$ or exactly one. Theorem~\ref{gap:sim} in its simplex inclusion form proves robustness.
+
+For the distance assertion use $s=1/2$. At integer $m$ the diagram is constant, with identity maps, through any simultaneous shift $2\delta$ with $\delta<1/4$. Two distinct tested dimensions preclude such an interleaving by factorization of the larger identity through the smaller space. For sharpness compare a single GHZ with three pure product qubits. Only full $H_1$ differs. At $m=0$ it vanishes and at $m\ge1$ its nonzero $s$-interval is $[2^{-m},\min(1,2^{1-m}))$ for the GHZ. Its length is at most $1/2$ and its upper endpoint never increases with $m$. Translation by $(1/2,1/2)$ kills all maps, giving an interleaving with zero at $1/4$.
+\end{proof}
+
+\begin{corollary}[The pair in {\cite[Eq.~(4.38)]{gapHL}}]\label{gap:HLpair}
+The reduced $H_0$ interleaving distance between the Bell triangle and two GHZ states is exactly $1/2$. All whole-party marginal spectra agree.
+\end{corollary}
+
+\begin{proof}
+Every singleton and pair has four nonzero eigenvalues equal to $1/4$ in both states. The pure full states also agree spectrally. Their tuples are $(1,1,1,0)$ and $(0,0,0,2)$. At $m=1$ the three edges enter at one and $1/2$, respectively. For $\delta<1/2$, start at $(1,1/2-\delta)$. The first module has a rank-two map through the double shift and the second module is zero at the intermediate grade. Conversely all edge scores differ by at most $1/2$, and the full scores agree. The resulting inclusions prove the upper bound.
+\end{proof}
+
+Thus a functional already at the single target $m=1$ answers the stated detection question. The target axis allows uniform recovery as the numbers of Bell pairs grow. The same counts have other descriptions, including through partial transpose norms in the stabilizer normal form. We make no claim that persistence is necessary to distinguish this pair. There is also a physical restriction on this example. Two GHZ factors on three parties cannot be the unique ground state of a Hamiltonian whose terms see at most two parties. Changing the phase of one GHZ leaves every such reduced density matrix unchanged and gives an orthogonal vector of the same energy. The next examples meet the lattice hypotheses directly.
+
+\section{Two flags, an exact distance, and a rank obstruction}\label{gap:flags}
+
+We now allow nonstabilizer states. There is no extra geometric filtration in this section. Use reduced homology in degree zero and write $M_\rho=\widetilde H_0(\gK_\rho)$. All fields give the same conclusions.
+
+\begin{definition}\label{gap:two}
+Suppose that for every edge $e$ there are $a_e,b_e$ such that
+\begin{equation}\label{gap:rows}
+ f(e,0)=1,\qquad f(e,1)=a_e,\qquad
+ f(e,m)=2^{2-m}b_e\quad(m\ge2).
+\end{equation}
+We take $a_e\in[1/2,1]$ and $b_e\in[1/4,a_e]$. In
+$W=\ker(\kw^V\xrightarrow{\sum}\kw)$ define two increasing flags
+\[
+ U(t)=\operatorname{span}\{[v]-[w]\mid a_{vw}\le t\},\qquad
+ T(t)=\operatorname{span}\{[v]-[w]\mid b_{vw}\le t\}.
+\]
+Let $P_\rho$ be the multiset with cumulative counts
+\begin{equation}\label{gap:counts}
+ \#\{(a,b)\in P_\rho\mid a\le t,\ b\le u\}
+       =\dim(U(t)\cap T(u)).
+\end{equation}
+\end{definition}
+
+The size of $P_\rho$ is $|V|-1$. To see existence, index the distinct flag levels by $i,j$ with zero spaces at index zero. In each $U_i\cap T_j$ choose a complement of
+$(U_{i-1}\cap T_j)+(U_i\cap T_{j-1})$.
+Bases of these complements, taken together, are a simultaneous basis. Indeed induction spans each intersection, and inclusion-exclusion for the two predecessor spaces gives exactly its dimension after summation. Give each basis vector the two levels where it enters. Equation \eqref{gap:counts} determines all multiplicities by taking differences. We have $b\le a$ since $U(t)\subseteq T(t)$. The points need not be the original edge labels.
+
+\begin{lemma}[A sufficient dimension bound]\label{gap:dimension}
+Equation \eqref{gap:rows} holds if every pair marginal, up to local isometries and independent local spectators, has smaller local dimension at most four. If that bound is two, then $a_e=2b_e$ and the ordinary rank invariant of $M_\rho$ determines its isomorphism type.
+\end{lemma}
+
+\begin{proof}
+Let $d$ be the smaller local dimension. In \eqref{gap:rains} set $Z=2^m Q$. For $Z\ge0$ with $\|Z^\Gamma\|\le1$ and any unit vector $v$,
+\[
+ \langle v,Zv\rangle\le \|(\gproj v)^\Gamma\|_1
+    =\Bigl(\sum_i\sqrt{p_i}\Bigr)^2\le d,
+\]
+where $p_i$ are Schmidt probabilities. The equality follows by diagonalizing the two-by-two blocks on the span of $\gket{ij},\gket{ji}$. Thus $Z\le 2^m I$ is redundant as soon as $2^m\ge d$. The test $2^{-m}I$ gives the lower limits. For $d\le2$ the flags are the same after rescaling. The dimensions, known from the rank invariant at equal grades, give the simultaneous basis multiplicities and hence the module as detailed next.
+\end{proof}
+
+For equal finite cardinalities let $d_{\rm match}(P,Q)$ be the minimum over bijections of the largest sup-norm displacement, counting repetitions and allowing no deletion. For empty multisets use zero. This is ordinary bottleneck matching of two clouds in the plane.
+
+\begin{theorem}[Exact metric for two flags]\label{gap:metric}
+For two systems with the same number of vertices and satisfying \eqref{gap:rows},
+\[
+ d_I(M_\rho,M_\sigma)=\min\bigl\{1/2,d_{\rm match}(P_\rho,P_\sigma)\bigr\}.
+\]
+The result applies to arbitrary systems satisfying the specified edge laws, regardless of how the higher faces enter.
+\end{theorem}
+
+\begin{proof}
+Throughout the quadrant the module is the quotient of $W$ by the differences of endpoints of edges already present. Its maps are the quotient maps. In the simultaneous basis the module is a direct sum over points $(a,b)$. Each summand is one-dimensional until $s$ reaches the following death threshold and zero thereafter, with identity maps inside its support,
+\[
+  d_{a,b}(m)=
+   \begin{cases}
+      1&m=0,\\
+      a&m=1,\\
+      2^{2-m}b&m\ge2.
+   \end{cases}
+\]
+In particular translation by $(1,1)$ kills every map, so zero maps give the bound $1/2$. A matching of cost $\delta$ gives the other upper bound by permuting basis vectors. Indeed $d_{a',b'}(\lfloor r+\delta\rfloor)\le d_{a,b}(\lfloor r\rfloor)+\delta$ on matched points, in either direction. Hence the maps on the initial spaces descend to the shifted quotients.
+
+For the lower bound let $\delta<1/2$ be an interleaving. Its maps at the origin are inverse matrices $A,B$ between the simultaneous bases, since the spaces do not change through $2\delta$ there and the maps are natural. Write $x_i$ for the source points and $y_j$ for the target points. Naturality from the origin to the grades $(1,a_i)$ and $(2,b_i)$ gives
+\[
+ A_{ji}\ne0\ \Longrightarrow\ y_j\le x_i+\delta\one,\qquad
+ B_{ij}\ne0\ \Longrightarrow\ x_i\le y_j+\delta\one .
+\]
+The integer rows do not change under these single shifts. We include the two-dimensional Hall argument, related to the free-module bound of Bjerkevik \cite[Sec.~4]{gapBjer}.
+
+For a set $I$ of source points let $J$ consist of targets within $\delta$ of some point of $I$. If $i,k\in I$, $j\notin J$ and $B_{kj}A_{ji}\ne0$, then
+\[
+  (x_k)_1+(x_k)_2 < (y_j)_1+(y_j)_2 < (x_i)_1+(x_i)_2 .
+\]
+Indeed in each coordinatewise comparison one coordinate drops by more than $\delta$ and the other rises by at most $\delta$. Ordering $I$ by the coordinate sum shows $B_{I,J^c}A_{J^c,I}$ is strictly triangular. It follows that $B_{I,J}A_{J,I}$ is invertible, being identity minus that triangular matrix. Thus $|J|\ge|I|$ for every $I$, proving a perfect matching at cost $\delta$. Taking infima proves the formula.
+\end{proof}
+
+\subsection{Realization with one qubit per site}
+
+\begin{lemma}[Two independently adjustable scores]\label{gap:dimer}
+Every point of
+\[
+ \mathcal R=[17/20,19/20]\times[19/40,23/40]
+\]
+is the pair $(F_1,F_2)$ of a tensor product of two pure states of two qubits, with one qubit of each pair on either side.
+\end{lemma}
+
+\begin{proof}
+For a pure state with largest Schmidt probability $p\ge1/2$, one has
+$F_1=1/2+\sqrt{p(1-p)}$.
+Here is a direct proof of this special case of pure-state distillation \cite{gapRegula}. Let $u$ be the leading Schmidt product vector, $v$ the state, $t=\langle u,Qu\rangle\le1/2$ by partial transpose and $z=\langle v,Qv\rangle$. Cauchy--Schwarz applied separately to $Q$ and $I-Q$ gives
+$\sqrt p\le\sqrt{tz}+\sqrt{(1-t)(1-z)}$.
+For $z\ge1/2$ the right side is largest at $t=1/2$, giving the asserted upper bound after squaring. For the lower bound write $v=\sqrt p\,u+\sqrt{1-p}\,w$ in Schmidt form. The projector on $(u+w)/\sqrt2$ is feasible since its largest Schmidt probability is $1/2$, equal to the operator norm of its partial transpose. The product case follows from \eqref{gap:bell}. Also, for Schmidt rank at most four,
+\[
+ F_2=\tfrac14\Bigl(\sum_i\sqrt{p_i}\Bigr)^2.
+\]
+Inequality \eqref{gap:transpose} is attained by the projector onto the uniform Schmidt vector on its support, multiplied by the rank divided by four.
+
+Now fix $a\in[17/20,19/20]$ and choose $p=(1+\sqrt{1-4(a-1/2)^2})/2$. Vary the two leading probabilities $v,w\in[1/2,1]$ continuously from $(p,1)$ to $(\sqrt p,\sqrt p)$ at fixed $vw=p$. The largest joint probability stays $p$, so $F_1=a$. The second score is
+\[
+ \bigl(1/2+\sqrt{v(1-v)}\bigr)
+ \bigl(1/2+\sqrt{w(1-w)}\bigr).
+\]
+It starts at $a/2\le19/40$ and ends above $23/40$. Indeed $1/2\le\sqrt p<0.927$ by the displayed expression for $p$, and $\sqrt{0.927(1-0.927)}>0.26$. Continuity suffices.
+\end{proof}
+
+\begin{theorem}[An isometric family in gapped systems]\label{gap:realization}
+For every $n\ge1$, all multisets of $n$ points of $\mathcal R$, with distance $d_{\rm match}$, embed isometrically into the reduced degree-zero bifiltrations of $n+1$ blocks in unique ground states of commuting on-site and nearest-neighbor projectors on an open square of side $2(n+1)$. The site dimension is two, the norm bound is one, and the full gap is one. The partition can be fixed for each $n$.
+\end{theorem}
+
+\begin{proof}
+Give every unordered pair of blocks two independent two-qubit dimers. This needs $n(n+1)$ disjoint lattice edges, available in a horizontal matching. Assign endpoints to their prescribed blocks. Any unused sites are pure spectators. The Hamiltonian uses identity minus the specified pure projector on each chosen edge and on each unused site. The supports are disjoint, proving all the stated spectral properties.
+
+Label blocks by $0,\ldots,n$. On the pairs $0i$ set the two scores of Lemma~\ref{gap:dimer} to the prescribed points $(a_i,b_i)$ in any order. Use the upper right corner on all other pairs. In an observed pair all remaining dimer halves are independent local spectators. Thus Lemma~\ref{gap:dimension} applies. The vectors $[i]-[0]$ form a simultaneous basis. In each flag, by the time any nonstar edge is available, every star edge is already available. Equation \eqref{gap:counts} therefore returns the prescribed multiset. Theorem~\ref{gap:metric} applies without clipping since the diameter of $\mathcal R$ is $1/10$.
+\end{proof}
+
+\begin{corollary}\label{gap:rank}
+For each $n\ge2$, $n!$ mutually nonisomorphic systems in Theorem~\ref{gap:realization} have identical degree-zero ordinary rank invariants and isomorphic restrictions of that degree to every chain. They can be separated pairwise by at least $1/(10(n-1))$. For $n=2$ the distance is exactly $1/10$ and one can use three rectangular blocks.
+\end{corollary}
+
+\begin{proof}
+Take $n$ evenly spaced values on each closed coordinate interval, including endpoints, and pair the lists by all permutations. Within each row the dimensions depend only on one list. For grades in the quadrant every structure map on reduced degree zero is surjective. Outside it the source has rank zero. On a chain the kernels form a single flag, classified by dimensions, since there are only finitely many distinct subspaces on that chain. Any different pairing changes a point by at least the spacing in every attempted perfect matching that does not preserve that point. Theorem~\ref{gap:realization} proves the separation.
+
+For three blocks in a $6\times6$ grid use the left three columns, then the upper and lower halves of the right three. Across the vertical boundary use rows $1,2$ and $5,6$. Between the two right blocks use columns $5,6$ across rows $3,4$. These six edges are disjoint. The same argument applies. The general construction permits disconnected blocks. The assertion concerns degree zero and the ordinary ranks of maps between comparable grades. The intersections in \eqref{gap:counts} do distinguish the examples.
+\end{proof}
+
+\section{Arbitrarily many target sizes and unbounded matching loss}\label{gap:many}
+
+The two-flag argument uses a special feature of two coordinates. We next show that two-dimensional persistence of these physical systems can also realize the interleaving geometry of free modules on arbitrarily many parameters. The number of dimers per block pair will grow. The physical site dimension and the Hamiltonian gap stay fixed.
+
+\subsection{Independent variation of finitely many fidelities}
+
+\begin{lemma}[An open box of scores]\label{gap:box}
+For each integer $k\ge1$ there is a closed box $\mathcal R_k\subset(0,1)^k$ with all side lengths positive and sup diameter less than $1/2$ with the following property. Each $x\in\mathcal R_k$ is realized by a product of $k$ pure qubit pairs across a cut, with
+\[
+ F_0=1,\qquad F_m=x_m \quad(1\le m\le k),\qquad
+ F_m=2^{k-m}x_k\quad(m>k).
+\]
+Every vector in the box has strictly decreasing coordinates.
+\end{lemma}
+
+\begin{proof}
+For a pure bipartite state with Schmidt amplitudes $u_i\ge0$ in Schmidt bases and $K=2^m$, we use the following form of the pure-state norm formula of \cite[Thm.~15]{gapRegula},
+\begin{equation}\label{gap:opt}
+ \sqrt{F_m}=\max\left\{\sum_i u_i z_i\ \middle|\ z_i\ge0,\ \sum_i z_i^2\le1,\ z_i\le K^{-1/2}\right\}.
+\end{equation}
+Indeed any feasible $z$ gives the test $\gproj{z}$ for $\gket z=\sum z_i\gket{ii}$. Its partial transpose has norm $\max_i z_i^2$. Conversely given a test $Q$ with positive expectation $f$ on the state $v$, take the absolute values of the diagonal Schmidt-basis coordinates of $Qv/\sqrt f$. The squared norm bound follows from $Q^2\le Q$. Cauchy--Schwarz for $Q$ and $\langle ii|Q|ii\rangle\le K^{-1}$ give the individual bounds. Their objective is at least $\sqrt f$.
+
+In decreasing order, index the amplitudes from zero. Suppose there are at least $K$ terms, and $u_{K-2}>R=(\sum_{\ell\ge K-1}u_\ell^2)^{1/2}>0$, with $K\ge2$. Then
+\begin{equation}\label{gap:cap}
+ \sqrt{K F_m}=\sum_{\ell<K-1}u_\ell+R .
+\end{equation}
+An optimizer $z^*$ has its first $K-1$ coordinates equal to $1/\sqrt K$ and its remaining coordinates $u_\ell/(\sqrt K R)$. Its squared norm is one. To check optimality, decompose the objective vector as $\sqrt K R z^*$ plus the nonnegative vector with entries $u_\ell-R$ on the saturated prefix and zero elsewhere. Both terms are separately maximized at $z^*$.
+
+Use positive amplitude ratios $t_1,\ldots,t_k$ for the qubit pairs, with individual states proportional to $\gket{00}+t_j\gket{11}$. The joint amplitudes are $t_I/Z$ where
+\[
+ t_I=\prod_{j\in I}t_j,\qquad
+ Z=\prod_{j=1}^k\sqrt{1+t_j^2},\qquad
+ \nu(I)=\sum_{j\in I}2^{j-1}.
+\]
+At $t_j=s^{2^{j-1}}$ with $s>0$ sufficiently small, $t_I=s^{\nu(I)}$. Thus the sorted order is strictly increasing in $\nu$, and each squared amplitude exceeds the sum of all those following it. These strict inequalities persist in a neighborhood. For $1\le m\le k$ set $l_m=2^m-1$ and
+\[
+ G_m=\sqrt{2^m F_m}=
+ \frac{\sum_{\nu(I)<l_m}t_I+R_m}{Z},\qquad
+ R_m=\left(\sum_{\nu(I)\ge l_m}t_I^2\right)^{1/2},
+\]
+using \eqref{gap:cap} on that neighborhood. As $s\downarrow0$ with $k$ fixed, the Jacobian $(\partial_{t_j}G_m)$ tends to the lower triangular matrix with all entries on and below the diagonal one. Here are the details. For $m\ge2$ the prefix contains the singletons exactly for $j\le m$, and all higher-degree monomials have derivatives tending to zero. Since $R_m\sim s^{l_m}$, its derivative for $j\le m$ is bounded by $R_m/t_j$, tending to zero for $m\ge2$. For $j>m$ the terms containing $t_j$ give a derivative bounded by $2^k t_j/R_m$, tending to zero. For $m=1$ the prefix is constant and $\partial_{t_1} R_1$ tends to one, as the singleton term dominates. Finally $Z\to1$ and its derivatives vanish in the limit.
+
+The Jacobian is therefore invertible at a sufficiently small positive $s$. Squaring the positive $G_m$ and dividing by $2^m$ preserves local invertibility. The scores tend to $2^{-m}$, so we may take the box inside the open image with the stated ordering and diameter. The tail formula follows from the argument of Lemma~\ref{gap:dimension} with $d=2^k$.
+\end{proof}
+
+\subsection{Transferring free modules into two parameters}
+
+Given a finite nonempty multiset $P=(x_i)$ in $\mathcal R_k$, use the star construction of Theorem~\ref{gap:realization} with $k$ dimers per pair and the upper corner of $\mathcal R_k$ on all nonstar pairs. A square with a horizontal matching covering the required dimers needs $O(k(|P|+1)^2)$ sites after padding. Write $M(P)$ for its reduced degree-zero module. It is a sum of intervals $I_x$, one per point, born at the origin. In the quadrant each $I_x$ is alive for $s<d_x(\lfloor r\rfloor)$, with $d_x(m)$ the score in Lemma~\ref{gap:box}. Its support is an order ideal within the quadrant, and the internal maps are identities. On $\R^k$ denote by $F(P)$ the free module with one generator born at each $x_i$, that is, the sum of the indicators of the closed upper orthants with those corners.
+
+Use $d_B$ for the bottleneck cost of a partial matching of interval summands, measuring a pair by $d_I$ and an unmatched summand by its distance to zero. In this family the summands are intrinsic. Each is generated at the origin with endomorphism ring $\kw$. Every direct summand of their finite sum is generated at the origin, so any decomposition into nonzero objects is finite. In an alternative indecomposable decomposition, the identity of one displayed interval is the sum of its maps through the alternative summands. Some composite is a nonzero scalar. It splits off the interval from the corresponding indecomposable, hence gives an isomorphism. Projection from that alternative summand onto the displayed interval is invertible, so it is a graph over the interval. Quotienting by it leaves the displayed complement up to isomorphism, and induction gives uniqueness.
+
+\begin{theorem}[A local isometry for every number of parameters]\label{gap:isometry}
+For equal-size finite nonempty multisets $P,Q$ in the same box,
+\[
+       d_I(M(P),M(Q))=d_I(F(P),F(Q)),\qquad
+       d_B(M(P),M(Q))=d_{\rm match}(P,Q).
+\]
+In particular, any bounded configuration of equal-rank free modules with finitely many generators embeds after a common translation and positive rescaling of its generator coordinates. Distances scale by the same factor.
+\end{theorem}
+
+\begin{proof}
+For $0\le\delta<1/2$, the maps at the origin of an interleaving of the two quotient diagrams give inverse matrices $A,B$. The naturality tests from Theorem~\ref{gap:metric} at all rows $1,\ldots,k$ require
+\begin{equation}\label{gap:ci}
+ A_{ji}\ne0\ \Longrightarrow\ y_j\le x_i+\delta\one,\qquad
+ B_{ij}\ne0\ \Longrightarrow\ x_i\le y_j+\delta\one ,
+\end{equation}
+where $Q=(y_j)$. Conversely these conditions imply that the matrices descend to every translated quotient. At rows above $k$ the last coordinate differences only shrink, and advancing a row never increases a death threshold. At row zero all thresholds are one. The descended maps compose correctly since the matrices are inverses.
+
+For free modules the same condition holds for any $\delta\ge0$. Evaluate each generator at birth to get its image as a linear combination of the available generators in the translated module. The only restrictions are \eqref{gap:ci}, with the inverse conditions checked at a common high grade where all generators are present. Both distances are at most the matching cost, which is below $1/2$. This proves the first equality. For a single pair of intervals the same argument gives distance $\|x-y\|_\infty$. An unmatched interval costs $1/2$ since all deaths are at most one and the map from the origin survives every diagonal shift strictly below one. This proves the second equality. The rescaling assertion follows directly from \eqref{gap:ci} for the free modules.
+\end{proof}
+
+\begin{theorem}[Unbounded matching loss with identical row filtrations]\label{gap:unbounded}
+For every field and positive odd integer $c$ there exist two disjoint-dimer systems with a common block layout and some $\lambda>0$ such that their reduced degree-zero modules satisfy
+\[
+                        d_I=\lambda,\qquad d_B=(c+2)\lambda.
+\]
+For each fixed target the filtered one-skeleta are isomorphic by a vertex permutation allowed to depend on the target. All ordinary degree-zero ranks agree and the restrictions of that degree to every chain are isomorphic. The physical terms are commuting qubit projectors of norm one with simple ground state and global gap one.
+\end{theorem}
+
+\begin{proof}
+We use Ren's Theorem~1 \cite{gapRen} in its matrix form. For the given field and odd $c$ there are square inverse matrices $A,B$ with a directed bipartite support graph on $X\sqcup Y$, arrows from column to row, $A$ going from $X$ to $Y$ and $B$ in reverse. There is no perfect matching by pairs $(x,y)$ with both directed distances $d(x,y),d(y,x)$ at most $c$. The same two endpoints are required in the two directions. The detailed Hall deficit in the theorem gives this after choosing its integer height sufficiently large.
+
+Let $n=|X|=|Y|$ and $R=c+2$. Give each graph vertex $v$ the $2n$-vector
+\[
+       h(v)_u=\min\{R,d(u,v)\}\qquad(u\in X\sqcup Y),
+\]
+with infinities replaced by $R$. An arrow $v\to w$ gives $h(w)\le h(v)+\one$ by the triangle inequality for walks. Conversely a comparison $h(w)\le h(v)+t\one$ with $t<R$ implies $d(v,w)\le t$ by using coordinate $u=v$.
+
+Use $k=2n+1$ and take the following multisets before rescaling,
+\[
+ \begin{aligned}
+  P_0&=\{(h(x),0)\mid x\in X\}\ \sqcup\
+       \{(h(y),R)\mid y\in Y\},\\
+  Q_0&=\{(h(y),0)\mid y\in Y\}\ \sqcup\
+       \{(h(x),R)\mid x\in X\}.
+ \end{aligned}
+\]
+Translate and scale both by the same affine map $v\mapsto u_0+\lambda v$ into $\mathcal R_k$, with $\lambda>0$ small enough for the whole cube $[0,R]^k$. Denote the results by $P,Q$. At $\delta=\lambda$, the block diagonal matrices $A\oplus B$ and $B\oplus A$ meet \eqref{gap:ci}. At smaller $\delta$ no column of the first group of $P$ has any possible image. The last coordinate prevents mapping to the second group of $Q$, and a path between opposite classes has length at least one. Thus $d_I=\lambda$.
+
+A matching below $R\lambda$ must preserve the last coordinate. Every matched pair in the first group would have both directed distances strictly below $c+2$, hence at most $c$ by bipartite parity. This contradicts the Hall deficit. The diameter gives the opposite bound. Apply Theorem~\ref{gap:isometry}. Finally each single coordinate has exactly the same multiset on the two sides. At any fixed target one can permute the leaves to match star weights, and all nonstar weights agree. Identical ranks and chain restrictions follow as in Corollary~\ref{gap:rank}.
+\end{proof}
+
+The loss in this theorem is multiplicative. The box in Lemma~\ref{gap:box} can be very small as $k$ grows. No inverse-polynomial separation in the system size, hardness reduction with short rational inputs, or lower bound for connected blocks is asserted here. The matrix obstruction is the public construction in \cite{gapRen}. The independent control of target fidelities and the balanced realization in gapped qubit states are the additional arguments.
+
+\section{The cost of comparison with six adjustable targets}\label{gap:hard}
+
+The small scale in Lemma~\ref{gap:box} is an issue if the number of coordinates is unbounded. We give a separate reduction with \emph{six} coordinates. It makes the comparison hard even when computing the scores is easy. The comparison is by ordinary interleavings. Intrinsic path distances on spaces of rectangles constitute a different question \cite{gapAli}.
+
+\begin{theorem}[A fixed-dimensional comparison]\label{gap:fixed}
+Fix any finite coefficient field. Testing $d_I\le R$ for finite lists of free generators on $\R^6$ with integer birth coordinates and a positive integer $R$ is NP-complete. The hard instances have equal list lengths $N$, coordinates between $0$ and $2R$, and $R=N+2$. The same decision problem is NP-complete for finite direct sums of bounded half-open boxes with integer endpoints on $\R^3$, including hard instances in which all boxes contain a common region through a shift of $2R$.
+\end{theorem}
+
+The reduction uses the variable and clause matrices of Bjerkevik, Botnan and Kerber \cite[Sec.~2, Lemmas~1--4]{gapBBK}. Their general hardness result uses staircases of unbounded description complexity. We include the matrix argument since we need a particular ordering of the stars, a relaxation of one column, and a different completion of the unspecified product entries.
+
+\subsection{A matrix problem with two kinds of variables}
+
+Start with a Boolean 3-CNF formula. Make a fresh variable for every literal occurrence, keeping its sign. In every original triple call the first two variables red and the third blue. To enforce agreement among copies of each original variable, connect them by a cycle of implications. Omit the cycle for one copy. Subdivide each arrow into a directed path with one fresh intermediate variable if its ends have the same color, two if they differ. Color the paths alternately. These paths replace the old arrows. Each implication is a two-literal clause, one literal of each color, touching at least one intermediate variable. Every intermediate variable occurs positively once and negatively once, in implications only. Around a directed cycle the implications enforce equal values, and every old satisfying assignment extends. This polynomial transformation preserves satisfiability.
+
+Use a common outside index set
+\[
+ Y_0=\{0\}\sqcup\{i^+,i^-\mid i\text{ a variable}\}
+                \sqcup\{C\mid C\text{ a clause}\}
+\]
+and initial inner indices
+$X_0=\{d\}\sqcup\{a_i^+,b_i,a_i^-\mid i\text{ a variable}\}$.
+Initially $A$ has rows $Y_0$ and columns $X_0$, and $B$ the reverse. Each row or column has stars only at the specified slots. Stars permit zero.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Index in $Y_0$ & Allowed in its row of $A$ & Allowed in its column of $B$\\
+\midrule
+$0$ & $d$ and all $a_i^\pm$ & $d$\\
+$i^\sigma$ & $a_i^\sigma,b_i,d$ & $a_i^\sigma,b_i$\\
+$C$ & $d$ & $d$ and $a_i^\sigma$ for literals of $C$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Require $AB=I$ on the full principal block of $0$ and the sign indices, on the rest of row $0$, and on every clause diagonal. Leave all other positions unspecified.
+
+\begin{lemma}\label{gap:gci}
+These partial product constraints are feasible exactly for satisfiable formulas, over every field.
+\end{lemma}
+
+\begin{proof}
+The $(0,0)$ equation forces $A_{0d}B_{d0}=1$. Hence the sign equations in column zero force $A_{i^\sigma,d}=0$, so allowing this extra slot is harmless. Within each variable, the two rows and two columns must give the identity. The two coefficients $B_{a_i^\sigma,i^\sigma}$ cannot both vanish, since the common middle slot alone has rank at most one. The row-zero equations against the sign columns then force at most one of $A_{0,a_i^+},A_{0,a_i^-}$ to be nonzero. A clause diagonal forces $B_{dC}\ne0$. The zero in row zero of that column therefore requires at least one permitted literal with nonzero row-zero coefficient. Make such literals true, assigning unforced variables arbitrarily.
+
+Conversely set $A_{0d}=B_{d0}=1$ and put one in row zero at the true sign of each variable. For its true sign row and column use only the common middle slot $b_i$, with coefficients one. For the opposite sign use its own literal slot with coefficients one. Set $A_{Cd}=B_{dC}=1$ and put $-1$ in column $C$ at one true literal. All other coefficients are zero. The required entries are immediate, including in characteristic two.
+\end{proof}
+
+For each unspecified entry $(y,z)$ of the product, add a fresh inner slot $u_{yz}$ supported only in row $y$ of $A$ and column $z$ of $B$. Denote all these slots by $U$. Add $|Y_0|$ more inner slots with both sides zero on the old indices, and call the resulting inner set $X$, of size $N$. Now impose the full identity on $Y_0$. This changes no required entry. Each omitted entry can be adjusted independently to the desired value by its own slot.
+
+Complete to square size with new outside indices, giving a set $Y$ of size $N$. Their rows of $A$ and columns of $B$ are unrestricted. If the rectangular pair satisfies the full identity on $Y_0$, append a basis of the kernel of the rectangular $A$ as columns to $B$. The result is invertible because the old columns project to the standard basis under $A$. The inverse has the old $A$ as its initial rows. Restriction proves the converse.
+
+\subsection{Six coordinates for all zero constraints}
+
+Put $R=N+2$. We give each $x\in X$ and $y\in Y$ a point $p_x$ and $q_y$, respectively. We require exactly
+\begin{equation}\label{gap:six}
+ A_{yx}\text{ allowed}\ \Longleftrightarrow\ q_y\le p_x+R\one,
+ \qquad
+ B_{xy}\text{ allowed}\ \Longleftrightarrow\ p_x\le q_y+R\one .
+\end{equation}
+The coding uses different orders of the same inner indices in the two directions.
+
+\paragraph{The first two coordinates.}
+Order $X\setminus\{d\}$ as follows. At variable $i$ use the consecutive list
+\[
+  (u_{i^+,z})_z,\quad a_i^+,\quad b_i,\quad a_i^-,
+       \quad (u_{i^-,z})_z .
+\]
+Append the clause rows' auxiliary slots grouped by their first index, then the extra zero slots. Lists run over existing slots only. Every sign or clause row has an interval $[l,u]$ of allowed positions in this order, apart from $d$. Use indices from one and allow an empty interval $[1,0]$. Set
+\[
+ p_{x_j}=(j,R-j),\quad p_d=(R,R),\quad
+ q_y=(R+l,2R-u)\quad\text{for a sign or clause row}.
+\]
+Set $q_0$ and every new outside point to $(R,R)$ in these two coordinates. The first comparison in \eqref{gap:six} selects exactly the required positions for each sign and clause, and permits the entire row at zero. The reverse comparison always holds.
+
+\paragraph{The two color orders.}
+Partition $X\setminus\{d\}$ into two ordered lists, red and blue. Put the triple of each variable in its own color, in either orientation with $b_i$ in the middle. We require the permitted inner positions in each old column $z$ of $B$, apart from $d$, to form an interval in each list. Write $U_z$ for the block of all $u_{yz}$ with second index $z$. Arrange the lists by the following rules.
+\begin{enumerate}
+\item Insert $U_{i^\sigma}$ between $a_i^\sigma$ and $b_i$. The sign column then uses a single interval in its own color and nothing in the other.
+\item In every original clause $C$ the two red variables are private to that triple among original clauses. Put their triples consecutively with the selected literal slots touching at their exterior ends. In the blue list append $U_C$ immediately outside the selected literal of its blue variable. Its blue interval therefore consists of that literal and $U_C$.
+\item For each implication $C$, choose one of its intermediate variables and put $U_C$ immediately outside the literal of that variable occurring in $C$. The other color contributes only its single selected literal. Each side of an intermediate triple is used at most once, since the two occurrences have opposite signs. No such block is attached to an original occurrence.
+\item Put the extra zero slots in either list away from these groups. Place $U_0$ at the end of the blue list, giving column zero a suffix there and the empty set in red.
+\end{enumerate}
+Thus every required interval exists. In particular inserting the sign blocks on the \emph{inside} keeps the exterior contacts in the other columns intact.
+
+\paragraph{The four remaining coordinates.}
+For each color separately use two coordinates. If its list has length $D$, put
+\[
+ p_{x_j}=(R+1+j,R+1+D+1-j),\qquad 1\le j\le D,
+ \qquad p_d=(R+1,R).
+\]
+On indices of the other color use $(1,0)$ for literal slots $a_i^\pm$ and $(0,0)$ for all others. Choose the two coordinates of $q_y$ by the following table.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Column of $B$ in this list & Coordinates of $q_y$\\
+\midrule
+Sign or clause, nonempty interval $[l,u]$ & $(1+u,1+D+1-l)$\\
+Sign, empty interval & $(0,1)$\\
+Clause, empty interval & $(1,1)$\\
+Zero, nonempty suffix $[l,D]$ & $(R+1,1+D+1-l)$\\
+Zero, empty interval & $(R+1,1)$\\
+New unrestricted column & $(R,R)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the reverse comparison of \eqref{gap:six}, a listed position must satisfy $j\le u$ and $j\ge l$, with the upper condition automatic for a suffix. Empty cases exclude every listed position. The inactive color places no restriction on that position. For $d$ the only test is that the first coordinate of $q_y$ be at least one in each color. This holds except for the sign columns, each empty in one color.
+
+For the forward comparison only $q_0$ has any coordinate above $R$. Its first coordinate in each color forces $p_x$ there to be at least one. Every nonliteral slot other than $d$ has a zero in its inactive color. Every literal and $d$ pass. Thus this last test enforces exactly the remaining row-zero restrictions. All six coordinates lie in $[0,2R]$, proving \eqref{gap:six}.
+
+\begin{proof}[Proof of Theorem~\ref{gap:fixed}]
+The free-module criterion \eqref{gap:ci} and \eqref{gap:six} give the reduction. For integer coordinates the constraints at every $\delta\in[R,R+1)$ are identical to those at $R$. Hence a negative instance has distance at least $R+1$, including the infimum convention. Membership in NP follows by guessing and checking the two finite-field matrices. In general the allowed supports for finite lists change only at finitely many thresholds and include equalities.
+
+For boxes write each six-vector as $(l,u)\in\R^3\times\R^3$. Use the half-open box $[l,T\one+u)$, with $T=8R+8$. For $\delta\le R+1$, a map from one such box indicator into a shifted second one has a one-dimensional space of possibilities exactly when
+$l'\le l+\delta\one$ and $u'\le u+\delta\one$.
+Indeed the overlap is a nonempty box with a common minimum and the scalar is constant there. A missing source minimum in the shifted target forces zero by naturality from below. A target upper endpoint extending beyond the corresponding source endpoint forces zero by naturality from the overlap to that exterior grade. With both conditions satisfied the constant map on the overlap extended by zero is natural. All boxes contain $3R\one$ and its shifts through $2(R+1)$. Evaluating the composites there therefore detects every entry of the double-shift maps, so the same inverse-matrix criterion applies. This proves the hardness assertion for bounded boxes.
+
+For membership in NP with arbitrary bounded boxes, a potential nonzero map from $[a,b)$ to the shift of $[c,d)$ at $\delta$ requires and suffices that
+$c\le a+\delta\one<d\le b+\delta\one$ coordinatewise, by the same argument. Guess the scalar on each allowed overlap. Check both composites at each source box minimum, which generates that summand. These are polynomially many elementary tests. Every membership test in this calculation is constant on a sufficiently short right-hand interval starting at the queried shift. Thus if the infimum equals $R$, feasibility just above $R$ implies feasibility at $R$ itself. An interleaving at a smaller shift always extends to $R$.
+\end{proof}
+
+\subsection{Rational Hamiltonians with an inverse-polynomial separation}
+
+\begin{theorem}[Comparison on disjoint dimers]\label{gap:physicalhard}
+Fix a finite coefficient field. Given two rational disjoint-dimer Hamiltonians on the same square and a common partition, it is NP-hard to distinguish two promised alternatives for $d_I$ of the reduced degree-zero diagrams. The alternatives are
+\[
+          d_I\le (R+1/4)\lambda
+   \qquad\text{and}\qquad
+          d_I\ge (R+3/4)\lambda ,
+\]
+where $R$ is a supplied positive integer and $\lambda$ a supplied positive dyadic rational bounded below by an inverse polynomial in the input length on the constructed instances. All terms are commuting projectors of norm one, the site dimension is two, the full gap is one, and the ground state is a unique product of dimer and single-site states. Each pair of observed blocks has just six connecting dimers.
+\end{theorem}
+
+\begin{proof}
+Use the preceding free-module instances, with $k=6$. For each birth point $z$ use the six integer entries $z_m$ as perturbation data. Also use the common point $z=(2R+1)\one$ for nonstar pairs. At the base ratios $t^0_j=s^{2^{j-1}}$ from Lemma~\ref{gap:box}, take a small dyadic $s$ and set
+\[
+ \lambda=s^{128},\qquad
+ t_j=t^0_j+\lambda\bigl(2^{j-1}z_j-2^{j-2}z_{j-1}\bigr),
+ \qquad z_0=0.
+\]
+Write $F_m(t)$ for the fidelity of the six pure pairs. We claim one can choose $s$ in polynomial time with $O(\log(R+2))$ bits so that simultaneously for all used points and $1\le m\le6$,
+\begin{equation}\label{gap:chartbound}
+ \big|F_m(t)-F_m(t^0)-\lambda z_m\big|\le\lambda/100 .
+\end{equation}
+
+To justify the bit estimate, take $R\le1/s$. On every segment from $t^0$ to $t$ the ratio of each coordinate to its base value is $1+O(Rs^{128-32})=1+O(s)$ uniformly. Thus every monomial of index $\nu$ is $s^\nu(1+O(s))$. The ordering and strict prefix inequalities of Lemma~\ref{gap:box} persist. Its derivative computation gives, uniformly on these segments,
+\[
+    \partial_{t_j}F_m=2^{1-m}\one_{j\le m}+O(s).
+\]
+Indeed every vanishing derivative estimate there contains at least one power of $s$, the special derivative for $m=j=1$ equals $1+O(s)$ for $G_1$, and $G_m=1+O(s)$. The leading terms telescope against the increments of $t_j$. The remainder after integration is $O(Rs\lambda)$ with an absolute constant since six is fixed.
+
+For an explicit search start at $s=2^{-\lceil\log_2(R+2)\rceil}$ and halve until the order and prefix tests pass and the errors are certified. Check the inequalities on rational squared amplitudes and evaluate \eqref{gap:cap} by rational interval bisection with error at most $\lambda/1000$ per score. Accept only if the whole error interval in \eqref{gap:chartbound} lies in the prescribed bounds. Also require the ideal rows $F_m(t^0)+\lambda z_m$ to lie strictly between zero and one in decreasing order and $(2R+1)\lambda<1/2$. These conditions hold with slack for $s$ at most a sufficiently small constant times $1/(R+2)$. The search terminates after a bounded number of halvings. It uses only constant-dimensional expressions at $O(\log(R+2))$ bits of precision. This proves the claim and the inverse-polynomial scale bound.
+
+Use the star construction with ideal rows $F_m(t^0)+\lambda z_m$, the same initial score one, and the proportional tail for $m>6$. The proof of Theorem~\ref{gap:isometry} needs only these decreasing score lists and the common upper nonstar list. Translation and scaling show that the ideal distance equals $\lambda$ times the free-module distance. Realize the actual star and nonstar pairs by the above ratios. All projector entries are rational since the dimer amplitudes are proportional to $(1,0,0,t_j)$ with rational $t_j$. Each actual edge score differs from its ideal score by at most $\lambda/100$ in every row, including the proportional tail. Degree zero needs only vertices and edges, so the two actual-to-ideal comparisons change the distance by at most $2\lambda/100$. This proves both promised alternatives.
+\end{proof}
+
+This is an additive separation in a comparison problem. The two thresholds have ratio tending to one. Theorem~\ref{gap:physicalhard} gives no fixed-factor hardness and involves no hard ground-state preparation. The geometric grouping is part of the input, and its blocks need not be connected.
+
+\begin{corollary}[A finite certificate for the dimer model]\label{gap:dimerNP}
+Over a fixed finite field the exact threshold decision for reduced degree zero is NP-complete in the following input model. Supply each system by its labelled disjoint dimers with positive rational amplitude ratios, unused pure sites, and a common partition with six dimers between each pair of blocks. The threshold is a nonnegative rational. The hardness holds for the rational projector Hamiltonians specified by this description.
+\end{corollary}
+
+\begin{proof}
+Use the intermediate threshold $(R+1/2)\lambda$ for hardness. For membership, every edge reduces to six pure pairs with local spectators. The scores through row six permit exact polynomial-time comparisons. In fact let $w_0,\ldots,w_{63}$ be their decreasing unnormalized rational Schmidt amplitudes, and $K=2^m\le64$. In \eqref{gap:opt} saturate an initial segment of length $l$, starting at zero. Increase $l$ while
+$(K-l)w_l^2>\sum_{i\ge l} w_i^2$.
+The test stops no later than $K-1$. Each removal decreases the mean $\sum_{i\ge l} w_i^2/(K-l)$, so each removed entry is above the final cap threshold. The same argument as in \eqref{gap:cap}, optimizing proportionally to the remaining amplitudes on the remaining norm budget, gives
+\[
+ F_m=\frac{\bigl(\sum_{i<l} w_i+
+       \sqrt{(K-l)\sum_{i\ge l}w_i^2}\bigr)^2}{K\sum_i w_i^2}.
+\]
+Comparing any two such values with a rational shift takes a bounded number of rational operations and sign-checked squarings. All higher rows are rescalings of row six.
+
+For a queried $\delta\ge1/2$ zero maps suffice. Otherwise guess inverse matrices on the reduced vertex spaces at the origin. For each row $1,\ldots,6$ and each edge, test that the difference of its endpoints maps into the span of endpoint differences of edges present on the other side at the same row and at its score plus $\delta$. Test both directions. These are necessary by naturality at the integer row, and sufficient by passage to the quotients. Row zero has common threshold one. In higher rows, rescaling back to row six only increases the allowed error, and horizontal translation into any later row can only add edges. These tests are constant immediately to the right of $\delta$, so the infimum convention causes no loss.
+\end{proof}
+
+\section{A boundary bound on the target axis}\label{gap:area}
+
+We use natural logarithms for entropy. For a unit vector $v$ on $X,Y,Z$, let $p_i>0$ be the positive eigenvalues of its $X$-marginal. Let $I_X$ take the value $-\log p_i$ with probability $p_i$ and write $S_X=\gEE I_X$.
+
+\begin{lemma}[A spectral bound without a gap]\label{gap:tail}
+For every integer $d\ge1$,
+\begin{equation}\label{gap:puretail}
+ F_m(\rho_{XY})\le\left(\sqrt{d\,2^{-m}}+\sqrt{t_d(\rho_X)}\right)^2.
+\end{equation}
+For every $w>0$ and $u=m\log2$,
+\begin{equation}\label{gap:infospectrum}
+ F_m(\rho_{XY})\le
+ \left(e^{-w/2}+\sqrt{\Pr(I_X>u-w)}\right)^2 .
+\end{equation}
+For $Z$ trivial we also have $F_m(\rho_{XY})\ge\Pr(I_X\ge u+w)-e^{-w}$.
+\end{lemma}
+
+\begin{proof}
+Extend the test by identity on $Z$, putting it on the $Y$ side. Keep the leading $d$ Schmidt terms of $v$ across $X$ versus $YZ$ as an unnormalized vector. By \eqref{gap:transpose} its contribution to the norm after applying the square root of the test is at most $\sqrt{d\,2^{-m}}$, by Cauchy--Schwarz on its Schmidt coefficients. The omitted part has norm $\sqrt{t_d}$. The triangle inequality proves \eqref{gap:puretail}. Keeping instead just terms with $p_i\ge e^w 2^{-m}$ keeps at most $2^m e^{-w}$ terms, possibly none.
+
+For the lower bound keep terms with $p_i\le e^{-w}2^{-m}$, of total mass $\alpha$. If $\alpha<e^{-w}$ the claim follows from nonnegativity. Otherwise the normalized retained vector has largest Schmidt probability at most $2^{-m}$. Its projector is feasible and has overlap $\alpha$. Here the test uses the whole purifying side, which is why this lower bound was only asserted for a pure bipartite state.
+\end{proof}
+
+\subsection{Precisely where the physical hypotheses enter}
+
+Let $\Lambda$ be a finite induced square-lattice domain with graph distance inside $\Lambda$, possibly infinite between components. Each site has dimension $q$. For each nonempty support $D$ of induced graph diameter at most $R$ use one Hermitian summand $h_D$, possibly zero, with $\|h_D\|\le J$. Fix $q,R,J$ and $\Delta>0$. Assume for $H=\sum_D h_D$ that the ground energy $E_0$ and unit vector $\Omega$ satisfy
+\begin{equation}\label{gap:hyp}
+ H-E_0 I\ \ge\ \Delta(I-\gproj{\Omega}).
+\end{equation}
+In particular the ground state is unique up to phase. No smaller Hamiltonian is assigned a gap.
+
+For $b_X$ the number of nearest-neighbor edges of $\Lambda$ leaving $X$, \cite[Thm.~1.1]{gapArea} gives $S_X\le C b_X$. We also use \cite[Lemma~3.1, (3.2)]{gapArea}, which gives
+\begin{align}
+ \Pr(|I_X-S_X|>w)&\le C_0\exp\left(-\frac{w}{32\sqrt{(1+J/\Delta)\mathfrak b_X}}\right),
+       & C_0&=2e^{e/2},\label{gap:input}\\
+ \mathfrak b_X&=1+\sum_{D\text{ meeting both sides}}\log^2(e\,q^{|D|}).\notag
+\end{align}
+Each support meeting both sides has a path of length at most $R$ between them. Assign the support to one crossing edge of that path. All its sites lie within $2R$ of an endpoint. Only boundedly many supports can be assigned to the same edge. Hence $32\sqrt{(1+J/\Delta)\mathfrak b_X}\le A\sqrt{1+b_X}$ for a uniform $A$. These uses of the manuscript are independent of its PEPS companion.
+
+\begin{theorem}[Loss of the fidelity coordinate at large targets]\label{gap:arearesult}
+For a family of faces of size at least two let
+\[
+ b=\max_{S}\ \max_{\varnothing\ne U\subsetneq S}
+        \min\{b_{B_U},b_{B_{S\setminus U}}\}.
+\]
+For $0<\eta<1$ each such face in the ground state has score at most $\eta$ whenever
+\begin{equation}\label{gap:budget}
+ m\log 2\ \ge\
+ C b + A\sqrt{1+b}\log(4 C_0/\eta)+\log(4/\eta).
+\end{equation}
+If the family contains all faces through size $h+2$ that can occur in $\gG$, on this entire range of $m$ the degree-$h$ diagram interleaves by $\eta$ in $s$ with that of $\gG$ present for $s\ge0$ and empty below. It coincides with it for $s\ge\eta$.
+\end{theorem}
+
+\begin{proof}
+For each split choose the side with smaller edge boundary as $X$. In \eqref{gap:infospectrum} use $w=\log(4/\eta)$. The probability is at most $\eta/4$ by \eqref{gap:input} and \eqref{gap:budget}. This is a deterministic bound for every cut. No factor counting the cuts is required. The two skeleton inclusions give the assertions on maps exactly as in Theorem~\ref{gap:sim}.
+\end{proof}
+
+A pure state with only an entropy bound $S_X\le Cb_X$ still satisfies a weaker variant. Markov's inequality in \eqref{gap:infospectrum} permits replacing the first two terms on the right of \eqref{gap:budget} by $4Cb/\eta$ when $b>0$. For zero entropy $I_X=0$ almost surely. The stronger square-root width about the actual $S_X$ uses the extra tail input. Neither assertion bounds exact Schmidt rank.
+
+\begin{example}[The boundary order and the transition width]\label{gap:sharp}
+Take two adjacent rows of length $n$ in a $2\times n$ rectangle, or the two sides of a straight cut of length $n$ in a padded square. Put independent Bell dimers on its crossing edges and pure qubits elsewhere. The disjoint projector Hamiltonian has gap one. For the two observed sides, \eqref{gap:bell} gives $f=\min(1,2^{n-m})$, so a sublinear universal target cutoff is impossible. Replacing each Bell pair by a fixed partially entangled qubit pair with nonuniform positive Schmidt probabilities gives a transition of width of order $\sqrt n$ about $S_X/\log2$, as the next result makes precise.
+\end{example}
+
+\subsection{A limiting filtration for repeated dimers}
+
+The normal approximation for bipartite pure-state distillation is classical in this setting, see \cite{gapFang}. We spell out how taking all marginals and cuts turns it into a filtration, including ties of optimal cuts. Use a fixed finite graph with one entangled pure pair per edge and take $n$ independent copies, grouping all registers at each vertex. Such states may again be put on disjoint lattice edges for fixed edge dimensions. Write $H_e>0$ and $V_e>0$ for mean and variance of the one-edge Schmidt surprisal in bits. We assume positive variance here. For a cut $D$ of the induced graph on $S$, let $H_D,V_D$ be the sums over the edges crossing that cut inside $S$. Write
+\[
+ c(S)=\max_D H_D
+\]
+with value zero for sets of size at most one. This is a nondecreasing function of $S$.
+
+\begin{proposition}[Maximum cut limit]\label{gap:maxcut}
+Index the complexes by $r=nt$ and $s$.
+\begin{enumerate}
+\item For $0<\eta<1/2$ and $\eta\le s\le1-\eta$, they interleave in $t$ with $\{S\mid c(S)\le t\}$ at cost $O_\eta(n^{-1/2})$, uniformly on this strip.
+\item Fix $c>0$. Set $r=nc+z\sqrt n$ on a compact interval of $z$. Then the diagrams interleave by $o(1)$ in $s$ with the sublevel diagrams of the following limiting scores,
+\[
+ L(S,z)=
+ \begin{cases}
+  0 & c(S)<c,\\
+  \displaystyle\max_{D:\,H_D=c}
+       \Pr\{N(0,1)> z/\sqrt{V_D}\} & c(S)=c,\\
+  1 & c(S)>c .
+ \end{cases}
+\]
+Thus for tied maximizing cuts the largest variance controls positive $z$ and the smallest controls negative $z$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Every cut state is the pure product of internal crossing pairs with local spectators. The latter can be discarded. For the repeated product, the relevant surprisal in bits is a sum of $n$ independent copies with mean $H_D$ per copy and variance $V_D$. If there are no crossing edges the score is $2^{-\lfloor r\rfloor}$ for that split. Otherwise apply both sides of Lemma~\ref{gap:tail}. With $w$ a sufficiently large fixed constant depending on $\eta$, Chebyshev's inequality gives a constant $C_\eta$ such that for $t\ge H_D+C_\eta/\sqrt n$ the score is at most $\eta$, and for $t<H_D-C_\eta/\sqrt n$ it exceeds $1-\eta$. Finitely many cuts, the rounding of $nt$, and the empty cuts are accommodated by increasing $C_\eta$. Taking maxima gives the two inclusions after shifting $t$. Negative $t$ has empty complex by convention.
+
+For the second statement take $w=\log(n+1)$ in Lemma~\ref{gap:tail}. After division by $\sqrt n$ the change of threshold from $w$ and rounding vanishes. For $H_D=c$, convergence of distribution functions to a continuous normal law is uniform, including either one-sided endpoint convention. For other cuts the law of large numbers gives the two limiting constants uniformly on the compact interval. Take the finite maximum and use the identity inclusions in $s$. This proves the diagram assertion. The lower estimate used here depends on the pure crossing factors and would fail for general mixed cut states.
+\end{proof}
+
+\subsection{Precision for the total-correlation filtration}
+
+The original von Neumann total correlation \cite[Eq.~(4.2)]{gapHL} on a face $S$ is
+\[
+       C_v(S)=\sum_{i\in S} S_v(B_i)-S_v(B_S)
+\]
+for a unit vector $v$. Here $B_i$ is the block at vertex $i$, and $S_v(U)$ denotes the entropy on physical set $U$. Subadditivity makes $C_v$ nondecreasing under inclusion, so it can be used alone or as an additional sublevel coordinate. Its precision requirements differ from those for fidelity. We prove a bound simultaneous in the number of blocks by adapting the complex-variable estimate in \cite[pp.~10--11]{gapArea}.
+
+\begin{lemma}[A sum of marginal logarithms]\label{gap:logs}
+Under the hypotheses of Section~\ref{gap:area}, let $U_1,\ldots,U_l$ be disjoint sets of sites. Let $K_i$ act as $-\log\rho_{U_i}$ on the support of the ground marginal and as zero on its kernel, extended by identity on the complementary tensor factors. Then
+\[
+  \operatorname{Var}_{\Omega}\left(\sum_i K_i\right)
+           \le C'\sum_i b_{U_i}
+\]
+for a constant depending only on the physical parameters.
+\end{lemma}
+
+\begin{proof}
+Write $K=\sum_i K_i$. The gap gives
+\[
+ \Delta\operatorname{Var}_{\Omega}(K)
+ \le \langle K\Omega,(H-E_0)K\Omega\rangle
+ =-\tfrac12\sum_D
+ \left.\frac{d^2}{dz^2}
+ \langle\Omega,e^{zK}h_D e^{-zK}\Omega\rangle\right|_{z=0}.
+\]
+If $D$ is disjoint from every block the term is constant. If $D$ is inside one block the expectation is constant by cyclicity and commutation of its marginal with its own logarithm. The number of remaining supports is $O(\sum b_{U_i})$ by the same local counting as for \eqref{gap:input}.
+
+Fix a remaining support. Only the $t\le |D|$ blocks meeting it matter. Give each its own complex parameter $z_i$ in the conjugation, replacing $zK$ by $\sum_i z_i K_i$. The resulting scalar function is entire. When the real part vector equals $\pm e_i/2$, for a coordinate unit vector $e_i$, its modulus is at most $2J q^{2|D|}$. Indeed all imaginary parts give product unitaries across $U_i$ versus the rest. Expand $h_D$ in at most $q^{2|D|}$ matrix units on its portion in $U_i$, tensored with operators on the other side with norm at most $J$. The product unitaries preserve these norm bounds. In Schmidt bases for this cut, the coefficients on a product term are weighted by
+$p_a^{1/2-x}p_b^{1/2+x}\le p_a+p_b$
+for $x=\pm1/2$. Each row and column sum of the absolute entrywise products of the two factor matrices is at most $J$ by Cauchy--Schwarz. This proves the bound, including kernels by working on the Schmidt supports.
+
+The same bound holds when $\sum_i|\Re z_i|\le1/2$. To see this, join any two already bounded real vectors by a segment and apply the three-lines theorem to its complex parametrization with arbitrary fixed imaginary offset. The function is bounded on each such strip for the fixed finite instance, since imaginary parts are unitary. Iterating over convex combinations fills the stated convex hull. Setting the $t$ parameters equal, Cauchy's estimate on the circle of radius $1/(2t)$ bounds the second derivative by a constant depending only on $J,q,|D|$. The support size is uniformly bounded, which proves the claim.
+\end{proof}
+
+\begin{lemma}[First-order variation including zero eigenvalues]\label{gap:taylor}
+Let $v,w$ be unit vectors with $\epsilon=\|w-v\|\in(0,1/2]$. For a subsystem $U$ of dimension $d$, let $K_U$ be defined as in Lemma~\ref{gap:logs} for $v$, without any Hamiltonian assumption. Then
+\[
+ S_w(U)-S_v(U)=
+ 2\Re\langle w-v,(K_U-S_v(U)I)v\rangle
+      +O\bigl(\epsilon^2\log(e d/\epsilon)\bigr)
+\]
+with an absolute constant.
+\end{lemma}
+
+\begin{proof}
+Represent the two vectors as matrices $X,Y$ from the complementary space to the $d$-dimensional subsystem using fixed bases. Restrict their common input to the span of both row spaces, of dimension at most $2d$. Let
+$A=\left(\begin{smallmatrix}0&X\\X^\dagger&0\end{smallmatrix}\right)$ and $B$ the analogous dilation of $Y$. Their size $n$ is at most $3d$. For $f(x)=-x^2\log x^2$, with $f(0)=f'(0)=0$, the entropy is $\gTr f(A)/2$ or $\gTr f(B)/2$. For $a,b\in[-1,1]$ and $u=|a-b|>0$,
+\[
+ |f(b)-f(a)-f'(a)(b-a)|\le C u^2\log(2e/u).
+\]
+Indeed $|f''(x)|\le6+4|\log|x||$ away from zero. Integrating on an interval of length $u$ costs at most the integral of this bound on the centered interval of that length. This also covers intervals through zero by integrability.
+
+Sum this scalar estimate over eigenvalues $a_i,b_j$ with weights $p_{ij}$ the squared moduli of the change-of-basis entries. The linear term becomes $\gTr(f'(A)(B-A))$. Since $\sum p_{ij}=n$ and $\sum p_{ij}(a_i-b_j)^2=2\epsilon^2$, concavity of $x\log(4e^2/x)$ bounds the remainder by $O(\epsilon^2\log(e d/\epsilon))$. The upper right block of $f'(A)$ is $2(K_U-I)X$ by singular value decomposition. Dividing the trace by two therefore gives the claimed linear term with $I$ in place of $S_v(U)I$. Center it using $\Re\langle w-v,v\rangle=-\epsilon^2/2$ and $S_v(U)\le\log d$.
+\end{proof}
+
+\begin{theorem}[A uniform correlation bound]\label{gap:correlation}
+Suppose $\Omega$ is as in Lemma~\ref{gap:logs} and $w$ is any unit vector with phase-adjusted error $\epsilon\in(0,1/2]$. For every nonempty face put $b_S^*=\sum_{i\in S}b_{B_i}$. Then
+\[
+ |C_w(S)-C_\Omega(S)|
+ \le C''\left\{\epsilon\sqrt{b_S^*}
+           +\epsilon^2\bigl(|B_S|\log q+(|S|+1)\log(e/\epsilon)\bigr)\right\}.
+\]
+On an $L\times L$ square, every fixed exponent $p>1$ in $\epsilon\le L^{-p}$ therefore gives a vanishing interleaving error on the entire total-correlation filtration. The exponent one alone does not suffice, even for two blocks and gap-one disjoint dimers.
+\end{theorem}
+
+\begin{proof}
+Add the expansions in Lemma~\ref{gap:taylor} for the blocks and subtract that for their union. Bound the norm of the sum of centered block logarithms on $\Omega$ by Lemma~\ref{gap:logs}, and use the same lemma separately for the union, whose boundary is at most $b_S^*$. The remainders add as stated by disjointness. On the square $b_S^*\le4L^2$ and both cardinalities are at most $L^2$. Apply the identity inclusions with the resulting uniform error, also if the fidelity tests are imposed at the same time.
+
+For even $L$ take $N=L^2/2$ dimers and the two blocks consisting of one endpoint each from every dimer. On each dimer compare $\cos\theta\gket{00}+\sin\theta\gket{11}$ at $\theta=\pi/8$ and $\theta+L^{-2}$. The squared distance of the two product vectors is
+$2(1-\cos(L^{-2})^N)\le N L^{-4}$.
+Both have disjoint projector Hamiltonians with gap one. The total-correlation edge enters at $2N h(\sin^2\theta)$ in the first system, where $h$ is binary entropy in nats. The change tends to the strictly positive derivative of $h(\sin^2\theta)$ at $\pi/8$. In reduced degree zero these are single intervals born at zero with deaths tending to infinity. For large $L$ their interleaving distance is the death difference. Indeed this shift suffices, whereas for a smaller shift the map on the longer bar from the shorter death minus that shift through the double shift cannot factor through the shorter bar. This proves failure at the advertised $L^{-1}$ vector precision alone.
+\end{proof}
+
+The stronger intermediate error $O(L^{-5})$ of \cite[p.~51]{gapPEPS} already suffices here with arbitrary complex entries. The next sections address the additional question of a finite classical description.
+
+\section{A finite alphabet from distributed density compression}\label{gap:precision}
+
+A projected entangled-pair state (PEPS) on a graph is specified by site maps from incident virtual spaces to the physical spaces. Contract each edge by supplying $\sum_{a=1}^{D_e}\gket a\otimes\gket a$ to its ends. We normalize only the resulting nonzero vector. A bound on the virtual dimensions $D_e$ by itself does not control numerical descriptions, a distinction relevant to the examples of Ge and Eisert \cite{gapGe}.
+
+Our argument changes the compression step of \cite[Sec.~5]{gapPEPS}. That proof allows unbounded sampled local tensor entries \cite[p.~33]{gapPEPS}. Directly rounding an arbitrary resulting ket can be unstable. Instead we bound the contracted operator left after deleting any set of party tensors. A rounding error at each removed party can then be charged a polynomial factor per party. We round the operator before selecting a column.
+
+\subsection{The circuit input}
+
+Consider a family indexed by $L\ge2$. There are polynomially many parties and gates. A party may have any finite private memory. Initially each has a private unit vector, with product across parties. Gates act in a fixed order, with all unmentioned registers as spectators. They are linear contractions, and all unwanted registers are traced out locally at the end. The physical output dimension per party is at most $d=\gpoly(L)$. A fixed $b\ge2$ bounds both the number of parties at any gate and the number of nonprivate gates involving a given party over its lifetime. Private gates are contractions.
+
+We first assume that each nonprivate gate is of the form
+\begin{equation}\label{gap:source}
+ G_g=\sum_{\xi\in\Xi_g} c_{g\xi}
+   \left(\bigotimes_{P\in T_g} B_{gP\xi}\right)
+   \left[\left(\bigotimes_{e\in E_g}\gket{\eta_{ge\xi}}\right)\otimes I\right].
+\end{equation}
+Here $T_g$ is its participant set, $E_g$ has at most one slot per unordered pair of participants, and each source $\eta$ is a unit bipartite vector shared by the indicated pair. The $B$ are private contractions. All of $|\Xi_g|$, $\sum_\xi|c_{g\xi}|$ and one are bounded by a single polynomial $B$. Slot spaces may be embedded in direct sums over the labels, with each local map projecting onto its corresponding sector. The whole $G_g$ is contractive. Let $\rho$ be the final, possibly subnormalized physical density operator.
+
+\begin{theorem}[Dyadic compression]\label{gap:dyadic}
+For every fixed $p>0$ there is an operator tensor network, one tensor per party, whose contraction $\sigma$ satisfies $\|\sigma-\rho\|_1\le L^{-p}$. Its degree is bounded, link dimensions are polynomial, and every link joins participants in a common nonprivate gate. Each entry has real and imaginary parts with a common dyadic denominator and integer numerators of magnitude polynomial in $L$. The denominator is also polynomial. All bounds are independent of private dimensions and pair Schmidt ranks. The conclusion is existential and $\sigma$ may fail to be Hermitian.
+\end{theorem}
+
+\subsection{Sampling and the size of an entry}
+
+At each gate share a ket and bra label $\ell=(\xi,\zeta)$ along a star on $T_g$. At its center use equality of all incident copies, with the scalar $c_{g\xi}\overline{c_{g\zeta}}$. For each slot $h=(g,e)$, share a sample index $j\in\{1,\ldots,k\}$ between its endpoints, with $1/k$ assigned to a designated endpoint. Denote the number of slots by $N$ and number of parties by $P_0$. All these links have bounded incidence.
+
+For fixed $\ell$, take the separate Schmidt decompositions
+\[
+ \eta=\sum_a\sqrt{\lambda_a}\,\gket{u_a}\gket{v_a},\qquad
+ \widetilde\eta=\sum_c\sqrt{\mu_c}\,\gket{\tilde u_c}\gket{\tilde v_c}
+\]
+for the ket and bra sources at $h$. Use independent uniform fourth roots of unity $g_{ac}^{(j)}$, independent also across slots and ordered label pairs. Suppress $h,\ell$ from this notation. Define
+\begin{align}
+ U_j&=\sum_{a,c}(\lambda_a\mu_c)^{1/4}g_{ac}^{(j)}
+          \gket{u_a}\gbra{\tilde u_c},&
+ V_j&=\sum_{b',d'}(\lambda_{b'}\mu_{d'})^{1/4}
+          \overline{g_{b'd'}^{(j)}}\gket{v_{b'}}\gbra{\tilde v_{d'}},\nonumber\\
+ \widehat X&=k^{-1}\sum_{j=1}^k U_j\otimes V_j,&
+ \Delta_h&=\widehat X-X,\qquad X=\gket{\eta}\gbra{\widetilde\eta}.\label{gap:slot}
+\end{align}
+This uses the weighting of \cite[Eq.~(5.6)]{gapPEPS} with discrete phases in place of Gaussians. The mean of $\widehat X$ is $X$. For a single sample and composite indices $\alpha,\beta,\gamma,\nu$, the centered covariance is
+\[
+ \gEE\big[(g_\alpha\bar g_\beta-\delta_{\alpha\beta})
+       \overline{(g_\gamma\bar g_\nu-\delta_{\gamma\nu})}\big]
+ =\one_{\alpha\ne\beta}\delta_{\alpha\gamma}\delta_{\beta\nu}.
+\]
+Indeed a diagonal centered term vanishes, and the reversed off-diagonal pairing uses $\gEE g_\alpha^2=0$. Thus the coefficients of $\Delta_h$ in the displayed bases have diagonal covariance bounded entrywise by
+\begin{equation}\label{gap:cov}
+       k^{-1}\sqrt{\lambda_a\lambda_{b'}\mu_c\mu_{d'}}.
+\end{equation}
+For a single endpoint at a fixed sample the covariance of its coefficients is diagonal with entries $\sqrt{\lambda_a\mu_c}$. These two estimates will be used at different kinds of slots.
+
+Once all incident virtual labels and samples are fixed, contract a party's entire private calculation, with its final discard trace. This gives a tensor $T_P$ including its physical ket and bra entries. Inconsistent star equalities give zeros. Write $\widehat\rho$ for the full contraction. The following elementary weighted estimate is useful. If $O$ is a rectangular contraction and $R,\widetilde R$ are diagonal probability matrices on its input and output, then
+\begin{equation}\label{gap:weighted}
+ \|\widetilde R^{1/4} O R^{1/4}\|_{\gHS} \le 1 .
+\end{equation}
+This follows from Schatten H\"older with indices $4,\infty,4$, or Cauchy--Schwarz on the squared moduli of its entries using row and column norms at most one.
+
+\begin{lemma}\label{gap:entry}
+For every fixed entry of every party tensor, $\gEE|T_P|^2\le B^{4b}$.
+\end{lemma}
+
+\begin{proof}
+Fix all incident virtual labels, sample indices and the physical entry $x,y$. Treat the source halves as free inputs held idle until first use. The ket and bra maps, after the indicated physical projections, are contractions $A_x,\widetilde A_y$ into a common final private discard space. The private coefficient on the free inputs is therefore a matrix entry of $O=\widetilde A_y^\dagger A_x$. At most one endpoint of each slot occurs here. The fixed-sample endpoint covariances multiply across distinct slots. With $R,\widetilde R$ the respective products of the Schmidt probability lists, the second moment before scalar factors equals the square in \eqref{gap:weighted}. The discarded averaging factors have magnitude at most one and the gate scalars cost at most $B^{2b}$ in modulus.
+\end{proof}
+
+\subsection{Deleting party tensors}
+
+Fix a set $D$ of parties. Fix all virtual labels, including sample indices, on links incident to $D$. In this calculation we consider only assignments $\alpha$ consistent with one common label pair for every gate meeting $D$. Any other assignment contributes zero when the deleted tensors are restored with their star equalities intact. Remove the tensors in $D$ and contract what remains, leaving the physical output on the other parties. Denote the operator by $Y_{D,\alpha}$. If every tensor is removed this is the scalar one. For $D=\varnothing$ this is $\widehat\rho$.
+
+\begin{lemma}[Bound on the remaining network]\label{gap:deleted}
+There exists $Q=\gpoly(L)$, independent of $k$, such that
+\begin{align}
+ \gEE\|Y_{D,\alpha}\|_1
+   &\le Q^{|D|}(1+Q/\sqrt k)^N,\label{gap:removedbound}\\
+ \gEE\|\widehat\rho-\rho\|_1
+   &\le (1+Q/\sqrt k)^N-1.\label{gap:samplingbound}
+\end{align}
+These estimates are for each deterministic assignment, without conditioning the samples on a favorable realization.
+\end{lemma}
+
+\begin{proof}
+A crossing slot from $D$ into the remaining network carries one sampled half at its fixed index. Ignore a remaining factor $1/k$ there only for upper bounds. For every slot internal to the remaining network, sum its sample index and expand $\widehat X=X+\Delta_h$. Fix the subset $S$ of corrected internal slots and write $s_0=|S|$. A gate touched by $D$ has a fixed label even if its star center was deleted, by the consistency restriction. A gate disjoint from $D$ with no corrected slot can still be summed as the original aggregate density operation when its labels are left unexpanded.
+
+Let $A$ comprise all remaining participants of gates touched by $D$ together with both endpoints of every slot in $S$. We have
+$|A|\le b^2|D|+2s_0$.
+Expand ket and bra labels at all gates touching $A$, while keeping the labels already fixed. Also fix physical output basis indices $x,y$ on $A$. Only $b(|A|+|D|)$ nonprivate gates meet these two sets. The sum of absolute scalar weights and physical entry choices is at most
+\[
+      B^{2b(|A|+|D|)}d^{2|A|}\le Q^{|D|+s_0}
+\]
+for a polynomial $Q$ independent of $k$. In particular, fixing a branch whose scalar resides at a deleted party costs at most a factor of one for the absent scalar. Every gate entirely outside $A\cup D$ remains an aggregate contraction. If some such gate contained a corrected slot, its endpoints would be in $A$.
+
+For a fixed deterministic choice, every random input now lies in $A$. Collect its ket coordinates in $i$ and bra coordinates in $l$. Each corrected internal slot supplies both ends, and each cut slot from $D$ supplies one. Let $p_i,\tilde p_l$ be the corresponding product probability lists. A corrected slot contributes independent coordinate weights $\lambda_a\lambda_{b'}$ and $\mu_c\mu_{d'}$, a cut slot just $\lambda_a$ and $\mu_c$. The product coefficients $z_{il}$ have diagonal second-moment matrix with
+\begin{equation}\label{gap:half}
+ \gEE z_{il}\overline{z_{i'l'}}=0\quad((i,l)\ne(i',l')),\qquad
+ \gEE |z_{il}|^2\le k^{-s_0}\sqrt{p_i\tilde p_l}.
+\end{equation}
+This uses independence across slot locations, \eqref{gap:cov}, and the single-endpoint covariance. No independence between two tensors joined by a slot is assumed.
+
+All sources between $A$ and the exterior of $A\cup D$ are exact. Take the Schmidt probability matrices of their combined vectors to be $\tau,\tilde\tau$ in ket and bra. Exact sources internal to either side are unit vectors there. Supplying the relevant source factors as free inputs and leaving them idle until used turns the fixed ket and bra calculations on $A$ into contractions. Their outputs after fixing $x,y$ lie in the same discard space. Denote the adjoint of the bra calculation times the ket calculation by $O$. This is a contraction from the space indexed by $(i,t)$ to that indexed by $(l,t')$, where $t,t'$ are crossing-source coordinates. Write $O_{li}$ for its blocks. On the exterior, before the remaining contractions, the resulting matrix is
+\[
+ Z=\sum_{i,l}z_{il}\,\tau^{1/2}O_{li}^{\gt}\tilde\tau^{1/2}.
+\]
+Indeed its $(t,t')$ entry contains the inner product of the two discard vectors times $\sqrt{\tau_t\tilde\tau_{t'}}$. The transpose is the ordinary matrix transpose. Empty lists throughout are interpreted as one-dimensional.
+
+The exterior contractions and final partial trace do not increase trace norm. For maps $K,\widetilde K$ of norm at most one this follows by pulling an output contraction $M$ back to $\widetilde K^\dagger(M\otimes I)K$. The fixed physical matrix unit on $A$ also has trace norm one. By Schatten H\"older with indices $4,2,4$, followed by transposition,
+\[
+ \|Z\|_1\le
+ \left\|\sum_{i,l}z_{il}\,\tilde\tau^{1/4} O_{li}\tau^{1/4}\right\|_{\gHS}.
+\]
+Taking expected squares and using \eqref{gap:half} bounds the result by
+\[
+ k^{-s_0}\|\widetilde R^{1/4}OR^{1/4}\|_{\gHS}^2\le k^{-s_0},
+ \qquad R=\operatorname{diag}(p_i)\otimes\tau,\quad
+ \widetilde R=\operatorname{diag}(\tilde p_l)\otimes\tilde\tau .
+\]
+For the case $A$ empty the unexpanded circuit is contractive and the same bound holds directly. Cauchy--Schwarz, summation over the fixed choices and then over $S$ give \eqref{gap:removedbound}. With $D$ empty the term $S=\varnothing$ is exactly $\rho$. Omitting it proves \eqref{gap:samplingbound}.
+\end{proof}
+
+\subsection{Rounding before taking a column}
+
+\begin{proof}[Proof of Theorem~\ref{gap:dyadic}]
+Let $\epsilon=L^{-p}$. First choose polynomial $k$ with
+$(1+Q/\sqrt k)^N-1\le\epsilon/8$.
+This is possible since $Q$ is independent of $k$. Fix this $k$ before counting local entries. The total number $M$ of party entries, including all physical and virtual labels, is polynomial by the constant degree bound. Use a common dyadic mesh $\delta$, rounding each real and imaginary coordinate to its nearest mesh point. The entry error is at most $\delta$ and star equality zeros remain zero.
+
+Expand the change of the contraction by its nonempty set $D$ of changed tensors, using the original tensors elsewhere. Fix every incident label and sample, and every physical index on $D$. At most $C^{|D|}$ choices occur for a polynomial $C$ that can now depend on $k$. A nonzero contribution has all gate labels consistent, including across a deleted center, since the entry differences vanish on inconsistent equalities. The product of changed entries is bounded by $\delta^{|D|}$ for every realization. Its dependence on the remaining samples is harmless. The remaining tensor contraction is precisely $Y_{D,\alpha}$, tensored with a physical matrix unit on $D$. Lemma~\ref{gap:deleted} and the triangle inequality bound the expected trace-norm change by
+\begin{equation}\label{gap:rounding}
+ (1+Q/\sqrt k)^N\bigl((1+C Q\delta)^{P_0}-1\bigr).
+\end{equation}
+Choose a dyadic $\delta$ with polynomial inverse so this is at most $\epsilon/8$. The total expected error from $\rho$ is at most $\epsilon/4$.
+
+By Lemma~\ref{gap:entry} and a union bound, with probability at least $3/4$ all original entries have magnitude at most $2 B^{2b}\sqrt{M}$. With probability at least $3/4$ the rounded contraction is within $\epsilon$ of $\rho$ by Markov's inequality. Some realization satisfies both requirements. Its rounded entries have the asserted bit bounds, before any choice of a possibly very small column.
+\end{proof}
+
+\begin{remark}
+The estimate with deleted parties is the additional step beyond the undeleted second-moment argument of \cite[Eqs.~(5.9)--(5.19)]{gapPEPS}. Bounding only individual sampled entries and telescoping over an arbitrary contraction could incur an exponential factor. The proof also gives a realization with a uniform bound under perturbations that preserve the star zeros, by applying Markov's inequality to the sum of the norm majorants used in \eqref{gap:rounding}.
+\end{remark}
+
+\section{From the square-grid protocol to five symbols}\label{gap:grid}
+
+Specialize to the open $L\times L$ square, $L\ge2$, with site dimension $q\ge2$, one on-site term per vertex and one nearest-neighbor term per edge, all Hermitian of norm at most $J$. Use the unique ground vector and full gap \eqref{gap:hyp}. In this section constants may depend on $q,J,\Delta$ and a fixed requested accuracy exponent. We do not assume a gapped path, commuting interactions, frustration freeness or a gap on induced subsystems.
+
+\begin{theorem}[Finite-alphabet PEPS]\label{gap:alphabet}
+Given the protocol and analytic inputs specified below from \cite{gapPEPS}, for every fixed $p>0$ there are constants $C,c$ such that every such $\Omega$ admits a nonzero PEPS $v$ on the same grid with
+\[
+   \max_e D_e\le CL^c,\qquad
+   \min_{\theta}\|v/\|v\|-e^{\gii\theta}\Omega\|\le L^{-p},
+   \qquad\text{entries in }\{0,1,-1,\gii,-\gii\}.
+\]
+In particular this is a polynomial number of bits. The assertion neither bounds the cost of locating $v$ nor guarantees good conditioning of arbitrary PEPS gauges.
+\end{theorem}
+
+\paragraph{What is available upstream.}
+Theorem~1.1 of \cite{gapPEPS} states error $L^{-1}$ with unrestricted complex entries. Equation (8.3) and Lemma~8.1 on p.~51 actually give error $O(L^{-5})$ before relaxing the exponent. Neither the alphabet nor all fixed values of $p$ occur in that theorem statement. We explain the use of the protocol proof for adjustable exponents. The area inequality alone is insufficient for this step. The angular separation estimate and the adaptive patch estimate use the additional analysis of that paper and its companion, with their precise interfaces recorded in \cite[Appendix~A]{gapPEPS}.
+
+\begin{lemma}[Accuracy of the circuit input]\label{gap:protocol}
+For every fixed $a>0$ the construction of \cite[Secs.~6--8]{gapPEPS} supplies a circuit of the form \eqref{gap:source} with output density $\rho$ satisfying
+$\|\rho-\gproj{\Omega}\|_1\le L^{-a}$
+for all sufficiently large $L$. The parties have the dyadic locations, bounded participation and physical outputs in \cite[Prop.~7.1]{gapPEPS}.
+\end{lemma}
+
+\begin{proof}
+First retain the exponents as printed. Proposition~7.1 gives at most $CL^3$ changes, each with reference-vector error $O(L^{-20})$, and a final reference $\Omega\otimes\Xi$ with $1-CL^{-57}\le\|\Xi\|\le1$. Its small-patch maps have contractive expansions to operator error $L^{-25}$ as used on p.~51. Thus the initial distributed circuit has physical density error $O(L^{-17})$ by telescoping, before the effect elimination or sampling. This observation alone suffices for the alphabet conclusion at $p=1$ with room to spare.
+
+For a general fixed exponent choose an integer $P>2(a+8)$. The following are the parameter substitutions in the proof of Proposition~7.1.
+\begin{enumerate}
+\item Keep the finite band templates, cutoff ratio, hole fraction, mesh and residual angular clearance of Sections~7.2--7.5 fixed. Proposition~3.4 (p.~16) permits information error $L^{-P}$ at clearance floor $D\log L$, with $D$ chosen after the fixed clearance constants. The applicable scales have $D\log L\le n\le A_0 L$, diameter at most $A_0n$, and separation from the other set bounded below at each target point by a fixed positive multiple of the maximum of $D\log L$ and the smaller of $n$ and the distance to the finite set of marks. These are the inequalities checked on pp.~46--47. The small scales use the direct patch treatment instead. Increasing the fixed $D$ preserves the scaled geometry and the constant participation count.
+\item Next enlarge the fixed $B_0$ to cover all radii at most a fixed multiple of $D\log L$. Use Proposition~4.1 (p.~19) at exponent $P$ for all these patches. Its projectors have polynomially many orthogonal cylinder terms with radii between the inner and outer radii, and error at most $L^{-P}$ on $\Omega$. All covering arguments on pp.~47--49 hold separately for every such radius. No truncation at a prescribed single radius is required.
+\item In (6.1)--(6.6) replace the encoding error by $L^{-P}$. The exact rewrite error in (6.9) is bounded by a fixed number of these errors. Lemma~6.3 allows operator error $L^{-P}$ as well. Indeed the number of factors in a branch is bounded, so the new polynomial count of branches in its proof on pp.~37--38 is fixed before the singular subspace accuracy is chosen. All monomials still have a bounded number of pair resources.
+\item The splitting bound (6.11) now gives $L^{-P/2}$. The contraction and two-copy swap computations in Lemmas~6.5 and 6.6 give at most $L^{-P/2}$ and $4L^{-P/2}$, respectively. A change involves a fixed number of these operations. The geometric diagram, party lifetime and final raw output proofs on pp.~49--50 use no numerical error powers. The frozen frames cost at most $CL^{3-P}$ in norm loss, by (6.6).
+\end{enumerate}
+The parameters are thus chosen in the order of Section~8.4, with each changed power fixed independently of $L$. Telescoping the contraction gates gives vector error $O(L^{3-P/2})$. Passing to density operators of vectors of norm at most one costs a factor of at most two in trace norm, and discarding private outputs is contractive. With the frozen-frame loss the result is $o(L^{-a})$.
+
+For clarity we still have to put the gate expansions in \eqref{gap:source}. Expand each bounded number of polynomial-dimensional transfers in matrix units. Then apply \cite[Lemma~5.1 and (5.1)--(5.4)]{gapPEPS} to eliminate normalized pair effects. If a gate has at most $r_0$ such effects per monomial and absolute coefficient sum $B_0'$, an inventory of length $t$ gives operator error at most $r_0B_0'/\sqrt t$ against the original gate with a fixed unit garbage vector appended. There are at most $t^{r_0}$ new terms per old term and the coefficient sum does not increase. For $M_0$ nonprivate gates choose polynomial $t$ to make this error at most
+$\delta=L^{-a}/(16(1+M_0))$.
+Rescale each gate by $1/(1+\delta)$ to preserve contractivity at cost at most $2\delta$ per gate. The new density error is at most $4M_0\delta$. Combine prepared sources on each pair and store them until needed as in \eqref{gap:source}. None of these steps changes the participating parties. This proves the required accuracy for all sufficiently large $L$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{gap:alphabet}]
+Apply Lemma~\ref{gap:protocol} and Theorem~\ref{gap:dyadic} with exponent $p+4$. Then $\eta=\|\sigma-\gproj{\Omega}\|_1\le 2L^{-p-4}$. To explain why rounding had to precede column extraction, write $E=\sigma-\gproj{\Omega}$ and $a_z=\langle\Omega,z\rangle$ for product basis vectors $z$. We have
+\[
+ \sum_z\|E z\|^2=\|E\|_{\gHS}^2\le\eta^2,\qquad
+ \sum_z |a_z|^2=1.
+\]
+Some $z$ with $a_z\ne0$ satisfies $\|Ez\|\le\eta |a_z|$. Thus $\sigma z/a_z$ is within $\eta$ of $\Omega$, and normalization costs at most a second $\eta$. This is \cite[Lemma~8.1]{gapPEPS}. We only fix the bra leg at each party. No division by $a_z$ is performed on the entries. The retained ket is nonzero.
+
+By \cite[Lemma~8.2]{gapPEPS} the links route with constant edge congestion on the padded dyadic grid and after reflection to the original square. Here the hypothesis that links join participants of the same gate gives the required comparable scales and bounded scaled distances. We also need a bound on tensors collocated at a vertex. The address of a nonunit block at scale $2^j$ is
+$(2^j u+2^{j-1},2^j v+2^{j-1})$.
+Its first coordinate has exact two-adic valuation $j-1$, so an address supports at most one nonunit scale and one unit block. The number of parties attached to a block is bounded. Each padded coordinate is folded by the map in \cite[Sec.~8.3]{gapPEPS} with at most two preimages, hence a genuine vertex has at most four padded preimages. The number of collocated parties and zero-length links is bounded. With constant edge congestion, each new tensor entry sums polynomially many products of boundedly many original dyadics and identity entries. A common denominator and the integer numerators therefore remain polynomially bounded.
+
+Multiply the tensors by their positive common denominator, which only changes the global normalization. Each resulting Gaussian integer is a sum of at most a common polynomial $M$ terms in $\{0,1,-1,\gii,-\gii\}$, padding with zero terms. At every vertex select one incident edge. On that edge add a private summation index from $1$ to $M$ for the vertex, ignored by its other endpoint. If both vertices select the same edge, give it two such indices. Each new tensor entry is the selected summand for that vertex. Summing the extra indices restores the original Gaussian integer calculation exactly. The bond dimension grows by at most $M^2$.
+
+For the finitely many sizes below the asymptotic threshold, round all product-basis coefficients of a unit vector to a dyadic mesh finer than $L^{-p}/(8q^{L^2/2})$. The coefficient vector then stays nonzero and within $L^{-p}$ after normalization. Use a common configuration index on a spanning tree with equality tensors and a single root containing these coefficients. Apply the same integer and summation conversion. The finite maximum for small $L$ can be absorbed in the prefactor $C$, uniformly in the Hamiltonian.
+\end{proof}
+
+\begin{corollary}[One state for every grouping]\label{gap:one}
+Under the hypotheses of Theorem~\ref{gap:alphabet}, a single polynomial-bit string of site entries and virtual dimensions determines bifiltrations that interleave with those of $\Omega$ by $L^{-p}$ in the fidelity coordinate, simultaneously for every grouping, geometric restriction and degree. The optional discarded-mass tests have the same simultaneous error. A further numerical error $\delta$ in the scores adds at most $\delta$ provided the resulting tests are made monotone.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{gap:sim} to the chosen normalized ket. The same state and the same identity maps are used for all the cuts and parameters.
+\end{proof}
+
+\begin{example}[Entrywise instability with nonvanishing norms]\label{gap:bad}
+On a Hamiltonian path through $N=L^2$ sites of the grid use virtual symbols $0,1,2$, with unneeded grid bonds of dimension one. Allow an all-zero incident path label pattern with physical output $0$, or all incident path labels nonzero. In the latter case output $1$ on the first two sites and $0$ elsewhere. All allowed weights are one, except that the first endpoint in the latter case has weight $\lambda$. All other entries vanish. Connectedness forces a single branch along the path, and on the nonzero branch the $N-1$ edge labels are independently chosen from two possibilities. The resulting vector is
+\[
+ \gket{0}^{\otimes N}
+   +2^{N-1}\lambda\,\gket{11}\gket{0}^{\otimes(N-2)} .
+\]
+Compare $\lambda=0$ and $\lambda=2^{1-N}$. Every tensor entry has magnitude at most one, and both unnormalized vector norms are at least one. Yet the observed first two sites are a product and a Bell pair after normalization. Both are realized by gap-one projector Hamiltonians. Their reduced degree-zero distance is $1/2$ by the same single-edge argument as in Corollary~\ref{gap:HLpair}. Consequently polynomially small entrywise error for arbitrary tensors would not justify Corollary~\ref{gap:one}.
+\end{example}
+
+\subsection{A continuous family with one ancillary register}
+
+There is a distinction between choosing one tensor network for many tests of a state and choosing tensors continuously as a physical control varies. For background on ground-state lines and parametrized tensor networks see \cite{gapSimon,gapQi}. The next construction concerns arbitrary finite grids and permits mixed approximations on the original registers.
+
+\begin{theorem}[A uniform family of complexes]\label{gap:family}
+Let $T$ be a compact metric space with covering numbers bounded by $C(1+u^{-1})^a$ at radius $u>0$, for fixed $C,a$. Suppose $H(t)$ satisfies the assumptions of Theorem~\ref{gap:alphabet} uniformly on $T$ and is Lipschitz in full operator norm with constant polynomial in $L$. For each fixed $p>0$ there is a continuous PEPS with polynomial bond dimension and one extra polynomial-dimensional register at one site whose reduced density on the original sites is uniformly within $L^{-p}$ in trace distance of the true ground projector.
+
+Given any increasing family of subspaces $T_u\subseteq T$, form the spaces
+\[
+ \mathcal X_\rho(u,r,s)=
+ \bigcup_{t\in T_u}\{t\}\times|\gK_{\rho(t)}(r,s)|
+       \ \subseteq\ T\times |\Delta_V|,
+\]
+where $\Delta_V$ is the full simplex. For fixed observed blocks these spaces for the two density families interleave by $L^{-p}$ in $s$, including the maps as $u$ and $r$ increase.
+\end{theorem}
+
+\begin{proof}
+Write $\epsilon=L^{-p}$ and let $B\ge1$ be a polynomial Lipschitz bound. Put $r_0=\Delta\epsilon/(2B)$. Choose an $r_0/2$-net $t_i$ of polynomial size. Let $w_i(t)$ be the functions $(r_0-\operatorname{dist}(t,t_i))_+$ divided by their positive sum. At each net point choose a finite-alphabet witness $v_i$ with exponent $p+1$. Its normalized projector is within $\epsilon/2$ of the corresponding ground projector. By the gap comparison of Section~\ref{gap:setup}, whenever $w_i(t)>0$ the latter is within $\epsilon/2$ of the ground projector at $t$.
+
+Use the continuous unit vector
+\[
+             \sum_i \sqrt{w_i(t)}\,\gket i\otimes v_i/\|v_i\| .
+\]
+A direct sum on each virtual edge carries the common label $i$. Enforcing equality of incident labels at every vertex forces one common choice by connectedness. At a chosen vertex output the ancillary label and include the scalar $\sqrt{w_i(t)}/\|v_i\|$. The bond dimensions add. The tensors in this interpolation vary continuously and need no longer have entries in the finite alphabet. Discarding the label gives the convex mixture of the normalized projectors, so trace distance is at most $\epsilon$. The identity inclusions of the complexes at each $t$ combine into inclusions of subspaces of a common product, giving the asserted interleaving. No compatibility between ground-vector phases or monotonicity in the control $t$ is needed.
+\end{proof}
+
+\begin{example}[No continuous choice of a ket in general]\label{gap:berry}
+Let $T=S^2$. At one site take the projector Hamiltonian $I-P(t)$ where $P(t)$ projects onto the span of
+\[
+       v_N=(\cos(\theta/2),\,e^{\gii\phi}\sin(\theta/2))
+\]
+in spherical coordinates. Every other site is pinned to $\gket0$. The matrix $P(t)$ is smooth on the sphere and the gap is one. A continuous choice of original-site unit vectors with projector distance strictly below one everywhere would project onto a continuous nowhere-zero section of the ground line. On the northern and southern hemispheres use $v_N$ and $v_S=e^{-\gii\phi}v_N$, respectively. After normalizing the section its two phase functions extend over the two disks, so their equatorial winding numbers are zero. Their quotient must have winding number of absolute value one. This contradiction holds regardless of bond dimension.
+\end{example}
+
+\section{Reading the diagram from supplied tensors}\label{gap:read}
+
+\begin{theorem}[Boundary computation]\label{gap:calculation}
+Fix an integer $h\ge0$, a constant site dimension $q$, and an explicit nonzero square-grid PEPS with polynomial bond dimension and entries in the alphabet of Theorem~\ref{gap:alphabet}. Let $w$ bound the number of grid edges leaving any one of the given observed blocks. For an integer $b\ge1$, one can construct a finite rational description of a bifiltration interleaving its normalized state's degree-$h$ diagram within $2^{-b}$ in $s$, in
+\begin{equation}\label{gap:cost}
+  2^{O_h((L+w)\log L)}\gpoly(b)
+\end{equation}
+bit operations, with constants also depending on the fixed bond bound. The description is a list of scores on the $(h+1)$-skeleton with inclusions. It permits intersection with any subsequently supplied geometric filtration. For the tensors of Corollary~\ref{gap:one} the total error for the true state is at most $L^{-p}+2^{-b}$. The input here includes the tensors.
+\end{theorem}
+
+\begin{proof}
+There are polynomially many faces through size $h+2$ and a bounded number of tested bipartitions per such face. Fix a split and divide the lattice into $X,Y$ and the remaining sites $Z$. Remove all bonds between different parts. There are at most $(h+2)w$ such bonds. For $U=X,Y,Z$ let $V_U$ be the remaining tensor contraction as a map from its open boundary indices to the physical registers in $U$. With $e$ the product of unnormalized paired vectors on the removed bonds, the original vector equals
+$(V_X\otimes V_Y\otimes V_Z)e$.
+
+\paragraph{Exact boundary data.}
+Let $D$ bound the bond dimension. The Gram matrix $G_U=V_U^\dagger V_U$ has size at most $D^{(h+2)w}$ per side. For fixed boundary labels on its two layers, sum the physical indices locally and contract in row order. A cut between consecutive processed and unprocessed vertices intersects at most $L+1$ grid edges in a row sweep. Each live double index has size at most $D^2$. Thus all three matrices can be computed exactly with $D^{O_h(L+w)}\gpoly(L)$ arithmetic operations, replacing $D$ by $\max(D,2)$ for this bound. The entries and intermediate sums are Gaussian integers with $O(L^2\log L)$ bits, since they are sums of at most $q^{O(L^2)}D^{O(L^2)}$ products of unit phases. The argument permits disconnected blocks.
+
+\paragraph{Replacing the physical spaces.}
+Find a matrix $S_U$ with $S_U^\dagger S_U=G_U$ and at most $D^{(h+2)w}$ rows. This is possible by rational Hermitian elimination with positive diagonal pivots, followed by square roots of the positive pivots. A zero diagonal of a positive semidefinite matrix forces the corresponding row and column to vanish. At each stage the Schur complement entries are ratios of bordered minors of the original matrix with the chosen pivot minor as denominator. Determinant bounds therefore give bit lengths polynomial in the matrix size and initial bit bound for all rational data. Multipliers are ratios of these entries. In particular one may take $S_U=\sqrt{D_U}R_U$ for a positive rational diagonal matrix $D_U$ and a matrix $R_U$ with rational real and imaginary parts, including the pivot permutation.
+
+Equal Gram matrices induce an isometry of the spans of corresponding columns, by equality of the squared norms of every linear combination. Thus
+\[
+                 v'=(S_X\otimes S_Y\otimes S_Z)e
+\]
+gives the same scores as the original vector after normalization, by local isometric invariance and the trace on $Z$. This step uses no inverse of a small nonzero Schmidt value. Every entry of $S_U$ has modulus at most the square root of a diagonal entry of $G_U$. The vector $v'$ has norm at least one since the original nonzero vector has Gaussian integer coordinates. Each component of $v'$ sums at most $D^{(h+2)w}$ triple products, and the total number of components is at most $D^{3(h+2)w}$. By telescoping each triple product, absolute accuracy
+$2^{-b-O_h((L^2+w)\log L)}$
+per entry of $S_U$, with a sufficiently large constant, yields vector error below $2^{-b-4}$. The required square roots and products can be approximated by rational bisection to this accuracy in polynomial time in the above bit bounds and $b$. Form the rational density of the approximate vector by dividing its outer product by its squared norm and tracing out $Z$. Normalization and partial trace cost at most $2^{-b-3}$ in trace distance.
+
+\paragraph{Numerical optimization.}
+In dimension $d'$ the feasible set in \eqref{gap:rains} lies in the Hilbert--Schmidt ball of radius $\sqrt{d'}$. It contains the entire ball of radius $2^{-m}/4$ centered at $2^{-m}I/2$, since partial transpose preserves Hilbert--Schmidt norm and that norm dominates operator norm. In the form of Watrous \cite[Problem~2.3, Thm.~2.4]{gapWatrous}, the linear constraint map is
+$Q\mapsto Q\oplus Q^\Gamma\oplus(-Q^\Gamma)$
+with upper bound $I\oplus2^{-m}I\oplus2^{-m}I$ and variable $Q\ge0$. The data are rational. Take the accuracy parameter in that theorem to be at most both $2^{-b-3}$ and $2^{-m}/4$, and the outer radius to be an integer at least $\sqrt{d'}$. Hence the optimum is computable up to $2^{-b-3}$ in polynomial bit time in $d'$, $m$, $b$ and the rational input length. Lemma~\ref{gap:basic} bounds the cost of the approximate state.
+
+\paragraph{All target sizes and all arrows.}
+The pure-state estimate of Lemma~\ref{gap:dimension} and convexity give $\|\omega^\Gamma\|_1\le q^{L^2}$ for all tested states. For
+$m\ge m_*=\lceil L^2\log_2 q\rceil+b+2$
+we may return zero by \eqref{gap:transpose}. One may use $L^2\lceil\log_2 q\rceil$ in place of the first term to avoid any logarithmic rounding. For smaller $m$ take the maximum of the approximated split scores, clipped to $[0,1]$, getting $z(S,m)$, and set the singleton scores exactly zero. Extend by the indicated zero tail. To restore monotonicity use
+\[
+     \widehat f(S,m)=\max_{\substack{T\subseteq S\\ j\ge m}}z(T,j).
+\]
+The true scores are monotone in these directions, and the set of candidates includes the current score. Hence the correction preserves the uniform absolute error bound $2^{-b}$. There are only finitely many nonzero rows. The identity inclusions give the stated interleaving. All rational table construction costs fit \eqref{gap:cost}.
+\end{proof}
+
+For $w=O(L)$ the time in \eqref{gap:cost} is subexponential in the site count $L^2$ at polynomial bit precision. For highly dispersed blocks the bound can lose this advantage. Even an exact table on a fixed field would leave the task of decomposing a general multiparameter persistence module separate.
+
+\begin{proposition}[A conditional check on a proposed state]\label{gap:energy}
+Suppose $H$ has rational entries on its local terms, the promised gap is at least $\Delta$, and a valid lower bound $E_-\le E_0$ is available. If a supplied nonzero vector $v$ passes
+\begin{equation}\label{gap:energytest}
+      \frac{\langle v,Hv\rangle}{\|v\|^2}-E_- \le \Delta\epsilon^2,
+\end{equation}
+then the same diagram conclusions hold with state error $\epsilon$. With rational test parameters the comparison is exact for the supplied finite-alphabet PEPS in time $2^{O(L\log L)}$ times a polynomial in the input bit length. For $\epsilon=L^{-p}$, if $E_0-E_-\le\Delta\epsilon^2/2$, sufficiently accurate witnesses from Theorem~\ref{gap:alphabet} pass for all sufficiently large $L$.
+\end{proposition}
+
+\begin{proof}
+By \eqref{gap:hyp} the energy excess above $E_0$ bounds $\Delta$ times the squared trace distance of the pure states. Evaluate the norm and all local term expectations by the same two-layer row contraction with at most two adjacent physical insertions. Rational arithmetic suffices. Conversely the energy excess is bounded above by $2\|H\|$ times that squared distance, by spectral decomposition. Here $\|H\|\le3JL^2$, so exponent $p+2$ in Theorem~\ref{gap:alphabet} suffices.
+\end{proof}
+
+\paragraph{Scope.}
+The energy test does not furnish its own lower bound or gap. Without a uniform gap, scaling two different projector Hamiltonians by a common factor tending to zero makes their operator distance vanish while preserving the product versus Bell example of Section~\ref{gap:grid}. The state-based persistence estimates, the stabilizer classification, the two-flag computation, and the decoder on supplied tensors survive without any gap. No uniform short tensor description is inferred for arbitrary states. No conclusion about a continuum mass gap follows from a promised finite-lattice gap.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{0pt}
+\bibitem{gapArea}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026/paper.pdf}{\emph{A two-dimensional area law from a global spectral gap}}.
+September 24, 2026. Pinned public manuscript F265-01, revision \texttt{0364b3e06d1c}.
+
+\bibitem{gapPEPS}
+OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/paper.pdf}{\emph{Polynomial PEPS approximation of gapped square-grid ground states}}.
+September 24, 2026. Pinned public manuscript F265-02, revision \texttt{0364b3e06d1c}.
+
+\bibitem{gapHL}
+G.~A.~Hamilton and F.~Leditzky.
+\emph{Probing multipartite entanglement through persistent homology}.
+Commun.\ Math.\ Phys.\ (2024).
+\href{https://arxiv.org/abs/2307.07492v2}{arXiv 2307.07492v2}, especially pp.~8--9 and 17.
+
+\bibitem{gapDP}
+A.~Di Pierro, S.~Mancini, L.~Memarzadeh and R.~Mengoni.
+\emph{Homological analysis of multi-qubit entanglement}.
+EPL 123 (2018), 30006.
+\href{https://arxiv.org/abs/1802.04572v3}{arXiv 1802.04572v3}.
+
+\bibitem{gapOlah}
+B.~Olsthoorn.
+\emph{Persistent homology of quantum entanglement}.
+\href{https://arxiv.org/abs/2110.10214v3}{arXiv 2110.10214v3}, 2023.
+
+\bibitem{gapBHW}
+R.~Banka, M.~Hagan and N.~Wiebe.
+\emph{Interpreting multipartite entanglement through topological summaries}.
+\href{https://arxiv.org/abs/2505.00642v2}{arXiv 2505.00642v2}, 2025.
+
+\bibitem{gapRains}
+E.~M.~Rains.
+\emph{A semidefinite program for distillable entanglement}.
+\href{https://arxiv.org/abs/quant-ph/0008047v2}{arXiv quant-ph/0008047v2}, 2001.
+
+\bibitem{gapRegula}
+B.~Regula, K.~Fang, X.~Wang and M.~Gu.
+\emph{One-shot entanglement distillation beyond local operations and classical communication}.
+New J.\ Phys.\ 21 (2019), 103017.
+\href{https://arxiv.org/abs/1906.01648v2}{arXiv 1906.01648v2}.
+
+\bibitem{gapBFG}
+S.~Bravyi, D.~Fattal and D.~Gottesman.
+\emph{GHZ extraction yield for multipartite stabilizer states}.
+J.\ Math.\ Phys.\ 47 (2006), 062106.
+\href{https://arxiv.org/abs/quant-ph/0504208}{arXiv quant-ph/0504208}.
+
+\bibitem{gapBjer}
+H.~B.~Bjerkevik.
+\emph{Stability of higher-dimensional interval decomposable persistence modules}.
+\href{https://arxiv.org/abs/1609.02086v3}{arXiv 1609.02086v3}, 2020, Theorem~4.16. Published under the title
+\href{https://doi.org/10.1007/s00454-021-00298-0}{\emph{On the stability of interval decomposable persistence modules}},
+Discrete Comput.\ Geom.\ 66 (2021), 92--121.
+
+\bibitem{gapRen}
+J.~Ren.
+\href{https://doi.org/10.5281/zenodo.24545866}{\emph{No uniform weakening for constrained invertibility}},
+Zenodo v006 (2026).
+\href{https://github.com/Jiaxuanren030125/no-uniform-weakening-lean/blob/1e698aad2cc4253c87d641ed9b58f96c757203c2/manuscript/Ren_Lean_revision.pdf}{Revised manuscript}, Theorem~1 and Definitions~1--2.
+See also the
+\href{https://github.com/Jiaxuanren030125/no-uniform-weakening-lean/blob/1e698aad2cc4253c87d641ed9b58f96c757203c2/TDA/Paper.lean}{formal statement of Theorem~1}
+in \texttt{TDA.Paper} at revision \texttt{1e698aad2cc4}.
+
+\bibitem{gapBBK}
+H.~B.~Bjerkevik, M.~B.~Botnan and M.~Kerber.
+\emph{Computing the interleaving distance is NP-hard}.
+Found.\ Comput.\ Math.\ 20 (2020), 1237--1271.
+\href{https://arxiv.org/abs/1811.09165v2}{arXiv 1811.09165v2}.
+
+\bibitem{gapAli}
+M.~Ali and T.~Needham.
+\emph{Intrinsic interleaving distance on the space of rectangle-decomposable persistence modules}.
+\href{https://arxiv.org/abs/2612.04235v1}{arXiv 2612.04235v1}, December 2026.
+
+\bibitem{gapFang}
+K.~Fang, X.~Wang, M.~Tomamichel and R.~Duan.
+\emph{Non-asymptotic entanglement distillation}.
+\href{https://arxiv.org/abs/1706.06221v3}{arXiv 1706.06221v3}, 2019, Sec.~V, Prop.~8.
+
+\bibitem{gapGe}
+Y.~Ge and J.~Eisert.
+\emph{Area laws and efficient descriptions of quantum many-body states}.
+New J.\ Phys.\ 18 (2016), 083026.
+\href{https://arxiv.org/abs/1411.2995}{arXiv 1411.2995}, Corollary~9 and the following discussion.
+
+\bibitem{gapSimon}
+B.~Simon.
+\href{https://doi.org/10.1103/PhysRevLett.51.2167}{\emph{Holonomy, the quantum adiabatic theorem, and Berry's phase}}.
+Phys.\ Rev.\ Lett.\ 51 (1983), 2167--2170.
+
+\bibitem{gapQi}
+M.~Qi, D.~T.~Stephen, X.~Wen, D.~Spiegel, M.~J.~Pflaum, A.~Beaudry and M.~Hermele.
+\emph{Charting the space of ground states with tensor networks}.
+SciPost Phys.\ 18 (2025), 168.
+\href{https://arxiv.org/abs/2305.07700v2}{arXiv 2305.07700v2}.
+
+\bibitem{gapWatrous}
+J.~Watrous.
+\href{https://theoryofcomputing.org/articles/v005a011/}{\emph{Semidefinite programs for completely bounded norms}}.
+Theory of Computing 5 (2009), 217--238.
+\end{thebibliography}
+\end{document}

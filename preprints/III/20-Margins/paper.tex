@@ -1,0 +1,789 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Recovering a pair of flags from binary rank probes}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R3}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad RANK QUERIES \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Recovering a pair of flags from binary rank probes\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+
+\newcommand{\di}{d_{\rm I}}
+\newcommand{\Th}{\mathcal T}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\good}{\mathcal G}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\wt}{\widetilde}
+
+\begin{abstract}
+Comparing two boundary tensors with independent output bases leaves $K$ isomorphism classes of rectangle sums, indexed by integer tables with the observed margins. We recover the joint orbit from $(1+o(1))\log_2 K$ binary probes as $K$ grows. For arbitrary margins alone, each probe can threshold a scalar block matrix of the original boundary arrows. With forbidden cells and laminar lower and upper bounds, the same leading term holds for direct sums of interval quotient maps. All lists of maps have polynomial size. The decoder has polynomial bit cost, always recovers the table and meets the stated probe budget with high probability, even with a fixed number of false answers. The proof combines external counting and log-concavity results with a cycle-space argument and a reduction from signed to nonnegative thresholds. For single generalized ranks we give an exact nonadaptive cost and a factor-four adaptive bound on unrestricted margins. We prove that leading coefficient one can fail for these probes. We also obtain sharp interleaving radii and NP-complete feasibility with two crossing interval caps per column.
+\end{abstract}
+
+\section{The question}
+
+How many bits of joint information recover what is lost by comparing two tensors independently? We ask this on a family where the ambiguity comes entirely from forgetting the relative position of two flags. The observations are labelled. No assumption on the field is needed. All logarithms below are binary. Recovery means identification up to a common output basis.
+
+Fix $m,n\ge1$, a field $\kw$ and $h>0$. Put $a_i=ih$, $b_j=jh$, $A=a_m+h$, $B=b_n+h$. For a nonnegative integer matrix $X$ set
+\begin{equation}\label{eq:model}
+ M_X=\bigoplus_{i=1}^m\bigoplus_{j=1}^n
+ \kw_{[a_i,A)\times[b_j,B)}^{\,X_{ij}} .
+\end{equation}
+A rectangle summand has a one-dimensional space on its support with identity maps there, and zero elsewhere. The order on $\R^2$ is coordinatewise. Write $r_i,c_j$ for the row and column sums, $N$ for their common total, $R_i,C_j$ for their cumulative sums and $P_{ij}=\sum_{u\le i,v\le j}X_{uv}$. Index zero means a zero prefix.
+
+Let $W=M_X(a_m,b_n)$. The images of the arrows to $W$ from $(a_i,b_n)$ and $(a_m,b_j)$ give flags $U_i$ and $V_j$. For example the first tensor is
+\[
+ \sum_i e_i\otimes\wt f_i \ \in\
+ \kw^m\otimes\Big(\bigoplus_i M_X(a_i,b_n)\Big)^*\otimes W,
+\]
+where $\wt f_i$ extends the corresponding arrow by zero on the other summands. The label vectors $e_i$ are fixed. Allow source basis changes and an output basis change. For two tensors the output changes can be independent or required to coincide.
+
+\begin{definition}[Prior and probes]\label{def:probe}
+The public information consists of the independent orbits and optional integer lower and upper bounds on cell values or sums over intervals in one row or one column. Within each row the indicated intervals are pairwise nested or disjoint, and likewise within each column. Intersect all bounds with $[0,N]$, using that full interval by default. Write $\Th$ for the feasible tables and $K=|\Th|$. A measurement device retains the joint flags. A binary probe returns one bit saying whether a specified rank is at least a specified integer.
+\begin{enumerate}[label=(\roman*)]
+\item An ordinary probe uses one structure-map rank of~\eqref{eq:model}, equivalently one $P_{ij}$ or a known constant.
+\item An interval probe uses the rank of
+\[
+  U_i\cap V_t \longrightarrow W/(U_{i-1}+V_{u-1})
+  \qquad(1\le u\le t\le n),
+\]
+or its column counterpart. On the displayed summands this rank is $\sum_{j=u}^t X_{ij}$.
+\item A block probe uses one rank threshold on a direct sum of interval maps. Each copy is charged as a slot. The list is explicit, including repetitions.
+\end{enumerate}
+\end{definition}
+
+The decoder receives no bases, exact joint ranks or intermediate measurements. Bit complexity counts its computations, randomness and query descriptions. It excludes the cost of the rank device, whose vector spaces can have dimension exponential in the margin bit length. The output gives all multiplicities in binary. Grades are specified by indices or rational offsets in units of $h$. In particular, a single bit on a direct sum and separate bits on its summands have different costs.
+
+\begin{proposition}[Fibre and separation]\label{prop:fibre}
+The independent orbits determine precisely $r,c$. The joint orbit determines $X$. The $K$ possible tables give $K$ distinct isomorphism classes at pairwise interleaving distance at least $h$. This separation is sharp, even allowing a centre outside the family at radius $h/2$ for a closest pair.
+\end{proposition}
+
+\begin{proof}
+The slice images are preserved up to the output change, even if the whole source direct sum can change basis. Their dimensions are $R_i$ and $C_j$. A basis adapted to each flag and source changes on the individual summands identify any two tensors of that flag type. With a common output, $\dim(U_i\cap V_j)=P_{ij}$ and mixed first differences give $X$. The same numbers are the dimensions at the grid grades, so distinct tables cannot give isomorphic modules.
+
+In a $\delta$-interleaving the two natural maps to the other module shifted by $\delta\one$ compose to the structure maps through $2\delta\one$. The distance $\di$ is the infimum of such $\delta$. Two distinct feasible tables differ at some $P_{ij}$ with $i<m$ and $j<n$ because the outer prefixes are fixed. At $p=(a_i,b_j)$ a shift by $\delta<h$ changes neither dimension. The structure maps from $p$ through $2\delta\one$ are injective since no summand present at $p$ has died. Both dimension inequalities follow from an interleaving, a contradiction.
+
+Take the two $2\times2$ permutation tables. Pair their summands by row. Changing the second birth coordinate by at most $d$ with both deaths fixed admits a $d$-interleaving, using the identity where the source and shifted target are both present and zero elsewhere. The birth inequalities give naturality at entry and the common death gives it at exit. These maps compose to the required structure maps. The pair therefore has distance $h$ and replacing the two column births by their midpoint gives a common centre at radius $h/2$.
+\end{proof}
+
+\begin{proposition}[Connected generalized ranks]\label{prop:generalized}
+On~\eqref{eq:model} the comparisons available from individual generalized ranks coincide, up to constant answers, with ordinary probes. The same is true for thresholds on the rank of a concatenated pair of boundary arrows with known margins, allowing the answer bit to be reversed.
+\end{proposition}
+
+\begin{proof}
+Take any nonempty subposet $J$ connected by finite zigzags of comparisons. Its generalized rank is the rank of the canonical map from the limit to the colimit, computed in all vector spaces. Compare the locally finite convention of \cite[Definitions~3.2 and 3.5]{km}. The map factors through every value by connectedness. A rectangle summand therefore contributes zero if some point of $J$ lies outside its support and one otherwise. Finite direct sums commute with both constructions. If $J$ reaches a death boundary or passes it, the result is zero. Otherwise the allowed births are exactly those coordinatewise below or equal to every point of $J$, a rectangular prefix even if a coordinate infimum is not attained. Hence the result is one $P_{ij}$. Singletons give all prefixes. Finally $\rk[f_i\ g_j]=R_i+C_j-P_{ij}$ for the two boundary maps. This also realizes every prefix threshold up to a known shift and reversal.
+\end{proof}
+
+\begin{proposition}[Raw boundary matrices and access to the grid]\label{prop:raw}
+Take any finite list of labelled boundary arrows, allowing repetitions and separate copies of the domains. Send each source through its arrow into $\rho$ common copies of $W$ with any scalar coefficient vector in $\kw^\rho$, and add the outputs. Up to a known constant, every rank so obtained has the form
+\[
+       -\sum_{i,j} d_{ij}P_{ij},\qquad
+       d_{ij}\in\Z_{\ge0},\quad \sum_{i,j} d_{ij}\le\rho.
+\]
+Conversely every such form is realized up to a known constant. If the device additionally has the arrows from interior grades to $W$, any block probe of $q$ slots admits a raw structure-map implementation with at most $4q$ output copies.
+\end{proposition}
+
+\begin{proof}
+Let $H_i$ be the span of the coefficient vectors of the first flag with indices at least $i$. Define $G_j$ for the second flag in the same way and append a final zero space to each decreasing chain. A cell $(i,j)$ contributes $X_{ij}\dim(H_i+G_j)$ to the rank by splitting $W$ into its rectangle copies. Put $h_{ij}=\dim(H_i\cap G_j)$. Then
+\[
+ d_{ij}=h_{ij}-h_{i+1,j}-h_{i,j+1}+h_{i+1,j+1}\ge0
+\]
+by taking the quotient of $H_i\cap G_j$ by $(H_{i+1}\cap G_j)+(H_i\cap G_{j+1})$. The sum is $h_{11}\le\rho$. Summing the identity $\dim(H_i+G_j)=\dim H_i+\dim G_j-h_{ij}$ against the table gives the formula, with constant $\sum_i r_i\dim H_i+\sum_j c_j\dim G_j$. Conversely use $d_{ij}$ separate copies of the concatenation $[f_i\ g_j]$.
+
+Finally each interval rank is an alternating sum of at most four prefixes by differencing. For each positive term use the corresponding grid arrow to $W$. For each negative term use $[f_i\ g_j]$ and adjust the threshold by its known constant. The direct sum has the desired rank up to that constant. A device retaining only the flags can still use Definition~\ref{def:probe}, which explicitly permits intersections and quotients.
+\end{proof}
+
+For instance let $r=(1,2)$ and $c=(1,1,1)$. As the first-row unit moves from column one to three, all prefixes are nonincreasing. Every raw boundary matrix comparison is monotone along these three possibilities, in one direction or the other, regardless of $\rho$. The interval question $X_{12}\ge1$ selects just the middle possibility. Thus one cannot silently replace the allowed operations by arbitrary scalar combinations of the two tensors alone.
+
+\paragraph{Information bound.}
+At interleaving error strictly below $h/2$ every output covers at most one class by the triangle inequality. Under a uniform class prior, a randomized procedure with at most $q$ binary answers succeeds with probability at most $\min(1,2^q/K)$, by fixing its coins and counting leaves. With no more probes the bound $1/K$ is attained by a fixed feasible guess. With up to $\ell$ adversarial lies a tree guaranteeing recovery must satisfy
+\begin{equation}\label{eq:sphere}
+ K\sum_{j=0}^{\ell}\binom qj\le 2^q .
+\end{equation}
+Pad every path to length $q$. For a fixed table, different sets of lie positions give distinct transcripts at their first difference. The transcript sets for different tables must be disjoint. These statements concern $K>0$. Feasibility is checked independently of approximate counting.
+
+\paragraph{Input size.}
+Use the network of Lemma~\ref{lem:network}, with at least one arc per cell. Let $s\ge16$ bound the binary description length including the explicit grid and network, with $s\ge |E|\lceil\log(N+2)\rceil$ for its arc set $E$. Include also the sizes of the two auxiliary networks in Theorem~\ref{thm:constant} when they are used. Use the least such integer. This is polynomial in the ordinary input length, and $\log K\le s$. A fixed $\ell\ge0$ and a positive integer $b$ specify the lie budget and the failure probability $2^{-b}$ for the query bound.
+
+\begin{theorem}[Active recovery]\label{thm:main}
+Assume the flow counting and marginal statements of Section~\ref{sec:flows}. On every nonempty instance there is a randomized algorithm using block probes with at most $s^{1+o(1)}$ slots per probe. On every random tape it has polynomial bit cost in $s,b$, and returns the true table for every sequence of at most $\ell$ lies. With probability at least $1-2^{-b}$ over a single random tape, all tables of this fixed public instance and all such answer sequences simultaneously require at most
+\begin{equation}\label{eq:query}
+  \log K+O_\ell\left(1+\sqrt{\log K}+\frac{\log K}{\log\log s}\right)
+\end{equation}
+probes. With truthful answers the square-root term can be omitted. No probe is needed for $K=1$. The same bounds hold in expectation.
+\end{theorem}
+
+For $K\to\infty$ the leading term matches~\eqref{eq:sphere}. The estimates are asymptotic complexity bounds. The polynomials arising from the counting input can be very large. The paper does not assume that the count of every transcript is accessible.
+
+\paragraph{Plan and precedents.}
+Relative position via transport matrices is classical in double flag geometry \cite[\S2.1]{magyar}. The finite-grid completeness of ordinary ranks on rectangle sums is much more general than the inversion here \cite[Theorem~8]{blo}. We prove our field-independent statements directly. The first-round paper \cite{ptgone} counts normalized interleavings. Here the counted objects are isomorphism classes. The second-round paper \cite{ptgtwo} concerns scalar Euclidean spectral measurements. Our resource is a binary rank comparison. We make no claim about lower bounds for unrestricted access to tensor entries.
+
+Section~\ref{sec:ordinary} gives exact and adaptive bounds for single ranks. Sections~\ref{sec:entropy} and~\ref{sec:block} prove a concentration obstruction for integer flows and use it to combine small coordinates in one probe. A check for large values keeps the number of slots small on every input. Section~\ref{sec:reliability} handles false answers. Theorem~\ref{thm:raw} then recovers the leading bound on arbitrary unrestricted margins using only scalar matrices of boundary arrows, with a further midpoint inequality from~\cite{lmy}. The last sections address interleaving errors and the effect of retaining general answers.
+
+\section{Counting surviving classes}\label{sec:flows}
+
+\begin{lemma}[Flow representation]\label{lem:network}
+The public constraints are equivalent by a bijection to integer flows in an explicitly listed finite directed network with integer balances and finite arc intervals. Each arc value is the sum on a specified row or column interval, possibly a cell. Any further interval bound on an existing arc preserves this description.
+\end{lemma}
+
+\begin{proof}
+For each row include the whole row, all its indicated intervals and all individual cells. Merge identical nodes by intersecting bounds. Connect a proper node to its smallest strict superset. The children partition the parent since singletons were added. Send $r_i$ units down this tree. Make analogous column trees directed upward receiving $c_j$ units each. Join each row singleton to its matching column singleton by a cell arc. Each nonroot node carries its bounds on the arc to its parent, oriented as indicated. Whole-line bounds are checked at the root. A one-node tree needs no tree arc. Balance is outflow minus inflow, with supplies at row roots and demands at column roots. Conservation forces every tree arc to be the sum of its cell descendants. Every table has exactly one extension and every flow restricts to a feasible table.
+\end{proof}
+
+Each arc comparison thus uses one interval probe. A signed integer linear threshold on arc values $x_e$ with coefficients $w_e$ uses at most $2\sum_e |w_e|$ slots. For a negative term replace $-x_e$ by the sum on the complement in its own row or column minus the known total. This complement uses at most two intervals. Constants only change the threshold. All direct sums are formed \emph{before} taking rank.
+
+Write $\cA$ for any nonempty family obtained by tightening arc intervals and use the uniform measure on it. These are the only families we will ask a counter to handle. They can include both answers to a threshold on a tree arc. Lower bounds on flows can be subtracted with the corresponding balance corrections. Routing remaining positive balances to negative ones via a supersource and a supersink tests feasibility by integral maximum flow in polynomial bit time \cite{ek}. Extremal values of any arc follow by binary search. A singleton is recognized and recovered by checking these ranges.
+
+\begin{proposition}[Inputs for the algorithm]\label{prop:inputs}
+Use the following external results at the versions in the references.
+\begin{enumerate}[label=(\roman*)]
+\item For rational $0<\eta,\delta<1$ there is a fully polynomial randomized approximation scheme (FPRAS) for $|\cA|$. It returns a nonnegative rational within relative error $\eta$ except with probability at most $\delta$. Empty instances return zero always. Bit cost on every execution is polynomial in the binary input length including the parameters, $\eta^{-1}$ and $\log(\delta^{-1})$.
+\item For every arc $e$ the integers $n_v=\#\{x\in\cA:x_e=v\}$ have interval support and are log-concave on it.
+\end{enumerate}
+Part (i) is \cite[Corollary~8.1(i)]{oaiflow}. Both assertions also follow from \cite[Theorem~1.1 and Proposition~3.4]{oaipoly} by the construction below.
+\end{proposition}
+
+\begin{proof}
+Shift the lower bounds, obtaining $0\le x_e\le u_e$ and balances $\beta_v$. Replace each arc by two distinct incidence coordinates $e^+,e^-$ with values $x_e,u_e-x_e$ at its tail and head. One partition of these coordinates imposes totals $u_e$ on incidence pairs. Another imposes the vertex totals
+\[
+ d_v=\beta_v+\sum_{\mathrm{head}(e)=v}u_e.
+\]
+Feasibility ensures $d_v\ge0$ and $d_v=0$ for an empty group. Both total ranks are $\sum_e u_e$.
+
+A partition into groups $G$ with prescribed totals $d_G$ has normalized nondecreasing integral submodular rank $f(S)=\sum_G d_G\one_{\{S\cap G\ne\varnothing\}}$, a sum of coverage functions. Its base polytope $B(f)$ is defined by $y(S)\le f(S)$ and $y(E')=f(E')$ on the incidence ground set $E'$. Complement inequalities give nonnegativity, and the group inequalities must be equalities. Conversely these conditions suffice. Thus common integer bases correspond one-to-one to flows. Exact rank-value queries and their binary arithmetic take polynomial time. Theorem~1.1 of \cite{oaipoly} has the stated all-execution bounds on calls and bit work outside the rank oracles. The construction counts vectors once.
+
+For (ii) split the incidence $e^+$ into two coordinates $p,q$. In the first rank rename $e^+$ to $p$ and make $q$ a loop of value zero. In the second rank interchange these roles. The new ranks $f_1,f_2$ remain normalized integral submodular. Pairs of integer bases $y_1,y_2$ satisfying
+\[
+ y_1-y_2=v(\mathbf e_p-\mathbf e_q)
+\]
+encode precisely the common bases before splitting with coordinate $v$. Each has exactly one encoding. Proposition~3.4 of \cite{oaipoly} gives interval support and log-concavity for counts of base pairs on that difference line. Restore the lower-bound shift.
+\end{proof}
+
+\begin{remark}[Scope of the inputs]
+If tightening to attainable extrema leaves all widths at most one, delete fixed arcs and use ordinary partition matroids on the incidence coordinates with capacities $1$ per arc pair and $d_v$ per vertex group. Feasibility makes both total ranks equal to the number of unit arcs, since every vertex quota fits its incidence group. Independence queries count selected incidences. Part (i) then uses only \cite[Theorem~1.1]{oaimat} and (ii) is automatic. This includes cell caps one with no other restrictions. The upstream Lean catalogue for family 114 identifies the matroid result. We do not ascribe that coverage to the integer theorem or to this paper.
+
+Another route to (ii) is the midpoint inequality of Leake and Mohammadi Yekta \cite[Theorem~1.4]{lmy}. Append identity rows for capacities with individual slack columns and a unit row specifying one arc. Total unimodularity follows from the incidence matrix by unit row and column extensions. Bounded fibres are finite, and integrality gives interval support. The general distributional inequality in their Question~1.6 is unnecessary.
+\end{remark}
+
+The bounded-flow FPRAS already covers the network in Lemma~\ref{lem:network}, including both upper and lower bounds. The general cell-bounded counting problem was explicitly left open by Cryan, Dyer and Randall \cite[\S1]{cdr}. The corresponding advance used here is the cited counting theorem. For unrestricted margins \cite[Theorem~1.1(ii)]{oaisampler} gives exact uniform sampling in expected polynomial bit time. No such assertion for the conditioned instances is used.
+
+For example $r=c=(2,2)$ gives three classes. Matching labelled row units to labelled column units would give weights $4,16,4$, since a table has $\prod_i r_i!\prod_j c_j!/\prod_{ij}X_{ij}!$ realizations. A relative count estimate bounds the uniform guessing probability by reciprocation on its success event. Rounding $\log K$ to an integer near a power of two requires additional information.
+
+
+\section{Ordered questions and ordinary ranks}\label{sec:ordinary}
+
+\paragraph{One event for all adaptive calls.}
+For the rest of the paper use a fixed relative tolerance
+\[
+ \eta=\frac{1}{10^6(s+1)^5}
+\]
+unless otherwise stated. Each call counts a box obtained by restricting arc intervals on one of at most three fixed networks. The extra two in Theorem~\ref{thm:constant} have shapes fixed by the public margins, with learned values imposed by tightening initially unrestricted arcs. There are at most $3\cdot 2^{2s}$ boxes in all since each network contributes at most $(N+2)^{2|E|}\le 2^{2s}$ choices. Use failure tolerance $2^{-b-4s-2}$ and restart the counter from the beginning of the \emph{same} random tape for every box, with canonical encodings. Each fixed input has the required marginal guarantee. A union bound, requiring no independence, gives an event $\good$ of probability at least $1-2^{-b-2s}$ on which every estimate is accurate. No list of the boxes is generated. A tape can be generated lazily with a polynomial bound by Proposition~\ref{prop:inputs}. Exact feasibility always decides whether to discard a box. Replace a zero estimate for a feasible box by one on a bad tape.
+
+\begin{lemma}[Ordered search]\label{lem:code}
+Suppose disjoint nonempty subfamilies $A_i$ of a family of size $M$ are ordered and the unknown belongs to one of them. Assume the index admits threshold probes. The following cases suffice.
+\begin{enumerate}[label=(\roman*)]
+\item A polynomial list of boxes $A_i$ is available.
+\item The indices are values of one arc and $A_i$ is its level set in a box of size $M$.
+\end{enumerate}
+On $\good$ an ordered comparison tree identifies $i$ within
+\[
+ \log(M/|A_i|)+2+1/(4s)
+\]
+probes. With truthful answers it is correct on every tape. The tree is implemented along one path in polynomial bit time.
+\end{lemma}
+
+\begin{proof}
+Use positive rational masses $q_i$ summing to one. At centre $z_i=\sum_{j<i}q_j+q_i/2$, read successive binary digits by testing which half of the current half-open dyadic interval contains the centre of the true index. Each comparison is an index threshold, skipping empty branches. Adjacent centres on either side differ from $z_i$ by at least $q_i/2$, so $\lceil\log(2/q_i)\rceil$ digits suffice. This is the usual alphabetic coding argument underlying the coordinate search bound of \cite[Theorem~2.7]{mehlhorn}.
+
+For a list normalize the estimates. For an arc with a potentially exponential range, conceptually bisect its integer interval to singletons. At each nonempty node normalize the estimates of its two children, using exact feasibility. Give each leaf its product of conditional masses. On $\good$, in either case
+\[
+ q_i\ \ge\ \frac{|A_i|}{M}
+ \left(\frac{1-\eta}{1+\eta}\right)^{s+1}
+ \ \ge\ \frac{|A_i|}{M}\,2^{-1/(4s)} .
+\]
+Here the list may cover less than $M$ and a path through the integer interval has length at most $s+1$. The second inequality uses $\log((1+\eta)/(1-\eta))\le 4\eta$ in this range.
+
+No exponential list is built. Following the integer path to a specified value and adding the masses of the skipped left siblings gives its centre. On the attainable interval, found by feasibility, centres are strictly increasing by Proposition~\ref{prop:inputs}(ii). Binary search in the index therefore finds the next probe threshold. An exact feasibility search for the next occupied index would also work across gaps. Cache or recompute the same rational weights. Products and sums along polynomially many levels have polynomial bit lengths by using common products of denominators. On every tape all positive weights used have polynomial bit lengths, including the replacement rule. This also bounds the number of binary digits needed.
+\end{proof}
+
+\begin{theorem}[Exact nonadaptive ordinary cost]\label{thm:ordinary}
+With only margins prescribed, delete zero rows and columns and recompute prefixes. The minimum number of nonadaptive ordinary probes for exact recovery, allowing $\ell$ lies, is
+\begin{equation}\label{eq:fixed}
+ (2\ell+1)\sum_{i<m,\ j<n}\min\{R_i,N-R_i,C_j,N-C_j\}.
+\end{equation}
+The cost is zero for $N=0$. In particular the truthful cost for permutation margins of size $n$ is $(n^3-n)/6$.
+\end{theorem}
+
+\begin{proof}
+Each prefix lies between $L_{ij}=\max(0,R_i+C_j-N)$ and $H_{ij}=\min(R_i,C_j)$. Their difference is the displayed summand. Test every intervening integer threshold $k+1$ for $L_{ij}\le k<H_{ij}$, with $2\ell+1$ copies.
+
+For necessity reserve a single unit from each of rows $i,i+1$ and columns $j,j+1$. In the residual margins the possible northwest sum ranges from $L_{ij}$ to $H_{ij}-1$. Indeed the two row groups and two column groups admit any such integer total by the $2\times2$ margin equations. Split the row units and column units among the four groups and pair within each group to realize the prescribed totals. This gives a residual table with northwest sum $k$. Restore the two reserved units on either diagonal of the adjacent square. The two full tables differ at exactly one ordinary prefix, $P_{ij}$, taking values $k$ and $k+1$. An ordinary rank of the module is either zero or the prefix at its source grade since all deaths coincide. Only the specified threshold separates the pair. Their strings of truthful answers need Hamming distance at least $2\ell+1$, since otherwise the two radius-$\ell$ Hamming balls meet. Zero lines merely duplicate prefixes. For permutation margins the sum is $\sum_{t=1}^{\lfloor n/2\rfloor}(n+1-2t)^2=(n^3-n)/6$.
+\end{proof}
+
+\begin{proposition}[A small adaptive budget for ordinary probes]\label{prop:peel}
+Return to the full prior of Definition~\ref{def:probe} and truthful answers. Starting with the whole array, remove a boundary row or column of the remaining rectangle until one side has length one. Charge a row $i$ at width $w$ the cost $\min(r_i,w-1)$ and a column $j$ at height $v$ the cost $\min(c_j,v-1)$. Let $D_*$ be the minimum total charge. There is a correct algorithm using at most
+\[
+     \log K + 2D_* + 1
+\]
+ordinary probes on $\good$, with polynomial bit cost on every tape.
+\end{proposition}
+
+\begin{proof}
+The minimum is computed by dynamic programming over all contiguous subrectangles, with four possible moves. Previously removed entries are known. For the next boundary row, every prefix sum within the active columns is a single original prefix adjusted by constants, possibly with a minus sign. At the upper boundary subtract the removed contributions. At the lower boundary subtract the preceding rows' contribution from the known residual column totals. The column case is symmetric.
+
+One can specify the row by its first $w-1$ entries in order, the last following from the residual margin. The next entry comparison is a prefix comparison adjusted by known entries. Alternatively, for a residual total $a<w-1$ specify the nondecreasing list of the $a$ column positions with repetitions. The $k$th position is at most $j$ precisely when the corresponding row prefix is at least $k$. Once the previous positions are known, fixing the next one to $j$ fixes the values before $j$ and imposes a lower bound at $j$. Hence each outcome is a box, even when an intermediate prefix crosses an original interval. There are at most $w$ listed outcomes for that position. Choose the cheaper method. No loop has length proportional to a large binary margin. The last line is forced. Lemma~\ref{lem:code} applies at every step and the logarithms telescope. At most $D_*\le mn\le s$ steps are needed.
+\end{proof}
+
+For permutation margins, binary search among the remaining positions of each successive row uses at most $\sum_{j=1}^n\lceil\log j\rceil$ ordinary probes without any counting. This is $\log(n!)+O(n)$, compared with the cubic nonadaptive cost.
+
+\begin{example}[Two obstructions]\label{ex:lower}
+For two rows of total $n$ each and $n$ columns of total two, the all-ones table forces at least $2(n-1)$ ordinary probes even adaptively. At every internal cut the two adjacent transfers from this table change just the one prefix by $+1$ or $-1$. Along the truthful central path both thresholds are necessary. Yet $K\le 3^n$. Thus the leading coefficient in Theorem~\ref{thm:main} fails for ordinary probes without any support restrictions.
+
+For interval probes, forbid all cells outside $d$ diagonal $2\times2$ blocks and use every line total two. Each block is specified by its top left entry $t\in\{0,1,2\}$, with diagonal entries $t$ and other entries $2-t$. There are $3^d$ tables. Each interval probe depends on at most one block, monotonically in its parameter or constantly. On the all-middle path two probes per block are necessary, and two suffice. The same lower bound holds if ordinary or connected generalized ranks are added, because a prefix can cut both row and column ranges of at most one block. Even a one-output rank with arbitrarily many source grades adds no advantage here. When the output lies before the common deaths its rank counts the union of the source prefixes with nonzero coefficients. Such a downward closed set can partially meet at most one diagonal block. A later output gives zero.
+\end{example}
+
+\subsection{A uniform comparison with the information bound}
+
+Large margins can occur in the middle of many small ones. Removing boundary lines individually can then cost much more than removing lines chosen by size. A grouping argument avoids that restriction on the uncapped fibre.
+
+Write $r_{(i)},c_{(j)}$ for the margin sizes in decreasing order. Keep the original order of all probes. Define
+\begin{equation}\label{eq:cost}
+ D_0(r,c)=\min_{1\le a\le m,\ 1\le b'\le n}
+ \left\{(a-1)(b'-1)+\sum_{i>a}r_{(i)}+\sum_{j>b'}c_{(j)}\right\}.
+\end{equation}
+
+\begin{lemma}[A lower bound from a binary subtable]\label{lem:cover}
+For unrestricted margins, $K\ge 2^{D_0(r,c)}$. The exponent is sharp already with two rows and two columns.
+\end{lemma}
+
+\begin{proof}
+For this proof sort both margins and suppress parentheses on the indices. Write $D=D_0(r,c)$. Equivalently $D$ is the largest number of ones in a binary subtable of rows $2,\ldots,m$ and columns $2,\ldots,n$ with line totals at most the corresponding margins. Use the complete bipartite graph on those indices with unit edge capacities and the indicated budgets on source and sink arcs. In a minimum cut with $a-1$ rows on the source side and $b'-1$ columns on the sink side, the cheapest choice uses the largest available budgets on those respective sides. Integral flow and minimum cut give~\eqref{eq:cost}. In particular zero lines can be removed, and minimizing first over $a$ gives
+\[
+ D=\min_{1\le j\le n}\left(\sum_{i=2}^m\min(r_i,j-1)+\sum_{v>j}c_v\right).
+\]
+
+First suppose $r_1\ge n-1$ and $c_1\ge m-1$. Take a binary subtable attaining $D$ and retain any subset of its ones. Set all other noninitial cells to zero. In the first column choose bits giving the correct parity for every row except the first. No row exceeds its margin, since a row already at capacity requires bit zero. Treat the first row in the same way for all columns except the first. The corner bit is determined consistently by equality of total margins modulo two. It is affordable by the two size assumptions, since a saturated line needs no extra bit. Fill the remaining even margins by twice an unrestricted table of half those margins. All $2^D$ choices remain distinguishable by parity.
+
+In general use induction on $N$, the case of a single line or zero total being immediate. After deleting zero lines and transposing if necessary let $k=r_m$ be the smallest of \emph{all} positive margins. If $k\ge n$, then $r_1\ge n$ and $c_1\ge N/n\ge m$, already covered. Otherwise $1\le k<n$. Every weak composition $x$ of $k$ into $n$ parts is a possible final row, since $c_j\ge k$ for all $j$. Let $D_x$ be the exponent for the remaining rows and the resorted column sums $c-x$. For each $j$ the sum of the smallest $n-j$ column margins decreases by at most the largest possible sum of $n-j$ entries of $x$. This is at most both $k$ and $n-j+\sum_v(x_v-1)_+$. The deleted row contributes $\min(k,j-1)$ to the formula above. Comparing all $j$ gives
+\begin{equation}\label{eq:drop}
+   D-D_x\le \min\{2k,\ n-1+k-|\operatorname{supp}x|\}.
+\end{equation}
+By induction and partitioning on the last row it suffices to show $\sum_x 2^{D_x-D}\ge1$.
+
+For $n\le 2k$ put $F_t=\sum_{|x|=t}2^{|\operatorname{supp}x|}$ over weak compositions of length $n$. Its series is $((1+z)/(1-z))^n$. Differentiating gives $F_0=1$, $F_1=2n$ and $t F_t=2nF_{t-1}+(t-2)F_{t-2}$ for $t\ge2$. Thus $F_k\ge(2n)^k/k!$. For $k\le n\le 2k$ one has $n^k/k!\ge2^{n-1}$. Indeed $k^k/k!\ge2^{k-1}$ by successive ratios $(1+1/k)^k\ge2$. This proves the two endpoint inequalities at $n=k,2k$, and concavity of $k\log n-\log(k!)-(n-1)$ gives the rest. Now~\eqref{eq:drop} gives a sum at least $2^{1-n-k}F_k\ge1$.
+
+For $n\ge 2k+1$ there are at least $\binom{3k}{k}$ choices, each contributing at least $4^{-k}$. One choice contributes at least $2^{-k}$. In a maximum binary subtable the last row can be made to have $k$ ones. While it has fewer, take an unused column of that row. Its budget is positive and must be full by maximality. Move a one there from another row into the last row. Take the resulting last row as $x$, including zero in column one. The rest of the subtable remains feasible after subtraction and column one can still be designated largest, so $D_x\ge D-k$. Finally $\binom{3k}{k}+2^k-1\ge4^k$. Check $k=1,2$ directly, and for $k\ge3$ use $\binom93=84$ and successive ratios greater than four. This finishes the induction. For $r=c=(1,1)$ equality holds.
+\end{proof}
+
+\begin{remark}[Comparison with a capacity bound]
+Lemma~\ref{lem:cover} targets a combinatorial exponent used in the next algorithm. For a $2\times2$ array with all margins $k\ge1$ it gives two, while the exact count is $k+1$. The displayed unrestricted lower bound of Br\"and\'en, Leake and Pak \cite[Theorem~1.1]{blp} in this case is
+\[
+   \frac{1}{e^3(k+1)^3}
+   \left[\frac{k+2}{2}(1+2/k)^{k/2}\right]^4.
+\]
+Indeed their capacity objective factors into four terms $z^{-k/2}/(1-z)$ at $z=x_i y_j$, simultaneously minimized at $z=k/(k+2)$. This lower bound is below one at $k=1$ and grows as $ek/16$. Neither displayed lower bound dominates the other.
+\end{remark}
+
+\begin{theorem}[Arbitrary margins without extra bounds]\label{thm:constant}
+Suppose only margins are prescribed and replies are truthful. Write $D_0=D_0(r,c)$. Polynomial-bit decoders always recover and on $\good$ use at most
+\[
+\begin{array}{lll}
+ \log K+2D_0+1/4 &\text{interval probes}, &\text{hence at most }3\lceil\log K\rceil,\\
+ 2\log K+2D_0+1/4 &\text{ordinary probes}, &\text{hence at most }4\lceil\log K\rceil.
+\end{array}
+\]
+In particular the interval bound is asymptotically optimal whenever $D_0=o(\log K)$ and $K$ grows.
+\end{theorem}
+
+\begin{proof}
+
+Choose an optimum of~\eqref{eq:cost}. Mark the largest $a$ rows and $b'$ columns, breaking ties deterministically. With interval probes remove the unmarked rows and then the unmarked columns in any order. Use the position list from Proposition~\ref{prop:peel}, subtracting the known contributions of deleted entries from a whole-line prefix if needed. Fixing one position is again a box constraint. The marked subtable needs only $(a-1)(b'-1)$ cell values. This uses at most $D_0$ ordered searches. Since $D_0\le(m-1)(n-1)\le s$ and the logarithms telescope, the first bound follows.
+
+For ordinary probes partition the rows in their original order into $a$ contiguous groups containing one marked row each. Do likewise for the columns. Write $Y_{ig}$ for row $i$'s total in column group $g$, and let $K_1$ count the resulting $m\times b'$ tables with row margins $r$ and the grouped column margins. Every such $Y$ extends to an original table. In each column group the row totals $Y_{ig}$ and the original column totals have equal sum and there are no restrictions. Thus $K_1\le K$.
+
+First work on this collapsed table. In it, the row groups within each column are disjoint intervals. Learn the $a\times b'$ group totals by specifying $(a-1)(b'-1)$ of them in row order on the upper left subarray. A comparison of the next total uses only the ordinary prefix at the two group boundaries because all other contributions there are known. Each outcome is one arc equality in the collapsed network. Learn the remaining individual $Y_{ig}$ by processing the two ends of each row group inward until only its marked row remains. The group totals allow both directions. Contributions of all preceding groups to each relevant prefix are known, and cuts at column group boundaries are ordinary probes. The unmarked row costs are at most $\sum_{i>a}r_{(i)}$. All searches so far telescope against $K_1$ because even the first group totals were counted by their numbers of completions in the collapsed table.
+
+Now return to the original grid with $Y$ fixed by disjoint column intervals in each row. Let the corresponding count be $K_2(Y)\le K$. Within each column group process its unmarked columns from the ends until the marked one is forced. The known $Y$ corrects contributions of earlier column groups at every row cut. This takes at most $\sum_{j>b'}c_{(j)}$ more ordered searches, telescoping against $K_2(Y)$. We have used at most $D_0$ searches with total logarithmic cost at most $\log K_1+\log K_2(Y)\le 2\log K$. All thresholds respect the given order. Only polynomially many positions can be processed since each tail total is bounded by $D_0$. Finally round down the integer probe costs against the respective integer multiples of $\lceil\log K\rceil$.
+\end{proof}
+
+\section{An obstruction to concentration inside a flow box}\label{sec:entropy}
+
+A difficulty with grouping coordinates is that the typical value of a flow need not be zero. The next lemma allows long-range coordinates to be hidden on a forest. All references to an interior value mean strict inequality at both given arc bounds. Bounds need not be tight.
+
+\begin{lemma}[Interior concentration]\label{lem:entropy}
+Let $x$ be uniform on all feasible integer flows of a nonempty bounded network with given balances. Divide its arcs into a forest $F$ in the underlying undirected multigraph and the other arcs $C$. Suppose
+\begin{enumerate}[label=(\roman*)]
+\item with probability at least $7/8$, every arc in $F$ is interior,
+\item for each nonconstant arc in $C$ there is an interior value of probability at least $1-1/64$.
+\end{enumerate}
+Then there is just one flow.
+\end{lemma}
+
+\begin{proof}
+Contract the forest and delete constant $C$-arcs, adjusting balances. Call the resulting graph $G$, discarding isolated vertices. For fixed $C$-values the original forest values are unique by leaf elimination. We do not assume every solution on $G$ lifts through the bounds. Every surviving edge varies, so $G$ has minimum degree at least two if nonempty. A loop contributes two to degree.
+
+Let $d=|E(G)|-|V(G)|+\#\{\text{components}\}$, the dimension of the even-subgraph space over $\F_2$. Indeed the edges outside a spanning forest can be chosen freely and the forest parities are forced by leaf elimination. Suppress degree-two vertices into paths, with one class for an entire cycle component. There are $p\le 3d$ edge classes. A noncycle component after suppression has minimum degree three and hence at most $3(d_{\rm comp}-1)$ edges. Along any class differences between two flows agree up to fixed signs by the degree-two balance equations. Consequently the events of taking the preferred values in (ii) coincide within a class. Each event has probability greater than $1/2$, so any two preferences are consistent with the affine relation. Let $D(x)$ be the set of classes missing their preferred values. Then $\E|D(x)|\le p/64$.
+
+If every forest arc is interior, choose $S$ uniformly among the even subgraphs of $G$ avoiding $D(x)$. Even subgraphs contain either all or none of a class. These are at most $|D(x)|$ additional homogeneous equations, leaving at least $2^{d-|D(x)|}$ choices. If a forest arc is at its bound, put $S=\varnothing$. Lift $S$ to the original graph with constant $C$-arcs absent, adding the unique subset of $F$ that restores even degrees. Parities are solvable in each tree since contraction gave even degree there. Orient the lifted even subgraph by a fixed deterministic Euler circuit rule on each component. Add one unit along its oriented edges, with a negative sign for traversal against the network orientation. This gives a feasible $y$ since all altered values were interior, and it preserves every balance.
+
+The pair $(y,D(x))$ determines $(x,S)$. On the good classes, the entries different from the preferred values in $y$ reveal exactly the selected edges. Bad classes were avoided. The lift and orientation are fixed, so subtracting the move recovers $x$. The same decoding works for the empty move.
+
+Use binary Shannon entropy $\HH$ and write $h_2$ for binary entropy. Since $x$ is uniform, $\HH(y)\le\HH(x)$. Injectivity, the chain rule and subadditivity give
+\[
+ \HH(x)+\tfrac78 d-p/64
+ \ \le\ \HH(x,S)=\HH(y,D(x))
+ \ \le\ \HH(x)+p h_2(1/64).
+\]
+Indeed the left gain is the conditional entropy of our uniform choice on the forest-interior event, and each bad-class indicator contributes at most $h_2(1/64)$. As $h_2(1/64)<1/8$ and $p\le 3d$, this is impossible for $d>0$. Thus $G$ is empty, since a nonempty graph of minimum degree two has a cycle. Forest uniqueness finishes the proof.
+\end{proof}
+
+
+\section{Grouping arc values in one rank}\label{sec:block}
+
+We now prove the main search step. The parameters below are chosen for a uniform asymptotic bound and are deliberately conservative. Put
+\begin{align*}
+ T&=\max\{2,\lfloor(\lfloor\log s\rfloor)^{1/4}\rfloor\},
+ &\epsilon&=1/(256T), &Q&=4096T^3,\\
+ \alpha&=\big(256sT^2(4Q)^{2\ell+1}\big)^{-1},
+ &D&=8T\lceil\log(32T/\alpha)\rceil,
+ &R&=3DQ+1 .
+\end{align*}
+For fixed $\ell$, $\log R=O_\ell(\log\log s)$ and $R^Q=s^{o(1)}$. The threshold $T$ tends to infinity with $\log T=\Theta(\log\log s)$.
+
+\begin{lemma}[One stage]\label{lem:stage}
+Given a box of $M>1$ feasible flows, use accurate estimates on $\good$ and truthful comparisons. One stage finds a subbox containing the unknown, of size $M'$, with
+\begin{equation}\label{eq:stage}
+   M'\le M/T\quad\text{or}\quad M'=1,\qquad
+   \#\{\text{probes}\}\le \log(M/M')+7 .
+\end{equation}
+Each probe uses at most $s^{1+o(1)}$ slots. The stage consists of at most two ordered searches from Lemma~\ref{lem:code} and one preliminary comparison, or a short search for a large coordinate described below. All computational steps have polynomial bit cost.
+\end{lemma}
+
+\begin{proof}
+Denote the current box family by $\cA$ and its uniform law by $\pr$. It is enough to retain a box containing the truth. We may discard some implications of earlier answers. Retighten the current bounds to attainable extrema $l_e,u_e$, fixing the bounds for the remainder of this stage. Let $p_e(v)=\pr(x_e=v)$. Ratios of estimated counts differ from true probabilities by at most $3\eta\le\epsilon/8$.
+
+\paragraph{An arc of small maximum mass.}
+If any width $u_e-l_e$ exceeds $32T(s+1)$, every atom on that arc has mass at most $1/T$. To see this, take a mode and the farther endpoint, at distance $L>16T(s+1)$. The endpoint mass is at least $1/M\ge2^{-s}$. By log-concavity, at distance $k=0,\ldots,4T$ from the mode toward that endpoint the mass is at least the modal mass times $2^{-sk/L}$, hence at least half the modal mass. Summation proves the assertion. Find the arc value by Lemma~\ref{lem:code}(ii), retain its equality and end the stage.
+
+Otherwise every attainable range has polynomial size. Enumerate the single-arc probabilities by count estimates. If any estimated maximum is below $3/(4T)$, the true maximum is at most $1/T$, so again search that value and finish. We may therefore choose for every arc an estimated maximizer $v_e$ with $p_e(v_e)\ge 1/(2T)$.
+
+\paragraph{Separating the forest.}
+For every arc,
+\begin{equation}\label{eq:tail}
+  \pr(|x_e-v_e|\ge D)\le\alpha .
+\end{equation}
+In the first $8T$ positions strictly to the right of $v_e$, counting missing values as zero, some position $j$ steps away has mass at most $1/(8T)$. By interval support and log-concavity, for $k\ge8T$ the mass $k$ steps away is at most $4^{-k/(8T)}$. If the position $j$ was outside the support the same bound is immediate. Use the left tail as well and sum in blocks of $8T$ positions to obtain the bound $32T\,4^{-D/(8T)}\le\alpha$.
+
+Let $F$ contain the arcs for which $v_e$ is at distance at least $2D$ from both bounds. With probability at least $1-s\alpha$ all these arcs have slack at least $D$ in both directions. The undirected multigraph on $F$ is a forest. Otherwise choose a cycle, orient it and choose one of its arcs $e$. At least $1/(2T)-s\alpha$ of all flows have the slack just stated and $x_e=v_e$. Add $0,1,\ldots,4T$ units of signed circulation on the cycle. These are injective translations into disjoint sets of feasible flows, impossible because
+\[
+ (4T+1)(1/(2T)-s\alpha)>1.
+\]
+This includes loops and parallel-edge cycles. For each remaining arc $e\in C=E\setminus F$, let $Y_e$ be the distance from the endpoint closer to $v_e$ with ties fixed arbitrarily. Thus $Y_e$ is either $x_e-l_e$ or $u_e-x_e$, always nonnegative, and
+\begin{equation}\label{eq:overflow}
+       \pr(Y_e\ge 3D)\le\alpha .
+\end{equation}
+
+\paragraph{Choosing a short list of arcs.}
+Start with $I=\varnothing$ in $C$. For each vector $z\in\{0,\ldots,R-1\}^{I}$ with a nonempty box
+\[
+        A_z=\{x\in\cA:Y_I=z\}
+\]
+estimate $p_z=|A_z|/M$. Call it heavy when its estimate is at least $3/(4T)$. A heavy box has $p_z\ge1/(2T)$ and every other listed box has $p_z\le1/T$. For each heavy box, estimate each conditional single-coordinate distribution in $C\setminus I$. If some estimated maximum in some heavy box is less than $1-3\epsilon/4$, append that arc to $I$ and start again. Otherwise stop.
+
+This process makes fewer than $Q$ additions. Indeed consider the potential $\sum_z p_z^2$, summing only listed boxes. Every split can only decrease it, even when children with $Y_e\ge R$ are omitted. For the selected box the largest true conditional mass is at most $1-\epsilon/2$. Its contribution decreases by at least
+\[
+    p_z^2\,\epsilon/2 \ \ge\ 1/(2048T^3).
+\]
+The initial potential is one. At termination every heavy box has, for each arc in $C$, some value of conditional probability at least $1-\epsilon$. The number of listed vectors examined in one iteration is at most $R^Q$.
+
+\paragraph{Testing the range before encoding.}
+Write $q=|I|$. If $q>0$, first test $\sum_{e\in I}Y_e\ge 3Dq$. On a positive answer find an arc with $Y_e\ge3D$ by splitting the list into nearly equal halves. Test whether the first half has average at least $3D$, retaining it if so and the other half otherwise. The retained average is always at least $3D$. Keep just the identified arc inequality. By~\eqref{eq:overflow} the new size is at most $\alpha M$. This branch costs at most $1+\lceil\log Q\rceil$ probes, even
+\begin{equation}\label{eq:overflowcharge}
+ (2\ell+1)(1+\lceil\log Q\rceil)\le \log(1/\alpha)
+\end{equation}
+if each bit is obtained by majority.
+
+On a negative answer, every selected digit $Y_e$ is smaller than $R$ by nonnegativity. Order the listed vectors by the rank key
+\begin{equation}\label{eq:radix}
+      \sum_{j=1}^q R^{j-1}Y_{e_j},\qquad I=(e_1,\ldots,e_q).
+\end{equation}
+The key is injective on this digit box. Use Lemma~\ref{lem:code}(i) to learn the vector, and retain $A_z$. It is harmless that the list includes some vectors incompatible with the negative answer. For $q=0$ there is only the empty vector. A nonheavy or singleton box ends the stage. The check on the sum is essential, since a rarely large digit could otherwise mimic several small ones.
+
+\paragraph{A heavy nonsingleton box.}
+For each arc in $C$ choose its preferred conditional value in $A_z$ as obtained at termination. Take an ordered list of the nonconstant arcs in $A_z$ whose preferences are endpoints of the bounds fixed at the start of this stage. The possible outcomes are the index of the first disagreement with these endpoints or a last symbol for no disagreement. Each outcome is a box. A first disagreement fixes earlier endpoints and tightens one bound by a unit. An index threshold only asks whether a sum of nonnegative distances from those endpoints is positive. Each actual first disagreement has conditional probability at most $\epsilon$.
+
+We claim that the no-disagreement box $H$ has conditional probability at most $1/T$. Otherwise $\pr(H)>1/(2T^2)$. Under its uniform law every remaining nonconstant $C$-arc still has its interior preference with probability at least $1-T\epsilon$. Indeed it was not fixed by the projection or by the agreement constraints and retains the original physical bounds. The probability that some $F$-arc is at its bound is at most $2T^2s\alpha<1/8$. Lemma~\ref{lem:entropy} forces $|H|=1$. Yet there is some nonconstant $C$-arc in $A_z$, since the forest is uniquely determined by the other values. Its preference misses at least one flow, so $1/|A_z|\le\epsilon$. This contradicts $|H|/|A_z|>1/T$.
+
+Now use Lemma~\ref{lem:code}(i) on these ordered outcomes. Keep the identified box. The logarithmic costs of the searches telescope, and the preliminary question and the two rounding allowances cost less than seven probes. The bound on the resulting size is~\eqref{eq:stage}. The largest sum of absolute coefficients used is at most $\max(s,Q R^Q)$ by~\eqref{eq:radix} and the endpoint tests. The interval-complement construction following Lemma~\ref{lem:network} now gives the slot bound. Each enumeration and estimate was polynomial in $s,b$.
+\end{proof}
+
+\begin{remark}[Why full conditioning is unnecessary]
+In the range test the search for a large coordinate can leave several linear inequalities involving overlapping sets of arcs. Only one certified arc inequality is carried to the next stage. On the other branch the learned digits are individual equalities. In the last search the retained event is again a box. This distinction prevents a complexity problem illustrated in Section~\ref{sec:limits}.
+\end{remark}
+
+\section{Reliability and bit complexity}\label{sec:reliability}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume truthful replies and the event $\good$. Stop by exact singleton tests. By Lemma~\ref{lem:stage} each nonfinal stage decreases the remaining count by a factor of at least $T$. There are at most $J=1+\lfloor\log K/\log T\rfloor$ stages. The logarithmic drops telescope to $\log K$, giving at most $\log K+7J$ probes.
+
+For up to $\ell\ge1$ lies, repeat the preliminary range test and each comparison in the search for a large coordinate $2\ell+1$ times and use majority. The positive branch is covered by~\eqref{eq:overflowcharge} and the negative branch costs $O_\ell(1)$ per stage. The other searches are comparison trees in a fixed order. Use blocks of $a$ successive comparisons within each such search, truncating at its leaf. Here
+\[
+ B_0=\min\{s+2,\max(1,\lceil\log(2\widehat K)\rceil)\},
+ \qquad a=\lceil\sqrt{B_0}\rceil ,
+\]
+using the initial positive count estimate. Thus $a=\Theta(\sqrt{1+\log K})$ on $\good$. Integer comparisons compute these parameters.
+
+After each block, verify the strongest lower and strongest upper bounds on the index asserted in that block, omitting absent bounds. Repeat each verification $2\ell+1$ times and take majority. A failed block is erased and retried from its start. An accepted block has exactly the path the truth would take, since all its comparison answers hold for the true index. At most $\ell$ blocks can fail because each failure consumes an actual lie. The accepted comparisons cost at most $\log K+7J$ in total, and there are at most $(\log K+7J)/a+2J$ accepted blocks. Rejected blocks and verification add
+\[
+ O_\ell\big((\log K+7J)/a + J + a +1\big)
+\]
+comparisons. This proves~\eqref{eq:query} on the simultaneous event. The verification uses only the same type of threshold as the ordered search, including the sum tests for the first disagreement.
+
+Finally, enforce the explicit list limit $Q$, at most $s+2$ stages and at most $s+4$ dyadic digits per ordered search path, retrying rejected blocks separately. These caps suffice on $\good$, even along false branches before verification, since every listed centre comes from at least one flow among at most $2^s$ and has the mass lower bound of Lemma~\ref{lem:code}. On any anomaly, exhausted cap or failure of a feasibility or uniqueness check, switch to binary search on every cell from scratch with majority on each bit. This fallback always costs at most $(2\ell+1)s$ probes. Even on a bad tape, valid ordered searches use exact support and positive masses. The range test, radix decoding, endpoint searches and retained inequalities preserve the true table irrespective of the estimated probabilities. Thus a feasible singleton reached without fallback must be the truth. The caps give polynomial work and $O_\ell((s+1)^2)$ probes on every tape. Multiplying this last bound by $2^{-b-2s}$ proves the expectation assertion.
+\end{proof}
+
+
+\subsection{What changes if multiplicities are succinct?}
+
+The slot bound distinguishes the main theorem from direct ordered search over all tables. For comparison we record the latter result, including the effect of approximating conditional counts. The optimal second-order term for comparison search on an explicit ordered set is classical \cite{rivest}. Related distributional versions are studied in \cite{dfkm}.
+
+\begin{proposition}[Ordered keys]\label{prop:succinct}
+Allow block multiplicities to be written in binary without charging the expanded list. For $K\ge2$, on $\good$, there are polynomial-bit procedures with
+\[
+ \lceil\log K\rceil+1\quad(\ell=0),\qquad
+ \log K+\ell\log\log K+O_\ell(1)\quad(\ell\text{ fixed})
+\]
+probes. They remain correct on bad tapes with a polynomial query cap. If $K\le s^c$ for fixed $c$, polynomially many explicit slots suffice deterministically for these bounds, with exactly $\lceil\log K\rceil$ probes sufficient when $\ell=0$.
+\end{proposition}
+
+\begin{proof}
+Read all cells as digits of a base $N+1$ key in a fixed order. Its bit length is at most $s+1$, and a threshold is a succinct block probe. Any key interval is a disjoint union of $O(mn+1)$ boxes. Keep the common digit prefix of its endpoints, then either the open middle range at the first different digit, or equality to one endpoint digit and a one-sided interval on the suffix. Each one-sided interval splits by the first unequal digit, including the all-equal case. This representation gives exact feasibility and relative counts by summing the estimates on $\good$.
+
+For no lies use the implicit centre construction of Lemma~\ref{lem:code} on the binary key interval, with these box unions. Locate occupied indices by interval feasibility. The leaf masses are all greater than $1/(2K)$ on $\good$. Adjacent centres are therefore more than $1/(2K)$ apart. This gives the claimed depth without the exact value of $K$.
+
+For false answers put $B(r,j)=\sum_{i=0}^j\binom ri$, zero for $j<0$. Choose the least $q$ with $2^q\ge 2\widehat K B(q,\ell)$, clipping the positive initial estimate to $[1,2^s]$. This clipping preserves its accuracy on $\good$. For fixed $\ell$, $q=O_\ell(s+1)$ on every tape and $q\le\log K+\ell\log\log K+O_\ell(1)$ on $\good$, since $B(q,\ell)=O_\ell((q+1)^\ell)$. Give a candidate inconsistent with $i$ answers weight $B(r,\ell-i)$ when $r$ questions remain. Let $W_r$ be total weight, initially $K B(q,\ell)$.
+
+As the cut for the question $\text{key}\le t$ moves right, the possible next yes weight $Y(t)$ increases from at most $W_r/2$ to at least $W_r/2$. The two possible next weights sum to $W_r$ by Pascal's identity. A jump is at most $r^\ell$, since at most one candidate changes side and its contribution changes by $\binom{r-1}{\ell-i}$ when $i\le\ell$. Previous cuts partition the key line into at most $q+1$ intervals of constant inconsistency count. We can therefore estimate both nonnegative next weights relatively by summing scaled interval estimates.
+
+Find consecutive cuts where the estimated yes weight is at most the estimated no weight on the left, and at least the estimated no weight on the right. Use bisection retaining opposite signs, prescribing the two extreme signs by their true inequalities. No monotonicity of the estimates is needed. The true yes weight on the left is at most $(1+\eta)W_r/2$ and on the right at least $(1-\eta)W_r/2$. Asking the left cut gives
+\[
+ W_{r-1}\le (1+\eta)W_r/2+r^\ell .
+\]
+Iteration on $\good$ bounds the surviving count by
+\[
+ W_0\le (1+\eta)^q+\sum_{r\ge1}r^\ell(3/4)^{r-1}
+ \le (1+\eta)^q+4^{\ell+1}\ell!=O_\ell(1).
+\]
+Enumerate survivors up to the ceiling of the last bound by bisecting occupied intervals. Finish by ordinary binary search in this list with majority votes. If the list exceeds the cap, revert to majority on cell comparisons. Every genuine table under at most $\ell$ errors survives, whatever the estimates. The second-order term matches~\eqref{eq:sphere} up to $O_\ell(1)$.
+
+For the small-family assertion enumerate up to $s^c+1$ solutions by the same exact feasibility search. For a complete list of $K$ tables assign integer cell weights successively from $1$ to $\binom K2+1$. At a given cell avoid collisions between pairs having their last difference there. Each pair forbids at most one value, and later cells cannot undo its separation. The resulting explicit key is injective with at most $mn(\binom K2+1)$ slots. Sort this list. Exact bisection or the preceding lie strategy with exact weights gives the result.
+\end{proof}
+
+\begin{corollary}[Absorbing the verification overhead]\label{cor:short}
+Under the explicit slot convention and quantifiers of Theorem~\ref{thm:main}, the query bound can be sharpened to
+\[
+   \log K+\ell\log(1+\log K)
+   +O_\ell\left(1+\frac{\log K}{\log\log s}\right).
+\]
+\end{corollary}
+
+\begin{proof}
+First try exact enumeration, stopping after $H+1$ tables with $H=2^{\lfloor\sqrt{\lfloor\log s\rfloor}\rfloor}$. This takes polynomial time using the feasibility search in Proposition~\ref{prop:succinct}. For $K\le H$ its explicit key needs at most $s(H^2+1)=s^{1+o(1)}$ slots. Use the deterministic ordered strategy there. Otherwise $\sqrt{\log K}=\Omega((\log s)^{1/4})$ and hence $\sqrt{\log K}=O(\log K/\log\log s)$. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+The same search proof applies to identifying a bounded integer flow in any explicit directed multigraph when a device answers signed integer linear thresholds of arc values. Shift lower bounds first and take $N$ to bound the shifted arc capacities. Replace the cells by arcs for the enumeration and fallback. The bound on slots becomes a bound on the sum of absolute coefficients. It is the correspondence in Lemma~\ref{lem:network} that turns these tests into ranks for the particular persistence problem.
+
+\subsection{Using only scalar matrices of the boundary arrows}\label{sec:raw}
+
+We now remove intersections, quotients and interior sources from the device. The measurement is the rank of the raw matrix in Proposition~\ref{prop:raw}, thresholded to one bit. The cost in output copies increases. The mathematical issue is to simulate signed coefficients by paying for a positive linear combination just once.
+
+\begin{theorem}[Boundary arrows alone]\label{thm:raw}
+Assume Proposition~\ref{prop:inputs} and the lattice midpoint inequality \cite[Theorem~1.4]{lmy}. Set $L_*=3+\log K$ and $w_*=\log(16+|E|+L_*)$. Under the reliability and computational conventions of Theorem~\ref{thm:main}, raw probes with $s^{2+o(1)}$ output copies suffice within
+\begin{equation}\label{eq:raw}
+ \log K+O_\ell\left(\frac{L_*}{\log\log s}+w_*+
+                  (L_*^2 w_*)^{1/3}\right)
+\end{equation}
+questions. In particular the leading coefficient is one when $w_*=o(\log K)$. With only margins prescribed the leading coefficient one holds for \emph{all} sequences with $K\to\infty$. With the general prior, for every fixed $\xi>0$ one can use $(1+\xi)\log K+O_{\ell,\xi}(1)$ probes if polynomially many copies with exponent depending on $\ell,\xi$ are allowed.
+\end{theorem}
+
+\begin{proof}
+A raw probe compares any nonnegative integer linear combination of interior prefixes with a threshold, by Proposition~\ref{prop:raw}. If
+\[
+                   Z=\sum_{i<m,j<n} P_{ij}
+\]
+is known, then signed coefficients are allowed as well. Add the same sufficiently large nonnegative integer to every coefficient and adjust the threshold by the corresponding multiple of $Z$. Each interval is a signed sum of at most four prefixes, ignoring known constants. The simulation of one block probe with $q$ slots thus needs at most $4q(1+mn)$ output copies. The difficulty is that finding $Z$ by bisection on its original range could itself cost the entire information budget.
+
+Assume $K>1$ and work on $\good$. Compute $L=B_0$ as in the proof of Theorem~\ref{thm:main}, so $\log K\le L\le L_*$. Define
+\[
+  S=16+|E|+L,\qquad w=\lceil\log S\rceil,\qquad
+  t=8w+\lceil(L^2w)^{1/3}\rceil,\qquad H=2^t .
+\]
+Tighten each arc to its attainable range of width $W_e$. Choose a maximum-width spanning forest, meaning a spanning forest maximizing the sum of edge widths. The chord values, those outside the forest, determine all other arc values by leaf elimination. Increasing a chord by one formally changes the tree values by $0,\pm1$ along its fundamental cycle. Each tree edge it changes has width at least the chord width, by the exchange with that chord.
+
+Write $z_1,\ldots,z_d$ for chord values of widths $W_1\ge\cdots\ge W_d>H$, subtracting the known minima. Remaining chords have widths at most $H$. Put $f(z)$ equal to the number of completions at an integer $z$.
+
+\paragraph{A joint bound on the completion counts.}
+We claim
+\begin{equation}\label{eq:atom}
+                f(z)\le 2K\prod_{j=1}^d \frac{4S^3}{W_j}.
+\end{equation}
+Average two feasible flows per arc attaining its two extrema, using all $2|E|$ flows. The real average has slack at least $W_e/(2S)$ at arc $e$ in both directions. The projection of the real flow polytope onto $z$ therefore contains the product about this average of radii $W_j/(4S^2)$. Indeed the fundamental cycles change any one tree edge by at most $d W_e/(4S^2)$ in total.
+
+Now fix any $z$ with $f(z)>0$. There are at least $\prod_j(W_j/(4S^3))$ integer vectors $v$ for which $z+S(v-z)$ lies in the product. Each shrunken interval has length $W_j/(2S^3)>2$. All integer steps $z+i(v-z)$ for $0\le i\le S$ have completions by convexity and integrality with fixed integer chords. Along this line $f$ is log-concave. To check the cited input, remove the fixed chords after shifting lower bounds. The remaining incidence system has affine right-hand side in $i$. Add unit rows for capacities with private slack columns. The matrix is totally unimodular by unit extensions, and the nonnegative fibres are finite. One redundant balance row per component can be removed, since the retained forest still spans and the balance sum vanishes. The midpoint inequality of \cite[Theorem~1.4]{lmy} on consecutive triples applies exactly. Thus
+\[
+ f(v)\ge f(z)^{1-1/S}f(z+S(v-z))^{1/S}\ge f(z)/2
+\]
+because $\log K\le S$. Summation proves~\eqref{eq:atom}. In particular
+\[
+       d(t-2-3w)\le1+\log K,\qquad d=O((L/w)^{1/3}).
+\]
+
+\paragraph{Measuring a few prefixes coarsely.}
+Write the interior prefix vector as $p=p^0+Bz+r$, incorporating all chord minima in the known $p^0$. The vector $r$ is the contribution of the other shifted chords. Each matrix coefficient has magnitude at most $S$ since a prefix sums cell values, each changing by at most one per unit chord. Hence $\|r\|_\infty\le S^2H$. The columns of $B$ are independent. A variation with zero interior prefixes also has zero boundary prefixes by fixed margins, so every cell variation vanishes and then every tree aggregate vanishes. This proves independence even for formal signed variations. Select $d$ prefix rows in order by Gaussian elimination with row pivots so every leading square minor on the selected rows and the first chords is nonsingular.
+
+For these rows in order determine the bins $\lfloor p_i/H\rfloor$ by bisection. Before row $i$, solve the first $i-1$ equations with the earlier bin left endpoints, putting $r$ and the remaining chords equal to zero. Each inverse entry is bounded by $S^{2d}$ by cofactors and the nonzero integral determinant. The omitted terms and rounding have size at most $3S^2W_i$ per equation. Thus the inferred previous coordinates err by at most $3S^{2d+3}W_i$, and the prediction of $p_i$ errs by at most $5S^{2d+5}W_i$. This also holds for the initial empty system. Consequently the number of comparisons used is at most
+\[
+      \sum_{i=1}^d\log(W_i/H)+O((d+1)^2 w).
+\]
+After the final row the same inverse estimate gives an interval of length at most $6S^{2d+3}H$ for each $z_i$, now with no omitted large chords. Retain just these arc intervals, intersected with their former bounds. They contain the truth. If the new box has $K'$ flows,~\eqref{eq:atom} gives
+\[
+ K'\le 2K\prod_{i=1}^d \frac{28S^{2d+6}H}{W_i}.
+\]
+Thus the comparisons so far cost at most $\log(K/K')+O((d+1)^2 w)$. No count conditioned on a measured prefix is required.
+
+Every chord now lies in a known interval of length at most $6S^{2d+3}H$. Propagating these intervals linearly with at most $S$ terms of magnitude at most $S$ per prefix bounds the width of $Z$ by $6S^{2d+6}H$. This also holds when $d=0$. Obtain $Z$ by bisection using $t+O((d+1)w)$ further probes. Simulate Theorem~\ref{thm:main} on the new box with the original size parameters, ignoring the constraint on $Z$ in all count calls. Its $\log K'$ term completes the telescoping estimate. The overhead $(d+1)^2w+t$ is $O(w+(L^2w)^{1/3})$.
+
+With lies, verify the $d+1$ ordered bisections by the same blocks of length $\lceil\sqrt L\rceil$ used in Theorem~\ref{thm:main}. If their total truthful cost is $q_0$, this adds $O_\ell(d+1+q_0/\sqrt L+\sqrt L)$ probes, within~\eqref{eq:raw}. On arbitrary tapes the computed thresholds and linear solves still have polynomial bit lengths, since $d\le |E|$ and $L\le s+2$. Bounds on unknown coordinates in the solves use only rigorous extrema and the measured bins. Even a wrong estimate of $K$ merely changes the chosen scale. Any fallback can recover all prefixes by majority bisection from scratch. The same uniform count event covers the tightened boxes. This proves~\eqref{eq:raw}.
+
+\paragraph{Only margins prescribed.}
+Remove zero lines and transpose if needed to have $m\le n$. With no extra constraints $|E|=O(mn)$ in the reduced network. If $L>(\log n)^2$, then $w_*=O(1+\sqrt{L_*}+\log L_*)$ and~\eqref{eq:raw} suffices. The decision between methods uses the measured estimate $L$, with zero lines removed before computing it.
+
+Otherwise put $k=\min(\lfloor n/2\rfloor,N-\max_i r_i)$. We have $K\ge\binom nk$. Choose $n$ row units with counts $a_i\le\min(r_i,n-k)$. There is enough capacity because if one line exceeds $n-k$, the other lines have at least $k$ units in total even after truncation. Place one unit in each column according to any word of these row counts, then add the same residual table to each choice. There are $n!/\prod_i a_i!\ge\binom nk$ words. The factorial product is maximized by concentrating the counts into $n-k,k$ by moving units from smaller to larger positive entries up to the cap.
+
+Consequently $k\log(n/k)\le\log K\le L\le(\log n)^2$ for $k>0$. Along this branch $K\to\infty$ implies $n\to\infty$, $k\le(\log n)^2$ and eventually $k=N-\max_i r_i=o(\log K)$. The zero case is forced. In Proposition~\ref{prop:peel} remove all rows except a largest one from the ends. There are at most $k$ ordered searches, each implemented by one-prefix comparisons via the concatenated boundary arrows. The same block verification adds $O_\ell(k+\sqrt{1+\log K})$ questions. This proves leading coefficient one on this branch too. To keep the bound~\eqref{eq:raw} available separately, one may always use the first method.
+
+\paragraph{General prior and fixed tolerance.}
+For fixed $\xi>0$ choose a sufficiently large constant $c=c(\ell,\xi)$. First enumerate up to $\lfloor s^c\rfloor+1$ tables. If the list is complete use Proposition~\ref{prop:succinct} on the distinct \emph{prefix vectors}, assigning positive weights by the same last-difference rule. Otherwise $L_*>c\log s$ and $w_*=O(\log s)$. Taking $c$ large makes the last two error terms in~\eqref{eq:raw} at most $\xi\log K/2$ including their constants. The first error term is at most $\xi\log K/2$ for sufficiently large $s$. The bounded remaining sizes are absorbed in the additive constant. The explicit-list lie overhead is also absorbed by the allowed relative and additive slack.
+\end{proof}
+
+\section{Interleaving errors before measurement}\label{sec:robust}
+
+Bit errors and a perturbed module give different problems. The next result describes which images the device must use when it can query the perturbed diagram itself. We assume finite-dimensional values at the measurement grades. Thresholds on exact integer ranks can also tolerate an absolute readout error strictly less than $1/2$ by comparing with the half-integer cut.
+
+\begin{theorem}[Two radii]\label{thm:robust}
+Let $Y$ be a module over the same field. The following open radii are sharp uniformly over the indicated families.
+\begin{enumerate}[label=(\roman*)]
+\item With no trusted margins and $\di(Y,M_X)<h/4$, images of structure maps in $Y$ at fixed grades reproduce both flags in a common ambient space up to isomorphism.
+\item With trusted margins and $\di(Y,M_X)<h/2$, the same construction on interior grades reproduces the flags for the upper left $(m-1)\times(n-1)$ table when $m,n\ge2$. Ordinary probes for all unknown prefixes can be used directly. Block probes for the full table can also be implemented if the device may complete measured spaces by complements in known-dimensional spaces.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For the respective radius $\tau$, take $p_{ij}=(a_i+\tau,b_j+\tau)$ and $w=(A-\tau,B-\tau)$. Use the entire grid for (i) and only $i<m,j<n$ for (ii). For an actual interleaving of delay $\delta<\tau$ we have $p_{ij}+2\delta\one\le w$. Write $p=p_{ij}$ and omit $\one$ in shifts. The structure map $Y[p,w]$ factors as
+\[
+   Y(p)\longrightarrow M_X(p+\delta)
+   \longrightarrow M_X(w-\delta)\longrightarrow Y(w).
+\]
+The first arrow is surjective because $M_X[p-\delta,p+\delta]$ is an isomorphism and factors through it. The last arrow, common to all these factorizations, is injective because $M_X[w-\delta,w+\delta]$ is an isomorphism. The birth and death inequalities are strict on the upper sides even at $\tau=h/2$ because $\delta<\tau$. Consequently the measured images inside $Y(w)$ are exactly a common injective copy of the corresponding grid subspaces.
+
+In (i) take the final row and column images and use the corner image as ambient space. In (ii) use the smaller grid and its corner, obtaining the interior cell spaces $K_{ij}$ as images of singleton quotient maps. For an interior row $i$ embed $\bigoplus_{j<n} K_{ij}$ in $\kw^{r_i}$ and take the quotient as $K_{i,n}$. Do the analogous construction with $\kw^{c_j}$ for $K_{m,j}$. Finally embed the direct sum of all obtained spaces into $\kw^N$ and take the quotient for $K_{mn}$. All embeddings exist by the trusted totals and the promise. Their choices cannot affect the resulting ranks. On $\bigoplus K_{ij}$ take the two partial-sum flags. This last implementation uses extra linear algebra at the device, explicitly allowed in (ii). For a single row or column the trusted margins alone determine the answer.
+
+For (i) take the zero module and the one-cell square of side $h$. A square inset by $h/4$ on all four sides has distance at most $h/4$ from the full square by the identity on the shifted overlap. Its distance to zero is at most $h/4$ because every map through $h/2$ vanishes. Thus the boundary already permits two different margins. For (ii) the midpoint in Proposition~\ref{prop:fibre} is compatible at equality with both permutation tables of the same margins.
+\end{proof}
+
+Taking same-grade intersections directly in a perturbed module would have no such guarantee. A short-lived summand supported at the observation grade can add dimension there at arbitrarily small interleaving cost. The common delayed target in the proof both removes transient contributions and preserves relative position.
+
+
+\section{Limits of conditional counting}\label{sec:limits}
+
+The adaptive strategy makes specific use of boxes. An arbitrary record of answers can pose a harder counting problem.
+
+\begin{proposition}[One or two slots at unit margins]\label{prop:hardness}
+Let all margins be one and allow cell prohibitions. Arbitrary answers to single interval probes reduce to further cell prohibitions or infeasibility. Feasibility after specified two-slot answers is NP-complete, and exact counting is $\#\mathrm P$-complete under parsimonious reductions, even when each answer merely asserts that the sum of two cell ranks is at most one. An FPRAS for the count on promised nonempty instances of this latter type would imply $\mathrm{RP}=\mathrm{NP}$.
+\end{proposition}
+
+\begin{proof}
+At unit margins a line interval contains either zero or one unit. A nonconstant single-interval answer therefore forbids its cells or forbids their complement in that line.
+
+For the second assertion use separate diagonal blocks, forbidding cells between them. Use a $2\times2$ block per Boolean variable. Its first-row cells are the bit and its complement. For each clause with $k$ literal positions add a $k\times k$ block whose first row can use any position, and whose row $j+1$ can use just $j$ and $j+1$ for $1\le j<k$. Once the first row chooses position $i$, there is a unique completion, obtained by filling from the two ends toward $i$. Let $s_i$ be its first-row bit in position $i$. For literals with truth values $v_j$ impose
+\[
+      s_i+(1-v_i)\le1,\qquad s_i+v_j\le1\quad(j<i).
+\]
+Each left side uses two cells. Thus the selected position must be the first true literal. Every satisfying assignment has a unique completion and no other assignment has one. This gives a parsimonious reduction from counting satisfying assignments of a 3-CNF. Both membership claims follow by checking a table.
+
+To keep the instance nonempty add a switch $z$, impose $\neg z\lor C$ for each clause $C$ and $z\lor\neg x_i$ for every original variable. The count is exactly one plus the number of satisfying assignments. Prefix restrictions on an assignment can also be guarded by $\neg z$. Relative tolerance $1/4$ distinguishes one from at least two on the success event. Determine a possible satisfying assignment by successively testing prefixes, with failure probability below $1/(4n+4)$ per call for $n$ variables. Verify the final assignment exactly. This gives one-sided randomized polynomial time for satisfiability. The baseline assignment keeps every queried count positive.
+\end{proof}
+
+\begin{proposition}[Unrestricted exact counts]
+Even the initial class count for only two rows and binary-encoded margins, with no cell restrictions, is $\#\mathrm P$-hard under polynomial-time Turing reductions.
+\end{proposition}
+
+\begin{proof}
+This is the classical hardness of \cite{dkm}. Here is an independent coefficient argument. For an instance of counting subsets of $a_1,\ldots,a_n>0$ summing to $b$, put $P=n+1$, $p_j=P a_j+1$. Let $H(t)$ be the number of two-row tables with columns $p_j-1$, first-row sum $t$ and complementary second-row sum, setting $H(t)=0$ outside the feasible range. Then
+\[
+ (1-z)^n\sum_t H(t)z^t=\prod_j(1-z^{p_j}).
+\]
+At degree $Pb+k$ for $0\le k\le n$ the right coefficient is $(-1)^k$ times the number of solutions of cardinality $k$, since $k<P$. On the left only $n+1$ calls are needed per coefficient. Sizes and arithmetic lengths are polynomial. For completeness, the standard counting reduction to subset sum puts one decimal digit per variable and clause. For a variable create two labelled numbers, both with one at its variable digit and with clause digits counting occurrences made true by the respective choice. For each clause add two private slack numbers of digits one and two. Target variable digits are one and clause digits four. No carries are possible for a 3-CNF. Exactly one truth setting per variable is chosen and a clause with one, two or three true occurrences has a unique slack completion. A false clause has none.
+\end{proof}
+
+\subsection{Two crossing upper bounds per column}
+
+A simple obstruction to a row polymatroid is a pair of unit caps on $\{1,2\}$ and $\{2,3\}$. The independent vectors include $\mathbf e_2$ and $\mathbf e_1+\mathbf e_3$ but neither augmentation of the first toward the second. The following result gives a computational obstruction for an entire table. Laminar matching networks and hardness with nonlaminar classifications have precedents in Nasre, Nimbhorkar and Pulath \cite[\S\S2,5 and Theorem~4]{nnp}. The issue here is a single common interval order, fixed small degrees and preservation of the count.
+
+\begin{theorem}[A restricted crossing family]\label{thm:cross}
+Allow forbidden cells. Every row has sum one and exactly two allowed positions. Every column has sum two and exactly four allowed positions, in rows $a<b<c<d$ of the \emph{same} row order. In each column impose just the two additional upper bounds one on the intervals $[a,b]$ and $[b,c]$. Feasibility is NP-complete and counting is $\#\mathrm P$-complete under parsimonious reductions. A relative approximation scheme of the form in Proposition~\ref{prop:inputs}(i) even for promised nonempty instances would imply $\mathrm{RP}=\mathrm{NP}$.
+\end{theorem}
+
+\begin{proof}
+First reduce counting satisfying assignments to counting assignments satisfying exact-one triples of signed literals, allowing repeated occurrences. Express the formula by AND and negation. Represent each AND output $t=x\wedge y$ for input literals $x,y$ by the triples
+\[
+ (t,u,\neg x),\qquad(t,v,\neg y),\qquad(u,v,w)
+\]
+with fresh variables $t,u,v,w$. Thus $t+u=x$, $t+v=y$ and $u+v+w=1$. This forces the AND output and a unique extension for every input pair. Negation just reverses a literal. For output literal $o$ add $(o,z,z)$ with fresh $z$, forcing $o=1,z=0$. Include $(x,\neg x,z)$ for any otherwise unused original variable. The resulting system has one extension per satisfying assignment.
+
+Let there be $f$ triples and $3f$ occurrences, indexed by $t$. Put the occurrences of each underlying variable in a cyclic order, with successor $t^+$ and predecessor $t^-$. All rows have sum one and are ordered in four groups as follows.
+\begin{enumerate}[label=(\roman*)]
+\item A start row $S_t$ for each occurrence.
+\item For each triple seven consecutive rows in the order
+\[
+        A_1,\ A_2,\ A_3,\ B_1,\ D,\ B_2,\ B_3.
+\]
+The names are local to that triple.
+\item A row $L_t$ for each link from $t$ to $t^+$.
+\item An end row $E_t$ for each occurrence.
+\end{enumerate}
+Every column below has sum two. Give occurrence $t$ at position $i$ two columns $P_t,Q_t$ with the four allowed rows shown in order.
+\[
+\begin{array}{c|cccc}
+ & a & b & c & d\\ \hline
+ P_t & S_t & B_i\text{ if positive, }A_i\text{ if negative} & L_t & E_t\\
+ Q_t & S_t & A_i\text{ if positive, }B_i\text{ if negative} & L_{t^-} & E_t
+\end{array}
+\]
+Each triple also has two columns
+\[
+       P_*=(A_1,A_2,A_3,D),\qquad Q_*=(B_1,D,B_2,B_3).
+\]
+This specifies $16f$ rows and $8f$ columns. Every row meets exactly two columns, also for a one-occurrence cycle. All other cells are forbidden. In each column put the two caps from the statement. Their effective inequalities are $x_a+x_b\le1$ and $x_b+x_c\le1$, where subscripts refer to the four local positions. All entries are binary by row totals.
+
+For a triple the two starred columns use four units, of which one is in $D$. Thus the six $A_i,B_i$ rows have exactly three units from the occurrence columns. These are the $b$ entries of those six columns. The $a$ entries have total three by their start rows, so $x_a+x_b=1$ in every occurrence column. Its remaining pair satisfies $x_c+x_d=1$ by the column total. Within each $P_t,Q_t$ pair the $a$ entries sum to one, as do the $d$ entries. Hence both the $b$ and $c$ entries sum to one across the pair. The two inequalities $x_b+x_c\le1$ are therefore also tight. The columns alternate and are complementary.
+
+Define $x_t$ as the $b$ entry of $P_t$. Row $L_t$ gives $(1-x_t)+x_{t^+}=1$, so all occurrences of a variable agree. If the literal at position $i$ has truth value $v_i$, the starred columns must supply $v_i$ in $A_i$ and $1-v_i$ in $B_i$.
+
+The unit in $D$ must be in $P_*$. Otherwise $P_*$ chooses two of its first three positions, necessarily $A_1,A_3$ by the two caps. Then $Q_*$ must choose $D,B_2$, its forbidden middle pair. With $D$ in $P_*$ the other unit there chooses exactly one $A_i$. All three choices are legal, and the complementary pair of $B_i$ rows in $Q_*$ is legal since its second position is empty. Consequently every triple has exactly one true literal and every such assignment determines a unique table. This proves the parsimonious reduction. Table verification supplies membership in both complexity classes.
+
+Finally reduce the formula with the baseline switch from Proposition~\ref{prop:hardness} using the same exact-one conversion, including for the guarded prefix tests. All instances stay nonempty. The same one-sided decision procedure applies.
+\end{proof}
+
+Thus going from a single additional interval to two genuinely crossing intervals in each column can change feasibility and relative counting even when every comparison just certifies that a rank is at most one. The construction uses structural zeros. The intervals can span many rows in the original order.
+
+\begin{corollary}[Arbitrary raw transcripts]
+The same hardness conclusions hold for unit margins with structural zeros and arbitrary recorded raw boundary probes with at most three output copies.
+\end{corollary}
+
+\begin{proof}
+Use the exact-one conversion in Theorem~\ref{thm:cross}. For each Boolean variable create two separate diagonal $2\times2$ permutation blocks encoding its bit and its complement. The top left cell in block $i$ is $P_{2i-1,2i-1}-2(i-1)$. Require the two bit cells of a variable to sum to one and impose each triple equality by two opposite thresholds. Proposition~\ref{prop:raw} implements each threshold with at most three output copies, also for repetitions. The switch construction still applies and the reduction is parsimonious.
+\end{proof}
+
+\paragraph{Remaining questions.}
+The optimal redundancy above $\log K$ for explicitly listed block probes is unresolved here. So is the optimal cost for a single interval at a time on unrestricted margins. The computational obstruction concerns arbitrary posterior counts. It does not establish a hardness result for designing the best decision tree.
+
+\begin{thebibliography}{99}\small
+\bibitem{blo} M.~B. Botnan, V. Lebovici and S. Oudot.
+\emph{On rectangle-decomposable 2-parameter persistence modules}.
+SoCG 2020, LIPIcs 164, article 22. \href{https://arxiv.org/abs/2002.08894v4}{arXiv 2002.08894v4}.
+\bibitem{blp} P. Br\"and\'en, J. Leake and I. Pak.
+\emph{Lower bounds for contingency tables via Lorentzian polynomials}.
+\href{https://arxiv.org/abs/2008.05907v3}{arXiv 2008.05907v3} (2021).
+\bibitem{cdr} M. Cryan, M. Dyer and D. Randall.
+\emph{Approximately counting integral flows and cell-bounded contingency tables}.
+SIAM J. Comput. 39 (2010), 2683--2703. \href{https://homepages.inf.ed.ac.uk/mcryan/cdr-sicomp.pdf}{Author version}.
+\bibitem{dfkm} Y. Dagan, Y. Filmus, D. Kane and S. Moran.
+\emph{The entropy of lies. Playing twenty questions with a liar}.
+\href{https://arxiv.org/abs/1811.02177}{arXiv 1811.02177} (2018).
+\bibitem{dkm} M. Dyer, R. Kannan and J. Mount.
+\emph{Sampling contingency tables}.
+Random Structures Algorithms 10 (1997), 487--506.
+\bibitem{ek} J. Edmonds and R.~M. Karp.
+\emph{Theoretical improvements in algorithmic efficiency for network flow problems}.
+J. ACM 19 (1972), 248--264.
+\bibitem{km} W. Kim and F. M\'emoli.
+\emph{Generalized persistence diagrams for persistence modules over posets}.
+J. Appl. Comput. Topol. 5 (2021), 533--581. \href{https://arxiv.org/abs/1810.11517}{arXiv 1810.11517}.
+\bibitem{lmy} J. Leake and M. Mohammadi Yekta.
+\emph{Log-concavity and approximate counting for totally unimodular polytopes}.
+\href{https://arxiv.org/abs/2609.39917v2}{arXiv 2609.39917v2}, 24 November 2026.
+\bibitem{magyar} P. Magyar.
+\emph{Bruhat order for two flags and a line}.
+J. Algebraic Combin. 21 (2005), 71--101. \href{https://arxiv.org/abs/math/0201104}{arXiv math/0201104}.
+\bibitem{mehlhorn} K. Mehlhorn.
+\href{https://people.mpi-inf.mpg.de/~mehlhorn/ftp/SearchingSortingInformationTheory.pdf}{\emph{Searching, sorting and information theory}}.
+MFCS 1979, LNCS 74, 131--145.
+\bibitem{nnp} M. Nasre, P. Nimbhorkar and N. Pulath.
+\emph{Dichotomy results for classified rank-maximal matchings and popular matchings}.
+\href{https://arxiv.org/abs/1805.02851v2}{arXiv 1805.02851v2} (2018).
+\bibitem{oaipoly} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/An-FPRAS-for-Common-Integer-Polymatroid-Bases-with-Binary-Capacities-October-5-2026/polymatroid-fpras.pdf}{\emph{An FPRAS for Common Integer Polymatroid Bases with Binary Capacities}}.
+Manuscript, 5 October 2026, pp.~1--2 and 14--15.
+\bibitem{oaimat} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Approximate-counting-of-common-bases-of-two-matroids-September-23-2026/main.pdf}{\emph{Approximate counting of common bases of two matroids}}.
+Manuscript, 23 September 2026, pp.~1--2. See also the
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/114.md}{formalization scope}.
+\bibitem{oaisampler} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Exact-Uniform-Sampling-of-Contingency-Tables-with-Arbitrary-Margins-September-24-2026/main.pdf}{\emph{Exact Uniform Sampling of Contingency Tables with Arbitrary Margins}}.
+Manuscript, 24 September 2026, pp.~1--2.
+\bibitem{oaiflow} OpenAI.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/An-FPRAS-for-Cell-Bounded-Contingency-Tables-September-24-2026/main.pdf}{\emph{An FPRAS for Cell-Bounded Contingency Tables}}.
+Manuscript, 24 September 2026, pp.~1--2 and 43--44.
+\bibitem{ptgone} Persistent tensor geometry, first round.
+\emph{Two algorithmic reductions for bifiltrations}. Internal research draft, 2026.
+\bibitem{ptgtwo} Persistent tensor geometry, second round.
+\emph{Finite precision and sharp query counts for Euclidean tensor measurements}. Internal research draft, 2026.
+\bibitem{rivest} R.~L. Rivest, A.~R. Meyer, D.~J. Kleitman, K. Winklmann and J. Spencer.
+\href{https://people.csail.mit.edu/rivest/pubs/RMSKW80.pdf}{\emph{Coping with errors in binary search procedures}}.
+J. Comput. System Sci. 20 (1980), 396--404.
+\end{thebibliography}
+\end{document}

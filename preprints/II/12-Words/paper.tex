@@ -1,0 +1,840 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.01in,left=1.04in,right=1.04in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{fancyhdr,enumitem,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{hidelinks,pdftitle={Polynomial equations in bounded-dimensional bipersistence}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Persistent tensor geometry}\rhead{\small Research draft \quad R2}\cfoot{\small\thepage}
+\setlength{\parindent}{1.15em}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\hsp}{\mathcal{H}}
+\newcommand{\Ccuts}{\mathcal{C}}
+\newcommand{\Sp}{\mathcal{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\kw}{\mathbf{k}}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Hom}{Hom}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries RESEARCH NOTE \quad / \quad MULTIPARAMETER PERSISTENCE \hfill 29 DECEMBER 2026}
+\par\vspace{8pt}
+\noindent{\LARGE\bfseries Polynomial equations in\\bounded-dimensional bipersistence\par}
+\vspace{9pt}
+\noindent{\small AI-assisted research draft for independent audit. Priority and external review are not established.}
+\vspace{9pt}\hrule
+
+\newcommand{\di}{d_{\mathrm{I}}}
+\newcommand{\co}{\operatorname{colim}}
+\newcommand{\kk}{\mathbb{K}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\Cw}{\mathcal{W}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\dd}{\mathbf{d}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\gr}{\operatorname{grank}}
+\newcommand{\Reps}{\mathscr{M}}
+\newcommand{\dfrag}{d_{\rm frag}}
+\newcommand{\der}{\mathfrak{U}}
+\newcommand{\sg}{\operatorname{sgn}}
+
+\begin{abstract}
+For every fixed integer $g\ge 2$, we realize feasibility of arbitrary finite or countable polynomial systems over a field by interleaving distances one and $g$ in the plane. Fibre dimension and lifetime admit bounds independent of the system. The diagrams can have scalar endomorphisms and agree on all generalized ranks, grid Betti numbers and restrictions of any prescribed bounded width. The same dimension and lifetime bounds work at every tested width. In the finite case the reduction has polynomial size for fixed $g$ and width, even on rational Euclidean point clouds with an intrinsic eccentricity--Rips bifiltration. The proof encodes a short inverse pair by words, reads its first-order coefficients as moments of a sum of at most $g-1$ point masses with signs, and glues these local data without positivity or field compactness. An alternative realization with injective arrows gives a single pair of integral diagrams at distance one over every nonprime field and infinite distance over every prime field. We characterize field comparison and finite-fragment detection. At fibre bound $r$ on both inputs scalar extension improves distance by a factor at most $2r-1$. This is sharp for $r=2$. For real inclusion diagrams under complexification the exact worst factor is the least odd integer at least $r/2$.
+\end{abstract}
+
+\section{Results and scope}
+A diagram is a functor from the coordinate order on $\R^2$ to vector spaces over a field. We abbreviate $p+a\one$ to $p+a$ in subscripts and write $X[a](p)=X(p+a)$. A comparison at delay $a\ge0$ consists of natural maps $X\to Y[a]$ and $Y\to X[a]$ whose two composites after shifting are the structure maps through $2a$. We use \emph{comparison} and \emph{interleaving} synonymously. Write $\di$ for the infimum of feasible delays, allowing infinity, and $\di^K$ when emphasizing the coefficient field. Our diagrams extend an integer lattice diagram by coordinatewise flooring. A finite grid may have constant outer cells. An inclusion diagram has all arrows given by inclusions into one ambient space. We say that a diagram has lifetime at most $L$ if all its diagonal structure maps through $L$ are zero.
+
+Fix a field $k$, a finite or countable system $\PP$ of polynomial equations over $k$ in finitely or countably many variables, and a distinguished subset $P$ of the variables. Each equation uses finitely many variables. For every field extension $K/k$, let $S_K\subseteq K^P$ be the parameters extendible to a simultaneous solution in $K$. Let $\star$ denote a symbol distinct from every parameter tuple, including the unique empty tuple when $P$ is empty.
+
+\begin{theorem}[Two distances from a fixed centre]\label{t:main}
+Fix integers $g\ge2$ and $w\ge2$. There are constants $R(g,w),L(g,w)$ and a family $X_\star,X_b$ indexed by $b\in K^P$, given by one construction over $k$, with the following properties simultaneously in every $K/k$:
+\begin{align}
+ \di^K(X_\star,X_b)&=
+ \begin{cases}1& b\in S_K,\\g&b\notin S_K,\end{cases}\label{eq:main}\\
+ \di^K(X_a,X_b)&=
+ \begin{cases}
+ 0 & a=b,\\
+ 2 & a\ne b,\ a,b\in S_K,\\
+ g & a\ne b,\ \{a,b\}\not\subseteq S_K.
+ \end{cases}\label{eq:leaves}
+\end{align}
+All finite values are attained. The diagrams have fibre dimensions at most $R(g,w)$, lifetime at most $L(g,w)$ and vanish off the nonnegative quadrant. Their endomorphism rings modulo square-zero ideals are $K$. Each diagram is absolutely indecomposable. On the entire family, including the centre, the following observations are identical:
+\begin{enumerate}[label={(\roman*)}]
+\item the restrictions up to isomorphism to every subposet of width at most $w$,
+\item the generalized ranks on every nonempty connected subposet,
+\item the homology dimensions of every elementary two-variable grid Koszul complex.
+\end{enumerate}
+The comparison isomorphisms in (i) can depend on the subposet. For fixed $g$, the first construction gives bounds $R,L=O_g(w+1)$. Proposition~\ref{p:relay} improves them to $R=O_g(1)$ and $L=O(g)$ uniformly in $w$, with scalar endomorphisms and vanishing Hom between distinct labels.
+
+Each input matrix is polynomial in finitely many parameters. For a finite system with finitely many variables, the diagrams can be finite rectangles extended by zero and the matrix description has polynomial size in the input circuit length for fixed $g,w$. For systems over $\Z$ one construction works over all fields. With the integer constants built by addition, and parameters taking values in $\{0,1\}$, all structure matrices can have entries $0,1,-1$. The rank bound is independent of the number of variables and the characteristic.
+\end{theorem}
+
+\begin{theorem}[Inclusion diagrams and the infinite gap]\label{t:monic}
+With the same notation let $g$ be an integer at least two or $\infty$. Equations~\eqref{eq:main}--\eqref{eq:leaves} hold for pointwise finite-dimensional inclusion diagrams with properties (i)--(iii). They can be taken with scalar endomorphisms and zero morphisms between distinct labels, including the centre. Alternatively they can vanish off the nonnegative quadrant and be absolutely indecomposable. In this latter version their dimensions can stay below any prescribed nondecreasing divergent bound on the grid radius. No uniform dimension or lifetime bound is asserted here. Finite systems with finite $g$ admit finite grids with constant tails. For integral systems the arrows in the inclusion version are split inclusions of free abelian groups before extension of coefficients.
+\end{theorem}
+
+\begin{corollary}[A single test for prime fields]\label{c:prime}
+For each finite $g$ as above, one pair of integral diagrams of uniformly bounded fibre dimension and lifetime has distance $g$ over each prime field and distance one over every other field. There is also one pair of pointwise finite-dimensional integral inclusion diagrams with exactly the same conclusion for $g=\infty$. Both assertions allow all three agreements in Theorem~\ref{t:main}. In a prescribed positive characteristic, finite $g$ requires only a finite grid.
+\end{corollary}
+\begin{proof}
+For every coprime pair $u,v\in\Z$, $u\ge1$, impose
+\begin{equation}\label{eq:prime}
+                           (ux-v)y_{u,v}=1.
+\end{equation}
+The forbidden values of $x$ exhaust the prime field. A vanishing $u$ in positive characteristic makes that equation automatic since then $v\ne0$. In fixed characteristic $p$ the $p$ equations with $u=1$, $0\le v<p$ suffice. Apply the two theorems with no parameters. Integer constants can be assembled by addition and subtraction.
+\end{proof}
+
+\paragraph{Relation to prior and companion results.}
+The finite polynomial description of interleavings is classical~\cite{L}, and a gap of one versus three appears in the hardness theorem of Bjerkevik, Botnan and Kerber~\cite{BBK}. The internal first-round work~\cite{R1} uses a truncated word algebra for large gaps on finite systems. We reprove its finite cancellation argument. The separate note~\cite{Tiles} implements delay one versus three by local linear tests in squares. Increasing that gap requires more care. A short inverse pair produces several possible local solutions, which need not select the same value on a shared variable. Sections~\ref{s:mom}--\ref{s:local} resolve this by transmitting moments rather than one arbitrarily chosen solution. In the inclusion model, unbounded dimension is necessary for some of the countable field distinctions. Section~\ref{s:bound} gives an independent proof of the coefficient bound also found in the parallel analyses~\cite{Windows,Field}, using the method in~\cite{Plateau} with alternating grades. It then computes the exact constant for complexification of inclusion diagrams. The only external undecidability input in the paper is isolated in Section~\ref{s:consequences}. No part of the geometric or algebraic construction assumes it.
+
+\section{Consistent finite sums of points}\label{s:mom}
+We give the gluing argument first. A finite sum of points on $K^J$ is a finitely supported function $\mu:K^J\to K$, written as $\sum_z c_z [z]$. Combine equal points and discard terms of weight zero. Its mass is $\sum c_z$. Its $\alpha$-moment is $\sum c_z z^\alpha$. Marginalization to a subset of coordinates pushes the sum forward by restriction, combining coincident terms. These conventions work in positive characteristic, where even a sum of nonzero equal weights can vanish.
+
+\begin{lemma}[Sparse moments]\label{l:interp}
+If two sums of at most $d$ points each have the same moments of degrees zero through $2d-1$, they agree.
+\end{lemma}
+\begin{proof}
+On the union of their supports, interpolate the indicator of a point $x$. For each other point $z$ choose a coordinate $j$ with $x_j\ne z_j$ and use the factor $(X_j-z_j)/(x_j-z_j)$. The product has degree at most $2d-1$. Applying the two sums to this product compares the weights at $x$.
+\end{proof}
+
+Put
+\[
+                   d=g-1,\qquad q=2d-1,\qquad h=2d+3
+\]
+for now with finite $g$. Write $I$ for a nonempty finite or countable list of variables. We can always add a dummy variable. Normalize the equations to use at most three variables each by adjoining circuit variables for sums, products and constants. A scalar constraint with no variables can be treated on a dummy coordinate. The distinguished parameter variables are retained.
+
+\begin{lemma}[Gluing without positivity]\label{l:glue}
+Suppose for every nonempty $J\subseteq I$ of size at most $h$ there is a sum $\mu_J$ on $K^J$ supported on at most $d$ points. All sums have the same mass and are compatible under marginalization. For every equation and every such $J$ containing its variables, assume the support of $\mu_J$ satisfies the equation.
+\begin{enumerate}[label={(\alph*)}]
+\item If the mass is one and for all such $J\subseteq P$ one has $\mu_J=[b|_J]$, there is a global solution extending $b$.
+\item If the mass is zero and for all such $J\subseteq P$ one has $\mu_J=[b|_J]-[a|_J]$, where $a\ne b$, there are global solutions extending $a$ and $b$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $\ell$ be the largest support size attained. In (a) it is positive by mass, and in (b) it is positive by using a coordinate distinguishing the labels. There exists $J_0$ of size at most $\ell-1$ already attaining $\ell$. Indeed, in a support of size $\ell$ we can distinguish all points by adding one coordinate at a time, strictly increasing the number of distinguished classes until all are distinct. No cancellation occurs on projection to these coordinates. If $\ell=1$, use the empty set and the common mass.
+
+For every $J\supseteq J_0$ of size at most $h$, the nonzero support above each of these $\ell$ points contains at least one point. By maximality it contains exactly one and the weight is unchanged. In particular adjoining one coordinate at a time to $J_0$ gives $\ell$ global tuples with these weights. On every such $J$ the tuples restrict to the corresponding unique extensions by compatibility. Their restrictions realize the given sums on all subsets $R$ with $|R\cup J_0|\le h$, by projecting from the union.
+
+Apply the hypothesis on each equation to the union of its variables with $J_0$, of size at most $|J_0|+3\le h$. The extensions above the $\ell$ points are distinct on that union, so every tuple satisfies the equation. This explains why the equation was required on all tested supersets. Its own coordinate projection alone could have cancellations.
+
+If none of the $\ell$ tuples matches $b$, choose one mismatching parameter coordinate per tuple. In (b) also include a coordinate distinguishing $a,b$. The resulting set $R$ satisfies $|R\cup J_0|\le2\ell\le h$. Its required marginal has nonzero weight at $b|_R$, whereas the projections of the tuples have none. Interchange $a,b$ in (b) to get the other solution.
+\end{proof}
+\section{A word filtration}\label{s:words}
+This section is over a field $K$ containing the coefficients of a finite local system. The coefficient spaces and positive witnesses also make sense over a commutative ring. We separate the field argument in the proof of Lemma~\ref{l:cancel}.
+
+\subsection{Ordinary letters and products}
+A local system consists of linear equations $\ell(c,x)=0$ with constant coordinate $c=1$, and product gates $x_i x_j=x_k$. Give every product two private input copies with separate linear equalities to their originals. All ordered pairs of input letters for products are thus distinct. The variables include independent coordinate positions for the quantities that we wish to read, even if there are equations relating them.
+
+Use the free associative algebra on ordinary letters $z_i$ for the variables, one letter $z_*$, and a private letter $b_\ell$ for each linear equation. Kill all words of ordinary degree greater than $N$, to be fixed below. Write $P_w$ for a word coefficient, $c=P_\varnothing$ and $x_i=P_{z_i}$. Define $C_+,C_-$ by the following linear conditions:
+\begin{equation}\label{eq:table}
+\begin{array}{c|ccc}
+ &P_{z_*}&P_{z_i z_j}\text{ for }x_i x_j=x_k&P_{z_* b_\ell}\\\hline
+ C_+&0&x_k&\ell(c,x)\\
+ C_-&0&0&0.
+\end{array}
+\end{equation}
+At $c=1$ the inverse exists by nilpotence and satisfies
+\begin{equation}\label{eq:inv}
+            (P^{-1})_u=-P_u,\qquad (P^{-1})_{uv}=P_{u}P_v-P_{uv}
+\end{equation}
+for ordinary letters $u,v$. Consequently $P\in C_+$ and $P^{-1}\in C_-$ imply that the $x_i$ solve every local equation. Conversely any solution supplies such $P$, using~\eqref{eq:table} and setting all other positive coefficients except the variable coefficients to zero.
+
+Call the word indices in the three columns of~\eqref{eq:table} exceptional. For each sign retain those exceptional basis words unchanged. Complete every other basis word to satisfy the given row of the table, keeping its other nonexceptional coefficients zero. This adds only quadratic terms to words of degree zero or one. The resulting change of basis and its inverse are triangular, do not decrease ordinary degree and have diagonal one.
+
+\subsection{Markers and cost}
+Take the following finite parameters, kept identical at all occurrences of a fixed $g$:
+\begin{equation}\label{eq:const}
+    m=4d,\quad D=md,\quad s=4D+1,\quad
+    B=(2D)^{2D+4},\quad N=4^{2D}B.
+\end{equation}
+Adjoin a noncommuting invertible marker $t$ of order $s$. The algebra $A$ has basis
+\[
+           t^{a_0}u_1 t^{a_1}\cdots u_r t^{a_r},
+         \qquad 0\le r\le N,\quad a_i\in\Z/s,\quad u_i\text{ ordinary letters}.
+\]
+Multiplication adds the touching exponents and truncates in ordinary degree. Represent exponents in $[-2D,2D]$, expanding them into unit steps of their signs. This gives the normal expression
+\begin{equation}\label{eq:normal}
+              w_0 t^{\epsilon_1} w_1\cdots t^{\epsilon_l} w_l,
+             \qquad \epsilon_j\in\{+1,-1\},
+\end{equation}
+whose $w_j$ are ordinary words. Every interval between opposite signs, called a \emph{turn}, has a nonempty word. Marker length is $l$ and displacement is the sum of signs. Two factors of marker lengths at most $D$ can be multiplied first using a marker of infinite order. Their product has exponents in $[-2D,2D]$, so equality with one is reflected by this lift.
+
+Use the preceding triangular change independently in every same-sign internal gap of~\eqref{eq:normal}, choosing the basis for that sign. Retain the ordinary basis in turns and at the two ends. Truncate at total ordinary degree $N$. This again gives a triangular basis with diagonal one. It preserves the marker sequence. In fact an inserted word at a same-sign gap can only split a run into exponents having the original sign. Define the cost of a basis index as the number of turns plus the number of exceptional indices in the same-sign gaps. Set $\Cw_0=K1$. For $1\le j\le d$ let $\Cw_j$ be the span of basis indices satisfying
+\begin{equation}\label{eq:budget}
+         \text{displacement in }m\Z,\qquad
+         \text{marker length at most }jm,\qquad
+         \text{cost at most }j-1.
+\end{equation}
+The spaces are nested. The index of the unit is included already at $j=1$. These are split sublattices for integral coefficients.
+
+\begin{lemma}[Action]\label{l:action}
+For a sign $\epsilon$ and $P_1,\ldots,P_{m-1}\in C_\epsilon$, the element
+\[
+             t^\epsilon P_1 t^\epsilon\cdots P_{m-1}t^\epsilon
+\]
+sends $\Cw_j$ to $\Cw_{j+1}$ by left multiplication, for $0\le j<d$.
+\end{lemma}
+\begin{proof}
+At $j=0$ every internal position has an expansion in the allowed basis for its sign. For $j>0$ take a basis term of $\Cw_j$ and group the ordinary expansions of the product by the number of opposite marker pairs cancelled at the joining point. Testing for these cancellations only examines ordinary factors as far as the new boundary. Every internal gap between surviving markers of the same original part retains its full basis factor. If both parts still have markers, the one new internal gap adds at most one to cost, either by a turn or by an exceptional index. If a part disappears, the new boundary word is at an end. In either case one may re-expand that word or gap independently. The triangular changes and their inverses do not lower ordinary degree, so truncation at the end gives the same result as discarding terms of excessive degree during expansion. Marker length is subadditive and displacement adds in this range. These are the required bounds.
+\end{proof}
+
+\subsection{Why inverses yield separated factors}
+Precision $b$ means keeping all ordinary degrees through $b$, over a marker now of infinite order. All equalities at that precision are in the corresponding truncated algebra. We give the cancellation proof from the first-round construction~\cite[Section 4]{R1} to make the extraction independent of a limit argument.
+
+\begin{lemma}[Finite-precision cancellation]\label{l:cancel}
+Let $F,H$ be inverse at precision $4^{l+r}B$, of marker lengths bounded by $l,r$ respectively. In each element assume all occurring lengths have the same parity. At precision $B$ there is an expression
+\begin{align}
+ F&=c\,U_0t^{\epsilon_1}U_1\cdots t^{\epsilon_a}U_a,\nonumber\\
+ H&=c^{-1}U_a^{-1}t^{-\epsilon_a}\cdots U_1^{-1}t^{-\epsilon_1}U_0^{-1},
+                \qquad a\le\min(l,r),\quad c\in K^\times, \label{eq:factor}
+\end{align}
+where the $U_j$ have only ordinary letters and constant term one.
+\end{lemma}
+\begin{proof}
+Induct on $l+r$. A side of bound zero has nonzero constant term by evaluating ordinary letters at zero and $t$ at one. Its unique inverse is also ordinary. Otherwise put $b=4^{l+r-1}B$. If the maximal allowed length on either side is absent through precision $b$, lower that bound by one and invoke induction at that precision.
+
+Suppose both top lengths occur through precision $b$. Fix an occurring prefix in $F$ through its last marker, containing $p$ ordinary letters, and let $f$ be its ordinary tail series. Similarly fix an occurring suffix of $H$ from the first marker onwards, containing $q'$ ordinary letters, and let $h'$ be its ordinary head. Choose the prefix and suffix visible through precision $b$, so the valuations of $f,h'$ in ordinary degree are at most $b-p,b-q'$. In the product $FH$ the terms of marker length $l+r$ with these prescribed outside parts require both top lengths and no cancellations. The series in the middle is $fh'$, except that an empty middle disappears when the two signs are opposite. The least nonzero homogeneous parts of $f,h'$ have nonzero product, since each word has a unique split at the prescribed degree. This is visible in degree at most $2b-p-q'$. As $FH=1$ at precision $4b$, the signs must be opposite and $fh'$ must be a nonzero scalar through degree $4b-p-q'$. In particular both constants are nonzero.
+
+Keep the selected $h'$ and vary the prefix. Every visible terminal sign at the top length of $F$ is one common sign $\epsilon$, and each such tail is a scalar multiple of $(h')^{-1}$ through its required precision. Keeping $f$ fixed gives the reverse assertion for every visible head in $H$. Set $u=f/f_\varnothing$. At precision $b$ replace the pair by
+\[
+                     Fu^{-1}t^{-\epsilon},\qquad t^\epsilon uH.
+\]
+All visible top-length terms have become constant at the touching end before the new marker, so that the latter cancels. Every smaller length had been at least two below the old bound by parity. The new bounds are $l-1,r-1$, each side has one parity and the pair remains inverse. Induct at the required lower precision. Restore the sign and the normalized ordinary unit to get~\eqref{eq:factor}.
+\end{proof}
+
+\begin{lemma}[Good positions]\label{l:good}
+If $F,H\in\Cw_d$ are mutually inverse, they admit~\eqref{eq:factor} at some precision $b\ge (2D)^{D+4}$ with $a\le D$. Write $v$ for the number of turns. Then $v\le d-1$ and, except for at most $2(d-1-v)$ same-sign positions $i$, the ordinary factor at such a position satisfies
+\[
+         U_i\in C_{\epsilon_i},\qquad U_i^{-1}\in C_{-\epsilon_i}
+                  \qquad\text{through degree two}.
+\]
+\end{lemma}
+\begin{proof}
+Lift the product identity and apply Lemma~\ref{l:cancel} with both bounds $D$. Parity holds since $m$ is even. Starting at precision $B$, whenever a factor at a turn equals one through degree $\lfloor b/(2D)\rfloor$ at the current precision $b$, lower the precision to this number, cancel the opposite markers and combine the adjacent ordinary units. Perform the same operation in the reciprocal expression. At most $D$ rounds leave at least the claimed precision.
+
+Choose at each remaining turn a nonempty word of least degree with nonzero coefficient in the corresponding unit. The inverse unit has the negative of that coefficient at the same word. Fix these turn words and use empty end words. Allow arbitrary ordinary words through degree two at each same-sign gap. The total ordinary degree used is bounded by $b/2+2D\le b$. The top sequence of $a$ signs can only come from a product without marker cancellation. Consequently its selected coefficient array is a nonzero scalar times the pure tensor
+\begin{equation}\label{eq:tensor}
+                      \bigotimes_{i\ {\rm same\ sign}}(U_i)_{\le2}.
+\end{equation}
+Using empty choices at the free positions gives a genuine nonzero word of marker length $a$. The inverse has the corresponding array in reverse order with inverted units and reversed signs.
+
+By~\eqref{eq:budget}, the turns have already cost $v$, necessarily at most $d-1$. The projection of the allowed basis terms onto these coordinates is in the span of tensors with at most $d-1-v$ factors outside their designated degree-two spaces. The triangular change inside each gap and the total degree estimate justify this assertion even for truncated terms. If the pure tensor~\eqref{eq:tensor} had $d-v$ offending factors, project those positions to the respective quotients by their designated spaces. The projection vanishes on the span and stays nonzero on the pure tensor, a contradiction over a field. Repeat for the inverse tensor and take the union of the two exceptional lists.
+\end{proof}
+\section{Reading moments at a level of a word}\label{s:local}
+For a finite nonempty variable set $J$, $|J|\le h$, let $\Lambda_J$ consist of monomials in those variables of positive total degree at most $q$. We identify indices $\alpha$ with exponent vectors, extended by zeros on other variables. Include, among the local variables in Section~\ref{s:words}, one distinct variable $Y_\alpha$ for each $\alpha\in\Lambda_J$ and the equations
+\[
+                         Y_\alpha=x^\alpha.
+\]
+They are expressed by product gates and linear equalities as before. The system may also include one designated equation on variables in $J$. These data have a size bound depending just on $g$, since each original equation has first been reduced to bounded size and arity. The corresponding ordinary letters for $Y_\alpha$ will now be denoted $z_\alpha$.
+
+Let $Q_J$ be the quotient of $A$ keeping only these letters and the marker, and killing all terms of ordinary degree at least two. Its degree-one ideal has square zero. Write $\pi:A\to Q_J$ for the quotient. For $y\in K^{\Lambda_J}$ put
+\begin{equation}\label{eq:h}
+        H_J(y)=\sum_{j=1}^{m-1}\sum_{\alpha\in\Lambda_J}
+                  y_\alpha t^{j-m} z_\alpha t^{m-j}.
+\end{equation}
+This is a linear injection. In $Q_J$ the elements $1+H_J(y)$ multiply by addition of the vectors $y$. For a positive witness $P$ of the ordinary equations the unit
+\begin{equation}\label{eq:Fsol}
+                 F=tPt\cdots Pt\qquad(m\text{ positive markers})
+\end{equation}
+satisfies
+\[
+                 \pi F=t^m(1+H_J(y)),\qquad y_\alpha=x^\alpha.
+\]
+Both $F$ and $F^{-1}$ advance the word filtration by one step by Lemma~\ref{l:action}.
+
+\begin{lemma}[First-order extraction]\label{l:moment}
+Suppose $F,F^{-1}\in\Cw_d$ and for $e\in\{0,1\}$ one has
+\begin{equation}\label{eq:first}
+            \pi F = c\, t^m(1+H_J(y)) t^{-em},\qquad c\ne0.
+\end{equation}
+There is a sum of at most $d$ points of $K^J$, of total mass $1-e$, with moments $y_\alpha$ for every $\alpha\in\Lambda_J$. Its support satisfies the designated equation if one is present.
+\end{lemma}
+\begin{proof}
+In the expression supplied by Lemma~\ref{l:good} follow the integer walk of marker displacements
+\[
+               s_0=0,\qquad s_i=\epsilon_1+\cdots+\epsilon_i.
+\]
+Its last value is $(1-e)m$ by~\eqref{eq:first} in degree zero. There is no ambiguity modulo the marker period since the walk stays in $[-D,D]$. The scalar in~\eqref{eq:factor} is $c$.
+
+Among $1,\ldots,m-1$ choose a level $j$ missed by every turn and by every exceptional same-sign position of Lemma~\ref{l:good}. At most $v+2(d-1-v)$ levels are excluded. Neither end has the chosen displacement. Every visit to $j$ is therefore an ordinary crossing by two consecutive equal signs, at a good position. There are at most $v+1\le d$ visits, since a maximal run of equal signs crosses the level at most once. The number of upward visits minus the number of downward visits is $1-e$, by the initial and final values of the walk.
+
+At an upward visit use the coefficients of $U_i$ to read a solution by~\eqref{eq:inv}. At a downward visit use $U_i^{-1}$. Write $x^{(i)}$ for the resulting tuple on $J$. In the product~\eqref{eq:factor}, the coefficient of $t^j z_\alpha t^{(1-e)m-j}$ after projection comes from selecting a single letter in a gap at displacement $j$, and constants everywhere else. Dividing by $c$ gives exactly
+\[
+                   y_\alpha=\sum_{i:s_i=j}\epsilon_i
+                                        \big(x^{(i)}\big)^\alpha.
+\]
+The negative sign uses the first equality in~\eqref{eq:inv}. The signed sum of these tuples has all the required properties, even if equal terms cancel. An empty sum can occur when $e=1$. The choice of level need not be the same in different local systems.
+\end{proof}
+
+\subsection{Imposing the first-order condition by a subspace}
+Define $\Lambda_J^P=\{\alpha\in\Lambda_J:\supp\alpha\subseteq P\}$ and
+\[
+      U_J=\{u\in K^{\Lambda_J}:u_\alpha=0
+                         \text{ for }\alpha\in\Lambda_J^P\}.
+\]
+For a label $a$, put $e_a=0$ at the centre and $e_a=1$ elsewhere. Put $p_\star=0$ and take $(p_a)_\alpha=a^\alpha$ for $\alpha\in\Lambda_J^P$ at a noncentral label, zero elsewhere. Use the subspace
+\begin{equation}\label{eq:label}
+   D_J(a)=t^{e_a m}\left(K(1+H_J(p_a))\oplus H_J(U_J)\right)
+                  \quad\subset Q_J.
+\end{equation}
+Its dimension is independent of the label. Comparing $a$ to a noncentral $b$, an invertible left multiplier $Z$ on $Q_J$ satisfies $ZD_J(a)=D_J(b)$ if and only if
+\begin{equation}\label{eq:Z}
+   Z=c\,t^m(1+H_J(y))t^{-e_a m},\quad
+   c\in K^\times,\qquad y|_{\Lambda_J^P}=(p_b-p_a)|_{\Lambda_J^P}.
+\end{equation}
+Indeed the image of the displayed distinguished vector of $D_J(a)$ is a unit, so its coefficient on the distinguished vector of $D_J(b)$ is nonzero. Multiplication by the inverse of the first vector yields~\eqref{eq:Z} because the degree-one ideal has square zero. The same fact verifies sufficiency on the whole subspace. Here and below we identify a left multiplier with its multiplying element by evaluation at one.
+
+\section{A system of subspace tests}\label{s:network}
+We describe the linear data separately from their layout in the plane. A \emph{test} at a site is a nested list of subspaces indexed by $j=0,\ldots,d$. All tests are constant in $j$ except a word filtration. A short comparison will force invertible matrices acting on the sites. For a constant test they must take the source subspace to its target. For a filtration they must at least take the initial space into step $\lfloor\delta\rfloor$ and satisfy the corresponding inverse condition, where $\delta<g$ is the delay. In the sufficient direction at delay one we will check all successive steps.
+
+\subsection{Rows and columns}
+Use the normalized variables $I$ of Section~\ref{s:mom}. For every nonempty $J\subseteq I$ of size at most $h$, use a row with the moment equations on $J$ alone. For every such $J$ and every normalized equation supported in $J$ add a separate row on $J$ with that designated extra equation. Testing only the smallest possible $J$ for an equation would not justify the proof of Lemma~\ref{l:glue}.
+
+Use one column per monomial $\alpha$ of positive degree at most $q$ in all variables. There are finitely or countably many rows and columns. Order each list by consecutive positive integers. Every row meets every column in a site. At a site in a row on $J$ the horizontal space is $Q_J$ and the vertical space is the analogous algebra $Q_{\rm v}$ on just one letter and the marker. For $\alpha\in\Lambda_J$ impose a relation at this crossing, using the quotient
+\[
+          \pi_\alpha:Q_J\longrightarrow Q_{\rm v}
+\]
+which keeps only $z_\alpha$, renaming it to the one vertical letter. For $\alpha\notin\Lambda_J$ there is no such relation. The incidence graph on rows and columns with edges at the imposed crossings is connected. Indeed variable columns are joined through two-variable rows, each row contains a variable and each monomial occurs on its support, since $q\le h$.
+
+\subsection{One site}
+Write $n=\dim A$ for the algebra of the row and $B_0=A^n$. Interpret the slots of $B_0$ as the columns of an endomorphism of the vector space $A$ in its word basis. Let $J_0$ be the backward shift of slots killing the first slot, $T$ the last slot and $\rho$ the left regular representation of $A$. In this paragraph $J_0$ denotes an operator rather than the set in the proof of Lemma~\ref{l:glue}. Put $r=w+1$ and take the internal space
+\begin{equation}\label{eq:core}
+       C=(B_0\oplus B_0)\oplus Q^{(0)}\oplus\cdots\oplus Q^{(r)}
+                   \oplus Q_{\rm v}\oplus K_{\rm a},
+                 \qquad Q^{(i)}=Q_J.
+\end{equation}
+The last one-dimensional slot is used for an augmentation. Use the following tests, with graphs always in the direct sum of the indicated source and target. Coordinates outside the indicated summands are zero.
+\begin{enumerate}[label={(\arabic*)}]
+\item Each entire summand displayed in~\eqref{eq:core}, including the two copies of $B_0$ separately.
+\item The diagonal and the graph of $J_0$ between the two copies of $B_0$, and the last slot $T$ of the first copy.
+\item The word filtration $\rho(\Cw_j)\subset B_0$ in the first copy, $0\le j\le d$.
+\item The graph of $\pi$ from the first slot of the first $B_0$ to $Q^{(0)}$, and the graph from the same slot to $K_{\rm a}$ of the augmentation $\eta$ sending $t$ to one and ordinary letters to zero.
+\item The $r$ identity graphs joining consecutive $Q^{(i)}$, and the label subspace $D_J(a)$ in $Q^{(r)}$.
+\item At an imposed crossing, the graph of $\pi_\alpha$ from $Q^{(0)}$ to $Q_{\rm v}$.
+\end{enumerate}
+Require equality of the $Q^{(0)}$ operators along each row and of the $Q_{\rm v}$ operators along each column. In both layouts below this requirement is enforced by structure maps or by additional identity graphs.
+
+\begin{lemma}[Necessary conditions at a site]\label{l:site}
+The necessary short comparison tests described above give inverse left multipliers $F,F^{-1}\in\Cw_{\lfloor\delta\rfloor}$ on every slot of each $B_0$. The maps on all $Q^{(i)}$ are left multiplication by $\pi F$, and the map on $K_{\rm a}$ is multiplication by $\eta(F)$. At an imposed crossing the vertical map is multiplication by $\pi_\alpha\pi F$.
+\end{lemma}
+\begin{proof}
+The summand tests make the map block diagonal. The diagonal and shift graph give the same operator on the two $B_0$ sides, commuting with $J_0$. Preservation of $T$ makes this operator the same linear map $G$ on every slot, by applying the powers of the shift to $T$. Thus on the first matrix group it acts by left composition with $G$. The initial identity matrix in $\rho(\Cw_0)$ forces $G=\rho(F)$ for $F$ in the indicated word filtration. Applying the same test to the inverse and evaluating at one gives mutually inverse elements. Each quotient graph transmits multiplication to the quotient since the defining map is a surjective algebra map. Identity graphs force equality of the indicated operators.
+\end{proof}
+
+\begin{proposition}[Local tests force the global alternative]\label{p:logic}
+Suppose all sites pass the necessary tests for a comparison from $a$ to a noncentral label $b$, $a\ne b$, at $\delta<g$, including the row and column equalities. If $a=\star$, then $\delta\ge1$ and $b\in S_K$. Otherwise $\delta\ge2$ and $a,b\in S_K$. Conversely a solution at $b$ furnishes all the site matrices from the centre at delay one, in both directions and at every filtration step.
+\end{proposition}
+\begin{proof}
+At each site the last label test forces~\eqref{eq:Z} with $Z=\pi F$. All moments on a fixed row agree by the row equality. For each monomial, all rows on which it occurs give the same value, since the vertical quotient at its crossings agrees down the column. More explicitly, the coefficient of $t^{(1-e_a)m}$ is $c$, and the coefficient of the word with one letter at displacement one divided by $c$ gives $y_\alpha$. These two coefficients are preserved by the quotient at that crossing.
+
+By Lemma~\ref{l:moment}, each row gives a sum of at most $d$ points of common mass $1-e_a$ and prescribed moments on its variables. Lemma~\ref{l:interp} identifies sums from rows on the same set and identifies the marginal of a larger row with the sum on a smaller set. The designated rows therefore impose every equation on every tested superset. For a subset $J$ of parameter variables,~\eqref{eq:Z} specifies the moments of $[b|_J]$ if $a=\star$, or of $[b|_J]-[a|_J]$ otherwise.
+
+In the centre case, delay less than one would require a scalar multiplier in $\Cw_0$, contradicting its degree-zero marker exponent $m$. For two different noncentral labels choose a variable column distinguishing them. In a corresponding row the word $t^{m-1}z_\alpha t^{1-m}$ has nonzero coefficient in the projection, by~\eqref{eq:Z}. Its marker length $2m-2>m$ excludes $\delta<2$. In this latter case $\delta<g$ hence implies $d\ge2$. Thus the prescribed parameter sums in both cases have at most $d$ atoms. Lemma~\ref{l:interp} gives the required parameter marginals exactly, and Lemma~\ref{l:glue} gives the global solutions.
+
+Conversely take the actual values of the monomials in a solution at $b$ and use~\eqref{eq:Fsol} in each row, repeated across columns. Use its regular action on every slot, the projected actions on $Q^{(i)}$, and the action on $Q_{\rm v}$ given by the actual monomial value for that column, also at sites where the crossing imposes no relation. The augmentation is one. These operators satisfy the constant tests, by multiplicativity and~\eqref{eq:Z}. The only filtration conditions before the last step are $\rho(F)\rho(\Cw_j)\subseteq\rho(\Cw_{j+1})$ and their inverse versions, for $0\le j<d$. They follow from Lemma~\ref{l:action}.
+\end{proof}
+\section{A uniform bound on the fibres}\label{s:tile}
+We implement Section~\ref{s:network} by a variant of the tiling in~\cite{Tiles}. Each site occupies an integer square, using a horizontal axis for the monomial columns and a vertical axis for the rows. Take half-open squares of side $L_0$, translated from $[0,L_0)^2$ by nonnegative multiples of $L_0$. Extend by zero off their rectangular union.
+
+\subsection{The ambient diagram}
+For the site in the row on $J$ take
+\[
+               A'=W\oplus S\oplus C\oplus E\oplus N',
+\]
+where $W,E$ are two copies of $Q_J$ for horizontal input and output, and $S,N'$ are two copies of $Q_{\rm v}$ for vertical input and output. Write $(x,y)$ for local coordinates and use an integer threshold $u$ strictly between zero and $L_0$. Define coordinate subspaces
+\begin{align*}
+ P(x,y)&=W\oplus S\oplus C
+       \ \oplus\ (E\text{ if }y\ge u)
+       \ \oplus\ (N'\text{ if }x\ge u),\\
+ I(x,y)&=(W\text{ if }y\ge u)\ \oplus\ (S\text{ if }x\ge u).
+\end{align*}
+Here $I(x,y)$ is a subspace and is unrelated to the variable list. The diagram values will increase between $I(x,y)$ and $P(x,y)$ inside the square. Use the indicated inclusions within a square. On comparable points in horizontally adjacent squares project onto $E$ and identify it with $W$ in the next square. On vertically adjacent squares project onto $N'$ and identify it with $S$ in the next square. All other comparisons between different squares are zero.
+
+A nonzero horizontal projection requires $y\ge u$ at the source, hence also at the target. Its image thus lies in the mandatory space $I(x,y)$ at the target. The vertical check uses $x\ge u$. Compositions across two tile boundaries are zero since incoming blocks have zero outgoing projections. A chain crossing only one boundary uses the same projection independent of where the crossing occurs. This proves functoriality, including for the full ambient spaces $P(x,y)$.
+
+\subsection{The three regions}
+The available tests are read on the following quotients:
+\[
+\begin{array}{ccl}
+ \text{region} & P/I & \text{required tests}\\\hline
+ x,y<u          & W\oplus S\oplus C
+      &\text{internal tests and both input identifications}\\
+ x<u,\ y\ge u & S\oplus C\oplus E
+      &\text{eastern output identification}\\
+ x\ge u,\ y<u & W\oplus C\oplus N'
+      &\text{northern output identification}.
+\end{array}
+\]
+An identification means testing the external block as a subspace and the graph of its identity with the corresponding internal block. Use $Q^{(0)}$ for both horizontal identifications and $Q_{\rm v}$ for both vertical ones. The first region contains precisely the tests of Section~\ref{s:network} along with the two input identifications.
+
+Take integer anchors for all tests in a square, ordered by increasing first and decreasing second coordinate. Use the regions northwest, southwest, southeast in that order. Keep gaps at least $b_0=10(g+1)$ in each coordinate and at least $b_0$ from the outer edges and the two dividing lines. For example, with at most $m_0$ tests take $u=(m_0+3)b_0$ and $L_0=2u$. For the first coordinate use consecutive multiples of $b_0$ from $b_0$ in the northwest and southwest together, then from $u+b_0$ in the southeast. For the second coordinate assign in reverse order, starting with the southeast and southwest together below $u$, then the northwest above $u$. In particular all shifted test points used below remain in their original regions.
+
+An anchor is active if it is coordinatewise below the current grade. With no active anchors take $I(x,y)$, and with at least two take $P(x,y)$. With exactly one let $t$ be the maximum of the two offsets from its anchor. For $t\ge g$ take $P(x,y)$. For $0\le t<g$ use the inverse image under $P\to P/I$ of the test space at step $\lfloor t\rfloor$. Since a proper test never leaves its region before reaching the full value, these assignments increase within the square. Any diagonal structure map through $2L_0$ is zero. The number of anchors and number of copies of $Q_J$ are $O(w+1)$. For fixed $g$ all word algebra dimensions are bounded independently of the system. This proves the dimension and lifetime estimates.
+
+\begin{lemma}[Reading a comparison]\label{l:read}
+A comparison at $\delta<g$ on the resulting diagrams supplies all the necessary site tests and row and column equalities of Proposition~\ref{p:logic}. Conversely the supplied positive matrices there give a comparison at one from the centre. The identity of the ambient diagram gives a comparison at $g$ for any pair.
+\end{lemma}
+\begin{proof}
+In each square take $p=(L_0-3g,L_0-3g)$. Here and through shift $2\delta$ the two diagrams have the full value $A'$. Naturality and the two return identities give inverse matrices $G,G^{-1}$ at $p$. At $(0,u)$ and $(u,0)$ the values through shift $\delta$ are $W$ and $S$ respectively. Naturality to $p$ forces these subspaces to be preserved in both directions. At $(u-3g,L_0-3g)$ and $(L_0-3g,u-3g)$ the values through shift $\delta$ are the full northwest and southeast spaces, since each such region contains an earlier anchor by the chosen margins. These spaces must also be preserved. Their intersection is the southwest space. Thus both matrices preserve the $P$ and $I$ of each region.
+
+Naturality from each anchor to $p$ gives the required tests on its quotient. In particular the southwest matrix preserves the summands of $C$, and hence induces the same internal operators on these summands in the northwest and southeast quotients. The identifications force the maps on $W,S$ and the respective quotient maps on $E,N'$ to be the corresponding internal maps. There may be additional terms from $E$ to $W$ and from $N'$ to $S$, invisible on these quotients. Naturality from $p$ to the corresponding points in horizontally and vertically adjacent squares identifies the two required operators across each boundary. For example, writing $J_x$ for the horizontal projection and identification gives $G_{\rm east}J_x=J_{x}G$. Its right side kills the additional term in $W$. This proves the necessary conditions, without needing an outside neighbour on a boundary row.
+
+For sufficiency use block diagonal matrices with no additional terms and the indicated operator on each external block. They give a natural automorphism of $P$ by the transmitted row and column operators. Restrict it to the first diagram, follow by the ambient structure map through one, and use its inverse similarly in the other direction. The shifted images are in the desired spaces by the consecutive tests, since inside the same proper region the maximum offset increases by one. Starting in a mandatory input is automatic, and an additional active anchor makes the target full. Across a boundary the image is mandatory or zero. These are genuine natural maps with the required returns, by restriction from the ambient automorphism and its inverse. For shift $g$, the same argument with the identity works since every proper arm reaches a full value if it stays in its square.
+\end{proof}
+
+It follows from Proposition~\ref{p:logic} and Lemma~\ref{l:read} that~\eqref{eq:main} holds. Composing two comparisons through the centre gives the upper bound two for two successful labels, and the lower bounds in the proposition give~\eqref{eq:leaves}. If a comparison is oriented toward the centre, reverse it first.
+
+\subsection{Indecomposability and observations}
+The unshifted endomorphism argument does not require invertibility. Naturality from each grade in a square to a common later full point of the same square shows that every component is the restriction of the full matrix there. Such a point exists also for grades lying above the selected $p$, by taking a join with $p$. The shift graph, last slot and initial identity test imply that this operator on the $B_0$ slots is a scalar. The quotient graphs and identity links transmit that scalar to all $Q^{(i)}$, the augmentation and the horizontal blocks. At an imposed crossing the vertical operator must be this scalar as well. Each column has an imposed crossing and the incidence graph is connected, so the scalar is common everywhere. The remaining terms have just the two forms $E\to W$ and $N'\to S$ identified in the proof above. The map from endomorphisms to the common scalar is a surjective algebra homomorphism with square-zero kernel. A nontrivial idempotent is therefore impossible, over any extension.
+
+In a subposet of width at most $w$, at least one among the $r=w+1$ proper identity-link arms joining successive $Q^{(i)}$ is absent in each square. Indeed grades with single distinct active anchors are incomparable. Choose a missing link in each square. On the copies strictly after this link, use one and the same linear isomorphism of $Q_J$ taking $D_J(a)$ to $D_J(b)$, which exists by equal dimension. On earlier copies and all other blocks use the identity. The maps intertwine all observed arms and all crossing projections. Hence they give an isomorphism of restrictions. In particular they identify the Koszul complexes of all elementary squares, which have width two.
+
+For a nonempty connected subposet the generalized rank is the rank of the canonical map from the limit to the colimit. If it sees no varying proper flag the two diagrams agree there. If it sees a proper label flag, its value is entirely in the last copy $Q^{(r)}$ of the internal space. Within one square the limit on a connected subset is the intersection of the subspaces, and the canonical map is injective by composition into $A'$. The intersection of the label flag with any other value in that square is either itself or zero, independently of the label. In particular the last link graph meets it trivially and the full coordinate spaces contain it. This proves equal ranks for a connected subset of one square.
+
+If the connected subposet reaches another square, use a path of comparabilities from the label flag to the first crossing. A limit vector has a common value in the internal last copy up to that crossing. An outward projection kills it, and an inward projection only has image in the mandatory inputs, so the common value must be zero in the latter case. A zero arrow or a zero value likewise forces the canonical map to vanish. In every case with a crossing the generalized rank is zero. This proves (i)--(iii).
+
+\subsection{Size and coefficients}
+With $n_x$ variables after circuit conversion and $n_f$ equations, the number of rows is at most $(1+n_f)\sum_{j=1}^h\binom{n_x}{j}$, and the number of columns is $\binom{n_x+q}{q}-1$. For fixed $g$ their product is polynomial in $n_x+n_f$. Each square has polynomial size also for variable $w$, with the other constants fixed. The word algebra constants are extremely large and no practical bound is intended.
+
+Use ordinary word bases in the ambient spaces, and the compatible triangular bases in the word flags. The label space has basis the distinguished vector in~\eqref{eq:label} and the specified vectors $t^{e_{a}m}H_J(e_\alpha)$ for unrestricted coordinates. Its entries depend polynomially on the label. Graph bases are given by the identity on the source and the graph map below it. When smaller spaces enter a full space these displayed columns are their inclusion matrices. At the boundary the targets use the mandatory input bases. These bases give polynomial coordinates simultaneously for all labels.
+
+For the small-alphabet version, synthesize integers by additions in binary and make private copies whenever repeated use would produce an entry outside $0,\pm1$. In any completed basis element each ordinary gap has coefficients $0,\pm1$, and choices of nonzero terms in different gaps give distinct normal words. Distinct words stay distinct upon multiplication on the right by one fixed word, except for terms killed by the degree cutoff. Indeed one deletes the fixed suffix of ordinary letters and subtracts the touching exponent modulo $s$ to reconstruct the original term. Thus columns of a left regular matrix of a completed basis vector still have the small entries. All remaining displayed columns have these entries for binary parameters. These arguments prove Theorem~\ref{t:main}.
+\subsection{Bounds independent of the prescribed width}\label{s:relay}
+The following optional refinement uses the separate routing lemma developed for graph comparisons in~\cite[Sections 3--5]{Relay}. We give its application and the details needed here, since the channels now carry the moment data of arbitrary polynomial equations.
+
+\begin{proposition}[Separating the variable tests]\label{p:relay}
+In Theorem~\ref{t:main} the fibre bound can depend on $g$ alone and the lifetime bound can be $O(g)$ with an absolute constant. The diagrams can have scalar endomorphisms and zero morphisms between distinct labels. For finite circuits the size remains polynomial in the circuit length and $w$ at fixed $g$.
+\end{proposition}
+\begin{proof}
+Retain each internal site~\eqref{eq:core} with only $Q^{(0)}$, removing $Q^{(1)},\ldots,Q^{(r)}$ and the tests involving them. Place the site in column $v$, row $u$ at the vertex $x=((w+2)v,(w+2)u)$ of an auxiliary square lattice. Carry $Q^{(0)}$ horizontally and $Q_{\rm v}$ vertically between consecutive sites by unit edges, adding intermediate vertices. Each edge carries its own copy of the corresponding vector space. A connection imposes equality of its two actions through the projections of the endpoint cores onto that copy. Relay vertices have the carried space as their core with both projections the identity.
+
+For each base $x$ use the vertices
+\[
+             X_j=x+(j,-j)\ (0\le j\le w),\qquad
+             Y_j=x+(j+1,-j)\ (0\le j<w).
+\]
+Connect $X_j$ and $X_{j+1}$ through $Y_j$ by two edges carrying $Q_J$. Use the projection onto $Q^{(0)}$ at $X_0=x$, and copies of $Q_J$ at the added vertices. At $X_w$ impose the varying flag $D_J(a)$. This route meets the ordinary signal lines only at $x$ and possibly at $Y_0$. At a shared relay use a direct sum with separate summand markers. Even when channels share the first edge, keep them as distinct copies. The equality of their actions at the base is enforced by their two projections from the same core. All vertex degrees with multiplicity and all numbers of local tests are bounded by absolute constants.
+
+We recall the realization of such a network. Dilate the lattice tenfold and replace a horizontal unit edge by the path with waypoints
+\[
+               (0,0),(3,0),(3,1),(7,1),(7,0),(10,0)
+\]
+relative to its left endpoint, using all intervening unit edges. Interchange coordinates for vertical edges. Apart from parallel channels the paths meet only at their intended endpoints, since the unit offsets occur only in the middle of the enlarged segments. Use separate relay summands for all passing channels. No straight run has more than six consecutive edges. Assign decreasing thresholds along a straight run in the eastward or northward direction, chosen in order from $7a,6a,\ldots,2a$, with $a$ a sufficiently large absolute multiple of $g$. Use the same threshold for parallel channels. An absent outgoing edge has threshold $a$, an absent incoming one $8a$. Thus in each direction the outgoing threshold is at least $a$ below the incoming one.
+
+Use squares of side $10a$ for these vertices, with core $C'$ as specified for that vertex and one summand per incident channel in the corresponding compass direction. Unused squares have zero spaces. In the formulas of Section~\ref{s:tile} replace the two thresholds by the separate outgoing thresholds for $P$ and incoming thresholds for $I$. More explicitly, if the horizontal outgoing and incoming thresholds are $o_x,i_x$, then $E$ is available at $y\ge o_x$, while $W$ is mandatory at $y\ge i_x$. Use $o_y,i_y$ on the $x$ axis for the vertical channels. This assignment still respects every crossing because each edge has a common threshold at both ends. As before all compositions crossing two boundaries vanish.
+
+Use isolated incomparable anchors for the following three groups of tests in order:
+\begin{enumerate}[label={(\roman*)}]
+\item At $x<o_y,\ o_x<y<i_x$, test each eastern channel as a pure summand and the graph of its projection from the core.
+\item At $x<o_y,\ y<o_x$, test the core, its listed subspaces and flags, and each incoming channel as a pure summand together with its projection graph.
+\item At $o_y<x<i_y,\ y<o_x$, do the corresponding tests for the northern channels.
+\end{enumerate}
+If $m_0$ bounds the number of anchors per square, $a=100(m_0+1)g$ gives margins of at least $10g$ for all anchors, by ordering each coordinate as in Section~\ref{s:tile}. Every proper test region has $I=0$ and all its specified coordinates available. Else use the same rule, mandatory space before the first activation and full space at a second activation or at the threshold $g$.
+
+The full point $(10a-4g,10a-4g)$ reads all tests by naturality. Pure summands now force an exactly block diagonal operator, and each projection graph gives the equality of channel actions with the induced actions on core quotients. Adjacent full points identify the two actions on an edge. Conversely the operators extend to the ambient diagrams and give the same shifted restrictions as in Lemma~\ref{l:read}. Thus the network enforces precisely the comparisons needed in Proposition~\ref{p:logic}. The same argument at delay zero describes ordinary morphisms. All core actions are scalar by transmission from the base tests, with no possible extra terms between opposite ports. For distinct labels the unequal label subspaces at some terminal vertex force that scalar to be zero.
+
+The physical squares for $X_0,\ldots,X_w$ are pairwise incomparable throughout. A subposet of width at most $w$ misses one of them at every base. If it misses the last one, the identity suffices on this route. Otherwise take an isomorphism of $Q_J$ carrying one label space to the other and apply it to the auxiliary copies on the portion after a missed square, including all passing relays there. Leave every other channel unchanged. Since a map skipping an intervening square is zero, the two choices never conflict on the restricted diagram. For generalized ranks, a varying proper flag lies entirely in its terminal core. It is killed on a first outgoing crossing and disjoint from every first incoming image. A subposet within one terminal square sees isomorphic restrictions by changing basis on the core and its auxiliary ports together. This also verifies the remaining observations.
+
+At each physical vertex there are only a bounded number of summands and tests. Dimensions depend on $g$ alone, and a diagonal shift by $10a$ crosses both boundaries. Subdivision uses $O(w+1)$ times as many steps on each coordinate axis as in the original site arrangement. All added maps are coordinate inclusions, projections and their graphs. Thus the stated bounds and input alphabet are preserved. This argument also works on a countable array since every bounded region meets finitely many squares.
+\end{proof}
+
+For fixed $g$, on finite circuits of length $n$ the side lengths are bounded by $(w+1)$ times a polynomial in $n$. Taking $w$ a sufficiently high fixed power of $n$ gives hardness even when all restrictions through width $B^{1-\epsilon}$ agree for any fixed $\epsilon>0$, where $B$ is the largest lattice side length. This does not assert equality on every finite subposet of a single pair.
+
+\section{Inclusions, unbounded gaps and slow growth}\label{s:include}
+We now realize the same data without deaths. The site space is just $C$ of~\eqref{eq:core}, with no external inputs or outputs. Put the site spaces in a direct sum $V$. For each pair of consecutive sites in a row add an identity graph between their $Q^{(0)}$ blocks. Between consecutive sites in a column add an identity graph between their $Q_{\rm v}$ blocks. These tests enforce exactly the same transmissions.
+
+If the desired gap is infinite, use disjoint copies of this array for $g_j=j+1$, $j\ge1$, all testing the same system. Within a copy the local algebra sizes and thresholds use its $g_j$. Between the initial sites of consecutive copies add an identity graph between their one-dimensional augmentation slots. Positive witnesses preserve these graphs, since their augmentation equals one. For a finite gap take just one array.
+
+Order the sites so that each extra graph joins a site to an earlier one. More specifically, with positive row and column numbers $u,v$ and copy number $j$ (equal to one for a single array), order by increasing layer $i=u+v+j-2$, breaking ties arbitrarily. Layers are finite. Each extra graph joins consecutive layers. Put it at the later site, with that site's threshold. There is no further requirement on the order of the tests at each site.
+
+\subsection{An antichain of anchors}
+Number the tests consecutively in the site order. For test $l$ of threshold $g(l)$ take anchor $(b_l,-b_l)$ where $b_l$ are positive integers, strictly increasing, with
+\[
+                         b_{l+1}-b_l>g(l+1)+g(l).
+\]
+At each grade finitely many anchors are active. With none use zero. With one active anchor below its threshold, use the specified test value at the floored maximum offset from that anchor. Otherwise use the full direct sum up to and including the latest active site. The spaces increase under all structure comparisons, and they are finite dimensional. Their directed colimit is $V$.
+
+Between two diagrams of inclusions in $V$ with this colimit, a natural map to a shift is the restriction of a single ambient linear map, since shifts are cofinal. Conversely an ambient map carrying every value into the appropriate shifted value gives a natural map. Interleavings correspond to inverse pairs of ambient maps with these containment properties. No point at which $V$ itself is the fibre is needed.
+
+For a delay below the finite threshold, the shifted anchors are still in their proper arms. Thus both ambient maps preserve each site and its individual summands. Each restriction is invertible with the other restriction as inverse. The additional graph tests force precisely the row and column equalities of Proposition~\ref{p:logic}. For an infinite gap and a putative finite delay, use any array whose threshold exceeds the delay. Both maps preserve the whole space of every site in that array, by the same tests, regardless of their behaviour on earlier arrays. They again give the forbidden short comparison whenever the required solutions do not exist. The positive witnesses act site by site, preserve the full prefixes and all graphs and work at delay one. In the finite-gap case the ambient identity works at delay $g$. This proves both distance formulas.
+
+At zero delay each endomorphism is scalar on a site by the word filtration and quotient graphs, with the vertical operators determined by transmissions from imposed crossings. All scalars agree by connectedness and the augmentation links. The same reasoning for a morphism between different labels gives the zero scalar, since some label subspaces differ. Indeed their marker exponents distinguish the centre, and a degree-one variable distinguishes any two distinct noncentral labels in a suitable row. Thus the full diagrams are bricks and are Hom-orthogonal for different labels, over every extension.
+
+\subsection{Support in the nonnegative quadrant}
+Here we give a different positioning of the arrays, putting their support inside the nonnegative quadrant. For clarity write $V_i$ for the sum at layer $i$, $V_{\le i}$ for the cumulative sum and $V_{\le i}=0$ for $i\le0$. Each proper test at layer $i$ lies in $V_{i-1}\oplus V_i$ and projects injectively to $V_i$. In particular the extra connecting graphs are oriented so that their source is the relevant slot in the later layer.
+
+Let $G_i$ be the greatest threshold of a site in layer $i$. Place all its tests on an antichain inside a square of side $l_i$, with coordinate gaps greater than $G_i$ and upper and right margins greater than $2G_i$. Take the square's lower corner to be
+\[
+       c_{2a}=(b_{4a},b_{4a+3})\quad(a\ge1),\qquad
+       c_{2a+1}=(b_{4a+5},b_{4a})\quad(a\ge0).
+\]
+Here $b_0,b_1,\ldots$ are new increasing positive integers, with consecutive differences $b_{j+1}-b_j$ greater than $1+\max_{i\le j+2} l_i$ (take zero for an empty maximum). Consecutive squares are incomparable throughout. Squares two or more layers apart are strictly ordered. These assertions follow by comparing their indices in the increasing list. For example, the even square $2a$ is to the left and above both its odd neighbours, and its side is smaller than every relevant gap.
+
+At a grade let $i$ be the largest layer having an active anchor. Use zero if there is none. Give $V_{\le i}$ if there is an active anchor of layer $i-1$, if there are two active anchors of layer $i$, or if the only active anchor of layer $i$ has reached its threshold. Otherwise give
+\[
+                   V_{\le i-2}\oplus\text{the proper test space}.
+\]
+This increases within the layer. When the largest active layer increases by one, the preceding active layer gives the full new space. A jump of at least two puts all old values inside the new fixed prefix. This verifies functoriality.
+
+Suppose first the gap is finite and the delay is below $g$. At the point $G_i$ above the first anchor in each layer, and at its translate by the delay, the fibre is $V_{\le i}$. Thus both ambient maps preserve the cumulative filtration. On each quotient $V_{\le i}/V_{\le i-1}$ the maps are mutually inverse. The summand tests at a site of layer $i$ force its map to have zero component in $V_{i-1}$ and no component in another site of $V_i$, since those proper tests include only $V_{\le i-2}$ of the older layers. On $V_{\le i}/V_{\le i-2}$ the two layer actions consequently separate. All graph constraints between layers give the required equations, with no effect from lower triangular terms in earlier layers. The proof by positive witnesses and the identity is unchanged.
+
+For an infinite gap, $G_i=i+1$ because array $i$ starts in layer $i$. Given a finite delay $\delta$, choose an array $j\ge3$ with $G_{j-2}>\delta$. All cumulative spaces from layer $j-2$ onwards are preserved by the preceding tests. Each site of the specified array has threshold above $\delta$. Its summand tests thus separate its action from other sites in the same layer and eliminate its component into the layer immediately before. This suffices to read each graph internal to that array, even if some other sites in the same layer have smaller thresholds. More explicitly, on a connecting graph between sites of layers $i$ and $i-1$ only their two summands are tested modulo $V_{\le i-2}$. The restricted maps on those summands are invertible by the two quotient returns and preservation in both directions. Proposition~\ref{p:logic} again applies.
+
+At zero delay the diagonal of an endomorphism consists of one common scalar by the graph tests. An endomorphism with zero scalar strictly lowers the layer of every nonzero vector and is locally nilpotent. A locally nilpotent idempotent is zero. For an idempotent with scalar one apply the same argument to its complement. This proves absolute indecomposability. We do not require the strictly triangular part to vanish in this layout.
+
+The gaps between squares can be increased arbitrarily. Given a nondecreasing divergent integer function $H(r)$ on nonnegative grid radii, choose each square far enough from the origin in both coordinates that $H$ there is at least $\dim V_{\le i}$. The required lower bounds are decided successively when choosing the $b_j$, since the two indices for a layer are known in advance and only finitely many layers refer to any fixed index. A fibre at radius $\|p\|_\infty$ then has dimension at most $H(\|p\|_\infty)$. This statement concerns a bound $H\ge0$ and uses integer lattice grades.
+
+\subsection{Common observations and the integral models}
+In either layout the last-copy argument of Section~\ref{s:tile} applies site by site. The $w+1$ proper identity-link arms at a site are pairwise incomparable across different arms. Swapping the label spaces by an isomorphism on a suffix of copies preserves every seen test, every extra graph and every full prefix. This proves (i) and (iii).
+
+For (ii), on a connected subposet of an inclusion diagram the limit is the intersection of all the subspaces. The map from this intersection through the colimit to the ambient $V$ is injective, so the generalized rank is the intersection dimension. In the first layout any varying proper value meets the other test spaces either trivially or in itself. There is no extra graph involving a final copy. Full prefixes include or miss that whole copy. For the second layout consider the least layer represented in a nonempty intersection, ignoring the immediate zero case. If a higher proper value at layer $j$ occurs, its intersection with $V_{\le j-1}$ is exactly $V_{\le j-2}$ by injectivity of the projection of its test into $V_j$. It therefore imposes a fixed prefix constraint. Within the least layer all proper values have a common prefix, beyond which a varying flag has the same zero-or-full intersections as before. This proves equality of all intersection dimensions.
+
+For integral data the word changes of basis are unit triangular. The regular representation is split by evaluation at the unit, and every graph is split by projection to its source. The variable flag in~\eqref{eq:label} has a unit pivot at $t^{e_a m}$ and the remaining columns have distinct unit pivots in unassigned coordinates. These facts also hold after adding a fixed prefix on complementary summands. Thus each value is a direct summand of the ambient free group. An inclusion between such values splits by restricting a retraction onto the smaller one. The compatible bases have the polynomial and small-entry properties described for the finite squares. This finishes the proof of Theorem~\ref{t:monic}.
+\section{Which scalar extensions can shorten a distance?}\label{s:fields}
+Take fields $F,L$ containing a common base field $k$, with the embeddings fixed. The following criterion uses countable systems even for uncountable $k$.
+
+\begin{theorem}[Field comparison]\label{t:transfer}
+Fix $n\ge2$. The following conditions are equivalent:
+\begin{enumerate}[label={(\alph*)}]
+\item Every countable polynomial system over $k$ soluble in $L$ is soluble in $F$.
+\item For every countable subfield $k'\subseteq k$ and every countable subfield $E\subseteq L$ containing $k'$, there is a $k'$-embedding $E\to F$.
+\item For every pair of pointwise finite-dimensional $k$-diagrams on $\R^n$,
+\[
+                      \di^F(M_F,N_F)\le\di^L(M_L,N_L),
+\]
+where the subscripts denote extension of scalars.
+\item The inequality holds just for the plane diagrams of Theorem~\ref{t:main} with the absolute bounds at $g=2,w=2$. One can use instead the bounded-below inclusion diagrams of Theorem~\ref{t:monic}.
+\end{enumerate}
+If the inequality ever fails, no uniform finite multiplicative substitute holds on the union of the classes with arbitrary fixed bounds $R(g,w),L(g,w)$. In fact for every prescribed $g$ there is a pair as in Theorem~\ref{t:main} with distances $1$ over $L$ and $g$ over $F$, and one inclusion pair has respective distances $1$ and $\infty$.
+\end{theorem}
+\begin{proof}
+To pass from (a) to (b), write the addition and multiplication tables of $E$ in countably many variables, fixing all elements of $k'$ by equations. Any solution is a unital field homomorphism, hence injective. Conversely take the countable subfield $k'$ generated by all coefficients of the given system and the countable field $E$ obtained by adjoining all coordinates of a solution. Apply (b).
+
+For (a) to (c) assume the right side is finite and choose a rational delay $a$ strictly larger than it. Restrict an $L$-comparison at $a$ to the rational skeleton $\Q^n$. In bases over $k$ the naturality and two return conditions are a countable polynomial system in the entries of finite matrices. Hence they have an $F$-solution on that skeleton. For any $b>0$ extend the forward map to a comparison of delay $a+b$ on the whole space by
+\[
+ M_F(p)\longrightarrow M_F(q)\overset{f_q}{\longrightarrow}
+ N_F(q+a)\longrightarrow N_F(p+a+b),
+      \qquad q\in\Q^n,\quad p\le q\le p+b.
+\]
+Two choices agree by taking their coordinatewise maximum and using naturality. If $p\le p'$ the maximum of respective choices is an allowed choice for $p'$, giving naturality of the extension. For the reverse stage of a return choose $q'\in\Q^n$ between $p+a+b$ and $p+a+2b$. Since $q+a\le q'$, the composite reduces to the skeleton return at $q$, preceded and followed by structure arrows. The opposite composite is identical in form. Let $b$ decrease to zero and then $a$ to the original distance. This argument concerns infima and assumes no continuity at irrational grades.
+
+Restricting (c) gives (d), since pulling a plane diagram back by projection to the first two coordinates preserves distance by the shift-compatible section $(x,y)\mapsto(x,y,x,\ldots,x)$. If (a) fails, use the witnessing system without parameters in the two constructions. This contradicts either form of (d) and proves all claimed gaps.
+\end{proof}
+
+\begin{corollary}[Finite systems and bounded monic diagrams]\label{c:finite}
+On finite grids, the comparison in Theorem~\ref{t:transfer} is equivalent to transfer of finite polynomial systems. The finite-system condition also suffices on arbitrary inclusion diagrams with uniformly bounded fibre dimensions.
+\end{corollary}
+\begin{proof}
+At a fixed shift a finite grid has only finitely many matrix variables after refinement at the original breakpoints and their translates by the negative shift. Check the returns on the further refinement by the negative double shift. Naturality on cells makes these equations equivalent to a full comparison, using the constant identifications within cells. Necessity follows by applying Theorem~\ref{t:main} to a finite system. For uniformly bounded inclusion diagrams the colimit is finite dimensional by directedness. At each shift the inclusion conditions for the two ambient maps are linear equations in finitely many unknowns. Their span has a finite basis even when the index set is uncountable. The inverse identities are finite as well.
+\end{proof}
+
+For example, substitution at a rational value avoiding finitely many poles transfers every finite system over $\Q$ from $\Q(t)$ to $\Q$. Thus no finite-grid example, nor even a uniformly bounded inclusion example, detects a decrease in distance under this extension. By~\eqref{eq:prime}, either dropping the uniform bound for inclusion diagrams or allowing deaths at uniformly bounded dimension and lifetime suffices, with gaps as large as desired. The slow-growth assertion of Theorem~\ref{t:monic} makes the first distinction sharp.
+
+\subsection{A finite-fragment metric and an ultralimit}
+Let $\dfrag(M,N)$ be the infimum of nonnegative rational $a$ for which every finite subsystem of the rational-skeleton comparison equations at $a$ has a solution over $k$. Omitted equations carry no boundary conditions. We use the terminology of Popescu and Rond~\cite[p.~432]{PR}. An extension of $k$ is algebraically pure if every finite polynomial system over $k$ soluble there is soluble in $k$. A field is $\aleph_0$-complete if every countable polynomial system over it whose finite subsystems are soluble in it has a simultaneous solution there.
+
+\begin{proposition}\label{p:frag}
+For every nonprincipal ultrafilter $\mathcal{U}$ on $\N$ and $k^*=k^\N/\mathcal{U}$, on pointwise finite-dimensional diagrams one has
+\[
+                    \dfrag(M,N)=\di^{k^*}(M_{k^*},N_{k^*}).
+\]
+This is an extended pseudometric, the pointwise minimum over algebraically pure extensions. For $n\ge2$ it agrees with $\di^k$ on all such diagrams if and only if $k$ is $\aleph_0$-complete. Upon failure there are inclusion examples with $\dfrag=1$ and $\di^k=\infty$.
+\end{proposition}
+\begin{proof}
+At fixed rational delay choose a solution of the first $j$ equations in coordinate $j$, filling unused variables arbitrarily. Each equation then holds cofinitely, yielding a full solution in the ultrapower. Conversely finite subsets of equations holding there have simultaneous representatives on a nonempty set in the ultrafilter. The same argument for arbitrary finite polynomial systems gives algebraic purity of $k^*$. The skeleton and positive slack argument in Theorem~\ref{t:transfer} gives equality of the infima. Every other algebraically pure extension admitting a comparison supplies solutions to the finite fragments over $k$, giving the minimum property. The completeness implication is immediate. In the converse direction apply Theorem~\ref{t:monic} to a finitely solvable but unsolvable system, which has a solution in $k^*$ by the same argument.
+\end{proof}
+
+\paragraph{Comparison with synthetic arithmetic cohomology.}
+For constant finite-dimensional fibres the rank ultralimit of~\cite[Definition 4.2 and Lemma 4.3]{SAC} has a concrete description. At each grade take the category of finite-dimensional $k$-spaces with length equal to dimension. In the uniformly bounded product the zero-length families vanish on an ultrafilter-large set, since their lengths are integers. Two families of matrices then give the same morphism in the quotient exactly when they agree on such a set. Indeed the difference has image of zero length precisely in this case. A roof whose inverted map has kernel and cokernel of zero length can be represented by actual matrices by inverting there and filling with zeros elsewhere. Any bounded family of dimensions is constant on an ultrafilter-large set. Choosing bases identifies the quotient with finite-dimensional $k^*$-spaces, preserving tensor products and finite image calculations. This is the finite-dimensional case of the cited formalism. Proposition~\ref{p:frag} also needs the separate passage from finite sets of equations to coherent comparisons. In the unbounded inclusion version the length bound is used at each grade separately, with no common bound over the whole plane.
+
+\section{How much dimension does a field gap require?}\label{s:bound}
+The bounds in Theorem~\ref{t:main} grow with $g$. Some growth is necessary. In this section the embeddings of fields are nested. We use the two copies of the parameter poset supplied by a comparison, and choose consecutive grades in \emph{alternating} copies. This gives a quantitative descent bound that does not require equality of the ordinary ranks.
+
+\begin{theorem}[Descent with a bounded loss]\label{t:cost}
+Let $k\subseteq K$ and let $X,Y$ be pointwise finite-dimensional diagrams over $k$ on $\R^n$, $n\ge1$. Suppose one diagram has all dimensions at most $r$, with $r\ge1$. Then
+\[
+                  \di^k(X,Y)\le(2r+1)\di^K(X_K,Y_K).
+\]
+If both diagrams have all dimensions at most $r$, the sharper bound is
+\[
+                  \di^k(X,Y)\le(2r-1)\di^K(X_K,Y_K).
+\]
+The second constant is attained at $r=2$ in the plane by the rank-two example of~\cite{Univ}. The parallel proof in~\cite[Section 10]{Field} gives the first bound even with arbitrary dimensions on the unbounded side, and attains it for $r=1$. We do not claim sharpness for larger $r$.
+\end{theorem}
+
+\subsection{The reduced bipartite diagram}
+For a bipartite system of linear maps $P_{st}:S_s\to T_t$, one per edge from a source to a target, reduce its sources and targets by
+\[
+          S_s^{\rm red}=S_s/\bigcap_{t}\ker P_{st},
+          \qquad T_t^{\rm red}=\sum_s\im P_{st}.
+\]
+Use the induced maps and take only incident indices in these formulas. In finite-dimensional fibres these operations commute with field extension even with infinitely many incident edges, since each intersection or sum is attained on a finite set. If every edge is of the form
+\begin{equation}\label{eq:reduction}
+          P_{st}=\rho_t R_{st}\lambda_s ,
+       \qquad \lambda_s\text{ surjective},\quad \rho_t\text{ injective},
+\end{equation}
+the reduced system of the $P_{st}$ is canonically isomorphic to the reduced system of the $R_{st}$. This follows by taking the common kernels and sums of images in~\eqref{eq:reduction}.
+
+We also recall why isomorphism after extension of scalars implies isomorphism before extension for pointwise finite-dimensional systems on any small poset. On a finite restriction the equations for an isomorphism and its inverse are finite. A solution in an extension implies one over a finite extension by taking a maximal ideal in the nonzero finitely generated solution algebra and applying Zariski's lemma. Restrict scalars and cancel the equal multiplicities by finite-dimensional Krull--Schmidt. Thus every finite restriction has a ground-field isomorphism.
+
+Choose a maximal partial assignment of vertex isomorphisms extendible on all finite restrictions, with the old assignments imposed at the vertices they contain. This exists by taking unions of chains. At any unassigned vertex consider the affine projections of the spaces of morphisms on finite restrictions containing it, respecting all old assignments there. Each projection contains an invertible map. A projection of least dimension lies in every other one by passing to the union of the finite index sets. Choose an invertible map in it. On each such restriction now take a morphism $v$ with the new component and an isomorphism $u$ respecting the old components. Replace $u^{-1}v$ on its stable kernel by the identity, keeping its restriction to its stable image. This Fitting decomposition is a decomposition of diagrams, since one common sufficiently high power works on all vertices of the finite restriction. At every vertex where $u^{-1}v$ was already invertible nothing changes. Multiplication by $u$ gives an isomorphism with the new assignment. Maximality now implies that all vertices are assigned. This is the finite-to-global argument also used in~\cite{Univ}.
+
+\subsection{Alternating positions}
+\begin{proof}[Proof of Theorem~\ref{t:cost}]
+Assume a feasible delay $\epsilon>0$ over $K$. The interleaving gives a diagram $Z$ on two copies of $\R^n$. Use the given structures within each copy. From one copy at $p$ to the other at $q$ allow a map if $q\ge p+\epsilon$, using the comparison and a structure arrow. All paths agree by naturality and both returns. For an orientation with starting diagram $A$ and other diagram $B$, taking $(A,B)$ to be either $(X,Y)$ or $(Y,X)$, and for each grade $p$, use the chain
+\[
+         Z_0=A_K(p),\quad Z_1=B_K(p+\epsilon),\quad
+         Z_2=A_K(p+2\epsilon),\quad \ldots,\quad
+         Z_m=B_K(p+m\epsilon).
+\]
+Here $m$ is a new odd integer for this proof. In the two-sided case use $m=2r-1$ and take the source centre $c=r$, the target centre $b=r-1$. In the one-sided case use $m=2r+1$ and take $c=b$ equal to the index in $\{r,r+1\}$ where the bounded diagram occurs, separately for each orientation. In either case $\dim Z_c,\dim Z_b\le r$. Set $\Delta=m\epsilon$.
+
+Use a source $s(A,p)$ and target $t(A,p)$ for each such chain. Insert the following edges:
+\[
+ \begin{array}{ll}
+   s(A,p)\longrightarrow t(A,q)& (p\le q),\\
+   s(A,p)\longrightarrow t(B,p+\Delta)&\text{for the return}.
+ \end{array}
+\]
+At a source choose $i\in\{c-r,\ldots,c-1\}$ such that
+\[
+               \im(Z_i\to Z_c)=\im(Z_{i+1}\to Z_c)=U_s.
+\]
+Use the adjacent pair $Z_i,Z_{i+1}$ as the two source spaces, one on each side, retaining their grades. Both map onto $U_s$. If no equality occurs, $r$ strict increases in dimension at most $r$ force $Z_0\to Z_c$ to be zero. In this case take $U_s=0$, keep $Z_0$ as the starting side and put a zero space on the other side. Call this a skipped source.
+
+At a target choose $j\in\{b,\ldots,b+r-1\}$ such that
+\[
+        \ker(Z_b\to Z_j)=\ker(Z_b\to Z_{j+1})=D_t,\qquad V_t=Z_b/D_t.
+\]
+Use $Z_j,Z_{j+1}$ as the two target spaces. Both receive injections from $V_t$. If no equality occurs then $Z_b\to Z_m$ vanishes by the $r$ strict increases of kernel. Take $V_t=0$, keep $Z_m$ as the ending side, and put a zero space on the other side. This is a skipped target.
+
+These choices specify \emph{two systems over $k$}, using the selected grades of $X$ and $Y$ separately and their ordinary structure maps on every edge. Use zero on an edge at a skipped placeholder. The grades at the real ends of every edge are ordered on the respective side. For a same-orientation edge in the two-sided case the latest possible source index $r$ exceeds the earliest possible target index $r-1$ by one, but these two indices have opposite parity and hence cannot occur on the same side. For a return edge, all source grades are at most the grade at which the reversed chain starts.
+
+\paragraph{Agreement after reduction.}
+Over $K$ we claim that both systems factor as in~\eqref{eq:reduction} through a common system $R_{st}:U_s\to V_t$. The surjections and injections are those just constructed. For a return edge the source centre is below the target centre in the two-copy order. Indeed in the two-sided case the difference is $(2r-2)\epsilon$ and the two centres belong to the same copy. In the one-sided case both centres are in the bounded copy. Use the map between centres followed and preceded by the respective quotient and inclusion. This also works for same-orientation edges in the one-sided case, and works with the stated zero spaces at skipped vertices.
+
+Consider a same-orientation edge in the two-sided case. Denote the chains at $p\le q$ by $Z$ and $Z'$. The square from the step $Z_{r-1}\to Z_r$ to the corresponding step of $Z'$ commutes. Map $U_s$ to $V_t$ by lifting a vector to $Z_{r-1}$, using the horizontal structure arrow to $Z'_{r-1}$ and taking the quotient to $V_t$. The lift exists since the earlier selected source index is at most $r-1$. For a skipped source take the zero map. The kernel of $Z'_{r-1}\to Z'_r$ is killed by the quotient to $V_t$, since either $j\ge r$ or the selected kernel equality holds at $j=r-1$. This proves independence of the lift.
+
+For a source index at most $r-1$ the asserted factorization follows by lifting along that very chain, including when the skipped source keeps $Z_0$ and its image in $Z_r$ is zero. For a selected source index $r$ the equal-image test implies $Z_{r-1}\to Z_r$ is surjective. Its corresponding target on the same side has index at least $r$ by parity, so any lift gives the desired map by commutation. When a target is skipped, its genuine side has zero map from $Z'_{r-1}$, and the same lift argument gives zero at that edge. Thus~\eqref{eq:reduction} holds in all cases.
+
+Both reduced systems are now isomorphic over $K$, so their reductions over $k$ are isomorphic by the descent argument above. Choose one such isomorphism and its actual inverse. Use its direction $A\to B$ on the source and target of a chain starting at $A$, denoting the vertex maps by $u_s,u_t$ and the reduced edges by $P^A_{st},P^B_{st}$. On a same-orientation edge,
+\[
+                      P^B_{st}u_s=u_t P^A_{st}.
+\]
+On a return edge the target uses the reverse direction, so that $u_t P^B_{st}u_s=P^A_{st}$.
+
+\paragraph{Reassembling the comparison.}
+At $s=s(A,p)$ the starting side is genuine, giving a structure map followed by the quotient
+$\lambda^A_p:A(p)\to S^{A,\rm red}_s$. At $t=t(A,p)$ the ending side is genuine, giving an inclusion followed by a structure map $\rho^B_p:T^{B,\rm red}_t\to B(p+\Delta)$. Set
+\[
+              f^A_p=\rho^B_p P^B_{st}u_s\lambda^A_p
+                   =\rho^B_p u_t P^A_{st}\lambda^A_p.
+\]
+For $p\le q$, use the first expression at $p$ and the second at $q$. The two sides of the naturality square are obtained by using the edge from $s(A,p)$ to $t(A,q)$, since the initial and final maps are the original structure arrows on their genuine sides. Vanishing placeholders cause no change. For the two-step return use the first expression for $f^A_p$ and the second for $f^B_{p+\Delta}$. Their intervening edge and endpoint maps on $B$ compose to the reduced return edge, since in the original diagram they pass through $B(p+\Delta)$. This gives the return identity by $u_t P^B_{st}u_s=P^A_{st}$ on that edge and the genuine initial and final arrows on $A$. Thus the two maps form a $\Delta$-comparison over $k$. Taking the infimum proves the bounds.
+\end{proof}
+
+\subsection{Exact distortion under complexification of inclusions}
+For inclusion diagrams there is a smaller sharp constant over the reals. Let
+\[
+            b(r)=\min\{m\ge1:m\text{ is odd and }2m\ge r\}.
+\]
+Thus $b(1)=b(2)=1$, $b(3)=\cdots=b(6)=3$, and $b(7)=\cdots=b(10)=5$.
+
+\begin{theorem}\label{t:real}
+If $X,Y$ are real inclusion diagrams and at least one has all dimensions at most $r$, then
+\begin{equation}\label{eq:real}
+                         \di^{\R}(X,Y)\le b(r)\,\di^{\mathbb{C}}(X_\mathbb{C},Y_\mathbb{C}).
+\end{equation}
+For every $r\ge1$ this constant is best possible already on the plane with both dimension bounds, finite grids and rational input data. The same upper bound holds from a real closed field to its algebraic closure.
+\end{theorem}
+\begin{proof}
+A finite comparison over the complex numbers identifies the two colimits, of common dimension $n\le r$. The dimension bound follows from directedness, by representing any finite independent family at one grade. In real bases take the invertible matrix $F$ on colimits for a comparison of delay $\epsilon$. Its inverse gives the reverse map. Entrywise conjugation gives another such pair. Rescale $F$ by a nonzero complex scalar, and its inverse reciprocally, so that $A=\operatorname{Re} F$ is invertible. Indeed $\det(\operatorname{Re} F+z\operatorname{Im} F)$ before rescaling is a polynomial nonzero at $z=i$ and hence nonzero at some real $z$. Write
+\[
+                   F=A(I+iT),\qquad \overline F=A(I-iT)
+\]
+with $T$ real. The matrix $Q(T)$ for $Q(x)=1+x^2$ is invertible. The zero-dimensional case is immediate, so suppose $n\ge1$.
+
+Take $m=b(r)=2l+1$. Alternate $m$ forward and reverse maps, choosing at every step independently between the pair and its conjugate. Starting on $X$ gives every matrix of the form
+\[
+            A Q(T)^{-l}(I+iT)^j(I-iT)^{m-j},\qquad 0\le j\le m ,
+\]
+since $(I\pm iT)^{-1}=Q(T)^{-1}(I\mp iT)$. Each maps the $X$ fibres into the $Y$ fibres at delay $m\epsilon$. The corresponding polynomials $(1+ix)^j(1-ix)^{m-j}$ span all complex polynomials of degree at most $m$, by an invertible linear change of the two homogeneous variables. Reversing the starting side gives the analogous span with $l+1$ inverse factors and $A^{-1}$ on the right. In particular for real polynomials $p,h$ of degree at most $m$, the two real matrices
+\[
+            A Q(T)^{-l}p(T),\qquad Q(T)^{-l-1}h(T)A^{-1}
+\]
+satisfy the respective inclusions at that delay, since membership of real vectors in real subspaces descends from their complexifications.
+
+Let $f$ be the minimal polynomial of $T$. Its degree is at most $n\le2m$. Choose a real number $u$ with $f(u)\ne0$. Then
+\[
+                     R(x)=Q(x)^m-\frac{Q(u)^m}{f(u)}f(x)
+\]
+has degree at most $2m$, has a real root, and is not identically zero since $R(T)=Q(T)^m$ is invertible. It factors as $ph$ with both degrees at most $m$. In detail, pair real linear factors to make quadratic blocks, except for one if the degree is odd and two if it is even. The latter are available by parity and the real root. Put at most one unpaired linear factor on each side and distribute at most $m-1$ quadratic blocks, at most $(m-1)/2$ per side. Nonreal roots already occur as real quadratic factors. This uses only real closedness. It follows that $p(T)h(T)=Q(T)^m$, so the two matrices above are inverses. Taking infima proves~\eqref{eq:real}.
+
+For sharpness with $m=b(r)\ge3$, put $d'=m-2$ and $n=2d'+1=2m-3\le r$. Choose $n$ unit complex numbers $t_j$ with distinct squares and rational real and imaginary parts. For example take
+\[
+                      t_j=(1+\mathrm{i} j)/(1-\mathrm{i} j),\qquad j=1,\ldots,n.
+\]
+They are distinct in the open upper semicircle. Write $t=(t_1,\ldots,t_n)$ and take powers coordinatewise. For $0\le a\le m-1$ use the real spaces $E_a,O_a$ whose complexifications are spanned by the respective even or odd powers $t^l$ with $|l|\le a$. They are defined over $\Q$ by taking real and imaginary parts, since $\overline{t^l}=t^{-l}$.
+
+Place $n+2$ incomparable anchors, spaced by $m+1$ in each coordinate. Use zero before activation and the whole $\R^n$ when at least two are active or the maximum offset reaches $m$. On the first $n$ isolated arms use the individual coordinate lines in both diagrams. On the last two arms give $X$ the flags $E_a,O_a$ and $Y$ the flags $O_a,E_a$ at the floored maximum offset $a$. Coordinatewise multiplication by $t$ and then by $t^{-1}$ gives the two complex directions at delay one, because each sign of a unit power switches the parity and increases the absolute exponent by at most one. A smaller delay would have to send the nonzero $E_0$ to $O_0=0$.
+
+For any real comparison of delay less than $m$ the coordinate markers force a diagonal matrix. Its entries and their reciprocals, by the initial $E_0$ tests on the two arms, are evaluations at $t_j$ of two Laurent polynomials $P,H$ supported on odd exponents in $[-d',d']$. Thus $z^{2d'}(P(z)H(z)-1)$ is a polynomial in $z^2$ of degree at most $2d'$ with $2d'+1$ distinct roots. It vanishes identically. The only units of a Laurent polynomial ring over a field are monomials, as follows from the extreme exponents. But no nonzero such odd monomial can have all evaluations real. Indeed the evaluation vectors of the odd powers in this range are independent by the Vandermonde argument in the distinct $t_j^2$. Reality requires opposite exponents to have conjugate coefficients, precluding a single nonzero odd exponent. At delay $m$ the identity works. This gives distances $1,m$.
+
+For $m=1$ use two rank-one principal upset modules whose initial anchors differ by a unit diagonal shift. This realizes the remaining constant.
+\end{proof}
+
+In particular the worst possible ratio under extension is of linear order in the fibre bound, even when restricted to inclusion diagrams. This does not determine the sharp constant for arbitrary extensions or for arbitrary diagrams in higher fibre dimension.
+
+\section{Consequences for computation and stability}\label{s:consequences}
+\subsection{Finite rectangular inputs}
+\begin{corollary}[Finite complexity]\label{c:hard}
+For each fixed integer $g\ge2$ and width $w\ge2$, the promise of distances one and $g$ in Theorem~\ref{t:main} already suffices for the following lower bounds with finite rectangular inputs and entries $0,\pm1$:
+\begin{enumerate}[label={(\alph*)}]
+\item NP-hardness over every field, with the same reduction over all fields.
+\item Hardness for the existential theory of the reals over $\R$.
+\item Undecidability over $\Q$, assuming the stated rational undecidability theorem of~\cite[Theorem 1.1]{OAI}.
+\end{enumerate}
+Deciding $\di\le1$ on explicitly given finite lattice rectangles with zero exterior is in NP for any fixed finite field and in $\exists\R$ for rational data over $\R$. The corresponding decisions are therefore complete in those two models.
+\end{corollary}
+\begin{proof}
+Encode Boolean values by $x^2=x$ and each Boolean clause by requiring the product of its false-literal factors to vanish. This works identically in every field. Over the reals, equalities suffice for the existential theory by the usual introductions of squares for nonnegativity, inverses for inequations, and binary selectors for disjunctions. For example $f>0$ is equivalent to $fz^2=1$. A polynomial circuit and Boolean gate encoding has polynomial size, with constants built by binary doubling and addition. In (c) the sole external input is that integer polynomials in a variable number of variables have no decision algorithm for existence of a rational zero. The reduction is effective from exactly those inputs. In all three cases apply Theorem~\ref{t:main} with no distinguished variables.
+
+For the upper bounds, feasibility at one is equivalent to distance at most one on the lattice model. In fact any feasible delay $1\le e<3/2$ restricts to a lattice comparison at one. At a lattice point $p$, the points $p+1$ and $p+e$ have equal floors, as do $p+2,p+1+e,p+2e$. Naturality yields both exact returns on the lattice. A lattice comparison extends by flooring. For finite rectangles only polynomially many entries and equations are needed, since zero spaces force the corresponding maps. This gives both upper bounds.
+\end{proof}
+
+A one-sided approximation within a fixed factor $A\ge1$ would distinguish these cases for $g>A$, and a two-sided multiplicative estimate would do so for $g>A^2$. Thus there is no finite constant factor working uniformly on all these bounded-dimension classes under the respective hardness assumptions. The dimension and lifetime bounds depend on the chosen factor. We do not assert hardness of every factor at one fixed numerical dimension bound. The finite-field conclusion strengthens the input restrictions of the general constant-factor reduction in the first PTG round~\cite{Hard}. It gives an additional route to the question in~\cite[Section 8]{BBK}, with no claim for sums of staircase modules.
+
+\subsection{An intrinsic point-cloud realization}\label{s:pointcloud}
+For a finite metric space $S$ and a scalar function $\gamma$ on it, use the bifiltration at $(t,z)$ given by the Rips complex with edge threshold $2t$ on the vertices with $\gamma\le z$. Take the empty complex for $t<0$. We consider two intrinsic functions, computed once on the full cloud:
+\[
+                 \gamma_{\max}(x)=\max_{y\in S}D(x,y),\qquad
+                 \gamma_{\rm mean}(x)=\frac1{|S|}\sum_{y\in S}D(x,y).
+\]
+The first is the maximal-distance eccentricity, a special case of the functions discussed in~\cite[Example 1.2]{L}. The second includes the point itself at distance zero.
+
+\begin{theorem}[Intrinsic finite inputs]\label{t:intrinsic}
+Fix a positive homology degree $i$ and either of the two functions. The promise reductions of Corollary~\ref{c:hard} also hold on inputs consisting solely of two finite rational Euclidean point clouds, of possibly growing ambient dimension. The distance is the ordinary interleaving distance of their degree-$i$ bifiltration homology. The bounds and observation agreements from Theorem~\ref{t:main} hold for this degree. No marked vertex is supplied. The metric aspect ratio may be taken at most $1+\varepsilon$ for any fixed $\varepsilon>0$. These are lower bounds for a distance of persistence modules. We make no claim about the ambient Gromov--Hausdorff distance of the resulting inputs.
+\end{theorem}
+
+\begin{proof}
+We use the single-presentation case of the common simplicial and cubical realizations in~\cite[Sections 2 and 4]{Sim}. The size and the elimination of marks matter here, so we give the details.
+
+Take either finite lattice module of the reduction, translated with both coordinates nonnegative, and use a finite grid including the first zero step beyond its support on both axes. Give each grid basis vector a generator at its grade. On each covering arrow impose one relation per source generator, equating it to its image in the target basis at the target grade. This finite presentation gives exactly the diagram by transport to the maximal active grid grade. All coefficients are $0,\pm1$. At fixed $g$ the number of entries per column is bounded by the uniform dimension bound plus one. If the width varies use Proposition~\ref{p:relay}.
+
+For completeness take a wedge of triangulated $i$-spheres, one per generator, with the vertex common to all spheres present initially. Give the other faces of each sphere its generator grade. Each relation is a map from a separate $i$-sphere into the indicated summands with the prescribed degree vector, by pinching disjoint disks and using signs, or a concatenation of loops for $i=1$. Use simplicial approximations on these domains. The number of possible templates up to renaming is bounded since the support sizes and $i$ are fixed. Form a simplicial cylinder by adjoining the poset of nonempty faces of each domain to that of the base, putting a base face below a domain face whenever it lies in that face's image. No two different domains are ordered. Take the order complex, then cone off each domain with a new vertex. Give simplices involving a domain or its cone the relation grade, and base chains the grade of their largest face. Before coning, the map to the base sending each domain face to its image is a retraction pointwise below the identity in the face order. Thus it is a natural homotopy equivalence on the active stages. Attaching cones quotients degree $i$ by the prescribed columns, by the relative homology sequence and $i>0$. This realizes the diagram simultaneously over all fields by one graded simplicial complex $K$ with bounded dimension and polynomially many faces.
+
+Let $V$ be its vertex set. Take the sample
+\[
+ X=\{x\in\{0,1/2,1\}^V:\max x_v=1,\ \supp x\in K\}.
+\]
+Its size $n$ is polynomial, since each support is a face of bounded dimension. Let $(a_x,b_x)$ be the grade of the support, and choose a positive integer $W$ strictly larger than all grades and both upper support cutoffs, common to the two inputs. Choose a sufficiently large integer $T\ge W$, specified below. First put
+\[
+ D(x,y)=2\max\{T+a_x,T+a_y,(T+W)\|x-y\|_\infty\}\qquad (x\ne y\text{ in }X).
+\]
+At first use the mark $b_x$. With the radius coordinate translated by $T$, this realizes the prescribed positive homology. Indeed inactive vertices from the radius condition are isolated and removing them is natural on positive homology. At radius $t<T+W$ with active sample, $1/2\le t/(T+W)<1$. The active Rips complex is the nerve of closed boxes of sup radius $t/(2(T+W))$ about active points. Their union is the same offset of the union of cube faces given by one specified coordinate equal to one and all coordinates outside an active simplex zero. Grid spacing $1/2$ gives this equality on each free coordinate. Such faces have the same intersection pattern before and after taking these offsets, since incompatible zero and one constraints remain disjoint. The functorial nerve theorem~\cite[Theorem 3.9]{Nerve} and normalization by coordinate sum identify the homology naturally with the active subcomplex of $K$. At and above $T+W$ every retained set is a simplex or empty, as required.
+
+Adjoin just one more point $o$. For the maximum function put
+\[
+                         D(o,x)=2T+4W+b_x.
+\]
+For the mean function put instead
+\[
+        D(o,x)=2T+(n+1)(4W+b_x)-\sum_{y\in X,\ y\ne x}(D(x,y)-2T).
+\]
+In both cases these distances exceed $2(T+W)$. For $x\in X$ the intrinsic function on $S=X\cup\{o\}$ is exactly $b_x$ translated by $2T+4W$ for the maximum, or $2nT/(n+1)+4W$ for the mean. If the two values of $n$ differ, use a common $n$ by padding the smaller sample before adjoining $o$ with additional vertices, at distances $2(T+W)$ from all other sample and padding vertices and with marks zero. Such vertices are isolated below the terminal radius and join the simplex at that radius. Both translations are now common to the two inputs. The new vertex $o$ is isolated throughout the active range whenever present. At larger radii the selected old vertices form a simplex, and adjoining $o$ adds at most a cone over one face of this simplex or a separate isolated vertex. Thus no positive homology is introduced, regardless of the mark of $o$.
+
+All nonzero distances are rational and lie in $[2T,2T+5(n+1)W]$. Write $U=5(n+1)W$. Choose $T$ sufficiently large that $U/(2T)\le\varepsilon$ and $(n+1)(4TU+U^2)<4T^2$, maintaining polynomial bit size. On a zero-sum vector the equilateral squared-distance matrix at edge length $2T$ has quadratic form $-4T^2\|v\|^2$. The perturbation in absolute value is at most $(n+1)(4TU+U^2)\|v\|^2$. Hence the rational Gram matrix based at $o$, with entries
+\[
+              \big(D(x,o)^2+D(y,o)^2-D(x,y)^2\big)/2 ,
+\]
+is positive definite, including zero diagonal distances in the formula. There is a polynomial-time rational-coordinate realization: compute a rational $LDL^{\mathsf{T}}$ factorization and split each positive diagonal entry $a/b$ into a sum of rational squares by writing $ab$ in binary, expressing an odd power of two as two equal squares, and dividing the square roots by $b$. Determinant bounds on the minors give polynomial bit sizes for elimination and thus polynomially many coordinates. The translation of the two grades is common, preserves the diagonal shift, and only reindexes the rank, restriction and grid agreements. This proves the theorem.
+\end{proof}
+
+\subsection{A single integral family with an infinite change of scale}
+For any field $K$ write $k_0$ for its prime subfield. A pseudometric on persistence modules is stable in degree $i$ if the distance between the degree-$i$ homology diagrams of two sublevel functions on a common space is at most their sup discrepancy. Define $\der_i$ as the supremum over these extended pseudometrics. Write $\der_{\rm all}$ for the supremum when requiring stability in all degrees simultaneously, as in~\cite[Section 6]{BL}.
+
+\begin{corollary}\label{c:stable}
+For every nonprime field $K$, every $i\ge1$ and every prescribed integer $g\ge2$, there are diagrams as in Theorem~\ref{t:main} with
+\[
+                   \di^K=1,\qquad \der_i=\der_{\rm all}=g.
+\]
+The inclusion version permits $g=\infty$. The same integral diagrams work simultaneously for all nonprime fields. All these modules are realizable in the indicated homology degree. In fixed positive characteristic and finite gap one can use finite diagrams.
+\end{corollary}
+\begin{proof}
+Apply Corollary~\ref{c:prime}. The companion stable-envelope theorem~\cite[theorem on q-tame inputs]{Univ} identifies both suprema on the pointwise finite-dimensional extensions with the interleaving distance of their prime-field forms. This gives the asserted values. Realizability in each positive degree follows from Lesnick's geometric lift theorem~\cite[Proposition 5.8]{L} over the prime field, applied separately to the identity comparison, followed by scalar extension.
+\end{proof}
+
+The conclusion uses the indicated in-project theorem for the noninjective examples. On the inclusion examples one only needs the simpler colimit-image proposition in the same paper. The zero-degree problem has a prior negative answer due to Jin~\cite{Jin}. The calculations here concern the size of the loss in positive degrees.
+\subsection{Descriptive complexity on infinite input codes}
+Code a diagram on $\Z^2$ by the dimensions and the matrices on covering arrows, in the product topology of discrete records over a countable field $k$. Restrict to compatible dimensions and commuting squares. Allow comparison matrices over an extension $K$ with standard Borel structure and Borel field operations. The next application uses the tree encoding in~\cite{Tiles} with the stronger structural properties and gaps proved here.
+
+\begin{corollary}\label{c:analytic}
+Suppose there is a countable polynomial system over $k$ all of whose finite subsystems have solutions in $K$ but which has no simultaneous solution there. Then the set of codes at distance at most one over $K$ from one fixed centre can be complete analytic, with all observations (i)--(iii) fixed, even for the absolutely indecomposable bounded-dimension and bounded-lifetime families of Theorem~\ref{t:main} and any prescribed finite $g$. The same lower bound holds for one fixed inclusion centre with scalar endomorphisms. With that type of centre even the set of codes at finite distance can be complete analytic. In all these reductions every finite subsystem of the comparison equations at delay one can be soluble on every tree input.
+\end{corollary}
+\begin{proof}
+At delay one, existence is the projection of a countable conjunction of Borel matrix equations. The restriction to the lattice used in Corollary~\ref{c:hard} works for infinite grids too. Finite distance is equivalent to some integer delay being feasible. Both tests are therefore analytic.
+
+Use the classical complete analytic set of trees on $\N$ admitting a branch~\cite[Theorem 27.1]{Ke}. Require the root to be present by adjoining it if necessary. Let $f_n=0$, $n\ge0$, be the system in the hypothesis. For every finite string $u$, let $b_u$ be the parameter bit for membership in the tree. Use variables $a_u$ with $a_u^2=a_u$, $a_u(1-b_u)=0$ and $a_{\varnothing}=1$. Give each $u$ private copies $Z^u$ of all the variables of the hypothesis. For each $n\ge0$ impose
+\[
+          a_u\Big(\prod_{j=0}^n (1-a_{u^\frown j})\Big) f_n(Z^u)=0.
+\]
+Whenever $a_u=1$, some child has value one. Otherwise all equations of the impossible system would hold on $Z^u$. Starting at the root gives a branch. A branch conversely supplies such values. If the next selected child is $j$, solve only the first $j$ equations at the parent. The rest there have zero multiplier. All other nodes have value zero. This proves equivalence. For a finite fragment take only the root active and solve the finitely many required equations there. Thus each finite fragment is soluble for every input tree.
+
+Apply the constructions with the bits as distinguished variables. They depend coordinatewise on finitely many bits, so the reduction is continuous. The full gap $g$ or infinity occurs precisely in the absence of a branch. To verify the finite-fragment assertion for the \emph{diagram} equations, pass to the ultrapower of $K$. The finitely soluble system at the fixed bits has a simultaneous solution by the argument of Proposition~\ref{p:frag}. Over this extension the diagram comparison at one exists. Each finite subsystem descends to $K$ by algebraic purity.
+\end{proof}
+
+\begin{example}[The geometric envelope on a constant distance class]
+Over $\Q$ use the finitely soluble but unsolvable system~\eqref{eq:prime} in the preceding proof. Over every proper extension $K/\Q$ that system is soluble. Thus for these same integral diagrams, with the bits indexed by all rooted trees, the ordinary distances from the centre over $K$ are identically one. Distances between distinct leaves are identically two. By~\cite{Univ}, in every fixed positive degree the maximal stable values from the centre are one exactly for trees with branches, and $g$ otherwise. With the inclusion model the second value may be infinity. The preimage of the one-sublevel set under the tree coding is complete analytic. In particular the maximal stable value on these codes is not Borel measurable, even though the ordinary distance from the centre is constant. This statement concerns the product coding. It does not assert anything about Borel measurability for the topology induced by interleaving distance itself.
+\end{example}
+
+\paragraph{What is new in the argument.}
+The key point is the passage from the product in~\eqref{eq:factor} to the signed sums in Lemma~\ref{l:moment}. Counting available coefficients alone gives only a list of possible values. The first-order subspace test arranges that each usable level reads the same moments. The maximal-support argument then forces local compatibility to arise from actual global solutions, even under cancellation in positive characteristic. This is what allows the gap, lifetime and rank bounds to be fixed before the polynomial system is specified. The proof works for arbitrary countable systems, while finite tests and countable compactness have separate roles. No statement here counts the earlier constant-factor hardness question or the earlier zero-degree counterexample a second time.
+
+\begin{thebibliography}{99}\small
+\bibitem{L} M. Lesnick, \href{https://arxiv.org/abs/1106.5305}{The theory of the interleaving distance on multidimensional persistence modules}, Foundations of Computational Mathematics 15 (2015), and \href{https://arxiv.org/abs/1206.1365}{Multidimensional interleavings and applications to topological inference}, Section 2.11.
+\bibitem{BBK} H. B. Bjerkevik, M. B. Botnan and M. Kerber, \href{https://arxiv.org/abs/1811.09165}{Computing the interleaving distance is NP-hard}, Foundations of Computational Mathematics 20 (2020), especially Theorem 8 and Section 8.
+\bibitem{PR} D. Popescu and G. Rond, \href{https://www.i2m.univ-amu.fr/perso/guillaume.rond/_media/fr:1563242417.pdf}{Remarks on Artin approximation with constraints}, Osaka Journal of Mathematics 56 (2019), 431--440, Definition 4.
+\bibitem{Ke} A. S. Kechris, \emph{Classical Descriptive Set Theory}, Springer, 1995, Theorem 27.1. See also \href{https://arxiv.org/pdf/1508.01960\#page=4}{B. M. Braga, p.~4}.
+\bibitem{BL} M. B. Botnan and M. Lesnick, \href{https://arxiv.org/pdf/2203.14289v2\#page=30}{An introduction to multiparameter persistence}, Definition 6.6 and Remark 6.8.
+\bibitem{Jin} K. Jin, \href{https://github.com/MColbrook/AIM/blob/main/research/solutions/494-degree-zero-interleaving-counterexample/paper/interleaving_counterexample.pdf}{A counterexample to degree-zero universality of the interleaving distance}, 2026.
+\bibitem{OAI} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026/main.pdf}{Hilbert's tenth problem over the rational numbers}, manuscript dated 6 October 2026, Theorem 1.1. External input to Corollary~\ref{c:hard}(c) only.
+\bibitem{SAC} OpenAI, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf}{Synthetic arithmetic cohomology I. Construction and Riemann--Roch}, manuscript dated 25 December 2026, Definition 4.2 and Lemma 4.3.
+\bibitem{R1} PTG research drafts, Round 1, \emph{Existential sets as distance thresholds in bipersistence}, Sections 2--5.
+\bibitem{Plateau} PTG research drafts, Round 1, \emph{Two disjoint slices on dense parameter spaces}, Section 7, and Round 2, \emph{Four adversarial checks and a dimension theorem for equal-rank bifiltrations}, Section 8.
+\bibitem{Relay} PTG research drafts, Round 2, \emph{Bounded fibres and bounded lifetimes, with no loss in the width parameter}, research report, Sections 3--5.
+\bibitem{Windows} PTG research drafts, Round 2, \emph{Linear approximation and coefficient distortion by local images}, Section 3.
+\bibitem{Field} PTG research drafts, Round 2, \emph{Second referee report on descent and rank thresholds}, Sections 9--10.
+\bibitem{Hard} PTG research drafts, Round 1, \emph{Approximation gaps for the interleaving distance}.
+\bibitem{Tiles} PTG research drafts, Round 2, \emph{A logical dichotomy for bounded-dimensional interleavings}, Sections 3--4.
+\bibitem{Sim} PTG research drafts, Round 2, \emph{Simultaneous geometric lifts and their monodromy}, Sections 2 and 4.
+\bibitem{Nerve} U. Bauer, M. Kerber, F. Roll and A. Rolle, \href{https://arxiv.org/abs/2203.03571}{A unified view on the functorial nerve theorem and its variations}, Theorem 3.9.
+\bibitem{Univ} PTG research drafts, Round 2, \emph{The largest stable distance after extension of scalars}, Section 2.
+\end{thebibliography}
+\end{document}
